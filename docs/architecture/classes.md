@@ -813,7 +813,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `MergeFactory` binds `TAxis` to `GridAxis`, because the family contract gives a topology with any axis.
     `FitLevel` adds `topology`, and `FitFactory` throws a `RangeError` for a level of another family (S3-08 in #151, «Propuesta, pendiente del equipo»).
     Team decision D11.
-    View 6 and view 3 of [extensibility.md](extensibility.md).
+    View 6, and the scenario `new-geometry` of [extensibility.md](extensibility.md#a-new-geometry).
 18. **Single scope, not a static Singleton.** §3.3 names «Singleton (o inyección de dependencias con alcance único)», with `AudioManager` and `SessionManager` as its examples.
     `CompositionRoot` creates `SessionManager` once and injects it, and it creates `AudioManager` the same way (#50).
     No class has a static `instance()`, so a test can pass its own.
