@@ -574,6 +574,62 @@
           0..1
         </text>
 
+        <!-- The state keeps the board of the match (decision 52): use with role and multiplicity -->
+        <path
+          d="M 520 984 L 520 1024"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#t-open)"
+        />
+        <rect x="524" y="999" width="38" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="526"
+          y="1008"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          board
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="34" y="495" width="41" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="36"
+          y="504"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+          letter-spacing="0.06em"
+        >
+          RETURNS
+        </text>
+        <rect x="196" y="486" width="30" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="198"
+          y="495"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+          letter-spacing="0.06em"
+        >
+          READS
+        </text>
+        <rect x="667" y="873" width="62" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="698"
+          y="882"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          ADDPOINTS()
+        </text>
         <!-- Class: GameEvent (abstract event, detailed in view 5) -->
         <rect
           x="396"
@@ -1705,9 +1761,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            BoardState declares no board: each variant state keeps its Board. The root keeps the
-            timer as an ITimed and the history as an IUndoable: view 3 draws LevelTimer and
-            MoveHistory.
+            BoardState declares no board member, but each variant state keeps its Board. The root
+            keeps the timer as an ITimed and the history as an IUndoable (view 3).
           </text>
           <!-- Legend -->
           <line
