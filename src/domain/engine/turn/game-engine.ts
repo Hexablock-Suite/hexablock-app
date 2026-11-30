@@ -14,12 +14,20 @@ import type { ITimed } from './timed';
 import type { IRedoable, IUndoable } from '../history/undo-capabilities';
 import type { LevelId } from '../../progress/level-id';
 
-// The aggregate root of one game (classes.md decision 26).
-// It is an entity: its `MatchId` is its identity, and the id never changes.
+// The one entry of one game, a Facade (statement §3.3, classes.md decision 26).
+// Its `MatchId` is its identity, and the id never changes.
 // `GameFactory` gives each new game the id of a generator. `gameId` only names the variant.
-// A game changes only through `tryPlay()`, `undo()` and `redo()`, and each acts only
-// while `currentPhase().canPlay()` is true. `snapshot()` returns the photo of the state,
-// which is immutable, so no caller changes the game through it (classes.md decision 34).
+// Seven public methods change a game:
+// - `start()` runs in any phase, with a first state of the same match.
+//   It puts the game in the playing phase and clears the history.
+// - `tryPlay()` runs on a started game, only while `currentPhase().canPlay()` is true.
+// - `undo()` and `redo()` run only while `canPlay()` is true. The history must have
+//   a move to take back or to play again.
+// - `pause()` runs on a started game. It pauses a playing game, and an ended game keeps its phase.
+// - `resume()` runs at any time. It puts a paused game back in the playing phase.
+// - `takeEvents()` runs at any time. It empties the recorded events.
+// `snapshot()` returns the photo of the state, which is immutable,
+// so no caller changes the game through it (classes.md decision 34).
 // The engine depends only on the interfaces of the rules and the scoring (Strategy, D1).
 // `TState` is a `BoardState` whose `clone()` returns `TState`, so each copy keeps the state type.
 // `history` and `timer` are optional parts, because the variant factory decides them
@@ -34,7 +42,7 @@ import type { LevelId } from '../../progress/level-id';
 // `ApplyMove` takes them with `takeEvents()` after the turn and delivers them (decision 29).
 // `levelId` names the level of the match, as `gameId` names the variant (decision 61, #180).
 // A game with no levels has none. It never changes while the match lives, and undo and redo
-// never touch it. It is not an identity of the aggregate: it names an entry of a catalogue.
+// never touch it. It is not an identity of the game: it names an entry of a catalogue.
 export class GameEngine<
   TCell,
   TCoord,
@@ -69,7 +77,7 @@ export class GameEngine<
 
   // Starts a game from a copy of `initial`, so the caller keeps no reference to the board.
   // A new game has no move to undo.
-  // The state is an entity inside this aggregate, and its identity is the `MatchId` of the game.
+  // The state is a part of this game, and it keeps the `MatchId` of the game.
   // A state of another match throws a RangeError, and the game stays as it was.
   // The game is in the playing phase again, so a paused timer resumes (issue #428).
   start(initial: TState): void {

@@ -3,7 +3,7 @@ import type { MatchId } from '../match-id';
 import { Outcome } from './outcome';
 import type { Score } from '../../shared/score';
 
-// Observer (statement §3.3). A domain event of a game.
+// Observer (statement §3.3). An event of a game.
 // `GameEngine` records each event when it saves the turn, and tells nobody.
 // `ApplyMove` takes the events after the turn and delivers them to the publisher port
 // (classes.md decisions 25 and 29).

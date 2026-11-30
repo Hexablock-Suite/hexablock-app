@@ -87,7 +87,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
   A hollow diamond (aggregation) at the end of a decorator joins it to the type that it wraps, with the label `decorate` and the multiplicity `1` at the other end.
   An aspect is a decorator.
   The diamond sits on the class that declares the wrapped attribute.
-  A decorator that inherits that attribute draws no second diamond: `ComboMultiplierDecorator` extends `ScoringDecorator`, which declares `inner` and carries the diamond to `IScoringPolicy`, and the subclass shows its `extends` and a use `«bind»` to `LinesScoring`.
+  A decorator that inherits that attribute draws no second diamond: `ComboMultiplierDecorator` extends `ScoringDecorator`, which declares `inner` and carries the diamond to `IScoringPolicy`, and the subclass shows its `extends` and a use `«bind»` that binds `TState` to `LinesState`.
   Any other attribute is a use with the attribute name and its multiplicity: a value object, the Strategy of a context, a port, the children of the Composite `ShapeGroup` and every other piece of a GoF pattern, because the class box already shows the attribute.
   The title of a frame names each pattern, and the interface of a pattern carries only `«interface»`.
   This is the form of the professor's solution of the exercise of 2026-11-06, which he handed out in the class of 2026-11-14, and the team took it on 2026-11-15 (decision 23).
@@ -106,7 +106,10 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
   The engine and layer 3 have other interfaces that an outer layer implements, such as `Clock`, `KeyValueStore` and `HealthApi`.
   They carry `«interface»` only.
   `«value object»`, `«factory»` and `«repository»` are the stereotypes of the domain design.
-  Since #501 no box carries `«aggregate root»`, `«entity»` or `«domain event»`: the app uses no tactical word of Domain-Driven Design but `«value object»` (option C of #497).
+  Since #501 no box carries `«aggregate root»`, `«entity»` or `«domain event»` (option C of #497).
+  These three stereotypes stay.
+  Option C removes the three marks above only, and it keeps `«value object»`.
+  `«factory»` and `«repository»` are not in that list: each one names the job of a class that creates objects or saves them, and the statement uses both words (the Abstract Factory of §3.3 and the repositories of §3.4).
   `«value object»` stays until the professor answers the question of #497 (Martin Fowler, bliki «ValueObject»).
   `GameEngine` carries no role label: the text of view 1 names it the Facade of a game (statement §3.3, decision 26).
   A factory box carries `«factory»`, next to `«interface»` on an interface such as `GeometryFactory`, and no role label: the title of its frame names its design pattern, for example `HexGeometry` in the `ABSTRACT FACTORY` frame of view 6.
@@ -116,10 +119,8 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
   A question in the stereotype line, such as `«composition root» · Q9`, marks a placement that the professor's answer can move.
   The screens, such as `GameScreen`, and `BoardView` are React components of layer 4, not classes.
   No box carries a label for it: a note of each view that draws one says so.
-- The code holds the engine in `src/domain/engine/`, its shared leaves in `src/domain/shared/`, the progress and the levels in `src/domain/progress/` and the achievements in `src/domain/achievements/` (decision 64), the four variants in `src/domain/variants/`, of layer 2 `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove` (#178), `SaveProgress`, `LoadProgress` (#181),
-  `LoggingAspect` and their ports in `src/application/`, of layer 3 `InMemoryGameRepository`, `GameEventBus` with `GameEventListener` and `AchievementCounterListener` (#362), `LocalProgressRepository` (#164) and `LocalAchievementCounterRepository` (#363) in `src/adapters/`, and of layer 4 `CompositionRoot`, `GameRegistry`, `BoardFigure` (#171), `SystemClock`, `SeededRandomSource`,
-  `ConsoleLogger` and `SequentialMatchIds` in `src/infrastructure/` (#162), the driver interface `KeyValueStore` in `src/adapters/` and its driver `DeviceKeyValueStore` in `src/infrastructure/` (#155), and `BoardView` and `CellRenderer` in `src/infrastructure/board/` (#165), with `BoardLayout`, `HexLayout`, `SquareLayout` and `TriangleLayout` of layer 3 in `src/adapters/board/` (#165, #393),
-  and `ApiClient` in `src/infrastructure/api/`, which implements `HealthApi`, the transport interface of layer 3 in `src/adapters/api/` (#404).
+- The code holds the engine in `src/domain/engine/`, its shared leaves in `src/domain/shared/`, the progress and the levels in `src/domain/progress/`, the achievements in `src/domain/achievements/` (decision 64) and the four variants in `src/domain/variants/`.
+  Layer 2 is in `src/application/`, and layers 3 and 4 are in `src/adapters/`, `src/infrastructure/` and `app/`.
   A class with a `«Sprint N»` stereotype is planned.
   View 2 draws two members that the code adds: `GridTopology.key(c: TCoord): CoordKey`, because the board stores its cells by a key, and a `contains: (c: TCoord) => boolean` parameter on `GridTopology.line()`, so the topology stops the line at the edge of the board.
   `Board.contains(c: TCoord): boolean` exposes the same test.
@@ -198,7 +199,7 @@ BoardState creates BoardSnapshot, the immutable photo of the Memento pattern tha
 
 ### Hexa Lines
 
-![Hexa Lines: in the Decorator frame, ComboMultiplierDecorator extends ScoringDecorator and binds LinesScoring as the inner policy with a «bind» use; LinesRules and LinesScoring stand in the Strategy frame, and LinesFactory in the Abstract Factory frame](classes/views/variant-1-lines.png)
+![Hexa Lines: in the Decorator frame, ComboMultiplierDecorator extends ScoringDecorator with a «bind» use that binds TState to LinesState, and it binds no inner type; LinesRules and LinesScoring stand in the Strategy frame, and LinesFactory in the Abstract Factory frame](classes/views/variant-1-lines.png)
 
 ### Hexa Fit
 
@@ -300,7 +301,7 @@ Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), only `LocalProgressRe
 
 ### View 4.3: game events and sound
 
-![Game events and sound: in the Observer frame, GameEventBus implements the GameEventPublisher port of layer 2, which publishes the GameEvent of layer 1, and keeps its GameEventListener objects as listeners 0..*; AchievementCounterListener, the first listener, counts the events of a move of each game (#362); the presenter and AudioManager listen to it, and AudioManager, the audio facade, stands with SoundLibrary in the Facade frame](classes/views/ad-3-events.png)
+![Game events and sound: in the Observer frame, GameEventBus implements the GameEventPublisher port of layer 2, which publishes the GameEvent of layer 1, and keeps its GameEventListener objects as listeners 0..*; AchievementCounterListener, the first listener, counts the events of a move of each game (#362); the realizations of the presenter and AudioManager are planned, and the planned AudioManager, the audio facade, stands with SoundLibrary in the Facade frame](classes/views/ad-3-events.png)
 
 ### View 4.4: wiring
 
@@ -343,24 +344,24 @@ Since #46 this view draws the path of D27 in [REQUIREMENTS.md](../REQUIREMENTS.m
 
 ## Patterns
 
-The fourteen patterns of §3.3 all appear, and all fourteen stay after the team audit of 2026-10-30 (D14). Twelve live in layer 1, Facade included through `GameEngine` (decision 26); Adapter and Singleton live in layers 3 and 4, and so does `AudioManager`, the other Facade. D7 asks for a written reason for each one, so the Reason column names the requirement behind it. A view names each pattern in the title of a frame or in a note, and no box carries the role of its class in the pattern (decision 23). In the Views column, a plain number is a view of part 1, and `3.1` is view 1 of part 3.
+The fourteen patterns of §3.3 all appear, and all fourteen stay after the team audit of 2026-10-30 (D14). Twelve live in layer 1, Facade included through `GameEngine` (decision 26); Adapter and Singleton live in layers 3 and 4, and so does the planned `AudioManager` (#50), the other Facade. D7 asks for a written reason for each one, so the Reason column names the requirement behind it. A view names each pattern in the title of a frame or in a note, and no box carries the role of its class in the pattern (decision 23). In the Views column, a plain number is a view of part 1, and `3.1` is view 1 of part 3.
 
-| Pattern          | Classes                                                                                                                                                                                      | Reason                                                                                                                                                                       | Views                              |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Strategy         | `IGameRules`, `IScoringPolicy`, `IPieceSource`, `IProgressModel`, `GridTopology<TCoord, TAxis>`; `StateMapper`, `CellRenderer` and `MoveMapper` in the outer layers                          | Mandatory (§3.3). The variation dimensions of §1.5. D1 and D4.                                                                                                               | 1, 2, 4, 7, the variants, 4.1, 4.5 |
-| Abstract Factory | `IVariantFactory` and one factory per variant; `GeometryFactory<TCoord>` with `HexGeometry`, `SquareGeometry` and `TriangleGeometry`                                                         | Mandatory (§3.3). The geometry family absorbs the square, triangle and 3D rows of §8 (D4, D11).                                                                              | 5, 6 and the four variants         |
-| Template Method  | `BaseGameRules.playTurn()`                                                                                                                                                                   | The turn skeleton (§3.1, §3.3). An abstract base class, as §3.3 describes it (D13).                                                                                          | 1, 7                               |
-| State            | `GamePhase` and its five phases                                                                                                                                                              | The game lifecycle (§3.3, D2). The menu is navigation in the presentation layer, so no `MenuState` exists (D14).                                                             | 1                                  |
-| Command          | `MoveCommand`, `MoveHistory`, `RedoableHistory`; the Mementos `BoardSnapshot` in `MoveCommand.before` and `after`                                                                            | Undo and redo (§3.3, §5.1.8). The photos in `MoveCommand.before` and `after` are the Mementos: `GameEngine` is the originator and `MoveHistory` the caretaker (decision 34). | 1, 3                               |
-| Prototype        | `Cloneable`: `Board`, `Piece`, `BoardState`, `RandomSource`                                                                                                                                  | The engine plays each turn on a clone of the state, and each photo holds a board clone (§3.3). Pieces and piece sources never change: no copy clones them (decision 51).     | 2, 4                               |
-| Composite        | `ShapeNode`, `CellNode`, `ShapeGroup`                                                                                                                                                        | Pieces made of cells. A Fit figure is a flat group of cells too, and no region type exists (§3.3, piece shape row of §8). Only the shapes: Fit stars are data (decision 36). | 2                                  |
-| Iterator         | `Board.line()`, `ring()` and `neighborhood()`; `IPieceSource`; `IGameRules.validMoves()`                                                                                                     | Traversal by axis, ring and neighbors (§3.1, §3.3). The piece sequence, finite or endless (decisions 32 and 51). The lazy list of valid moves (§3.1, decision 33).           | 2, 4, 7                            |
-| Decorator        | `ScoringDecorator`, `ComboMultiplierDecorator`; `TimedRulesDecorator`; `UseCaseAspect` and its two aspects                                                                                   | The Lines combo and streak multiplier (§1.1), scoring row of §8. Fit stars use time (§1.2, D14). The aspects of §3.5 (A2).                                                   | 4, 7, Lines, 3.1                   |
-| Builder          | `ILevelBuilder`, `FitLevelBuilder`, `SortLevelBuilder`; `BoardBuilder`, the builder of the board                                                                                             | Levels of parts from configuration files, built step by step (§3.3, §5.1.5), the Fit check of A5. Two construction paths for the board (D9).                                 | 5, 6, Fit, Sort                    |
-| Observer         | `GameEventPublisher`, a port of layer 2, and the `GameEvent` classes; `GameEventBus` in layer 3                                                                                              | Score, audio and screens react to game events (§3.3). `GameEventBus` is not a Mediator (decision 35).                                                                        | 1, 5, 4.3                          |
-| Adapter          | `LocalProgressRepository` and the other local repositories in layer 3; `ApiProgressGateway` and the other HTTP adapters in layer 3; `DeviceKeyValueStore`, `ApiClient` and the other drivers | A new database or backend means a new adapter, and the use cases do not change (§3.3, §3.4).                                                                                 | 4.2, 4.4                           |
-| Facade           | `GameEngine`, the one entry of a game; `AudioManager`                                                                                                                                        | A game changes only through `tryPlay()`, `undo()` and `redo()` (§3.3, decision 26). Sound effects and music behind one interface, with mute (§3.3, §5.1.10).                 | 1, 4.3                             |
-| Singleton        | `AudioManager` and `SessionManager`, created once by `CompositionRoot`                                                                                                                       | §3.3 allows single-scope dependency injection in place of a classic Singleton. One instance for the whole app (D12, Q9).                                                     | 4.3, 4.4                           |
+| Pattern          | Classes                                                                                                                                                                                      | Reason                                                                                                                                                                                                                                                                                                         | Views                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Strategy         | `IGameRules`, `IScoringPolicy`, `IPieceSource`, `IProgressModel`, `GridTopology<TCoord, TAxis>`; `StateMapper`, `CellRenderer` and `MoveMapper` in the outer layers                          | Mandatory (§3.3). The variation dimensions of §1.5. D1 and D4.                                                                                                                                                                                                                                                 | 1, 2, 4, 7, the variants, 4.1, 4.5 |
+| Abstract Factory | `IVariantFactory` and one factory per variant; `GeometryFactory<TCoord>` with `HexGeometry`, `SquareGeometry` and `TriangleGeometry`                                                         | Mandatory (§3.3). The geometry family absorbs the square, triangle and 3D rows of §8 (D4, D11).                                                                                                                                                                                                                | 5, 6 and the four variants         |
+| Template Method  | `BaseGameRules.playTurn()`                                                                                                                                                                   | The turn skeleton (§3.1, §3.3). An abstract base class, as §3.3 describes it (D13).                                                                                                                                                                                                                            | 1, 7                               |
+| State            | `GamePhase` and its five phases                                                                                                                                                              | The game lifecycle (§3.3, D2). The menu is navigation in the presentation layer, so no `MenuState` exists (D14).                                                                                                                                                                                               | 1                                  |
+| Command          | `MoveCommand`, `MoveHistory`, `RedoableHistory`; the Mementos `BoardSnapshot` in `MoveCommand.before` and `after`                                                                            | Undo and redo (§3.3, §5.1.8). The photos in `MoveCommand.before` and `after` are the Mementos: `GameEngine` is the originator and `MoveHistory` the caretaker (decision 34).                                                                                                                                   | 1, 3                               |
+| Prototype        | `Cloneable`: `Board`, `Piece`, `BoardState`, `RandomSource`                                                                                                                                  | The engine plays each turn on a clone of the state, and each photo holds a board clone (§3.3). Pieces and piece sources never change: no copy clones them (decision 51).                                                                                                                                       | 2, 4                               |
+| Composite        | `ShapeNode`, `CellNode`, `ShapeGroup`                                                                                                                                                        | Pieces made of cells. One level today: each piece and each Fit figure is a flat group of cells, and no region type exists (§3.3, piece shape row of §8). Only the shapes: Fit stars are data (decision 36).                                                                                                    | 2                                  |
+| Iterator         | `Board.line()`, `ring()` and `neighborhood()`; `IPieceSource`; `IGameRules.validMoves()`                                                                                                     | Traversal by axis, ring and neighbors (§3.1, §3.3); no code of `src/` calls `ring()` today. The piece sequence, finite or endless (decisions 32 and 51). The lazy list of valid moves (§3.1, decision 33).                                                                                                     | 2, 4, 7                            |
+| Decorator        | `ScoringDecorator`, `ComboMultiplierDecorator`; `TimedRulesDecorator`; `UseCaseAspect` and its two aspects                                                                                   | The Lines combo and streak multiplier (§1.1), scoring row of §8. Fit stars use time (§1.2, D14). The aspects of §3.5 (A2).                                                                                                                                                                                     | 4, 7, Lines, 3.1                   |
+| Builder          | `ILevelBuilder`, `FitLevelBuilder`, `SortLevelBuilder`; `BoardBuilder`, the builder of the board                                                                                             | Levels of parts from configuration files, built step by step (§3.3, §5.1.5), the Fit check of A5. Two construction paths for the board (D9).                                                                                                                                                                   | 5, 6, Fit, Sort                    |
+| Observer         | `GameEventPublisher`, a port of layer 2, and the `GameEvent` classes; `GameEventBus` in layer 3                                                                                              | The parts that react to a game stay apart from the engine (§3.3). Today the one production listener is `AchievementCounterListener`, which drops `GameEnded`; the score comes from `IScoringPolicy`, the screens read `MoveResult`, and no audio exists (#50). `GameEventBus` is not a Mediator (decision 35). | 1, 5, 4.3                          |
+| Adapter          | `LocalProgressRepository` and the other local repositories in layer 3; `ApiProgressGateway` and the other HTTP adapters in layer 3; `DeviceKeyValueStore`, `ApiClient` and the other drivers | A new database or backend means a new adapter, and the use cases do not change (§3.3, §3.4).                                                                                                                                                                                                                   | 4.2, 4.4                           |
+| Facade           | `GameEngine`, the one entry of a game; `AudioManager` (planned, #50)                                                                                                                         | Code outside a game changes it only through `start()`, `tryPlay()`, `undo()`, `redo()`, `pause()`, `resume()` and `takeEvents()` (§3.3, decision 26). The planned `AudioManager` puts sound effects and music behind one interface, with mute (§3.3, §5.1.10).                                                 | 1, 4.3                             |
+| Singleton        | `SessionManager`, created once by `CompositionRoot`; the planned `AudioManager` (#50) the same way                                                                                           | §3.3 allows single-scope dependency injection in place of a classic Singleton. One instance for the whole app (D12, Q9).                                                                                                                                                                                       | 4.3, 4.4                           |
 
 Two patterns outside the fourteen are named on purpose. Memento lives inside the Command row and adds no row (decision 34). Visitor is discarded: D3 allows it only inside the shape Composite, and no class implements it (decision 35).
 
@@ -401,8 +402,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    The root still has no `offersRedo()` after #179.
    The view model of Merge keeps a `redo` entry that is never enabled, and `MergeControls` do not draw it, because the controls of each game choose their buttons (decision 55).
    A root query and a `MoveResult` flag for redo would change the answer of every game use case for one button that no screen shows.
-5. **`Color` and `GameId` live in the engine.**
+5. **`Color` lives in the engine, and `GameId` in `shared`.**
    Lines and Sort both use `Color`, and rule `variants-isolated` forbids one variant from importing another.
+   `GameId` lives in `src/domain/shared/game-id.ts`, because every folder of the domain names it (decision 64).
    `GameId` is open, so a new variant does not change it (decision 30).
    Since issue #129 the code holds it: `Color.of(name)` in `src/domain/engine/color.ts` rejects an empty or blank name with a `RangeError`, and `equals()` compares two colors by name, because `of()` makes a new object on each call.
    A Lines cell is a `Color`, and each tile of a Sort `ColorStack` is a `Color`.
@@ -439,7 +441,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    A refused input throws a `RangeError` and leaves the whole state as it was.
    One mutation style holds for every state: a state has identity and stays one object, so every business method changes the state in place and returns nothing.
    `MergeState.slide()` and `FitState.place()`, `remove()` and `countMove()` follow it too.
-   `IGameRules.apply(state, move): TState` keeps its signature and returns the same state object.
+   The protected step `apply(state, move): TState` of `BaseGameRules` keeps its signature and returns the same state object (`IGameRules` declares only `validMoves()` and `playTurn()`, decision 21).
    The engine plays each turn on a copy of its state, so a turn that throws midway leaves the state of the game as it was (decision 34).
    Every field of a state is private (unit R8 of the redesign).
    Since #245 every field of its photo and of its view is private too: the design decision of 2026-11-15 gives no exception to a carrier of data.
@@ -504,10 +506,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     [layers.md](layers.md) shows it.
     `ApiAccountGateway` in layer 3, `src/adapters/api/`, implements it (decision 22).
     Since #45 the port lives in `src/application/ports/account-gateway.ts`: `register(credentials)` and `login(credentials)` each give the `Session` of the account, and a known failure throws an `AccountFailure` with its failure code (decision 65).
-12. **`SettingsStore` (proposal).**
-    `UpdateSettings` keeps the mute option and the language through this port.
+12. **`SettingsStore` (proposal, planned in #163).**
+    The planned `UpdateSettings` will keep the mute option and the language through this port.
     [layers.md](layers.md) shows it.
-    `LocalSettingsStore` implements it over `KeyValueStore`.
+    The planned `LocalSettingsStore` will implement it over `KeyValueStore`.
+    `src/` has none of the three yet.
 13. **Singleton in the composition root.**
     Replaced by decision 18 on 2026-10-30.
     This draft gave `CompositionRoot` a static `instance()`, the classic form of §3.3.
@@ -597,6 +600,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The gesture area holds the board only, so a press that starts on a slide button or on the undo button is a press, not a swipe.
     `useSlideKeys(ways, play)` in the same file listens to the key events of the page only when `Platform.OS` is `web`: the right arrow has 0°, the left arrow 180°, the up arrow -90°, the down arrow 90°, E -60°, Q -120°, Z 120° and C 60°, and a key that the system repeats plays nothing more.
     Only layer 4 reads the platform, and no presenter or use case knows the input.
+    This choice by `Platform.OS` is the one exception of rule R-platform-layer of `AGENTS.md` to an interface with one adapter per platform.
     The ring of slide buttons stays, so a screen reader can still play.
     `app/_layout.tsx` wraps the app in `GestureHandlerRootView`, which the gesture needs.
 15. **Builder on the levels and on the board.**
@@ -699,9 +703,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Team decision D11.
     View 6 and view 3 of [extensibility.md](extensibility.md).
 18. **Single scope, not a static Singleton.** §3.3 names «Singleton (o inyección de dependencias con alcance único)», with `AudioManager` and `SessionManager` as its examples.
-    `CompositionRoot` creates `AudioManager` and `SessionManager` once and injects them.
+    `CompositionRoot` creates `SessionManager` once and injects it, and it will create the planned `AudioManager` (#50) the same way.
     No class has a static `instance()`, so a test can pass its own.
-    `AudioManager` was `AudioFacade`, and it stays the audio Facade.
+    The planned `AudioManager` was `AudioFacade`, and it stays the audio Facade of the design.
     `SessionManager` was `SecureSessionStore`, and it implements `SessionStore`.
     Team decision D12.
     Views 4.3 and 4.4.
@@ -797,7 +801,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `moveResultOf()` copies that time into `MoveResult.elapsedMs` for a timed game (decision 29).
     `IGameRules` has no `timed()`, so no rules class answers for a timer.
     `elapsedMs()` returns the `ElapsedTime` of `elapsedSince()`, a whole number of milliseconds of 0 or more, so the reading drops a fraction of a millisecond that the clock gives (decision 42).
-    A later presenter builds `GameResult` from it (#180).
+    `ResultPresenter` builds `GameResult` from it (#180).
     It follows the Decorator example of §3.3.
     View 7 joins the decorator to the `IGameRules` that it wraps with a hollow diamond on the side of the decorator, labelled `decorate 1` (decision 23, change of 2026-11-24).
     Team decision D14.
@@ -835,7 +839,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Views 1 and 7.
 22. **The HTTP repositories live in layer 3 (Q7, option A3, #404).**
     The HTTP repositories, their DTO mapper and the DTO types live in layer 3, `src/adapters/api/`.
-    `ApiProgressRepository`, `ApiLevelRepository`, `ApiLeaderboardGateway` and `ApiAccountGateway` implement the layer 2 ports, and `ApiDtoMapper` turns DTOs into domain values.
+    `ApiProgressGateway`, `ApiLevelRepository`, `ApiLeaderboardGateway` and `ApiAccountGateway` implement the layer 2 ports, and `ApiDtoMapper` turns DTOs into domain values.
     `ApiAccountGateway` and `ApiDtoMapper` exist since #45 (decision 65).
     Since #46 `ApiProgressGateway` implements the `ProgressGateway` port of `SyncProgress` over the transport interface `ProgressApi`, in place of the planned `ApiProgressRepository` (decision 66).
     Since #47 `ApiLeaderboardGateway` implements the `LeaderboardGateway` port over the transport interface `LeaderboardApi` (decision 67).
@@ -880,7 +884,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The decorator keeps its own realization line to the same type.
     The diamond sits on the class that declares the wrapped attribute, and a decorator that inherits that attribute draws no second diamond.
     `ComboMultiplierDecorator` extends `ScoringDecorator`, which declares `inner` and carries the diamond to `IScoringPolicy`.
-    So view `variant-1-lines` shows the `extends` of the subclass and its use `«bind»` to `LinesScoring`, the type that it binds to the inner policy, as the code says.
+    So view `variant-1-lines` shows the `extends` of the subclass and its use `«bind»`, which binds `TState` only, to `LinesState`, and the view says that no inner type is bound (#427).
+    No code of `src/` binds `TInner` today.
     Everything else of the rule of 2026-11-15 stays: a filled diamond goes from a whole to each part with identity, and a use arrow reaches a value object, the Strategy of a context, a port and the children of the Composite `ShapeGroup`.
     A Strategy and a Composite keep that form until the professor answers about them.
     The views `engine-4-sources`, `engine-7-rules`, `uc-1-contract` and `map-3-usecases` draw the pairs `ScoringDecorator` to `IScoringPolicy`, `TimedRulesDecorator` to `IGameRules` and `UseCaseAspect` to `UseCase` that way, each with `Aggregation` in its legend, and [`classes.drawio`](classes.drawio) draws each pair as an aggregation labelled `decorate 1`.
@@ -984,11 +989,19 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A reader asks a query with a business name: `wasAccepted()`, `endsTheGame()`, which is false for a rejected move, and `phaseAfter(phase)`, the phase that follows the turn.
     `BaseGameRules`, `TimedRulesDecorator`, the root and `ApplyMove` read a resolution only through these queries.
     `leadsTo()` returns the `Outcome` itself, because two readers need the value: the `GameEnded` event carries it, and `MoveResult.outcome` holds it (decision 29).
-    No engine code compares two resolutions today; the stereotype follows the rule of the class of 2026-11-09, that every domain concept carries its stereotype.
+    No engine code compares two resolutions today; the box carries `«value object»` because the class of 2026-11-09 gives an object an identity only when the question which one is which matters.
     Since #207 `Outcome` is a class with a closed set of instances (decision 45), so `Resolution.equals()` compares the two outcomes with `Outcome.equals()`.
     `equals(other)` compares two engines by that id, whatever their boards, scores and phases hold.
     `GameFactory` creates the root with the id of an injected generator, so the engine reads no random source and no clock for it (decision 40).
-    Its invariant: a game changes only through `tryPlay()`, `undo()` and `redo()`, and each acts only while `currentPhase().canPlay()` is true.
+    Seven public methods change a game.
+    `start(initial)` runs in any phase, a paused or an ended game included: it throws a `RangeError` for a state of another match, and otherwise it takes a copy of `initial`, puts the game in the playing phase, clears the history and resumes a paused timer.
+    `tryPlay(move)` runs on a started game in the playing phase.
+    `undo()` runs in the playing phase, when the history keeps a move.
+    `redo()` runs in the playing phase, when the history can redo and keeps an undone move.
+    `pause()` runs on a started game: it pauses a playing game, and an ended game keeps its phase.
+    `resume()` runs at any time: it puts a paused game back in the playing phase, and any other game keeps its phase.
+    `takeEvents()` runs at any time: it gives the recorded events and empties the list.
+    Its invariant: a turn, an undo and a redo change a game only while `currentPhase().canPlay()` is true, and no other public method changes a game.
     **One entry for a turn (#415, option A, decided on 2026-11-27).**
     `tryPlay(move): Resolution` is the only entry of a turn: `ApplyMove` calls it, and the `Resolution` says whether the rules accepted the move.
     Until #415 the root also had `play(move): Outcome`, which returned `tryPlay(move).leadsTo()`.
@@ -1033,7 +1046,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 
     **Why this root and this boundary.**
     The class of 2026-11-14 asks the design to justify the root and the boundary of each group that changes as one unit, and `GameRepository` saves the whole root, so the boundary says what «whole» spans.
-    `GameEngine` is the root because it is the only object that guards the invariant of a game: a game changes only through `tryPlay()`, `undo()` and `redo()`, and the root checks the phase before each change.
+    `GameEngine` is the root because it is the only object that guards the invariant of a game (decision 26): `start()`, `tryPlay()`, `undo()`, `redo()`, `pause()`, `resume()` and `takeEvents()` are its only methods that change it, and the root checks the phase before a turn, an undo and a redo.
     Its `MatchId` is the identity of the whole game in the system (decision 52).
     The state with its board and, in a timed game, the `LevelTimer` are inside the boundary, with the `GamePhase` and the optional history.
     They change together: one accepted turn changes the board, the score and the phase as one unit, and the turn that ends a timed game also stops the timer (decisions 19 and 21).
@@ -1168,7 +1181,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 33. **`IGameRules.validMoves()`.**
     Statement §3.1 says that the rules «define los movimientos válidos».
     The protected step `isValid(state, move)` of `BaseGameRules` checks one move, and `validMoves(state: TState): Iterable<TMove>` gives the valid moves.
-    Each variant writes it as a lazy generator: it walks the board with `Board.line()`, `ring()` and `neighborhood()` and yields one valid move at a time.
+    Each variant writes it as a lazy generator that yields one valid move at a time.
+    `Board` offers `line()`, `ring()` and `neighborhood()` to walk its cells; no code of `src/` calls `Board.ring()` today.
     The end condition «no valid move» of Lines, Sort and Merge asks for the first move and stops there, so it never builds the full list.
     A hint or a test can read more moves from the same generator.
     `BaseGameRules` leaves the method abstract, and `TimedRulesDecorator` passes it to its inner rules.
@@ -1209,6 +1223,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Views 2 and 4.3.
 36. **Composite only for shapes, and stars are data.**
     Composite stays in `ShapeNode`, `CellNode` and `ShapeGroup`, because a piece and a Fit figure are trees of cells (piece shape row of §8).
+    The tree has one level today: each `ShapeGroup` that `src/` builds holds `CellNode` leaves only, in the three geometry families, `fit-level.ts`, `fit-level-builder.ts` and `registered-games.ts`.
+    A group would nest in a shape made of smaller shapes, for example a Fit figure that a level gives as a group of sub-figures; no source asks for that case today.
     An `EndCondition` composite and a `StarRule` composite were proposed and discarded: no source declares a variation in end conditions or star rules, and D5 asks for a written reason for each abstraction.
     Fit stars are data.
     Each level file holds two thresholds per star: a move count and a time.
@@ -1296,7 +1312,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The method is public because TypeScript has no module visibility and the tests read the state through it.
     No other code in `src/` calls it.
     How a domain object shows its state is closed for HexaBlock (design decisions of 2026-11-10, 2026-11-12 and 2026-11-15): it has no getter and no public field, a reader in the domain or in a use case asks a query with a business name, and an adapter of the edge receives a value through `deliverTo(receiver)` (rule R-no-delivery-call).
-    Gate `test/docs/domain-private-fields.test.ts` checks every `.ts` file under `src/domain/`, and its baseline list names the issue that removes each public field and getter of today (#231).
+    Gate `test/docs/domain-private-fields.test.ts` checks every `.ts` file under `src/domain/`, and the two baseline lists of `test/docs/domain-baseline.ts`, of the public fields and getters and of the primitive types, are empty today (#231).
     Only the name `deliverTo` still waits for the professor.
 40. **`GameFactory` creates the whole game.**
     `GameFactory<TCell, TCoord, TMove, TState>` in `src/domain/engine/factory/game-factory.ts` is the factory of a whole game: it creates the root with all its parts as one piece.
@@ -1309,8 +1325,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `GameFactory` does not check it and keeps no list of the ids that it gave: such a list would live only as long as one `GameFactory`, and no code compares two games of different matches.
     Each internal id keeps the `MatchId` of its match, so the states, the boards and the timers of two matches are different.
     A generator that repeats an id gives two equal engines, and their states, boards and timers are equal too; the test `should_hold_equal_games_states_boards_and_timers_when_the_match_id_generator_repeats_an_id` in `test/domain/engine/entity-ids-regression.test.ts` pins that behaviour.
-    Only a test generator exists today.
-    The real generator of layer 4 comes with the composition root (#162) and must keep this contract, for example with a UUID.
+    `SequentialMatchIds` in `src/infrastructure/sequential-match-ids.ts` is the generator of layer 4 (#162), and it must keep this contract.
+    It joins the clock reading of its creation to a counter.
     `createGame(): GameEngine<TCell, TCoord, TMove, TState>` asks the generator for one new `MatchId`, asks the variant factory for the timer with that `MatchId`, the rules, the scoring, the history and the first state with its three ids, wraps the rules of a timed game in `TimedRulesDecorator` with the timer, gives the same timer to the root (decision 19), and returns the started `GameEngine`.
     `IVariantFactory` stays the Abstract Factory that creates the family of parts of one variant (decision 31), and it has no `createGame()`: to put the parts together is the same work for every variant, so one engine class does it once, and a fifth variant writes no assembly.
     `StartGame` keeps the `GameFactories` port and the `GameRepository`: it asks the port for the `GameFactory` of the chosen level (decision 59), asks that factory for the started game and saves it, so no use case builds a domain object part by part.
@@ -1368,7 +1384,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `GameResult.recordWith(stars?)` gives the `ProgressRecord` that a progress model keeps: the game id, the score and the level id of the result, with the stars that the model counts.
     With stars the record is the result of a level, and it also keeps the moves and the time of the play (#156), the fields of a level result in DS-5.
     `ProgressRecord.improves(other)` tells whether a record is better than the stored record, by the order of DS-4 and DS-12: a game with no levels ranks by its score with `Score.isHigherThan()`; a level ranks by its stars with `Stars.isMoreThan()`, then by fewer moves with `Moves.isFewerThan()`, then by less time with `ElapsedTime.isShorterThan()`.
-    A record with no moves or no time ties on that step, so a Sort level, which has no timer, ties on equal stars and equal moves.
+    A record with no moves or no time ties on that step.
+    Since #46 a Sort game has a timer too, so a new Sort result keeps its time, and the time breaks a tie on equal stars and equal moves (DS-4).
     A tie keeps the stored record.
     `isForSameLevelAs(other)` tells whether two records are results of one level, and since #372 `isOfGame(gameId)` tells whether a record is of a game (decision 56).
     `ITimed.elapsedMs()` and `LevelTimer.elapsedMs()` return an `ElapsedTime`.
@@ -1620,7 +1637,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     So a board has `key()` and `fullTurn()`, and a caller passes the board where an operation asks only for one of them: `PlacePiece.misfit()`, `Placement.of()`, `Placement.turned()`, `PlaceFitPiece.placement()` and `RotateFitPiece.turn()`, whose parameter is now `{ fullTurn(): Turns }` and not a whole `GridTopology`.
     `Placement.cells(piece, board)` and `PlacePiece.cells(piece, board)` take the board, which turns and moves the piece.
     `BoardShape` has `coordinates()`, `first()`, the first coordinate, which always exists because a shape holds one coordinate or more, and `keys(topology)`, the key of each coordinate.
-    `SortFactory` asks `first()` for the cell of every Sort piece (decision 47), and `Board` asks `keys()` to find a repeated coordinate.
+    No code of `src/` calls `first()` today (until #423 `SortFactory` asked it for the cell of every Sort piece).
+    `BoardShape` and `FitLevelBuilder` ask `keys()`, and `Board` finds a repeated coordinate by its topology key.
     `Piece` has `coveredCoordinates()`, the coordinates that it covers, and `occupant()`, the cell that it puts on each of them: a color in Lines, a stack in Sort and the id of the piece in Fit (#234).
     A cell is a value, so the piece shares it.
     `occupant()` returns the content, because the three variants need the value itself: the Lines and Sort states give it to `Board.occupy()`, and a Fit move names its piece by it.
@@ -1645,7 +1663,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `LevelTimer` takes its `LevelTimerId` and its `Clock` in its constructor, and it keeps the start and the stop of the game as two `ClockReading` values (#238).
     The id never changes, and `LevelTimer.equals(other)` compares two timers by that id only: a started timer and an idle timer with one id are equal, and two timers with different ids that read one clock are different.
     The id reaches the timer through `FitFactory`: `IVariantFactory.createTimer(matchId)` takes the `MatchId` of the game, because the timer needs it when it is born, and `FitFactory` builds the `LevelTimerId` from it in each call (#234).
-    The three variants with no timer return `undefined`.
+    The variants with no timer, Lines and Merge, return `undefined`; since #46 `SortFactory` gives a `LevelTimer` too.
     `ITimed` does not change and shows no id: the root keeps the timer as `ITimed`, and no code outside the engine reads the id or calls `equals()` today.
     The root keeps the timer as an optional part and reads it in `elapsedTime()` (decisions 19, 26 and 27).
     The time of a Fit game through `StartGame`, `ApplyMove` and `UndoMove` is the same as before, also with the readings as `ClockReading` values (#238).
@@ -1687,7 +1705,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       After each operation on the boundary, all its invariants hold, and the boundary is also the limit of one transaction.
     - **Only the root is reachable.**
       Code outside the boundary talks only to the root, and the root is the Facade of its parts (statement §3.3).
-      `GameEngine` is the root and the Facade of a game: a game changes only through `tryPlay()`, `undo()` and `redo()` (decision 26).
+      `GameEngine` is the root and the Facade of a game: code outside changes a game only through `start()`, `tryPlay()`, `undo()`, `redo()`, `pause()`, `resume()` and `takeEvents()` (decision 26 says when each one runs).
       No public method returns a part with identity or another boundary: data leaves the boundary as summary data, never as a part.
     - **Global identity only in the root.**
       The root has identity, and its identity is unique in the whole system: the `MatchId` of the game.
@@ -1710,9 +1728,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       A boundary can keep a local view with only the data that it needs from another boundary.
       `GameId` is not such a reference: it names a variant of the catalogue (decision 30), and the catalogue is not a boundary.
       If the catalogue becomes a boundary, a reference to it uses a system id.
-      `GameProgress` is the root of a boundary whose identity is the `GameId` of its game, because the device keeps one progress per game: its `equals()` compares only that id.
+      `GameProgress` is the root of a boundary whose identity is the `GameId` of its game, and its `equals()` compares only that id.
       `GameId` is a business key, but the reason of the rule holds: the team fixes each `GameId` in the code, and no user changes it.
-      This identity stops being enough when an account owns progress (D27 in [REQUIREMENTS.md](../REQUIREMENTS.md)): then a progress belongs to a user in a game. #46 decides then whether the identity becomes its own value object.
+      Since an account owns progress (D27 in [REQUIREMENTS.md](../REQUIREMENTS.md)), a progress belongs to an owner in a game. #46 added no value object for that identity: the identity stays the `GameId`, and the owner lives in the key of the repository (decision 66).
     - **Events, not questions.**
       A boundary never asks another boundary.
       It tells its changes through a game event: it only emits the event, to nobody in particular, and each listener reacts (Observer).
@@ -1875,13 +1893,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #372 the progress takes only the records of its own game (APP-FR-09): `recordScore()` and `recordLevel()` ask `record.isOfGame(gameId)` first, and a record of another game throws a `RangeError` and leaves the progress as it was.
     A record with no level id, as in Lines and Merge, has a game too, so both operations check it.
     `ProgressRecord` keeps its `GameId` private and has no getter of it: the record answers the query, and the progress asks it.
-    The rule lives in the root, so each use case that records gets it: `SaveProgress` turns the error into a `save-failed` failure before `save()` (decision 28), and the use cases of #180 and #46 need no check of their own.
+    The rule lives in the root, so each use case that records gets it: `SaveProgress` turns the error into a `save-failed` failure, so the repository saves nothing (decision 28), and the use cases of #180 and #46 need no check of their own.
     The check is the same for every game, so it is no branch on the game id (APP-NFR-08).
-    When #46 adds `ProgressKey`, the check compares the key instead of the game id.
+    #46 kept this check on the game id: the owner is not a part of the progress, and it lives in the key of the repository (decision 66).
     `keeps(record)` tells whether the progress keeps a record as its high score or as the result of its level.
     Since #168 `starsOf(levelId: LevelId): Stars | undefined` gives the stars of the best result of a level, or `undefined` when the progress keeps no result of it.
     It asks each level record with `ProgressRecord.starsOf(levelId)`, which gives the stars only for the level of the record, and `ListLevels` asks it (decision 58).
-    `IProgressModel` is the Strategy that turns a result into progress: `record(result, progress)` records the `GameResult` in the `GameProgress` of its game and returns nothing, as `IGameRules.apply()` changes a state in place.
+    `IProgressModel` is the Strategy that turns a result into progress: `record(result, progress)` records the `GameResult` in the `GameProgress` of its game and returns nothing, as `BaseGameRules.apply()` changes a state in place.
     `HighScoreProgress` records the score of a game with no levels with `recordScore()`, and `LevelProgress` records the result of a level, with the stars of the star rule of its level (`IStarsByMoves` or `IStarsByMovesAndTime`, #424), with `recordLevel()`.
     No model reads a field of `GameResult` or `ProgressRecord`, and no model compares a number: the value objects answer.
     `ProgressRepository`, `SaveProgress` and `LocalProgressRepository` exist since #164 (decision 57).
@@ -1889,9 +1907,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     View 4 and view 3.3.
 57. **The repository of the progress and its saved shape (#164, proposal).**
     `ProgressRepository` in `src/application/ports/progress-repository.ts` is the output port and the repository of the progress boundary of decision 56.
-    `load(gameId: GameId): Promise<GameProgress | undefined>` gives back the whole root, or `undefined` when the game has no saved progress, and `save(progress: GameProgress): Promise<void>` saves it in place of the saved one.
+    It has `owner()`, `load(owner, gameId)` and `update(owner, gameId, change)` (decision 66).
+    `load()` gives back the whole root of the owner, or `undefined` when the game has no saved progress, and `update()` loads or starts the progress, gives it to `change` and saves it.
     `SaveProgress` in `src/application/progress/save-progress.ts` implements `UseCase<GameResult, void>`.
-    It loads the progress of its game, or starts one with `GameProgress.start()`, records the result in it with its `IProgressModel`, and saves it.
+    It reads the owner once with `owner()` and calls `update()`: the repository loads the progress of the game, or starts one with `GameProgress.start()`, the `IProgressModel` of the use case records the result in it, and the repository saves it.
     It changes one boundary, the progress (decision 52).
     A `GameResult` keeps its game id private, so `SaveProgress` takes the `GameId` of its game in its constructor with the model of that game, as `GameFactory` takes the id of its game (decision 40).
     Its response is empty: `record()` returns nothing, so the use case has no record to return.
@@ -1908,7 +1927,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A saved text that is not JSON throws a `SyntaxError`.
     Another `version`, a part of the wrong type and a value that its value object refuses throw a `RangeError`, and `SaveProgress` then writes nothing over the saved progress.
     The team confirms the saved shape and its `version` field with S3-04 of #151, «Propuesta, pendiente del equipo».
-    The composition root does not build `SaveProgress` yet, because no screen calls it (#180), and it builds one `LoadProgress` over its one `LocalProgressRepository`, which `loadProgress()` gives (decision 18, #410).
+    The composition root builds `SaveProgress` for a finished game, `ResultPresenter` calls it (#180), and the root builds one `LoadProgress` over its one `LocalProgressRepository`, which `loadProgress()` gives (decision 18, #410).
     D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325) keeps `SaveProgress` on the local repository with no session, gives the path to the backend to `SyncProgress` and its gateway port in place of the planned `ApiProgressRepository`, and adds the user to the key `progress:<game id>`. #45 and #46 change the code: since #46 the port has `owner()`, `load(owner, gameId)` and `update(owner, gameId, change)`, and `save()` is gone (decision 66).
     Since #363 (part 3 of #277) the counters of the achievements have a repository of their own.
     `AchievementCounters` in `src/domain/achievements/achievement-counters.ts` has identity and is the root of a boundary of its own, with the `GameId` of its game as identity.
@@ -2022,6 +2041,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ListAchievements` in `src/application/achievements/list-achievements.ts` implements `UseCase<ListAchievementsRequest, AchievementSummary[]>`.
     Its request has no member, and it gives one `AchievementSummary` per achievement, in the order of its list: the `id` of the achievement and `completed: boolean`.
     `Achievement` in `src/application/achievements/achievement.ts` is plain data: an `id` and an optional `AchievementGoal`.
+    The id of an `Achievement` and of an `AchievementSummary` is text, while a level has a `LevelId`.
+    A `LevelId` is a value object of the domain: the progress keeps results under it, and rules of layer 1 compare it.
+    No domain class and no goal takes an achievement id: it only names the achievement for the edge, where `AchievementsPresenter` finds its name under `achievement.<id>` in the text catalog.
     Since #326 `AchievementGoal`, `LevelsWon` and `EveryLevelWon` live in layer 1, in `src/domain/achievements/achievement-goal.ts`, and import nothing from layer 2: a goal such as «win 3 levels of Hexa Fit» holds on paper, with no software, and a domain object calls no repository (decision of the product owner of 2026-11-23).
     `AchievementGoal` is a Strategy with two queries.
     `gameId(): GameId` names the game whose data the goal reads, an identity query in the form of `LevelDefinition.levelId()`.
@@ -2063,7 +2085,6 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Option B of #406, a rule that each variant registers in `registered-games.ts`, moved three branches to layer 4.
     Option C kept the listener and wrote the rule in §12 only.
     The counters keep their own store, so a completed achievement of the counters also stays after a restart.
-    No screen saves a result yet: #180 calls `SaveProgress` from the victory screen.
     Since #172 `StartGame` starts a bundled level by its id (decision 59).
     The test of the Done when plays the three bundled Fit levels with the moves of their witness through `StartGame` and `ApplyMove`, and saves each result through `SaveProgress`, as #180 does.
     `AchievementsPresenter` in `src/adapters/achievements-presenter.ts` is the MVP presenter of the screen, in the form of `GamePresenter` (decision 55).
@@ -2091,10 +2112,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `FitState` does today (D22, #60), and #176 adds the Sort counter in the same way.
     Every level photo offers `moveCount(): Moves`.
     Lines and Merge count no moves, because no rule reads a move count for them: their score comes from cells, lines and merges (D22), they rank by `highScore` (S3-03), and `ProgressRecord` already drops the moves of a game with no levels.
-    `GameResult` gets a second way to build.
+    `GameResult` has two ways to build.
     A level result takes a `LevelId` and `Moves`, and the `ElapsedTime` of a timed game.
     An endless result takes a `Score` only.
-    Today `GameResult.of` in `src/domain/progress/progress-model.ts` requires `moves`, and #176 and #180 build the second form.
+    In `src/domain/progress/progress-model.ts`, `GameResult.of()` builds the level result and requires `moves`, and `GameResult.endless()` builds the endless result.
     The saved format does not change: `ProgressRecord` already keeps only the game id and the score for a game with no levels (decision 57), so only the construction of `GameResult` changes.
     One read path serves both games.
     `MoveResult` in `src/application/game/move-result.ts` carries the optional move count and the optional level id to the presenter, as it carries `score` and `elapsedMs`: as value objects that no use case opens (rule R-no-delivery-call).
@@ -2403,7 +2424,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     **The contract.**
     The pact holds `the stored levels`, `GET /v1/levels` with the provider state `a level is stored` of hexablock-api#151.
     It pins the shape of each level with a type matcher, so a level that the backend stores later still matches.
-    No provider state stores a broken row, so the pact does not pin `unavailable`: the unit tests of `ApiLevelRepository` and the generated type `LevelsDto` cover it.
+    Since #485 the pact pins `unavailable` too: a second interaction with the provider state `a broken level is stored`, in `test/contract/health-contract.test.ts`.
+    The unit tests of `ApiLevelRepository` and the generated type `LevelsDto` cover it as well.
     Views 3.3, 4.2 and 5, the maps of Parts 3 and 4, flow 3 and the layer view `layers-1-clean` of [layers.md](layers.md) draw the classes of #48 and #307.
 
 69. **The session aspect, `SessionAspect`, and the aspect chain of each use case (#481, #344, APP-FR-12, APP-NFR-11).**

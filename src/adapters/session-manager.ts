@@ -57,7 +57,7 @@ export class SessionManager implements SessionStore {
     await this.secrets.set(KEY, JSON.stringify(saved));
   }
 
-  // Forgets the token and keeps the owner (#46). `SyncProgress` calls it when the backend refuses
+  // Forgets the token and keeps the owner (#46). `SessionAspect` calls it when the backend refuses
   // the token. A kept text that the manager cannot read holds no owner, so the manager forgets it.
   async clear(): Promise<void> {
     const text = await this.secrets.get(KEY);
