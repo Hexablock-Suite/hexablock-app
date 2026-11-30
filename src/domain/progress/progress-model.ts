@@ -78,7 +78,7 @@ export class GameResult {
     });
   }
 
-  // The stars that `level`, a level with no timer, gives to the play of this result.
+  // The stars that `level`, whose stars count the moves only, gives to the play of this result.
   // The result gives its moves to the level, and the level answers.
   // An endless result has no moves, so it throws a RangeError.
   starsByMoves(level: IStarsByMoves): Stars {
@@ -256,8 +256,9 @@ function ranked<T>(
 // Strategy (statement §3.3, §5.1): how a game turns a result into progress.
 // The variant factory picks the model (classes.md decision 31).
 // `record()` records `result` in `progress`, the progress of the game of the result.
-// The progress is an entity, so `record()` changes it in place, as `IGameRules.apply()`
-// changes a state. A model of a game with no levels records the high score,
+// The progress is an entity, so `record()` changes it in place.
+// The protected step `apply()` of `BaseGameRules` also changes a state in place.
+// A model of a game with no levels records the high score,
 // and a model of a game with levels records the result of the level.
 export interface IProgressModel {
   record(result: GameResult, progress: GameProgress): void;
