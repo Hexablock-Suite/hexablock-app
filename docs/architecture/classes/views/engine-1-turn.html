@@ -64,7 +64,7 @@
       <h1>The turn: Template Method over Strategy</h1>
 
       <svg
-        viewBox="0 0 1040 1377"
+        viewBox="0 0 1040 1409"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="engine-turn-title engine-turn-desc"
@@ -1634,13 +1634,31 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            GameEngine is the Facade of a game (§3.3): MatchId is its identity. A game changes only
-            through tryPlay(), undo() and redo(), while currentPhase().canPlay() is true (decision
-            26).
+            GameEngine is the Facade of a game (§3.3): MatchId is its identity. start(), tryPlay(),
+            undo(), redo(), pause(), resume() and takeEvents() change a game (decision 26).
           </text>
           <text
             x="24"
             y="800"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            start() runs in any phase. tryPlay(), undo() and redo() run only while
+            currentPhase().canPlay() is true, and undo() and redo() need a move in the history.
+          </text>
+          <text
+            x="24"
+            y="816"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            pause() needs a started game. resume() and takeEvents() run at any time.
+          </text>
+          <text
+            x="24"
+            y="832"
             fill="#5b6873"
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1651,7 +1669,7 @@
           </text>
           <text
             x="24"
-            y="816"
+            y="848"
             fill="#5b6873"
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1662,7 +1680,7 @@
           </text>
           <text
             x="24"
-            y="832"
+            y="864"
             fill="#5b6873"
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1672,7 +1690,7 @@
           </text>
           <text
             x="24"
-            y="848"
+            y="880"
             fill="#5b6873"
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1682,7 +1700,7 @@
           </text>
           <text
             x="24"
-            y="864"
+            y="896"
             fill="#5b6873"
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1694,15 +1712,15 @@
           <!-- Legend -->
           <line
             x1="24"
-            y1="888"
+            y1="920"
             x2="1016"
-            y2="888"
+            y2="920"
             stroke="rgba(23,33,42,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="906"
+            y="938"
             fill="#5b6873"
             font-size="8"
             font-family="'IBM Plex Mono', monospace"
@@ -1713,16 +1731,16 @@
 
           <line
             x1="24"
-            y1="924"
+            y1="956"
             x2="52"
-            y2="924"
+            y2="956"
             stroke="#17212a"
             stroke-width="1"
             marker-start="url(#t-diamond-filled)"
           />
           <text
             x="60"
-            y="928"
+            y="960"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1731,16 +1749,16 @@
           </text>
           <line
             x1="304"
-            y1="924"
+            y1="956"
             x2="332"
-            y2="924"
+            y2="956"
             stroke="#5b6873"
             stroke-width="1"
             marker-end="url(#t-open)"
           />
           <text
             x="340"
-            y="928"
+            y="960"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1749,7 +1767,7 @@
           </text>
           <rect
             x="24"
-            y="944"
+            y="976"
             width="28"
             height="12"
             rx="2"
@@ -1759,7 +1777,7 @@
           />
           <text
             x="60"
-            y="953"
+            y="985"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1768,7 +1786,7 @@
           </text>
           <rect
             x="184"
-            y="944"
+            y="976"
             width="28"
             height="12"
             rx="2"
@@ -1779,7 +1797,7 @@
           />
           <text
             x="220"
-            y="953"
+            y="985"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1788,7 +1806,7 @@
           </text>
           <rect
             x="344"
-            y="944"
+            y="976"
             width="28"
             height="12"
             rx="2"
@@ -1799,7 +1817,7 @@
           />
           <text
             x="380"
-            y="953"
+            y="985"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1808,7 +1826,7 @@
           </text>
           <rect
             x="24"
-            y="968"
+            y="1000"
             width="28"
             height="12"
             rx="2"
@@ -1819,7 +1837,7 @@
           />
           <text
             x="60"
-            y="977"
+            y="1009"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1828,7 +1846,7 @@
           </text>
           <rect
             x="264"
-            y="968"
+            y="1000"
             width="28"
             height="12"
             rx="2"
@@ -1838,7 +1856,7 @@
           />
           <text
             x="300"
-            y="977"
+            y="1009"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"

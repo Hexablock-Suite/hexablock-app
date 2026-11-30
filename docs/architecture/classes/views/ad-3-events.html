@@ -75,9 +75,10 @@
           GameEventPublisher port of layer 2 and holding many GameEventListener objects,
           AchievementCounterListener, the first listener, which counts the events of a move of each
           game and logs each failed save of the counters (each event that counts records its own
-          count through CountsForAchievements, #406), GamePresenter and AudioManager, the audio
-          facade of layer 4, implementing GameEventListener, AudioManager playing through an
-          external SoundLibrary, and GameEventPublisher publishing GameEvent of layer 1.
+          count through CountsForAchievements, #406), and, as planned realizations, GamePresenter
+          and AudioManager, the audio facade of layer 4, implementing GameEventListener,
+          AudioManager playing through an external SoundLibrary, and GameEventPublisher publishing
+          GameEvent of layer 1.
         </desc>
         <defs>
           <marker
@@ -719,8 +720,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           The engine records its events, and ApplyMove delivers them to the port after each turn
-          (#233). AudioManager is the audio facade: it hides the sound library and honours mute
-          (APP-FR-10).
+          (#233). Today only AchievementCounterListener listens, and it drops GameEnded.
         </text>
         <text
           x="24"
@@ -729,8 +729,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          The composition root creates AudioManager once and injects it, so the app has one audio
-          manager (decision 18). The score display listens to the bus too.
+          AudioManager is planned: the audio facade will hide the sound library and honour mute
+          (APP-FR-10), and the root will create it once (decision 18).
         </text>
         <text
           x="24"
