@@ -5,7 +5,7 @@ import type { GeometryFactory } from '../geometry/geometry-factory';
 import type { RegionSize } from '../geometry/region-size';
 import type { ShapeNode } from '../geometry/shape-node';
 
-// Builder and DDD factory of the board (statement §3.3, classes.md decision 15, D9).
+// Builder of the board (statement §3.3, classes.md decision 15, D9).
 // It builds the logical structure of the board and nothing more.
 // It has two construction paths: `withRegion()` for Lines, Sort and Merge,
 // and `withFigure()` for the Fit figure. When a caller uses both paths, the last step decides.
