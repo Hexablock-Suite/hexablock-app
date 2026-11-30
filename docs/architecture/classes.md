@@ -84,6 +84,12 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
 - An italic class name or operation is abstract.
 - An underlined operation is static, for example `Score.of()`.
 - A solid line with an open arrowhead is a use: the other class is an attribute, a parameter, a return value, a local variable or a `new`. Every dependency between two layers is a use. When the class keeps the other class in an attribute, the arrow end names the attribute and its multiplicity, even when it is 1, for example `games 1`. Otherwise the line carries a verb, for example `PLAY()` or `«create»`.
+- A view draws the line of each attribute when it has a box for the class that the attribute keeps. A view adds no box only to draw a line. For example, the variant views name `Board` in their state boxes and draw no `Board` box, and view 1 joins `BoardState` to `Board` with the use `board 1` (decision 52).
+  A view also leaves a line out in these three cases, because the member already shows the whole type, and each line would repeat one attribute name:
+  - The class is only a type argument of a generic type: `applyMove: UseCase‹ApplyMoveRequest‹TMove›, MoveResult‹TCell, TCoord››` draws one line, to `UseCase`.
+  - The class is only a part of an object type, a tuple or a function type, as in `SortLevel.supply`, `FitLevelBuilder.witness`, `PieceRegister.kept` and `LevelProgress.count`.
+  - The attribute is a static instance of its own class, such as `LevelStatus.completed`.
+- Lines to one class can end in one shared arrowhead with one label when their attributes have the same name and the same multiplicity, such as `matchId 1` of the local ids in view 5. Two attributes of one class that keep the same class can share one line with two labels, such as `register 1` and `login 1` of `AccountPresenter` in flow 5.
 - A filled diamond (composition) at the end of a whole marks each part with identity that lives only inside it: `GameEngine` keeps its state and the timer of a timed game that way (decision 23).
   The other end names the attribute and its multiplicity.
   A hollow diamond (aggregation) at the end of a decorator joins it to the type that it wraps, with the label `decorate` and the multiplicity `1` at the other end.
@@ -162,7 +168,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
 
 ### View 1: the turn
 
-![The turn: GameEngine joins its parts BoardState and the timer, an ITimed, with a filled diamond, and the board and ITimed are reference boxes; BoardState declares no board;
+![The turn: GameEngine joins its parts BoardState and the timer, an ITimed, with a filled diamond, and the board and ITimed are reference boxes; BoardState declares no board member, and the use board 1 joins it to the board that each variant state keeps;
 GameEngine, the Facade of a game, runs each turn through IGameRules, whose playTurn() is the template method of BaseGameRules, and scores with IScoringPolicy, the two interfaces of the Strategy frame; GamePhase stands in the State frame, MoveHistory in the Command frame and GameEvent in the Observer frame;
 it records the GameEvent objects of its turns, and ApplyMove takes them with takeEvents(); each turn returns a Resolution, a value object that carries an Outcome, the value object with the closed set playing, victory and gameOver;
 BoardState creates BoardSnapshot, the immutable photo of the Memento pattern that the scoring reads and the undo keeps, and IScoringPolicy reads the photos through the type alias SnapshotOf; Score is the value object of the score and of the points of a turn](classes/views/engine-1-turn.png)
@@ -181,7 +187,7 @@ BoardState creates BoardSnapshot, the immutable photo of the Memento pattern tha
 
 ### View 5: wiring a variant
 
-![Wiring a variant: IVariantFactory creates the rules, piece source, scoring and board; LevelDefinition, the data of one level file, directs ILevelBuilder, the game events, the Clock and RandomSource interfaces of the engine, the MatchIdGenerator, which gives the MatchId of each new match, the local ids that keep that MatchId (the GameStateId of its state, the BoardId of its board and the LevelTimerId of the timer of a timed game), and GameFactory, the factory of a whole game, which creates the started GameEngine; GameEnded extends the abstract GameEvent, keeps its fields private and carries the final Score; two notes say why GameFactory has no line to the game events, the Clock and the RandomSource](classes/views/engine-5-factory.png)
+![Wiring a variant: IVariantFactory creates the rules, piece source, scoring and board; LevelDefinition, the data of one level file, directs ILevelBuilder, the game events, the Clock and RandomSource interfaces of the engine, the MatchIdGenerator, which gives the MatchId of each new match, the local ids that keep that MatchId (the GameStateId of its state, the BoardId of its board and the LevelTimerId of the timer of a timed game), and GameFactory, the factory of a whole game, which creates the started GameEngine; a UML note gives the order of the build steps of LevelDefinition.buildWith(): withTopology(), withSection() and build(); GameEnded extends the abstract GameEvent, keeps its fields private and carries the final Score; two notes say why GameFactory has no line to the game events, the Clock and the RandomSource](classes/views/engine-5-factory.png)
 
 ### View 6: geometry and board
 
