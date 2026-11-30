@@ -46,8 +46,8 @@
     "BoardBuilder->GeometryFactory": "Abstract Factory",
     "LinesFactory->GeometryFactory": "Abstract Factory",
     "GameEngine->GamePhase": "State",
-    "GameEngine->BoardState": "Aggregate",
-    "GameEngine->LevelTimer": "Aggregate"
+    "GameEngine->BoardState": "Facade",
+    "GameEngine->ITimed": "Facade"
   },
   "stereotypeFor": {},
   "staleMembers": [
