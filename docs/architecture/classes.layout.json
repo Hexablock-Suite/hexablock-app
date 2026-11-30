@@ -336,7 +336,7 @@
         },
         {
           "group": "usecases|planned",
-          "types": ["UpdateSettings", "SettingsStore", "TimingAspect", "Settings", "RetryAspect"]
+          "types": ["UpdateSettings", "SettingsStore", "Settings"]
         }
       ],
       "3": [
@@ -1097,7 +1097,7 @@
       "2": [
         {
           "group": "usecases|planned",
-          "types": ["UpdateSettings", "SettingsStore", "Settings", "TimingAspect", "RetryAspect"]
+          "types": ["UpdateSettings", "SettingsStore", "Settings"]
         },
         {
           "group": "usecases|src/application/game",
