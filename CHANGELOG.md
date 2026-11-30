@@ -44,6 +44,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Changed
 
+- The class views follow their notation: missing attribute lines, verbs, templates and multiplicities are fixed, a UML note gives the level build order, and classes.md says when a view leaves a line out ([#527](https://github.com/Hexablock-Suite/hexablock-app/issues/527)).
 - Docs, views and source comments say what the code does, and the business rule table has two rule types: a rule with an enterprise part and an application part is an application rule ([#512](https://github.com/Hexablock-Suite/hexablock-app/issues/512)). No code changes.
 - `docs/architecture/classes.drawio` is generated again with the generator of Hexablock-Suite/.github#14: each reference box of an aspect class carries «aspect» (`LoggingAspect` twice, `SessionAspect`), as the solid boxes do.
 - The architecture docs and views drop the tactical DDD words («aggregate root», «entity», «domain event» and the aggregate frame): `GameEngine` is the Facade of a game (§3.3) in decision 26, view 1 and the pattern tables, decision 52 lists the rules of the game boundary, D9 names `BoardBuilder` a Builder, and rule R-aggregate-rules becomes R-game-boundary; «value object» and «use case» stay ([#501](https://github.com/Hexablock-Suite/hexablock-app/issues/501)).

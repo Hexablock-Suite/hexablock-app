@@ -646,18 +646,18 @@
         <!-- Class: BoardSpace -->
         <rect
           x="72"
-          y="720"
+          y="708"
           width="484"
-          height="112"
+          height="124"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="72" y1="756" x2="556" y2="756" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="72" y1="744" x2="556" y2="744" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="314"
-          y="743"
+          y="731"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -668,14 +668,23 @@
         </text>
         <text
           x="88"
+          y="756"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + free(at: TCoord, topology: { key(c: TCoord): CoordKey }):
+        </text>
+        <text
+          x="99"
           y="768"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          + free(at: TCoord, topology: { key(c: TCoord): CoordKey }): BoardSpace&lt;TCell,
-          TCoord&gt;
+          BoardSpace&lt;TCell, TCoord&gt;
         </text>
         <text x="88" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: BoardSpace&lt;TCell, TCoord&gt;): boolean

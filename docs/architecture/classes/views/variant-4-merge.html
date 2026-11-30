@@ -336,6 +336,38 @@
           «bind» T → MergeTile
         </text>
 
+        <!-- MergeSettings keeps its MergeTile as target: use with role and multiplicity (decision 23) -->
+        <path
+          d="M 196 880 L 196 756"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#merge-open)"
+        />
+        <rect x="200" y="765" width="42" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="202"
+          y="774"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          target
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="573" y="1091" width="30" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="575"
+          y="1100"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+          letter-spacing="0.06em"
+        >
+          TAKES
+        </text>
         <!-- Class: MergeFactory (factory; a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
         <rect
           x="64"
@@ -534,16 +566,16 @@
         <rect
           x="616"
           y="448"
-          width="372"
+          width="396"
           height="192"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="616" y1="496" x2="988" y2="496" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="616" y1="496" x2="1012" y2="496" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="802"
+          x="814"
           y="466"
           fill="#5b6873"
           font-size="8"
@@ -554,7 +586,7 @@
           «value object»
         </text>
         <text
-          x="802"
+          x="814"
           y="484"
           fill="#17212a"
           font-size="12"
@@ -570,7 +602,7 @@
         <text x="632" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - toward: SlideSense
         </text>
-        <line x1="616" y1="536" x2="988" y2="536" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="616" y1="536" x2="1012" y2="536" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="632"
           y="552"
@@ -584,14 +616,20 @@
         <text x="632" y="568" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isAlong(axes: TAxis[]): boolean
         </text>
-        <text x="632" y="584" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + lineThrough(board: { line(axis: TAxis, through: TCoord):
+        <text
+          x="632"
+          y="584"
+          fill="#17212a"
+          font-size="8.6"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + lineThrough&lt;TCoord&gt;(board: { line(axis: TAxis, through: TCoord):
         </text>
         <text x="643" y="600" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Iterable&lt;TCoord&gt; }, through: TCoord): Iterable&lt;TCoord&gt;
         </text>
         <text x="632" y="616" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + fromLeadingEdge(line: TCoord[]): TCoord[]
+          + fromLeadingEdge&lt;TCoord&gt;(line: TCoord[]): TCoord[]
         </text>
         <text x="632" y="632" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: Slide&lt;TAxis&gt;): boolean
@@ -601,16 +639,16 @@
         <rect
           x="640"
           y="664"
-          width="300"
+          width="320"
           height="160"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="640" y1="712" x2="940" y2="712" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="640" y1="712" x2="960" y2="712" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="790"
+          x="800"
           y="682"
           fill="#5b6873"
           font-size="8"
@@ -621,7 +659,7 @@
           «value object»
         </text>
         <text
-          x="790"
+          x="800"
           y="700"
           fill="#17212a"
           font-size="12"
@@ -654,12 +692,12 @@
         >
           + all: SlideSense[]
         </text>
-        <line x1="640" y1="768" x2="940" y2="768" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="640" y1="768" x2="960" y2="768" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="656" y="784" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: SlideSense): boolean
         </text>
         <text x="656" y="800" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + fromLeadingEdge(line: TCoord[]): TCoord[]
+          + fromLeadingEdge&lt;TCoord&gt;(line: TCoord[]): TCoord[]
         </text>
         <text x="656" y="816" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver: ValueReceiver&lt;string&gt;): void
@@ -1079,16 +1117,16 @@
         <rect
           x="706"
           y="880"
-          width="284"
+          width="308"
           height="160"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="706" y1="928" x2="990" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="706" y1="928" x2="1014" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="848"
+          x="860"
           y="898"
           fill="#5b6873"
           font-size="8"
@@ -1099,7 +1137,7 @@
           «value object»
         </text>
         <text
-          x="848"
+          x="860"
           y="916"
           fill="#17212a"
           font-size="12"
@@ -1115,7 +1153,7 @@
         <text x="722" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - tile: TCell
         </text>
-        <line x1="706" y1="968" x2="990" y2="968" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="706" y1="968" x2="1014" y2="968" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="722"
           y="984"
@@ -1140,10 +1178,10 @@
           x="722"
           y="1016"
           fill="#17212a"
-          font-size="9"
+          font-size="8.4"
           font-family="'IBM Plex Mono', monospace"
         >
-          + appearsOn(empty: TCoord[]): [TCoord, TCell]
+          + appearsOn&lt;TCoord&gt;(empty: TCoord[]): [TCoord, TCell]
         </text>
         <text
           x="722"
@@ -1307,7 +1345,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + pick(items: T[]): T
+          + pick&lt;T&gt;(items: T[]): T
         </text>
         <text
           x="744"

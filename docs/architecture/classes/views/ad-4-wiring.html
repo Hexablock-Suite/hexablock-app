@@ -676,12 +676,24 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#7d8a94"
           stroke-width="1"
+          stroke-dasharray="4,3"
         />
         <text
+          data-requirement="APP-FR-10"
           x="128"
-          y="145"
+          y="135"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          «Sprint 4»
+        </text>
+        <text
+          x="128"
+          y="151"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -919,10 +931,10 @@
           + accountPresenter(): AccountPresenter
         </text>
         <text x="288" y="642" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - decorate(useCase: UseCase‹TRequest, TResponse›, name: string):
+          - decorate‹TRequest, TResponse›(useCase: UseCase‹TRequest, TResponse›,
         </text>
         <text x="304" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          UseCase‹TRequest, TResponse›
+          name: string): UseCase‹TRequest, TResponse›
         </text>
         <!-- Class: BoardFigure (the board figure that the player chooses, #171) -->
         <rect
@@ -1961,6 +1973,26 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Lollipop · interface or port it implements + binding
+        </text>
+        <!-- Legend: the «Sprint N» marker of a planned class -->
+        <text
+          x="320"
+          y="1978"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          «Sprint N»
+        </text>
+        <text
+          x="388"
+          y="1978"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
+          it serves
         </text>
       </svg>
     </div>

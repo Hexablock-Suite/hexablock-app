@@ -75,16 +75,17 @@
           ComboMultiplierDecorator. ComboMultiplierDecorator extends the engine ScoringDecorator,
           binding TState to LinesState. It binds no inner type, because it reads no member of
           LinesScoring, and LinesFactory wraps a LinesScoring in it (issue 427). LinesRules uses
-          LinesState as TState and PlacePiece as TMove. Lollipops show the engine interface each
-          variant class implements, with its binding. LinesState is a part of GameEngine: its own
-          GameStateId is its identity, it keeps the MatchId of its game, and it changes in place
-          only through its business methods. LinesSettings is a value object that LinesFactory
-          holds: the board size, and the shapes and the colors that a draw picks from. LinesFactory
-          also holds the RandomSource of the root, and each match draws a new Seed from it. Streak,
-          LineCount and CellCount are the three counts of the last placement that LinesState keeps:
-          value objects that give their points as a Score. A PlacePiece names its tray piece with a
-          TrayPosition (issue 232). ComboFactor is the combo multiplier lines + streak - 1: Streak
-          builds it from the lines, and LineCount applies it to its line bonus (issue 427).
+          LinesState as TState and PlacePiece as TMove. LinesState keeps its Board as board, a
+          reference box of view 2 of Part 1. Lollipops show the engine interface each variant class
+          implements, with its binding. LinesState is a part of GameEngine: its own GameStateId is
+          its identity, it keeps the MatchId of its game, and it changes in place only through its
+          business methods. LinesSettings is a value object that LinesFactory holds: the board size,
+          and the shapes and the colors that a draw picks from. LinesFactory also holds the
+          RandomSource of the root, and each match draws a new Seed from it. Streak, LineCount and
+          CellCount are the three counts of the last placement that LinesState keeps: value objects
+          that give their points as a Score. A PlacePiece names its tray piece with a TrayPosition
+          (issue 232). ComboFactor is the combo multiplier lines + streak - 1: Streak builds it from
+          the lines, and LineCount applies it to its line bonus (issue 427).
         </desc>
         <defs>
           <marker
@@ -327,6 +328,105 @@
           IVariantFactory‹Color, TCoord, PlacePiece, LinesState›
         </text>
 
+        <!-- Streak.after() and comboFactor() take a LineCount: use with a verb -->
+        <path
+          d="M 232 920 L 232 944 L 268 944"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#lines-open)"
+        />
+        <rect x="235" y="947" width="30" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="250"
+          y="956"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          TAKES
+        </text>
+        <rect x="140" y="955" width="36" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="174"
+          y="964"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+          letter-spacing="0.06em"
+        >
+          BUILDS
+        </text>
+        <rect x="344" y="979" width="41" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="346"
+          y="988"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+          letter-spacing="0.06em"
+        >
+          APPLIES
+        </text>
+        <!-- LinesState keeps its Board as board: use with role and multiplicity (decisions 23 and 52) -->
+        <path
+          d="M 44 534 L 44 640"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#lines-open)"
+        />
+        <rect x="48" y="616" width="38" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="50"
+          y="625"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          board
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <!-- Reference box: Board, detailed in part 1 · view 2 -->
+        <rect
+          x="36"
+          y="640"
+          width="160"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="116"
+          y="654"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          PART 1 · VIEW 2
+        </text>
+        <text
+          x="116"
+          y="670"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          Board
+        </text>
         <!-- Class: PlacePiece (value object, decision 43) -->
         <rect
           x="292"
@@ -372,13 +472,13 @@
           + PlacePiece(position: TrayPosition, at: TCoord)
         </text>
         <text x="308" y="464" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + pieceIn(tray: TPiece[]): TPiece | undefined
+          + pieceIn&lt;TPiece&gt;(tray: TPiece[]): TPiece | undefined
         </text>
         <text x="308" y="480" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + trayWithout(tray: TPiece[]): TPiece[]
+          + trayWithout&lt;TPiece&gt;(tray: TPiece[]): TPiece[]
         </text>
         <text x="308" y="496" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + cells(piece: Piece&lt;TCell, TCoord&gt;, board:
+          + cells&lt;TCell&gt;(piece: Piece&lt;TCell, TCoord&gt;, board:
         </text>
         <text x="319" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ReadonlyBoard&lt;TCell, TCoord&gt;): TCoord[]
@@ -987,13 +1087,6 @@
           marker-end="url(#lines-open)"
         />
         <!-- Streak passes its length to LineCount for the combo bonus: use -->
-        <polyline
-          points="248,840 268,840"
-          fill="none"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#lines-open)"
-        />
         <!-- Arrow labels of the counts and the tray position: role on the left of the arrowhead, multiplicity on the right (decision 23) -->
         <rect x="180" y="740" width="36" height="12" rx="2" fill="#f9f4dc" />
         <text
@@ -1285,16 +1378,16 @@
         <rect
           x="712"
           y="760"
-          width="280"
-          height="176"
+          width="292"
+          height="192"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="712" y1="808" x2="992" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="808" x2="1004" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="852"
+          x="858"
           y="778"
           fill="#5b6873"
           font-size="8"
@@ -1305,7 +1398,7 @@
           «value object»
         </text>
         <text
-          x="852"
+          x="858"
           y="796"
           fill="#17212a"
           font-size="12"
@@ -1318,7 +1411,7 @@
         <text x="728" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - index: number
         </text>
-        <line x1="712" y1="832" x2="992" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="832" x2="1004" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="728"
           y="848"
@@ -1333,15 +1426,18 @@
           + equals(other: TrayPosition): boolean
         </text>
         <text x="728" y="880" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + pieceIn(tray: TPiece[]): TPiece | undefined
+          + pieceIn&lt;TPiece&gt;(tray: TPiece[]):
         </text>
-        <text x="728" y="896" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + trayWithout(tray: TPiece[]): TPiece[]
+        <text x="739" y="896" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          TPiece | undefined
         </text>
         <text x="728" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + missingPiece(): RangeError
+          + trayWithout&lt;TPiece&gt;(tray: TPiece[]): TPiece[]
         </text>
         <text x="728" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + missingPiece(): RangeError
+        </text>
+        <text x="728" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + misfitAt(at: CoordKey): RangeError
         </text>
 
@@ -1584,6 +1680,26 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Use · attribute, parameter, return, local or new
+        </text>
+        <rect
+          x="424"
+          y="1358"
+          width="28"
+          height="12"
+          rx="2"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="460"
+          y="1368"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Reference box · detailed in another view
         </text>
         <rect
           x="24"

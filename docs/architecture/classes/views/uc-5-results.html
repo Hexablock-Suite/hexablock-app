@@ -249,6 +249,26 @@
           BUILDS
         </text>
 
+        <!-- MoveResult keeps the failed deliveries: use with role and multiplicity (decision 23) -->
+        <path
+          d="M 680 520 L 996 520 L 996 72 L 920 72 L 920 92"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucresult-open)"
+        />
+        <rect x="822" y="77" width="90" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="824"
+          y="86"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          failedDeliveries
+          <tspan font-weight="600">*</tspan>
+        </text>
         <!-- Reference box: UseCase, detailed in view 3.1 -->
         <rect
           x="80"
@@ -452,7 +472,7 @@
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          CODE
+          code 1
         </text>
 
         <!-- Class: FailureCode (enumeration, issue #322, decision 62) -->

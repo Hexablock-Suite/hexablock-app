@@ -609,6 +609,66 @@
         >
           CREATES
         </text>
+        <!-- LocalProgressRepository keeps the optional SessionStore that gives the owner: use with role and multiplicity (decision 23) -->
+        <path
+          d="M 720 420 L 736 420 L 736 992 L 780 992"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#flowsave-open)"
+        />
+        <rect x="712" y="977" width="66" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="776"
+          y="986"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+        >
+          sessions
+          <tspan font-weight="600">0..1</tspan>
+        </text>
+        <!-- GameProgress keeps zero or one ProgressRecord as its high score -->
+        <path
+          d="M 640 1268 L 640 1288 L 1100 1288 L 1100 1184"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#flowsave-open)"
+        />
+        <rect x="1027" y="1289" width="71" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="1096"
+          y="1298"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+        >
+          highScore
+          <tspan font-weight="600">0..1</tspan>
+        </text>
+        <!-- GameProgress keeps the ProgressRecord of each level -->
+        <path
+          d="M 600 1268 L 600 1308 L 1180 1308 L 1180 1184"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#flowsave-open)"
+        />
+        <rect x="1121" y="1295" width="57" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="1176"
+          y="1304"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+        >
+          levels
+          <tspan font-weight="600">0..*</tspan>
+        </text>
         <!-- Class: VictoryScreen (component, route) -->
         <rect
           x="60"
@@ -1790,7 +1850,7 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1480"
+          y1="1452"
           x2="1216"
           y2="1452"
           stroke="rgba(23,33,42,0.10)"
