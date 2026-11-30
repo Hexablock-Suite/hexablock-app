@@ -201,6 +201,59 @@ describe('GameProgress', () => {
     expect(progress.starsOf(LevelId.of('l1'))?.equals(Stars.of(1))).toBe(true);
     expect(progress.starsOf(LevelId.of('l2'))).toBeUndefined();
   });
+
+  // Issue #522: a level result has a level id and stars, and a high score has no level id.
+  // No use case builds another record, so the tests give it to the progress.
+  const withOneOfEach = () => {
+    const progress = GameProgress.start(gameId);
+    progress.recordScore(highScore(35));
+    progress.recordLevel(levelRecord('l1', 1, 9, 1000));
+    return progress;
+  };
+  const recordOf = (values: { levelId?: string; stars?: number }) =>
+    ProgressRecord.of({
+      gameId,
+      score: Score.of(90),
+      levelId: values.levelId === undefined ? undefined : LevelId.of(values.levelId),
+      stars: values.stars === undefined ? undefined : Stars.of(values.stars),
+    });
+
+  it.each<{ levelId?: string; stars?: number }>([
+    { stars: 3 },
+    { levelId: 'l2' },
+    { levelId: 'l1' },
+    {},
+  ])(
+    'should_throw_a_range_error_and_keep_the_progress_when_a_level_result_has_no_level_id_or_no_stars',
+    (values) => {
+      const progress = withOneOfEach();
+      const refused = recordOf(values);
+
+      expect(() => progress.recordLevel(refused)).toThrow(
+        new RangeError('A level result needs a level id and stars.'),
+      );
+
+      expect(sameContent(progress, withOneOfEach())).toBe(true);
+      expect(progress.keeps(refused)).toBe(false);
+    },
+  );
+
+  it.each<{ levelId?: string; stars?: number }>([{ levelId: 'l1', stars: 3 }, { levelId: 'l1' }])(
+    'should_throw_a_range_error_and_keep_the_progress_when_a_high_score_has_a_level_id',
+    (values) => {
+      const progress = withOneOfEach();
+      const fresh = GameProgress.start(gameId);
+      const refused = recordOf(values);
+      const refusal = new RangeError('A high score has no level id.');
+
+      expect(() => progress.recordScore(refused)).toThrow(refusal);
+      expect(() => fresh.recordScore(refused)).toThrow(refusal);
+
+      expect(sameContent(progress, withOneOfEach())).toBe(true);
+      expect(sameContent(fresh, GameProgress.start(gameId))).toBe(true);
+      expect(progress.keeps(refused)).toBe(false);
+    },
+  );
 });
 
 // Done when of issue #156: a test records two results in each model, and the best one stays.

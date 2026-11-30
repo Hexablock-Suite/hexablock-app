@@ -150,16 +150,27 @@ export class FitState<TCoord> implements BoardState<PieceId, TCoord> {
       .filter((id) => this.placements.has(id));
   }
 
-  // Puts the piece on the cells of `placement`. The rules check the move before.
-  // An unknown piece, or a cell outside the figure, throws a RangeError before any change.
+  // Puts a tray piece on the cells of `placement`.
+  // It refuses an unknown piece and a piece that is already on the figure.
+  // It also refuses a cell outside the figure and a cell that another piece holds.
+  // Each refusal throws a RangeError before any change.
   place(id: PieceId, placement: Placement<TCoord>): void {
     const piece = this.pieceOf(id);
+    if (this.placements.has(id)) {
+      throw new RangeError('The piece is already on the figure.', { cause: id });
+    }
     const cells = placement.cells(piece, this.board);
     for (const c of cells) {
       if (!this.board.contains(c)) {
         throw new RangeError('The coordinate is outside the board.', {
           cause: this.board.key(c),
         });
+      }
+    }
+    // The piece is off the figure, so another piece holds each occupied cell.
+    for (const c of cells) {
+      if (this.board.occupantAt(c) !== undefined) {
+        throw new RangeError('Another piece holds the cell.', { cause: this.board.key(c) });
       }
     }
     for (const c of cells) this.board.occupy(c, id);

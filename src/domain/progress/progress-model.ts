@@ -170,6 +170,16 @@ export class ProgressRecord {
     return sameOptional(this.levelId, other.levelId, (left, right) => left.equals(right));
   }
 
+  // Tells if this record has a level id. A high score has none.
+  hasLevelId(): boolean {
+    return this.levelId !== undefined;
+  }
+
+  // Tells if this record has what each level result needs: a level id and stars.
+  isLevelResult(): boolean {
+    return this.hasLevelId() && this.stars !== undefined;
+  }
+
   // The stars of this record when it is the result of the level `levelId`.
   // The record of another level and the record of a game with no levels give `undefined`.
   // A progress asks each of its records for the stars of a level (#168).

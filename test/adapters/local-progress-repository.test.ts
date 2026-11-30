@@ -324,6 +324,38 @@ describe('LocalProgressRepository', () => {
     ).rejects.toThrow(new RangeError('A star count needs a whole number of 0 or more, not -1.'));
   });
 
+  // Issue #522: the progress refuses a level result with no level id or no stars, and the
+  // repository never writes over a progress that it cannot read.
+  it('should_refuse_the_saved_progress_and_keep_the_stored_text_when_a_level_entry_has_no_level_id_and_no_stars', async () => {
+    const text = '{"version":1,"levels":[{"score":5}]}';
+    const store = new InMemoryKeyValueStore();
+    await store.set('progress:hexa-fit', text);
+    const repository = new LocalProgressRepository(store);
+    const refusal = new RangeError('A level result needs a level id and stars.');
+    const change = jest.fn();
+
+    await expect(repository.load(ProgressOwner.anonymous, FIT)).rejects.toThrow(refusal);
+    await expect(repository.update(ProgressOwner.anonymous, FIT, change)).rejects.toThrow(refusal);
+
+    expect(change).not.toHaveBeenCalled();
+    await expect(store.get('progress:hexa-fit')).resolves.toBe(text);
+  });
+
+  it('should_refuse_the_saved_progress_and_keep_the_stored_text_when_the_high_score_has_a_level_id', async () => {
+    const text = '{"version":1,"highScore":{"score":5,"levelId":"a"},"levels":[]}';
+    const store = new InMemoryKeyValueStore();
+    await store.set('progress:hexa-fit', text);
+    const repository = new LocalProgressRepository(store);
+    const refusal = new RangeError('A high score has no level id.');
+    const change = jest.fn();
+
+    await expect(repository.load(ProgressOwner.anonymous, FIT)).rejects.toThrow(refusal);
+    await expect(repository.update(ProgressOwner.anonymous, FIT, change)).rejects.toThrow(refusal);
+
+    expect(change).not.toHaveBeenCalled();
+    await expect(store.get('progress:hexa-fit')).resolves.toBe(text);
+  });
+
   it('should_refuse_the_saved_progress_when_the_saved_text_is_not_json', async () => {
     const store = new InMemoryKeyValueStore();
     await store.set('progress:hexa-fit', 'not json');

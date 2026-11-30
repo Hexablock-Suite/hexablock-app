@@ -99,8 +99,13 @@ class ScoreProgress implements IProgressModel {
   }
 }
 
+// A model of the dummy games. A level model also names the level of its game,
+// and the subscriber puts that level id in each result.
+type FakeProgressModel = IProgressModel & { readonly level?: LevelId };
+
 // A dummy level model that gives three stars to every result.
 class ThreeStarsProgress implements IProgressModel {
+  readonly level = LevelId.of('fake-level');
   record(result: GameResult, progress: GameProgress): void {
     progress.recordLevel(result.recordWith(Stars.of(3)));
   }
@@ -114,7 +119,7 @@ class ProgressSubscriber implements GameEndedReceiver {
   recorded = 0;
 
   constructor(
-    private readonly model: IProgressModel,
+    private readonly model: FakeProgressModel,
     private readonly moves: () => number,
   ) {}
 
@@ -124,7 +129,12 @@ class ProgressSubscriber implements GameEndedReceiver {
   }
 
   receive(gameId: GameId, _matchId: MatchId, _outcome: Outcome, finalScore: Score): void {
-    const result = GameResult.of({ gameId, score: finalScore, moves: Moves.of(this.moves()) });
+    const result = GameResult.of({
+      gameId,
+      score: finalScore,
+      moves: Moves.of(this.moves()),
+      levelId: this.model.level,
+    });
     this.model.record(result, this.progress);
     this.recorded += 1;
   }
@@ -158,7 +168,7 @@ const scorings = {
 function playGame(
   source: IPieceSource<FakeCell>,
   scoring: IScoringPolicy<SourceState>,
-  progress: IProgressModel,
+  progress: FakeProgressModel,
   rules: SourceRules = new SourceRules(),
 ) {
   let moves = 0;
@@ -223,7 +233,13 @@ describe('swapping the piece source, the scoring policy and the progress model',
     // The record of a level keeps the moves of the play too (issue #156).
     expect(
       byStars.progress.keeps(
-        ProgressRecord.of({ gameId, score: Score.of(36), stars: Stars.of(3), moves: Moves.of(4) }),
+        ProgressRecord.of({
+          gameId,
+          score: Score.of(36),
+          levelId: LevelId.of('fake-level'),
+          stars: Stars.of(3),
+          moves: Moves.of(4),
+        }),
       ),
     ).toBe(true);
   });

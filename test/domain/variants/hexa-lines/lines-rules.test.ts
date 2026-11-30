@@ -557,3 +557,83 @@ describe('LinesRules steps', () => {
     expect(askSteps).toBeInstanceOf(Function);
   });
 });
+
+// Issue #522: the state clears only full lines of its board, also when the caller is not
+// the rules. The rules pass only full lines, so the tests call `clearLines()` on the state.
+describe('LinesRules state refusals', () => {
+  const rowZero = [square(0, 0), square(1, 0), square(2, 0)];
+  const columnZero = [square(0, 0), square(0, 1), square(0, 2)];
+  // The row 0 of a 3 × 3 board is full. The row 1 has two filled cells and one free cell.
+  const withOneFullRow = () =>
+    linesState(squareTopology, 3, {
+      filled: [...rowZero, square(0, 1), square(1, 1)],
+      tray: [one],
+    });
+
+  // Everything that a refused list must leave unchanged.
+  function facts(state: LinesState<SquareCoord>) {
+    const photo = state.snapshot();
+    return {
+      cells: photo.boardCopy().occupiedCells(),
+      streak: photo.currentStreak(),
+      combo: photo.lastCombo(),
+      cleared: photo.lastClearedCells(),
+      score: photo.scoreSoFar(),
+    };
+  }
+
+  it.each<{ list: string; lines: SquareCoord[][] }>([
+    { list: 'a part of a full line', lines: [[square(0, 0), square(1, 0)]] },
+    {
+      list: 'the filled cells of a line with a free cell',
+      lines: [[square(0, 1), square(1, 1)]],
+    },
+    { list: 'cells of two lines', lines: [[square(0, 0), square(1, 0), square(1, 1)]] },
+    { list: 'a full line and one more cell', lines: [[...rowZero, square(0, 1)]] },
+    {
+      list: 'a full line with a repeated cell',
+      lines: [[square(0, 0), square(0, 0), square(1, 0)]],
+    },
+    { list: 'a line with no cell', lines: [[]] },
+    {
+      list: 'a full line, then a part of a line',
+      lines: [rowZero, [square(0, 1), square(1, 1)]],
+    },
+  ])(
+    'should_throw_a_range_error_and_keep_the_state_when_a_cleared_list_holds_a_line_that_is_not_full',
+    ({ lines }) => {
+      const state = withOneFullRow();
+      const before = facts(state);
+
+      expect(() => state.clearLines(lines)).toThrow(
+        new RangeError('A cleared line is not a full line of the board.'),
+      );
+
+      expect(facts(state)).toEqual(before);
+    },
+  );
+
+  // The combo counts distinct full lines (D24), so one line counts once.
+  it('should_throw_a_range_error_and_keep_the_state_when_a_cleared_list_names_one_line_twice', () => {
+    const state = withOneFullRow();
+    const before = facts(state);
+
+    expect(() => state.clearLines([rowZero, [...rowZero].reverse()])).toThrow(
+      new RangeError('A cleared list names one line twice.'),
+    );
+
+    expect(facts(state)).toEqual(before);
+  });
+
+  it('should_vacate_the_full_lines_when_a_cleared_list_names_their_cells_in_another_order', () => {
+    const state = linesState(squareTopology, 3, {
+      filled: [...rowZero, square(0, 1), square(0, 2), square(2, 2)],
+      tray: [one],
+    });
+
+    state.clearLines([[...columnZero].reverse(), [square(1, 0), square(2, 0), square(0, 0)]]);
+
+    expect(filledKeys(state.snapshot())).toEqual(['2,2']);
+    expect(state.snapshot().lastCombo()).toEqual(LineCount.of(2));
+  });
+});

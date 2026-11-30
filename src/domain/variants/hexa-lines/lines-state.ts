@@ -6,6 +6,7 @@ import type { GameId } from '../../shared/game-id';
 import type { GameStateId } from '../../engine/board/game-state-id';
 import type { MatchId } from '../../engine/match-id';
 import { Score } from '../../shared/score';
+import { CoordKey } from '../../engine/geometry/coord-key';
 import { CoordKeyMap } from '../../engine/geometry/coord-key-map';
 import type { Piece } from '../../engine/board/piece';
 import type { IPieceSource } from '../../engine/random/piece-source';
@@ -189,7 +190,10 @@ export class LinesState<TCoord> implements BoardState<Color, TCoord> {
   // The state keeps the vacated cells in the order of the lines and of their cells.
   // The combo is the count of lines. The streak grows by one when the count is 1 or more,
   // and it goes back to 0 when the count is 0.
-  // A line that holds a free cell, or a cell outside the board, throws a RangeError.
+  // It refuses a line that holds a free cell or a cell outside the board.
+  // It also refuses a line that is not a full line of the board, and a list that names
+  // one line twice. A list with no line is valid: the placement cleared nothing.
+  // Each refusal throws a RangeError before any change.
   // The new counts exist before the first vacated cell, so a refused count changes nothing.
   clearLines(lines: readonly (readonly TCoord[])[]): void {
     const cleared = new CoordKeyMap<TCoord>();
@@ -199,6 +203,7 @@ export class LinesState<TCoord> implements BoardState<Color, TCoord> {
       }
       cleared.set(this.board.key(c), c);
     }
+    this.checkFullLines(lines);
     const linesCleared = LineCount.of(lines.length);
     const streak = this.streak.after(linesCleared);
     const clearedCells = cleared.values();
@@ -295,6 +300,25 @@ export class LinesState<TCoord> implements BoardState<Color, TCoord> {
     return move.cells(piece, this.board);
   }
 
+  // Throws a RangeError unless each line of the list is one full line of the board,
+  // and no two lines of the list are the same line. The order of the cells does not count.
+  // A list with no line needs no walk of the board.
+  private checkFullLines(lines: readonly (readonly TCoord[])[]): void {
+    if (lines.length === 0) return;
+    const full = fullLines<TCoord>(this.board).map((line) => lineKeys(this.board, line));
+    const named: CoordKey[][] = [];
+    for (const line of lines) {
+      const keys = lineKeys(this.board, line);
+      if (!full.some((other) => CoordKey.sameKeys(other, keys))) {
+        throw new RangeError('A cleared line is not a full line of the board.');
+      }
+      if (named.some((other) => CoordKey.sameKeys(other, keys))) {
+        throw new RangeError('A cleared list names one line twice.');
+      }
+      named.push(keys);
+    }
+  }
+
   // A piece fits when each of its cells lies inside the board on a free cell.
   private fits(cells: readonly TCoord[]): boolean {
     return cells.every((c) => this.board.contains(c) && this.board.occupantAt(c) === undefined);
@@ -306,4 +330,38 @@ function checkTray(tray: readonly unknown[]): void {
   if (tray.length > TRAY_SIZE) {
     throw new RangeError(`A Lines tray holds at most ${TRAY_SIZE} pieces, not ${tray.length}.`);
   }
+}
+
+// Every distinct full line on every axis of the topology.
+// The rules clear these lines, and `clearLines()` refuses any other list (D24).
+// `GridTopology.line()` gives the cells of a line in order. It does not say at which end the walk starts.
+// So the set of the cell keys names one line (gap G107.6, issue #134).
+// The same line from either end gives the same name and counts once.
+// A line of one cell can lie on several axes. It is one cell, so it counts once (issue #140).
+// Each line keeps the cell order of the first walk that found it.
+export function fullLines<TCoord>(board: ReadonlyBoard<Color, TCoord>): TCoord[][] {
+  const seen: CoordKey[][] = [];
+  const full: TCoord[][] = [];
+  const coordinates = board.coordinates();
+  for (const axis of board.axes()) {
+    for (const through of coordinates) {
+      const line = [...board.line(axis, through)];
+      const keys = lineKeys(board, line);
+      if (seen.some((other) => CoordKey.sameKeys(other, keys))) continue;
+      seen.push(keys);
+      if (line.every((c) => board.occupantAt(c) !== undefined)) full.push(line);
+    }
+  }
+  return full;
+}
+
+// The name of one line: the topology keys of its cells, without the axis (issue #140).
+// A line of two or more cells lies on one axis, so the axis adds nothing to its name.
+// `CoordKey.sameKeys()` compares two names in any order, so the walk direction does not count.
+// A key is a value object, so no text of a key names the line (issue #246).
+function lineKeys<TCoord>(
+  board: ReadonlyBoard<Color, TCoord>,
+  line: readonly TCoord[],
+): CoordKey[] {
+  return line.map((c) => board.key(c));
 }
