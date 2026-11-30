@@ -41,12 +41,6 @@ describe('Chance', () => {
     expect(draws.map((draw) => Chance.of(1).hits(draw))).toEqual([true, true, true]);
   });
 
-  it('should_be_above_the_other_chance_when_its_value_is_higher', () => {
-    expect(Chance.of(0.2).isAbove(Chance.of(0.1))).toBe(true);
-    expect(Chance.of(0.1).isAbove(Chance.of(0.1))).toBe(false);
-    expect(Chance.of(0.1).isAbove(Chance.of(0.2))).toBe(false);
-  });
-
   it('should_refuse_a_write_when_a_caller_changes_the_chance', () => {
     const chance = Chance.of(0.1);
 

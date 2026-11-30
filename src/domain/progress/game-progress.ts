@@ -75,6 +75,9 @@ export class GameProgress {
   }
 
   // Tells if the progress keeps `record` as its high score or as the result of its level.
+  // No code of `src/` calls it. classes.md decision 26 records this exception.
+  // It is the one query that tells whether the progress keeps a record.
+  // So every field of the progress stays private.
   keeps(record: ProgressRecord): boolean {
     return (
       this.highScore?.equals(record) === true || this.levels.some((stored) => stored.equals(record))

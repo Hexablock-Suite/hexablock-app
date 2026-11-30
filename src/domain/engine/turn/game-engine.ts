@@ -71,6 +71,9 @@ export class GameEngine<
   }
 
   // Tells which phase the game is in.
+  // No code of `src/` calls it. classes.md decision 26 records this exception.
+  // It is the one public query of the phase, and the phase stays private.
+  // The written invariant of a game uses it.
   currentPhase(): GamePhase {
     return this.current;
   }

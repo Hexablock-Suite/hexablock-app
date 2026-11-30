@@ -97,12 +97,6 @@ describe('BoardShape operations', () => {
     expect(shape.coordinates()).toEqual([0, 1]);
   });
 
-  it('should_give_the_first_coordinate_when_the_shape_holds_one_coordinate_or_more', () => {
-    expect(BoardShape.of([4, 2, 0]).first()).toBe(4);
-    expect(BoardShape.of([7]).first()).toBe(7);
-    expect(squareTopology.region(RegionSize.of(1)).first().equals(square(0, 0))).toBe(true);
-  });
-
   it('should_give_one_key_for_each_coordinate_when_a_topology_names_them', () => {
     const shape = BoardShape.of([square(1, 0), square(0, 0), square(1, 0)]);
 
@@ -249,12 +243,11 @@ describe('Piece operations', () => {
     expect(new Piece(new CellNode(square(0, 0)), id).occupant()).toBe(id);
   });
 
-  it('should_keep_its_cell_when_the_piece_is_turned_moved_or_copied', () => {
+  it('should_keep_its_cell_when_the_piece_is_turned_or_moved', () => {
     const piece = domino();
 
     expect(piece.rotated(Turns.of(1), squareTopology).occupant()).toBe(RED);
     expect(piece.translated(square(1, 1), squareTopology).occupant()).toBe(RED);
-    expect(piece.clone().occupant()).toBe(RED);
   });
 });
 

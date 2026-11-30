@@ -5,8 +5,8 @@ import { CoordKey } from './coord-key';
 // A shape holds at least one coordinate. The shape has no topology, so it cannot compare
 // two coordinates by itself. `Board` finds a repeated coordinate by its topology key,
 // and `equals()` receives the topology.
-// The list is private (classes.md decision 49). A reader asks the shape for its coordinates,
-// for its first coordinate or for the keys that a topology gives them.
+// The list is private (classes.md decision 49). A reader asks the shape for its coordinates
+// or for the keys that a topology gives them.
 export class BoardShape<TCoord> {
   private constructor(private readonly cells: readonly TCoord[]) {}
 
@@ -19,11 +19,6 @@ export class BoardShape<TCoord> {
   // Each call gives a new list, so a caller cannot change the shape through it.
   coordinates(): TCoord[] {
     return [...this.cells];
-  }
-
-  // The first coordinate of the shape. A shape holds one coordinate or more, so it always exists.
-  first(): TCoord {
-    return this.cells[0] as TCoord;
   }
 
   // The key that the topology gives to each coordinate, in the order of the shape.

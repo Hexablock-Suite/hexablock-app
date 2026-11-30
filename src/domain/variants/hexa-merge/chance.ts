@@ -30,9 +30,4 @@ export class Chance {
   hits(draw: RandomDraw): boolean {
     return this.value === 1 || draw.isBelow(RandomDraw.of(this.value));
   }
-
-  // Tells if this chance is above `other`. An equal chance is not above.
-  isAbove(other: Chance): boolean {
-    return this.value > other.value;
-  }
 }

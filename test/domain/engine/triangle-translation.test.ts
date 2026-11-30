@@ -78,16 +78,6 @@ describe('Piece translation on the triangle topology double', () => {
     expect(() => new ShapeGroup<TriangleCoord>([])).toThrow('at least one child');
   });
 
-  it('should_return_an_equal_piece_when_a_piece_is_cloned', () => {
-    const piece = rhombus();
-
-    const copy = piece.clone();
-
-    expect(copy).not.toBe(piece);
-    expect(copy.coveredCoordinates()).toEqual(piece.coveredCoordinates());
-    expect(copy.occupant()).toEqual(piece.occupant());
-  });
-
   it('should_return_to_the_start_when_a_piece_rotates_a_full_turn', () => {
     const turned = rhombus().rotated(triangleTopology.fullTurn(), triangleTopology);
 
