@@ -4,8 +4,8 @@ import type { Moves } from '../shared/moves';
 import type { GameResult, IProgressModel } from './progress-model';
 import type { Stars } from './stars';
 
-// The star rule of a level with no timer (classes.md decision 36): the stars that the moves
-// of a play win. `SortLevel` implements it (D22).
+// The star rule of a level whose stars count the moves only (classes.md decision 36):
+// the stars that the moves of a play win. `SortLevel` implements it (D22).
 // The level of a variant holds its star thresholds, and the variants count in two ways,
 // so each way has its own rule (issue #424). The engine names no variant.
 export interface IStarsByMoves {
@@ -24,12 +24,13 @@ export interface IStarsByMovesAndTime {
 // and records the result of the level with its stars, its moves and its time.
 // The progress keeps the best result of each level by the order of DS-4 and DS-12.
 // The variant factory picks the star rule in `createProgressModel()` (issue #424):
-// `byMoves()` for a level with no timer, and `byMovesAndTime()` for a timed level.
+// `byMoves()` for a level whose stars count the moves only,
+// and `byMovesAndTime()` for a level whose stars also count the time.
 // So the constructor is private, and `count` asks the result for its stars by that rule.
 export class LevelProgress implements IProgressModel {
   private constructor(private readonly count: (result: GameResult) => Stars) {}
 
-  // The model of a level with no timer: the stars by the moves of each play.
+  // The model of a level whose stars count the moves only.
   static byMoves(level: IStarsByMoves): LevelProgress {
     return new LevelProgress((result) => result.starsByMoves(level));
   }

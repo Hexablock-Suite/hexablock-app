@@ -121,7 +121,8 @@ export class SortLevel implements IStarsByMoves {
 
   // The stars of a won play of this level: `starsOf()` counts the leading thresholds
   // that the moves of the play meet (D22, classes.md decision 36).
-  // A Sort level has no timer, so it takes no time (issue #424).
+  // The stars of a Sort level count the moves only (D22), so the method takes no time
+  // (issue #424). A Sort game has a timer since #46, but the time gives no star.
   starsFor(moves: Moves): Stars {
     return starsOf(SortPlay.of(moves), this.stars);
   }

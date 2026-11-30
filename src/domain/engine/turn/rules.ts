@@ -37,8 +37,8 @@ export abstract class BaseGameRules<TMove, TState> implements IGameRules<TMove, 
     return true;
   }
 
-  // Each variant writes it as a generator that walks `Board.line()`, `ring()`
-  // and `neighborhood()` and yields one valid move at a time.
+  // Each variant writes it as a generator
+  // that yields one valid move at a time.
   abstract validMoves(state: TState): Iterable<TMove>;
   protected abstract isValid(state: TState, move: TMove): boolean;
   protected abstract apply(state: TState, move: TMove): TState;
