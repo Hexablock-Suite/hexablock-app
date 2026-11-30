@@ -95,6 +95,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Fixed
 
+- The architecture pages, the class diagram, the extensibility guide, the description of the map of the use cases and the comments of four source files follow the code and the current requirements; no code changes ([#541](https://github.com/Hexablock-Suite/hexablock-app/issues/541)).
 - The Fit, Lines and Sort states and the game progress now refuse a change that breaks their rules, with a RangeError and no change; a saved level entry with no level id or no stars, or a high score with a level id, now makes the load fail and keeps the stored text ([#522](https://github.com/Hexablock-Suite/hexablock-app/issues/522)).
 - The layer, extension points and results diagrams match the code, and the diagram config composes the game with its timer ([#526](https://github.com/Hexablock-Suite/hexablock-app/issues/526)).
 - The README undo sentence, a `LoadProgress` row in `flows.md`, view 4.5 of the move mappers and the Hexa Sort screenshots with a tray of three follow the merged code ([#469](https://github.com/Hexablock-Suite/hexablock-app/issues/469)).
