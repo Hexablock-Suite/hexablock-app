@@ -86,11 +86,7 @@ The client follows Clean Architecture with four layers (statement §3.4). Every 
 
 **Layer diagram.** The image draws the four layers as concentric rings, as statement §4.2 asks: layer 4 outside and layer 1 in the center. The ports sit on the edge of layer 2. The presenters of layer 3 call the input port `UseCase`, and the adapters of layer 3 and the drivers of layer 4 implement the output ports. Every arrow points inward or stays inside one layer. [docs/architecture/layers.md](docs/architecture/layers.md) explains the diagram and says where each piece lives, and its editable source is [`docs/architecture/layers/views/layers-1-clean.html`](docs/architecture/layers/views/layers-1-clean.html).
 
-**Class diagram.** [docs/architecture/classes.md](docs/architecture/classes.md) holds the class diagram: a map of each part with every class by layer and by pattern, and small views with the members. View 1, the turn, shows the three things that the class diagram must show. Its corner boxes give the generic types in UML template notation, such as `GameEngine‹TCell, TCoord, TMove, TState›` with the bound of `TState`. Its zone gives the layer of each class, and the title of each frame names a pattern. The class view of the `ApplyMove` flow crosses the four layers: each class sits in the band of its layer, and each relation between two layers is a use or a realization that points inward. Every view follows decision 23 of classes.md: a filled diamond goes only from a whole to a part with identity that lives only inside it, such as `GameEngine` and its state, a hollow diamond joins a decorator to the type that it wraps with the label `decorate 1`, any other attribute is a use with its name and its multiplicity, and no box carries a role label of a pattern. The editable sources are the HTML files in [`docs/architecture/classes/views/`](docs/architecture/classes/views/), and [`docs/architecture/classes.drawio`](docs/architecture/classes.drawio) holds the whole model in one draw.io file. The extensibility diagram is in [Adding a fifth variant](#adding-a-fifth-variant).
-
-![View 1 of the class diagram, the turn: the generic GameEngine‹TCell, TCoord, TMove, TState› with the bound of TState in its corner box, in the zone of layer 1; GameEngine, the Facade of a game, joins its parts BoardState and LevelTimer with a filled diamond; the frames of the Strategy, State, Command and Observer patterns hold IGameRules and IScoringPolicy, GamePhase, MoveHistory and GameEvent, and the root reaches each one with a use that names the attribute and its multiplicity](docs/architecture/classes/views/engine-1-turn.png)
-
-![Class view of the ApplyMove flow: GameScreen in layer 4; GamePresenter, StateMapper, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, ApplyMoveRequest, MoveResult and the GameRepository and GameEventPublisher ports in layer 2; GameEngine, IGameRules and Board in layer 1; every relation between two layers points inward](docs/architecture/classes/views/flow-1-apply-move.png)
+**Class diagram.** The image of the whole class model and the class views are in [Class diagram](#class-diagram).
 
 **The gate.** `pnpm arch` runs [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) over `src/` and `app/` with the rules in `.dependency-cruiser.cjs`, and CI runs it inside `pnpm verify`. The rules are `domain-imports-only-domain`, `domain-no-framework`, `engine-no-variants`, `variants-isolated`, `application-imports-only-domain`, `application-no-variants`, `adapters-imports-only-inner-layers`, `only-provider-imports-root` and `no-orphans`. `test/gates/architecture-gate.test.ts` tests each rule. Rule `no-orphans` fails on a module of `src/` or `app/` that no route of `app/` reaches, so a module that only a test imports fails the gate (#433). Layer 4 keeps one import rule only: only the provider of the composition root imports the root, so a hook or a route sees the closed interface `ScreenServices` (#411). Otherwise the role of a class decides its layer ([the rule of layers 3 and 4](docs/architecture/layers.md#the-rule-of-layers-3-and-4)). A lint rule keeps `Math.random`, `Date.now` and `new Date()` out of the domain and the application layers, so time and randomness come by injection (rule R-domain-determinism).
 
@@ -101,6 +97,98 @@ The client follows Clean Architecture with four layers (statement §3.4). Every 
 The HTTP repositories follow statement §3.4 too (Q7, option A3, #404). The HTTP repositories and their DTO mapper live in layer 3, `src/adapters/api/`, next to the DTO types that `pnpm api:generate` writes there, and they reach the backend through one transport interface per resource. `ApiClient` in layer 4, `src/infrastructure/api/`, is the driver: it implements those interfaces with `openapi-fetch`. Since #45 `ApiAccountGateway` and `ApiDtoMapper` sign the player up and in through the transport interface `AccountApi`, and `SessionManager` keeps the session in the secure storage of the device through the driver interface `SecretStore`, which `DeviceSecretStore` of layer 4 implements with `expo-secure-store`. Every class that implements a port lives in layer 3, and layer 4 keeps only the frameworks and the glue code, so the rule of layers 3 and 4 has no exception ([the rule of layers 3 and 4](docs/architecture/layers.md#the-rule-of-layers-3-and-4)). See Q7 in [docs/architecture/layers.md](docs/architecture/layers.md) and decision 22 in [docs/architecture/classes.md](docs/architecture/classes.md).
 
 Two placements are still open with the professor: where the cell renderers live (Q8) and where the composition root lives (Q9). The code puts the root in `src/infrastructure/composition-root.ts` (S3-06 in #151, «Propuesta, pendiente del equipo»), and the answer to Q9 can move it. It puts the board components in `src/infrastructure/board/` (S3-07 in #151, «Propuesta, pendiente del equipo»), and the answer to Q8 can move them. Both are in [docs/architecture/layers.md](docs/architecture/layers.md).
+
+### Class diagram
+
+The class diagram of statement §4.1 is two kinds of image: one image of the whole class model, and partial class views for what that image does not show. The team has no confirmation from the professor that partial views meet §4 (APP-NFR-19). Each image is large: select it, then view it at full size, because this page shrinks it.
+
+The editable source is [`docs/architecture/classes.drawio`](docs/architecture/classes.drawio). Its page 1, `All classes`, is the whole model, and each next page holds one part. The editable sources of the views are the HTML files in [`docs/architecture/classes/views/`](docs/architecture/classes/views/). [docs/architecture/classes.md](docs/architecture/classes.md) holds every view and the design decisions. The extensibility diagram is in [Adding a fifth variant](#adding-a-fifth-variant).
+
+| Item of §4.1                                                          | Whole model image                                                                                                                                                             | Partial views below                                                                                                                                                                    |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main classes: entities, use cases, repositories, services, presenters | Every class, interface and type of the model, once, with its members                                                                                                          | Only the classes that the table of views names, and their neighbors                                                                                                                    |
+| Generic types in UML template notation                                | The dashed box at the top right of a generic class                                                                                                                            | The same box, for example on `GameEngine` in view 1                                                                                                                                    |
+| How each variant binds the generic types                              | `«bind»` lines, which name no type argument                                                                                                                                   | The four variant views: each lollipop names an engine interface with its type arguments. The table [How each variant binds the engine](#how-each-variant-binds-the-engine) says it too |
+| Inheritance and implementation                                        | A solid line and a dashed line with a hollow triangle                                                                                                                         | The same lines                                                                                                                                                                         |
+| Association                                                           | A solid line with an open arrowhead, labeled with the attribute name and its multiplicity. The legend calls it `use`. A dependency has the same solid line with another label | The same lines                                                                                                                                                                         |
+| Aggregation and composition                                           | A hollow diamond for a decorator, a filled diamond for a part that lives only inside its whole                                                                                | View 7 and view 1                                                                                                                                                                      |
+| Clean Architecture layer of each class                                | One colored band for each layer, with its name                                                                                                                                | One colored zone for each layer                                                                                                                                                        |
+| Design patterns                                                       | None. The image names no pattern: its frames carry the names of views                                                                                                         | The dashed frames and the notes of the views                                                                                                                                           |
+
+**Whole model.** Page 1 of the draw.io file. The title of the image names the commit of the code that it shows, and a dashed box marks a planned type. Use it to find a class, its members and its layer. Its lines cross, so follow one relation in a view, or open the draw.io file and hide the layer `use lines`.
+
+[![The whole class model: every class, interface and type with its members, in one band for each of the four Clean layers, with type parameter boxes and the relations between the classes](docs/architecture/classes/all-classes.png)](docs/architecture/classes/all-classes.png)
+
+**The views.** Together with the whole model image, they show the items of the table above.
+
+| View                  | Patterns that it shows                                                                            | Main classes that it shows                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, the turn           | Strategy, State, Command and Observer frames. A note names `GameEngine` the Facade: no frame does | `GameEngine`, `IGameRules`, `IScoringPolicy`, `GamePhase`, `IUndoable`, `GameEvent`, `BoardState`, `BoardSnapshot`                                    |
+| 2, board and pieces   | Iterator, Prototype, Strategy and Composite                                                       | `Board`, `GridTopology`, `Piece`, `ShapeNode`, `CellNode`, `ShapeGroup`                                                                               |
+| 3, undo and redo      | Command and Memento                                                                               | `MoveCommand`, `MoveHistory`, `RedoableHistory`, `LevelTimer`                                                                                         |
+| 5, wiring a variant   | Abstract Factory, Builder and Observer                                                            | `IVariantFactory`, `ILevelBuilder`, `GameFactory`, `GameEnded`                                                                                        |
+| 7, the rules template | Strategy, Iterator, Template Method and Decorator                                                 | `IGameRules`, `BaseGameRules`, `TimedRulesDecorator`                                                                                                  |
+| 4.2, repositories     | Adapter and Composite                                                                             | The local repositories, `CombinedLevelRepository`, `ApiLevelRepository`, `ApiProgressGateway`, `ApiClient`                                            |
+| 4.4, wiring           | The frame «Single scope»: the injection that §3.3 allows in place of a Singleton                  | `CompositionRoot`, `SessionManager`, `GameEventBus`, `InMemoryGameRepository`, `ResultPresenter`, `AccountPresenter`. `AudioManager` is planned (#50) |
+| `ApplyMove` flow      | Strategy, in a note. It shows the four layers                                                     | `GameScreen`, `GamePresenter`, `ApplyMove`, `GameRepository`, `GameEngine`                                                                            |
+| The four variants     | Abstract Factory and Strategy. Decorator in Lines, Builder in Fit and Sort                        | The state, rules, scoring and factory of each variant. The Sort and Fit levels and builders, and the bounded generic of Merge                         |
+
+**What no view below shows.** The whole model image has these classes with their members, but it names no pattern for them:
+
+- the use cases other than `ApplyMove`. View 4.4 shows `SyncProgress` as a reference box only;
+- the presenters other than `GamePresenter`, `ResultPresenter` and `AccountPresenter`;
+- the geometry family, and the classes of the piece sources and of the progress of the engine;
+- the cell renderers and move mappers of layer 3, and the listener of the game events. No view below frames the Strategy of `StateMapper`.
+
+[classes.md](docs/architecture/classes.md) draws them in its other views. No image draws an association with a line style of its own: only the label tells it from a dependency. No box carries a role label of a pattern, and no view writes the word Singleton as a frame title. In every view, a filled diamond goes only from a whole to a part with identity that lives only inside it, a hollow diamond joins a decorator to the type that it wraps with the label `decorate 1`, and any other attribute is a use with its name and its multiplicity (decision 23 of classes.md). The class view of the `ApplyMove` flow crosses the four layers: each class sits in the band of its layer, and each relation between two layers is a use or a realization that points inward. It marks one planned operation with its sprint.
+
+**View 1, the turn.**
+
+[![View 1 of the class diagram, the turn: the generic GameEngine‹TCell, TCoord, TMove, TState› with the bound of TState in its corner box, in the zone of layer 1; GameEngine, the Facade of a game, joins its parts BoardState and its timer, an ITimed, with a filled diamond; the frames of the Strategy, State, Command and Observer patterns hold IGameRules and IScoringPolicy, GamePhase, IUndoable and GameEvent, and the root reaches each one with a use that names the attribute and its multiplicity](docs/architecture/classes/views/engine-1-turn.png)](docs/architecture/classes/views/engine-1-turn.png)
+
+**View 2, board and pieces.**
+
+[![View 2: Board in the Iterator and Prototype frame, GridTopology in the Strategy frame, and ShapeNode, CellNode and ShapeGroup in the Composite frame](docs/architecture/classes/views/engine-2-board.png)](docs/architecture/classes/views/engine-2-board.png)
+
+**View 3, undo and redo.**
+
+[![View 3: MoveCommand, MoveHistory and RedoableHistory in the Command and Memento frame, with the undo, redo and timer capabilities](docs/architecture/classes/views/engine-3-history.png)](docs/architecture/classes/views/engine-3-history.png)
+
+**View 5, wiring a variant.**
+
+[![View 5: IVariantFactory in the Abstract Factory frame, ILevelBuilder in the Builder frame, GameEvent and GameEnded in the Observer frame, and GameFactory with the match ids](docs/architecture/classes/views/engine-5-factory.png)](docs/architecture/classes/views/engine-5-factory.png)
+
+**View 7, the rules template.**
+
+[![View 7: BaseGameRules implements IGameRules in the Template Method frame, and TimedRulesDecorator wraps IGameRules in the Decorator frame with an aggregation](docs/architecture/classes/views/engine-7-rules.png)](docs/architecture/classes/views/engine-7-rules.png)
+
+**View 4.2, repositories.**
+
+[![View 4.2: the repositories and gateways of layer 3 in the Adapter frame, over the driver interfaces that layer 4 implements and the ports of layer 2 that they implement](docs/architecture/classes/views/ad-2-repositories.png)](docs/architecture/classes/views/ad-2-repositories.png)
+
+**View 4.4, wiring.**
+
+[![View 4.4: CompositionRoot in the single scope frame creates the drivers and the adapters, across layers 4, 3 and 2](docs/architecture/classes/views/ad-4-wiring.png)](docs/architecture/classes/views/ad-4-wiring.png)
+
+**The `ApplyMove` flow, across the four layers.**
+
+[![Class view of the ApplyMove flow: GameScreen in layer 4; GamePresenter, StateMapper, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, ApplyMoveRequest, MoveResult and the GameRepository and GameEventPublisher ports in layer 2; GameEngine, IGameRules and Board in layer 1; every relation between two layers points inward](docs/architecture/classes/views/flow-1-apply-move.png)](docs/architecture/classes/views/flow-1-apply-move.png)
+
+**Hexa Lines.**
+
+[![Hexa Lines view: LinesRules, LinesScoring and LinesFactory with the type arguments of each engine interface, and ComboMultiplierDecorator that binds ScoringDecorator](docs/architecture/classes/views/variant-1-lines.png)](docs/architecture/classes/views/variant-1-lines.png)
+
+**Hexa Fit.**
+
+[![Hexa Fit view: FitRules, FitScoring and FitFactory with the type arguments of each engine interface, and FitLevelBuilder that builds FitLevel](docs/architecture/classes/views/variant-2-fit.png)](docs/architecture/classes/views/variant-2-fit.png)
+
+**Hexa Sort.**
+
+[![Hexa Sort view: SortRules, SortScoring and SortFactory with the type arguments of each engine interface, and SortLevelBuilder that builds SortLevel](docs/architecture/classes/views/variant-3-sort.png)](docs/architecture/classes/views/variant-3-sort.png)
+
+**Hexa Merge.**
+
+[![Hexa Merge view: MergeRules, MergeScoring and MergeFactory with the type arguments of each engine interface, and the bounded generic over IMergeable](docs/architecture/classes/views/variant-4-merge.png)](docs/architecture/classes/views/variant-4-merge.png)
 
 ## Generic Engine
 
@@ -247,7 +335,7 @@ A new variant adds classes and data. It changes no engine file, no other variant
 
 ## Design Patterns
 
-The fourteen patterns of statement §3.3 all appear in the design (D14). Each row names the requirement behind the pattern and the quality it protects: what breaks if the pattern is missing. The code starts in sprint 1 of [docs/ROADMAP.md](docs/ROADMAP.md). Each link points to the design view in [docs/architecture/classes.md](docs/architecture/classes.md#patterns), and each row links its source file after `code:`, or says `none yet` until the code lands.
+The fourteen patterns of statement §3.3 all appear in the design (D14). Each row names the requirement behind the pattern and the quality it protects: what breaks if the pattern is missing. The code starts in sprint 1 of [docs/ROADMAP.md](docs/ROADMAP.md). Each link points to the design view in [docs/architecture/classes.md](docs/architecture/classes.md#patterns), and each row links its source file after `code:`, or says `none yet` until the code lands. [Code fragments](#code-fragments) shows one fragment for each row.
 
 | Pattern          | Classes                                                                                                                              | Reason                                                                                                                                                                                                                                                                                           | Quality protected          | Design                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -271,6 +359,298 @@ Notes on the decided design:
 
 - **Iterator in two more places.** `IPieceSource<TPiece>` is a Strategy and an Iterator: it has `hasNext()`, `take()` and `[Symbol.iterator]()`, so a caller reads pieces with `for...of`. `SeededPieceSource` never ends, and `FixedListPieceSource` ends after its last piece (decision 32). A source is a value object: `take()` returns the piece and the next source as the pair `[piece, rest]`, and no operation changes the source, so a second `for...of` gives the same pieces (decision 51). A variant state holds its source and keeps `rest` in its place after a draw. The state, its photo and its copy share the source with no `clone()`, so the rollback of a turn covers the source ([decision 31](docs/architecture/classes.md#decisions-to-check-with-the-team)). `IGameRules.validMoves(state): Iterable<TMove>` yields one valid move at a time (decision 33).
 - **Memento inside Command.** Memento is not one of the fourteen patterns of §3.3, so the class diagram names it inside the Command row (decision 34). `MoveHistory` keeps the commands and never reads the state inside them.
+
+### Code fragments
+
+One fragment for each row of the table, as statement §3.3 asks. Each fragment is a run of whole lines of one file of `src/`, so a comment inside it can name more than the lines show, and a fragment that starts a class can stop before the class ends. `test/docs/pattern-fragments.test.ts` fails when a fragment differs from its file, or when a row has no fragment.
+
+#### Strategy
+
+`GameEngine` depends only on `IGameRules`. Each variant factory gives its own rules through `createRules()`. From [`rules.ts`](src/domain/engine/turn/rules.ts):
+
+```ts
+export interface IGameRules<TMove, TState> {
+  // The valid moves, one at a time, as a lazy sequence (classes.md decision 33).
+  validMoves(state: TState): Iterable<TMove>;
+  playTurn(state: TState, move: TMove): Resolution;
+}
+```
+
+#### Abstract Factory
+
+One interface creates the whole family of a game. `LinesFactory`, `FitFactory`, `SortFactory` and `MergeFactory` implement it. From [`variant-factory.ts`](src/domain/engine/factory/variant-factory.ts):
+
+```ts
+export interface IVariantFactory<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+  TPiece = Piece<TCell, TCoord>,
+> {
+  isFor(gameId: GameId): boolean;
+  createRules(): IGameRules<TMove, TState>;
+  createTimer(matchId: MatchId): LevelTimer | undefined;
+  createScoring(): IScoringPolicy<TState>;
+  createPieceSource(): IPieceSource<TPiece> | undefined;
+  createBoard(boardId: BoardId): Board<TCell, TCoord>;
+  createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId): TState;
+  createHistory(): IUndoable<TMove, SnapshotOf<TState>> | undefined;
+  createProgressModel(): IProgressModel;
+}
+```
+
+#### Template Method
+
+`playTurn()` fixes the order of the turn: validate, apply, resolve and evaluate. Each variant rules class writes those four steps. From [`rules.ts`](src/domain/engine/turn/rules.ts):
+
+```ts
+export abstract class BaseGameRules<TMove, TState> implements IGameRules<TMove, TState> {
+  playTurn(state: TState, move: TMove): Resolution {
+    if (!this.isValid(state, move)) return Resolution.rejected();
+    const next = this.apply(state, move);
+    const resolution = this.resolve(next);
+    // A move that `resolve()` rejects ends no game, so `evaluate()` does not run.
+    if (!resolution.wasAccepted()) return resolution;
+    return resolution.evaluated(this.evaluate(next));
+  }
+```
+
+#### State
+
+Each phase is a class. A paused game refuses every move and undo through the methods that it inherits from `RefusingPhase`, and `resume()` leads back to the playing phase. From [`game-phase.ts`](src/domain/engine/turn/game-phase.ts):
+
+```ts
+export class PausedPhase extends RefusingPhase {
+  static readonly instance = new PausedPhase();
+  private constructor() {
+    super('paused');
+  }
+  after(): GamePhase {
+    return this;
+  }
+  pause(): GamePhase {
+    return this;
+  }
+  resume(): GamePhase {
+    return PlayingPhase.instance;
+  }
+}
+```
+
+#### Command
+
+One saved move is one command. `undo()` and `redo()` give a photo back to the engine through `restore`. From [`move-command.ts`](src/domain/engine/history/move-command.ts):
+
+```ts
+export class MoveCommand<TMove, TMemento> {
+  constructor(
+    private readonly move: TMove,
+    private readonly before: TMemento,
+    private readonly after: TMemento,
+    private readonly restore: (memento: TMemento) => void,
+  ) {}
+
+  undo(): void {
+    this.restore(this.before);
+  }
+
+  redo(): void {
+    this.restore(this.after);
+  }
+}
+```
+
+#### Memento
+
+The photo keeps its fields private. A state asks `isPhotoOf()` before it takes a photo back. From [`board-state.ts`](src/domain/engine/board/board-state.ts):
+
+```ts
+export abstract class BoardSnapshot<TCell, TCoord, TAxis extends GridAxis = GridAxis> {
+  protected constructor(
+    private readonly stateId: GameStateId,
+    private readonly matchId: MatchId,
+    private readonly board: ReadonlyBoard<TCell, TCoord, TAxis>,
+    private readonly score: Score,
+  ) {}
+
+  // True when this is a photo of the state `state`. A state asks it before it takes a photo back.
+  isPhotoOf(state: GameStateId): boolean {
+    return this.stateId.equals(state);
+  }
+```
+
+#### Prototype
+
+`Board.clone()` builds a new board and clones each space, so a change to the copy leaves the original as it was. The two boards share the cell values. From [`board.ts`](src/domain/engine/board/board.ts):
+
+```ts
+  clone(): Board<TCell, TCoord, TAxis> {
+    const copy = new Board<TCell, TCoord, TAxis>(this.identity, this.shape, this.topology);
+    for (const [key, space] of this.content.entries()) copy.content.set(key, space.clone());
+    return copy;
+  }
+```
+
+#### Composite
+
+A `ShapeGroup` is a `ShapeNode` that holds `ShapeNode` children. It answers `cells()` through its children, as every operation of the group does. From [`shape-node.ts`](src/domain/engine/geometry/shape-node.ts):
+
+```ts
+export class ShapeGroup<TCoord> implements ShapeNode<TCoord> {
+  private readonly children: readonly ShapeNode<TCoord>[];
+
+  constructor(children: readonly ShapeNode<TCoord>[]) {
+    if (children.length === 0) throw new RangeError('A shape group holds at least one child.');
+    this.children = Object.freeze([...children]);
+  }
+
+  cells(): TCoord[] {
+    return this.children.flatMap((child) => child.cells());
+  }
+
+  // The sum of the areas of the children. A group holds at least one child.
+  area(): Area {
+    return this.children.map((child) => child.area()).reduce((sum, area) => sum.plus(area));
+  }
+```
+
+#### Iterator
+
+A caller walks a line, a ring or the neighbors of a cell. The board gives only coordinates inside its shape and shows no field. From [`board.ts`](src/domain/engine/board/board.ts):
+
+```ts
+  // A line through a coordinate outside the shape is empty.
+  *line(axis: TAxis, through: TCoord): Iterable<TCoord> {
+    if (!this.contains(through)) return;
+    yield* this.topology.line(axis, through, (c) => this.contains(c));
+  }
+
+  *ring(center: TCoord, radius: Radius): Iterable<TCoord> {
+    for (const c of this.topology.ring(center, radius)) {
+      if (this.contains(c)) yield c;
+    }
+  }
+
+  *neighborhood(c: TCoord): Iterable<TCoord> {
+    for (const n of this.topology.neighbors(c)) {
+      if (this.contains(n)) yield n;
+    }
+  }
+```
+
+#### Decorator
+
+`TimedRulesDecorator` implements `IGameRules`, wraps another `IGameRules` and times the game around its turns. From [`timed-rules-decorator.ts`](src/domain/engine/turn/timed-rules-decorator.ts):
+
+```ts
+export class TimedRulesDecorator<TMove, TState> implements IGameRules<TMove, TState> {
+  constructor(
+    private readonly inner: IGameRules<TMove, TState>,
+    private readonly timer: LevelTimer,
+  ) {}
+
+  validMoves(state: TState): Iterable<TMove> {
+    return this.inner.validMoves(state);
+  }
+
+  playTurn(state: TState, move: TMove): Resolution {
+    const resolution = this.inner.playTurn(state, move);
+    if (!resolution.wasAccepted()) return resolution;
+    this.timer.start();
+    if (resolution.endsTheGame()) this.timer.stop();
+    return resolution;
+  }
+}
+```
+
+#### Builder
+
+Each step returns the builder, and only `build()` returns the level. `FitLevelBuilder` and `SortLevelBuilder` implement it. From [`level-builder.ts`](src/domain/progress/level-builder.ts):
+
+```ts
+export interface ILevelBuilder<TLevel> {
+  withTopology(topology: TopologyId): ILevelBuilder<TLevel>;
+  withSection(section: unknown): ILevelBuilder<TLevel>;
+  build(): TLevel;
+}
+```
+
+#### Observer
+
+`GameEventBus` gives each event to every subscribed listener. A listener that throws does not stop the others. From [`game-event-bus.ts`](src/adapters/game-event-bus.ts):
+
+```ts
+  publish(event: GameEvent): void {
+    const listeners = [...this.listeners];
+    const failures: unknown[] = [];
+    for (const listener of listeners) {
+      try {
+        listener.onEvent(event);
+      } catch (failure) {
+        failures.push(failure);
+      }
+    }
+    if (failures.length > 0) {
+      throw new Error(`${failures.length} of ${listeners.length} listeners refused the event.`, {
+        cause: failures,
+      });
+    }
+  }
+```
+
+#### Adapter
+
+`ApiProgressGateway` puts the `ProgressGateway` port of the use cases over the `ProgressApi` transport, and `ApiDtoMapper` turns one shape into the other. From [`api-progress-gateway.ts`](src/adapters/api/api-progress-gateway.ts):
+
+```ts
+export class ApiProgressGateway implements ProgressGateway {
+  constructor(
+    private readonly api: ProgressApi,
+    private readonly mapper: ApiDtoMapper,
+  ) {}
+
+  async sync(session: Session, progress: GameProgress): Promise<GameProgress> {
+    const body = this.mapper.toSyncProgressDto(progress);
+    const answer = await answerOf(() => this.api.syncProgress(session.token, body));
+    return this.mapper.toGameProgress(answer);
+  }
+}
+```
+
+#### Facade
+
+One call on `GameEngine` changes the phase and the timer, and the caller sees neither part. The planned `AudioManager` (#50) has no code to show. From [`game-engine.ts`](src/domain/engine/turn/game-engine.ts):
+
+```ts
+  // A pause stops the clock of a timed game (classes.md decision 19, issue #428).
+  // The timer ignores a pause before the first turn and after the end.
+  pause(): void {
+    this.started();
+    this.current = this.current.pause();
+    this.timer?.pause();
+  }
+
+  // A resume starts the clock again. The timer ignores it when the game has no pause.
+  resume(): void {
+    this.current = this.current.resume();
+    this.timer?.resume();
+  }
+```
+
+#### Singleton
+
+The composition root creates one `SessionManager` and injects it, here into `LocalProgressRepository`. This is the single-scope injection that §3.3 allows in place of a classic Singleton. From [`composition-root.ts`](src/infrastructure/composition-root.ts):
+
+<!-- prettier-ignore -->
+```ts
+    const sessions =
+      drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
+    const local =
+      drivers.store === undefined
+        ? undefined
+        : new LocalProgressRepository(drivers.store, sessions);
+```
 
 ### Considered and not used
 
