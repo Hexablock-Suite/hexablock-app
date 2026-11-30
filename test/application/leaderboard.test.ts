@@ -156,15 +156,15 @@ describe('GetGlobalLeaderboard and GetLevelLeaderboard', () => {
     'should_fail_with_session_expired_and_keep_the_session_when_the_backend_refuses_the_token',
     async (board) => {
       const sessions = new MemorySessions(ADA);
-      const gateway = new FakeGateway(
-        new LeaderboardFailure(FailureCode.sessionExpired, 'GET answered 401.'),
-      );
+      const refusal = new LeaderboardFailure(FailureCode.sessionExpired, 'GET answered 401.');
+      const gateway = new FakeGateway(refusal);
 
       const result = await boards(sessions, gateway)
         .find(({ name }) => name === board)!
         .read();
 
       expect(codeOf(result)).toBe(FailureCode.sessionExpired);
+      expect(result.ok ? undefined : result.error.cause).toBe(refusal);
       expect(sessions.clears).toBe(0);
       await expect(sessions.read()).resolves.toBe(ADA);
     },

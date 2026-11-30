@@ -74,9 +74,9 @@
           Class diagram of layer 1 showing Board, generic over the cell, the coordinate and the axis
           class, keeping one BoardSpace for each written coordinate, using its BoardShape and taking
           its geometry from the GridTopology strategy, the ShapeNode composite of CellNode leaves
-          and ShapeGroup children, and Piece using a ShapeNode as a prototype that clones itself.
-          Board has its own identity, its BoardId, and equals() compares two boards by it. Board,
-          BoardShape and Piece keep their fields private: a reader asks an operation.
+          and ShapeGroup children, and Piece using a ShapeNode as its shape. Board has its own
+          identity, its BoardId, and equals() compares two boards by it. Board, BoardShape and Piece
+          keep their fields private: a reader asks an operation.
         </desc>
         <defs>
           <marker
@@ -187,29 +187,6 @@
         </text>
 
         <rect
-          x="560"
-          y="572"
-          width="406"
-          height="256"
-          rx="8"
-          fill="none"
-          stroke="rgba(91,104,115,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
-        />
-        <text
-          x="572"
-          y="588"
-          fill="#5b6873"
-          font-size="8"
-          font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.14em"
-        >
-          PROTOTYPE · §3.3 · D3
-        </text>
-
-        <rect
           x="72"
           y="836"
           width="916"
@@ -272,7 +249,7 @@
         <!-- Piece keeps the ShapeNode it receives as shape: use with role and multiplicity (decision 23) -->
         <line
           x1="600"
-          y1="816"
+          y1="800"
           x2="600"
           y2="864"
           stroke-width="1"
@@ -616,7 +593,7 @@
           x="72"
           y="572"
           width="360"
-          height="144"
+          height="128"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -663,9 +640,6 @@
           + coordinates(): TCoord[]
         </text>
         <text x="88" y="692" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + first(): TCoord
-        </text>
-        <text x="88" y="708" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + keys(topology: { key(c: TCoord): CoordKey }): CoordKey[]
         </text>
 
@@ -719,12 +693,12 @@
           + clone(): BoardSpace&lt;TCell, TCoord&gt;
         </text>
 
-        <!-- Class: Piece (value object; a piece of the Prototype pattern: the frame names it, decision 23) -->
+        <!-- Class: Piece (value object) -->
         <rect
           x="576"
           y="600"
           width="370"
-          height="216"
+          height="200"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -777,9 +751,6 @@
         </text>
         <text x="592" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + occupant(): TCell
-        </text>
-        <text x="592" y="804" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + clone(): Piece&lt;TCell, TCoord&gt;
         </text>
 
         <!-- Class: ShapeNode (interface of the Composite: only «interface», decision 23) -->
@@ -1073,7 +1044,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Board, Piece and BoardState implement Cloneable&lt;T&gt;: clone() copies the state for the
+          Board and BoardState implement Cloneable&lt;T&gt;: clone() copies the state for the
           scoring policy and the rollback of a turn. The undo keeps a snapshot of the state (D3).
         </text>
         <text

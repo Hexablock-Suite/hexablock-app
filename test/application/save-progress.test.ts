@@ -175,10 +175,9 @@ describe('SaveProgress', () => {
 
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect([result.error.code, result.error.message, result.error.retryable]).toEqual([
+    expect([result.error.code, result.error.message]).toEqual([
       'save-failed',
       'The device storage is full.',
-      false,
     ]);
     expect(result.error.cause).toBe(refusal);
     await expect(store.get('progress:hexa-lines')).resolves.toBeUndefined();

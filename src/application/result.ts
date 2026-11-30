@@ -37,14 +37,12 @@ export type FailureCode = (typeof FailureCode)[keyof typeof FailureCode];
 
 // The error of a failed use case (classes.md decision 28). It is a value object.
 // `code` names the failure for the presenter, and `message` explains it.
-// `retryable` has no reader yet. It stays only if issue #46 needs a retry of the sync.
 // `cause` keeps the caught value, so the log still shows a programming error.
 // An empty or blank `code` throws a `RangeError`, because the presenter reads it (G117.6).
 export class UseCaseError {
   constructor(
     readonly code: FailureCode,
     readonly message: string,
-    readonly retryable = false,
     readonly cause?: unknown,
   ) {
     if (code.trim() === '') throw new RangeError('A use case error needs a code.');
@@ -77,7 +75,7 @@ const NO_TEXT = 'The thrown value has no text.';
 // `String()` throws for a value without a prototype or with a `toString` that throws.
 // Then the message is fixed, so this function never throws for any thrown value (issue #138).
 export function caughtError(code: FailureCode, thrown: unknown): UseCaseError {
-  return new UseCaseError(code, textOf(thrown), false, thrown);
+  return new UseCaseError(code, textOf(thrown), thrown);
 }
 
 function textOf(thrown: unknown): string {

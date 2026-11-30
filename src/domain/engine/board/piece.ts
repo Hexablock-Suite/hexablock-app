@@ -1,5 +1,4 @@
 import { BoardShape } from '../geometry/board-shape';
-import type { Cloneable } from '../cloneable';
 import type { CoordKey } from '../geometry/coord-key';
 import type { GridTopology } from '../geometry/grid-topology';
 import type { ShapeNode } from '../geometry/shape-node';
@@ -11,7 +10,7 @@ import type { Turns } from '../geometry/turns';
 // The shape and the content are private (classes.md decision 49).
 // A reader asks the piece for the coordinates that it covers and for its occupant,
 // the cell that it puts on each of them (issue #234).
-export class Piece<TCell, TCoord> implements Cloneable<Piece<TCell, TCoord>> {
+export class Piece<TCell, TCoord> {
   constructor(
     private readonly shape: ShapeNode<TCoord>,
     private readonly content: TCell,
@@ -35,10 +34,6 @@ export class Piece<TCell, TCoord> implements Cloneable<Piece<TCell, TCoord>> {
   // A cell is a value, so the caller and the piece share it.
   occupant(): TCell {
     return this.content;
-  }
-
-  clone(): Piece<TCell, TCoord> {
-    return new Piece(this.shape, this.content);
   }
 
   // Two pieces are equal when they cover the same coordinates and hold an equal content.

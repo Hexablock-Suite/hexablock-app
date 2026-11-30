@@ -63,6 +63,6 @@ export class SyncProgress implements UseCase<SyncProgressRequest, void> {
     if (!(thrown instanceof SyncFailure)) {
       return Result.failure(caughtError(FailureCode.syncFailed, thrown));
     }
-    return Result.failure(new UseCaseError(thrown.code, thrown.message, false, thrown));
+    return Result.failure(new UseCaseError(thrown.code, thrown.message, thrown));
   }
 }

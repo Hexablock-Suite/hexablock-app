@@ -247,11 +247,7 @@ describe('StartGame with a locked level', () => {
     const error = errorOf(await startGame.execute({ levelId: LevelId.of('fit-03') }));
 
     expect(started).toEqual(['started', 'started']);
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'level-locked',
-      'The level is locked.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['level-locked', 'The level is locked.']);
     expect(games.current() === running).toBe(true);
   });
 

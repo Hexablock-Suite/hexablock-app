@@ -89,11 +89,7 @@ describe('RedoMove', () => {
 
     const error = errorOf(await redoMove.execute({}));
 
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'nothing-to-redo',
-      'No move can be redone.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['nothing-to-redo', 'No move can be redone.']);
     expect(factsOf(games)).toEqual(before);
   });
 
@@ -135,11 +131,7 @@ describe('RedoMove', () => {
 
     const error = errorOf(await redoMove.execute({}));
 
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'no-running-game',
-      'No game is running.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['no-running-game', 'No game is running.']);
   });
 
   it('should_return_a_redo_failed_failure_and_change_nothing_when_the_game_is_paused', async () => {
@@ -151,10 +143,9 @@ describe('RedoMove', () => {
 
     const error = errorOf(await redoMove.execute({}));
 
-    expect([error.code, error.message, error.retryable]).toEqual([
+    expect([error.code, error.message]).toEqual([
       'redo-failed',
       'The game cannot accept an undo in the paused phase.',
-      false,
     ]);
     expect(factsOf(games)).toEqual(before);
   });
