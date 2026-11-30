@@ -1909,6 +1909,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ProgressRecord` keeps its `GameId` private and has no getter of it: the record answers the query, and the progress asks it.
     The rule lives in the root, so each use case that records gets it: `SaveProgress` turns the error into a `save-failed` failure, so the repository saves nothing (decision 28), and the use cases of #180 and #46 need no check of their own.
     The check is the same for every game, so it is no branch on the game id (APP-NFR-08).
+    Since #522 `recordScore()` also refuses a record with a level id, and `recordLevel()` a record with no level id or no stars, with a `RangeError` that leaves the progress as it was.
+    The progress asks the record with `hasLevelId()` and `isLevelResult()`.
+    A saved entry that breaks one of these two rules makes the load fail, and the repository does not write over the saved text (decision 57).
     #46 kept this check on the game id: the owner is not a part of the progress, and it lives in the key of the repository (decision 66).
     `keeps(record)` tells whether the progress keeps a record as its high score or as the result of its level.
     Since #168 `starsOf(levelId: LevelId): Stars | undefined` gives the stars of the best result of a level, or `undefined` when the progress keeps no result of it.

@@ -60,7 +60,8 @@ interface SavedProgress {
 // `recordScore()` and `recordLevel()`. So the progress keeps its rules on the way back.
 // A saved text that is not JSON throws a `SyntaxError`. A saved progress of another version
 // or of the wrong shape throws a `RangeError`, and so does a value that its value object
-// refuses. The adapter never writes over a saved progress that it cannot read.
+// refuses, or a record that the progress refuses, such as a level entry with no level id.
+// The adapter never writes over a saved progress that it cannot read.
 export class LocalProgressRepository implements ProgressRepository, AnonymousProgress {
   // The last write of each key. A new write of a key waits for it.
   private readonly queues = new Map<string, Promise<void>>();
