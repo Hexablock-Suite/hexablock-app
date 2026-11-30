@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Board } from '../../../../src/domain/engine/board/board';
+import { CoordKey } from '../../../../src/domain/engine/geometry/coord-key';
 import { PlayingPhase } from '../../../../src/domain/engine/turn/game-phase';
 import { Moves } from '../../../../src/domain/shared/moves';
 import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
@@ -612,5 +613,74 @@ describe('SortRules steps', () => {
     ];
 
     expect(askSteps).toBeInstanceOf(Function);
+  });
+});
+
+// Issue #522: the state moves a run only between neighbor stacks, and never onto another
+// top color. The rules pass only such cells, so the tests call `moveRun()` on the state.
+describe('SortRules state refusals', () => {
+  // The cells 0 and 2 show red and are not neighbors. The cell 1 shows blue.
+  const redBlueRed = () =>
+    sortState({
+      board: row(4, [
+        [square(0, 0), stack('blue', 'red')],
+        [square(1, 0), stack('red', 'blue')],
+        [square(2, 0), stack('red')],
+      ]),
+      offered: [stack('green')],
+    });
+
+  // Everything that a refused move of a run must leave unchanged.
+  function facts(state: SortState<SquareCoord>) {
+    const photo = state.snapshot();
+    return {
+      cells: photo
+        .boardCopy()
+        .occupiedCells()
+        .map(([at, cell]) => [at, names(cell)]),
+      tray: trayOf(photo),
+      goals: photo.goalsReached(),
+      cleared: photo.clearedStackHeights(),
+      moves: photo.moveCount(),
+      score: photo.scoreSoFar(),
+    };
+  }
+
+  it('should_throw_a_range_error_and_keep_the_state_when_a_run_moves_to_a_cell_that_is_not_a_neighbor', () => {
+    const state = redBlueRed();
+    const before = facts(state);
+
+    // A stack with the same top color, and a cell with no stack.
+    expect(() => state.moveRun(square(0, 0), square(2, 0))).toThrow(
+      new RangeError('A run moves only to a neighbor cell.', { cause: CoordKey.of('2,0') }),
+    );
+    expect(() => state.moveRun(square(0, 0), square(3, 0))).toThrow(
+      new RangeError('A run moves only to a neighbor cell.', { cause: CoordKey.of('3,0') }),
+    );
+
+    expect(facts(state)).toEqual(before);
+  });
+
+  it('should_throw_a_range_error_and_keep_the_state_when_the_top_color_of_the_receiver_differs', () => {
+    const state = redBlueRed();
+    const before = facts(state);
+
+    expect(() => state.moveRun(square(0, 0), square(1, 0))).toThrow(
+      new RangeError('The top color of the receiver differs.', { cause: CoordKey.of('1,0') }),
+    );
+
+    expect(facts(state)).toEqual(before);
+  });
+
+  it.each<{ cell: string; receiver: [SquareCoord, ColorStack][] }>([
+    { cell: 'no stack', receiver: [] },
+    { cell: 'an empty stack', receiver: [[square(1, 0), stack()]] },
+  ])('should_move_the_run_when_the_neighbor_receiver_has_no_tile', ({ receiver }) => {
+    const state = sortState({ board: row(2, [[square(0, 0), stack('red')], ...receiver]) });
+
+    state.moveRun(square(0, 0), square(1, 0));
+
+    expect(names(state.snapshot().boardCopy().occupantAt(square(1, 0)))).toEqual(['red']);
+    expect(names(state.snapshot().boardCopy().occupantAt(square(0, 0)))).toEqual([]);
   });
 });

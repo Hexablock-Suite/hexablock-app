@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
+import { CoordKey } from '../../../../src/domain/engine/geometry/coord-key';
 import { Moves } from '../../../../src/domain/shared/moves';
 import { Score } from '../../../../src/domain/shared/score';
 import { Board } from '../../../../src/domain/engine/board/board';
@@ -25,7 +26,7 @@ import { FitRules } from '../../../../src/domain/variants/hexa-fit/fit-rules';
 import { Placement } from '../../../../src/domain/variants/hexa-fit/placement';
 import { FitState, type FitSnapshot } from '../../../../src/domain/variants/hexa-fit/fit-state';
 import { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
-import { fitStateOf } from '../../../support/variants/hexa-fit/fit-game';
+import { fitStateOf, threeDominoFitFactory } from '../../../support/variants/hexa-fit/fit-game';
 import { accepts } from '../../../support/engine/variant-game';
 import { square, squareTopology, type SquareCoord } from '../../../support/engine/square-topology';
 import {
@@ -697,5 +698,59 @@ describe('FitRules steps', () => {
     ];
 
     expect(askSteps).toBeInstanceOf(Function);
+  });
+});
+
+// Issue #522: the state refuses a placement that breaks its rules, also with no move check
+// before it. No legal game reaches these cases, so the tests call `place()` on the state.
+describe('FitRules state refusals', () => {
+  // A row of six cells with the domino `a` on the cells 1 and 2.
+  function rowWithA(): FitState<SquareCoord> {
+    const state = threeDominoFitFactory().createInitialState(MATCH_ID, STATE_ID, BOARD_ID);
+    state.place(A, Placement.of(NO_TURN, square(1, 0), squareTopology));
+    return state;
+  }
+
+  // Everything that a refused placement must leave unchanged.
+  function facts(state: FitState<SquareCoord>) {
+    const photo = state.snapshot();
+    return {
+      cells: photo.boardCopy().occupiedCells(),
+      placements: photo.piecePlacements(),
+      placed: state.placed(),
+      remaining: state.remaining(),
+      moves: photo.moveCount(),
+      score: photo.scoreSoFar(),
+    };
+  }
+
+  it('should_throw_a_range_error_and_keep_the_state_when_a_piece_is_placed_on_a_cell_that_another_piece_holds', () => {
+    const state = rowWithA();
+    const before = facts(state);
+
+    // The same two cells, then a placement whose first cell is free and whose second is not.
+    expect(() => state.place(B, Placement.of(NO_TURN, square(1, 0), squareTopology))).toThrow(
+      new RangeError('Another piece holds the cell.', { cause: CoordKey.of('1,0') }),
+    );
+    expect(() => state.place(B, Placement.of(NO_TURN, square(0, 0), squareTopology))).toThrow(
+      new RangeError('Another piece holds the cell.', { cause: CoordKey.of('1,0') }),
+    );
+
+    expect(facts(state)).toEqual(before);
+  });
+
+  it('should_throw_a_range_error_and_keep_the_state_when_a_piece_on_the_figure_is_placed_again', () => {
+    const state = rowWithA();
+    const before = facts(state);
+
+    // Free cells, and then the cells that the piece holds.
+    expect(() => state.place(A, Placement.of(NO_TURN, square(3, 0), squareTopology))).toThrow(
+      new RangeError('The piece is already on the figure.', { cause: A }),
+    );
+    expect(() => state.place(A, Placement.of(NO_TURN, square(1, 0), squareTopology))).toThrow(
+      new RangeError('The piece is already on the figure.', { cause: A }),
+    );
+
+    expect(facts(state)).toEqual(before);
   });
 });

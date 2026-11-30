@@ -441,6 +441,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    The rules decide and call these methods.
    They assign no field of a state, and the engine assigns none either; the gate `test/gates/state-writes-gate.test.ts` checks it.
    A refused input throws a `RangeError` and leaves the whole state as it was.
+   Since #522 three of these methods refuse what breaks a rule of their state, also when their caller has no check.
+   `FitState.place()` refuses a piece that is already on the figure and a cell that another piece holds.
+   `LinesState.clearLines()` refuses a line that is not a full line of the board, and a list that names one line twice; a list with no line is valid.
+   `fullLines()`, the one full-line rule, lives in `lines-state.ts`, and `LinesRules` calls it to choose the lines.
+   `SortState.moveRun()` refuses two cells that are not neighbors, which it asks `Board.neighborhood()` as `SortRules` does, and a receiver whose top color differs; a neighbor with no tile takes the run.
    One mutation style holds for every state: a state has identity and stays one object, so every business method changes the state in place and returns nothing.
    `MergeState.slide()` and `FitState.place()`, `remove()` and `countMove()` follow it too.
    The protected step `apply(state, move): TState` of `BaseGameRules` keeps its signature and returns the same state object (`IGameRules` declares only `validMoves()` and `playTurn()`, decision 21).

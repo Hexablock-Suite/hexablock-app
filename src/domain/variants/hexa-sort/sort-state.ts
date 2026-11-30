@@ -233,9 +233,11 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
   }
 
   // Moves the top run of the stack at `from` onto the stack at `to`.
-  // A cell `to` with no stack takes the run as a new stack.
-  // A cell `from` with no tile, the same cell twice, or a cell `to` outside the board
-  // throws a RangeError.
+  // A neighbor cell with no tile takes the run as a new stack.
+  // It refuses a cell `from` with no tile, the same cell twice and a cell `to` outside the board.
+  // It also refuses a cell `to` that is not a neighbor of `from`, and a stack at `to`
+  // with another top color. Each refusal throws a RangeError before any change.
+  // The board gives the neighbors, as it does for the rules (D4).
   moveRun(from: TCoord, to: TCoord): void {
     const giver = this.board.occupantAt(from);
     if (giver === undefined || giver.isEmpty()) {
@@ -245,7 +247,15 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
     if (this.board.key(from).equals(this.board.key(to))) {
       throw new RangeError('A run cannot move to its own cell.', { cause: this.board.key(to) });
     }
+    const key = this.board.key(to);
+    if (![...this.board.neighborhood(from)].some((near) => this.board.key(near).equals(key))) {
+      throw new RangeError('A run moves only to a neighbor cell.', { cause: key });
+    }
     const receiver = this.board.occupantAt(to) ?? ColorStack.empty();
+    const color = receiver.top();
+    if (color !== undefined && giver.top()?.equals(color) !== true) {
+      throw new RangeError('The top color of the receiver differs.', { cause: key });
+    }
     this.board.occupy(from, giver.withoutTopRun());
     this.board.occupy(to, receiver.withOnTop(giver.topRun()));
   }
