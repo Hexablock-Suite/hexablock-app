@@ -341,6 +341,21 @@ describe('LocalProgressRepository', () => {
     await expect(store.get('progress:hexa-fit')).resolves.toBe(text);
   });
 
+  it('should_refuse_the_saved_progress_and_keep_the_stored_text_when_the_high_score_has_a_level_id', async () => {
+    const text = '{"version":1,"highScore":{"score":5,"levelId":"a"},"levels":[]}';
+    const store = new InMemoryKeyValueStore();
+    await store.set('progress:hexa-fit', text);
+    const repository = new LocalProgressRepository(store);
+    const refusal = new RangeError('A high score has no level id.');
+    const change = jest.fn();
+
+    await expect(repository.load(ProgressOwner.anonymous, FIT)).rejects.toThrow(refusal);
+    await expect(repository.update(ProgressOwner.anonymous, FIT, change)).rejects.toThrow(refusal);
+
+    expect(change).not.toHaveBeenCalled();
+    await expect(store.get('progress:hexa-fit')).resolves.toBe(text);
+  });
+
   it('should_refuse_the_saved_progress_when_the_saved_text_is_not_json', async () => {
     const store = new InMemoryKeyValueStore();
     await store.set('progress:hexa-fit', 'not json');
