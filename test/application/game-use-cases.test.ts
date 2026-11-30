@@ -324,11 +324,7 @@ describe('StartGame and ApplyMove', () => {
 
     const error = errorOf(await startGame.execute({}));
 
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'start-failed',
-      'The level is broken.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['start-failed', 'The level is broken.']);
     expect(games.current()).toBeUndefined();
   });
 
@@ -343,10 +339,9 @@ describe('StartGame and ApplyMove', () => {
       new RangeError('The level source cannot be read.'),
     );
 
-    expect([error.code, error.message, error.retryable]).toEqual([
+    expect([error.code, error.message]).toEqual([
       'start-failed',
       'The level source cannot be read.',
-      false,
     ]);
     expect(games.current()).toBeUndefined();
   });
@@ -432,11 +427,7 @@ describe('StartGame and ApplyMove', () => {
 
     const error = errorOf(await broken.execute({}));
 
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'start-failed',
-      'The generator has no id.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['start-failed', 'The generator has no id.']);
     expect(working.games.current()).toBe(oldGame);
     expect(runningGameOf(working.games)).toEqual(before);
   });
@@ -464,11 +455,7 @@ describe('StartGame and ApplyMove', () => {
       await applyMove.execute({ move: new PlacePiece(TrayPosition.of(0), square(0, 0)) }),
     );
 
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'move-failed',
-      'The repository cannot read.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['move-failed', 'The repository cannot read.']);
   });
 
   it('should_return_a_start_failed_failure_when_the_repository_throws_on_replace', async () => {
@@ -480,11 +467,7 @@ describe('StartGame and ApplyMove', () => {
 
     const error = errorOf(await startGame.execute({}));
 
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'start-failed',
-      'The repository cannot write.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['start-failed', 'The repository cannot write.']);
   });
 
   it('should_return_a_move_rejected_failure_and_keep_the_board_when_the_rules_reject_the_move', async () => {
@@ -496,7 +479,7 @@ describe('StartGame and ApplyMove', () => {
       await applyMove.execute({ move: new PlacePiece(TrayPosition.of(0), square(9, 9)) }),
     );
 
-    expect([error.code, error.retryable]).toEqual(['move-rejected', false]);
+    expect(error.code).toBe('move-rejected');
     const after = games.running().snapshot();
     expect([after.boardCopy().occupiedCells(), after.scoreSoFar(), after.trayPieces()]).toEqual([
       before.boardCopy().occupiedCells(),
@@ -513,7 +496,7 @@ describe('StartGame and ApplyMove', () => {
       await applyMove.execute({ move: new PlacePiece(TrayPosition.of(0), square(0, 0)) }),
     );
 
-    expect([error.code, error.retryable]).toEqual(['no-running-game', false]);
+    expect(error.code).toBe('no-running-game');
   });
 
   it('should_return_a_move_failed_failure_and_throw_nothing_when_the_engine_throws', async () => {
@@ -526,7 +509,7 @@ describe('StartGame and ApplyMove', () => {
 
     const error = errorOf(await applyMove.execute({ move }));
 
-    expect([error.code, error.retryable]).toEqual(['move-failed', false]);
+    expect(error.code).toBe('move-failed');
     expect(error.message).toMatch(/cannot accept a move/);
   });
 
@@ -560,11 +543,7 @@ describe('StartGame and ApplyMove', () => {
     expect(failedDeliveries).toHaveLength(1);
     const [failed] = failedDeliveries ?? [];
     expect(failed).toBeInstanceOf(UseCaseError);
-    expect([failed?.code, failed?.message, failed?.retryable]).toEqual([
-      'publish-failed',
-      'The event bus is down.',
-      false,
-    ]);
+    expect([failed?.code, failed?.message]).toEqual(['publish-failed', 'The event bus is down.']);
     expect(failed?.cause).toEqual(new Error('The event bus is down.'));
     expect(Object.isFrozen(failedDeliveries)).toBe(true);
   });
@@ -621,11 +600,7 @@ describe('StartGame and ApplyMove', () => {
       }),
     );
 
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'move-failed',
-      'The rules broke.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['move-failed', 'The rules broke.']);
     expect(engine.snapshot().boardCopy().occupiedCells()).toEqual([]);
     expect([engine.snapshot().scoreSoFar(), phaseNameOf(engine.currentPhase())]).toEqual([
       Score.of(0),

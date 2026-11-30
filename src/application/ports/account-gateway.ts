@@ -67,7 +67,7 @@ export async function keptSession(
     return Result.success(signedIn);
   } catch (thrown) {
     if (thrown instanceof AccountFailure) {
-      return Result.failure(new UseCaseError(thrown.code, thrown.message, false, thrown));
+      return Result.failure(new UseCaseError(thrown.code, thrown.message, thrown));
     }
     return Result.failure(caughtError(failed, thrown));
   }

@@ -200,9 +200,7 @@ describe('LoggingAspect', () => {
 
   it('should_return_the_inner_result_unchanged_and_pass_the_request_when_the_aspect_wraps_a_use_case', async () => {
     const success = new FixedUseCase(Result.success(7));
-    const failure = new FixedUseCase(
-      Result.failure(new UseCaseError('move-failed', 'It failed.', true)),
-    );
+    const failure = new FixedUseCase(Result.failure(new UseCaseError('move-failed', 'It failed.')));
     const logger = new RecordingLogger();
 
     const ok = await new LoggingAspect(success, logger, 'Fixed').execute('first');
@@ -368,10 +366,9 @@ describe('UseCaseAspect', () => {
 
     for (const result of [plain, logged]) {
       const error = errorOf(result);
-      expect([error.code, error.message, error.retryable]).toEqual([
+      expect([error.code, error.message]).toEqual([
         'unexpected-failure',
         'The use case has a bug.',
-        false,
       ]);
       expect(error.cause).toBe(thrown);
     }
@@ -384,7 +381,7 @@ describe('UseCaseAspect', () => {
   // The aspect drops the failure of the logger and returns the inner result (issue #343).
   it.each<[Result<number>]>([
     [Result.success(5)],
-    [Result.failure(new UseCaseError('move-failed', 'It failed.', true))],
+    [Result.failure(new UseCaseError('move-failed', 'It failed.'))],
   ])(
     'should_return_the_inner_result_unchanged_when_the_logger_throws_after_the_call',
     async (answer) => {
@@ -437,9 +434,7 @@ describe('UseCaseAspect', () => {
 
   it('should_return_the_inner_result_unchanged_when_the_plain_aspect_wraps_a_use_case', async () => {
     const success = new FixedUseCase(Result.success(7));
-    const failure = new FixedUseCase(
-      Result.failure(new UseCaseError('move-failed', 'It failed.', true)),
-    );
+    const failure = new FixedUseCase(Result.failure(new UseCaseError('move-failed', 'It failed.')));
 
     expect(await new PassThroughAspect(success).execute('a')).toBe(success.result);
     expect(await new PassThroughAspect(failure).execute('b')).toBe(failure.result);

@@ -82,5 +82,5 @@ function failureOf(thrown: unknown): Result<Leaderboard> {
   if (!(thrown instanceof LeaderboardFailure)) {
     return Result.failure(caughtError(FailureCode.leaderboardFailed, thrown));
   }
-  return Result.failure(new UseCaseError(thrown.code, thrown.message, false, thrown));
+  return Result.failure(new UseCaseError(thrown.code, thrown.message, thrown));
 }

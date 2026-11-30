@@ -207,7 +207,6 @@ describe('UndoMove', () => {
     for (const run of runs) {
       expect(run.code).toBe('no-undo');
       expect(run.message).toBe('The variant has no undo.');
-      expect(run.retryable).toBe(false);
       expect(run.after).toEqual(run.before);
     }
   });
@@ -223,11 +222,7 @@ describe('UndoMove', () => {
 
     const error = errorOf(await undoMove.execute({}));
 
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'no-running-game',
-      'No game is running.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['no-running-game', 'No game is running.']);
   });
 
   it('should_return_a_failure_and_change_nothing_when_no_move_can_be_undone', async () => {
@@ -291,10 +286,9 @@ describe('UndoMove', () => {
 
     const error = errorOf(await undoMove.execute({}));
 
-    expect([error.code, error.message, error.retryable]).toEqual([
+    expect([error.code, error.message]).toEqual([
       'undo-failed',
       'The game cannot accept an undo in the paused phase.',
-      false,
     ]);
     expect(factsOf(games)).toEqual(before);
   });
@@ -363,6 +357,6 @@ async function noHistoryRun<
   valueOf(await applyMove.execute({ move }));
   const before = factsOf(games);
   const error = errorOf(await undoMove.execute({}));
-  const { code, message, retryable } = error;
-  return { code, message, retryable, before, after: factsOf(games) };
+  const { code, message } = error;
+  return { code, message, before, after: factsOf(games) };
 }

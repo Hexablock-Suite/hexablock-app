@@ -12,20 +12,12 @@ describe('Result', () => {
   });
 
   it('should_hold_the_error_and_no_value_when_result_failure_creates_it', () => {
-    const error = new UseCaseError('move-rejected', 'The rules rejected the move.', true);
+    const error = new UseCaseError('move-rejected', 'The rules rejected the move.');
     const result = Result.failure<number>(error);
 
     expect(result).toEqual({ ok: false, error });
     expect('value' in result).toBe(false);
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'move-rejected',
-      'The rules rejected the move.',
-      true,
-    ]);
-  });
-
-  it('should_not_be_retryable_when_a_use_case_error_gets_no_retryable_flag', () => {
-    expect(new UseCaseError('no-running-game', 'No game is running.').retryable).toBe(false);
+    expect([error.code, error.message]).toEqual(['move-rejected', 'The rules rejected the move.']);
   });
 
   it('should_give_the_text_of_the_thrown_value_when_caught_error_gets_a_value_that_is_not_an_error', () => {
@@ -40,7 +32,7 @@ describe('Result', () => {
       '[object Object]',
     ]);
     expect(caughtError('start-failed', undefined)).toEqual(
-      new UseCaseError('start-failed', 'undefined', false),
+      new UseCaseError('start-failed', 'undefined'),
     );
   });
 
@@ -61,11 +53,7 @@ describe('Result', () => {
 
     const error = caughtError('move-failed', thrown);
 
-    expect([error.code, error.message, error.retryable]).toEqual([
-      'move-failed',
-      'The adapter has a bug.',
-      false,
-    ]);
+    expect([error.code, error.message]).toEqual(['move-failed', 'The adapter has a bug.']);
     expect(error.cause).toBe(thrown);
     expect(new UseCaseError('move-failed', 'It failed.').cause).toBeUndefined();
   });
@@ -83,11 +71,7 @@ describe('Result', () => {
     for (const thrown of [noPrototype, brokenText]) {
       const error = caughtError('move-failed', thrown);
 
-      expect([error.code, error.message, error.retryable]).toEqual([
-        'move-failed',
-        'The thrown value has no text.',
-        false,
-      ]);
+      expect([error.code, error.message]).toEqual(['move-failed', 'The thrown value has no text.']);
       expect(error.cause).toBe(thrown);
     }
   });

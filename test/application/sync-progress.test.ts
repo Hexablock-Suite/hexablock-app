@@ -225,10 +225,8 @@ describe('SyncProgress', () => {
     const local = fitWith(level('fit-01', 2, 12, 9000));
     spaces.own.set('fit', local);
     const sessions = new MemorySessions(ADA);
-    const gateway = new FakeGateway(
-      undefined,
-      new SyncFailure(FailureCode.sessionExpired, 'POST /v1/progress answered 401.'),
-    );
+    const refusal = new SyncFailure(FailureCode.sessionExpired, 'POST /v1/progress answered 401.');
+    const gateway = new FakeGateway(undefined, refusal);
 
     const result = await new SyncProgress(sessions, spaces, spaces, gateway).execute({
       gameId: FIT,
@@ -236,6 +234,7 @@ describe('SyncProgress', () => {
 
     expect(result.ok ? undefined : result.error.code).toBe(FailureCode.sessionExpired);
     expect(result.ok ? undefined : result.error.message).toBe('POST /v1/progress answered 401.');
+    expect(result.ok ? undefined : result.error.cause).toBe(refusal);
     expect(sessions.clears).toBe(0);
     await expect(sessions.read()).resolves.toBe(ADA);
     expect(sameContent(spaces.own.get('fit')!, fitWith(level('fit-01', 2, 12, 9000)))).toBe(true);
