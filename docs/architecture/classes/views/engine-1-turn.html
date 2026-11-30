@@ -79,22 +79,23 @@
           parameter by BoardState and Cloneable of TState in its template box. GameEngine owns its
           parts: the BoardState, the Board of the state and the timer of a timed game. The root
           joins the state and the timer, an ITimed, with a filled diamond. BoardState declares no
-          board, and the reference boxes of the board and of ITimed name views 2 and 3. IGameRules
-          declares only validMoves() and playTurn() (decision 21). The optional history, an
-          IUndoable that declares the five members the root calls (decision 27), and the optional
-          timer stay inside: the root answers for them with undo(), redo(), canUndo(), canRedo(),
-          offersUndo() and elapsedTime(). BoardState is a part of GameEngine: its own GameStateId is
-          its identity, it keeps the MatchId of its game, its fields are private, and it changes in
-          place only through its business methods. Its snapshot() creates a BoardSnapshot, the
-          immutable photo of the Memento pattern: GameEngine.snapshot() returns it, IScoringPolicy
-          reads two of them as SnapshotOf of its TState, the photo type that snapshot() gives, and
-          the history keeps them for the undo. BoardSnapshot is abstract and its fields are private:
-          a reader asks isPhotoOf(), belongsTo(), boardCopy() and scoreSoFar(), and each variant
-          photo implements view(). Resolution is a value object: it holds no state, its two fields
-          are private, a reader asks wasAccepted(), endsTheGame(), phaseAfter() and leadsTo(), and
-          equals() compares accepted and outcome. Score is the value object of the score and of the
-          points of a turn: IScoringPolicy returns one, BoardState adds it, and BoardSnapshot gives
-          the score with scoreSoFar().
+          board member: each variant state keeps its Board, and the Hexa Lines view draws that use.
+          The reference box of ITimed names view 3. IGameRules declares only validMoves() and
+          playTurn() (decision 21). The optional history, an IUndoable that declares the five
+          members the root calls (decision 27), and the optional timer stay inside: the root answers
+          for them with undo(), redo(), canUndo(), canRedo(), offersUndo() and elapsedTime().
+          BoardState is a part of GameEngine: its own GameStateId is its identity, it keeps the
+          MatchId of its game, its fields are private, and it changes in place only through its
+          business methods. Its snapshot() creates a BoardSnapshot, the immutable photo of the
+          Memento pattern: GameEngine.snapshot() returns it, IScoringPolicy reads two of them as
+          SnapshotOf of its TState, the photo type that snapshot() gives, and the history keeps them
+          for the undo. BoardSnapshot is abstract and its fields are private: a reader asks
+          isPhotoOf(), belongsTo(), boardCopy() and scoreSoFar(), and each variant photo implements
+          view(). Resolution is a value object: it holds no state, its two fields are private, a
+          reader asks wasAccepted(), endsTheGame(), phaseAfter() and leadsTo(), and equals()
+          compares accepted and outcome. Score is the value object of the score and of the points of
+          a turn: IScoringPolicy returns one, BoardState adds it, and BoardSnapshot gives the score
+          with scoreSoFar().
         </desc>
         <defs>
           <marker
@@ -574,26 +575,6 @@
           0..1
         </text>
 
-        <!-- The state keeps the board of the match (decision 52): use with role and multiplicity -->
-        <path
-          d="M 520 984 L 520 1024"
-          fill="none"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#t-open)"
-        />
-        <rect x="524" y="999" width="38" height="12" rx="2" fill="#f9f4dc" />
-        <text
-          x="526"
-          y="1008"
-          fill="#17212a"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="start"
-        >
-          board
-          <tspan font-weight="600">1</tspan>
-        </text>
         <rect x="34" y="495" width="41" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="36"
@@ -1115,41 +1096,6 @@
           text-anchor="middle"
         >
           ITimed
-        </text>
-        <!-- Reference box: Board, detailed in part 1 · view 2 -->
-        <rect
-          x="456"
-          y="1024"
-          width="128"
-          height="40"
-          rx="6"
-          fill="#ffffff"
-          stroke="#7d8a94"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="520"
-          y="1038"
-          fill="#7d8a94"
-          font-size="7"
-          font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.14em"
-        >
-          PART 1 · VIEW 2
-        </text>
-        <text
-          x="520"
-          y="1054"
-          fill="#17212a"
-          font-size="12"
-          font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          Board
         </text>
 
         <!-- Multiplicity: Resolution keeps one Outcome -->
@@ -1761,8 +1707,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            BoardState declares no board member, but each variant state keeps its Board. The root
-            keeps the timer as an ITimed and the history as an IUndoable (view 3).
+            BoardState declares no board member: each variant state keeps its Board (see Hexa
+            Lines). The root keeps the timer as an ITimed and the history as an IUndoable (view 3).
           </text>
           <!-- Legend -->
           <line

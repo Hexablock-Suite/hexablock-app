@@ -348,7 +348,7 @@
           1
         </text>
 
-        <!-- SortState keeps the stacks of its tray: use with role and multiplicity (decision 23) -->
+        <!-- SortState keeps each ColorStack of its tray: use with role and multiplicity (decision 23) -->
         <path
           d="M 740 460 L 916 460"
           fill="none"
@@ -368,7 +368,7 @@
           tray
           <tspan font-weight="600">*</tspan>
         </text>
-        <!-- SortState keeps its goal count -->
+        <!-- SortState keeps its GoalCount as goalsNeeded: use -->
         <path
           d="M 740 600 L 844 600"
           fill="none"
@@ -388,7 +388,7 @@
           goalsNeeded
           <tspan font-weight="600">1</tspan>
         </text>
-        <!-- SortLevel keeps its goal count: SortLevel and SortLevelBuilder share the end of their lines -->
+        <!-- SortLevel keeps its GoalCount as goalsNeeded: use -->
         <path
           d="M 472 364 L 880 364 L 880 540"
           fill="none"
@@ -396,7 +396,7 @@
           stroke-width="1"
           marker-end="url(#sort-open)"
         />
-        <!-- SortLevelBuilder keeps its goal count -->
+        <!-- SortLevelBuilder keeps an optional GoalCount as goalsNeeded: use -->
         <path
           d="M 472 650 L 496 650 L 496 378 L 862 378 L 862 540"
           fill="none"
@@ -425,7 +425,7 @@
           clearedTiles
           <tspan font-weight="600">*</tspan>
         </text>
-        <!-- SortState keeps its cleared stacks -->
+        <!-- SortState keeps its ClearedStacks as goalsDone: use -->
         <path
           d="M 520 900 L 488 900 L 488 1100"
           fill="none"
@@ -445,7 +445,7 @@
           goalsDone
           <tspan font-weight="600">1</tspan>
         </text>
-        <!-- SortLevel keeps its star thresholds: SortLevel and SortLevelBuilder share the end of their lines -->
+        <!-- SortLevel keeps each SortStarThreshold in stars: use. The line of the builder shares the end of this line -->
         <path
           d="M 64 560 L 40 560 L 40 892 L 290 892 L 290 928"
           fill="none"
@@ -453,7 +453,7 @@
           stroke-width="1"
           marker-end="url(#sort-open)"
         />
-        <!-- SortLevelBuilder keeps the star thresholds of its level -->
+        <!-- SortLevelBuilder keeps each SortStarThreshold of its level in stars: use -->
         <path
           d="M 290 842 L 290 928"
           fill="none"
