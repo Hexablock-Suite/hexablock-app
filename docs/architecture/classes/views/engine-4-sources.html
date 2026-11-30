@@ -347,6 +347,126 @@
           IRandomSeeded
         </text>
 
+        <!-- ProgressRecord keeps its Score: the line joins the end of the score line of GameResult (decision 23) -->
+        <path
+          d="M 540 700 L 596 700 L 596 558 L 818 558 L 818 582 L 828 582"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#sources-open)"
+        />
+        <!-- GameResult keeps zero or one LevelId: GameResult and ProgressRecord share the end of their lines -->
+        <path
+          d="M 654 816 L 654 1114 L 200 1114 L 200 1128"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#sources-open)"
+        />
+        <!-- ProgressRecord keeps zero or one LevelId -->
+        <path
+          d="M 252 952 L 252 1114 L 200 1114 L 200 1128"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#sources-open)"
+        />
+        <!-- ProgressRecord keeps zero or one Moves: the line joins the end of the moves line of GameResult -->
+        <path
+          d="M 464 952 L 464 1090 L 660 1090 L 660 1128"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#sources-open)"
+        />
+        <!-- GameResult keeps zero or one ElapsedTime: GameResult and ProgressRecord share the end of their lines -->
+        <path
+          d="M 780 816 L 780 1128"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#sources-open)"
+        />
+        <!-- ProgressRecord keeps zero or one ElapsedTime -->
+        <path
+          d="M 540 936 L 780 936 L 780 1128"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#sources-open)"
+        />
+        <rect x="136" y="1116" width="62" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="196"
+          y="1125"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+        >
+          levelId
+          <tspan font-weight="600">0..1</tspan>
+        </text>
+        <rect x="782" y="1097" width="71" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="784"
+          y="1106"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          elapsedMs
+          <tspan font-weight="600">0..1</tspan>
+        </text>
+        <rect x="308" y="481" width="36" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="326"
+          y="490"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          FROM()
+        </text>
+        <rect x="189" y="585" width="41" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="228"
+          y="594"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+          letter-spacing="0.06em"
+        >
+          UPDATES
+        </text>
+        <rect x="222" y="989" width="30" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="237"
+          y="998"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          TAKES
+        </text>
+        <rect x="328" y="1091" width="30" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="330"
+          y="1100"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+          letter-spacing="0.06em"
+        >
+          TAKES
+        </text>
         <!-- Class: IPieceSource (interface of the Strategy and the Iterator: only «interface», decision 23) -->
         <rect
           x="176"
@@ -683,7 +803,7 @@
         </text>
         <!-- Mulberry32Random.from() reads the first state of the Seed: use -->
         <line
-          x1="332"
+          x1="300"
           y1="496"
           x2="352"
           y2="496"
@@ -749,17 +869,17 @@
         <rect
           x="68"
           y="408"
-          width="264"
+          width="232"
           height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="68" y1="448" x2="332" y2="448" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="68" y1="472" x2="332" y2="472" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="68" y1="448" x2="300" y2="448" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="68" y1="472" x2="300" y2="472" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="200"
+          x="184"
           y="433"
           fill="#17212a"
           font-size="12"
@@ -1034,7 +1154,7 @@
         <text x="855" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           void
         </text>
-        <!-- GameResult keeps its Score as score: use with role and multiplicity (decision 23). The line runs at the top of the 20-unit gap, so its label sits above Score. ProgressRecord also keeps a Score, with no line. -->
+        <!-- GameResult keeps its Score as score: use with role and multiplicity (decision 23). The line runs at the top of the 20-unit gap, so its label sits above Score. The line of ProgressRecord joins it. -->
         <line
           x1="808"
           y1="582"
@@ -1114,7 +1234,7 @@
         <line
           x1="224"
           y1="1004"
-          x2="248"
+          x2="256"
           y2="1004"
           stroke="#5b6873"
           stroke-width="1"
@@ -1307,18 +1427,18 @@
         </text>
         <!-- Class: IStarsByMoves (interface, issues 156 and 424) -->
         <rect
-          x="248"
+          x="256"
           y="968"
-          width="200"
+          width="192"
           height="88"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="248" y1="1016" x2="448" y2="1016" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="256" y1="1016" x2="448" y2="1016" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="348"
+          x="352"
           y="986"
           fill="#5b6873"
           font-size="8"
@@ -1329,7 +1449,7 @@
           «interface»
         </text>
         <text
-          x="348"
+          x="352"
           y="1004"
           fill="#17212a"
           font-size="12"
@@ -1340,7 +1460,7 @@
           IStarsByMoves
         </text>
         <text
-          x="264"
+          x="270"
           y="1032"
           fill="#17212a"
           font-size="9"
@@ -1349,7 +1469,7 @@
           + starsFor(moves: Moves):
         </text>
         <text
-          x="275"
+          x="281"
           y="1048"
           fill="#17212a"
           font-size="9"
