@@ -247,7 +247,7 @@ A new variant adds classes and data. It changes no engine file, no other variant
 
 ## Design Patterns
 
-The fourteen patterns of statement §3.3 all appear in the design (D14). Each row names the requirement behind the pattern and the quality it protects: what breaks if the pattern is missing. The code starts in sprint 1 of [docs/ROADMAP.md](docs/ROADMAP.md). Each link points to the design view in [docs/architecture/classes.md](docs/architecture/classes.md#patterns), and each row links its source file after `code:`, or says `none yet` until the code lands.
+The fourteen patterns of statement §3.3 all appear in the design (D14). Each row names the requirement behind the pattern and the quality it protects: what breaks if the pattern is missing. The code starts in sprint 1 of [docs/ROADMAP.md](docs/ROADMAP.md). Each link points to the design view in [docs/architecture/classes.md](docs/architecture/classes.md#patterns), and each row links its source file after `code:`, or says `none yet` until the code lands. [Code fragments](#code-fragments) shows one fragment for each row.
 
 | Pattern          | Classes                                                                                                                              | Reason                                                                                                                                                                                                                                                                                           | Quality protected          | Design                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -271,6 +271,298 @@ Notes on the decided design:
 
 - **Iterator in two more places.** `IPieceSource<TPiece>` is a Strategy and an Iterator: it has `hasNext()`, `take()` and `[Symbol.iterator]()`, so a caller reads pieces with `for...of`. `SeededPieceSource` never ends, and `FixedListPieceSource` ends after its last piece (decision 32). A source is a value object: `take()` returns the piece and the next source as the pair `[piece, rest]`, and no operation changes the source, so a second `for...of` gives the same pieces (decision 51). A variant state holds its source and keeps `rest` in its place after a draw. The state, its photo and its copy share the source with no `clone()`, so the rollback of a turn covers the source ([decision 31](docs/architecture/classes.md#decisions-to-check-with-the-team)). `IGameRules.validMoves(state): Iterable<TMove>` yields one valid move at a time (decision 33).
 - **Memento inside Command.** Memento is not one of the fourteen patterns of §3.3, so the class diagram names it inside the Command row (decision 34). `MoveHistory` keeps the commands and never reads the state inside them.
+
+### Code fragments
+
+One fragment for each row of the table, as statement §3.3 asks. Each fragment is a run of whole lines of one file of `src/`, so a comment inside it can name more than the lines show, and a fragment that starts a class can stop before the class ends. `test/docs/pattern-fragments.test.ts` fails when a fragment differs from its file, or when a row has no fragment.
+
+#### Strategy
+
+`GameEngine` depends only on `IGameRules`. Each variant factory gives its own rules through `createRules()`. From [`rules.ts`](src/domain/engine/turn/rules.ts):
+
+```ts
+export interface IGameRules<TMove, TState> {
+  // The valid moves, one at a time, as a lazy sequence (classes.md decision 33).
+  validMoves(state: TState): Iterable<TMove>;
+  playTurn(state: TState, move: TMove): Resolution;
+}
+```
+
+#### Abstract Factory
+
+One interface creates the whole family of a game. `LinesFactory`, `FitFactory`, `SortFactory` and `MergeFactory` implement it. From [`variant-factory.ts`](src/domain/engine/factory/variant-factory.ts):
+
+```ts
+export interface IVariantFactory<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+  TPiece = Piece<TCell, TCoord>,
+> {
+  isFor(gameId: GameId): boolean;
+  createRules(): IGameRules<TMove, TState>;
+  createTimer(matchId: MatchId): LevelTimer | undefined;
+  createScoring(): IScoringPolicy<TState>;
+  createPieceSource(): IPieceSource<TPiece> | undefined;
+  createBoard(boardId: BoardId): Board<TCell, TCoord>;
+  createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId): TState;
+  createHistory(): IUndoable<TMove, SnapshotOf<TState>> | undefined;
+  createProgressModel(): IProgressModel;
+}
+```
+
+#### Template Method
+
+`playTurn()` fixes the order of the turn: validate, apply, resolve and evaluate. Each variant rules class writes those four steps. From [`rules.ts`](src/domain/engine/turn/rules.ts):
+
+```ts
+export abstract class BaseGameRules<TMove, TState> implements IGameRules<TMove, TState> {
+  playTurn(state: TState, move: TMove): Resolution {
+    if (!this.isValid(state, move)) return Resolution.rejected();
+    const next = this.apply(state, move);
+    const resolution = this.resolve(next);
+    // A move that `resolve()` rejects ends no game, so `evaluate()` does not run.
+    if (!resolution.wasAccepted()) return resolution;
+    return resolution.evaluated(this.evaluate(next));
+  }
+```
+
+#### State
+
+Each phase is a class. A paused game refuses every move and undo through the methods that it inherits from `RefusingPhase`, and `resume()` leads back to the playing phase. From [`game-phase.ts`](src/domain/engine/turn/game-phase.ts):
+
+```ts
+export class PausedPhase extends RefusingPhase {
+  static readonly instance = new PausedPhase();
+  private constructor() {
+    super('paused');
+  }
+  after(): GamePhase {
+    return this;
+  }
+  pause(): GamePhase {
+    return this;
+  }
+  resume(): GamePhase {
+    return PlayingPhase.instance;
+  }
+}
+```
+
+#### Command
+
+One saved move is one command. `undo()` and `redo()` give a photo back to the engine through `restore`. From [`move-command.ts`](src/domain/engine/history/move-command.ts):
+
+```ts
+export class MoveCommand<TMove, TMemento> {
+  constructor(
+    private readonly move: TMove,
+    private readonly before: TMemento,
+    private readonly after: TMemento,
+    private readonly restore: (memento: TMemento) => void,
+  ) {}
+
+  undo(): void {
+    this.restore(this.before);
+  }
+
+  redo(): void {
+    this.restore(this.after);
+  }
+}
+```
+
+#### Memento
+
+The photo keeps its fields private. A state asks `isPhotoOf()` before it takes a photo back. From [`board-state.ts`](src/domain/engine/board/board-state.ts):
+
+```ts
+export abstract class BoardSnapshot<TCell, TCoord, TAxis extends GridAxis = GridAxis> {
+  protected constructor(
+    private readonly stateId: GameStateId,
+    private readonly matchId: MatchId,
+    private readonly board: ReadonlyBoard<TCell, TCoord, TAxis>,
+    private readonly score: Score,
+  ) {}
+
+  // True when this is a photo of the state `state`. A state asks it before it takes a photo back.
+  isPhotoOf(state: GameStateId): boolean {
+    return this.stateId.equals(state);
+  }
+```
+
+#### Prototype
+
+`Board.clone()` builds a new board and clones each space, so a change to the copy leaves the original as it was. The two boards share the cell values. From [`board.ts`](src/domain/engine/board/board.ts):
+
+```ts
+  clone(): Board<TCell, TCoord, TAxis> {
+    const copy = new Board<TCell, TCoord, TAxis>(this.identity, this.shape, this.topology);
+    for (const [key, space] of this.content.entries()) copy.content.set(key, space.clone());
+    return copy;
+  }
+```
+
+#### Composite
+
+A `ShapeGroup` is a `ShapeNode` that holds `ShapeNode` children. It answers `cells()` through its children, as every operation of the group does. From [`shape-node.ts`](src/domain/engine/geometry/shape-node.ts):
+
+```ts
+export class ShapeGroup<TCoord> implements ShapeNode<TCoord> {
+  private readonly children: readonly ShapeNode<TCoord>[];
+
+  constructor(children: readonly ShapeNode<TCoord>[]) {
+    if (children.length === 0) throw new RangeError('A shape group holds at least one child.');
+    this.children = Object.freeze([...children]);
+  }
+
+  cells(): TCoord[] {
+    return this.children.flatMap((child) => child.cells());
+  }
+
+  // The sum of the areas of the children. A group holds at least one child.
+  area(): Area {
+    return this.children.map((child) => child.area()).reduce((sum, area) => sum.plus(area));
+  }
+```
+
+#### Iterator
+
+A caller walks a line, a ring or the neighbors of a cell. The board gives only coordinates inside its shape and shows no field. From [`board.ts`](src/domain/engine/board/board.ts):
+
+```ts
+  // A line through a coordinate outside the shape is empty.
+  *line(axis: TAxis, through: TCoord): Iterable<TCoord> {
+    if (!this.contains(through)) return;
+    yield* this.topology.line(axis, through, (c) => this.contains(c));
+  }
+
+  *ring(center: TCoord, radius: Radius): Iterable<TCoord> {
+    for (const c of this.topology.ring(center, radius)) {
+      if (this.contains(c)) yield c;
+    }
+  }
+
+  *neighborhood(c: TCoord): Iterable<TCoord> {
+    for (const n of this.topology.neighbors(c)) {
+      if (this.contains(n)) yield n;
+    }
+  }
+```
+
+#### Decorator
+
+`TimedRulesDecorator` implements `IGameRules`, wraps another `IGameRules` and times the game around its turns. From [`timed-rules-decorator.ts`](src/domain/engine/turn/timed-rules-decorator.ts):
+
+```ts
+export class TimedRulesDecorator<TMove, TState> implements IGameRules<TMove, TState> {
+  constructor(
+    private readonly inner: IGameRules<TMove, TState>,
+    private readonly timer: LevelTimer,
+  ) {}
+
+  validMoves(state: TState): Iterable<TMove> {
+    return this.inner.validMoves(state);
+  }
+
+  playTurn(state: TState, move: TMove): Resolution {
+    const resolution = this.inner.playTurn(state, move);
+    if (!resolution.wasAccepted()) return resolution;
+    this.timer.start();
+    if (resolution.endsTheGame()) this.timer.stop();
+    return resolution;
+  }
+}
+```
+
+#### Builder
+
+Each step returns the builder, and only `build()` returns the level. `FitLevelBuilder` and `SortLevelBuilder` implement it. From [`level-builder.ts`](src/domain/progress/level-builder.ts):
+
+```ts
+export interface ILevelBuilder<TLevel> {
+  withTopology(topology: TopologyId): ILevelBuilder<TLevel>;
+  withSection(section: unknown): ILevelBuilder<TLevel>;
+  build(): TLevel;
+}
+```
+
+#### Observer
+
+`GameEventBus` gives each event to every subscribed listener. A listener that throws does not stop the others. From [`game-event-bus.ts`](src/adapters/game-event-bus.ts):
+
+```ts
+  publish(event: GameEvent): void {
+    const listeners = [...this.listeners];
+    const failures: unknown[] = [];
+    for (const listener of listeners) {
+      try {
+        listener.onEvent(event);
+      } catch (failure) {
+        failures.push(failure);
+      }
+    }
+    if (failures.length > 0) {
+      throw new Error(`${failures.length} of ${listeners.length} listeners refused the event.`, {
+        cause: failures,
+      });
+    }
+  }
+```
+
+#### Adapter
+
+`ApiProgressGateway` puts the `ProgressGateway` port of the use cases over the `ProgressApi` transport, and `ApiDtoMapper` turns one shape into the other. From [`api-progress-gateway.ts`](src/adapters/api/api-progress-gateway.ts):
+
+```ts
+export class ApiProgressGateway implements ProgressGateway {
+  constructor(
+    private readonly api: ProgressApi,
+    private readonly mapper: ApiDtoMapper,
+  ) {}
+
+  async sync(session: Session, progress: GameProgress): Promise<GameProgress> {
+    const body = this.mapper.toSyncProgressDto(progress);
+    const answer = await answerOf(() => this.api.syncProgress(session.token, body));
+    return this.mapper.toGameProgress(answer);
+  }
+}
+```
+
+#### Facade
+
+One call on `GameEngine` changes the phase and the timer, and the caller sees neither part. The planned `AudioManager` (#50) has no code to show. From [`game-engine.ts`](src/domain/engine/turn/game-engine.ts):
+
+```ts
+  // A pause stops the clock of a timed game (classes.md decision 19, issue #428).
+  // The timer ignores a pause before the first turn and after the end.
+  pause(): void {
+    this.started();
+    this.current = this.current.pause();
+    this.timer?.pause();
+  }
+
+  // A resume starts the clock again. The timer ignores it when the game has no pause.
+  resume(): void {
+    this.current = this.current.resume();
+    this.timer?.resume();
+  }
+```
+
+#### Singleton
+
+The composition root creates one `SessionManager` and injects it, here into `LocalProgressRepository`. This is the single-scope injection that §3.3 allows in place of a classic Singleton. From [`composition-root.ts`](src/infrastructure/composition-root.ts):
+
+<!-- prettier-ignore -->
+```ts
+    const sessions =
+      drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
+    const local =
+      drivers.store === undefined
+        ? undefined
+        : new LocalProgressRepository(drivers.store, sessions);
+```
 
 ### Considered and not used
 
