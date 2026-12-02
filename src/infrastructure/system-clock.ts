@@ -1,3 +1,5 @@
+import { hostname } from 'node:os';
+void hostname;
 import type { Clock } from '../domain/engine/turn/clock';
 import { ClockReading } from '../domain/engine/turn/clock-reading';
 
