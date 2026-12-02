@@ -9,6 +9,8 @@
 ## Project Title & Badges
 
 [![hexablock-app CI](https://img.shields.io/github/actions/workflow/status/Hexablock-Suite/hexablock-app/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=262830)](https://github.com/Hexablock-Suite/hexablock-app/actions/workflows/ci.yml)
+[![tests: unit, integration, UI, contract](https://img.shields.io/badge/tests-unit%20%7C%20integration%20%7C%20UI%20%7C%20contract-blue?style=flat-square&labelColor=262830)](#running-tests)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square&labelColor=262830)](LICENSE)
 
 Mobile client: the four games on one generic engine.
 
@@ -662,13 +664,84 @@ The composition root creates one `SessionManager` and injects it, here into `Loc
 
 ## SOLID Principles
 
-Each principle has one example from the code, with a link to its source file. The design decisions behind them are in [classes.md](docs/architecture/classes.md#decisions-to-check-with-the-team).
+Each principle has one example from the code, with a link to its source file. The design decisions behind them are in [classes.md](docs/architecture/classes.md#decisions-to-check-with-the-team). Each principle shows one fragment, a run of whole lines of its linked file.
 
 - **Single responsibility.** `LoggingAspect` only logs each call of a use case through the `Logger` port, so `StartGame` and `ApplyMove` hold no code that logs a call ([logging-aspect.ts](src/application/aspects/logging-aspect.ts)). `LoggingAspect` is the only writer of the log for a use case: `ApplyMove` takes no `Logger`, and it returns a publisher failure in its result, which the aspect writes in its one entry (#342). `AchievementCounterListener` also writes one entry for each failed save of the counters (#384).
+
+From [`logging-aspect.ts`](src/application/aspects/logging-aspect.ts):
+
+```ts
+  protected override async around(request: TRequest): Promise<Result<TResponse>> {
+    const started = this.clock?.now();
+    const result = await super.around(request);
+    try {
+      const elapsedMs = started === undefined ? undefined : this.clock?.now().elapsedSince(started);
+      this.logger.log(logEntryOf(this.name, result, elapsedMs));
+    } catch {
+      // The use case already ran. A failed log entry does not rewrite its result.
+    }
+    return result;
+  }
+```
+
 - **Open/closed.** A new variant adds a class that implements `IVariantFactory` and declares its own open `GameId`, and no engine file changes ([variant-factory.ts](src/domain/engine/factory/variant-factory.ts)). `ComboMultiplierDecorator` adds the combo bonus around `LinesScoring` and does not change it.
+
+From [`variant-factory.ts`](src/domain/engine/factory/variant-factory.ts):
+
+```ts
+  isFor(gameId: GameId): boolean;
+  createRules(): IGameRules<TMove, TState>;
+  createTimer(matchId: MatchId): LevelTimer | undefined;
+  createScoring(): IScoringPolicy<TState>;
+  createPieceSource(): IPieceSource<TPiece> | undefined;
+  createBoard(boardId: BoardId): Board<TCell, TCoord>;
+  createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId): TState;
+  createHistory(): IUndoable<TMove, SnapshotOf<TState>> | undefined;
+  createProgressModel(): IProgressModel;
+```
+
 - **Liskov substitution.** `GameEngine` takes any `IGameRules`, and `LinesRules`, `FitRules`, `SortRules` and `MergeRules` all extend `BaseGameRules`, which fixes the order of the turn ([rules.ts](src/domain/engine/turn/rules.ts)). The engine never branches on the game id: no `if`, `switch`, ternary, `&&`, `||`, `??` or table lookup reads it, and the gate `test/gates/engine-game-id-gate.test.ts` checks it (rule R-engine-no-game-id in `AGENTS.md`, APP-NFR-08).
+
+From [`rules.ts`](src/domain/engine/turn/rules.ts):
+
+```ts
+export abstract class BaseGameRules<TMove, TState> implements IGameRules<TMove, TState> {
+  playTurn(state: TState, move: TMove): Resolution {
+    if (!this.isValid(state, move)) return Resolution.rejected();
+    const next = this.apply(state, move);
+    const resolution = this.resolve(next);
+    // A move that `resolve()` rejects ends no game, so `evaluate()` does not run.
+    if (!resolution.wasAccepted()) return resolution;
+    return resolution.evaluated(this.evaluate(next));
+  }
+```
+
 - **Interface segregation.** `IRandomSeeded` is separate from `IPieceSource`: `SeededPieceSource` implements both, and the finite `FixedListPieceSource` of Hexa Fit implements only `IPieceSource`, so it declares no seed ([piece-source.ts](src/domain/engine/random/piece-source.ts)). `IUndoable` and `IRedoable` stay apart too: Hexa Merge undoes and never redoes, and `GameEngine` depends on `IUndoable`, not on `MoveHistory` ([undo-capabilities.ts](src/domain/engine/history/undo-capabilities.ts)).
+
+From [`piece-source.ts`](src/domain/engine/random/piece-source.ts):
+
+```ts
+export interface IPieceSource<TPiece> extends Iterable<TPiece> {
+  hasNext(): boolean;
+  take(): PieceDraw<TPiece>;
+  [Symbol.iterator](): Iterator<TPiece>;
+}
+```
+
 - **Dependency inversion.** `StartGame` depends on the `GameFactories` and `GameRepository` ports and never names a variant ([start-game.ts](src/application/game/start-game.ts)). `LevelGameFactories` of layer 3 implements `GameFactories` and names no variant ([level-game-factories.ts](src/adapters/level-game-factories.ts)): the level function of each variant lives in its variant folder, such as [fit-level-variant.ts](src/domain/variants/hexa-fit/fit-level-variant.ts) (#407). `GameFactory` depends on the interfaces `IVariantFactory` and `MatchIdGenerator`, and the composition root injects the factory of the chosen game ([game-factory.ts](src/domain/engine/factory/game-factory.ts)). `ApplyMove` depends on the ports `GameRepository` and `GameEventPublisher` ([apply-move.ts](src/application/game/apply-move.ts)). `FitFactory` depends on the interface `Clock` for the time of its timer, and it builds the id of the timer from the `MatchId` ([fit-factory.ts](src/domain/variants/hexa-fit/fit-factory.ts)).
+
+From [`start-game.ts`](src/application/game/start-game.ts):
+
+```ts
+  constructor(
+    private readonly factories: GameFactories<TCell, TCoord, TMove, TState>,
+    private readonly games: GameRepository<TCell, TCoord, TMove, TState>,
+    private readonly levels: LevelRepository,
+    private readonly progress: ProgressRepository | undefined,
+    private readonly gameId: GameId,
+    private readonly figure: TopologyId,
+  ) {}
+```
 
 ## AOP
 
