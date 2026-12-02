@@ -730,8 +730,10 @@ Check the git hooks with `pnpm exec vp hooks status`. When a global `core.hooksP
 ## Running Tests
 
 ```bash
-pnpm test             # Jest 30 with jest-expo
-pnpm test test/gates  # only the gate tests (lint, architecture, commit message)
+pnpm test             # Jest 30 with jest-expo: every project below
+pnpm test:behavior    # project behavior: domain, application, adapters, infrastructure
+pnpm test:ui          # project ui: screens, board and game controls
+pnpm test:gates       # project gates: gate and document tests (lint, architecture, commit message, docs)
 pnpm lint             # Oxlint through Vite+
 pnpm format:check     # Oxfmt through Vite+
 pnpm typecheck        # tsc --noEmit
@@ -739,6 +741,17 @@ pnpm arch             # dependency-cruiser layer rules
 pnpm pact:check       # fails when pnpm test rewrote a pact file that is not committed
 pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; CI job verify
 ```
+
+`jest.config.js` splits the tests into four Jest projects by folder ([#493](https://github.com/Hexablock-Suite/hexablock-app/issues/493)). Each `test:*` script selects one project, and `pnpm test` runs all of them.
+
+| Project    | Folders                                                                                             | Files | Tests | Script               |
+| ---------- | --------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 178   | 1957  | `pnpm test:behavior` |
+| `ui`       | `test/app/`, `test/infrastructure/ui/`, `test/infrastructure/board/`                                | 20    | 118   | `pnpm test:ui`       |
+| `gates`    | `test/gates/`, `test/docs/`                                                                         | 32    | 250   | `pnpm test:gates`    |
+| `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 5     | 40    | none                 |
+
+The counts are from 2026-12-02. The three app projects hold the 230 files and 2325 tests of the former project `app`.
 
 Contract tests ([Pact](https://docs.pact.io/)) run inside `pnpm test`. The consumer tests call the real API client against a Pact mock server and write `pacts/hexablock-app-hexablock-api.json`, which is committed. The backend CI verifies that file from this repository's `main`. The interactions of the account (#45) declare provider states, so `pnpm contract:verify` sets up each state through the state-change endpoint of hexablock-api #151. Only the provider composition of the API mounts that endpoint: start it in hexablock-api with `PORT=3001 node --env-file=.env.example scripts/contract/start-provider.js`. Against a running backend:
 
