@@ -37,6 +37,7 @@ The professor answered Q1 in `REQUIREMENTS.md`: the final project is defended on
 - Before the tag, each repository moves the entries under `## [Unreleased]` in its `CHANGELOG.md` into a new section `## [0.N.0] - YYYY-MM-DD`. Rule R-sprint-release in each `AGENTS.md` holds this step, and a CHANGELOG format test is its gate.
 - App: the tag runs `.github/workflows/release-apk.yml`, which builds the APK and attaches it to a GitHub Release (rule R-apk-release). While no game code exists, that APK is the empty skeleton: it installs and opens the home route, and it holds no game.
 - Backend: there is no release workflow. The team creates the GitHub Release by hand, with that version's CHANGELOG section as its notes.
+- Sprint 3 closed with no `v0.3.0` tag in either repository. Sprint 4 closes with a late `v0.4.0` tag in both repositories, after the release APK points to the published API. Nobody tags the old commit of Sprint 3: a late tag of a version that nobody built proves nothing, and the released section `## [0.3.0]` of each `CHANGELOG.md` does not change ([#515](https://github.com/Hexablock-Suite/hexablock-app/issues/515)). This file holds the plan of both repositories, so hexablock-api keeps no second copy of this note.
 - A sprint closes on its date even when an item slips. The item moves to the next sprint, and the CHANGELOG lists only what was merged.
 
 ## Order of the sprints
