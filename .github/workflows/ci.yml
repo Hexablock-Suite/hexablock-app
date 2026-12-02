@@ -30,6 +30,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      # Builds the Android bundle of the phone app. A web build does not catch
+      # an import that only Node has, and the Android bundle does (issue #515).
+      - run: pnpm exec expo export --platform android
 
   # Starts the selected API revision and checks the client contract against it:
   # the committed pact (pnpm contract:verify) and the generated API types (pnpm api:check).
