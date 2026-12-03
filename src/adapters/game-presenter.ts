@@ -1,4 +1,5 @@
 import type { ApplyMoveRequest } from '../application/game/apply-move';
+import type { EndedSavedGame, EndSavedGameRequest } from '../application/game/end-saved-game';
 import type { MoveResult } from '../application/game/move-result';
 import type { RedoMoveRequest } from '../application/game/redo-move';
 import type { FailureCode, Result, UseCaseError } from '../application/result';
@@ -114,6 +115,12 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // Every text comes from the catalog of one language (APP-FR-11).
 // The move that ends a game also goes to the end listener, after the view sees it (#180).
 // The composition root gives `ResultPresenter` as the listener.
+// A game with no levels has `endSavedGame`: after each successful start, the presenter shows the
+// new game and then calls `EndSavedGame`, which records the score of a game that the player left
+// (SAV-08, #529). It runs the pending sync of that answer, and the pending sync of an action that
+// saved a left score, after the view sees the board, so no screen waits for the network.
+// A failure of these steps shows no text: the log keeps it, and a refused token is already
+// cleared by `SessionAspect`.
 // A view attaches to see each new view model. It sees the current one at once.
 export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
@@ -128,6 +135,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     private readonly moves: MoveMapper<TIntent, TMove>,
     private readonly texts: Texts,
     private readonly ended?: GameEndListener,
+    private readonly endSavedGame?: UseCase<EndSavedGameRequest, EndedSavedGame>,
   ) {
     this.model = {
       ...this.labels(),
@@ -156,7 +164,12 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // and a game with no levels starts with no level id (issue #172).
   // The presenter passes the id on and never reads it.
   async onStart(levelId?: LevelId): Promise<void> {
-    this.present(await this.startGame.execute(levelId === undefined ? {} : { levelId }));
+    const result = await this.startGame.execute(levelId === undefined ? {} : { levelId });
+    this.present(result);
+    if (!result.ok) return;
+    // The call comes right after the view, so it takes its turn before any move of the player.
+    const ended = await this.endSavedGame?.execute({});
+    if (ended?.ok) await ended.value.sync?.();
   }
 
   // Plays the move of `intent` through `ApplyMove`. The move mapper builds the domain move (#405).
@@ -164,19 +177,25 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   async onMove(intent: TIntent): Promise<void> {
     const result = await this.applyMove.execute({ move: this.moves.toMove(intent) });
     this.present(result);
-    if (result.ok && !result.value.outcome.equals(Outcome.playing)) {
-      await this.ended?.onFinish(result.value);
-    }
+    if (!result.ok) return;
+    if (!result.value.outcome.equals(Outcome.playing)) await this.ended?.onFinish(result.value);
+    await result.value.sync?.();
   }
 
   // Takes back the last move through `UndoMove` (#178).
   async onUndo(): Promise<void> {
-    this.present(await this.undoMove.execute({}));
+    await this.presentAndSync(await this.undoMove.execute({}));
   }
 
   // Plays the last undone move again through `RedoMove` (#178).
   async onRedo(): Promise<void> {
-    this.present(await this.redoMove.execute({}));
+    await this.presentAndSync(await this.redoMove.execute({}));
+  }
+
+  // Shows `result` and then runs the pending sync of a left score that the action saved (#529).
+  private async presentAndSync(result: Result<MoveResult<TCell, TCoord, TView>>): Promise<void> {
+    this.present(result);
+    if (result.ok) await result.value.sync?.();
   }
 
   private present(result: Result<MoveResult<TCell, TCoord, TView>>): void {

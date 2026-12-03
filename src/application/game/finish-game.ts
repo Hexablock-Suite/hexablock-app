@@ -11,6 +11,7 @@ import type { SyncProgressRequest } from '../progress/sync-progress';
 import { caughtError, FailureCode, Result, type UseCaseError } from '../result';
 import type { UseCase } from '../use-case';
 import type { MoveResult } from './move-result';
+import type { SavedEnd, SavedGameScore } from './saved-game-score';
 
 // The request of `FinishGame`: the parts of the response of the move that ends a game.
 // A `MoveResult` is a request, so the presenter passes the response as it is.
@@ -34,9 +35,12 @@ export type NextChoice =
 // stays valid, so the answer is a success all the same (decision 29).
 // `sync` is the pending sync of the game. It exists only after a successful save with a
 // `SyncProgress`.
+// `saveFailure` is a failed removal of the saved game after a successful save (#529). The screen
+// shows no text for it, and the logging aspect copies it into the log entry.
 export interface FinishedGame {
   readonly choice?: NextChoice;
   readonly failure?: UseCaseError;
+  readonly saveFailure?: UseCaseError;
   readonly sync?: PendingSync;
 }
 
@@ -53,6 +57,9 @@ export interface PlayedGame {
 // - A game with levels saves the result of a won level through `SaveProgress`: its level id, its
 //   moves and its time. A lost level saves nothing (SAV-03).
 // - A game with no levels saves its score at each end of a game (SAV-04, D26).
+// - A game with no levels has `savedScore`: after a successful save, it removes the saved game of
+//   the ended game, and a failed save keeps it. The record of a left game that still waits for its
+//   score stays (SAV-08, #529). `EndSavedGame` records the score of a left game.
 // - After a won level, it lists the levels of the figure through `ListLevels`, which holds the
 //   rule of an open level. It offers the next level only when that level exists and is not locked
 //   (RES-01).
@@ -70,12 +77,14 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
     private readonly saveProgress: UseCase<GameResult, void>,
     private readonly listLevels: UseCase<ListLevelsRequest, LevelList>,
     private readonly syncProgress?: UseCase<SyncProgressRequest, void>,
+    private readonly savedScore?: SavedGameScore,
   ) {}
 
   async execute(request: FinishGameRequest): Promise<Result<FinishedGame>> {
     if (!request.outcome.endsTheGame()) return Result.success({});
     const victory = request.outcome.equals(Outcome.victory);
-    const saved = await this.save(request, victory);
+    const end = await this.save(request, victory);
+    const saved = end?.saved;
     const next = victory ? await this.nextLevel(request.levelId) : undefined;
     const failed = [saved, next?.listed].find((result) => result !== undefined && !result.ok);
     const choice = this.choiceOf(victory, next?.levelId);
@@ -83,21 +92,21 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
     return Result.success({
       ...(choice === undefined ? {} : { choice }),
       ...(failed === undefined || failed.ok ? {} : { failure: failed.error }),
+      ...(end?.saveFailure === undefined ? {} : { saveFailure: end.saveFailure }),
       ...(saved?.ok !== true || syncProgress === undefined
         ? {}
         : { sync: pendingSyncOf(syncProgress, [this.game.gameId]) }),
     });
   }
 
-  // Saves the result of `request` through `SaveProgress`. It gives the answer of the save,
-  // or `undefined` when nothing is saved.
-  private async save(
-    request: FinishGameRequest,
-    victory: boolean,
-  ): Promise<Result<void> | undefined> {
+  // Saves the result of `request` through `SaveProgress`. It gives the answer of the save, with
+  // the failure of the removal of the saved game, or `undefined` when nothing is saved.
+  private async save(request: FinishGameRequest, victory: boolean): Promise<SavedEnd | undefined> {
     const result = this.resultOf(request, victory);
     if (result === undefined) return undefined;
-    return attempt(FailureCode.saveFailed, () => this.saveProgress.execute(result));
+    const save = () => attempt(FailureCode.saveFailed, () => this.saveProgress.execute(result));
+    if (this.savedScore === undefined) return { saved: await save() };
+    return this.savedScore.saveEnded(save);
   }
 
   // The `GameResult` of `request` (D26): the score of a game with no levels, or the result of a

@@ -1,0 +1,601 @@
+import { ConsoleLogger } from '../../../../src/adapters/console-logger';
+import { SessionManager } from '../../../../src/adapters/session-manager';
+import type { UseCaseLogEntry } from '../../../../src/application/aspects/logger';
+import type { EndedSavedGame } from '../../../../src/application/game/end-saved-game';
+import type { MoveResult } from '../../../../src/application/game/move-result';
+import type { ProgressSummary } from '../../../../src/application/progress/progress-summary';
+import { FailureCode, type Result } from '../../../../src/application/result';
+import { Outcome } from '../../../../src/domain/engine/events/outcome';
+import type { GeometryFactory } from '../../../../src/domain/engine/geometry/geometry-factory';
+import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
+import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
+import { TriangleGeometry } from '../../../../src/domain/engine/geometry/triangle-geometry';
+import type { GameId } from '../../../../src/domain/shared/game-id';
+import { TopologyId } from '../../../../src/domain/shared/topology-id';
+import { Turns } from '../../../../src/domain/engine/geometry/turns';
+import { PlaceFitPiece } from '../../../../src/domain/variants/hexa-fit/fit-move';
+import { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
+import type { GameSession } from '../../../../src/infrastructure/ui/screen-services';
+import { PlacePiece } from '../../../../src/domain/variants/hexa-lines/place-piece';
+import { TrayPosition } from '../../../../src/domain/variants/hexa-lines/tray-position';
+import { Slide, SlideSense } from '../../../../src/domain/variants/hexa-merge/slide';
+import { createApiClient } from '../../../../src/infrastructure/api/client';
+import {
+  CompositionRoot,
+  type GameUseCases,
+} from '../../../../src/infrastructure/composition-root';
+import { InMemorySecretStore } from '../../adapters/in-memory-secret-store';
+import { saveIn } from '../../adapters/saved-progress';
+import { valueOf } from '../../application/game-use-cases';
+import { RecordingLogger } from '../../application/recording-logger';
+import { SavedGameStoreDouble, type HeldWrite } from '../../doubles/saved-game-store-double';
+import { ManualClock } from '../../engine/manual-clock';
+import { delivered } from '../../engine/value-receiver';
+import { fakeFetch, requestsBesideLevels, useFakeFetch } from '../../fake-fetch';
+import { GameIdMother } from '../../mothers/game-id-mother';
+import { ProgressMother } from '../../mothers/progress-mother';
+import { SessionMother } from '../../mothers/session-mother';
+import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
+import { TestingApi } from '../testing-api';
+
+const BACKEND = 'http://backend.test';
+
+type Answer = Result<MoveResult<unknown, unknown>>;
+type Game = GameUseCases<unknown, unknown, unknown, unknown>;
+
+const GEOMETRIES = new Map<TopologyId, GeometryFactory<unknown>>([
+  [TopologyId.hex, new HexGeometry() as GeometryFactory<unknown>],
+  [TopologyId.square, new SquareGeometry() as GeometryFactory<unknown>],
+  [TopologyId.triangle, new TriangleGeometry() as GeometryFactory<unknown>],
+]);
+
+// The key of the saved game, as the app writes it (#529).
+export function savedGameKeyOf(gameId: GameId, figure: TopologyId, userId?: string): string {
+  const owner = userId === undefined ? '' : `${userId}:`;
+  return `saved-game:${owner}${delivered(figure)}:${delivered(gameId)}`;
+}
+
+// The text of a saved game with the pending score `score`.
+export function savedGameTextOf(score: number): string {
+  return `{"version":1,"pendingScore":${score}}`;
+}
+
+// A logger that keeps each entry and the line that `ConsoleLogger` writes for it.
+class Log extends RecordingLogger {
+  readonly lines: string[] = [];
+  private readonly console = new ConsoleLogger({ info: (line) => void this.lines.push(line) });
+
+  override log(entry: UseCaseLogEntry): void {
+    super.log(entry);
+    this.console.log(entry);
+  }
+}
+
+// Lets every pending step of the app run.
+const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+// The Testing API of the saved game of a game with no levels (#529). Each run of the app is a real
+// composition root with the real HTTP client. Only the key-value store, the secure store, the
+// fetch of the backend, the clock and the logger are doubles. A restart builds a new root over
+// the same stores. It drives Hexa Merge on the hexagon unless a test chooses another game.
+export class SavedGameTestingApi extends TestingApi<unknown> {
+  private readonly store = new SavedGameStoreDouble();
+  private readonly secrets = new InMemorySecretStore();
+  private readonly log = new Log();
+  private readonly clock = new ManualClock();
+  private syncHangs = false;
+  private screen: GameSession | undefined;
+  private readonly backend = fakeFetch({
+    '/v1/auth/login': { status: 200, body: { accessToken: 'token-of-ada' } },
+    '/v1/auth/me': { status: 200, body: { userId: SessionMother.adaId() } },
+    '/v1/progress': (request) => ({
+      status: 200,
+      body: {
+        gameId: (JSON.parse(request.body) as { gameId: string }).gameId,
+        highScore: null,
+        updatedAt: '2026-12-03T10:00:00.000Z',
+        results: [],
+      },
+    }),
+  });
+  private root: CompositionRoot;
+  private last: MoveResult<unknown, unknown> | undefined;
+  private loaded: ProgressSummary | undefined;
+  private scoring: { slide: unknown; before: number; after: number } | undefined;
+  private noted: string | undefined;
+  private settledInOrder: string[] = [];
+  private secondLastScore: number | undefined;
+  private readonly accepted: unknown[] = [];
+
+  constructor(
+    private readonly gameId: GameId = GameIdMother.merge(),
+    private readonly figure: TopologyId = TopologyId.hex,
+  ) {
+    super();
+    useFakeFetch({
+      requests: this.backend.requests,
+      fetch: async (request) => {
+        const answer = this.backend.fetch(request);
+        if (this.syncHangs && request.url.endsWith('/v1/progress')) {
+          return new Promise<Response>(() => {});
+        }
+        return answer;
+      },
+    });
+    this.root = this.newRoot();
+  }
+
+  // --- Given
+
+  givenASignedInPlayer(): this {
+    return this.arrange(() => new SessionManager(this.secrets).write(SessionMother.ada()));
+  }
+
+  givenAStoredHighScore(score: number): this {
+    return this.arrange(async () => {
+      const repository = new LocalProgressRepository(this.store, new SessionManager(this.secrets));
+      await saveIn(repository, ProgressMother.scored(score, this.gameId), await repository.owner());
+    });
+  }
+
+  givenTheSavedGameText(text: string, figure: TopologyId = this.figure): this {
+    return this.arrange(() => this.store.set(savedGameKeyOf(this.gameId, figure), text));
+  }
+
+  // A running game with a pending score above 0.
+  givenAGameInProgress(): this {
+    return this.arrange(async () => {
+      valueOf(await this.game().startGame.execute({}));
+      while ((await this.play()) === 0);
+    });
+  }
+
+  // A running game whose next slide adds points: that slide was played and then undone.
+  givenAGameWithAScoringSlideAhead(): this {
+    return this.arrange(async () => {
+      let score = valueOf((await this.game().startGame.execute({})) as Answer).score;
+      let before = delivered(score);
+      let after = before;
+      while (before === 0 || after === before) {
+        before = after;
+        after = await this.play();
+      }
+      valueOf(await this.game().undoMove.execute({}));
+      this.scoring = { slide: this.accepted.at(-1), before, after };
+    });
+  }
+
+  givenTheSavedGameTextOfAda(text: string, figure: TopologyId = this.figure): this {
+    const key = savedGameKeyOf(this.gameId, figure, SessionMother.adaId());
+    return this.arrange(() => this.store.set(key, text));
+  }
+
+  givenTheStoreRefusesTheWritesOf(prefix: 'progress:' | 'saved-game:'): this {
+    return this.arrange(() => this.store.refuseWritesOf(prefix));
+  }
+
+  givenTheStoreAcceptsTheWritesAgain(): this {
+    return this.arrange(() => this.store.acceptWrites());
+  }
+
+  givenTheBackendDoesNotAnswerTheSync(): this {
+    return this.arrange(() => void (this.syncHangs = true));
+  }
+
+  givenTheSavedGamesCannotBeRead(): this {
+    return this.arrange(() => this.store.refuseReadsOf('saved-game:'));
+  }
+
+  givenTheProgressTextIsNoted(): this {
+    return this.arrange(() => void (this.noted = this.progressText()));
+  }
+
+  // --- When
+
+  async whenTheAppRestarts(): Promise<this> {
+    await this.arranged();
+    this.clock.advance(1000);
+    this.root = this.newRoot();
+    this.last = undefined;
+    return this;
+  }
+
+  whenTheGameStarts(): Promise<this> {
+    return this.act(async () => this.keep((await this.game().startGame.execute({})) as Answer));
+  }
+
+  // Plays the first move that the rules accept.
+  whenAMoveIsPlayed(): Promise<this> {
+    return this.act(async () => this.accept());
+  }
+
+  // Plays accepted moves until the game ends. Each answer stays in `results()`.
+  async whenTheGameIsPlayedToItsEnd(): Promise<this> {
+    do {
+      await this.whenAMoveIsPlayed();
+    } while (!this.running().outcome.endsTheGame());
+    return this;
+  }
+
+  // A placement far from the board, which the rules of Hexa Lines reject.
+  whenAMoveOffTheBoardIsPlayed(): Promise<this> {
+    const far = GEOMETRIES.get(this.figure)!.createCoord([40, 40]);
+    const move = new PlacePiece(TrayPosition.of(0), far);
+    return this.act(() => this.game().applyMove.execute({ move }));
+  }
+
+  whenTheMoveIsUndone(): Promise<this> {
+    return this.act(async () => this.keep((await this.game().undoMove.execute({})) as Answer));
+  }
+
+  async whenTheMoveIsPlayedAgainAndUndone(): Promise<this> {
+    await this.arranged();
+    this.keep((await this.game().applyMove.execute({ move: this.ahead().slide })) as Answer);
+    return this.whenTheMoveIsUndone();
+  }
+
+  // Plays the scoring slide while the disk holds its write, and undoes it before the write ends.
+  async whenTheScoringSlideIsUndoneWhileItsWriteIsSlow(): Promise<this> {
+    await this.arranged();
+    const held = this.store.holdNextWriteOf('saved-game:');
+    const slide = this.noting('slide', this.game().applyMove.execute({ move: this.ahead().slide }));
+    await held.reached;
+    const undo = this.noting('undo', this.game().undoMove.execute({}));
+    await this.release(held);
+    await slide;
+    return this.act(() => undo);
+  }
+
+  // Ends the running game, as the result screen does: the last answer, with a game over.
+  async whenTheGameEnds(): Promise<this> {
+    await this.arranged();
+    await this.end(this.running());
+    return this;
+  }
+
+  // Ends the game while the disk holds the write of its last move.
+  async whenTheGameEndsWhileTheWriteOfAMoveIsSlow(): Promise<this> {
+    await this.arranged();
+    const before = this.running();
+    const held = this.store.holdNextWriteOf('saved-game:');
+    const move = this.accept();
+    await held.reached;
+    const ended = this.end(before);
+    await this.release(held);
+    await move;
+    await ended;
+    return this;
+  }
+
+  // Plays the moves of `moves` of an equal run, holding the write of the one before the last.
+  async whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlow(
+    moves: readonly unknown[],
+  ): Promise<this> {
+    await this.arranged();
+    valueOf(await this.game().startGame.execute({}));
+    for (const move of moves.slice(0, -2)) valueOf(await this.game().applyMove.execute({ move }));
+    const held = this.store.holdNextWriteOf('saved-game:');
+    const first = this.noting('first', this.game().applyMove.execute({ move: moves.at(-2) }));
+    await held.reached;
+    const ending = this.noting('ending', this.game().applyMove.execute({ move: moves.at(-1) }));
+    await this.release(held);
+    this.secondLastScore = delivered(valueOf((await first) as Answer).score);
+    return this.act(() => ending);
+  }
+
+  async whenTheProgressIsLoaded(): Promise<this> {
+    await this.arranged();
+    await this.act(() => this.root.loadProgress().execute({ gameId: this.gameId }));
+    this.loaded = this.value() as ProgressSummary | undefined;
+    return this;
+  }
+
+  whenTheLeftGameIsEnded(): Promise<this> {
+    return this.act(() => this.endSavedGame().execute({}));
+  }
+
+  // The new game moves while the disk holds the progress write of the left game.
+  async whenAMoveIsPlayedWhileTheLeftScoreIsSavedSlowly(): Promise<this> {
+    await this.arranged();
+    const held = this.store.holdNextWriteOf('progress:');
+    const ended = this.endSavedGame().execute({});
+    await held.reached;
+    const move = this.accept();
+    await this.release(held);
+    await ended;
+    return this.act(() => move);
+  }
+
+  async whenThePendingSyncRuns(): Promise<this> {
+    await this.arranged();
+    const { sync } = this.value() as EndedSavedGame;
+    if (sync === undefined) throw new RangeError('The answer has no pending sync.');
+    valueOf(await sync());
+    return this;
+  }
+
+  // Lets the sync that the result screen runs after a save end.
+  async whenTheResultSyncSettles(): Promise<this> {
+    await settle();
+    return this;
+  }
+
+  // One move of the witness of the first Fit level of the hexagon: a start with no level id.
+  whenTheFirstFitLevelIsPlayedOneMove(): Promise<this> {
+    const move = new PlaceFitPiece(
+      PieceId.of('b'),
+      Turns.of(0),
+      GEOMETRIES.get(this.figure)!.createCoord([0, 0]),
+    );
+    return this.act(() => this.game().applyMove.execute({ move }));
+  }
+
+  // Opens the game screen: a new session of the root, whose presenter starts the game.
+  // It does not wait for the presenter, which can wait for the network.
+  async whenTheGameScreenOpens(): Promise<this> {
+    await this.arranged();
+    this.screen = this.root.gameSession(this.gameId, this.figure);
+    void this.screen.presenter.onStart();
+    await settle();
+    return this;
+  }
+
+  // Slides each way of the Merge screen until one is accepted.
+  async whenTheScreenSlides(): Promise<this> {
+    await this.arranged();
+    const { presenter } = this.opened();
+    for (const toward of ['east', 'north-east', 'north-west', 'west', 'south-west', 'south-east']) {
+      await presenter.onMove({ toward } as never);
+      await settle();
+      if (presenter.viewModel().error === undefined) return this;
+    }
+    throw new RangeError('The screen accepts no slide.');
+  }
+
+  async whenThePlayerSignsIn(): Promise<this> {
+    await this.arranged();
+    await this.root.accountPresenter().onLogin(SessionMother.credentials());
+    return this;
+  }
+
+  // --- Reads for a test that compares runs
+
+  scoreShown(): number {
+    return delivered(this.running().score);
+  }
+
+  scoreBeforeTheSlide(): number {
+    return this.ahead().before;
+  }
+
+  movesPlayed(): readonly unknown[] {
+    return [...this.accepted];
+  }
+
+  // --- Then
+
+  thenTheSavedGameTextIs(text: string | undefined, figure: TopologyId = this.figure): this {
+    expect(this.store.saved(savedGameKeyOf(this.gameId, figure))).toBe(text);
+    return this;
+  }
+
+  thenASavedGameIsKept(): this {
+    const text = this.store.saved(savedGameKeyOf(this.gameId, this.figure));
+    expect(text).toMatch(/^\{"version":1,"pendingScore":\d+\}$/);
+    return this;
+  }
+
+  thenTheSavedPendingScoreIs(score: number): this {
+    return this.thenTheSavedGameTextIs(savedGameTextOf(score));
+  }
+
+  thenTheSavedPendingScoreOfAdaIs(score: number): this {
+    const key = savedGameKeyOf(this.gameId, this.figure, SessionMother.adaId());
+    expect(this.store.saved(key)).toBe(savedGameTextOf(score));
+    return this;
+  }
+
+  thenAdaHasNoSavedGame(): this {
+    const key = savedGameKeyOf(this.gameId, this.figure, SessionMother.adaId());
+    expect(this.store.saved(key)).toBeUndefined();
+    return this;
+  }
+
+  thenNoKeyHoldsASavedGame(): this {
+    for (const figure of GEOMETRIES.keys()) this.thenTheSavedGameTextIs(undefined, figure);
+    return this;
+  }
+
+  // The last move ends the game, and the saved game keeps the score of the move before it.
+  thenTheSavedGameHoldsTheScoreOfTheMoveBeforeTheEnd(): this {
+    expect((this.value() as MoveResult<unknown, unknown>).outcome.endsTheGame()).toBe(true);
+    expect(this.secondLastScore).toBeDefined();
+    return this.thenTheSavedPendingScoreIs(this.secondLastScore!);
+  }
+
+  thenTheCallsEndedInTheOrder(...names: string[]): this {
+    expect(this.settledInOrder).toEqual(names);
+    return this;
+  }
+
+  thenTheLoadedHighScoreIs(score: number | undefined): this {
+    const highScore = this.loaded?.highScore;
+    expect(highScore === undefined ? undefined : delivered(highScore)).toBe(score);
+    return this;
+  }
+
+  thenTheStoredHighScoreIs(score: number | undefined, userId?: string): this {
+    const text = this.progressText(userId);
+    const saved = text === undefined ? undefined : (JSON.parse(text) as StoredProgress);
+    expect(saved?.highScore?.score).toBe(score);
+    return this;
+  }
+
+  thenTheProgressTextIsAsNoted(): this {
+    expect(this.noted).toBeDefined();
+    expect(this.progressText()).toBe(this.noted);
+    return this;
+  }
+
+  thenNoSaveFailureIsAnswered(): this {
+    expect((this.value() as MoveResult<unknown, unknown>).saveFailure).toBeUndefined();
+    return this;
+  }
+
+  thenTheAnswerCarriesASaveFailure(): this {
+    expect((this.value() as MoveResult<unknown, unknown>).saveFailure?.code).toBe(
+      FailureCode.saveFailed,
+    );
+    return this;
+  }
+
+  // Every answer of a `when...` call after the first `skipped`, but the one of the move that ends
+  // the game, is a success with a save failure. The ending move writes nothing.
+  thenEveryMoveButTheLastCarriesASaveFailure(skipped: number): this {
+    const moves = this.results().slice(skipped, -1) as Answer[];
+    expect(moves.length).toBeGreaterThan(0);
+    expect(moves.map((answer) => (answer.ok ? answer.value.saveFailure?.code : 'failed'))).toEqual(
+      moves.map(() => FailureCode.saveFailed),
+    );
+    return this;
+  }
+
+  thenTheLastLogEntryOfCarriesTheSaveFailure(useCase: string): this {
+    const entry = this.log.entries.filter((candidate) => candidate.useCase === useCase).at(-1);
+    expect(entry?.outcome).toBe('success');
+    expect(entry?.saveFailure).toBe(
+      (this.value() as MoveResult<unknown, unknown>).saveFailure ?? 'no failure',
+    );
+    expect(this.log.lines.at(-1)).toContain(`${useCase}: success, save failure save-failed (`);
+    return this;
+  }
+
+  thenTheScreenShowsABoard(): this {
+    expect(this.opened().presenter.viewModel().cells.length).toBeGreaterThan(0);
+    return this;
+  }
+
+  thenTheGameHasNoSavedGame(): this {
+    expect(this.game().endSavedGame).toBeUndefined();
+    return this;
+  }
+
+  thenAPendingSyncIsHandedBack(): this {
+    expect((this.value() as EndedSavedGame).sync).toBeDefined();
+    return this;
+  }
+
+  thenNoPendingSyncIsHandedBack(): this {
+    expect((this.value() as EndedSavedGame).sync).toBeUndefined();
+    return this;
+  }
+
+  // The high score of each sync request that the backend received, in the order of arrival.
+  thenTheSentHighScoresAre(...scores: number[]): this {
+    const sent = requestsBesideLevels(this.backend)
+      .filter(({ url }) => url === '/v1/progress')
+      .map(({ body }) => (JSON.parse(body) as { score?: number }).score);
+    expect(sent).toEqual(scores);
+    return this;
+  }
+
+  // --- Parts
+
+  private newRoot(): CompositionRoot {
+    return new CompositionRoot({
+      clock: this.clock,
+      logger: this.log,
+      store: this.store,
+      secrets: this.secrets,
+      api: createApiClient(BACKEND),
+    });
+  }
+
+  private game(): Game {
+    return this.root.gameUseCases(this.gameId, this.figure);
+  }
+
+  private opened(): GameSession {
+    if (this.screen === undefined) throw new RangeError('No game screen is open.');
+    return this.screen;
+  }
+
+  private endSavedGame(): NonNullable<Game['endSavedGame']> {
+    const { endSavedGame } = this.game();
+    if (endSavedGame === undefined) throw new RangeError('The game has no saved game.');
+    return endSavedGame;
+  }
+
+  private keep(answer: Answer): Answer {
+    if (answer.ok) this.last = answer.value;
+    return answer;
+  }
+
+  private running(): MoveResult<unknown, unknown> {
+    if (this.last === undefined) throw new RangeError('No game is running.');
+    return this.last;
+  }
+
+  // The moves to try on the running game: each slide of the figure, or each placement of a tray
+  // piece on a free space.
+  private candidates(): unknown[] {
+    if (this.gameId.equals(GameIdMother.merge())) {
+      return GEOMETRIES.get(this.figure)!
+        .createTopology()
+        .axes()
+        .flatMap((axis) => SlideSense.all.map((toward) => Slide.of(axis, toward)));
+    }
+    return [0, 1, 2].flatMap((position) =>
+      this.running().freeSpaces.map((at) => new PlacePiece(TrayPosition.of(position), at)),
+    );
+  }
+
+  private async accept(): Promise<Answer> {
+    for (const move of this.candidates()) {
+      const answer = (await this.game().applyMove.execute({ move })) as Answer;
+      if (answer.ok) {
+        this.accepted.push(move);
+        return this.keep(answer);
+      }
+    }
+    throw new RangeError('The rules accept no move.');
+  }
+
+  // Plays one accepted move and gives the score after it.
+  private async play(): Promise<number> {
+    return delivered(valueOf(await this.accept()).score);
+  }
+
+  private async end(response: MoveResult<unknown, unknown>): Promise<void> {
+    const { result } = this.root.gameSession(this.gameId, this.figure);
+    await result.onFinish({ ...response, outcome: Outcome.gameOver });
+  }
+
+  private ahead(): { slide: unknown; before: number; after: number } {
+    if (this.scoring === undefined) throw new RangeError('No scoring slide is ahead.');
+    return this.scoring;
+  }
+
+  // Lets the calls run as far as they can, releases the held write and lets them end.
+  private async release(held: HeldWrite): Promise<void> {
+    await settle();
+    held.release();
+    await settle();
+  }
+
+  private noting<T>(name: string, call: Promise<T>): Promise<T> {
+    return call.then((answer) => {
+      this.settledInOrder.push(name);
+      return answer;
+    });
+  }
+
+  private progressText(userId?: string): string | undefined {
+    const owner = userId === undefined ? '' : `${userId}:`;
+    return this.store.saved(`progress:${owner}${delivered(this.gameId)}`);
+  }
+}
+
+interface StoredProgress {
+  readonly highScore?: { readonly score: number };
+}

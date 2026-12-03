@@ -5,6 +5,7 @@ import type { GameEngine } from '../../domain/engine/turn/game-engine';
 import type { LevelId } from '../../domain/progress/level-id';
 import type { Moves } from '../../domain/shared/moves';
 import type { Outcome } from '../../domain/engine/events/outcome';
+import type { PendingSync } from '../progress/pending-sync';
 import type { Score } from '../../domain/shared/score';
 import type { UseCaseError } from '../result';
 
@@ -38,6 +39,11 @@ export type ViewOf<TState> = SnapshotOf<TState> extends { view(): infer TView } 
 // `FinishGame` builds the saved `GameResult` from them (#518).
 // `offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
 // `StartGame`, `UndoMove` and `RedoMove` never offer.
+// `saveFailure` and `sync` come only from an action of a game with no levels (SAV-05, #529).
+// `saveFailure` is a failed write of the saved game, with the code `save-failed`. A failed save is
+// no failed publication, so it has its own field, and `logEntryOf()` copies it into the log entry.
+// `sync` exists only when the action saved the score of a left game: it is the pending sync of
+// the game, which the presenter runs after it shows the answer (SAV-08).
 // `failedDeliveries` exists only when the publisher refused an event of the turn (issue #342).
 // It holds one `publish-failed` `UseCaseError` per refused event. The turn is saved all the same,
 // so the call is a success (decision 29). `logEntryOf()` copies the list into the log entry.
@@ -55,6 +61,8 @@ export interface MoveResult<TCell, TCoord, TView = unknown> {
   readonly levelId?: LevelId;
   readonly offersToContinue?: true;
   readonly failedDeliveries?: readonly UseCaseError[];
+  readonly saveFailure?: UseCaseError;
+  readonly sync?: PendingSync;
 }
 
 // Builds the response from the engine: the photo of the state and the queries of the root.
