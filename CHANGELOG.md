@@ -45,6 +45,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Changed
 
+- The log of `AI_USAGE.md` has two new columns, «Prompt (literal or faithful paraphrase)» and «Lessons and limits», filled from the record of each task ([#551](https://github.com/Hexablock-Suite/hexablock-app/issues/551), the agent part of option A). «Tools Used» gives the model and the role of each tool, «Critical Evaluation» gives the share of AI-assisted lines with its method and lists the generated parts, and eight of them carry a `Source:` comment. Rule R-ai-usage-log asks for the two columns.
 - The class views follow their notation: missing attribute lines, verbs, templates and multiplicities are fixed, a UML note gives the level build order, and classes.md says when a view leaves a line out ([#527](https://github.com/Hexablock-Suite/hexablock-app/issues/527)).
 - Docs, views and source comments say what the code does, and the business rule table has two rule types: a rule with an enterprise part and an application part is an application rule ([#512](https://github.com/Hexablock-Suite/hexablock-app/issues/512)). No code changes.
 - `docs/architecture/classes.drawio` is generated again with the generator of Hexablock-Suite/.github#14: each reference box of an aspect class carries «aspect» (`LoggingAspect` twice, `SessionAspect`), as the solid boxes do.
