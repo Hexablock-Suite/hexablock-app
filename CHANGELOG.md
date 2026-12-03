@@ -46,6 +46,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Changed
 
+- The Jest project `app` splits into `behavior`, `ui` and `gates` by test folder, with the scripts `pnpm test:behavior`, `pnpm test:ui` and `pnpm test:gates` ([#493](https://github.com/Hexablock-Suite/hexablock-app/issues/493)). The three projects run the 2325 tests of `app` (1957 + 118 + 250). The project `contract`, `pnpm test` and `pnpm verify` do not change.
 - APP-NFR-12 and APP-NFR-14 describe the test policy: a rule test enters through a use case, an application service, an aspect or a domain service, test doubles replace only the boundaries and the scoring, and each test follows Arrange-Act-Assert written as Given / When / Then. The roadmap rows and the README test paragraph say the same; no test changes ([#492](https://github.com/Hexablock-Suite/hexablock-app/issues/492)).
 - The class views follow their notation: missing attribute lines, verbs, templates and multiplicities are fixed, a UML note gives the level build order, and classes.md says when a view leaves a line out ([#527](https://github.com/Hexablock-Suite/hexablock-app/issues/527)).
 - Docs, views and source comments say what the code does, and the business rule table has two rule types: a rule with an enterprise part and an application part is an application rule ([#512](https://github.com/Hexablock-Suite/hexablock-app/issues/512)). No code changes.
