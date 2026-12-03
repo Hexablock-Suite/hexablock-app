@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -15,15 +15,18 @@ import type { GameSession } from '../../../src/infrastructure/ui/screen-services
 import { GameStage } from '../../../src/infrastructure/ui/game-stage';
 import { gameUseCases } from '../../support/application/game-use-cases';
 import { RecordingLogger } from '../../support/application/recording-logger';
+import { RecordingPublisher } from '../../support/application/recording-publisher';
 import { ManualClock } from '../../support/engine/manual-clock';
 import { seededRandom } from '../../support/engine/step-random';
+import { applyMoveOver } from '../../support/testing-api/wiring/play-wiring';
 
 // Issue #177: Hexa Merge is playable on the game screen. The registry gives Merge its state
 // mapper, its cell renderer and its move controls, the `MoveControls` of #175: the board
 // and one slide button for each way that the topology gives, six on the hexagon.
 // When a merge makes the target tile, the screen offers to continue, as in 2048 (A3).
-// The prompt reads the target flag of the payload, because the rules never answer a victory
-// for Merge. Since #179 an undo button below the slide buttons takes back the last slide.
+// The prompt reads the offer of the view model, which `ApplyMove` computes (#578), because the
+// rules never answer a victory for Merge. Since #179 an undo button below the slide buttons
+// takes back the last slide.
 
 // A safe area with no insets, as a phone without a notch gives it.
 const METRICS = {
@@ -101,16 +104,22 @@ function realMergeSession(logger: RecordingLogger): GameSession {
 
 // The real root plays to 2048, which no test reaches. So this session plays a game with
 // the target 4, which makes its target with the first merge of two tiles of 2.
-// The screen parts are the parts that the registry of the real root gives Merge on the hexagon.
+// The screen parts and the offer to continue are those that the registry of the real root gives
+// Merge on the hexagon.
 function targetFourSession(): GameSession {
   const root = new CompositionRoot({ clock: new ManualClock(), logger: new RecordingLogger() });
-  const parts = root.registry().gameOf(GameId.of('hexa-merge')).screen;
+  const merge = root.registry().gameOf(GameId.of('hexa-merge'));
+  const parts = merge.screen;
+  const offer = merge.withFactory({
+    use: (_id, _factory, _levels, registeredOffer) => registeredOffer,
+  });
   const factory = new MergeFactory(
     new HexGeometry(),
     MergeSettings.of(RegionSize.of(3), MergeTile.of(4)),
     seededRandom(7),
   );
-  const { startGame, applyMove, undoMove, redoMove } = gameUseCases(factory);
+  const { games, startGame, undoMove, redoMove } = gameUseCases(factory);
+  const applyMove = applyMoveOver(games, new RecordingPublisher(), offer);
   return {
     presenter: new GamePresenter(
       startGame,
@@ -266,8 +275,8 @@ describe('Merge on the game screen', () => {
   });
 
   // Issue #179: an undo can take the target tile back. The target flag of the payload turns
-  // false, and the screen forgets that the player continued. The game is then before its first
-  // target again, so the prompt opens again when the same slide makes the target again.
+  // false, and an undo offers nothing. The game is then before its first target again, so the
+  // same slide offers again and the prompt opens (#578).
   it('should_offer_to_continue_again_when_the_player_undoes_the_slide_that_made_the_target_and_makes_it_again', async () => {
     const session = targetFourSession();
     await show(session);
@@ -285,6 +294,31 @@ describe('Merge on the game screen', () => {
     expect(promptAfterUndo).toBeNull();
     expect(session.presenter.viewModel().payload).toEqual({ targetReached: true });
     expect(prompt()).not.toBeNull();
+  });
+
+  // Issue #578: the prompt closes when an answer offers nothing, so a key of the web page,
+  // which the screen over the board does not stop, must play no slide behind the prompt.
+  it('should_play_nothing_when_a_slide_key_comes_while_the_prompt_is_open_on_the_web', async () => {
+    const page = new EventTarget();
+    const host = globalThis as { document?: unknown };
+    jest.replaceProperty(Platform, 'OS', 'web');
+    host.document = page;
+    const session = targetFourSession();
+    await show(session);
+    await slideUntil(session, () => prompt() !== null);
+    const moves = jest.spyOn(session.presenter, 'onMove');
+
+    for (const key of ['ArrowRight', 'ArrowLeft', 'q', 'e', 'z', 'c']) {
+      await act(async () => {
+        page.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key }));
+      });
+    }
+
+    expect(moves).not.toHaveBeenCalled();
+    expect(prompt()).not.toBeNull();
+    await screen.unmount();
+    delete host.document;
+    jest.restoreAllMocks();
   });
 
   // Issue #318: the web server renders the screen in Node, and the browser hydrates it.
