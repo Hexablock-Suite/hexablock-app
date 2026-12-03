@@ -81,7 +81,7 @@
           plain MoveResult, and UndoMove and RedoMove ask the root offersUndo(), canUndo(), undo(),
           canRedo() and redo(). StartGame also keeps the LevelRepository and ProgressRepository
           ports, the GameId of its game and its figure, and it answers level-locked for a level that
-          LevelStatus.ofEach() gives as locked (#397).
+          LevelStatus.ofFigure() gives as locked (#397, #524).
         </desc>
         <defs>
           <marker
@@ -1029,9 +1029,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          StartGame refuses a locked level (#397): it orders the levels of its figure from
-          LevelRepository as ListLevels does, reads ProgressRepository and asks LevelStatus.ofEach()
-          for the status.
+          StartGame refuses a locked level (#397): it reads LevelRepository and ProgressRepository,
+          and LevelStatus.ofFigure() gives the levels of its figure with their status, as for
+          ListLevels (#524).
         </text>
 
         <!-- Legend -->

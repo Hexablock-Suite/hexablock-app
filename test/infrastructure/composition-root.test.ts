@@ -579,7 +579,7 @@ describe('CompositionRoot', () => {
     });
 
     // Issue #397: a root with no store has no saved progress, so only the first level
-    // of the figure is open, as `LevelStatus.ofEach()` gives it with no progress.
+    // of the figure is open, as `LevelStatus.ofFigure()` gives it with no progress.
     it('should_start_only_the_first_level_when_the_root_has_no_store', async () => {
       const { startGame } = testRoot().gameUseCases(GameId.of('hexa-fit'));
 

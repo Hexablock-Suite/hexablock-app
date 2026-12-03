@@ -74,7 +74,7 @@
           GamePresenter in layer 3 calls execute() on StartGame in layer 2 through the UseCase port,
           with the level id of the request. A request with a level id first runs the lock check
           (#397): StartGame lists the levels of its figure, loads the saved progress and asks
-          LevelStatus.ofEach(), and a locked level ends the call with a level-locked failure.
+          LevelStatus.ofFigure(), and a locked level ends the call with a level-locked failure.
           StartGame asks its GameFactories port, which LevelGameFactories of layer 3 implements, for
           the GameFactory of the level. In an alt fragment, a request with a level id makes
           LevelGameFactories ask the LevelRepository, CombinedLevelRepository with the transport
@@ -1503,7 +1503,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          LevelStatus.ofEach() over the levels of the figure
+          LevelStatus.ofFigure(levels, figure, progress)
         </text>
         <text
           x="584"

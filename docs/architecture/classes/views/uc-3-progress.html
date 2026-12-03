@@ -64,7 +64,7 @@
       <h1>Progress and levels: use cases over output ports</h1>
 
       <svg
-        viewBox="0 0 1040 2164"
+        viewBox="0 0 1040 2212"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucprogress-title ucprogress-desc"
@@ -78,20 +78,20 @@
           of the game of its request back, or undefined when the game has none (#181); ListLevels
           uses LevelRepository and ProgressRepository, takes the game and the chosen figure and
           returns a LevelList (#307): one LevelSummary per level of the figure, each with a
-          LevelStatus of layer 1, a closed set (completed, open, locked) whose ofEach() gives the
-          status of each level from GameProgress (#326), and offersLeaderboard, which ListLevels
-          sets only for a completed level (LEA-05, #576). The leaderboard use cases of #47 and their
-          port LeaderboardGateway live in view 3.7. Apart from the summaries, the LevelList holds
-          the LevelId of each unavailable level of the game, which LevelRepository names with
-          unavailable(): a level that breaks a rule (#307). LevelRepository also finds the one level
-          of a game that a start names by its id (#172). SaveProgress keeps the GameId of its game
-          and returns no value; LoadProgress takes the GameId in its request, as ListLevels does
-          (#410), and answers a ProgressSummary, a plain read record with the score of the high
-          score (#519). ProgressRepository gives the ProgressOwner, the last signed-in user or the
-          anonymous owner, with owner(), and loads and updates the GameProgress of one game of that
-          owner in one queue per key in layer 1: one object with the high score and the best result
-          of each level, which gives the stars of a level with starsOf() and the score of the high
-          score with bestScore(), and delivers its data to a repository of the edge with
+          LevelStatus of layer 1, a closed set (completed, open, locked) whose ofFigure() gives the
+          status of each level from GameProgress (#326, #524), and offersLeaderboard, which
+          ListLevels sets only for a completed level (LEA-05, #576). The leaderboard use cases of
+          #47 and their port LeaderboardGateway live in view 3.7. Apart from the summaries, the
+          LevelList holds the LevelId of each unavailable level of the game, which LevelRepository
+          names with unavailable(): a level that breaks a rule (#307). LevelRepository also finds
+          the one level of a game that a start names by its id (#172). SaveProgress keeps the GameId
+          of its game and returns no value; LoadProgress takes the GameId in its request, as
+          ListLevels does (#410), and answers a ProgressSummary, a plain read record with the score
+          of the high score (#519). ProgressRepository gives the ProgressOwner, the last signed-in
+          user or the anonymous owner, with owner(), and loads and updates the GameProgress of one
+          game of that owner in one queue per key in layer 1: one object with the high score and the
+          best result of each level, which gives the stars of a level with starsOf() and the score
+          of the high score with bestScore(), and delivers its data to a repository of the edge with
           deliverTo(). AchievementCounterRepository loads and saves the AchievementCounters of one
           game in layer 1 (#363): its own object, apart from GameProgress, with a best count and a
           total, each an AchievementCount. SyncProgress (#46) uses SessionStore, ProgressRepository,
@@ -180,7 +180,7 @@
           x="24"
           y="1280"
           width="992"
-          height="488"
+          height="536"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -270,7 +270,7 @@
           marker-end="url(#ucprogress-open)"
         />
 
-        <!-- LevelStatus.ofEach() reads the GameProgress it receives as progress: use with role and multiplicity -->
+        <!-- LevelStatus.ofFigure() and completedOf() read the GameProgress they receive as progress: use with role and multiplicity -->
         <path
           d="M 760 1584 V 1564"
           fill="none"
@@ -1712,12 +1712,12 @@
         >
           + deliverTo(receiver: GameProgressReceiver): void
         </text>
-        <!-- Class: LevelStatus (value object of layer 1: a closed set of three instances, decision 45; ofEach() holds the rule of a won, open and locked level, #326) -->
+        <!-- Class: LevelStatus (value object of layer 1: a closed set of three instances, decision 45; the private ofEach() holds the rule of a won, open and locked level, #326, #524) -->
         <rect
           x="560"
           y="1584"
           width="400"
-          height="164"
+          height="212"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1774,7 +1774,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          + ofEach(levels: LevelDefinition[*],
+          + completedOf(levels: LevelDefinition[*],
         </text>
         <text
           x="592"
@@ -1794,11 +1794,41 @@
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          [LevelDefinition, LevelStatus][*]
+          LevelDefinition[*]
         </text>
         <text
           x="576"
           y="1736"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + ofFigure(levels: LevelDefinition[*],
+        </text>
+        <text
+          x="592"
+          y="1752"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          figure: TopologyId, progress: GameProgress [0..1]):
+        </text>
+        <text
+          x="592"
+          y="1768"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          [LevelDefinition, LevelStatus][*]
+        </text>
+        <text
+          x="576"
+          y="1784"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1826,8 +1856,8 @@
         <text x="91" y="966" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           UseCase‹SyncProgressRequest, void›
         </text>
-        <!-- The footnote and the legend sit 700 lower than the layer zones: layer 1 holds LevelStatus since #326, and LoadProgress joined the use cases in #181 and the counters in #363, and SyncProgress with its ports in #46. Since #47 the legend sits 16 lower again, for the line of the leaderboards, and since #307 16 lower again, for the line of LevelList. -->
-        <g transform="translate(0 700)">
+        <!-- The footnote and the legend sit 700 lower than the layer zones: layer 1 holds LevelStatus since #326, and LoadProgress joined the use cases in #181 and the counters in #363, and SyncProgress with its ports in #46. Since #47 the legend sits 16 lower again, for the line of the leaderboards, since #307 16 lower again, for the line of LevelList, and since #524 48 lower again, for LevelStatus.ofFigure(). -->
+        <g transform="translate(0 748)">
           <!-- Footnote: classes the budget leaves out -->
           <text
             x="24"
@@ -1899,8 +1929,9 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            ListLevelsRequest holds the GameId and the chosen figure as a TopologyId. ListLevels
-            keeps the levels of that figure and orders them with LevelDefinition (decision 24).
+            ListLevelsRequest holds the GameId and the chosen figure as a TopologyId.
+            LevelStatus.ofFigure() keeps the levels of that figure in the order of their files
+            (#524).
           </text>
           <text
             x="24"
@@ -1909,8 +1940,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            LevelStatus.ofEach() gives each level its status: the first level is open, and a won
-            level opens the next one, also with zero stars (S3-12, S3-08, decision 58, #326).
+            LevelStatus.ofFigure() gives each level its status: the first level is open, and a won
+            level opens the next one, also with zero stars (S3-12, S3-08, decision 58, #326, #524).
           </text>
           <text
             x="24"
