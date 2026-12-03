@@ -63,7 +63,7 @@
       <p class="eyebrow">Use case flow · ApplyMove · sequence diagram</p>
       <h1>ApplyMove step by step: one move from the screen to the engine and back</h1>
       <svg
-        viewBox="0 0 1376 1456"
+        viewBox="0 0 1512 1592"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seqmove-title seqmove-desc"
@@ -75,10 +75,11 @@
           ApplyMove takes the running GameEngine from InMemoryGameRepository in layer 3 through the
           GameRepository port, plays the move on GameEngine in layer 1, which runs playTurn() on
           IGameRules, takes the events that GameEngine recorded and publishes each one to the
-          GameEventPublisher port, reads the photo of the state, its occupied cells and its free
-          spaces, asks the root canUndo(), canRedo(), offersUndo() and elapsedTime(), and returns a
-          Result with a MoveResult. GamePresenter maps each space with StateMapper, builds
-          GameViewModel and GameScreen renders it.
+          GameEventPublisher port, asks its ContinueOffer port before and after the turn, reads the
+          photo of the state, its occupied cells and its free spaces, asks the root canUndo(),
+          canRedo(), offersUndo() and elapsedTime(), and returns a Result with a MoveResult.
+          GamePresenter maps each space with StateMapper, builds GameViewModel and GameScreen
+          renders it.
         </desc>
         <defs>
           <marker
@@ -586,12 +587,56 @@
         >
           GameEventPublisher
         </text>
+        <!-- Lifeline: offer : ContinueOffer (the port of layer 2, issue 233) -->
+        <rect
+          x="1366"
+          y="24"
+          width="120"
+          height="64"
+          rx="6"
+          fill="#efe7f8"
+          stroke="rgba(126,34,206,0.40)"
+          stroke-width="1"
+        />
+        <text
+          x="1426"
+          y="38"
+          fill="#7e22ce"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          LAYER 2 · PORT
+        </text>
+        <text
+          x="1426"
+          y="52"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          offer :
+        </text>
+        <text
+          x="1426"
+          y="67"
+          fill="#17212a"
+          font-size="10.5"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ContinueOffer
+        </text>
         <!-- Lifelines -->
         <line
           x1="66"
           y1="88"
           x2="66"
-          y2="1220"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -600,7 +645,7 @@
           x1="202"
           y1="88"
           x2="202"
-          y2="1220"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -609,7 +654,7 @@
           x1="338"
           y1="88"
           x2="338"
-          y2="1220"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -618,7 +663,7 @@
           x1="474"
           y1="88"
           x2="474"
-          y2="1220"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -627,7 +672,7 @@
           x1="610"
           y1="88"
           x2="610"
-          y2="1220"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -636,7 +681,7 @@
           x1="746"
           y1="88"
           x2="746"
-          y2="1220"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -645,7 +690,7 @@
           x1="882"
           y1="88"
           x2="882"
-          y2="1220"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -654,7 +699,7 @@
           x1="1018"
           y1="88"
           x2="1018"
-          y2="1220"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -663,7 +708,16 @@
           x1="1154"
           y1="88"
           x2="1154"
-          y2="1220"
+          y2="1340"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="3,3"
+        />
+        <line
+          x1="1426"
+          y1="88"
+          x2="1426"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -672,7 +726,7 @@
           x1="1290"
           y1="88"
           x2="1290"
-          y2="1220"
+          y2="1340"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
@@ -680,7 +734,7 @@
         <!-- Combined fragment: loop -->
         <rect
           x="298"
-          y="942"
+          y="1062"
           width="246"
           height="88"
           rx="1"
@@ -688,15 +742,10 @@
           stroke="#5b6873"
           stroke-width="1"
         />
-        <path
-          d="M 298 956 H 330 L 336 950 V 942"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="1"
-        />
+        <path d="M298 1076 H330 L336 1070 V1062" fill="#ffffff" stroke="#5b6873" stroke-width="1" />
         <text
           x="303"
-          y="952"
+          y="1072"
           fill="#17212a"
           font-size="8.5"
           font-weight="600"
@@ -706,7 +755,7 @@
         </text>
         <text
           x="342"
-          y="953"
+          y="1073"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -718,7 +767,7 @@
           x="198"
           y="114"
           width="8"
-          height="1096"
+          height="1216"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
@@ -727,14 +776,14 @@
           x="334"
           y="144"
           width="8"
-          height="948"
+          height="1068"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
         <rect
           x="334"
-          y="1118"
+          y="1238"
           width="8"
           height="34"
           fill="#ffffff"
@@ -745,7 +794,7 @@
           x="606"
           y="174"
           width="8"
-          height="750"
+          height="870"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
@@ -761,18 +810,9 @@
         />
         <rect
           x="878"
-          y="264"
+          y="324"
           width="8"
           height="94"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <rect
-          x="878"
-          y="520"
-          width="8"
-          height="34"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
@@ -788,34 +828,7 @@
         />
         <rect
           x="878"
-          y="700"
-          width="8"
-          height="34"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <rect
-          x="1014"
-          y="294"
-          width="8"
-          height="34"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <rect
-          x="1150"
-          y="580"
-          width="8"
-          height="34"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <rect
-          x="470"
-          y="980"
+          y="760"
           width="8"
           height="34"
           fill="#ffffff"
@@ -824,7 +837,43 @@
         />
         <rect
           x="878"
-          y="384"
+          y="820"
+          width="8"
+          height="34"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <rect
+          x="1014"
+          y="354"
+          width="8"
+          height="34"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <rect
+          x="1150"
+          y="700"
+          width="8"
+          height="34"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <rect
+          x="470"
+          y="1100"
+          width="8"
+          height="34"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <rect
+          x="878"
+          y="444"
           width="8"
           height="34"
           fill="#ffffff"
@@ -833,7 +882,7 @@
         />
         <rect
           x="1286"
-          y="468"
+          y="528"
           width="8"
           height="14"
           fill="#ffffff"
@@ -950,17 +999,17 @@
         <!-- Message: apply calls game -->
         <line
           x1="614"
-          y1="266"
+          y1="326"
           x2="878"
-          y2="266"
+          y2="326"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="672.45" y="252" width="147.1" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="672.45" y="312" width="147.1" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="746"
-          y="262"
+          y="322"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -971,17 +1020,17 @@
         <!-- Message: game calls rules -->
         <line
           x1="886"
-          y1="296"
+          y1="356"
           x2="1014"
-          y2="296"
+          y2="356"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="890" y="282" width="193.4" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="890" y="342" width="193.4" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="894"
-          y="292"
+          y="352"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -992,67 +1041,24 @@
         <!-- Reply: rules returns to game -->
         <line
           x1="1014"
-          y1="326"
+          y1="386"
           x2="886"
-          y2="326"
+          y2="386"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <rect x="899.65" y="312" width="100.7" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="899.65" y="372" width="100.7" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="950"
-          y="322"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-        >
-          Resolution
-        </text>
-        <!-- Reply: game returns to apply -->
-        <line
-          x1="878"
-          y1="356"
-          x2="614"
-          y2="356"
-          stroke="#5b6873"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-          marker-end="url(#seqmove-reply)"
-        />
-        <rect x="716.25" y="342" width="59.5" height="13" rx="2" fill="#f3f5f6" />
-        <text
-          x="746"
-          y="352"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-        >
-          Resolution
-        </text>
-        <!-- Message: apply calls game -->
-        <line
-          x1="614"
-          y1="386"
-          x2="878"
-          y2="386"
-          stroke="#17212a"
-          stroke-width="1"
-          marker-end="url(#seqmove-call)"
-        />
-        <rect x="711.4" y="372" width="69.2" height="13" rx="2" fill="#f3f5f6" />
-        <text
-          x="746"
           y="382"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          takeEvents()
+          Resolution
         </text>
         <!-- Reply: game returns to apply -->
         <line
@@ -1065,10 +1071,53 @@
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <rect x="691" y="402" width="110" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="716.25" y="402" width="59.5" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="746"
           y="412"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          Resolution
+        </text>
+        <!-- Message: apply calls game -->
+        <line
+          x1="614"
+          y1="446"
+          x2="878"
+          y2="446"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#seqmove-call)"
+        />
+        <rect x="711.4" y="432" width="69.2" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="746"
+          y="442"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          takeEvents()
+        </text>
+        <!-- Reply: game returns to apply -->
+        <line
+          x1="878"
+          y1="476"
+          x2="614"
+          y2="476"
+          stroke="#5b6873"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+          marker-end="url(#seqmove-reply)"
+        />
+        <rect x="691" y="462" width="110" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="746"
+          y="472"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1079,7 +1128,7 @@
         <!-- Combined fragment: loop over the recorded events -->
         <rect
           x="598"
-          y="432"
+          y="492"
           width="762"
           height="58"
           rx="1"
@@ -1087,15 +1136,10 @@
           stroke="#5b6873"
           stroke-width="1"
         />
-        <path
-          d="M 598 446 H 630 L 636 440 V 432"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="1"
-        />
+        <path d="M598 506 H630 L636 500 V492" fill="#ffffff" stroke="#5b6873" stroke-width="1" />
         <text
           x="603"
-          y="442"
+          y="502"
           fill="#17212a"
           font-size="8.5"
           font-weight="600"
@@ -1105,7 +1149,7 @@
         </text>
         <text
           x="642"
-          y="443"
+          y="503"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1115,109 +1159,23 @@
         <!-- Message: apply calls events -->
         <line
           x1="614"
-          y1="470"
+          y1="530"
           x2="1286"
-          y2="470"
+          y2="530"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="882.25" y="456" width="135.5" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="882.25" y="516" width="135.5" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="950"
-          y="466"
+          y="526"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           publish(event: GameEvent)
-        </text>
-        <!-- Message: apply calls game -->
-        <line
-          x1="614"
-          y1="522"
-          x2="878"
-          y2="522"
-          stroke="#17212a"
-          stroke-width="1"
-          marker-end="url(#seqmove-call)"
-        />
-        <rect x="716.25" y="508" width="59.5" height="13" rx="2" fill="#f3f5f6" />
-        <text
-          x="746"
-          y="518"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-        >
-          snapshot()
-        </text>
-        <!-- Reply: game returns to apply -->
-        <line
-          x1="878"
-          y1="552"
-          x2="614"
-          y2="552"
-          stroke="#5b6873"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-          marker-end="url(#seqmove-reply)"
-        />
-        <rect x="726.55" y="538" width="38.9" height="13" rx="2" fill="#f3f5f6" />
-        <text
-          x="746"
-          y="548"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-        >
-          SnapshotOf&lt;TState&gt;
-        </text>
-        <!-- Message: apply calls board -->
-        <line
-          x1="614"
-          y1="582"
-          x2="1150"
-          y2="582"
-          stroke="#17212a"
-          stroke-width="1"
-          marker-end="url(#seqmove-call)"
-        />
-        <rect x="745.985" y="568" width="272.03" height="13" rx="2" fill="#f3f5f6" />
-        <text
-          x="882"
-          y="578"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-        >
-          occupiedCells(), freeSpaces() · photo.boardCopy()
-        </text>
-        <!-- Reply: board returns to apply -->
-        <line
-          x1="1150"
-          y1="612"
-          x2="614"
-          y2="612"
-          stroke="#5b6873"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-          marker-end="url(#seqmove-reply)"
-        />
-        <rect x="808.725" y="598" width="146.55" height="13" rx="2" fill="#f3f5f6" />
-        <text
-          x="882"
-          y="608"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-        >
-          [TCoord, TCell][], TCoord[]
         </text>
         <!-- Message: apply calls game -->
         <line
@@ -1229,7 +1187,7 @@
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="719.06" y="628" width="53.88" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="716.25" y="628" width="59.5" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="746"
           y="638"
@@ -1238,7 +1196,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          canUndo()
+          snapshot()
         </text>
         <!-- Reply: game returns to apply -->
         <line
@@ -1251,7 +1209,7 @@
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <rect x="723.975" y="658" width="44.05" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="726.55" y="658" width="38.9" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="746"
           y="668"
@@ -1260,32 +1218,32 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          boolean
+          SnapshotOf&lt;TState&gt;
         </text>
-        <!-- Message: apply calls game -->
+        <!-- Message: apply calls board -->
         <line
           x1="614"
           y1="702"
-          x2="878"
+          x2="1150"
           y2="702"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="719.06" y="688" width="53.88" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="745.985" y="688" width="272.03" height="13" rx="2" fill="#f3f5f6" />
         <text
-          x="746"
+          x="882"
           y="698"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          canRedo()
+          occupiedCells(), freeSpaces() · photo.boardCopy()
         </text>
-        <!-- Reply: game returns to apply -->
+        <!-- Reply: board returns to apply -->
         <line
-          x1="878"
+          x1="1150"
           y1="732"
           x2="614"
           y2="732"
@@ -1294,26 +1252,17 @@
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <rect x="723.975" y="718" width="44.05" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="808.725" y="718" width="146.55" height="13" rx="2" fill="#f3f5f6" />
         <text
-          x="746"
+          x="882"
           y="728"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          boolean
+          [TCoord, TCell][], TCoord[]
         </text>
-        <rect
-          x="878"
-          y="760"
-          width="8"
-          height="34"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
         <!-- Message: apply calls game -->
         <line
           x1="614"
@@ -1324,7 +1273,7 @@
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="710.63" y="748" width="70.74" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="719.06" y="748" width="53.88" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="746"
           y="758"
@@ -1333,7 +1282,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          offersUndo()
+          canUndo()
         </text>
         <!-- Reply: game returns to apply -->
         <line
@@ -1357,15 +1306,6 @@
         >
           boolean
         </text>
-        <rect
-          x="878"
-          y="820"
-          width="8"
-          height="34"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
         <!-- Message: apply calls game -->
         <line
           x1="614"
@@ -1376,7 +1316,7 @@
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="707.825" y="808" width="76.35" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="719.06" y="808" width="53.88" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="746"
           y="818"
@@ -1385,7 +1325,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          elapsedTime()
+          canRedo()
         </text>
         <!-- Reply: game returns to apply -->
         <line
@@ -1398,10 +1338,114 @@
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <rect x="682.775" y="838" width="126.45" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="723.975" y="838" width="44.05" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="746"
           y="848"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          boolean
+        </text>
+        <rect
+          x="878"
+          y="880"
+          width="8"
+          height="34"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <!-- Message: apply calls game -->
+        <line
+          x1="614"
+          y1="882"
+          x2="878"
+          y2="882"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#seqmove-call)"
+        />
+        <rect x="710.63" y="868" width="70.74" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="746"
+          y="878"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          offersUndo()
+        </text>
+        <!-- Reply: game returns to apply -->
+        <line
+          x1="878"
+          y1="912"
+          x2="614"
+          y2="912"
+          stroke="#5b6873"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+          marker-end="url(#seqmove-reply)"
+        />
+        <rect x="723.975" y="898" width="44.05" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="746"
+          y="908"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          boolean
+        </text>
+        <rect
+          x="878"
+          y="940"
+          width="8"
+          height="34"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <!-- Message: apply calls game -->
+        <line
+          x1="614"
+          y1="942"
+          x2="878"
+          y2="942"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#seqmove-call)"
+        />
+        <rect x="707.825" y="928" width="76.35" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="746"
+          y="938"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          elapsedTime()
+        </text>
+        <!-- Reply: game returns to apply -->
+        <line
+          x1="878"
+          y1="972"
+          x2="614"
+          y2="972"
+          stroke="#5b6873"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+          marker-end="url(#seqmove-reply)"
+        />
+        <rect x="682.775" y="958" width="126.45" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="746"
+          y="968"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1411,39 +1455,39 @@
         </text>
         <!-- Self message: apply -->
         <path
-          d="M 614 882 H 642 V 896 H 622"
+          d="M614 1002 H642 V1016 H622"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="644" y="882" width="386.32" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="644" y="1002" width="488" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="648"
-          y="892"
+          y="1012"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
         >
           new MoveResult(cells, freeSpaces, score, outcome, canUndo, canRedo, hasUndo, payload,
-          elapsedMs?)
+          elapsedMs?, offersToContinue?)
         </text>
         <!-- Reply: apply returns to presenter -->
         <line
           x1="606"
-          y1="922"
+          y1="1042"
           x2="342"
-          y2="922"
+          y2="1042"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <rect x="385.025" y="908" width="177.95" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="385.025" y="1028" width="177.95" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="474"
-          y="918"
+          y="1038"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1454,17 +1498,17 @@
         <!-- Message: presenter calls mapper -->
         <line
           x1="342"
-          y1="982"
+          y1="1102"
           x2="470"
-          y2="982"
+          y2="1102"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="350.29" y="968" width="111.42" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="350.29" y="1088" width="111.42" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="406"
-          y="978"
+          y="1098"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1475,18 +1519,18 @@
         <!-- Reply: mapper returns to presenter -->
         <line
           x1="470"
-          y1="1012"
+          y1="1132"
           x2="342"
-          y2="1012"
+          y2="1132"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <rect x="378.33" y="998" width="55.35" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="378.33" y="1118" width="55.35" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="406"
-          y="1008"
+          y="1128"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1496,38 +1540,38 @@
         </text>
         <!-- Self message: presenter -->
         <path
-          d="M 342 1050 H 370 V 1064 H 350"
+          d="M342 1170 H370 V1184 H350"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="372" y="1050" width="255.36" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="372" y="1170" width="357" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="376"
-          y="1060"
+          y="1180"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
         >
-          new GameViewModel(texts, cells, score, outcome, payload)
+          new GameViewModel(texts, cells, score, outcome, payload, offersToContinue?)
         </text>
         <!-- Reply: presenter returns to screen -->
         <line
           x1="334"
-          y1="1090"
+          y1="1210"
           x2="206"
-          y2="1090"
+          y2="1210"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <rect x="210" y="1076" width="121.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="210" y="1196" width="121.3" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="214"
-          y="1086"
+          y="1206"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1538,17 +1582,17 @@
         <!-- Message: screen calls presenter -->
         <line
           x1="206"
-          y1="1120"
+          y1="1240"
           x2="334"
-          y2="1120"
+          y2="1240"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="237.675" y="1106" width="64.65" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="237.675" y="1226" width="64.65" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="270"
-          y="1116"
+          y="1236"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1559,18 +1603,18 @@
         <!-- Reply: presenter returns to screen -->
         <line
           x1="334"
-          y1="1150"
+          y1="1270"
           x2="206"
-          y2="1150"
+          y2="1270"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <rect x="232.525" y="1136" width="74.95" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="232.525" y="1256" width="74.95" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="270"
-          y="1146"
+          y="1266"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1580,16 +1624,16 @@
         </text>
         <!-- Self message: screen -->
         <path
-          d="M 206 1180 H 234 V 1194 H 214"
+          d="M206 1300 H234 V1314 H214"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <rect x="236" y="1180" width="95.55" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="236" y="1300" width="95.55" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="240"
-          y="1190"
+          y="1310"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1597,10 +1641,114 @@
         >
           renders the board
         </text>
+        <!-- Message: apply calls offer (#578) -->
+        <rect
+          x="1422"
+          y="264"
+          width="8"
+          height="34"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line
+          x1="614"
+          y1="266"
+          x2="1422"
+          y2="266"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#seqmove-call)"
+        />
+        <rect x="1090" y="252" width="128" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="1154"
+          y="262"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          isDueIn(game.snapshot())
+        </text>
+        <!-- Reply: offer returns to apply -->
+        <line
+          x1="1422"
+          y1="296"
+          x2="614"
+          y2="296"
+          stroke="#5b6873"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+          marker-end="url(#seqmove-reply)"
+        />
+        <rect x="1112.5" y="282" width="83" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="1154"
+          y="292"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          boolean: wasDue
+        </text>
+        <!-- Message: apply calls offer (#578) -->
+        <rect
+          x="1422"
+          y="580"
+          width="8"
+          height="34"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line
+          x1="614"
+          y1="582"
+          x2="1422"
+          y2="582"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#seqmove-call)"
+        />
+        <rect x="1046.5" y="568" width="215" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="1154"
+          y="578"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          isDueIn(game.snapshot()), when not wasDue
+        </text>
+        <!-- Reply: offer returns to apply -->
+        <line
+          x1="1422"
+          y1="612"
+          x2="614"
+          y2="612"
+          stroke="#5b6873"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+          marker-end="url(#seqmove-reply)"
+        />
+        <rect x="1133" y="598" width="42" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="1154"
+          y="608"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          boolean
+        </text>
         <!-- Footnote -->
         <text
           x="24"
-          y="1248"
+          y="1368"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1610,7 +1758,7 @@
         </text>
         <text
           x="24"
-          y="1264"
+          y="1384"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1620,7 +1768,7 @@
         </text>
         <text
           x="24"
-          y="1280"
+          y="1400"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1630,7 +1778,7 @@
         </text>
         <text
           x="24"
-          y="1296"
+          y="1416"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1640,7 +1788,7 @@
         </text>
         <text
           x="24"
-          y="1312"
+          y="1432"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1650,7 +1798,7 @@
         </text>
         <text
           x="24"
-          y="1328"
+          y="1448"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1660,7 +1808,7 @@
         </text>
         <text
           x="24"
-          y="1344"
+          y="1464"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1669,18 +1817,28 @@
           one to the GameEventPublisher port (#233). A publisher failure keeps the answer a success,
           and MoveResult.failedDeliveries carries it (#342).
         </text>
+        <text
+          x="24"
+          y="1480"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          ApplyMove asks its ContinueOffer for the photo before and after the turn (#578). When the
+          answer turns from false to true, MoveResult offers to continue.
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1376"
-          x2="1352"
-          y2="1376"
+          y1="1512"
+          x2="1488"
+          y2="1512"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1394"
+          y="1530"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1690,16 +1848,16 @@
         </text>
         <line
           x1="24"
-          y1="1412"
+          y1="1548"
           x2="52"
-          y2="1412"
+          y2="1548"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
         <text
           x="60"
-          y="1415"
+          y="1551"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1708,9 +1866,9 @@
         </text>
         <line
           x1="224"
-          y1="1412"
+          y1="1548"
           x2="252"
-          y2="1412"
+          y2="1548"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
@@ -1718,7 +1876,7 @@
         />
         <text
           x="260"
-          y="1415"
+          y="1551"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1727,16 +1885,16 @@
         </text>
         <line
           x1="418"
-          y1="1405"
+          y1="1541"
           x2="418"
-          y2="1419"
+          y2="1555"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="414"
-          y="1408"
+          y="1544"
           width="8"
           height="8"
           fill="#ffffff"
@@ -1745,7 +1903,7 @@
         />
         <text
           x="440"
-          y="1415"
+          y="1551"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1754,7 +1912,7 @@
         </text>
         <rect
           x="604"
-          y="1406"
+          y="1542"
           width="28"
           height="12"
           rx="1"
@@ -1764,7 +1922,7 @@
         />
         <text
           x="640"
-          y="1415"
+          y="1551"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1773,7 +1931,7 @@
         </text>
         <rect
           x="24"
-          y="1428"
+          y="1564"
           width="28"
           height="12"
           rx="2"
@@ -1783,7 +1941,7 @@
         />
         <text
           x="60"
-          y="1437"
+          y="1573"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1792,7 +1950,7 @@
         </text>
         <rect
           x="224"
-          y="1428"
+          y="1564"
           width="28"
           height="12"
           rx="2"
@@ -1802,7 +1960,7 @@
         />
         <text
           x="260"
-          y="1437"
+          y="1573"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1811,7 +1969,7 @@
         </text>
         <rect
           x="404"
-          y="1428"
+          y="1564"
           width="28"
           height="12"
           rx="2"
@@ -1821,7 +1979,7 @@
         />
         <text
           x="440"
-          y="1437"
+          y="1573"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1830,7 +1988,7 @@
         </text>
         <rect
           x="604"
-          y="1428"
+          y="1564"
           width="28"
           height="12"
           rx="2"
@@ -1840,7 +1998,7 @@
         />
         <text
           x="640"
-          y="1437"
+          y="1573"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
