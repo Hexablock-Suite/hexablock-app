@@ -12,6 +12,7 @@ import type { LevelsApi } from '../adapters/api/levels-api';
 import type { ProgressApi } from '../adapters/api/progress-api';
 import { BundledLevelRepository } from '../adapters/bundled-level-repository';
 import { CombinedLevelRepository } from '../adapters/combined-level-repository';
+import { ConsoleLogger } from '../adapters/console-logger';
 import { GameEventBus } from '../adapters/game-event-bus';
 import { GamePresenter } from '../adapters/game-presenter';
 import { HomePresenter } from '../adapters/home-presenter';
@@ -73,7 +74,6 @@ import type { GameResult } from '../domain/progress/progress-model';
 import { TopologyId } from '../domain/shared/topology-id';
 import type { MatchIdGenerator } from '../domain/engine/factory/match-id-generator';
 import type { CellShape } from '../adapters/board/board-layout';
-import { ConsoleLogger } from './console-logger';
 import { GameRegistry, type RegisteredGame } from './game-registry';
 import { registeredAchievements } from './registered-achievements';
 import { boardFigures, originShape, registeredGames, type BoardFigure } from './registered-games';
@@ -98,8 +98,8 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
   saveProgressOf(levelId: LevelId | undefined): Promise<UseCase<GameResult, void>>;
 }
 
-// The drivers that a test may replace. The app takes the system clock, the console logger
-// and `DeviceKeyValueStore`, which `CompositionRootProvider` builds (#188).
+// The drivers and the logger that a test may replace. The app takes the system clock, the console
+// logger of layer 3 and `DeviceKeyValueStore`, which `CompositionRootProvider` builds (#188).
 // The store stays optional. A root with no store reads no saved progress,
 // so it lists no achievements and loads no progress.
 // `api` is the transport of the auth, the progress, the leaderboard and the levels resources of

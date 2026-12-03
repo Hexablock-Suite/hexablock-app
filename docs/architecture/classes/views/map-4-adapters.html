@@ -82,15 +82,15 @@
           SquareLayout and TriangleLayout (#393). The composition root group holds CompositionRoot,
           GameRegistry, BoardFigure and the ScreenServices interface of the screens (#411), the
           drivers group holds SequentialMatchIds and DeviceSecretStore, the repositories group holds
-          SessionManager (#45), the HTTP group holds ApiProgressGateway (#46) and
-          ApiLeaderboardGateway (#47), the move controls group holds MoveControls, FitControls and
-          MergeControls, and the events group holds GameEventBus, GameEventListener and
-          AchievementCounterListener. Each line joins two classes: GameScreen renders BoardView and
-          keeps its GamePresenter and its MoveControls, CompositionRoot creates
-          InMemoryGameRepository, DeviceKeyValueStore implements KeyValueStore, DeviceSecretStore
-          implements SecretStore, GamePresenter keeps its StateMapper and LocalProgressRepository
-          keeps its KeyValueStore. No line touches a group frame. Each group names the view that
-          shows its members.
+          SessionManager (#45) and ConsoleLogger, the adapter of the Logger port (#437), the HTTP
+          group holds ApiProgressGateway (#46) and ApiLeaderboardGateway (#47), the move controls
+          group holds MoveControls, FitControls and MergeControls, and the events group holds
+          GameEventBus, GameEventListener and AchievementCounterListener. Each line joins two
+          classes: GameScreen renders BoardView and keeps its GamePresenter and its MoveControls,
+          CompositionRoot creates InMemoryGameRepository, DeviceKeyValueStore implements
+          KeyValueStore, DeviceSecretStore implements SecretStore, GamePresenter keeps its
+          StateMapper and LocalProgressRepository keeps its KeyValueStore. No line touches a group
+          frame. Each group names the view that shows its members.
         </desc>
         <defs>
           <marker
@@ -545,7 +545,7 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          LOCAL REPOSITORIES AND GAME FACTORIES · ADAPTER
+          LOCAL REPOSITORIES, FACTORIES, LOGGER · ADAPTER
         </text>
         <text
           x="972"
@@ -1056,7 +1056,7 @@
             </tspan>
           </text>
         </g>
-        <g data-class="ConsoleLogger">
+        <g data-class="SystemClock">
           <rect
             x="672"
             y="92"
@@ -1068,23 +1068,6 @@
             stroke-width="1"
           />
           <text x="742" y="113" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ConsoleLogger
-            </tspan>
-          </text>
-        </g>
-        <g data-class="SystemClock">
-          <rect
-            x="828"
-            y="92"
-            width="140"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="898" y="113" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               SystemClock
             </tspan>
@@ -1815,6 +1798,23 @@
           </text>
         </g>
         <!-- CombinedLevelRepository joins the bundled levels and the backend levels (#48, decision 68) -->
+        <g data-class="ConsoleLogger">
+          <rect
+            x="816"
+            y="1218"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="892" y="1239" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ConsoleLogger
+            </tspan>
+          </text>
+        </g>
         <g data-class="CombinedLevelRepository">
           <rect
             x="480"

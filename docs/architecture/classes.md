@@ -316,7 +316,7 @@ Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), only `LocalProgressRe
 ### View 4.4: wiring
 
 ![Wiring:
-CompositionRoot in src/infrastructure/composition-root.ts creates SeededRandomSource, ConsoleLogger and SequentialMatchIds once, receives ApiClient, the transport that implements AccountApi, ProgressApi, LeaderboardApi and LevelsApi, keeps GameRegistry and the LevelRepository, a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with the transport (#48), and creates the one GameEventBus, InMemoryGameRepository, LevelGameFactories and LocalProgressRepository in layer 3, keeps that LocalProgressRepository as progress, and gives ListAchievements, whose goals live in layer 1, and loadProgress(), the one LoadProgress of every game (#181, #410), and listLevels(), the one ListLevels of the level selector, which returns a LevelList (#173, #307);
+CompositionRoot in src/infrastructure/composition-root.ts creates SeededRandomSource and SequentialMatchIds once, receives ApiClient, the transport that implements AccountApi, ProgressApi, LeaderboardApi and LevelsApi, keeps GameRegistry and the LevelRepository, a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with the transport (#48), and creates the one GameEventBus, ConsoleLogger, InMemoryGameRepository, LevelGameFactories and LocalProgressRepository in layer 3, keeps that LocalProgressRepository as progress, and gives ListAchievements, whose goals live in layer 1, and loadProgress(), the one LoadProgress of every game (#181, #410), and listLevels(), the one ListLevels of the level selector, which returns a LevelList (#173, #307);
 it implements ScreenServices, the closed interface of the screens (#411); over the same store it creates one LocalAchievementCounterRepository and gives it to CountMoveEvent, which the counter listener of the bus calls (#363, #557), and to ListAchievements (#364);
 it creates the one SessionManager in layer 3 for Register and Login (#45) and gives it to LocalProgressRepository, which implements ProgressRepository and AnonymousProgress and keeps one queue per key, and with the store it gives Register and Login that repository in its anonymous role and the id of each game, so a sign-in merges the anonymous progress (#46);
 it creates the one ApiDtoMapper and ApiProgressGateway over ApiClient as ProgressApi, builds SyncProgress once through decorate() over SessionManager, LocalProgressRepository and that gateway, and gives it to the FinishGame of each game session and to Register and Login (#46, #518);
@@ -729,7 +729,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Views 4.3 and 4.4.
     Since #162, `CompositionRoot` lives in `src/infrastructure/composition-root.ts` (S3-06 in #151, «Propuesta, pendiente del equipo»), and Q9 can still move it.
     It is the only module that imports from every layer, and `app/_layout.tsx` only calls it through `CompositionRootProvider`.
-    It takes a `RootDrivers` with a `Clock` and a `Logger`: the app gets `SystemClock` and `ConsoleLogger`, and a test passes its own.
+    It takes a `RootDrivers` with a `Clock` and a `Logger`: the app gets `SystemClock` and `ConsoleLogger` of layer 3, and a test passes its own.
     From the clock it builds `SeededRandomSource`, the one `RandomSource` of the root, and `registeredGames()` gives it to `LinesFactory`, `MergeFactory` and the `SortFactory` of every Sort level.
     Each of them draws a new `Seed` from it in each match (#417, decision 25).
     It also builds `SequentialMatchIds`, the one id generator of `MatchId` (decision 52).
@@ -987,6 +987,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #557 the listener loads and saves no counters: it gives each event that counts to the use case `CountMoveEvent` of layer 2 (decision 57).
     Since #412 the app has no `NullGameEventPublisher`: a root with no store builds the bus with no listener, and that bus already gives each event to no listener.
     `KeyValueStore` is an interface of layer 3 that the local repositories use.
+    `LogSink` is one too: `ConsoleLogger`, the adapter of the `Logger` port, writes through it, and the global `console` of the platform fits it (#437).
     Layer 4 implements the three engine interfaces, `KeyValueStore` and, with `ApiClient`, the transport interface `HealthApi` of `src/adapters/api/` (#404): `SystemClock`, `SeededRandomSource` and `SequentialMatchIds` exist since #162.
     `DeviceKeyValueStore` exists since #155: it keeps each value on the device with `@react-native-async-storage/async-storage` (S3-01 in #151, «Propuesta, pendiente del equipo»), and it gives `undefined` for a key with no value.
     `SystemClock` builds the `ClockReading` of each reading.
@@ -1302,7 +1303,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A success can carry failed deliveries, as `ApplyMove` does when its publisher throws (decision 29).
     Then the one entry is a `"success"` entry that also carries them in `failedDeliveries`.
     `logEntryOf()` copies the field `failedDeliveries` from the value of any success, so `LoggingAspect` names no use case and no response type.
-    `ConsoleLogger`, the adapter in layer 4, writes the text, and it ends the line of a measured call with ` in <n> ms`.
+    `ConsoleLogger`, the adapter in layer 3 (#437), writes the text through its `LogSink`, and it ends the line of a measured call with ` in <n> ms`.
     In the class of 2026-11-02 the professor said that a message parameter makes the caller build the message, and that the message belongs in the implementation of the port, a secondary adapter.
     So no use case and no aspect formats a message.
     View 3.1 and the map of Part 3.
