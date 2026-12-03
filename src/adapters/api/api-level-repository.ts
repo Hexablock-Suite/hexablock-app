@@ -1,8 +1,9 @@
 import type { LevelRepository } from '../../application/ports/level-repository';
-import { LevelDefinition } from '../../domain/progress/level-definition';
+import type { LevelDefinition } from '../../domain/progress/level-definition';
 import { LevelId } from '../../domain/progress/level-id';
 import type { GameId } from '../../domain/shared/game-id';
 import { valueOf } from '../delivered';
+import { levelDefinitionOf } from '../level-file-section';
 import type { LevelsDto, LevelsApi } from './levels-api';
 
 // One level of the last good answer, with the text of the `gameId` of its row.
@@ -33,10 +34,10 @@ interface ReadAnswer {
 // - Each call also starts one refresh when none is in flight, so a new backend level appears on
 //   the next call. One request serves every call that comes while it is in flight.
 // - A refresh that fails keeps the last good answer. An answer with a level that
-//   `LevelDefinition.of()` or `LevelId.of()` refuses counts as a failed refresh, so the adapter
+//   `levelDefinitionOf()` or `LevelId.of()` refuses counts as a failed refresh, so the adapter
 //   never keeps a part of an answer.
 // Each level of the answer is in the shared level format of a level file (S3-02), so
-// `LevelDefinition.of()` reads it as `BundledLevelRepository` reads a file.
+// `levelDefinitionOf()` reads it as `BundledLevelRepository` reads a file.
 // `unavailable()` gives the id of each level of the game that the answer names in
 // `unavailable`: the backend keeps that level, but the level breaks a rule (#307,
 // hexablock-api#147). The app shows no code of a rule, so the adapter reads only the id.
@@ -95,7 +96,7 @@ function readAnswer(answer: LevelsDto): ReadAnswer {
   return {
     levels: answer.levels.map((level) => ({
       gameId: level.gameId,
-      definition: LevelDefinition.of(level),
+      definition: levelDefinitionOf(level),
     })),
     unavailable: (answer.unavailable ?? []).map((gap) => ({
       gameId: gap.gameId,

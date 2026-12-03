@@ -80,6 +80,24 @@ describe('ListLevels with a backend answer that breaks the level format', () => 
   );
 });
 
+// Issue #525: a list reads only the common part of a level, and a start reads its section.
+// So a level whose section breaks a rule is on the list, and its start fails.
+describe('ListLevels and StartGame with a backend level whose section breaks a rule', () => {
+  it('should_list_the_level_and_refuse_to_start_it_when_its_section_breaks_a_rule', async () => {
+    const api = await new ListLevelsBackendTestingApi()
+      .givenOnlyTheBackendLevels([{ ...fitLevelFile(), section: {} }])
+      .whenTheLevelsAreListedAndAStartIsAsked('fit-01');
+
+    api
+      .thenTheListedIdsAre('fit-01')
+      .thenTheUnavailableIdsAre()
+      .thenTheStartFailsWith(
+        'start-failed',
+        'The section of a Fit level needs a figure, pieces, a witness and stars.',
+      );
+  });
+});
+
 describe('ListLevels over the backend levels of two games', () => {
   // Issue #581: one answer of the backend holds the rows of every game. The list of a game
   // gives only its own levels and its own unavailable levels.

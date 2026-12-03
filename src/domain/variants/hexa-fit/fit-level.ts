@@ -29,7 +29,7 @@ type Family = { isOfFamily(id: TopologyId): boolean };
 // `Board` makes that check when the game starts.
 // `FitFactory` checks the geometry, because only the factory holds one.
 // The geometry keeps its family private, so the level asks it with `isOfFamily()` (issue #234).
-// `FitLevelBuilder` builds the level from a level file through `of()` (issue #166).
+// `FitLevelBuilder` builds the level from typed values through `of()` (issues #166 and #525).
 // `LevelProgress` asks the level for the stars of a play through `IStarsByMovesAndTime`
 // (issues #156 and #424).
 export class FitLevel<TCoord> implements IStarsByMovesAndTime {

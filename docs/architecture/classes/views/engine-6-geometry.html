@@ -75,9 +75,9 @@
         <desc id="geometry-desc">
           Class diagram of layer 1 showing the GeometryFactory abstract factory, which creates the
           coordinate, the topology and the piece shapes of one geometry and turns each coordinate of
-          a level file into a coordinate value for FitLevelBuilder, with the three real families:
-          HexGeometry creates HexCoord and HexTopology, SquareGeometry creates SquareCoord and
-          SquareTopology, and TriangleGeometry creates TriangleCoord and TriangleTopology. Each
+          a level file into a coordinate value for FitSectionReader of layer 3, with the three real
+          families: HexGeometry creates HexCoord and HexTopology, SquareGeometry creates SquareCoord
+          and SquareTopology, and TriangleGeometry creates TriangleCoord and TriangleTopology. Each
           topology implements the engine interface GridTopology. The three coordinate value objects
           HexCoord, SquareCoord and TriangleCoord keep their values private and have their own
           operations. The value object TopologyId names a family: each concrete factory keeps it
@@ -1689,8 +1689,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          FitLevelBuilder reads each coordinate of a level file with createCoord() (decision 15). A
-          coordinate keeps its values private (decision 44).
+          FitSectionReader of layer 3 reads each coordinate of a level file with createCoord()
+          (decision 15). A coordinate keeps its values private (decision 44).
         </text>
         <text
           x="24"

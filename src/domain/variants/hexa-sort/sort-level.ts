@@ -47,7 +47,7 @@ export interface SortSourceBuilders<TSource> {
 // so a level with a wrong seed cannot exist.
 // Each factory method copies its list with `frozenListOf()`, and the object is frozen.
 // So a change to the array of the caller does not change the level.
-// `SortLevelBuilder` builds the level from a level file through a factory method (#167).
+// `SortLevelBuilder` builds the level from typed values through a factory method (#167, #525).
 // The level also holds the thresholds of its stars, and `LevelProgress` asks it for the stars
 // of a play through `IStarsByMoves` (issues #156 and #424). A level holds no threshold until
 // `withStars()` gives them. `SortLevelBuilder` gives it the thresholds of the file.

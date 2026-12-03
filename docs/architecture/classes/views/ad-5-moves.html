@@ -61,10 +61,10 @@
   <body>
     <div class="frame">
       <p class="eyebrow">Class diagram · Part 4 · View 5 of 5</p>
-      <h1>Moving a piece: the move mappers</h1>
+      <h1>Moving a piece and reading a level: mappers, codecs and section readers</h1>
 
       <svg
-        viewBox="0 0 1040 1112"
+        viewBox="0 0 1040 1482"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="admoves-title admoves-desc"
@@ -77,7 +77,9 @@
           SortMoveMapper builds a PlaceStack, and MergeMoveMapper gives the Slide of the way that
           the intent names (#405). Below, the MoveCodec strategy of the saved game, which
           LinesMoveCodec, FitMoveCodec, SortMoveCodec and MergeMoveCodec implement (issues 530 and
-          531).
+          531). At the bottom, LevelFileSection implements ILevelSection of layer 1, and
+          FitSectionReader and SortSectionReader implement ILevelReader and fill the level builder
+          of their game (issue 525).
         </desc>
         <defs>
           <marker
@@ -1123,7 +1125,443 @@
           stroke-dasharray="5,4"
           marker-end="url(#admoves-triangle)"
         />
-        <g transform="translate(0 264)">
+        <!-- Layer zone: layer 3, the section of a level file (decision 24, #525) -->
+        <rect
+          x="24"
+          y="880"
+          width="992"
+          height="226"
+          rx="8"
+          fill="#e2ebf8"
+          stroke="rgba(29,78,216,0.40)"
+          stroke-width="1"
+        />
+        <text
+          x="40"
+          y="900"
+          fill="#1d4ed8"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.18em"
+        >
+          LAYER 3 · LEVEL FILE · src/adapters/
+        </text>
+        <rect
+          x="380"
+          y="908"
+          width="604"
+          height="170"
+          rx="8"
+          fill="none"
+          stroke="rgba(91,104,115,0.55)"
+          stroke-width="1"
+          stroke-dasharray="4,4"
+        />
+        <text
+          x="392"
+          y="924"
+          fill="#5b6873"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.14em"
+        >
+          STRATEGY · SECTION READER OF A LEVEL · #525
+        </text>
+        <!-- Layer zone: layer 1, the contracts and the builders that layer 3 uses -->
+        <rect
+          x="24"
+          y="1114"
+          width="992"
+          height="112"
+          rx="8"
+          fill="#f9f4dc"
+          stroke="rgba(180,83,9,0.45)"
+          stroke-width="1"
+        />
+        <text
+          x="40"
+          y="1134"
+          fill="#b45309"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.18em"
+        >
+          LAYER 1 · ENTITIES
+        </text>
+        <!-- LevelFileSection implements ILevelSection; the readers implement ILevelReader and give each part to their builder -->
+        <path
+          d="M 206 1090 V 1170"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#admoves-triangle)"
+        />
+        <path
+          d="M 600 1058 V 1136 H 624 V 1170"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#admoves-triangle)"
+        />
+        <path
+          d="M 740 1058 V 1136 H 676 V 1170"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#admoves-triangle)"
+        />
+        <path
+          d="M 430 1058 V 1170"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#admoves-open)"
+        />
+        <text
+          x="438"
+          y="1156"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          FILLS
+        </text>
+        <path
+          d="M 880 1058 V 1170"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#admoves-open)"
+        />
+        <text
+          x="888"
+          y="1156"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          FILLS
+        </text>
+        <!-- Class: LevelFileSection (adapter, the section of one level, kept as JSON text) -->
+        <rect
+          x="56"
+          y="936"
+          width="300"
+          height="154"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="56" y1="968" x2="356" y2="968" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="56" y1="1004" x2="356" y2="1004" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="206"
+          y="957"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          LevelFileSection
+        </text>
+        <text x="68" y="990" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - text: string
+        </text>
+        <text
+          x="68"
+          y="1022"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + of(section: unknown): LevelFileSection
+        </text>
+        <text x="68" y="1038" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + equals(other: ILevelSection): boolean
+        </text>
+        <text x="68" y="1054" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver:
+        </text>
+        <text x="79" y="1070" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          ValueReceiver&lt;unknown&gt;): void
+        </text>
+        <!-- Class: FitSectionReader (adapter) -->
+        <rect
+          x="396"
+          y="942"
+          width="280"
+          height="116"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="396" y1="974" x2="676" y2="974" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="396" y1="1010" x2="676" y2="1010" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="536"
+          y="963"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          FitSectionReader
+        </text>
+        <text x="408" y="996" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - geometry: GeometryFactory&lt;TCoord&gt;
+        </text>
+        <text
+          x="408"
+          y="1028"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + read(section: ILevelSection,
+        </text>
+        <text
+          x="419"
+          y="1044"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          builder: FitLevelBuilder&lt;TCoord&gt;): void
+        </text>
+        <!-- Class: SortSectionReader (adapter) -->
+        <rect
+          x="688"
+          y="942"
+          width="280"
+          height="116"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="688" y1="974" x2="968" y2="974" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="688" y1="1010" x2="968" y2="1010" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="828"
+          y="963"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SortSectionReader
+        </text>
+        <text
+          x="700"
+          y="1028"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + read(section: ILevelSection,
+        </text>
+        <text
+          x="711"
+          y="1044"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          builder: SortLevelBuilder&lt;TCoord&gt;): void
+        </text>
+        <rect
+          x="628"
+          y="933"
+          width="44"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="650"
+          y="945"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          TCoord
+        </text>
+        <rect
+          x="920"
+          y="933"
+          width="44"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="942"
+          y="945"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          TCoord
+        </text>
+        <rect
+          x="116"
+          y="1170"
+          width="180"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="206"
+          y="1185"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          PART 1 · VIEW 5
+        </text>
+        <text
+          x="206"
+          y="1200"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ILevelSection
+        </text>
+        <rect
+          x="340"
+          y="1170"
+          width="180"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="430"
+          y="1185"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          PART 2 · HEXA FIT
+        </text>
+        <text
+          x="430"
+          y="1200"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          FitLevelBuilder
+        </text>
+        <rect
+          x="560"
+          y="1170"
+          width="180"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="650"
+          y="1185"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          PART 1 · VIEW 5
+        </text>
+        <text
+          x="650"
+          y="1200"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ILevelReader
+        </text>
+        <rect
+          x="790"
+          y="1170"
+          width="180"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="880"
+          y="1185"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          PART 2 · HEXA SORT
+        </text>
+        <text
+          x="880"
+          y="1200"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SortLevelBuilder
+        </text>
+        <g transform="translate(0 618)">
           <!-- Footnote -->
           <text
             x="24"
@@ -1186,7 +1624,18 @@
             Since #531 Fit and Sort have a codec too. Each Fit move tells its kind to a
             FitMoveReceiver, so FitMoveCodec asks for no class.
           </text>
-          <g transform="translate(0 32)">
+          <text
+            x="24"
+            y="736"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LevelFileSection keeps the section of one level, and levelDefinitionOf() of its file
+            builds each LevelDefinition. When a level starts, the section reader of its game reads
+            it (decision 24, #525).
+          </text>
+          <g transform="translate(0 48)">
             <!-- Legend -->
             <line
               x1="24"

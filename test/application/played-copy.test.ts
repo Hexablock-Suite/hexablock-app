@@ -71,6 +71,24 @@ describe('the played copy of a level', () => {
     api.thenTheRunningGameKeepsTheDefinitionOf(LevelFileMother.fit01());
   });
 
+  // #525: two definitions are equal when their data is equal. The order of the keys of the
+  // section does not count.
+  it('should_keep_a_definition_equal_to_the_file_when_the_keys_of_its_section_come_in_another_order', async () => {
+    const api = await new PlayedCopyTestingApi().whenTheLevelStarts('fit-01');
+
+    api
+      .thenItSucceeds()
+      .thenTheRunningGameKeepsTheDefinitionOf(LevelFileMother.fit01WithReorderedKeys());
+  });
+
+  it('should_keep_a_definition_that_differs_from_the_file_when_one_value_of_its_section_differs', async () => {
+    const api = await new PlayedCopyTestingApi().whenTheLevelStarts('fit-01');
+
+    api.thenTheRunningGameKeepsADefinitionThatDiffersFrom(
+      LevelFileMother.fit01WithAnotherStarLimit(),
+    );
+  });
+
   // A result of another level never takes the star limits of the running game.
   it('should_fail_the_save_and_store_nothing_when_the_running_game_plays_another_level', async () => {
     const api = new PlayedCopyTestingApi().givenTheLevelIsStarted('fit-02');

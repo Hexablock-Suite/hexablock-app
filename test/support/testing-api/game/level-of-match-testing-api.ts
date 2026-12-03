@@ -3,7 +3,6 @@ import type { Result } from '../../../../src/application/result';
 import { BundledLevelRepository } from '../../../../src/adapters/bundled-level-repository';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import { Moves } from '../../../../src/domain/shared/moves';
-import { fitLevelVariant } from '../../../../src/domain/variants/hexa-fit/fit-level-variant';
 import { valueOf } from '../../application/game-use-cases';
 import { ManualClock } from '../../engine/manual-clock';
 import { GameIdMother } from '../../mothers/game-id-mother';
@@ -15,6 +14,7 @@ import { TestingApi } from '../testing-api';
 import { levelGameOver } from '../wiring/game-wiring';
 import { gameHandle } from './game-handle';
 import { fitFactoryOf } from './level-factories';
+import { fitLevels } from './level-variants';
 
 type Answered = MoveResult<unknown, unknown, unknown>;
 
@@ -36,7 +36,7 @@ export class LevelOfMatchTestingApi extends TestingApi<Answered> {
       gameId: GameIdMother.fit(),
       registered: fitFactoryOf(LevelFileMother.fit01(), clock),
       levels: new BundledLevelRepository(),
-      levelVariant: fitLevelVariant(new HexGeometry(), clock),
+      levelVariant: fitLevels(new HexGeometry(), clock),
     });
     this.game = {
       start: (levelId) =>

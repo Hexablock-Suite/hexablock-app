@@ -1,4 +1,5 @@
 import { FitMoveCodec } from '../adapters/fit-move-codec';
+import { FitSectionReader } from '../adapters/fit-section-reader';
 import { FitMoveMapper, type FitIntent } from '../adapters/fit-move-mapper';
 import {
   FitStateMapper,
@@ -21,6 +22,7 @@ import {
   type MergePayloadView,
 } from '../adapters/merge-state-mapper';
 import { SortMoveCodec } from '../adapters/sort-move-codec';
+import { SortSectionReader } from '../adapters/sort-section-reader';
 import { SortMoveMapper, type SortIntent } from '../adapters/sort-move-mapper';
 import {
   SortStateMapper,
@@ -245,7 +247,7 @@ export function registeredGames<TCoord>(
       ),
       sortScreen(figure),
       worldTone(2),
-      sortLevelVariant(geometry, clock),
+      sortLevelVariant(geometry, clock, new SortSectionReader()),
       undefined,
       new SortMoveCodec(geometry),
     ),
@@ -300,7 +302,7 @@ function fitOn<TCoord>(figure: BoardFigure<TCoord>, clock: Clock): RegisteredGam
       new FitFactory(figure.geometry, fitLevel, clock),
       fitScreen(figure),
       worldTone(1),
-      fitLevelVariant(figure.geometry, clock),
+      fitLevelVariant(figure.geometry, clock, new FitSectionReader(figure.geometry)),
       undefined,
       new FitMoveCodec(figure.geometry),
     ),

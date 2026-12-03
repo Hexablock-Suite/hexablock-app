@@ -1,10 +1,7 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { Result } from '../../../../src/application/result';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
-import { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import type { ColorStack } from '../../../../src/domain/variants/hexa-sort/color-stack';
-import { fitLevelVariant } from '../../../../src/domain/variants/hexa-fit/fit-level-variant';
-import { sortLevelVariant } from '../../../../src/domain/variants/hexa-sort/sort-level-variant';
 import type { SortView } from '../../../../src/domain/variants/hexa-sort/sort-state';
 import { GameLevelRepositoryDouble } from '../../doubles/game-level-repository-double';
 import { ManualClock } from '../../engine/manual-clock';
@@ -15,6 +12,8 @@ import { names } from '../../variants/hexa-sort/sort-game';
 import { sortViewData } from '../../variants/view-data';
 import { TestingApi } from '../testing-api';
 import { levelGameOver } from '../wiring/game-wiring';
+import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
+import { fitLevels, sortLevels } from './level-variants';
 
 type Started = MoveResult<unknown, unknown, unknown>;
 
@@ -36,10 +35,10 @@ export class LevelFileStartTestingApi extends TestingApi<Started> {
 
   // A `StartGame` of Hexa Fit on `figure` over a repository that holds the one level `file`.
   givenAFitLevelFile(file: LevelFile, figure: FitFigure = LevelFileMother.hexFigure()): this {
-    const variant = fitLevelVariant(figure.geometry, new ManualClock());
+    const variant = fitLevels(figure.geometry, new ManualClock());
     const { games, startGame } = levelGameOver({
       gameId: GameIdMother.fit(),
-      registered: variant.factoryOf(LevelDefinition.of(figure.registered)),
+      registered: variant.factoryOf(levelDefinitionOf(figure.registered)),
       levels: new GameLevelRepositoryDouble([file]),
       levelVariant: variant,
       topology: figure.topology,
@@ -52,10 +51,10 @@ export class LevelFileStartTestingApi extends TestingApi<Started> {
 
   // A `StartGame` of Hexa Sort on the hexagon over a repository that holds the one level `file`.
   givenASortLevelFile(file: LevelFile): this {
-    const variant = sortLevelVariant(new HexGeometry(), new ManualClock());
+    const variant = sortLevels(new HexGeometry(), new ManualClock());
     const { games, startGame } = levelGameOver({
       gameId: GameIdMother.sort(),
-      registered: variant.factoryOf(LevelDefinition.of(LevelFileMother.sort01())),
+      registered: variant.factoryOf(levelDefinitionOf(LevelFileMother.sort01())),
       levels: new GameLevelRepositoryDouble([file]),
       levelVariant: variant,
     });

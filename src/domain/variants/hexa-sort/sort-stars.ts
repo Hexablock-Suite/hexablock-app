@@ -31,7 +31,7 @@ export class SortPlay {
 // It is a value object (classes.md decision 42): it never changes, and two thresholds are
 // equal when their limits are equal. The limit stays private: `isMetBy()` compares a play.
 // The order of the thresholds of a level is not checked here:
-// that check belongs to the level builders, which read the level file (issue #49).
+// that check belongs to the level builders (issue #49).
 // `starsOf()` counts the stars of a play with these thresholds (issue #424).
 export class SortStarThreshold implements IStarThreshold<SortPlay> {
   private constructor(private readonly maxMoves: Moves) {

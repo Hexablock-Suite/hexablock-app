@@ -33,7 +33,7 @@ export class FitPlay {
 }
 
 // The two thresholds of one Fit star (statement §1.2, D20): a move count and a time.
-// The level file holds them, and `FitLevelBuilder` reads them (classes.md decision 36).
+// The level file holds them, and `FitLevelBuilder` takes them as values (classes.md decision 36).
 // It is a value object (classes.md decision 42): it never changes, and two thresholds are
 // equal when their limits are equal. The limits stay private: `isMetBy()` compares a play.
 // `starsOf()` counts the stars of a play with these thresholds (issue #424).

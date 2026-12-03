@@ -1,7 +1,6 @@
 /** @jest-environment node */
 import sort01 from '../../../../src/adapters/levels/sort/sort-01.json';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
-import { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import { SortLevelBuilder } from '../../../../src/domain/variants/hexa-sort/sort-level-builder';
 import { seededDraw, StepRandom } from '../../../support/engine/step-random';
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
@@ -28,6 +27,8 @@ import { MATCH_ID } from '../../../support/engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
 import { playMove } from '../../../support/engine/play-move';
 import { ManualClock } from '../../../support/engine/manual-clock';
+import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
+import { SortSectionReader } from '../../../../src/adapters/sort-section-reader';
 
 // The Sort factory creates the whole family of Hexa Sort (issue 99, classes.md decision 31).
 
@@ -92,7 +93,10 @@ describe('SortFactory', () => {
   // whatever the draw of the match is.
   it('should_draw_the_same_stacks_in_each_match_when_the_level_file_holds_its_seed', () => {
     const geometry = new HexGeometry();
-    const level = LevelDefinition.of(sort01).buildWith(new SortLevelBuilder(geometry));
+    const level = levelDefinitionOf(sort01).buildWith(
+      new SortLevelBuilder(geometry),
+      new SortSectionReader(),
+    );
     const factory = new SortFactory(geometry, level, new ManualClock());
     const random = new StepRandom([0.1, 0.6]);
 
