@@ -1,0 +1,70 @@
+import { LevelGameFactories } from '../../../../src/adapters/level-game-factories';
+import { ApplyMove } from '../../../../src/application/game/apply-move';
+import { RedoMove } from '../../../../src/application/game/redo-move';
+import { StartGame } from '../../../../src/application/game/start-game';
+import { UndoMove } from '../../../../src/application/game/undo-move';
+import type { GameEventPublisher } from '../../../../src/application/ports/game-event-publisher';
+import type { LevelRepository } from '../../../../src/application/ports/level-repository';
+import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
+import type { BoardState } from '../../../../src/domain/engine/board/board-state';
+import type { Cloneable } from '../../../../src/domain/engine/cloneable';
+import type { LevelVariant } from '../../../../src/domain/engine/factory/level-variant';
+import type { MatchIdGenerator } from '../../../../src/domain/engine/factory/match-id-generator';
+import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
+import type { GameId } from '../../../../src/domain/shared/game-id';
+import { TopologyId } from '../../../../src/domain/shared/topology-id';
+import { MemoryGameRepository } from '../../application/game-use-cases';
+import { RecordingPublisher } from '../../application/recording-publisher';
+import { CountingMatchIds } from '../../engine/match-id';
+
+// The one place of test/ where a Testing API gets the game use cases of a game with levels
+// (issue #495). A game with no levels uses `gameUseCases()` and `startGameOver()` of
+// `test/support/application/game-use-cases.ts`.
+
+export interface LevelGameParts<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+> {
+  readonly gameId: GameId;
+  // The factory of a start with no level id.
+  readonly registered: IVariantFactory<TCell, TCoord, TMove, TState, unknown>;
+  readonly levels: LevelRepository;
+  readonly levelVariant?: LevelVariant<TCell, TCoord, TMove, TState>;
+  readonly progress?: ProgressRepository;
+  readonly topology?: TopologyId;
+  readonly ids?: MatchIdGenerator;
+  readonly events?: GameEventPublisher;
+}
+
+export function levelGameOver<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+>(parts: LevelGameParts<TCell, TCoord, TMove, TState>) {
+  const games = new MemoryGameRepository<TCell, TCoord, TMove, TState>();
+  const factories = new LevelGameFactories(
+    parts.gameId,
+    parts.registered,
+    parts.ids ?? new CountingMatchIds(),
+    parts.levels,
+    parts.levelVariant,
+  );
+  return {
+    games,
+    factories,
+    startGame: new StartGame(
+      factories,
+      games,
+      parts.levels,
+      parts.progress,
+      parts.gameId,
+      parts.topology ?? TopologyId.hex,
+    ),
+    applyMove: new ApplyMove(games, parts.events ?? new RecordingPublisher()),
+    undoMove: new UndoMove(games),
+    redoMove: new RedoMove(games),
+  };
+}

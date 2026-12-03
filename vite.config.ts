@@ -27,6 +27,20 @@ export default defineConfig({
     },
     overrides: [
       {
+        // A use case test asserts through the `then...` methods of a Testing API (issue #495).
+        files: ['**/test/application/**'],
+        rules: {
+          'jest/expect-expect': ['error', { assertFunctionNames: ['expect', '**.then[A-Z]*'] }],
+        },
+      },
+      {
+        // The `then...` methods of a Testing API hold the `expect` calls.
+        files: ['**/test/support/testing-api/**'],
+        rules: {
+          'jest/no-standalone-expect': 'off',
+        },
+      },
+      {
         // Matches src/domain/ and src/application/.
         files: ['**/src/domain/**', '**/src/application/**'],
         rules: {
