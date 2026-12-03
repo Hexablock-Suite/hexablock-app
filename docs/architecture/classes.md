@@ -135,7 +135,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
   `Board.line()` through a coordinate outside the shape yields nothing.
   The `Board` constructor throws a `RangeError` for an initial entry outside the shape and for an entry whose key differs from `GridTopology.key()` of its coordinate.
   It copies each entry, so the caller and the board share no tuple.
-  `Piece.translated(offset: TCoord, topology: GridTopology<TCoord>): Piece<TCell, TCoord>` moves the shape through `ShapeNode.translated()`, so the triangle test of decision 16 can translate a piece.
+  `Piece.translated(offset: TCoord, topology: GridTopology<TCoord>): Piece<TCell, TCoord>` moves the shape through `ShapeNode.translated()`, so a piece moves on the triangle as decision 16 asks.
   Issue #86 closes the primitive types of view 2 (APP-NFR-25): `GridTopology<TCoord, TAxis extends string, TDirection extends string>` and `Board<TCell, TCoord, TAxis extends string>` carry the closed axis and direction unions of each topology, `ring()` takes a `Radius` (a whole number of zero or more), `region()` a `RegionSize` (a whole number of one or more), `rotate()` and `rotated()` a `Turns` (any whole number).
   Each `of()` accepts only a safe integer (`Number.isSafeInteger`) and stores `-0` as `0`, and `key()` returns `CoordKey`, a value object since #246 (decision 44).
   Since #207 an axis and a direction are classes with a closed set of instances (decision 45), and `TAxis` and `TDirection` default to `GridAxis` and `GridDirection`.
@@ -676,7 +676,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     With this rule, triangular cells and a 3D board (§8) each mean one more coordinate type and one more topology, plus new level data.
     In class on 2026-10-30 the professor asked for one generic board for hexagons, triangles and squares.
     The square topology cannot catch the parity coupling, because a square adds coordinates the same way a hexagon does.
-    Issue #69 adds an engine test that translates a piece by an odd offset on the triangle topology.
+    Issue #69 added an engine test that translated a piece by an odd offset on the triangle topology. Since #496 the use case test of the Lines pieces of `StartGame` fails when code adds two coordinates one component at a time.
     The type system also enforces the rule of issue #69.
     `TCoord` has no bound, so engine code cannot read a component of a coordinate and cannot call an operation of one: `c.q` and `c.equals()` do not compile there.
     Engine code must ask the topology for every calculation, and it compares two coordinates through `GridTopology.key()`.
@@ -685,7 +685,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Views 1, 2 and 6.
 17. **A geometry family (Abstract Factory).**
     `GeometryFactory<TCoord>` in layer 1 creates the coordinate, the topology and the piece shapes of one geometry.
-    `HexGeometry`, `SquareGeometry` and `TriangleGeometry` are the real families, and the engine tests run on the square and triangle families (D4, APP-NFR-13).
+    `HexGeometry`, `SquareGeometry` and `TriangleGeometry` are the real families. Tests play the engine on the square and triangle families (D4), and a test plays `GameEngine` with a cell type that exists only in the tests (APP-NFR-13).
     `BoardBuilder`, the level builders and each `IVariantFactory` receive it by composition, so no class exists per game and geometry.
     The factory gives the parts, and the Builder assembles them.
     Screen layout per geometry stays outside the domain factory.
@@ -1598,7 +1598,6 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     So two runs next to each other never join, and the last run is the top run that a transfer moves (D21).
     The draw reads every number from the random source, so one seed gives the same stacks (APP-NFR-07).
     Until #352 a draw gave a stack of one tile, and the complete Sort example of the shared level format of #167, `sort-01`, needed 38 draws or more to clear its 3 goals.
-    Now a recorded play of 13 moves wins it, so each of its stars (40, 30 and 20 moves) can be won.
     A stack has no coordinate.
     Since #423 the source gives the stack itself, because the player names the cell of a placement (decision 6).
     `SortLevel` has no type parameter, because it holds no coordinate.
