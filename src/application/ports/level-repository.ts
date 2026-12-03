@@ -11,7 +11,7 @@ import type { LevelId } from '../../domain/progress/level-id';
 // `ChooseLevelCopies` applies the rule of DS-11 to the join (#48, #564).
 // `ListLevels` asks for the levels of a game, and the definition answers the questions
 // of the list: its level id, its order and its figure.
-// `LevelGameFactories` asks for the one level that a game starts (issue #172).
+// `StartGame` lists the levels once per start and takes the chosen one from that list (#523).
 // `ListLevels` also asks for the unavailable levels of a game, and lists them apart (#307).
 export interface LevelRepository {
   // Gives the definition of each level of the game, in no fixed order, in a new list.

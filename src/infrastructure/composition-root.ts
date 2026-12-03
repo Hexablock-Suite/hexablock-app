@@ -86,16 +86,15 @@ import type { WorldTone } from './ui/theme';
 // The game use cases of one game. Each one is behind the `UseCase` input port (decision 9)
 // and inside its aspects, so a presenter never sees a concrete use case.
 // `TView` is the variant data of the response (decision 29).
-// `saveProgressOf()` gives the `SaveProgress` of one level of the game, or of the game with
-// no levels (#180). A level counts its stars with its own star rule, so each call builds the use
-// case with the progress model of that level. A root with no local store rejects the call with a
-// RangeError, as `loadProgress()` throws one.
+// `saveProgress()` gives the `SaveProgress` of the game. It records a result with the progress
+// model of the played copy of the running game (#180, #523). Each call gives the same use case.
+// A root with no local store throws a RangeError, as `loadProgress()` does.
 export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown, TView = unknown> {
   readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>;
   readonly undoMove: UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, TView>>;
   readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>;
-  saveProgressOf(levelId: LevelId | undefined): Promise<UseCase<GameResult, void>>;
+  saveProgress(): UseCase<GameResult, void>;
 }
 
 // The drivers that a test may replace. The app takes the system clock, the console logger
@@ -167,9 +166,10 @@ interface AccountUseCases {
 // Over the same two repositories, it builds `ListLevels` once for the level selector
 // (#173). The store is optional: a root with no store offers none of the three, and asking for
 // one throws a `RangeError`, as for a board figure that the root does not offer.
-// For each game, the root also builds `SaveProgress` over the same progress repository, with
-// the progress model of the level of the finished game (#180). `LevelGameFactories` gives that
-// model, so the root holds no copy of the choice of the level.
+// For each game and figure, the root also builds `SaveProgress` once, over the same progress
+// repository and the game repository of that game. `StartGame` saves there the played copy of the
+// level with its progress model, and `SaveProgress` counts the stars with it, so a save reads
+// no level (#180, #523).
 // The root implements `ScreenServices`, the closed interface of the screens (#411). It builds
 // the presenter of each screen over its use cases: `HomePresenter`, `AchievementsPresenter`,
 // `LevelSelectorPresenter`, and the `GamePresenter` and the `ResultPresenter` of a game session. Each call builds a new
@@ -332,7 +332,7 @@ export class CompositionRoot implements ScreenServices {
     const built = game.withFactory({
       use: (id, variant, levels) =>
         wire(
-          new LevelGameFactories(id, variant, this.ids, this.levels, levels),
+          new LevelGameFactories(id, variant, this.ids, levels),
           { levels: this.levels, progress: this.progress, gameId: id, figure },
           this.events,
           (useCase, name) => this.decorate(useCase, name),
@@ -428,11 +428,11 @@ export class CompositionRoot implements ScreenServices {
   // of the figure does not hold throws a RangeError.
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
     const { screen } = this.registry(figure).gameOf(gameId);
-    const { startGame, applyMove, undoMove, redoMove, saveProgressOf } = this.gameUseCases(
+    const { startGame, applyMove, undoMove, redoMove, saveProgress } = this.gameUseCases(
       gameId,
       figure,
     );
-    const result = new ResultPresenter(this.finishGame(gameId, figure, saveProgressOf), this.texts);
+    const result = new ResultPresenter(this.finishGame(gameId, figure, saveProgress), this.texts);
     return {
       presenter: new GamePresenter(
         startGame,
@@ -479,22 +479,27 @@ export class CompositionRoot implements ScreenServices {
   }
 
   // `FinishGame` of the game `gameId` on the board figure `figure`, through `decorate()` (#518).
-  // It saves through `saveProgressOf` of the game, lists the levels through `listLevels()` and
+  // It saves through `saveProgress()` of the game, lists the levels through `listLevels()` and
   // syncs through the one decorated `SyncProgress`. The registry entry says whether the game has
-  // levels. A root with no local store throws its RangeError from `saveProgressOf` and
+  // levels. A root with no local store throws its RangeError from `saveProgress()` and
   // `listLevels()` at each call, so `FinishGame` answers `save-failed` and `list-failed`.
   private finishGame(
     gameId: GameId,
     figure: TopologyId,
-    saveProgressOf: GameUseCases['saveProgressOf'],
+    saveProgress: GameUseCases['saveProgress'],
   ): UseCase<FinishGameRequest, FinishedGame> {
+    // Each call reaches the use case with no `await` before it, so `SaveProgress` reads the
+    // played copy of the game that ended.
+    const save: UseCase<GameResult, void> = {
+      execute: async (result) => saveProgress().execute(result),
+    };
     const listLevels: UseCase<ListLevelsRequest, LevelList> = {
       execute: (request) => this.listLevels().execute(request),
     };
     return this.decorate(
       new FinishGame(
         { gameId, figure, hasLevels: this.hasLevels(figure, gameId) },
-        saveProgressOf,
+        save,
         listLevels,
         this.sync,
       ),
@@ -565,9 +570,9 @@ interface LevelLock {
 // `decorate`. Every game shares the id generator, the event bus and the level repository,
 // so each one exists once in the app. The logger reaches a use case only through `decorate`.
 // `StartGame` also takes `lock`, so it can refuse a locked level (#397).
-// `saveProgressOf()` builds `SaveProgress` over the progress repository of `lock`, with the
-// progress model that `factories` gives for the level (#180). With no progress repository
-// it rejects with a RangeError.
+// `SaveProgress` takes the progress repository of `lock` and the game repository, where
+// `StartGame` saves the played copy with its progress model (#180, #523). With no progress
+// repository, `saveProgress()` throws a RangeError.
 function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
   factories: LevelGameFactories<unknown, unknown, unknown, TState>,
   lock: LevelLock,
@@ -575,6 +580,10 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
   decorate: Decorate,
 ): GameUseCases<unknown, unknown, unknown, ViewOf<TState>> {
   const games = new InMemoryGameRepository<unknown, unknown, unknown, TState>();
+  const saveProgress =
+    lock.progress === undefined
+      ? undefined
+      : decorate(new SaveProgress(lock.progress, games, lock.gameId), 'SaveProgress');
   return {
     startGame: decorate(
       new StartGame(factories, games, lock.levels, lock.progress, lock.gameId, lock.figure),
@@ -583,12 +592,11 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
     applyMove: decorate(new ApplyMove(games, events), 'ApplyMove'),
     undoMove: decorate(new UndoMove(games), 'UndoMove'),
     redoMove: decorate(new RedoMove(games), 'RedoMove'),
-    saveProgressOf: async (levelId) => {
-      if (lock.progress === undefined) {
+    saveProgress: () => {
+      if (saveProgress === undefined) {
         throw new RangeError('The root has no local store, so it saves no progress.');
       }
-      const model = await factories.progressModelFor(levelId);
-      return decorate(new SaveProgress(lock.progress, model, lock.gameId), 'SaveProgress');
+      return saveProgress;
     },
   };
 }

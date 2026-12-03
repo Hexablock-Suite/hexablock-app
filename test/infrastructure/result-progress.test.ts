@@ -13,11 +13,13 @@ import type { MoveResult } from '../../src/application/game/move-result';
 import type { Result } from '../../src/application/result';
 import type { GeometryFactory } from '../../src/domain/engine/geometry/geometry-factory';
 import { Outcome } from '../../src/domain/engine/events/outcome';
+import { HexGeometry } from '../../src/domain/engine/geometry/hex-geometry';
 import { Turns } from '../../src/domain/engine/geometry/turns';
 import { LevelId } from '../../src/domain/progress/level-id';
 import { LevelStatus } from '../../src/domain/progress/level-status';
 import { Stars } from '../../src/domain/progress/stars';
 import { GameId } from '../../src/domain/shared/game-id';
+import { Score } from '../../src/domain/shared/score';
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { PlaceFitPiece } from '../../src/domain/variants/hexa-fit/fit-move';
 import { PieceId } from '../../src/domain/variants/hexa-fit/piece-id';
@@ -25,10 +27,16 @@ import { PlaceStack } from '../../src/domain/variants/hexa-sort/place-stack';
 import { TraySlot } from '../../src/domain/variants/hexa-sort/tray-slot';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
+import {
+  backendWithLevels,
+  ChangingLevelsApi,
+  flushPromises,
+} from '../support/adapters/levels-api-double';
 import { valueOf } from '../support/application/game-use-cases';
 import { RecordingLogger } from '../support/application/recording-logger';
 import { withGeometryOf } from '../support/engine/geometry-of';
 import { ManualClock } from '../support/engine/manual-clock';
+import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { repoRoot } from '../support/run-tool';
 
 // Issue #180: the composition root builds `SaveProgress` and connects the end of a game to
@@ -176,6 +184,24 @@ async function winSort(
   });
 }
 
+// A root over `store` whose transport of the levels is `levels`.
+function rootWithBackend(levels: ChangingLevelsApi, store: InMemoryKeyValueStore) {
+  return new CompositionRoot({
+    clock: new ManualClock(),
+    logger: new RecordingLogger(),
+    store,
+    api: backendWithLevels(levels),
+  });
+}
+
+// The stars of the first hex level of Fit in the progress that `store` holds.
+async function starsOfFirstFitLevel(store: InMemoryKeyValueStore) {
+  const listed = valueOf(
+    await rootOver(store).listLevels().execute({ gameId: FIT, figure: TopologyId.hex }),
+  );
+  return listed.levels[0]?.stars;
+}
+
 describe('CompositionRoot results', () => {
   // Done when of #180: a test wins a Fit level, and the saved progress has its result.
   // The witness of `fit-01` takes 3 moves and no time, so the play wins every star.
@@ -204,6 +230,50 @@ describe('CompositionRoot results', () => {
     expect(logger.entries.filter((entry) => entry.useCase === 'SaveProgress')).toEqual([
       expect.objectContaining({ useCase: 'SaveProgress', outcome: 'success' }),
     ]);
+  });
+
+  // Issue #523, rule STA-06: a newer copy with stricter star limits arrives while the player
+  // plays `fit-01`. The save counts the stars with the played copy, so the play keeps 3 stars.
+  // The next start of the level uses the newer copy, so the same moves then win no star.
+  it('should_count_the_stars_with_the_played_copy_when_a_newer_copy_of_the_level_arrives_during_the_play', async () => {
+    const backend = new ChangingLevelsApi();
+    const stored = new InMemoryKeyValueStore();
+    const root = rootWithBackend(backend, stored);
+    const replayed = new InMemoryKeyValueStore();
+    const replay = rootWithBackend(backend, replayed);
+    await flushPromises();
+    const { startGame, applyMove } = root.gameUseCases(FIT);
+    valueOf(await startGame.execute({ levelId: LevelId.of(fit01.levelId) }));
+
+    backend.publish(LevelFileMother.newerFit01WithStricterStars());
+    for (const asked of [root, replay]) {
+      await asked.listLevels().execute({ gameId: FIT, figure: TopologyId.hex });
+    }
+    await flushPromises();
+    let last: MoveResult<unknown, unknown> | undefined;
+    for (const move of witness(fit01, new HexGeometry())) {
+      last = valueOf(await applyMove.execute({ move }));
+    }
+    await root.gameSession(FIT).result.onFinish(last!);
+    await winFit(replay, fit01);
+
+    expect(await starsOfFirstFitLevel(stored)).toEqual(Stars.of(3));
+    expect(await starsOfFirstFitLevel(replayed)).toEqual(Stars.of(0));
+  });
+
+  // SAV-04 over the played copy of #523: a game with no levels keeps a copy with no level, so
+  // the save of its score still reaches the progress.
+  it('should_save_the_high_score_when_a_game_with_no_levels_ends_through_the_root', async () => {
+    const root = rootOver(new InMemoryKeyValueStore());
+    const lines = GameId.of('hexa-lines');
+    const started = valueOf(await root.gameUseCases(lines).startGame.execute({}));
+
+    await root
+      .gameSession(lines)
+      .result.onFinish({ ...started, outcome: Outcome.gameOver, score: Score.of(130) });
+    const saved = valueOf(await root.loadProgress().execute({ gameId: lines }));
+
+    expect(saved?.highScore).toEqual(Score.of(130));
   });
 
   // Done when of #180 (changed on 2026-11-26): «win every Hexa Fit level» asks for every level of

@@ -2,6 +2,7 @@ import type { BoardState } from '../../domain/engine/board/board-state';
 import type { Cloneable } from '../../domain/engine/cloneable';
 import type { GameId } from '../../domain/shared/game-id';
 import type { TopologyId } from '../../domain/shared/topology-id';
+import type { LevelDefinition } from '../../domain/progress/level-definition';
 import type { LevelId } from '../../domain/progress/level-id';
 import { LevelStatus } from '../../domain/progress/level-status';
 import { Outcome } from '../../domain/engine/events/outcome';
@@ -20,11 +21,15 @@ export interface StartGameRequest {
 }
 
 const LOCKED = 'The level is locked.';
+const NO_LEVEL = 'The game has no level with this id.';
 
 // Opens a new game of one variant (APP-FR-01, APP-FR-03, view 3.2).
 // It asks its `GameFactories` port for the `GameFactory` of the level of the request,
 // asks that factory for the started game and saves it in the game repository
 // (classes.md decisions 10 and 40). So the use case keeps the choice of the level.
+// It reads the levels once per call, so the lock check and the factory take one copy of the
+// level. It saves that copy and its progress model with the game: the stars are counted with
+// the copy that the player plays (STA-06, #523). The next start reads the levels again.
 // It builds no part of the game, so it never names a variant.
 // The composition root builds one `StartGame` for each game and figure, with its aspects,
 // and injects the port that `LevelGameFactories` of layer 3 implements.
@@ -34,8 +39,7 @@ const LOCKED = 'The level is locked.';
 // with their status, as `ListLevels` does (LVL-04, issue #524).
 // A completed level and an open level start. A locked level gives a `level-locked` failure.
 // With no progress repository, or with no saved progress, only the first level is open.
-// A level id that the list does not hold goes to the port, which rejects it.
-// A port that rejects the level, a port that throws or a factory that throws gives
+// A level id that the list does not hold, a port that throws or a factory that throws gives
 // a `start-failed` failure. A failed start keeps the old game of the repository.
 export class StartGame<
   TCell,
@@ -57,22 +61,27 @@ export class StartGame<
   ): Promise<Result<MoveResult<TCell, TCoord, ViewOf<TState>>>> {
     try {
       const { levelId } = request;
-      if (levelId !== undefined && (await this.isLocked(levelId))) {
-        return Result.failure(new UseCaseError(FailureCode.levelLocked, LOCKED));
+      let level: LevelDefinition | undefined;
+      if (levelId !== undefined) {
+        const levels = await this.levels.list(this.gameId);
+        if (await this.isLocked(levels, levelId)) {
+          return Result.failure(new UseCaseError(FailureCode.levelLocked, LOCKED));
+        }
+        level = levels.find((listed) => listed.levelId().equals(levelId));
+        if (level === undefined) throw new RangeError(NO_LEVEL, { cause: levelId });
       }
-      const factory = await this.factories.factoryFor(levelId);
+      const factory = this.factories.factoryFor(level);
       const engine = factory.createGame();
-      this.games.replace(engine);
+      this.games.replace(engine, { level, progressModel: factory.createProgressModel() });
       return Result.success(moveResultOf(engine, Outcome.playing));
     } catch (thrown) {
       return Result.failure(caughtError(FailureCode.startFailed, thrown));
     }
   }
 
-  // Whether `LevelStatus.ofFigure()` gives the level `levelId` the status `locked`.
+  // Whether `LevelStatus.ofFigure()` gives the level `levelId` of `levels` the status `locked`.
   // A level that the list of the figure does not hold is not locked.
-  private async isLocked(levelId: LevelId): Promise<boolean> {
-    const levels = await this.levels.list(this.gameId);
+  private async isLocked(levels: readonly LevelDefinition[], levelId: LevelId): Promise<boolean> {
     const progress =
       this.progress === undefined
         ? undefined

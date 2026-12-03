@@ -12,4 +12,8 @@ export class UnreadableGameRepositoryDouble implements GameRepository<
   }
 
   replace(_game: unknown): void {}
+
+  playedCopyOf(): undefined {
+    return undefined;
+  }
 }

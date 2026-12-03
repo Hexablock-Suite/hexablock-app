@@ -4,6 +4,7 @@ import { SessionAspect } from '../../../../src/application/aspects/session-aspec
 import { ListLevels } from '../../../../src/application/levels/list-levels';
 import type { AchievementCounterRepository } from '../../../../src/application/ports/achievement-counter-repository';
 import type { AnonymousProgress } from '../../../../src/application/ports/anonymous-progress';
+import type { PlayedCopies } from '../../../../src/application/ports/game-repository';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import type { ProgressGateway } from '../../../../src/application/ports/progress-gateway';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
@@ -32,12 +33,27 @@ export function wrappedSyncProgressOver(parts: SyncParts) {
   return new SessionAspect(syncProgressOver(parts), parts.sessions, 'optional');
 }
 
+// `SaveProgress` over the played copies of a game repository, as the composition root builds it.
+export function saveProgressOfRunningGame(
+  progress: ProgressRepository,
+  games: PlayedCopies,
+  gameId: GameId,
+): SaveProgress {
+  return new SaveProgress(progress, games, gameId);
+}
+
+// `SaveProgress` of results whose played copy holds the progress model `model`. The double of
+// the played copies gives it for every level, so a case saves a result with no start.
 export function saveProgressOver(
   progress: ProgressRepository,
   model: IProgressModel,
   gameId: GameId,
 ): SaveProgress {
-  return new SaveProgress(progress, model, gameId);
+  return saveProgressOfRunningGame(
+    progress,
+    { playedCopyOf: () => ({ progressModel: model }) },
+    gameId,
+  );
 }
 
 export function loadProgressOver(progress: ProgressRepository): LoadProgress {

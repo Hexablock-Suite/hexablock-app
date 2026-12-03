@@ -49,6 +49,17 @@ export const LevelFileMother = {
   fit02: () => fit02,
   fit03: () => fit03,
   fitSquare01: () => fitSquare01,
+  // A newer copy of `fit-01` with stricter star limits: a play of 3 or more moves wins no star.
+  newerFit01WithStricterStars: () => ({
+    ...LevelMother.withSectionField(fit01, 'stars', [
+      { maxMoves: 2, maxElapsedMs: 30000 },
+      { maxMoves: 2, maxElapsedMs: 20000 },
+      { maxMoves: 1, maxElapsedMs: 10000 },
+    ]),
+    version: 2,
+  }),
+  // A newer copy of `fit-01` with the figure and the pieces of `fit-02`.
+  newerFit01WithAnotherFigure: () => ({ ...fit01, version: 2, section: fit02.section }),
   sort01: () => sort01,
   sort02: () => sort02,
   hexFigure: (): FitFigure => HEX_FIGURE,
