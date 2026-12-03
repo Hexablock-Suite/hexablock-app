@@ -194,8 +194,7 @@ describe('progress sync through the root', () => {
       { levelId: 'fit-01', stars: 3, moves: 3, elapsedMs: 0 },
     ]);
     await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
-    const own = valueOf(await root.loadProgress().execute({ gameId: FIT }));
-    expect(own?.starsOf(LevelId.of('fit-01'))?.equals(Stars.of(3))).toBe(true);
+    expect(await starsOf(root, 'fit-01')).toBe(3);
   });
 
   // A failed sync never loses local progress. `SessionAspect` clears the session on a refused token.

@@ -175,10 +175,10 @@ describe('the presenters of layer 3', () => {
       ]).onOpen(),
     ).rejects.toThrow(NOTHING);
     expect(() => new HomePresenter([], [silent()], textCatalog.es).home()).toThrow(NOTHING);
-    expect(() =>
-      new HomePresenter([GameId.of('hexa-lines')], [], textCatalog.es, [
-        [GameId.of('hexa-lines'), silent()],
-      ]).gameSelector(),
-    ).toThrow(NOTHING);
+    const home = new HomePresenter([GameId.of('hexa-lines')], [], textCatalog.es, {
+      execute: async () => Result.success({ highScore: silent<Score>() }),
+    });
+    await home.onOpen();
+    expect(() => home.gameSelector()).toThrow(NOTHING);
   });
 });

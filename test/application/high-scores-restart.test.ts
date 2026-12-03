@@ -2,17 +2,13 @@
 import type { KeyValueStore } from '../../src/adapters/key-value-store';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import { LoadProgress } from '../../src/application/progress/load-progress';
+import type { ProgressSummary } from '../../src/application/progress/progress-summary';
 import { SaveProgress } from '../../src/application/progress/save-progress';
 import { Result } from '../../src/application/result';
 import { HighScoreProgress } from '../../src/domain/progress/high-score-progress';
 import { GameId } from '../../src/domain/shared/game-id';
-import type { GameProgress } from '../../src/domain/progress/game-progress';
 import { Moves } from '../../src/domain/shared/moves';
-import {
-  GameResult,
-  ProgressRecord,
-  type IProgressModel,
-} from '../../src/domain/progress/progress-model';
+import { GameResult, type IProgressModel } from '../../src/domain/progress/progress-model';
 import { Score } from '../../src/domain/shared/score';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
 
@@ -38,11 +34,6 @@ function resultOf(game: ScoredGame, score: number): GameResult {
   return GameResult.of({ gameId: game.gameId, score: Score.of(score), moves: Moves.of(0) });
 }
 
-// The high-score record that the progress of `game` keeps for a play with `score` points.
-function recordOf(game: ScoredGame, score: number): ProgressRecord {
-  return ProgressRecord.of({ gameId: game.gameId, score: Score.of(score) });
-}
-
 // The objects of one run of the app for `game` over the device storage `store`.
 // Each call builds a new repository, so a second call is a restart.
 function runOf(game: ScoredGame, store: KeyValueStore) {
@@ -53,7 +44,7 @@ function runOf(game: ScoredGame, store: KeyValueStore) {
       return new SaveProgress(repository, game.model, game.gameId).execute(resultOf(game, score));
     },
     // Reads the saved progress of the game through `LoadProgress`.
-    load(): Promise<Result<GameProgress | undefined>> {
+    load(): Promise<Result<ProgressSummary | undefined>> {
       return new LoadProgress(repository).execute({ gameId: game.gameId });
     },
   };
@@ -78,9 +69,8 @@ describe('The high scores after a restart', () => {
       Result.success(undefined),
     ]);
     // The worse result of 20 points does not replace the high score of 36 (DS-12).
-    expect(loadedLines.ok ? loadedLines.value?.keeps(recordOf(LINES, 36)) : false).toBe(true);
-    expect(loadedLines.ok ? loadedLines.value?.keeps(recordOf(LINES, 20)) : true).toBe(false);
-    expect(loadedMerge.ok ? loadedMerge.value?.keeps(recordOf(MERGE, 2048)) : false).toBe(true);
+    expect(loadedLines).toStrictEqual(Result.success({ highScore: Score.of(36) }));
+    expect(loadedMerge).toStrictEqual(Result.success({ highScore: Score.of(2048) }));
   });
 
   // A game that run 1 never played loads no progress after the restart.

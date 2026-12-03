@@ -3,15 +3,12 @@ import { createContext, useContext } from 'react';
 import type { AccountPresenter } from '../../adapters/account-presenter';
 import type { AchievementsPresenter } from '../../adapters/achievements-presenter';
 import type { GamePresenter } from '../../adapters/game-presenter';
-import type { HomePresenter, SavedProgresses } from '../../adapters/home-presenter';
+import type { HomePresenter } from '../../adapters/home-presenter';
 import type { LeaderboardPresenter } from '../../adapters/leaderboard-presenter';
 import type { LevelSelectorPresenter } from '../../adapters/level-selector-presenter';
 import type { ResultPresenter } from '../../adapters/result-presenter';
 import type { BoardLayout, CellShape } from '../../adapters/board/board-layout';
 import type { Texts } from '../../adapters/texts/text-catalog';
-import type { LoadProgressRequest } from '../../application/progress/load-progress';
-import type { UseCase } from '../../application/use-case';
-import type { GameProgress } from '../../domain/progress/game-progress';
 import type { LevelId } from '../../domain/progress/level-id';
 import type { GameId } from '../../domain/shared/game-id';
 import type { TopologyId } from '../../domain/shared/topology-id';
@@ -39,9 +36,9 @@ export interface GameSession {
 // of the root. The root builds a new presenter on each call, and the hook of a screen keeps it
 // in React state for the life of that screen. A new method is a new decision of the team.
 export interface ScreenServices {
-  // The presenter of the home screen and of the game selector map of the board figure
-  // `figure`, with the saved progress `saved` of its games (#169, #181).
-  homePresenter(figure: TopologyId, saved?: SavedProgresses): HomePresenter;
+  // A new presenter of the home screen and of the game selector map of the board figure
+  // `figure` (#169). It reads the saved progress of the games when the map opens (#181, #519).
+  homePresenter(figure: TopologyId): HomePresenter;
   // The ids of the registered games of the board figure `figure`, in the order of the registry.
   gameIds(figure: TopologyId): GameId[];
   // The world colors of the game `gameId` on the map of the board figure `figure` (#298).
@@ -50,8 +47,6 @@ export interface ScreenServices {
   hasLevels(figure: TopologyId, gameId: GameId): boolean;
   // The shape of the origin cell of the board figure `figure`, `size` points long (#297).
   figureShape(figure: TopologyId, size: number): CellShape;
-  // `LoadProgress` over the saved progress of the device (#181, #410).
-  loadProgress(): UseCase<LoadProgressRequest, GameProgress | undefined>;
   // A new presenter of the achievements screen (#188).
   achievementsPresenter(): AchievementsPresenter;
   // A new presenter of the level selector of the game `gameId` on the figure `figure` (#173).

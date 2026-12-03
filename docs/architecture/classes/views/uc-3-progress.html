@@ -86,14 +86,15 @@
           unavailable(): a level that breaks a rule (#307). LevelRepository also finds the one level
           of a game that a start names by its id (#172). SaveProgress keeps the GameId of its game
           and returns no value; LoadProgress takes the GameId in its request, as ListLevels does
-          (#410), and answers the whole GameProgress. ProgressRepository gives the ProgressOwner,
-          the last signed-in user or the anonymous owner, with owner(), and loads and updates the
-          GameProgress of one game of that owner in one queue per key in layer 1: one object with
-          the high score and the best result of each level, which gives the stars of a level with
-          starsOf() and delivers its data to a repository of the edge with deliverTo().
-          AchievementCounterRepository loads and saves the AchievementCounters of one game in layer
-          1 (#363): its own object, apart from GameProgress, with a best count and a total, each an
-          AchievementCount. SyncProgress (#46) uses SessionStore, ProgressRepository,
+          (#410), and answers a ProgressSummary, a plain read record with the score of the high
+          score (#519). ProgressRepository gives the ProgressOwner, the last signed-in user or the
+          anonymous owner, with owner(), and loads and updates the GameProgress of one game of that
+          owner in one queue per key in layer 1: one object with the high score and the best result
+          of each level, which gives the stars of a level with starsOf() and the score of the high
+          score with bestScore(), and delivers its data to a repository of the edge with
+          deliverTo(). AchievementCounterRepository loads and saves the AchievementCounters of one
+          game in layer 1 (#363): its own object, apart from GameProgress, with a best count and a
+          total, each an AchievementCount. SyncProgress (#46) uses SessionStore, ProgressRepository,
           AnonymousProgress and ProgressGateway: the user of the session is the owner, it merges the
           anonymous progress into that owner with mergeAnonymousInto(), sends withTimedResultsOnly()
           of the progress, with only the level results that hold a time (#574), through
@@ -748,10 +749,69 @@
           + execute(request: LoadProgressRequest):
         </text>
         <text x="96" y="692" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;GameProgress |
+          Promise&lt;Result&lt;ProgressSummary |
         </text>
         <text x="96" y="708" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           undefined&gt;&gt;
+        </text>
+        <!-- LoadProgress returns a ProgressSummary: use (#519) -->
+        <line
+          x1="184"
+          y1="716"
+          x2="184"
+          y2="748"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucprogress-open)"
+        />
+        <rect x="192" y="726" width="48" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="216"
+          y="735"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          RETURNS
+        </text>
+        <!-- Class: ProgressSummary (interface, value object: the response model of LoadProgress, #519) -->
+        <rect
+          x="64"
+          y="748"
+          width="240"
+          height="72"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="64" y1="796" x2="304" y2="796" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="184"
+          y="766"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface» «value object»
+        </text>
+        <text
+          x="184"
+          y="784"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ProgressSummary
+        </text>
+        <text x="80" y="812" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + highScore: Score [0..1]
         </text>
         <!-- Class: LevelSummary (interface, value object; LevelList holds it since #307) -->
         <rect
@@ -1567,7 +1627,7 @@
         </text>
         <text
           x="632"
-          y="1412"
+          y="1410"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1576,7 +1636,7 @@
         </text>
         <text
           x="632"
-          y="1428"
+          y="1424"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1585,7 +1645,7 @@
         </text>
         <text
           x="632"
-          y="1444"
+          y="1438"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1594,7 +1654,7 @@
         </text>
         <text
           x="632"
-          y="1460"
+          y="1452"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1603,7 +1663,7 @@
         </text>
         <text
           x="632"
-          y="1476"
+          y="1466"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1612,12 +1672,21 @@
         </text>
         <text
           x="632"
-          y="1492"
+          y="1480"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + starsOf(levelId: LevelId): Stars [0..1]
+        </text>
+        <text
+          x="632"
+          y="1494"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + bestScore(): Score [0..1]
         </text>
         <text
           x="632"
@@ -1630,7 +1699,7 @@
         </text>
         <text
           x="632"
-          y="1524"
+          y="1522"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1744,7 +1813,7 @@
         <line x1="80" y1="560" x2="80" y2="544" stroke="#17212a" stroke-width="1" />
         <circle cx="80" cy="539" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text x="91" y="542" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          UseCase‹LoadProgressRequest, GameProgress | undefined›
+          UseCase‹LoadProgressRequest, ProgressSummary | undefined›
         </text>
         <line x1="80" y1="952" x2="80" y2="936" stroke="#17212a" stroke-width="1" />
         <circle cx="80" cy="931" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
@@ -1813,8 +1882,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            LoadProgress (#181) reads the progress of the game of its request back (#410), or
-            undefined when the game has none. It starts no progress. A port that throws gives
+            LoadProgress (#181) answers a ProgressSummary of the game of its request (#410, #519),
+            or undefined when the game has none. It starts no progress. A port that throws gives
             load-failed.
           </text>
           <text
