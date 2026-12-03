@@ -1,9 +1,10 @@
 /** @jest-environment node */
 import { ChooseLevelCopies } from '../../../src/domain/progress/choose-level-copies';
-import { LevelDefinition } from '../../../src/domain/progress/level-definition';
+import type { LevelDefinition } from '../../../src/domain/progress/level-definition';
 import { LevelId } from '../../../src/domain/progress/level-id';
 import { delivered } from '../../support/engine/value-receiver';
 import { fitLevelFile } from '../../support/variants/hexa-fit/fit-level-file';
+import { levelDefinitionOf } from '../../../src/adapters/level-file-section';
 
 // Issue #564: the domain service `ChooseLevelCopies` chooses the copy of each level that the
 // player gets (LVL-12, LVL-13, DS-11, #307). The cases give it bundled copies, backend copies and
@@ -11,7 +12,7 @@ import { fitLevelFile } from '../../support/variants/hexa-fit/fit-level-file';
 
 // A Fit level with the id `levelId`, the order `order` and the version `version`.
 const fitLevel = (levelId: string, order: number, version = 1) =>
-  LevelDefinition.of({ ...fitLevelFile(), levelId, order, version });
+  levelDefinitionOf({ ...fitLevelFile(), levelId, order, version });
 
 // The choice of the service.
 const choose = (

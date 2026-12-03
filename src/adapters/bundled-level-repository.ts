@@ -1,7 +1,8 @@
 import type { LevelRepository } from '../application/ports/level-repository';
 import { GameId } from '../domain/shared/game-id';
-import { LevelDefinition } from '../domain/progress/level-definition';
+import type { LevelDefinition } from '../domain/progress/level-definition';
 import type { LevelId } from '../domain/progress/level-id';
+import { levelDefinitionOf } from './level-file-section';
 import fit01 from './levels/fit/fit-01.json';
 import fit02 from './levels/fit/fit-02.json';
 import fit03 from './levels/fit/fit-03.json';
@@ -101,7 +102,7 @@ const BUNDLED: readonly LevelFile[] = [
 // so rule `adapters-imports-only-inner-layers` lets this adapter import them.
 // The bundled levels work offline (APP-FR-15).
 // It gives the levels of a game: the files whose `gameId` names that game.
-// `LevelDefinition.of()` checks the common part of each file, and `GameId.of()` checks
+// `levelDefinitionOf()` checks the common part of each file, and `GameId.of()` checks
 // the `gameId`. A file that one of them refuses makes `list()` throw.
 // It finds one level of a game by its level id among the same files (issue #172).
 // Every bundled file is a level that the app can give, so it names no unavailable level (#307).
@@ -112,7 +113,7 @@ export class BundledLevelRepository implements LevelRepository {
   async list(gameId: GameId): Promise<LevelDefinition[]> {
     return this.files
       .filter((file) => GameId.of(file.gameId).equals(gameId))
-      .map((file) => LevelDefinition.of(file));
+      .map((file) => levelDefinitionOf(file));
   }
 
   // The level of the game whose level id is `levelId`, or `undefined` when the game has none.

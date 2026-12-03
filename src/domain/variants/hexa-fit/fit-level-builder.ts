@@ -1,36 +1,28 @@
-import { BoardShape } from '../../engine/geometry/board-shape';
 import { CoordKey } from '../../engine/geometry/coord-key';
 import { CoordKeyMap } from '../../engine/geometry/coord-key-map';
-import { ElapsedTime } from '../../shared/elapsed-time';
+import type { BoardShape } from '../../engine/geometry/board-shape';
 import type { GeometryFactory } from '../../engine/geometry/geometry-factory';
 import type { TopologyId } from '../../shared/topology-id';
 import type { ILevelBuilder } from '../../progress/level-builder';
-import { fieldsOf } from '../../progress/level-fields';
-import { Moves } from '../../shared/moves';
-import { Piece } from '../../engine/board/piece';
-import { CellNode, ShapeGroup } from '../../engine/geometry/shape-node';
-import { Turns } from '../../engine/geometry/turns';
+import type { Piece } from '../../engine/board/piece';
+import type { Turns } from '../../engine/geometry/turns';
 import { FitLevel } from './fit-level';
-import { FitStarThreshold } from './fit-stars';
-import { PieceId } from './piece-id';
+import type { FitStarThreshold } from './fit-stars';
+import type { PieceId } from './piece-id';
 
-const NO_SECTION = 'The section of a Fit level needs a figure, pieces, a witness and stars.';
-const NO_ITEM = 'A Fit level needs a list of one item or more in each field.';
-const BAD_CELL = 'A cell of a Fit level is a list of numbers.';
-const BAD_PIECE = 'A piece of a Fit level needs a text id and cells.';
-const BAD_PLACEMENT = 'A placement of a Fit witness needs a piece id, a rotation and an offset.';
-const BAD_STAR = 'A star of a Fit level needs a move count and a time.';
 const UNEQUAL_AREA = 'The pieces of a Fit level do not have the area of its figure.';
 const INEXACT_WITNESS = 'The witness of a Fit level does not cover its figure exactly.';
 
+// One placement of the witness of a level: the piece, its rotation and its offset (A5).
+export type FitWitnessPlacement<TCoord> = readonly [piece: PieceId, rotation: Turns, at: TCoord];
+
 // Concrete Builder (statement §3.3, classes.md decision 15, D9): it builds a `FitLevel`
-// step by step from the data of a level file. `LevelDefinition` directs it.
+// step by step, with one public step for each part of the level: `withTopology()`,
+// `withFigure()`, `withPieces()`, `withWitness()` and `withStars()`.
+// `LevelDefinition` directs it, and the section reader of Fit in layer 3 reads each part of
+// a level file into the domain values of these steps (issue #525).
 // The builder holds the `GeometryFactory` that it receives (classes.md decision 17).
-// `withTopology()` refuses a topology of another family, so the builder reads each coordinate
-// of the file through the geometry that the topology of the level names (issue #166).
-// `withSection()` adds the figure, the pieces, the witness and the stars of the section.
-// It checks each field that it reads at runtime, because a level file has no compile-time types.
-// A value that it refuses goes into the error as its `cause` (issue #237).
+// `withTopology()` refuses a topology of another family (issue #166).
 // `build()` checks A5: the areas of the pieces add up to the area of the figure, and the witness
 // places each piece once and covers each cell of the figure once (REQUIREMENTS.md A5).
 // It creates the level through `FitLevel.of()`, so a level with two pieces of one id
@@ -40,8 +32,7 @@ export class FitLevelBuilder<TCoord> implements ILevelBuilder<FitLevel<TCoord>> 
   private topology: TopologyId | undefined;
   private figure: BoardShape<TCoord> | undefined;
   private pieces: readonly Piece<PieceId, TCoord>[] | undefined;
-  // Each placement of the witness: the piece, its rotation and its offset (A5).
-  private witness: readonly (readonly [PieceId, Turns, TCoord])[] | undefined;
+  private witness: readonly FitWitnessPlacement<TCoord>[] | undefined;
   private stars: readonly FitStarThreshold[] | undefined;
 
   constructor(private readonly geometry: GeometryFactory<TCoord>) {}
@@ -57,16 +48,32 @@ export class FitLevelBuilder<TCoord> implements ILevelBuilder<FitLevel<TCoord>> 
     return this;
   }
 
-  withSection(section: unknown): FitLevelBuilder<TCoord> {
-    const { figure, pieces, witness, stars } = fieldsOf(
-      section,
-      ['figure', 'pieces', 'witness', 'stars'],
-      (cause) => new RangeError(NO_SECTION, { cause }),
-    );
-    return this.withFigure(figure).withPieces(pieces).withWitness(witness).withStars(stars);
+  // The figure that the pieces must cover.
+  withFigure(figure: BoardShape<TCoord>): FitLevelBuilder<TCoord> {
+    this.figure = figure;
+    return this;
   }
 
-  // A builder with no topology or no section throws a RangeError.
+  // The pieces of the tray. Each cell of a piece is relative to the origin of the piece.
+  withPieces(pieces: readonly Piece<PieceId, TCoord>[]): FitLevelBuilder<TCoord> {
+    this.pieces = pieces;
+    return this;
+  }
+
+  // The witness of A5. Each placement turns its piece by `rotation` steps of the topology,
+  // then moves it by `at`.
+  withWitness(witness: readonly FitWitnessPlacement<TCoord>[]): FitLevelBuilder<TCoord> {
+    this.witness = witness;
+    return this;
+  }
+
+  // The thresholds of the stars, from the first star up.
+  withStars(stars: readonly FitStarThreshold[]): FitLevelBuilder<TCoord> {
+    this.stars = stars;
+    return this;
+  }
+
+  // A builder with no topology or with a missing part throws a RangeError.
   build(): FitLevel<TCoord> {
     const { topology, figure, pieces, witness, stars } = this;
     if (
@@ -83,76 +90,12 @@ export class FitLevelBuilder<TCoord> implements ILevelBuilder<FitLevel<TCoord>> 
     return level;
   }
 
-  // Each cell is a coordinate of the figure.
-  private withFigure(figure: unknown): FitLevelBuilder<TCoord> {
-    this.figure = BoardShape.of(listOf(figure).map((cell) => this.coordOf(cell)));
-    return this;
-  }
-
-  // Each piece is a text id and its cells, relative to the origin of the piece.
-  private withPieces(pieces: unknown): FitLevelBuilder<TCoord> {
-    this.pieces = listOf(pieces).map((piece) => {
-      const { id, cells } = fieldsOf(
-        piece,
-        ['id', 'cells'],
-        (cause) => new RangeError(BAD_PIECE, { cause }),
-      );
-      if (typeof id !== 'string') throw new RangeError(BAD_PIECE, { cause: piece });
-      const shape = new ShapeGroup(listOf(cells).map((cell) => new CellNode(this.coordOf(cell))));
-      return new Piece(shape, PieceId.of(id));
-    });
-    return this;
-  }
-
-  // Each placement turns its piece by `rotation` steps of the topology, then moves it by `at`.
-  private withWitness(witness: unknown): FitLevelBuilder<TCoord> {
-    this.witness = listOf(witness).map((entry) => {
-      const { piece, rotation, at } = fieldsOf(
-        entry,
-        ['piece', 'rotation', 'at'],
-        (cause) => new RangeError(BAD_PLACEMENT, { cause }),
-      );
-      if (typeof piece !== 'string' || typeof rotation !== 'number') {
-        throw new RangeError(BAD_PLACEMENT, { cause: entry });
-      }
-      return [PieceId.of(piece), Turns.of(rotation), this.coordOf(at)] as const;
-    });
-    return this;
-  }
-
-  // Each threshold holds a move count and a time in milliseconds, from the first star up.
-  private withStars(stars: unknown): FitLevelBuilder<TCoord> {
-    this.stars = listOf(stars).map((threshold) => {
-      const { maxMoves, maxElapsedMs } = fieldsOf(
-        threshold,
-        ['maxMoves', 'maxElapsedMs'],
-        (cause) => new RangeError(BAD_STAR, { cause }),
-      );
-      if (typeof maxMoves !== 'number' || typeof maxElapsedMs !== 'number') {
-        throw new RangeError(BAD_STAR, { cause: threshold });
-      }
-      return FitStarThreshold.of({
-        maxMoves: Moves.of(maxMoves),
-        maxElapsedMs: ElapsedTime.ofMs(maxElapsedMs),
-      });
-    });
-    return this;
-  }
-
-  // The geometry turns the values of one cell into a coordinate and checks them.
-  private coordOf(cell: unknown): TCoord {
-    if (!Array.isArray(cell) || !cell.every((value) => typeof value === 'number')) {
-      throw new RangeError(BAD_CELL, { cause: cell });
-    }
-    return this.geometry.createCoord(cell);
-  }
-
   // A5. The topology keys each cell, because `TCoord` has no bound (classes.md decision 16).
   // A cell that the figure lists twice counts twice, so no witness covers that figure exactly.
   private checkWitness(
     figure: BoardShape<TCoord>,
     pieces: readonly Piece<PieceId, TCoord>[],
-    witness: readonly (readonly [PieceId, Turns, TCoord])[],
+    witness: readonly FitWitnessPlacement<TCoord>[],
   ): void {
     const topology = this.geometry.createTopology();
     const cells = figure.keys(topology);
@@ -172,12 +115,6 @@ export class FitLevelBuilder<TCoord> implements ILevelBuilder<FitLevel<TCoord>> 
       throw new RangeError(INEXACT_WITNESS);
     }
   }
-}
-
-// A JSON list of one item or more. Any other value throws a RangeError with the value as `cause`.
-function listOf(value: unknown): readonly unknown[] {
-  if (!Array.isArray(value) || value.length === 0) throw new RangeError(NO_ITEM, { cause: value });
-  return value;
 }
 
 // True when the list holds two equal keys. A key is a value object, so a `Set` cannot tell.

@@ -20,7 +20,6 @@ import { GameId } from '../../../src/domain/shared/game-id';
 import type { GeometryFactory } from '../../../src/domain/engine/geometry/geometry-factory';
 import { TopologyId } from '../../../src/domain/shared/topology-id';
 import type { HexCoord } from '../../../src/domain/engine/geometry/hex-topology';
-import { LevelDefinition } from '../../../src/domain/progress/level-definition';
 import { SquareGeometry } from '../../../src/domain/engine/geometry/square-geometry';
 import { TriangleGeometry } from '../../../src/domain/engine/geometry/triangle-geometry';
 import { Turns } from '../../../src/domain/engine/geometry/turns';
@@ -42,6 +41,8 @@ import { RecordingLogger } from '../../support/application/recording-logger';
 import { ManualClock } from '../../support/engine/manual-clock';
 import { occupiedSpaces, pressSpace } from '../../support/ui/board-spaces';
 import { outlinesIn } from '../../support/ui/cell-outlines';
+import { levelDefinitionOf } from '../../../src/adapters/level-file-section';
+import { FitSectionReader } from '../../../src/adapters/fit-section-reader';
 
 // Issue #175: the player plays Hexa Fit on the game screen. `GameStage` shows the board with
 // `FitCellRenderer`, and `FitControls` show the tray, the rotate button and the move count.
@@ -66,7 +67,7 @@ const geometry = new HexGeometry();
 async function firstBundledLevel(): Promise<FitLevel<HexCoord>> {
   const [definition] = await new BundledLevelRepository([fit01]).list(GameId.of('hexa-fit'));
   if (definition === undefined) throw new RangeError('The repository gave no Fit level.');
-  return definition.buildWith(new FitLevelBuilder(geometry));
+  return definition.buildWith(new FitLevelBuilder(geometry), new FitSectionReader(geometry));
 }
 
 // Every bundled Fit level on the hexagon, as the level repository of the app gives it, built
@@ -76,7 +77,9 @@ async function bundledLevels(): Promise<FitLevel<HexCoord>[]> {
   const definitions = await new BundledLevelRepository().list(GameId.of('hexa-fit'));
   return definitions
     .filter((definition) => definition.isPlayedOn(TopologyId.hex))
-    .map((definition) => definition.buildWith(new FitLevelBuilder(geometry)));
+    .map((definition) =>
+      definition.buildWith(new FitLevelBuilder(geometry), new FitSectionReader(geometry)),
+    );
 }
 
 // Opens the game screen on the level `fit-01` with the screen parts of Fit.
@@ -193,7 +196,10 @@ async function playWitnessOn<TCoord>(
   file: WitnessFile,
 ): Promise<[string, boolean]> {
   const { geometry: shapes } = figure;
-  const level = LevelDefinition.of(file).buildWith(new FitLevelBuilder(shapes));
+  const level = levelDefinitionOf(file).buildWith(
+    new FitLevelBuilder(shapes),
+    new FitSectionReader(shapes),
+  );
   await openLevelOn(figure, level);
   const cells = file.section.figure.map((values) => shapes.createCoord(values));
   const indexes = readingIndexes(cells, figure.layoutOf(1));
@@ -554,8 +560,9 @@ describe('FitControls', () => {
       },
       ...[fitTriangle01, fitTriangle02, fitTriangle03].map((file) => ({
         levelId: file.levelId,
-        level: LevelDefinition.of(file).buildWith(
+        level: levelDefinitionOf(file).buildWith(
           new FitLevelBuilder(appTriangle().figure.geometry),
+          new FitSectionReader(appTriangle().figure.geometry),
         ),
         figure: file.section.figure,
         witness: file.section.witness,

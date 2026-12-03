@@ -2,6 +2,7 @@ import { TopologyId } from '../shared/topology-id';
 import type { ValueReceiver } from '../shared/value-receiver';
 import type { ILevelBuilder } from './level-builder';
 import { LevelId } from './level-id';
+import type { ILevelReader, ILevelSection } from './level-section';
 
 // The data of one level file in the shared level format (DS-6, issues #166 and #168).
 // An adapter of an outer layer reads the file and creates the definition with `of()`
@@ -13,9 +14,10 @@ import { LevelId } from './level-id';
 // `of()` turns the level id into a `LevelId` and the topology into a `TopologyId`.
 // Each one refuses a wrong text. `of()` also refuses an order or a version that is not a whole
 // number of 1 or more.
-// The definition keeps the section as JSON text. Each build parses a new copy,
-// so neither the caller nor a builder can change the section of the definition.
-// A builder reads the topology and the section. The list of levels reads the level id,
+// The definition keeps the section as an `ILevelSection`, a value that never changes.
+// It reads no part of the section: the reader of layer 3 that the caller of `buildWith()`
+// gives reads it (issue #525).
+// A builder gets the topology and the parts that the reader reads. The list of levels reads the level id,
 // the order and the topology (#168). The version tells two copies of one level apart:
 // `replaces()` compares two versions, and `ChooseLevelCopies` applies DS-11 (#48, #564).
 export class LevelDefinition {
@@ -24,12 +26,11 @@ export class LevelDefinition {
     private readonly order: number,
     private readonly version: number,
     private readonly topology: TopologyId,
-    private readonly section: string,
+    private readonly section: ILevelSection,
   ) {
     Object.freeze(this);
   }
 
-  // A file with no section throws a RangeError. Only a cast or a broken file leaves it out.
   // An order that is not a whole number of 1 or more throws a RangeError,
   // and the error carries the order as its `cause` (issue #237).
   // A version that is not a whole number of 1 or more throws a RangeError too,
@@ -40,10 +41,8 @@ export class LevelDefinition {
     order: number;
     version: number;
     topology: string;
-    section: unknown;
+    section: ILevelSection;
   }): LevelDefinition {
-    const section = JSON.stringify(level.section) as string | undefined;
-    if (section === undefined) throw new RangeError('A level file needs a section.');
     if (!isWholeFromOne(level.order)) {
       throw new RangeError('A level order needs a whole number of 1 or more.', {
         cause: level.order,
@@ -59,18 +58,25 @@ export class LevelDefinition {
       level.order,
       level.version,
       TopologyId.of(level.topology),
-      section,
+      level.section,
     );
   }
 
   // Director of the Builder pattern (classes.md decision 15): the definition gives the builder
-  // its topology, then a new copy of its section, and then it asks the builder for the level.
-  buildWith<TLevel>(builder: ILevelBuilder<TLevel>): TLevel {
-    return builder.withTopology(this.topology).withSection(JSON.parse(this.section)).build();
+  // its topology, then it asks `reader` to give the builder each part of its section,
+  // and then it asks the builder for the level.
+  // A builder that refuses the topology throws before the reader reads the section.
+  buildWith<TLevel, TSteps>(
+    builder: ILevelBuilder<TLevel> & TSteps,
+    reader: ILevelReader<TSteps>,
+  ): TLevel {
+    builder.withTopology(this.topology);
+    reader.read(this.section, builder);
+    return builder.build();
   }
 
-  // Gives the parts that `of()` takes to `receiver`, with the level id and the topology as value
-  // objects and a new copy of the section. It returns nothing. Only an adapter of the edge calls
+  // Gives the parts that `of()` takes to `receiver`, each one as a value object.
+  // It returns nothing. Only an adapter of the edge calls
   // it, to save the copy that the player played (#531, rule R-no-delivery-call), and `of()`
   // builds the definition again from the saved parts.
   deliverTo(
@@ -80,17 +86,11 @@ export class LevelDefinition {
         order: number,
         version: number,
         topology: TopologyId,
-        section: unknown,
+        section: ILevelSection,
       ]
     >,
   ): void {
-    receiver.receive([
-      this.id,
-      this.order,
-      this.version,
-      this.topology,
-      JSON.parse(this.section) as unknown,
-    ]);
+    receiver.receive([this.id, this.order, this.version, this.topology, this.section]);
   }
 
   // The id of the level. The list of levels names each level with it, and the progress
@@ -120,14 +120,14 @@ export class LevelDefinition {
   }
 
   // Two definitions are equal when they hold the same level id, order, version, topology and
-  // section text.
+  // an equal section.
   equals(other: LevelDefinition): boolean {
     return (
       this.id.equals(other.id) &&
       this.order === other.order &&
       this.version === other.version &&
       this.topology.equals(other.topology) &&
-      this.section === other.section
+      this.section.equals(other.section)
     );
   }
 }

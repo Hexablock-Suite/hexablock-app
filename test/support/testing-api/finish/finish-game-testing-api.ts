@@ -12,7 +12,6 @@ import type { LevelStatus } from '../../../../src/domain/progress/level-status';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import type { Score } from '../../../../src/domain/shared/score';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
-import { fitLevelVariant } from '../../../../src/domain/variants/hexa-fit/fit-level-variant';
 import { InMemorySecretStore } from '../../adapters/in-memory-secret-store';
 import { valueOf } from '../../application/game-use-cases';
 import { KeyValueStoreDouble } from '../../doubles/key-value-store-double';
@@ -23,6 +22,7 @@ import { GameIdMother } from '../../mothers/game-id-mother';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { TestingApi } from '../testing-api';
 import { finishGameOver } from '../wiring/finish-wiring';
+import { fitLevels } from '../game/level-variants';
 
 // The text of the level id of the next level of `finished`, or the kind of its choice.
 function choiceOf(finished: FinishedGame): string | undefined {
@@ -45,7 +45,7 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
 
   constructor(private readonly gameId: GameId) {
     super();
-    const variant = fitLevelVariant(new SquareGeometry(), new ManualClock());
+    const variant = fitLevels(new SquareGeometry(), new ManualClock());
     this.useCases = finishGameOver({
       game: { gameId, figure: TopologyId.square, hasLevels: gameId.equals(GameIdMother.fit()) },
       levels: new BundledLevelRepository(),

@@ -7,14 +7,16 @@ import {
   type PlayedAction,
 } from '../domain/engine/turn/played-action';
 import { RandomDraw } from '../domain/engine/random/random-draw';
-import { LevelDefinition } from '../domain/progress/level-definition';
+import type { LevelDefinition } from '../domain/progress/level-definition';
 import { LevelId } from '../domain/progress/level-id';
+import type { ILevelSection } from '../domain/progress/level-section';
 import { ElapsedTime } from '../domain/shared/elapsed-time';
 import type { GameId } from '../domain/shared/game-id';
 import { Moves } from '../domain/shared/moves';
 import { Score } from '../domain/shared/score';
 import type { TopologyId } from '../domain/shared/topology-id';
 import { onlyValue, optionalValueOf, valueOf } from './delivered';
+import { levelDefinitionOf } from './level-file-section';
 import type { MoveCodec } from './move-codec';
 import {
   isObject,
@@ -80,7 +82,7 @@ export function savedGameText<TMove>(
 
 // The saved play of the text of a record. A text that is not JSON throws a `SyntaxError`.
 // A record of another version, a part of the wrong shape, a value that the domain refuses
-// or a move that `codec` does not know throws a `RangeError`. The level builder of the variant
+// or a move that `codec` does not know throws a `RangeError`. The section reader of the variant
 // checks the section of a level copy later, when the game is built.
 export function savedPlayIn<TMove>(text: string, codec: MoveCodec<TMove>): SavedPlay<TMove> {
   const data: unknown = JSON.parse(text);
@@ -134,20 +136,20 @@ export function pendingScoreIn(text: string): Score | undefined {
 // The JSON data of a level copy, in the shared level format with no game id: the key names it.
 function levelData(level: LevelDefinition): unknown {
   const [levelId, order, version, topology, section] =
-    valueOf<readonly [LevelId, number, number, TopologyId, unknown]>(level);
+    valueOf<readonly [LevelId, number, number, TopologyId, ILevelSection]>(level);
   return {
     levelId: valueOf(levelId),
     order,
     version,
     topology: valueOf(topology),
-    section,
+    section: valueOf<unknown>(section),
   };
 }
 
-// The level copy of the JSON data `data`. `LevelDefinition.of()` checks its values.
+// The level copy of the JSON data `data`. `levelDefinitionOf()` checks its values.
 function levelOf(data: unknown): LevelDefinition {
   if (!isObject(data)) throw new RangeError(INVALID);
-  return LevelDefinition.of({
+  return levelDefinitionOf({
     levelId: textIn(data, 'levelId'),
     order: numberIn(data, 'order', INVALID),
     version: numberIn(data, 'version', INVALID),

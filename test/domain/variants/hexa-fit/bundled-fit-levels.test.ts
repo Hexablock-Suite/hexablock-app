@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { GeometryFactory } from '../../../../src/domain/engine/geometry/geometry-factory';
-import { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import { Moves } from '../../../../src/domain/shared/moves';
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Turns } from '../../../../src/domain/engine/geometry/turns';
@@ -17,6 +16,8 @@ import { ManualClock } from '../../../support/engine/manual-clock';
 import { startVariant } from '../../../support/engine/variant-game';
 import { repoRoot } from '../../../support/run-tool';
 import { playMove } from '../../../support/engine/play-move';
+import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
+import { FitSectionReader } from '../../../../src/adapters/fit-section-reader';
 
 // The bundled Fit levels (issue #166, APP-FR-05, A5). Each file follows the shared level format
 // of hexablock-api `docs/level-format.md`. The test reads every file of the folder,
@@ -55,7 +56,10 @@ function bundledFiles(): [string, LevelFile][] {
 }
 
 function built<TCoord>(file: LevelFile, geometry: GeometryFactory<TCoord>): FitLevel<TCoord> {
-  return LevelDefinition.of(file).buildWith(new FitLevelBuilder(geometry));
+  return levelDefinitionOf(file).buildWith(
+    new FitLevelBuilder(geometry),
+    new FitSectionReader(geometry),
+  );
 }
 
 // The place move of each witness entry: the piece turns, and then it moves by `at`.

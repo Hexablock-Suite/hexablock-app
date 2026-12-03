@@ -2,12 +2,10 @@ import { LocalProgressRepository } from '../../../../src/adapters/local-progress
 import { ProgressOwner } from '../../../../src/application/ports/progress-owner';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
-import { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import { GameResult } from '../../../../src/domain/progress/progress-model';
 import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import { Moves } from '../../../../src/domain/shared/moves';
 import { Score } from '../../../../src/domain/shared/score';
-import { fitLevelVariant } from '../../../../src/domain/variants/hexa-fit/fit-level-variant';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 import { ArrivingLevelRepositoryDouble } from '../../doubles/arriving-level-repository-double';
 import { GameProgressDouble } from '../../doubles/game-progress-double';
@@ -21,6 +19,8 @@ import { levelGameOver } from '../wiring/game-wiring';
 import { saveProgressOfRunningGame } from '../wiring/progress-wiring';
 import { fitFactoryOf } from './level-factories';
 import type { WonPlay } from '../saved-progress/save-progress-stars-testing-api';
+import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
+import { fitLevels } from './level-variants';
 
 // The Testing API of the played copy of a level (#523). One game of Hexa Fit on the hexagon runs
 // `StartGame` and `SaveProgress` over one game repository, as the composition root builds them.
@@ -37,7 +37,7 @@ export class PlayedCopyTestingApi extends TestingApi<unknown> {
     gameId: GameIdMother.fit(),
     registered: fitFactoryOf(LevelFileMother.fit01()),
     levels: this.levels,
-    levelVariant: fitLevelVariant(new HexGeometry(), new ManualClock()),
+    levelVariant: fitLevels(new HexGeometry(), new ManualClock()),
     progress: GameProgressDouble.withWon(GameIdMother.fit(), 'fit-01'),
   });
   private freeSpaces: number | undefined;
@@ -112,8 +112,14 @@ export class PlayedCopyTestingApi extends TestingApi<unknown> {
 
   // The definition that the game repository keeps with the running game of the level of `file`.
   thenTheRunningGameKeepsTheDefinitionOf(file: LevelFile): this {
-    const kept = this.game.games.playedCopyOf(LevelDefinition.of(file).levelId())?.level;
-    expect(kept?.equals(LevelDefinition.of(file))).toBe(true);
+    const kept = this.game.games.playedCopyOf(levelDefinitionOf(file).levelId())?.level;
+    expect(kept?.equals(levelDefinitionOf(file))).toBe(true);
+    return this;
+  }
+
+  thenTheRunningGameKeepsADefinitionThatDiffersFrom(file: LevelFile): this {
+    const kept = this.game.games.playedCopyOf(levelDefinitionOf(file).levelId())?.level;
+    expect(kept?.equals(levelDefinitionOf(file))).toBe(false);
     return this;
   }
 

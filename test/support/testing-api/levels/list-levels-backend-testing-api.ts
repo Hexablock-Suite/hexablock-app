@@ -9,10 +9,8 @@ import { LocalProgressRepository } from '../../../../src/adapters/local-progress
 import type { LevelList } from '../../../../src/application/levels/level-summary';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
-import { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import { LevelId } from '../../../../src/domain/progress/level-id';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
-import { fitLevelVariant } from '../../../../src/domain/variants/hexa-fit/fit-level-variant';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 import {
   AnsweringLevelsApi,
@@ -29,6 +27,8 @@ import { GameIdMother } from '../../mothers/game-id-mother';
 import { TestingApi } from '../testing-api';
 import { levelGameOver } from '../wiring/game-wiring';
 import { listLevelsOver } from '../wiring/progress-wiring';
+import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
+import { fitLevels } from '../game/level-variants';
 
 // The text of the id of each listed level, in the order of the list.
 const idsOf = (list: LevelList) => list.levels.map(({ levelId }) => delivered(levelId));
@@ -47,6 +47,7 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   private levels: LevelRepository = new BundledLevelRepository();
   private deferred: DeferredLevelsApi | undefined;
   private started: ListedAndStarted | undefined;
+  private refusal: string[] | undefined;
 
   // The bundled files `fit-01` of the version `bundledVersion`, `fit-02` and `fit-03`, joined with
   // a backend that has answered a copy of `fit-01` of the version `backendVersion`. The copy holds
@@ -109,10 +110,10 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   // Lists the levels and then starts `fit-01`. Both must succeed.
   async whenTheLevelsAreListedAndFit01Starts(): Promise<this> {
     await this.whenTheLevelsAreListed();
-    const variant = fitLevelVariant(new HexGeometry(), new ManualClock());
+    const variant = fitLevels(new HexGeometry(), new ManualClock());
     const { startGame } = levelGameOver({
       gameId: GameIdMother.fit(),
-      registered: variant.factoryOf(LevelDefinition.of(fit01)),
+      registered: variant.factoryOf(levelDefinitionOf(fit01)),
       levels: this.levels,
       levelVariant: variant,
       progress: this.progress,
@@ -120,6 +121,27 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     const listed = idsOf(this.value());
     const started = valueOf(await startGame.execute({ levelId: LevelId.of('fit-01') }));
     this.started = { listed, figure: started.freeSpaces.length };
+    return this;
+  }
+
+  // Lists the levels and then asks to start `levelId`, whatever the answer.
+  async whenTheLevelsAreListedAndAStartIsAsked(levelId: string): Promise<this> {
+    await this.whenTheLevelsAreListed();
+    const variant = fitLevels(new HexGeometry(), new ManualClock());
+    const { startGame } = levelGameOver({
+      gameId: GameIdMother.fit(),
+      registered: variant.factoryOf(levelDefinitionOf(fit01)),
+      levels: this.levels,
+      levelVariant: variant,
+      progress: this.progress,
+    });
+    const answer = await startGame.execute({ levelId: LevelId.of(levelId) });
+    this.refusal = answer.ok ? undefined : [answer.error.code, answer.error.message];
+    return this;
+  }
+
+  thenTheStartFailsWith(code: string, message: string): this {
+    expect(this.refusal).toEqual([code, message]);
     return this;
   }
 
