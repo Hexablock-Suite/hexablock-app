@@ -24,7 +24,8 @@ import { delivered } from '../support/engine/value-receiver';
 // store in memory, and the bundled levels. The owner of the progress is the last signed-in user.
 
 const FIT = GameId.of('hexa-fit');
-const ADA = new Session('token-of-ada', '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b');
+const ADA_ID = '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
+const ADA = new Session('token-of-ada', ADA_ID);
 const GRACE = new Session('token-of-grace', '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f');
 
 // A device with no signed-in player: the stores, the session manager and the two use cases.
@@ -86,7 +87,7 @@ describe('the progress that a signed-in user sees', () => {
   // The key of the user holds progress before the anonymous space gets any, so no merge runs.
   it('should_not_show_the_anonymous_progress_when_the_signed_in_user_has_progress', async () => {
     const on = device();
-    await saveIn(on.progress, wonFit(1, 'fit-01'), ProgressOwner.of(ADA.userId));
+    await saveIn(on.progress, wonFit(1, 'fit-01'), ProgressOwner.of(ADA_ID));
     await saveIn(on.progress, wonFit(3, 'fit-01', 'fit-02'));
     await on.sessions.write(ADA);
 
@@ -98,7 +99,7 @@ describe('the progress that a signed-in user sees', () => {
   it('should_show_only_its_own_progress_when_a_second_account_reads', async () => {
     const on = device();
     await on.sessions.write(ADA);
-    await saveIn(on.progress, wonFit(2, 'fit-01'), ProgressOwner.of(ADA.userId));
+    await saveIn(on.progress, wonFit(2, 'fit-01'), ProgressOwner.of(ADA_ID));
 
     await on.sessions.write(GRACE);
     const answer = await shown(on);
@@ -110,7 +111,7 @@ describe('the progress that a signed-in user sees', () => {
   it('should_keep_the_progress_of_the_last_user_when_the_token_is_removed', async () => {
     const on = device();
     await on.sessions.write(ADA);
-    await saveIn(on.progress, wonFit(2, 'fit-01'), ProgressOwner.of(ADA.userId));
+    await saveIn(on.progress, wonFit(2, 'fit-01'), ProgressOwner.of(ADA_ID));
 
     await on.sessions.clear();
     const answer = await shown(on);

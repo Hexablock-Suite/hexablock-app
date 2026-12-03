@@ -359,7 +359,7 @@ The fourteen patterns of statement §3.3 all appear in the design (D14). Each ro
 
 Notes on the decided design:
 
-- **Iterator in two more places.** `IPieceSource<TPiece>` is a Strategy and an Iterator: it has `hasNext()`, `take()` and `[Symbol.iterator]()`, so a caller reads pieces with `for...of`. `SeededPieceSource` never ends, and `FixedListPieceSource` ends after its last piece (decision 32). A source is a value object: `take()` returns the piece and the next source as the pair `[piece, rest]`, and no operation changes the source, so a second `for...of` gives the same pieces (decision 51). A variant state holds its source and keeps `rest` in its place after a draw. The state, its photo and its copy share the source with no `clone()`, so the rollback of a turn covers the source ([decision 31](docs/architecture/classes.md#decisions-to-check-with-the-team)). `IGameRules.validMoves(state): Iterable<TMove>` yields one valid move at a time (decision 33).
+- **Iterator in two more places.** `IPieceSource<TPiece>` is a Strategy and an Iterator: it has `hasNext()`, `nextPiece()`, `afterDraw()` and `[Symbol.iterator]()`, so a caller reads pieces with `for...of`. `SeededPieceSource` never ends, and `FixedListPieceSource` ends after its last piece (decision 32). A source is a value object: `nextPiece()` gives the next piece, `afterDraw()` gives the source after that piece, and no operation changes the source, so a second `for...of` gives the same pieces (decision 51). A variant state holds its source and keeps the source of `afterDraw()` in its place after a draw. The state, its photo and its copy share the source with no `clone()`, so the rollback of a turn covers the source ([decision 31](docs/architecture/classes.md#decisions-to-check-with-the-team)). `IGameRules.validMoves(state): Iterable<TMove>` yields one valid move at a time (decision 33).
 - **Memento inside Command.** Memento is not one of the fourteen patterns of §3.3, so the class diagram names it inside the Command row (decision 34). `MoveHistory` keeps the commands and never reads the state inside them.
 
 ### Code fragments
@@ -614,7 +614,7 @@ export class ApiProgressGateway implements ProgressGateway {
 
   async sync(session: Session, progress: GameProgress): Promise<GameProgress> {
     const body = this.mapper.toSyncProgressDto(progress);
-    const answer = await answerOf(() => this.api.syncProgress(session.token, body));
+    const answer = await answerOf(() => this.api.syncProgress(tokenOf(session), body));
     return this.mapper.toGameProgress(answer);
   }
 }
@@ -723,7 +723,8 @@ From [`piece-source.ts`](src/domain/engine/random/piece-source.ts):
 ```ts
 export interface IPieceSource<TPiece> extends Iterable<TPiece> {
   hasNext(): boolean;
-  take(): PieceDraw<TPiece>;
+  nextPiece(): TPiece;
+  afterDraw(): IPieceSource<TPiece>;
   [Symbol.iterator](): Iterator<TPiece>;
 }
 ```
@@ -819,12 +820,12 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; C
 
 | Project    | Folders                                                                                             | Files | Tests | Script               |
 | ---------- | --------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 193   | 2073  | `pnpm test:behavior` |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 193   | 2072  | `pnpm test:behavior` |
 | `ui`       | `test/app/`, `test/infrastructure/ui/`, `test/infrastructure/board/`                                | 20    | 118   | `pnpm test:ui`       |
 | `gates`    | `test/gates/`, `test/docs/`                                                                         | 9     | 91    | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 2     | 17    | none                 |
 
-The counts are from the tree of #519, merged with #576, #518, #517, #574 and #580, on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 2299 tests, one of them skipped. The three app projects hold 222 files and 2282 tests. #580 deleted the gate and document tests that no rule level asks for, so the projects `gates` and `contract` are smaller than before. Update the table when a change adds or deletes tests.
+The counts are from the tree of #520, merged with #519, #576, #518, #517, #574 and #580, on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 2298 tests, one of them skipped. The three app projects hold 222 files and 2281 tests. #580 deleted the gate and document tests that no rule level asks for, so the projects `gates` and `contract` are smaller than before. Update the table when a change adds or deletes tests.
 
 Contract tests ([Pact](https://docs.pact.io/)) run inside `pnpm test`. The consumer tests call the real API client against a Pact mock server and write `pacts/hexablock-app-hexablock-api.json`, which is committed. The backend CI verifies that file from this repository's `main`. The interactions of the account (#45) declare provider states, so `pnpm contract:verify` sets up each state through the state-change endpoint of hexablock-api #151. Only the provider composition of the API mounts that endpoint: start it in hexablock-api with `PORT=3001 node --env-file=.env.example scripts/contract/start-provider.js`. Against a running backend:
 

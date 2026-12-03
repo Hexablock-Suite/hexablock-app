@@ -1,7 +1,6 @@
 import type { GameId } from '../../domain/shared/game-id';
 import type { AnonymousProgress } from '../ports/anonymous-progress';
 import { SyncFailure, type ProgressGateway } from '../ports/progress-gateway';
-import { ProgressOwner } from '../ports/progress-owner';
 import type { ProgressRepository } from '../ports/progress-repository';
 import { caughtError, FailureCode, Result, UseCaseError } from '../result';
 import type { SessionStore } from '../ports/session-store';
@@ -48,7 +47,7 @@ export class SyncProgress implements UseCase<SyncProgressRequest, void> {
     try {
       const session = await this.sessions.read();
       if (session === undefined) return Result.success(undefined);
-      const owner = ProgressOwner.of(session.userId);
+      const owner = session.owner();
       await this.anonymous.mergeAnonymousInto(owner, request.gameId);
       const progress = await this.progress.load(owner, request.gameId);
       if (progress === undefined) return Result.success(undefined);

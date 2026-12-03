@@ -148,7 +148,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
   `GameEngine` takes its `MatchId` and its `GameId` in the constructor, answers its phase through `currentPhase()`, has `resume()`, and takes an optional history, an `IUndoable`, for undo (APP-FR-08, decisions 3 and 27) and an optional timer (decision 19, #234).
   It takes no `GameEventPublisher`: it records its events, and `ApplyMove` takes them with `takeEvents()` and delivers them (#233).
   `SeededPieceSource` takes a `Seed` and builds its own `Mulberry32Random` with `Mulberry32Random.from(seed)`, an engine `RandomSource` with the Mulberry32 generator, so the same seed gives the same pieces.
-  A source is a value object: `take()` returns the piece and the next source, and no operation changes the source (decision 51).
+  A source is a value object: `nextPiece()` gives the next piece, `afterDraw()` gives the next source, and no operation changes the source (decision 51).
   `Mulberry32Random` has `clone()`, which copies the generator state (decision 31).
   A `Seed` holds an integer from 0 to 4294967295, and `Seed.of()` throws a `RangeError` for any other number, so no seed is truncated into another (decision 48).
   `FixedListPieceSource` throws a `RangeError` on a list that holds `undefined`, and it copies its list once and freezes the copy.
@@ -336,7 +336,7 @@ One use case can cross every layer. [flows.md](flows.md) follows one call throug
 
 ### Flow 2: save progress
 
-![SaveProgress and SyncProgress flow: VictoryScreen and ApiClient, the driver, in layer 4; GamePresenter, ResultPresenter, which keeps the UseCase port of FinishGame, LocalProgressRepository, ApiDtoMapper, the transport interface ProgressApi, ApiProgressGateway and SessionManager in layer 3; UseCase, FinishGame, which uses the UseCase ports of SaveProgress and SyncProgress, SaveProgress, SyncProgress, which creates the ProgressOwner of the session, and the ProgressRepository, AnonymousProgress, ProgressGateway and SessionStore ports in layer 2, the progress ports with the owner, owner(), load(), update() and mergeAnonymousInto(), and SessionStore with owner(); LocalProgressRepository keeps one queue per key; IProgressModel, GameProgress with mergeWith() and withTimedResultsOnly(), GameResult and ProgressRecord in layer 1](classes/views/flow-2-save-progress.png)
+![SaveProgress and SyncProgress flow: VictoryScreen and ApiClient, the driver, in layer 4; GamePresenter, ResultPresenter, which keeps the UseCase port of FinishGame, LocalProgressRepository, ApiDtoMapper, the transport interface ProgressApi, ApiProgressGateway and SessionManager in layer 3; UseCase, FinishGame, which uses the UseCase ports of SaveProgress and SyncProgress, SaveProgress, SyncProgress, which gets the ProgressOwner of the session with owner() (#520), and the ProgressRepository, AnonymousProgress, ProgressGateway and SessionStore ports in layer 2, the progress ports with the owner, owner(), load(), update() and mergeAnonymousInto(), and SessionStore with owner(); LocalProgressRepository keeps one queue per key; IProgressModel, GameProgress with mergeWith() and withTimedResultsOnly(), GameResult and ProgressRecord in layer 1](classes/views/flow-2-save-progress.png)
 
 Since #46 this view draws the path of D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325): `SaveProgress` saves to `LocalProgressRepository`, and `SyncProgress` takes the path to the backend after each save (decision 66, [flows.md](flows.md#use-case-2-save-progress)).
 
@@ -1193,12 +1193,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `createProgressModel()` gives the progress model of the game (#156): `LinesFactory` and `MergeFactory` give a `HighScoreProgress`, and `FitFactory` and `SortFactory` give a `LevelProgress` with their level as its star rule: `FitFactory` picks `LevelProgress.byMovesAndTime()` and `SortFactory` picks `LevelProgress.byMoves()` (decisions 36 and 56, #424).
     View 5 and view 1 of [extensibility.md](extensibility.md).
 32. **`IPieceSource` is Strategy and Iterator.**
-    `IPieceSource<TPiece>` has `hasNext(): boolean`, `take(): PieceDraw<TPiece>` and `[Symbol.iterator](): Iterator<TPiece>`.
+    `IPieceSource<TPiece>` has `hasNext(): boolean`, `nextPiece(): TPiece`, `afterDraw(): IPieceSource<TPiece>` and `[Symbol.iterator](): Iterator<TPiece>`.
     So a rules class or a test reads the pieces with `for...of`, and the language protocol replaces a custom loop.
-    `PieceDraw<TPiece>` is the pair `readonly [piece: TPiece, rest: IPieceSource<TPiece>]` (#234).
-    `take()` keeps its pair because the pair is a result record: it holds no state of its own, it has no behavior, and a caller takes its two parts apart at once with `const [piece, rest] = source.take()`.
-    A pair has no field, so no reader reads a field of it.
-    `take()` returns the piece and the next source, and no operation changes the source: before #215 the contract had `next()`, which moved the source (decision 51).
+    A pair has no field, so a draw has two named queries and no pair (#520): `nextPiece()` gives the next piece, and `afterDraw()` gives the source after that piece.
+    From #234 to #520 the draw was `take(): PieceDraw<TPiece>`, the pair `readonly [piece, rest]`, and each caller took its two parts apart at once.
+    `nextPiece()` and `afterDraw()` change no source: before #215 the contract had `next()`, which moved the source (decision 51).
     The Strategy stays: the variant factory picks the source.
     `SeededPieceSource` never ends, because `hasNext()` is always true.
     `FixedListPieceSource` ends after its last piece, so the Fit tray is finite.
@@ -1340,6 +1339,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     No other code in `src/` calls it.
     How a domain object shows its state is closed for HexaBlock (design decisions of 2026-11-10, 2026-11-12 and 2026-11-15): it has no getter and no public field, a reader in the domain or in a use case asks a query with a business name, and an adapter of the edge receives a value through `deliverTo(receiver)` (rule R-no-delivery-call).
     Gate `test/docs/domain-private-fields.test.ts` checks every `.ts` file under `src/domain/`, and the two baseline lists of `test/docs/domain-baseline.ts`, of the public fields and getters and of the primitive types, are empty today (#231).
+    Since #520 a public `readonly` field counts as a getter outside the domain too: the gate also checks the field of every class under `src/application/`, but not the interfaces of requests and answers.
+    A short list inside the gate excuses the error and failure classes, `UseCaseError`, `AccountFailure`, `SyncFailure` and `LeaderboardFailure`, with one reason for each entry, because the presenter, the log and the use cases read their code.
+    So `Session` and `ProgressOwner` keep their fields private (decisions 65 and 66), and `UseCaseAspect` keeps its inner use case in a private field: an aspect runs it through `super.around()` (decision 9).
     Only the name `deliverTo` still waits for the professor.
 40. **`GameFactory` creates the whole game.**
     `GameFactory<TCell, TCoord, TMove, TState>` in `src/domain/engine/factory/game-factory.ts` is the factory of a whole game: it creates the root with all its parts as one piece.
@@ -1702,17 +1704,17 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The rule of the class of 2026-11-09 says that a value object never holds an object that changes.
     Before #215 a source moved forward on each `next()`, so every state, every photo and every Sort level kept its own copy through `clone()`.
     Now no operation of `IPieceSource<TPiece>` changes the source.
-    `take(): PieceDraw<TPiece>` returns the next piece and the next source as the pair `[piece, rest]` (decision 32), and the source stays at its position: two calls of `take()` on one source give the same piece.
+    `nextPiece()` gives the next piece and `afterDraw()` gives the next source (decision 32), and the source stays at its position: two calls of `nextPiece()` on one source give the same piece.
     `hasNext()` stays, and `next()` and `clone()` are gone.
     `IPieceSource` no longer extends `Cloneable`.
     `[Symbol.iterator]()` is a pure read: `for...of` gives the pieces from the position of the source and changes nothing, so a second `for...of` gives the same pieces.
-    The engine function `piecesFrom(source)` is that iterator for any source: it follows `rest` from draw to draw.
+    The engine function `piecesFrom(source)` is that iterator for any source: it follows `afterDraw()` from draw to draw.
     `SeededPieceSource` and `FixedListPieceSource` keep their constructors for a new source.
-    `SeededPieceSource.take()` clones its `RandomSource`, draws from the clone and returns a new source that holds the clone, with no draw counter and no replay.
-    `FixedListPieceSource` copies its list once and freezes the copy; `take()` returns a new source at the next index that shares the frozen list, and `take()` at the end throws a `RangeError`.
+    The first call of `SeededPieceSource.nextPiece()` or `afterDraw()` clones the `RandomSource`, draws once from the clone and keeps the piece and a new source that holds the clone, with no draw counter and no replay; a later call gives the kept piece and source, so the draw function runs once for each piece (#520).
+    `FixedListPieceSource` copies its list once and freezes the copy; `afterDraw()` returns a new source at the next index that shares the frozen list, and `nextPiece()` or `afterDraw()` at the end throws a `RangeError`.
     The two classes have no `equals()`: the draw function of a seeded source is a function, and no code compares two sources.
     `RandomSource` and `Mulberry32Random` stay `Cloneable`, because a generator changes on each `next()`.
-    The three states that draw keep the source in a private field and replace it with `rest`: `LinesState.drawTray()`, `SortState.fillTray()` and `MergeState.addNewTile()`.
+    The three states that draw keep the source in a private field and replace it with the source of `afterDraw()`: `LinesState.drawTray()`, `SortState.fillTray()` and `MergeState.addNewTile()`.
     A state, its photo and its copy share one source, so `snapshot()`, `restore()` and `clone()` call no `clone()` on it, and the photo types hold `IPieceSource` itself.
     A reader that draws from the source of a photo changes nothing.
     With #215 `SortFactory.createPieceSource()` returned the source of the level, which every game shared; since #209 the level holds data and the factory builds a source for each game (decision 47).
@@ -2297,6 +2299,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The backend checks both values, so the use cases check nothing.
     `Session` is a value object of layer 2 with the bearer token and the user id of the account.
     A blank token or user id throws a `RangeError`.
+    Both fields are private (#520): a use case asks `owner()` for the `ProgressOwner` of the account, and an adapter of the edge receives the token and the user id with `deliverTo(receiver)` (rule R-no-delivery-call).
+    `SessionManager` writes both through it, and the function `tokenOf(session)` of `src/adapters/api/session-token.ts` gives the token to `ApiProgressGateway` and `ApiLeaderboardGateway`.
     Each use case asks its operation of the `AccountGateway` port for the session and writes it through the `SessionStore` port (decision 11).
     Both share one function, `keptSession()` of `src/application/account/kept-session.ts`, so their rule has one home.
     Since #517 it lives in the folder of its use cases, because `ports/` keeps the ports, their failures and their types, and no function of `ports/` calls a port.
@@ -2348,6 +2352,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It is a second role of the one repository of the progress boundary (decision 52), so `SaveProgress` and `ListLevels` do not see it (ISP).
     **The owner (judgment-day round 1, option A).**
     The progress belongs to `ProgressOwner`, a value object in `src/application/ports/progress-owner.ts`: the last signed-in user, or the anonymous owner.
+    Its user id is private (#520): a use case compares two owners with `equals()`, `Session.owner()` gives the owner of a session, and `LocalProgressRepository` receives the user id for its key with `deliverTo(receiver)`.
     `SessionStore` keeps the user id apart from the token: `owner()` gives it, `clear()` forgets the token only, and `write()` of another session changes the owner.
     So a 401 keeps the levels of the player open.
     `SessionManager` writes the version 2 shape `{version, userId, token?}` and still reads the version 1 shape of #45.
@@ -2360,7 +2365,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It reads the session once through `SessionStore`.
     With no session it sends nothing and succeeds, so play with no account stays offline.
     A session that cannot be read gives `sync-failed` and writes nothing.
-    With a session, the user of the session is the owner for the whole sync, even when the session changes during the request.
+    With a session, the owner that `Session.owner()` gives is the owner for the whole sync, even when the session changes during the request.
     It merges the anonymous progress into that owner through `AnonymousProgress` and loads the progress of the owner.
     A game with no local progress sends nothing.
     It sends `withTimedResultsOnly()` of the progress through the gateway, outside the queue of the repository (#574, SYN-05).

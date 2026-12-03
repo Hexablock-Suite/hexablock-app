@@ -99,7 +99,6 @@
           "types": [
             "GeneratorState",
             "RandomSource",
-            "PieceDraw",
             "IRandomSeeded",
             "Mulberry32Random",
             "RandomDraw",
@@ -665,7 +664,6 @@
           "group": "engine|src/domain/engine/random",
           "types": [
             "IRandomSeeded",
-            "PieceDraw",
             "RandomDraw",
             "IPieceSource",
             "FixedListPieceSource",
@@ -964,7 +962,6 @@
             "BoardBuilder",
             "BoardState",
             "GeometryFactory",
-            "PieceDraw",
             "IScoringPolicy",
             "ILevelBuilder",
             "BoardSnapshot",

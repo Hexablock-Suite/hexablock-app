@@ -1,6 +1,5 @@
 import { AccountFailure } from '../ports/account-gateway';
 import type { AnonymousMerge } from '../ports/anonymous-progress';
-import { ProgressOwner } from '../ports/progress-owner';
 import type { Session } from '../ports/session';
 import type { SessionStore } from '../ports/session-store';
 import { caughtError, FailureCode, Result, UseCaseError } from '../result';
@@ -23,7 +22,7 @@ export async function keptSession(
   try {
     const signedIn = await ask();
     await session.write(signedIn);
-    const owner = ProgressOwner.of(signedIn.userId);
+    const owner = signedIn.owner();
     for (const gameId of merge?.gameIds ?? []) {
       await merge?.anonymous.mergeAnonymousInto(owner, gameId);
     }
