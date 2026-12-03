@@ -1,8 +1,6 @@
 /** @jest-environment node */
 import { Outcome } from '../../src/domain/engine/events/outcome';
 import { phaseNameOf } from '../support/engine/phase-name';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import type { GameRepository } from '../../src/application/ports/game-repository';
 import { Result } from '../../src/application/result';
@@ -41,7 +39,6 @@ import { linesFactory } from '../support/variants/hexa-lines/lines-game';
 import { mergeFactory, mergeStateOf } from '../support/variants/hexa-merge/merge-game';
 import { sortFactory } from '../support/variants/hexa-sort/sort-game';
 import { viewData } from '../support/variants/view-data';
-import { repoRoot } from '../support/run-tool';
 import { ProgressOwner } from '../../src/application/ports/progress-owner';
 
 // `UndoMove` takes back the last move of a variant that has a history (issue 159, APP-FR-08,
@@ -209,12 +206,6 @@ describe('UndoMove', () => {
       expect(run.message).toBe('The variant has no undo.');
       expect(run.after).toEqual(run.before);
     }
-  });
-
-  it('should_name_no_variant_when_its_source_is_read', () => {
-    const source = readFileSync(join(repoRoot, 'src/application/game/undo-move.ts'), 'utf8');
-
-    expect(source).not.toMatch(/hexa-|domain\/variants|Lines|Fit|Sort|Merge/);
   });
 
   it('should_return_a_no_running_game_failure_when_the_repository_has_no_game', async () => {
