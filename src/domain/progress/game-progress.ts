@@ -1,6 +1,7 @@
 import type { GameId } from '../shared/game-id';
 import type { LevelId } from './level-id';
 import type { ProgressRecord } from './progress-model';
+import type { Score } from '../shared/score';
 import type { Stars } from './stars';
 
 // The local progress of one game (S3-04, issue #156): its high score and the best result
@@ -16,6 +17,7 @@ import type { Stars } from './stars';
 // The two operations refuse any other record in the same way. The progress asks the record
 // with `hasLevelId()` and `isLevelResult()`.
 // `mergeWith()` merges another progress of the game in the same way (issue #46).
+// `withTimedResultsOnly()` gives a new progress with only the level results that hold a time (#574).
 // The progress asks each record whether it `improves()` the stored record.
 // So it keeps the best record by the order of DS-4 and DS-12, and a tie keeps the stored record.
 // Every field is private. A repository of the edge receives the fields through `deliverTo()`
@@ -85,6 +87,19 @@ export class GameProgress {
     for (const record of other.levels) this.recordLevel(record);
   }
 
+  // A new progress of the same game, with the same high score and only the level results that
+  // hold a time (SYN-05, #574). The backend asks for the time of each level result (DS-5),
+  // so `SyncProgress` sends this progress. This progress does not change, so a result with
+  // no time stays on the device. Each record goes through `recordScore()` or `recordLevel()`.
+  withTimedResultsOnly(): GameProgress {
+    const timed = GameProgress.start(this.gameId);
+    if (this.highScore !== undefined) timed.recordScore(this.highScore);
+    for (const record of this.levels) {
+      if (record.hasTime()) timed.recordLevel(record);
+    }
+    return timed;
+  }
+
   // Tells if the progress keeps `record` as its high score or as the result of its level.
   // No code of `src/` calls it. classes.md decision 26 records this exception.
   // It is the one query that tells whether the progress keeps a record.
@@ -104,6 +119,12 @@ export class GameProgress {
       if (stars !== undefined) return stars;
     }
     return undefined;
+  }
+
+  // The score of the high score, or `undefined` when the progress keeps no high score.
+  // `LoadProgress` asks it for the read record of the game selector map (#519).
+  bestScore(): Score | undefined {
+    return this.highScore?.scoreOfPlay();
   }
 
   // Throws a RangeError when `record` is a record of another game.

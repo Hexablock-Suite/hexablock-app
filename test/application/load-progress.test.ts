@@ -5,13 +5,17 @@ import type { ProgressRepository } from '../../src/application/ports/progress-re
 import { Result } from '../../src/application/result';
 import { GameId } from '../../src/domain/shared/game-id';
 import { GameProgress } from '../../src/domain/progress/game-progress';
+import { LevelId } from '../../src/domain/progress/level-id';
 import { ProgressRecord } from '../../src/domain/progress/progress-model';
+import { Stars } from '../../src/domain/progress/stars';
 import { Score } from '../../src/domain/shared/score';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
 import { saveIn } from '../support/adapters/saved-progress';
 import { ProgressOwner } from '../../src/application/ports/progress-owner';
 
 // `LoadProgress` reads the saved progress of one game (S3-16 in #151, issue #181, APP-FR-04).
+// Since #519 it answers a plain read record of layer 2, `ProgressSummary`, and never the
+// `GameProgress` of the repository. So the caller holds no object that can change the progress.
 // The tests run the real `LocalProgressRepository` over the in-memory `KeyValueStore`, and
 // a hand double for the repository that throws, as `list-achievements.test.ts` does.
 
@@ -23,7 +27,8 @@ function highScoreOf(score: number): ProgressRecord {
 }
 
 describe('LoadProgress', () => {
-  it('should_return_the_saved_progress_when_the_repository_keeps_one', async () => {
+  // Issue #519: the answer is a plain record with the score of the saved high score.
+  it('should_return_a_read_record_with_the_saved_high_score_when_the_repository_keeps_one', async () => {
     const repository = new LocalProgressRepository(new InMemoryKeyValueStore());
     const progress = GameProgress.start(LINES);
     progress.recordScore(highScoreOf(36));
@@ -31,7 +36,27 @@ describe('LoadProgress', () => {
 
     const result = await new LoadProgress(repository).execute({ gameId: LINES });
 
-    expect(result.ok ? result.value?.keeps(highScoreOf(36)) : false).toBe(true);
+    expect(result).toStrictEqual(Result.success({ highScore: Score.of(36) }));
+  });
+
+  // Issue #519: a saved progress with level results only, as in Hexa Fit, has no high score.
+  it('should_return_a_read_record_with_no_high_score_when_the_saved_progress_keeps_only_level_results', async () => {
+    const FIT = GameId.of('hexa-fit');
+    const repository = new LocalProgressRepository(new InMemoryKeyValueStore());
+    const progress = GameProgress.start(FIT);
+    progress.recordLevel(
+      ProgressRecord.of({
+        gameId: FIT,
+        score: Score.of(0),
+        levelId: LevelId.of('fit-01'),
+        stars: Stars.of(2),
+      }),
+    );
+    await saveIn(repository, progress);
+
+    const result = await new LoadProgress(repository).execute({ gameId: FIT });
+
+    expect(result).toStrictEqual(Result.success({}));
   });
 
   // A game that the player never played has no saved progress, and the read is still a success.
@@ -55,7 +80,7 @@ describe('LoadProgress', () => {
     const lines = await useCase.execute({ gameId: LINES });
     const merge = await useCase.execute({ gameId: GameId.of('hexa-merge') });
 
-    expect(lines.ok ? lines.value?.keeps(highScoreOf(36)) : false).toBe(true);
+    expect(lines).toStrictEqual(Result.success({ highScore: Score.of(36) }));
     expect(merge).toEqual(Result.success(undefined));
   });
 

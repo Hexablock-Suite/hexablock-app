@@ -7,12 +7,14 @@ import { LevelStatus } from '../../../src/domain/progress/level-status';
 import { ProgressRecord } from '../../../src/domain/progress/progress-model';
 import { Score } from '../../../src/domain/shared/score';
 import { Stars } from '../../../src/domain/progress/stars';
+import { TopologyId } from '../../../src/domain/shared/topology-id';
 import { delivered } from '../../support/engine/value-receiver';
 
-// `LevelStatus.ofEach()` is the one rule of a won, open and locked level (S3-12 in #151,
+// `LevelStatus` holds the one rule of a won, open and locked level (S3-12 in #151,
 // issue #326). A level is won (`completed`) when the progress keeps a result of it,
 // zero stars included. The first level is open, the level after a won level is open,
-// and every other level is locked. The caller gives the levels and their order.
+// and every other level is locked. Since issue #524 only `ofFigure()` gives `open` and
+// `locked`, with the filter and the order of a figure, and `completedOf()` gives the won levels.
 
 const gameId = GameId.of('fake-game');
 
@@ -42,15 +44,15 @@ const names: readonly (readonly [LevelStatus, string])[] = [
   [LevelStatus.locked, 'locked'],
 ];
 
-// Each level id with the name of its status, in the order of the operation.
+// Each level id of the hex figure with the name of its status, in the order of the operation.
 function rowsOf(levels: readonly LevelDefinition[], progress: GameProgress | undefined) {
-  return LevelStatus.ofEach(levels, progress).map(([definition, status]) => [
+  return LevelStatus.ofFigure(levels, TopologyId.hex, progress).map(([definition, status]) => [
     delivered(definition.levelId()),
     names.find(([named]) => named.equals(status))?.[1] ?? 'unknown',
   ]);
 }
 
-describe('LevelStatus.ofEach', () => {
+describe('LevelStatus.ofFigure', () => {
   it('should_complete_each_won_level_and_open_the_next_one_when_the_progress_keeps_results', () => {
     const levels = [level('l1', 1), level('l2', 2), level('l3', 3), level('l4', 4), level('l5', 5)];
 
@@ -85,18 +87,18 @@ describe('LevelStatus.ofEach', () => {
   });
 
   it('should_give_no_status_when_no_level_is_given', () => {
-    expect(LevelStatus.ofEach([], progressWith(['l1']))).toEqual([]);
+    expect(LevelStatus.ofFigure([], TopologyId.hex, progressWith(['l1']))).toEqual([]);
   });
+});
 
-  // The operation keeps the order of the caller and reads no figure: the caller chooses
-  // the levels that it wants counted (issue #326).
-  it('should_keep_the_order_and_the_figures_of_the_caller_when_the_levels_are_given', () => {
+describe('LevelStatus.completedOf', () => {
+  // Completion reads no figure and no order: a goal of the achievements counts the won levels
+  // of every figure in the order of the caller (issues #326 and #524).
+  it('should_keep_the_order_and_the_figures_of_the_caller_when_the_won_levels_are_given', () => {
     const levels = [level('l3', 3), level('square-1', 1, 'square'), level('l1', 1)];
 
-    expect(rowsOf(levels, progressWith(['square-1']))).toEqual([
-      ['l3', 'open'],
-      ['square-1', 'completed'],
-      ['l1', 'open'],
-    ]);
+    const won = LevelStatus.completedOf(levels, progressWith(['square-1', 'l3']));
+
+    expect(won.map((definition) => delivered(definition.levelId()))).toEqual(['l3', 'square-1']);
   });
 });

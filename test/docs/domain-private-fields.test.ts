@@ -4,6 +4,7 @@ import ts from 'typescript';
 
 import { fieldBaseline, type FieldEntry } from './domain-baseline';
 import {
+  applicationSources,
   domainDir,
   domainSources,
   exportedTypes,
@@ -24,11 +25,44 @@ import {
 // is `get` followed by an upper-case letter, such as `getScore()`. A private member passes.
 // Only an entry of the baseline list (`domain-baseline.ts`) excuses a break, and each entry
 // names the issue that removes it.
+// Since issue #520 the field rule also reads the exported classes of every `.ts` file under
+// `src/application/`: a public `readonly` field counts as a getter there too. It reads no interface
+// there, because an interface of a request or an answer is a plain record. A class of
+// `publicFieldClasses` keeps its public fields, and each entry gives its reason.
 
 type Rule = 'field' | 'get';
 type FieldBreak = { rule: Rule; where: string };
 
 const key = (found: FieldBreak) => `${found.rule} ${found.where}`;
+
+// The class or the interface of a break.
+const ownerOf = (found: FieldBreak) => found.where.split('.')[0];
+
+// The classes of `src/application/` that keep a public field, each with its reason (issue #520).
+// The gate lists the exceptions and not the value objects, because a list of value objects
+// would miss the next one.
+const publicFieldClasses: readonly { owner: string; reason: string }[] = [
+  {
+    owner: 'UseCaseError',
+    reason:
+      'The presenter reads the code of a failed use case, and the log reads its message and its cause (classes.md decision 28).',
+  },
+  {
+    owner: 'AccountFailure',
+    reason:
+      'A failure of the account gateway is an Error, and keptSession() turns its code into the error of Register and Login.',
+  },
+  {
+    owner: 'SyncFailure',
+    reason:
+      'A failure of the progress gateway is an Error, and SyncProgress turns its code into the error of the use case.',
+  },
+  {
+    owner: 'LeaderboardFailure',
+    reason:
+      'A failure of the leaderboard gateway is an Error, and the two leaderboard use cases turn its code into their error.',
+  },
+];
 
 // A method named `get`, or `get` followed by an upper-case letter.
 const getterName = /^get($|[A-Z])/;
@@ -59,22 +93,39 @@ function memberBreaks(owner: string, member: ts.Node): FieldBreak[] {
 }
 
 // The breaks in a set of source files, each named by its path. Each place is listed once.
-function fieldBreaksIn(files: Record<string, string>): FieldBreak[] {
+// With `classesOnly`, the scan skips the interfaces.
+function fieldBreaksIn(files: Record<string, string>, classesOnly = false): FieldBreak[] {
   const breaks = Object.entries(files).flatMap(([file, text]) =>
-    exportedTypes(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)).flatMap((type) =>
-      (type.members as readonly ts.Node[]).flatMap((member) =>
-        memberBreaks(type.name?.text ?? 'default', member),
+    exportedTypes(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true))
+      .filter((type) => !classesOnly || ts.isClassDeclaration(type))
+      .flatMap((type) =>
+        (type.members as readonly ts.Node[]).flatMap((member) =>
+          memberBreaks(type.name?.text ?? 'default', member),
+        ),
       ),
-    ),
   );
   return [...new Map(breaks.map((found) => [key(found), found])).values()];
 }
 
-// The scan of `src/domain/` is the same for every test, so it runs once.
-let domainBreaks: FieldBreak[] | undefined;
+// The breaks of the field rule in the classes of `src/application/`, the excused classes included.
+function applicationBreaksIn(files: Record<string, string>): FieldBreak[] {
+  return fieldBreaksIn(files, true).filter((found) => found.rule === 'field');
+}
+
+// The breaks of the classes that `publicFieldClasses` does not excuse.
+function unlisted(breaks: FieldBreak[]): FieldBreak[] {
+  const owners = new Set(publicFieldClasses.map((entry) => entry.owner));
+  return breaks.filter((found) => !owners.has(ownerOf(found)));
+}
+
+// The scan of `src/domain/` and `src/application/` is the same for every test, so it runs once.
+let scannedBreaks: FieldBreak[] | undefined;
 function codeBreaks(): FieldBreak[] {
-  domainBreaks ??= fieldBreaksIn(domainSources());
-  return domainBreaks;
+  scannedBreaks ??= [
+    ...fieldBreaksIn(domainSources()),
+    ...unlisted(applicationBreaksIn(applicationSources())),
+  ];
+  return scannedBreaks;
 }
 
 function unexcused(breaks: FieldBreak[], baseline: readonly FieldEntry[]): FieldBreak[] {
@@ -84,7 +135,7 @@ function unexcused(breaks: FieldBreak[], baseline: readonly FieldEntry[]): Field
 
 const fixture = (source: string) => ({ [path.join(domainDir, 'engine/fixture.ts')]: source });
 
-describe('private fields of the domain', () => {
+describe('private fields of the domain and the application', () => {
   it('should_fail_the_field_gate_when_a_field_is_not_private', () => {
     const source = [
       'export class Ledger {',
@@ -195,7 +246,7 @@ describe('private fields of the domain', () => {
     ]);
   });
 
-  it('should_list_every_break_of_the_domain_when_the_baseline_is_read', () => {
+  it('should_list_every_break_of_the_domain_and_the_application_when_the_baseline_is_read', () => {
     expect(unexcused(codeBreaks(), fieldBaseline)).toEqual([]);
   });
 
@@ -205,5 +256,8 @@ describe('private fields of the domain', () => {
 
     expect(fieldBaseline.filter((entry) => !inCode.has(key(entry)))).toEqual([]);
     expect(keys.filter((entry, index) => keys.indexOf(entry) !== index)).toEqual([]);
+    // Each excused class of `src/application/` still has a public field.
+    const owners = new Set(applicationBreaksIn(applicationSources()).map(ownerOf));
+    expect(publicFieldClasses.filter((entry) => !owners.has(entry.owner))).toEqual([]);
   });
 });

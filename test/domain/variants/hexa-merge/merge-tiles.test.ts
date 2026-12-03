@@ -113,11 +113,11 @@ describe('Merge new tiles', () => {
       2,
       mergeTileSource(Seed.of(5)),
     );
-    const next = mergeTileSource(Seed.of(5)).take()[0];
+    const next = mergeTileSource(Seed.of(5)).nextPiece();
     const resolved = full.clone();
     resolved.addNewTile();
     expect(values(resolved.snapshot())).toEqual(values(full.snapshot()));
-    expect(resolved.snapshot().tileSource().take()[0]).toEqual(next);
+    expect(resolved.snapshot().tileSource().nextPiece()).toEqual(next);
   });
 
   it('should_draw_only_twos_or_only_fours_when_the_chance_of_a_four_is_zero_or_one', () => {

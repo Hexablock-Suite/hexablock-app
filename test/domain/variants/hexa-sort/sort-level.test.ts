@@ -44,9 +44,8 @@ function firstStacks(level: SortLevel, count: number): string[][] {
     new ManualClock(),
   ).createPieceSource();
   while (found.length < count && source.hasNext()) {
-    const [offered, rest] = source.take();
-    found.push(names(offered));
-    source = rest;
+    found.push(names(source.nextPiece()));
+    source = source.afterDraw();
   }
   return found;
 }

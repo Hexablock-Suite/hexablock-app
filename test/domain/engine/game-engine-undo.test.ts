@@ -327,7 +327,7 @@ describe('GameEngine undo through the root', () => {
 
     // The draw of the undone move comes back, so the new move gets the same piece.
     expect(filled(engine.snapshot().boardCopy())).toEqual([['1,0', 1]]);
-    expect(engine.snapshot().source.take()[0]).toEqual(fakeCell(2));
+    expect(engine.snapshot().source.nextPiece()).toEqual(fakeCell(2));
   });
 
   it('should_keep_the_old_state_when_a_caller_changes_a_snapshot_after_a_move', () => {

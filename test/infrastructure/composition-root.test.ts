@@ -192,7 +192,7 @@ describe('CompositionRoot', () => {
   });
 
   // The read goes through the decorated use case: a saved high score of the device comes back
-  // as the progress that keeps it.
+  // in the read record of the game (#519).
   it('should_load_the_saved_progress_of_a_game_when_the_root_has_a_store', async () => {
     const LINES = GameId.of('hexa-lines');
     const store = new InMemoryKeyValueStore();
@@ -207,11 +207,7 @@ describe('CompositionRoot', () => {
 
     const result = await root.loadProgress().execute({ gameId: LINES });
 
-    expect(
-      result.ok
-        ? result.value?.keeps(ProgressRecord.of({ gameId: LINES, score: Score.of(36) }))
-        : false,
-    ).toBe(true);
+    expect(valueOf(result)).toStrictEqual({ highScore: Score.of(36) });
   });
 
   // Issue #410: the request of `LoadProgress` names the game, so the root builds one
@@ -234,11 +230,7 @@ describe('CompositionRoot', () => {
     const merge = await load.execute({ gameId: GameId.of('hexa-merge') });
 
     expect(root.loadProgress() === load).toBe(true);
-    expect(
-      lines.ok
-        ? lines.value?.keeps(ProgressRecord.of({ gameId: LINES, score: Score.of(36) }))
-        : false,
-    ).toBe(true);
+    expect(valueOf(lines)).toStrictEqual({ highScore: Score.of(36) });
     expect(merge.ok ? merge.value : 'failed').toBeUndefined();
   });
 
@@ -252,7 +244,8 @@ describe('CompositionRoot', () => {
   });
 
   // The level selector and `LoadProgress` read one saved progress: a won level that the device
-  // keeps is completed in the list, and the next level opens (#323).
+  // keeps is completed in the list, and the next level opens (#323). `LoadProgress` reads the
+  // progress too, and a progress of levels only has no high score (#519).
   it('should_list_the_saved_level_as_completed_when_the_root_has_a_store', async () => {
     const FIT = GameId.of('hexa-fit');
     const store = new InMemoryKeyValueStore();
@@ -292,7 +285,7 @@ describe('CompositionRoot', () => {
       ['fit-02', 1, undefined],
       ['fit-03', 2, undefined],
     ]);
-    expect(loaded.ok ? loaded.value?.keeps(won) : false).toBe(true);
+    expect(valueOf(loaded)).toStrictEqual({});
   });
 
   // Issue #173: the map opens the level selector for a game with levels. The registry entry
@@ -499,6 +492,7 @@ describe('CompositionRoot', () => {
 
   // Issue #384: a failed save of the counters reaches the logger of the root. The saved counters
   // of Hexa Sort have a version that the app does not read, so the save of a Sort goal fails.
+  // Issue #557: `LoggingAspect` of `CountMoveEvent` writes the entry.
   it('should_log_one_save_failed_entry_through_the_logger_of_the_root_when_a_counter_save_fails', async () => {
     const subscribe = jest.spyOn(GameEventBus.prototype, 'subscribe');
     try {
@@ -520,7 +514,7 @@ describe('CompositionRoot', () => {
         })),
       ).toEqual([
         {
-          useCase: 'AchievementCounterListener',
+          useCase: 'CountMoveEvent',
           outcome: 'failure',
           code: 'save-failed',
           message:
@@ -586,7 +580,7 @@ describe('CompositionRoot', () => {
     });
 
     // Issue #397: a root with no store has no saved progress, so only the first level
-    // of the figure is open, as `LevelStatus.ofEach()` gives it with no progress.
+    // of the figure is open, as `LevelStatus.ofFigure()` gives it with no progress.
     it('should_start_only_the_first_level_when_the_root_has_no_store', async () => {
       const { startGame } = testRoot().gameUseCases(GameId.of('hexa-fit'));
 

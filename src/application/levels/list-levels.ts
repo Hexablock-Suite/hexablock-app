@@ -20,16 +20,18 @@ export interface ListLevelsRequest {
 // issue #168). It writes nothing: it asks `LevelRepository` for the definitions
 // of the game and `ProgressRepository` for the owner of the progress and the saved progress of the
 // game of that owner (#46).
-// - The list holds only the levels that are played on the chosen figure (S3-08).
+// - `LevelStatus.ofFigure()` of layer 1 gives the levels and their status (LVL-04, issue #524).
+//   It keeps only the levels that are played on the chosen figure (S3-08), so a level of another
+//   figure never locks a level of this figure. It follows the `order` of each level file,
+//   not the order of the repository. A figure with no level gives an empty list.
+// - The status of each level is completed, open or locked (S3-12, issue #326).
 //   A level builder refuses a level of another figure, so a level of another figure
-//   cannot start. A figure with no level gives an empty list.
-// - The list follows the `order` of each level file, not the order of the repository.
-// - `LevelStatus.ofEach()` gives the status of each level (S3-12, issue #326): completed, open
-//   or locked. The use case gives it only the levels of the chosen figure, in order,
-//   so a level of another figure never locks a level of this figure.
+//   cannot start.
 // - Apart from the levels, the response holds the id of each unavailable level of the game
 //   that `LevelRepository.unavailable()` names (#307). Such a level has no figure, so every
 //   figure of the game names it, and it is in no chain of open levels.
+// - Only a completed level offers its leaderboard (LEA-05, APP-FR-14, #576). A level won
+//   with zero stars is completed, so it offers its leaderboard too.
 // No exception leaves `execute()`. A port that throws gives a `list-failed` failure.
 export class ListLevels implements UseCase<ListLevelsRequest, LevelList> {
   constructor(
@@ -45,7 +47,7 @@ export class ListLevels implements UseCase<ListLevelsRequest, LevelList> {
       ]);
       const progress = await this.progress.load(await this.progress.owner(), request.gameId);
       return Result.success({
-        levels: summariesOf(levelsOnFigure(levels, request.figure), progress),
+        levels: summariesOf(LevelStatus.ofFigure(levels, request.figure, progress), progress),
         unavailable,
       });
     } catch (thrown) {
@@ -54,31 +56,18 @@ export class ListLevels implements UseCase<ListLevelsRequest, LevelList> {
   }
 }
 
-// The levels that are played on `figure`, in the order of their files (S3-08).
-// `ListLevels` and `StartGame` (#397) give this list to `LevelStatus.ofEach()`,
-// so both read one order. The sort is stable,
-// so two levels of one order keep the order of the repository.
-export function levelsOnFigure(
-  levels: readonly LevelDefinition[],
-  figure: TopologyId,
-): LevelDefinition[] {
-  const onFigure = levels.filter((level) => level.isPlayedOn(figure));
-  return onFigure.sort((left, right) => {
-    if (left.comesBefore(right)) return -1;
-    if (right.comesBefore(left)) return 1;
-    return 0;
-  });
-}
-
-// One summary per level, in order, with the status that `LevelStatus.ofEach()` gives.
-// The stars exist only for a level whose result the progress keeps.
+// One summary per level, in the order of `statuses`, with the status that
+// `LevelStatus.ofFigure()` gives. The stars exist only for a level whose result the progress keeps.
+// Only a completed level offers its leaderboard (LEA-05).
 function summariesOf(
-  levels: readonly LevelDefinition[],
+  statuses: readonly (readonly [LevelDefinition, LevelStatus])[],
   progress: GameProgress | undefined,
 ): LevelSummary[] {
-  return LevelStatus.ofEach(levels, progress).map(([level, status]) => {
+  return statuses.map(([level, status]) => {
     const levelId = level.levelId();
     const stars = progress?.starsOf(levelId);
-    return stars === undefined ? { levelId, status } : { levelId, status, stars };
+    const offersLeaderboard = status.equals(LevelStatus.completed);
+    const summary = { levelId, status, offersLeaderboard };
+    return stars === undefined ? summary : { ...summary, stars };
   });
 }

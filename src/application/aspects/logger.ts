@@ -2,12 +2,11 @@ import type { ElapsedTime } from '../../domain/shared/elapsed-time';
 import { UseCaseError, type Result } from '../result';
 
 // The record of one use case call (classes.md decision 37). It is a value object.
-// `AchievementCounterListener` of layer 3 also writes one failure entry for each failed save of
-// the counters (issue #384). So `useCase` names the source of the entry: a use case or a listener.
+// `useCase` names the use case of the call. A failed save of the counters of the achievements is
+// a failed call of `CountMoveEvent` (issues #384 and #557).
 // It holds data, never a message: the `Logger` adapter of layer 4 writes the text.
 // `error` comes only from a failed `Result`.
 // `elapsedMs` is the duration of the call. `LoggingAspect` measures it with the engine `Clock` (issue #343).
-// The entry of a listener is not a call, so it has no duration.
 // `failedDeliveries` comes only from a success that carries failed deliveries (issue #342).
 export interface UseCaseLogEntry {
   readonly useCase: string;

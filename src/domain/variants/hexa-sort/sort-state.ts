@@ -353,9 +353,9 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
     let source = this.source;
     while (tray.length < TRAY_SIZE) {
       if (source.hasNext()) {
-        const [stack, rest] = source.take();
+        const stack = source.nextPiece();
         tray.push(stack);
-        source = rest;
+        source = source.afterDraw();
       } else {
         tray.push(undefined);
       }

@@ -1,55 +1,36 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import type { HomePresenter, SavedProgresses } from '../../adapters/home-presenter';
+import type { GameSelectorViewModel, HomePresenter } from '../../adapters/home-presenter';
 import { GameId } from '../../domain/shared/game-id';
 import { TopologyId } from '../../domain/shared/topology-id';
 import type { CellShape } from '../../adapters/board/board-layout';
 import { useScreenServices } from './screen-services';
 import type { WorldTone } from './theme';
 
-// The presenter of the home screen and of the game selector map (#169), from the composition
-// root (#411). It holds the ids of the registered games of the board figure `figure`,
-// by default the hexagon, the board figures of the root (#171) and the saved progress `saved`
-// that the map hook loaded, by default none (#181).
-// So a fifth variant adds one registry entry and the selector shows it.
-export function useHomePresenter(
-  figure: TopologyId = TopologyId.hex,
-  saved: SavedProgresses = [],
-): HomePresenter {
-  return useScreenServices().homePresenter(figure, saved);
+// The presenter of the home screen (#169), from the composition root (#411). It holds the ids of
+// the registered games of the board figure `figure`, by default the hexagon, and the board
+// figures of the root (#171). The home screen and the routes read the names of the games and
+// of the figures from it. So a fifth variant adds one registry entry and the selector shows it.
+export function useHomePresenter(figure: TopologyId = TopologyId.hex): HomePresenter {
+  return useScreenServices().homePresenter(figure);
 }
 
-// The saved progress of each registered game of the board figure `figure`, as the map shows it
-// (#181). The hook loads the progress of each game once per figure, through the one
-// `LoadProgress` of the root (#410). A failed load keeps no entry, and the screen shows no score:
-// the `LoggingAspect` already logged the failure. A root with no store throws a `RangeError`
-// before the call, so the catch keeps no entry either. The screen renders before the progress
-// arrives and re-renders with it.
-export function useSavedProgresses(figure: TopologyId): SavedProgresses {
+// The view model of the game selector map of the board figure `figure` (#169, #181).
+// The hook keeps the `HomePresenter` that the root builds in React state for the life of the
+// screen, and no other state (#411, #519). The presenter reads the saved progress of each game
+// through the one `LoadProgress` of the root when the map opens. The screen renders before the
+// progress arrives and re-renders with the record of each game.
+export function useGameSelector(figure: TopologyId): GameSelectorViewModel {
   const services = useScreenServices();
-  // The registered games of the figure, once per figure, so the load runs once per list.
-  const games = useMemo(() => services.gameIds(figure), [services, figure]);
-  const [saved, setSaved] = useState<SavedProgresses>([]);
+  const [presenter] = useState(() => services.homePresenter(figure));
+  const [model, setModel] = useState(() => presenter.gameSelector());
   useEffect(() => {
-    let active = true;
-    void Promise.all(
-      games.map(async (gameId) => {
-        try {
-          const result = await services.loadProgress().execute({ gameId });
-          return result.ok ? ([gameId, result.value] as const) : undefined;
-        } catch {
-          return undefined;
-        }
-      }),
-    ).then((pairs) => {
-      if (active) setSaved(pairs.filter((pair) => pair !== undefined));
-    });
-    return () => {
-      active = false;
-    };
-  }, [services, games]);
-  return saved;
+    presenter.attach({ show: setModel });
+    void presenter.onOpen();
+    return () => presenter.detach();
+  }, [presenter]);
+  return model;
 }
 
 // The world colors of each game on the map of the board figure `figure` (#298), from the entry
