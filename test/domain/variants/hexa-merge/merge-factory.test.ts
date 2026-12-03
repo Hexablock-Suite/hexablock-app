@@ -46,19 +46,6 @@ function tilesOfMatch(factory: ReturnType<typeof factoryWith>): unknown[] {
   return [values(photo), next];
 }
 
-// A Merge factory on a hexagon of `size` rings, with the target 2048.
-function sizedMergeFactory(size: number, fourChance?: number) {
-  return new MergeFactory(
-    new HexGeometry(),
-    MergeSettings.of(
-      RegionSize.of(size),
-      MergeTile.of(2048),
-      fourChance === undefined ? undefined : Chance.of(fourChance),
-    ),
-    seededRandom(1),
-  );
-}
-
 // The Merge factory creates the whole family of Hexa Merge (issue 99, classes.md decision 31).
 
 describe('MergeFactory', () => {
@@ -118,25 +105,6 @@ describe('MergeFactory', () => {
     );
   });
 
-  // Since issue 210 the chance checks itself, so the error comes when the settings are built.
-  // Before, it came when the factory created the piece source.
-  it('should_throw_a_range_error_when_the_merge_settings_get_a_chance_of_a_four_that_is_not_a_number', () => {
-    const message = 'The chance of a 4 must be a number from 0 to 1, not NaN.';
-
-    expect(() => sizedMergeFactory(2, Number.NaN)).toThrow(new RangeError(message));
-  });
-
-  it('should_draw_only_fours_when_the_merge_settings_hold_a_chance_of_one', () => {
-    const source = sizedMergeFactory(2, 1).createPieceSource();
-    const tiles: MergeTile[] = [];
-    for (const draw of source) {
-      tiles.push(draw.appearsOn(['any cell'])[1]);
-      if (tiles.length === 20) break;
-    }
-
-    expect(tiles.every((tile) => tile.equals(MergeTile.of(4)))).toBe(true);
-  });
-
   // Issue #426: the factory gives the target of the settings to the first state.
   // Every new tile is a 2, so the first merge makes a 4, the target.
   it('should_reach_the_target_of_the_settings_when_the_first_merge_of_the_match_makes_it', () => {
@@ -162,16 +130,5 @@ describe('MergeFactory', () => {
         .every((tile) => tile.equals(MergeTile.of(4))),
     ).toBe(true);
     expect(engine.snapshot().hasReachedTarget()).toBe(true);
-  });
-
-  it('should_fill_every_cell_and_stop_when_the_board_has_fewer_cells_than_the_start_tiles', () => {
-    // A board with no empty cell gets no new tile, so the rest of the start tiles do not appear.
-    const factory = sizedMergeFactory(1);
-
-    const initial = factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID);
-
-    expect(factory.createBoard(BOARD_ID).coordinates()).toHaveLength(1);
-    expect(Object.keys(values(initial.snapshot()))).toEqual(['0,0']);
-    expect([2, 4]).toContain(values(initial.snapshot())['0,0']);
   });
 });

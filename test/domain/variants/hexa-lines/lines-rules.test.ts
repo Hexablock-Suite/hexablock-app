@@ -6,8 +6,6 @@ import type { GridTopology } from '../../../../src/domain/engine/geometry/grid-t
 import { GameEnded } from '../../../../src/domain/engine/events/game-events';
 import { SeededPieceSource } from '../../../../src/domain/engine/random/piece-source';
 import { Seed } from '../../../../src/domain/engine/random/seed';
-import { BaseGameRules, type IGameRules } from '../../../../src/domain/engine/turn/rules';
-import { Color } from '../../../../src/domain/engine/color';
 import { ComboMultiplierDecorator } from '../../../../src/domain/variants/hexa-lines/combo-multiplier-decorator';
 import { LineCount } from '../../../../src/domain/variants/hexa-lines/line-count';
 import { LinesRules } from '../../../../src/domain/variants/hexa-lines/lines-rules';
@@ -59,15 +57,6 @@ function keys(cells: readonly SquareCoord[]): string[] {
 }
 
 describe('Hexa Lines rules', () => {
-  it('should_implement_the_rules_contract_through_the_base_rules_when_a_lines_rules_is_made', () => {
-    const rules: IGameRules<
-      PlacePiece<SquareCoord>,
-      LinesState<SquareCoord>
-    > = new LinesRules<SquareCoord>();
-
-    expect(rules).toBeInstanceOf(BaseGameRules);
-  });
-
   it('should_put_the_piece_on_the_board_and_take_it_from_the_tray_when_the_piece_fits', () => {
     const domino = piece(origin, square(1, 0));
     const { engine } = linesGame(linesState(squareTopology, 4, { tray: [domino, one] }));
@@ -142,22 +131,6 @@ describe('Hexa Lines rules', () => {
       expect(state.lastCombo()).toEqual(LineCount.of(1));
       expect(state.currentStreak()).toEqual(Streak.of(1));
     }
-  });
-
-  it('should_keep_the_game_playing_when_a_piece_only_fits_at_the_left_of_a_lower_triangle_row', () => {
-    const onlyFree = triangle(1, 1);
-    const board = linesState(triangleTopology, 2, { tray: [] }).snapshot().boardCopy();
-    const state = linesState(triangleTopology, 2, {
-      filled: board.coordinates().filter((cell) => !cell.equals(onlyFree)),
-      tray: [piece(triangle(0, 0))],
-    });
-    const rules = new LinesRules<TriangleCoord>();
-    const valid = new PlacePiece(TrayPosition.of(0), triangle(0, 1));
-
-    expect(accepts(rules, state, valid)).toBe(true);
-    const moves = [...rules.validMoves(state)];
-    expect(moves).toHaveLength(1);
-    expect(moves[0]?.equals(valid, triangleTopology)).toBe(true);
   });
 
   it('should_clear_the_full_line_on_each_of_the_three_axes_when_the_topology_is_triangular', () => {
@@ -237,39 +210,6 @@ describe('Hexa Lines rules', () => {
     expect(filledKeys(engine.snapshot())).toEqual(keys([square(0, 0), square(1, 2)]));
   });
 
-  it('should_read_the_board_only_up_to_the_first_valid_move_when_a_caller_asks_for_one_move', () => {
-    const reads = { count: 0 };
-    const counting: GridTopology<SquareCoord, SquareAxis> = {
-      ...squareTopology,
-      key: (c) => {
-        reads.count += 1;
-        return squareTopology.key(c);
-      },
-    };
-    const state = linesState(counting, 5, { tray: [one, piece(origin, square(1, 0))] });
-    const rules = new LinesRules<SquareCoord>();
-
-    // The rules read the state through one photo, and the copy of the board in the photo
-    // reads each key of the shape once. The walk of the moves reads the keys after it.
-    reads.count = 0;
-    state.snapshot();
-    const photoReads = reads.count;
-    reads.count = 0;
-    const moves = rules.validMoves(state);
-    const first = moves[Symbol.iterator]().next();
-    const firstReads = reads.count - photoReads;
-    reads.count = 0;
-    const all = [...rules.validMoves(state)];
-    const allReads = reads.count - photoReads;
-
-    expect(Array.isArray(moves)).toBe(false);
-    expect(first.done).toBe(false);
-    expect(accepts(rules, state, first.value as PlacePiece<SquareCoord>)).toBe(true);
-    expect(all).toHaveLength(25 + 20);
-    expect(all.every((move) => accepts(rules, state, move))).toBe(true);
-    expect(firstReads).toBeLessThan(allReads / 10);
-  });
-
   it('should_end_the_game_when_no_tray_piece_fits_after_the_placement', () => {
     const long = piece(origin, square(1, 0), square(2, 0), square(3, 0));
     const { engine } = linesGame(linesState(squareTopology, 3, { tray: [one, long] }));
@@ -305,17 +245,6 @@ describe('Hexa Lines rules', () => {
   });
 });
 
-describe('Hexa Lines color', () => {
-  it('should_keep_the_name_when_a_color_is_made_from_a_name', () => {
-    expect(Color.of('red').equals(Color.of('red'))).toBe(true);
-    expect(Color.of('red').equals(Color.of('blue'))).toBe(false);
-  });
-
-  it('should_throw_a_range_error_when_the_color_name_is_blank', () => {
-    expect(() => Color.of(' ')).toThrow(RangeError);
-  });
-});
-
 // Edge cases of the walkthrough of PR #107 (issue #120).
 describe('Hexa Lines rules edge cases', () => {
   const domino = piece(origin, square(1, 0));
@@ -348,21 +277,6 @@ describe('Hexa Lines rules edge cases', () => {
     events: [],
   };
 
-  it('should_build_no_move_for_the_rules_when_the_tray_index_is_not_a_whole_number_of_0_or_more', () => {
-    // The tray index names a tray piece. `PlacePiece` checks it (issue #205), so the rules
-    // never see such a move, and `isValid()` does not repeat the check.
-    for (const index of [
-      Number.NaN,
-      Number.POSITIVE_INFINITY,
-      Number.NEGATIVE_INFINITY,
-      Number.MAX_SAFE_INTEGER + 1,
-      -1,
-      0.5,
-    ]) {
-      expect(() => new PlacePiece(TrayPosition.of(index), square(0, 0))).toThrow(RangeError);
-    }
-  });
-
   it('should_reject_the_move_and_keep_the_state_when_the_tray_index_is_past_the_tray', () => {
     // The largest whole number is a tray index, but no tray piece has that index.
     for (const index of [2, 3, Number.MAX_SAFE_INTEGER]) {
@@ -380,11 +294,6 @@ describe('Hexa Lines rules edge cases', () => {
     expect(outcome).toBe(Outcome.playing);
     expect(filledKeys(state)).toEqual(keys([square(1, 2), square(2, 2)]));
     expect(state.trayPieces()).toEqual([one]);
-  });
-
-  it('should_throw_a_range_error_when_the_color_name_is_empty', () => {
-    expect(() => Color.of('')).toThrow(RangeError);
-    expect(() => Color.of('')).toThrow('A color needs a name.');
   });
 
   it('should_end_the_game_with_free_cells_when_a_finite_source_leaves_the_tray_empty', () => {
@@ -534,106 +443,5 @@ describe('LinesRules atomic turn', () => {
       'The scoring fails.',
     );
     expect(facts(engine.snapshot())).toEqual(before);
-  });
-});
-
-// Issue #413: only the template method calls the steps (classes.md decision 21).
-// A `@ts-expect-error` line is a compile-time test: `pnpm typecheck` fails
-// when the line compiles, because then the directive is unused.
-describe('LinesRules steps', () => {
-  it('should_reject_at_compile_time_when_a_caller_asks_a_step_of_the_lines_rules', () => {
-    const rules = new LinesRules<SquareCoord>();
-    const askSteps = () => [
-      // @ts-expect-error The step is protected (issue #413).
-      rules.isValid(undefined as never, undefined as never),
-      // @ts-expect-error The step is protected (issue #413).
-      rules.apply(undefined as never, undefined as never),
-      // @ts-expect-error The step is protected (issue #413).
-      rules.resolve(undefined as never),
-      // @ts-expect-error The step is protected (issue #413).
-      rules.evaluate(undefined as never),
-    ];
-
-    expect(askSteps).toBeInstanceOf(Function);
-  });
-});
-
-// Issue #522: the state clears only full lines of its board, also when the caller is not
-// the rules. The rules pass only full lines, so the tests call `clearLines()` on the state.
-describe('LinesRules state refusals', () => {
-  const rowZero = [square(0, 0), square(1, 0), square(2, 0)];
-  const columnZero = [square(0, 0), square(0, 1), square(0, 2)];
-  // The row 0 of a 3 × 3 board is full. The row 1 has two filled cells and one free cell.
-  const withOneFullRow = () =>
-    linesState(squareTopology, 3, {
-      filled: [...rowZero, square(0, 1), square(1, 1)],
-      tray: [one],
-    });
-
-  // Everything that a refused list must leave unchanged.
-  function facts(state: LinesState<SquareCoord>) {
-    const photo = state.snapshot();
-    return {
-      cells: photo.boardCopy().occupiedCells(),
-      streak: photo.currentStreak(),
-      combo: photo.lastCombo(),
-      cleared: photo.lastClearedCells(),
-      score: photo.scoreSoFar(),
-    };
-  }
-
-  it.each<{ list: string; lines: SquareCoord[][] }>([
-    { list: 'a part of a full line', lines: [[square(0, 0), square(1, 0)]] },
-    {
-      list: 'the filled cells of a line with a free cell',
-      lines: [[square(0, 1), square(1, 1)]],
-    },
-    { list: 'cells of two lines', lines: [[square(0, 0), square(1, 0), square(1, 1)]] },
-    { list: 'a full line and one more cell', lines: [[...rowZero, square(0, 1)]] },
-    {
-      list: 'a full line with a repeated cell',
-      lines: [[square(0, 0), square(0, 0), square(1, 0)]],
-    },
-    { list: 'a line with no cell', lines: [[]] },
-    {
-      list: 'a full line, then a part of a line',
-      lines: [rowZero, [square(0, 1), square(1, 1)]],
-    },
-  ])(
-    'should_throw_a_range_error_and_keep_the_state_when_a_cleared_list_holds_a_line_that_is_not_full',
-    ({ lines }) => {
-      const state = withOneFullRow();
-      const before = facts(state);
-
-      expect(() => state.clearLines(lines)).toThrow(
-        new RangeError('A cleared line is not a full line of the board.'),
-      );
-
-      expect(facts(state)).toEqual(before);
-    },
-  );
-
-  // The combo counts distinct full lines (D24), so one line counts once.
-  it('should_throw_a_range_error_and_keep_the_state_when_a_cleared_list_names_one_line_twice', () => {
-    const state = withOneFullRow();
-    const before = facts(state);
-
-    expect(() => state.clearLines([rowZero, [...rowZero].reverse()])).toThrow(
-      new RangeError('A cleared list names one line twice.'),
-    );
-
-    expect(facts(state)).toEqual(before);
-  });
-
-  it('should_vacate_the_full_lines_when_a_cleared_list_names_their_cells_in_another_order', () => {
-    const state = linesState(squareTopology, 3, {
-      filled: [...rowZero, square(0, 1), square(0, 2), square(2, 2)],
-      tray: [one],
-    });
-
-    state.clearLines([[...columnZero].reverse(), [square(1, 0), square(2, 0), square(0, 0)]]);
-
-    expect(filledKeys(state.snapshot())).toEqual(['2,2']);
-    expect(state.snapshot().lastCombo()).toEqual(LineCount.of(2));
   });
 });

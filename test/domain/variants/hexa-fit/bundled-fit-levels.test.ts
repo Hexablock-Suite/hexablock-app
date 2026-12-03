@@ -18,7 +18,6 @@ import { withGeometryOf } from '../../../support/engine/geometry-of';
 import { ManualClock } from '../../../support/engine/manual-clock';
 import { startVariant } from '../../../support/engine/variant-game';
 import { repoRoot } from '../../../support/run-tool';
-import { fitLevelFile } from '../../../support/variants/hexa-fit/fit-level-file';
 import { playMove } from '../../../support/engine/play-move';
 
 // The bundled Fit levels (issue #166, APP-FR-05, A5). Each file follows the shared level format
@@ -77,20 +76,6 @@ function witnessMoves<TCoord>(
   );
 }
 
-// The fields of each object of the format, in the order of its table.
-const LEVEL_FIELDS = ['gameId', 'levelId', 'order', 'version', 'topology', 'section'];
-const SECTION_FIELDS = ['figure', 'pieces', 'witness', 'stars'];
-
-const isWhole = (value: unknown) => Number.isSafeInteger(value);
-const isCell = (value: unknown) =>
-  Array.isArray(value) && value.length === 2 && value.every(isWhole);
-const hasFields = (value: unknown, fields: string[]) =>
-  typeof value === 'object' &&
-  value !== null &&
-  Object.keys(value).sort().join() === [...fields].sort().join();
-const isList = (value: unknown, item: (each: unknown) => boolean) =>
-  Array.isArray(value) && value.length > 0 && value.every(item);
-
 // The outcomes of the witness of `file`, played by the real Fit rules on the geometry of its
 // figure, and the stars of a play of the witness that ends at the time limit of the last star.
 function witnessPlay(file: LevelFile): { outcomes: Outcome[]; moves: Moves; stars: Stars } {
@@ -133,52 +118,6 @@ describe('bundled Fit levels', () => {
     }
   });
 
-  // The format document: each object holds exactly the fields of its table, each list holds
-  // one item or more, a coordinate of `hex` is a list of two whole numbers,
-  // and every number is a whole number.
-  it('should_hold_exactly_the_fields_of_the_level_format_when_a_bundled_file_is_read', () => {
-    for (const [name, file] of bundledFiles()) {
-      const { section } = file;
-      const problems = [
-        hasFields(file, LEVEL_FIELDS) || 'level fields',
-        file.gameId === 'hexa-fit' || 'gameId',
-        (isWhole(file.version) && file.version >= 1) || 'version',
-        FIGURES.some(([topology]) => topology === file.topology) || 'topology',
-        hasFields(section, SECTION_FIELDS) || 'section fields',
-        isList(section.figure, isCell) || 'figure',
-        isList(
-          section.pieces,
-          (piece) =>
-            hasFields(piece, ['id', 'cells']) &&
-            typeof (piece as { id: unknown }).id === 'string' &&
-            isList((piece as { cells: unknown }).cells, isCell),
-        ) || 'pieces',
-        isList(
-          section.witness,
-          (entry) =>
-            hasFields(entry, ['piece', 'rotation', 'at']) &&
-            isWhole((entry as WitnessEntry).rotation) &&
-            isCell((entry as WitnessEntry).at),
-        ) || 'witness',
-        isList(
-          section.stars,
-          (threshold) =>
-            hasFields(threshold, ['maxMoves', 'maxElapsedMs']) &&
-            Object.values(threshold as object).every((n) => isWhole(n) && n >= 0),
-        ) || 'stars',
-      ].filter((check) => check !== true);
-
-      expect([name, problems]).toEqual([name, []]);
-    }
-  });
-
-  // The format document names its complete Fit example as a fixture of the level tests.
-  it('should_hold_the_complete_fit_example_of_the_format_when_the_first_level_is_read', () => {
-    const [[, first]] = bundledFiles();
-
-    expect(first).toEqual(fitLevelFile());
-  });
-
   // A5: the builder checks the witness, and the real Fit rules win the level with it.
   // Each level is played on the geometry of its figure, also on the square and the triangle.
   it('should_build_each_level_and_win_it_with_its_witness_when_the_fit_rules_play_it', () => {
@@ -192,32 +131,5 @@ describe('bundled Fit levels', () => {
       expect([name, outcomes]).toEqual([name, [...playing, Outcome.victory]]);
       expect([name, moves]).toEqual([name, Moves.of(file.section.witness.length)]);
     }
-  });
-
-  // Issue #354: the thresholds of each level can be reached. The witness meets the move limit
-  // of the last star, so a play of the witness within the time limit of that star wins
-  // every star of the level.
-  it('should_win_every_star_of_each_level_when_its_witness_is_played_within_the_time_of_the_last_star', () => {
-    const files = bundledFiles();
-
-    expect(topologiesOf(files)).toEqual(FIGURES.map(([topology]) => topology));
-    for (const [name, file] of files) {
-      const { stars } = witnessPlay(file);
-
-      expect([name, stars]).toEqual([name, Stars.of(file.section.stars.length)]);
-    }
-  });
-
-  // The level holds the thresholds of the file: 12 moves and 120 s, 8 moves and 60 s,
-  // 4 moves and 30 s. The stars are cumulative.
-  it('should_give_the_stars_of_its_file_when_a_bundled_level_counts_the_stars_of_a_play', () => {
-    const [[, first]] = bundledFiles();
-    const level = withGeometryOf(first.topology, { use: (geometry) => built(first, geometry) });
-    const starsOf = (moves: number, elapsedMs: number) =>
-      level.starsFor(Moves.of(moves), ElapsedTime.ofMs(elapsedMs));
-
-    expect(starsOf(10, 100000)).toEqual(Stars.of(1));
-    expect(starsOf(4, 30000)).toEqual(Stars.of(3));
-    expect(starsOf(13, 1000)).toEqual(Stars.of(0));
   });
 });

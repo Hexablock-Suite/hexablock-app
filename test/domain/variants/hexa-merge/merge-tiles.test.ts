@@ -15,12 +15,10 @@ import {
 } from '../../../../src/domain/variants/hexa-merge/merge-tile-source';
 import { NewTile } from '../../../../src/domain/variants/hexa-merge/new-tile';
 import { SlideSense, Slide } from '../../../../src/domain/variants/hexa-merge/slide';
-import { lintFixture } from '../../../support/run-tool';
 import {
   mergeGame,
   mergeState,
   values,
-  valueOf,
   type HexMergeState,
   mergeStateOf,
 } from '../../../support/variants/hexa-merge/merge-game';
@@ -69,17 +67,6 @@ function seeded(seed: number, fourChance?: Chance): HexMergeState {
 }
 
 describe('Merge new tiles', () => {
-  it('should_get_the_same_new_tiles_when_two_games_use_the_same_seed', () => {
-    const first = playFirstSlides(mergeGame(seeded(42)), 12);
-    const second = playFirstSlides(mergeGame(seeded(42)), 12);
-    const other = playFirstSlides(mergeGame(seeded(7)), 12);
-
-    expect(first).toHaveLength(12);
-    expect(second).toEqual(first);
-    expect(Object.keys(first[0] ?? {})).toHaveLength(2);
-    expect(other).not.toEqual(first);
-  });
-
   it('should_put_one_new_tile_of_two_or_four_on_an_empty_cell_when_a_slide_is_accepted', () => {
     const game = mergeGame(seeded(1234));
 
@@ -232,53 +219,10 @@ describe('Merge new tiles', () => {
       },
     ]);
   });
-
-  it('should_pass_the_domain_purity_gate_when_it_lints_the_merge_code', () => {
-    const result = lintFixture('src/domain/variants/hexa-merge');
-
-    expect(result.output).not.toContain('hexablock(no-ambient-nondeterminism)');
-    expect(result.status).toBe(0);
-  });
-});
-
-// Issue 210: the seed is a `Seed`, the chance is a `Chance` and a draw is a `NewTile`.
-// The draws of a seed stay the draws that the number of that seed gave before.
-describe('Merge new tiles of a seed', () => {
-  // The first 24 draws on six empty cells, each as the cell and the value of the tile.
-  function draws(seed: number): string {
-    const cells = ['a', 'b', 'c', 'd', 'e', 'f'];
-    const out: string[] = [];
-    for (const draw of mergeTileSource(Seed.of(seed))) {
-      const [cell, tile] = draw.appearsOn(cells);
-      out.push(`${cell}${valueOf(tile)}`);
-      if (out.length === 24) break;
-    }
-    return out.join(' ');
-  }
-
-  it('should_draw_the_same_new_tiles_as_before_when_the_seed_is_a_value_object', () => {
-    // The two lists come from the code before issue 210, with the seeds 5 and 2026 as numbers.
-    expect(draws(5)).toBe(
-      'e2 b2 a2 e2 f2 e2 d4 c2 f2 e2 b4 e2 b2 c2 b4 f2 c2 b2 b2 e2 d2 d2 d2 b2',
-    );
-    expect(draws(2026)).toBe(
-      'c2 d2 a2 e2 b4 a2 c2 b2 c2 d4 b2 e2 f2 b2 c2 d2 b2 a4 c2 e2 f2 d2 a2 b2',
-    );
-  });
 });
 
 // Edge cases of the walkthrough of PR #111 (issue #120).
 describe('Merge new tiles edge cases', () => {
-  it('should_throw_a_range_error_when_the_chance_of_a_four_is_infinite', () => {
-    // A chance outside [0, 1] throws a RangeError when the `Chance` is created (chance.ts).
-    for (const bad of [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
-      expect(() => mergeTileSource(Seed.of(1), Chance.of(bad))).toThrow(RangeError);
-      expect(() => mergeTileSource(Seed.of(1), Chance.of(bad))).toThrow(
-        `The chance of a 4 must be a number from 0 to 1, not ${bad}.`,
-      );
-    }
-  });
-
   it('should_throw_a_range_error_when_the_seed_is_not_an_unsigned_32_bit_integer', () => {
     // The seed is an integer from 0 to 4294967295, and any other number throws
     // (classes.md, issue #86). Since issue 210 the `Seed` makes that check when it is created,

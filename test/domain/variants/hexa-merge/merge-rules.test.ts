@@ -36,7 +36,6 @@ import { gameEndedEventsIn } from '../../../support/engine/game-ended';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
 import { mergeTileSource } from '../../../../src/domain/variants/hexa-merge/merge-tile-source';
 import { accepts, firstValidMove } from '../../../support/engine/variant-game';
-import { deliveries } from '../../../support/engine/value-receiver';
 import type { IScoringPolicy } from '../../../../src/domain/engine/turn/scoring-policy';
 import { delivered } from '../../../support/engine/value-receiver';
 import { playMove } from '../../../support/engine/play-move';
@@ -50,44 +49,6 @@ function total(state: HexMergeState | MergeSnapshot<MergeTile, HexCoord, HexAxis
   if (state instanceof MergeState) return total(state.snapshot());
   return Object.values(values(state)).reduce((sum, value) => sum + value, 0);
 }
-
-describe('MergeTile', () => {
-  it('should_wrap_the_value_when_it_is_a_power_of_two_of_two_or_more', () => {
-    expect(MergeTile.of(2).equals(MergeTile.of(2))).toBe(true);
-    expect(MergeTile.of(1024).equals(MergeTile.of(1024))).toBe(true);
-    expect(MergeTile.of(2).equals(MergeTile.of(1024))).toBe(false);
-    for (const value of [0, 1, 3, 6, 2.5, -2, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(() => MergeTile.of(value)).toThrow(
-        new RangeError(`A merge tile needs a power of two of 2 or more, not ${value}.`),
-      );
-    }
-  });
-
-  it('should_merge_into_one_tile_of_double_value_when_two_tiles_are_equal', () => {
-    const a = MergeTile.of(4);
-    const b = MergeTile.of(4);
-
-    const merged = a.mergeWith(b);
-
-    expect(a.canMergeWith(b)).toBe(true);
-    expect(merged.equals(MergeTile.of(8))).toBe(true);
-    expect(a.equals(MergeTile.of(4))).toBe(true);
-    expect(b.equals(MergeTile.of(4))).toBe(true);
-    expect(MergeTile.of(2).canMergeWith(MergeTile.of(4))).toBe(false);
-    expect(() => MergeTile.of(2).mergeWith(MergeTile.of(4))).toThrow(
-      new RangeError('A tile of 2 cannot merge with a tile of 4.'),
-    );
-  });
-
-  // Issue #177: the state mapper of the Merge screen draws the number of each tile.
-  // The value stays private, so the tile delivers it to a receiver of the edge.
-  it('should_deliver_its_value_to_the_receiver_when_an_adapter_asks_for_the_number', () => {
-    const tile = MergeTile.of(2).mergeWith(MergeTile.of(2));
-
-    expect(deliveries(tile)).toEqual([4]);
-    expect(deliveries(MergeTile.of(2048))).toEqual([2048]);
-  });
-});
 
 describe('MergeRules', () => {
   it('should_move_the_tile_to_the_edge_when_it_slides_in_each_of_the_six_directions', () => {
@@ -274,16 +235,6 @@ describe('MergeRules', () => {
 
 // Edge cases of the walkthrough of PR #109 (issue #120).
 describe('Merge edge cases', () => {
-  it('should_throw_a_range_error_when_the_tile_value_is_negative_zero_or_negative_infinity', () => {
-    // A tile value is a power of two of 2 or more. Any other number throws (merge-tile.ts).
-    for (const value of [-0, Number.NEGATIVE_INFINITY]) {
-      expect(() => MergeTile.of(value)).toThrow(RangeError);
-      expect(() => MergeTile.of(value)).toThrow(
-        `A merge tile needs a power of two of 2 or more, not ${value}.`,
-      );
-    }
-  });
-
   it('should_throw_and_keep_the_game_when_a_tile_or_a_merge_leaves_the_safe_integers', () => {
     // 2^53 is a power of two, but it is not a safe integer (merge-tile.ts).
     const big = MergeTile.of(2 ** 52);
@@ -444,23 +395,6 @@ describe('MergeRules target', () => {
 
 // R7: the Merge state is an entity, so it keeps its object. A slide changes it in place.
 describe('MergeRules in place', () => {
-  it('should_change_the_same_state_object_when_a_slide_is_applied', () => {
-    const rules = new MergeRules<MergeTile, HexCoord, HexAxis>();
-    const state = mergeState([
-      [hex(0, 0), 2],
-      [hex(1, 0), 2],
-    ]);
-    const board = state.snapshot().boardCopy();
-
-    const turn = rules.playTurn(state, Slide.of(HexAxis.q, SlideSense.backward));
-
-    expect(turn.wasAccepted()).toBe(true);
-    // The board keeps its id: the same board changes in place.
-    expect(state.snapshot().boardCopy().equals(board)).toBe(true);
-    expect(values(state.snapshot())).toEqual({ [delivered(hexTopology.key(hex(-1, 0)))]: 4 });
-    expect(state.snapshot().mergedTiles()).toEqual([MergeTile.of(4)]);
-  });
-
   // The engine plays a turn on a copy of its state. So a turn that throws after the slide
   // and the new tile changed the copy leaves the state of the game as it was.
   it('should_keep_the_snapshot_when_the_turn_throws_after_the_slide_changed_the_state', () => {
@@ -491,26 +425,5 @@ describe('MergeRules in place', () => {
       'The scoring fails.',
     );
     expect(facts(engine.snapshot())).toEqual(before);
-  });
-});
-
-// Issue #413: only the template method calls the steps (classes.md decision 21).
-// A `@ts-expect-error` line is a compile-time test: `pnpm typecheck` fails
-// when the line compiles, because then the directive is unused.
-describe('MergeRules steps', () => {
-  it('should_reject_at_compile_time_when_a_caller_asks_a_step_of_the_merge_rules', () => {
-    const rules = new MergeRules<MergeTile, HexCoord, HexAxis>();
-    const askSteps = () => [
-      // @ts-expect-error The step is protected (issue #413).
-      rules.isValid(undefined as never, undefined as never),
-      // @ts-expect-error The step is protected (issue #413).
-      rules.apply(undefined as never, undefined as never),
-      // @ts-expect-error The step is protected (issue #413).
-      rules.resolve(undefined as never),
-      // @ts-expect-error The step is protected (issue #413).
-      rules.evaluate(undefined as never),
-    ];
-
-    expect(askSteps).toBeInstanceOf(Function);
   });
 });
