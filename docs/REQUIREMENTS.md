@@ -229,6 +229,7 @@ Confirmations (we already work under an assumption):
 - **C5:** Is an AOP library allowed, or must the aspect be our own decorator? (A2)
 - **C6:** Are public repositories acceptable? (A7)
 - **C7:** May Fit pieces be mirrored, or only rotated? (A5) Answered 2026-11-03: only rotated: «No, no, giros, puedes usar giro». A5 holds. The question named turns of 90°; A5 keeps the rule that the topology of the level gives the rotation step (60° on hexagons).
+- **C8:** The app uses no tactical word of Domain-Driven Design (option C of [#497](https://github.com/Hexablock-Suite/hexablock-app/issues/497)). Does this decision also cover value objects and the no-primitives rule of APP-NFR-25? Working assumption: it does not. «Value object» stays as a plain object-oriented concept, and APP-NFR-25 holds. A value object is not a tactical Domain-Driven Design stereotype, and no source says to remove it. No answer is recorded.
 
 ## 12. Business rules
 
