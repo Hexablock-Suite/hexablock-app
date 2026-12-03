@@ -274,7 +274,7 @@ function ranked<T>(
 // Strategy (statement §3.3, §5.1): how a game turns a result into progress.
 // The variant factory picks the model (classes.md decision 31).
 // `record()` records `result` in `progress`, the progress of the game of the result.
-// The progress is an entity, so `record()` changes it in place.
+// The progress has identity, so `record()` changes it in place.
 // The protected step `apply()` of `BaseGameRules` also changes a state in place.
 // A model of a game with no levels records the high score,
 // and a model of a game with levels records the result of the level.

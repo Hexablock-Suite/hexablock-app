@@ -16,7 +16,7 @@ export interface CountMoveEventRequest {
 // Counts one event of a move for the achievements (issue #557, classes.md decisions 57 and 60).
 // It loads the counters of the game of the event through the `AchievementCounterRepository` port,
 // or starts new counters when the game has none. The event records its own count in them, and the
-// use case saves them. The counters are their own aggregate, so the use case changes one aggregate
+// use case saves them. The counters are their own boundary, so the use case changes one boundary
 // and never the game (decision 52).
 // An undo takes no count back, because an event is a fact that happened (decision 26).
 // The response is empty: `ListAchievements` reads the saved counters.

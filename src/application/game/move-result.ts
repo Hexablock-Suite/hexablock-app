@@ -67,7 +67,7 @@ export interface MoveResult<TCell, TCoord, TView = unknown> {
 
 // Builds the response from the engine: the photo of the state and the queries of the root.
 // It asks only the photo (classes.md decisions 7 and 34) and the root, never a field of the state
-// and never a part of the aggregate, so the use cases stay blind to the variant (issue #234).
+// and never a part of the game, so the use cases stay blind to the variant (issue #234).
 // TypeScript cannot resolve `SnapshotOf<TState>` and `ViewOf<TState>` for an open `TState`.
 // Every photo is a `BoardSnapshot`, so the photo and the payload need a cast.
 export function moveResultOf<

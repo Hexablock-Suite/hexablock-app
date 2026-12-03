@@ -117,7 +117,7 @@ export class LinesSnapshot<TCoord> extends BoardSnapshot<Color, TCoord> {
 }
 
 // The state of one Hexa Lines game: the board of colors, the tray and the piece source.
-// It is an entity inside the `GameEngine` aggregate (classes.md decisions 7 and 26).
+// It is a part of `GameEngine` with its own identity (classes.md decisions 7 and 26).
 // Its identity is its own `GameStateId`, and `equals()` compares only that identity.
 // It also keeps the `MatchId` of its game, and `belongsTo()` reads it.
 // It changes only through `placePiece()`, `clearLines()`, `addPoints()` and `restore()`.

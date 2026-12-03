@@ -2,7 +2,7 @@ import type { GameId } from '../shared/game-id';
 import type { ValueReceiver } from '../shared/value-receiver';
 import type { AchievementCounters } from './achievement-counters';
 
-// The capability of a domain event that counts for the achievements (issue #406, classes.md
+// The capability of a game event that counts for the achievements (issue #406, classes.md
 // decision 60). The rule «which event counts for which achievement» holds on paper, with no
 // software, so it lives in the domain: each event of a variant applies its own count.
 // - `recordIn(counters)` changes the counters of the game of the event: it keeps a best count

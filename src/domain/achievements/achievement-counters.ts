@@ -9,8 +9,8 @@ import type { GameId } from '../shared/game-id';
 //   above the stored best, so a lower count never replaces it.
 // - `total` adds every count. `addToTotal()` adds a count to it.
 // Both start at 0. An undo takes no count back, because an event is a fact (decision 26).
-// It is an entity, and the root of its own aggregate: `AchievementCounterRepository` saves
-// it whole, apart from `GameProgress` (decision 52, one repository per aggregate).
+// It has identity, and it is the root of its own boundary: `AchievementCounterRepository` saves
+// it whole, apart from `GameProgress` (decision 52, one repository per boundary).
 // Its identity is the id of its game, because the device keeps one set of counters per game.
 // Every field is private. A repository of the edge receives the fields through `deliverTo()`.
 // It builds saved counters again with `start()`, `recordBest()` and `addToTotal()`.

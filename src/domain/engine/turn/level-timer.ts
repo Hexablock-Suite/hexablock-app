@@ -8,7 +8,7 @@ import type { ITimed } from './timed';
 // `TimedRulesDecorator` starts and stops it. The timer lives outside the cloned state,
 // so an undo takes a move back and the clock goes on.
 // `GameEngine` pauses and resumes it, and a paused span does not count (issue #428).
-// The timer is an entity inside the `GameEngine` aggregate (classes.md decisions 19 and 26).
+// The timer is a part of `GameEngine` with its own identity (classes.md decisions 19 and 26).
 // It changes in place, so it is not a value object. Its `LevelTimerId` is its identity.
 // The id never changes, and `equals()` compares two timers by it. The readings do not count.
 // The id is local: a timed variant factory builds it from the `MatchId` of the game (decision 52).

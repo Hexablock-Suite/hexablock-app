@@ -9,7 +9,7 @@ import type { Radius } from '../geometry/radius';
 import type { Turns } from '../geometry/turns';
 
 // A space of the board: the place that a player sees as free or as occupied.
-// It is an entity (classes.md decision 39). The key of its coordinate is its identity.
+// It has identity (classes.md decision 39). The key of its coordinate is its identity.
 // That key never changes. The state is the cell that occupies the space, or none when free.
 // A cell is a value. The copy of a space shares the cell object with the original space.
 // `TCell` can include `undefined`. So the state holds the cell in an object:
@@ -63,7 +63,7 @@ export class BoardSpace<TCell, TCoord> implements Cloneable<BoardSpace<TCell, TC
 // The read-only side of a board. The photo of a state holds its board through this type
 // (classes.md decision 34), so a reader of the photo can ask the board questions and cannot
 // change it. The photo holds a copy, so a change through a cast never reaches the state.
-// It has no `clone()`: a copy would be a `Board` with the same `BoardId`, the internal entity,
+// It has no `clone()`: a copy would be a `Board` with the same `BoardId`, a part of the state,
 // with `occupy()`, `vacate()` and `restore()`. Only a state copies its own board (issue #234).
 // It shows no field (classes.md decision 49): a reader asks the board for the occupant of
 // a coordinate, the occupied cells, the free spaces, its coordinates, its axes, the key of
@@ -96,7 +96,7 @@ export interface ReadonlyBoard<TCell, TCoord, TAxis extends GridAxis = GridAxis>
 // A cell is a value. The board copies the references to the cells, never the cells.
 // So `clone()` copies each space and shares the cell objects with the original board.
 // A caller must not change a cell object. To change a cell, a new cell occupies the coordinate.
-// The board is an entity inside the state (classes.md decision 7). Its `BoardId` is its identity.
+// The board is a part of the state (classes.md decision 7). Its `BoardId` is its identity.
 // The id never changes, and `equals()` compares two boards by it. The cells do not count.
 // The id is local: `GameFactory` builds it from the `MatchId` of the game (decision 52).
 // `clone()` keeps it: the copy is the same board at an earlier moment.

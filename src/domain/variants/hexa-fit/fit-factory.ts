@@ -56,7 +56,7 @@ export class FitFactory<TCoord> implements IVariantFactory<
   }
 
   // Fit stars use time (D14, classes.md decision 19). Each call gives a new timer,
-  // so two games share only the `Clock`. The timer is an entity (classes.md decision 26).
+  // so two games share only the `Clock`. The timer has identity (classes.md decision 26).
   // Its id is local (decision 52): the factory builds the `LevelTimerId` from the `MatchId`.
   createTimer(matchId: MatchId): LevelTimer {
     return new LevelTimer(LevelTimerId.of(matchId), this.clock);

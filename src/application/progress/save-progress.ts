@@ -18,7 +18,7 @@ import type { UseCase } from '../use-case';
 // when a newer copy arrived during the play (STA-06, #523). So the save reads no level.
 // It reads the copy before its first `await`, so a game that starts after the call changes
 // nothing. A result of a level that the running game does not play has no copy.
-// The use case changes one aggregate, the progress, and never the game (decision 52).
+// The use case changes one boundary, the progress, and never the game (decision 52).
 // A result keeps its game id private, so the composition root gives `gameId`,
 // the id of the game of the repository, as it gives the id of a game to `GameFactory`.
 // The response is empty: nothing in the use case produces a record, and `LoadProgress`

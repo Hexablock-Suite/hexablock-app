@@ -95,7 +95,7 @@ export class FitSnapshot<TCoord> extends BoardSnapshot<PieceId, TCoord> {
 // The register of the placements holds the id object of the level piece.
 // `moves` counts the accepted moves of the game for the stars (issue #60).
 // It is a `Moves` value object, which checks its own value (classes.md decision 42).
-// It is an entity inside the `GameEngine` aggregate (classes.md decisions 7 and 26).
+// It is a part of `GameEngine` with its own identity (classes.md decisions 7 and 26).
 // Its identity is its own `GameStateId`, and `equals()` compares only that identity.
 // It also keeps the `MatchId` of its game, and `belongsTo()` reads it.
 // The state keeps its object, so every business method changes it in place and returns nothing:

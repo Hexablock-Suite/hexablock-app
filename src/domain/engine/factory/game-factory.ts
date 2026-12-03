@@ -12,7 +12,7 @@ import type { IVariantFactory } from './variant-factory';
 import type { LevelId } from '../../progress/level-id';
 import type { IProgressModel } from '../../progress/progress-model';
 
-// The factory of the aggregate (classes.md decision 40). It assembles one whole game:
+// The factory of the game (classes.md decision 40). It assembles one whole game:
 // the id of the match, the local ids of the first state and of its board, and the family
 // of parts that the variant factory creates. `gameId` names the game: the composition root
 // finds the variant factory of the chosen game with `isFor()` and gives both (issue #234).

@@ -2,8 +2,8 @@ import type { GameId } from '../../domain/shared/game-id';
 import type { GameProgress } from '../../domain/progress/game-progress';
 import type { ProgressOwner } from './progress-owner';
 
-// Output port and repository of the progress aggregate (classes.md decisions 52, 56, 57 and 66,
-// issues #164 and #46). It saves and gives back the whole aggregate root, `GameProgress`:
+// Output port and repository of the progress (classes.md decisions 52, 56, 57 and 66,
+// issues #164 and #46). It saves and gives back the whole root, `GameProgress`:
 // the high score and the best result of each level of one game (S3-04).
 // The device keeps one progress per owner and game, so the owner and the game id find it.
 // A use case reads the owner once with `owner()` and gives it to each later call, so one operation

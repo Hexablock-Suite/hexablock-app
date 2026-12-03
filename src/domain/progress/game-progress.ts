@@ -6,7 +6,7 @@ import type { Stars } from './stars';
 
 // The local progress of one game (S3-04, issue #156): its high score and the best result
 // of each of its levels. It mirrors the progress of the backend (DS-5), so a sync maps one to one.
-// It is an entity (classes.md decision 52): its identity is the id of its game,
+// It has identity (classes.md decision 52): its identity is the id of its game,
 // because the device keeps one progress per game. Two progresses are equal when they belong
 // to one game, whatever they keep.
 // A progress model records each result in it (`IProgressModel`).
