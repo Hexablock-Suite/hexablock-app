@@ -819,12 +819,12 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; C
 
 | Project    | Folders                                                                                             | Files | Tests | Script               |
 | ---------- | --------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 191   | 2049  | `pnpm test:behavior` |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 193   | 2071  | `pnpm test:behavior` |
 | `ui`       | `test/app/`, `test/infrastructure/ui/`, `test/infrastructure/board/`                                | 20    | 118   | `pnpm test:ui`       |
 | `gates`    | `test/gates/`, `test/docs/`                                                                         | 9     | 91    | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 2     | 17    | none                 |
 
-The counts are from the merge of #580 with main `ebd3a55` on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 2275 tests, one of them skipped. The three app projects hold 220 files and 2258 tests. #580 deleted the gate and document tests that no rule level asks for, so the projects `gates` and `contract` are smaller than before. Update the table when a change adds or deletes tests.
+The counts are from the tree of #576, merged with #518, #517, #574 and #580, on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 2297 tests, one of them skipped. The three app projects hold 222 files and 2280 tests. #580 deleted the gate and document tests that no rule level asks for, so the projects `gates` and `contract` are smaller than before. Update the table when a change adds or deletes tests.
 
 Contract tests ([Pact](https://docs.pact.io/)) run inside `pnpm test`. The consumer tests call the real API client against a Pact mock server and write `pacts/hexablock-app-hexablock-api.json`, which is committed. The backend CI verifies that file from this repository's `main`. The interactions of the account (#45) declare provider states, so `pnpm contract:verify` sets up each state through the state-change endpoint of hexablock-api #151. Only the provider composition of the API mounts that endpoint: start it in hexablock-api with `PORT=3001 node --env-file=.env.example scripts/contract/start-provider.js`. Against a running backend:
 

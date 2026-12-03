@@ -3,30 +3,34 @@ import { keptSession } from './kept-session';
 import type { AnonymousMerge } from '../ports/anonymous-progress';
 import type { Credentials } from '../ports/credentials';
 import { FailureCode, type Result } from '../result';
-import type { Session } from '../ports/session';
 import type { SessionStore } from '../ports/session-store';
 import type { UseCase } from '../use-case';
+import { signedInWith, type SignInSync, type SignedIn } from './signed-in';
 
 // Signs the player in (APP-FR-12, docs/architecture/flows.md use case 5, view 3.4).
 // It asks the `AccountGateway` port for the session of the credentials and keeps it through
 // the `SessionStore` port, so the next requests send its token (D27). With `merge`, it then
 // merges the progress played with no account into the progress of the user (#46).
+// The answer holds the session and the pending sync of each game of `sync` (#518, SYN-08).
+// The presenter shows the signed-in player first and runs the sync after it.
 // A refused sign-in gives the code of the `AccountFailure` of the gateway, such as
 // `wrong-credentials`, and keeps the session that the store held. Any other failure gives
 // `login-failed`. No exception leaves `execute()` (decision 28).
-export class Login implements UseCase<Credentials, Session> {
+export class Login implements UseCase<Credentials, SignedIn> {
   constructor(
     private readonly accounts: AccountGateway,
     private readonly session: SessionStore,
     private readonly merge?: AnonymousMerge,
+    private readonly sync?: SignInSync,
   ) {}
 
-  execute(request: Credentials): Promise<Result<Session>> {
-    return keptSession(
+  async execute(request: Credentials): Promise<Result<SignedIn>> {
+    const kept = await keptSession(
       () => this.accounts.login(request),
       this.session,
       FailureCode.loginFailed,
       this.merge,
     );
+    return signedInWith(kept, this.sync);
   }
 }

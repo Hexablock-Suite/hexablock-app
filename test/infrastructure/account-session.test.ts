@@ -56,7 +56,7 @@ describe('sign-in against the backend', () => {
 
     const result = await new Login(accounts(), new SessionManager(secrets)).execute(ADA);
 
-    expect(result).toEqual({ ok: true, value: new Session(TOKEN, USER) });
+    expect(result.ok && result.value.session).toEqual(new Session(TOKEN, USER));
     expect(calls()).toEqual(['POST /v1/auth/login', 'GET /v1/auth/me']);
     expect(JSON.parse(backend.requests[0]?.body ?? '')).toEqual(ADA);
     expect(backend.requests[1]?.headers.authorization).toBe(`Bearer ${TOKEN}`);

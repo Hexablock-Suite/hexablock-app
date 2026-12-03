@@ -258,7 +258,13 @@
             "UndoMove",
             "RedoMove",
             "StartGameRequest",
-            "MoveResult"
+            "MoveResult",
+            "FinishGame",
+            "FinishGameRequest",
+            "FinishedGame",
+            "NextChoice",
+            "PlayedGame",
+            "SaveProgressOf"
           ]
         },
         {
@@ -268,12 +274,13 @@
             "SaveProgress",
             "SyncProgressRequest",
             "SyncProgress",
-            "LoadProgress"
+            "LoadProgress",
+            "PendingSync"
           ]
         },
         {
           "group": "usecases|src/application/account",
-          "types": ["Register", "Login"]
+          "types": ["Register", "Login", "SignInSync", "SignedIn"]
         },
         {
           "group": "usecases|src/application/leaderboard",
@@ -381,7 +388,6 @@
             "FitIntent",
             "SortIntent",
             "MergeIntent",
-            "ResultUseCases",
             "ResultViewModel",
             "BundledLevelRepository",
             "LevelGameFactories",
@@ -410,7 +416,6 @@
             "LevelSelectorView",
             "LeaderboardBoards",
             "SavedProgresses",
-            "SignInSync",
             "Delivers",
             "LeaderboardRequest",
             "LeaderboardPresenter",
@@ -814,7 +819,12 @@
             "ListAchievements",
             "Achievement",
             "LeaderboardGateway",
-            "LevelLeaderboardRequest"
+            "LevelLeaderboardRequest",
+            "FinishGame",
+            "NextChoice",
+            "PlayedGame",
+            "SaveProgressOf",
+            "SignInSync"
           ]
         }
       ],
@@ -833,15 +843,12 @@
             "LeaderboardPresenter",
             "GameEventBus",
             "GameEventListener",
-            "AccountPresenter",
             "LevelSelectorPresenter",
             "ApiLeaderboardGateway",
             "SavedProgresses",
             "MergeMoveMapper",
             "ResultPresenter",
             "SlideWay",
-            "SignInSync",
-            "ResultUseCases",
             "ApiLevelRepository",
             "CombinedLevelRepository",
             "Delivers",
@@ -1111,7 +1118,13 @@
             "RedoMove",
             "UndoMove",
             "StartGame",
-            "StartGameRequest"
+            "StartGameRequest",
+            "FinishGame",
+            "FinishGameRequest",
+            "FinishedGame",
+            "NextChoice",
+            "PlayedGame",
+            "SaveProgressOf"
           ]
         },
         {
@@ -1121,12 +1134,13 @@
             "SaveProgress",
             "LoadProgressRequest",
             "LoadProgress",
-            "SyncProgress"
+            "SyncProgress",
+            "PendingSync"
           ]
         },
         {
           "group": "usecases|src/application/account",
-          "types": ["Register", "Login"]
+          "types": ["Register", "Login", "SignInSync", "SignedIn"]
         },
         {
           "group": "usecases|src/application/leaderboard",
@@ -1206,9 +1220,7 @@
             "LeaderboardBoards",
             "LevelSelectorPresenter",
             "GameEndListener",
-            "SignInSync",
             "LeaderboardPresenter",
-            "ResultUseCases",
             "ApiProgressGateway",
             "ApiLevelRepository",
             "ApiLeaderboardGateway",
@@ -1267,8 +1279,7 @@
             "Moves",
             "Score",
             "Stars",
-            "AchievementCount",
-            "GameResult"
+            "AchievementCount"
           ]
         },
         {
@@ -1318,7 +1329,6 @@
             "Credentials",
             "AccountFailure",
             "ListLevelsRequest",
-            "SyncProgressRequest",
             "LevelList",
             "ProgressOwner",
             "FailureCode",
@@ -1326,7 +1336,6 @@
             "AnonymousProgress",
             "Leaderboard",
             "LeaderboardRow",
-            "SyncProgress",
             "AchievementCounterRepository",
             "LevelLeaderboardRequest",
             "LevelSummary",
@@ -1334,7 +1343,12 @@
             "LeaderboardGateway",
             "LeaderboardFailure",
             "ProgressGateway",
-            "LeaderboardRecord"
+            "LeaderboardRecord",
+            "FinishGameRequest",
+            "FinishedGame",
+            "NextChoice",
+            "PendingSync",
+            "SignedIn"
           ]
         }
       ],
@@ -1384,7 +1398,6 @@
             "SortIntent",
             "MergeIntent",
             "LevelFile",
-            "ResultUseCases",
             "ResultViewModel",
             "ResultView",
             "AccountViewModel",
@@ -1414,7 +1427,6 @@
             "LevelSelectorView",
             "Delivers",
             "LeaderboardBoards",
-            "SignInSync",
             "LeaderboardRequest",
             "GameEventBus",
             "LinesStateMapper",
@@ -1581,7 +1593,11 @@
             "UseCase",
             "MoveResult",
             "ListLevels",
-            "StartGame"
+            "StartGame",
+            "FinishGame",
+            "FinishGameRequest",
+            "FinishedGame",
+            "SignInSync"
           ]
         }
       ],

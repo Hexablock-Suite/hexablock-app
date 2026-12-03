@@ -9,6 +9,7 @@ import { MergeStateMapper } from '../../src/adapters/merge-state-mapper';
 import { ResultPresenter } from '../../src/adapters/result-presenter';
 import { SortStateMapper } from '../../src/adapters/sort-state-mapper';
 import { textCatalog } from '../../src/adapters/texts/text-catalog';
+import { FinishGame } from '../../src/application/game/finish-game';
 import type { LevelSummary } from '../../src/application/levels/level-summary';
 import type { MoveResult } from '../../src/application/game/move-result';
 import { Result } from '../../src/application/result';
@@ -74,16 +75,15 @@ function gamePresenterWith(response: MoveResult<string, string, number>) {
   );
 }
 
-// A result presenter of Fit on the square whose `ListLevels` answers `levels`.
+// A result presenter of Fit on the square whose `FinishGame` has a `ListLevels` that answers `levels`.
 // Its `SaveProgress` saves each result with success.
 function resultPresenterWith(levels: LevelSummary[] = []) {
   return new ResultPresenter(
-    FIT,
-    TopologyId.square,
-    {
-      saveProgressOf: async () => ({ execute: async () => Result.success(undefined) }),
-      listLevels: () => ({ execute: async () => Result.success({ levels, unavailable: [] }) }),
-    },
+    new FinishGame(
+      { gameId: FIT, figure: TopologyId.square, hasLevels: true },
+      async () => ({ execute: async () => Result.success(undefined) }),
+      { execute: async () => Result.success({ levels, unavailable: [] }) },
+    ),
     textCatalog.es,
   );
 }
