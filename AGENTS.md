@@ -9,6 +9,10 @@ Every rule ends with an HTML comment marker (`rule: R-<id>`) and names its gate:
 ```bash
 pnpm install          # dependencies and git hooks
 pnpm verify           # lint, format:check, typecheck, test, pact:check, arch (CI runs this)
+pnpm test             # every Jest project: behavior, ui, gates and contract
+pnpm test:behavior    # domain, application, adapters, infrastructure: 178 files, 1957 tests (2026-12-02)
+pnpm test:ui          # screens, board and game controls: 20 files, 118 tests (2026-12-02)
+pnpm test:gates       # gate and document tests: 32 files, 250 tests (2026-12-02)
 BACKEND_URL=http://localhost:3001 pnpm contract:verify  # pact against the provider composition of hexablock-api (#151)
 BACKEND_URL=http://localhost:3000 pnpm api:check        # generated API types against it
 BACKEND_URL=http://localhost:3000 LEVEL_EDITOR_TOKEN=<token> pnpm levels:load  # send the bundled levels to PUT /v1/levels
@@ -51,7 +55,7 @@ Expo changes every SDK. Read the docs for the installed major version (`https://
 - A value object keeps its value private and delivers it to a receiver with `deliverTo(receiver)`; no operation returns the value, `toString()` included. `deliverTo` is not a getter: it returns nothing, it pushes the value to an adapter of the edge, and this gate keeps its calls out of the domain and the use cases (design decision of 2026-11-15). In `src/domain/` and `src/application/`, never call `deliverTo`, and never keep a reference to it: compare with `equals()` or call a business operation. Only an adapter of the edge receives the value. Gate: `pnpm lint`, `test/gates/delivery-gate.test.ts`. <!-- rule: R-no-delivery-call -->
 - Do not edit the generated API types, `src/infrastructure/api/schema.d.ts` and `src/adapters/api/dto.d.ts`, by hand: run `pnpm api:generate` against backend `main` and commit both. Commit `pacts/` whenever `pnpm test` rewrites it. Gate: `.github/workflows/ci.yml` (job contract runs `pnpm contract:verify` and `pnpm api:check`), `pnpm pact:check`, `test/gates/ci-contract.test.ts`. <!-- rule: R-api-contract -->
 - Keep the required README and AI_USAGE headings. Gate: `test/docs/docs-skeleton.test.ts`. <!-- rule: R-docs-headings -->
-- Log AI use per task in `AI_USAGE.md`. Gate: no gate. <!-- rule: R-ai-usage-log -->
+- Log AI use per task in `AI_USAGE.md`: each new row fills every column, also «Prompt (literal or faithful paraphrase)» and «Lessons and limits». The prompt cell names the issue whose text instructed the task, or quotes the instruction, with no credential, user data or key. The lessons cell gives a lesson or a limit that the task found, or says «None kept». Gate: no gate. <!-- rule: R-ai-usage-log -->
 - Add Expo and React Native packages with `npx expo install`. Gate: no gate (`npx expo-doctor` runs by hand). <!-- rule: R-expo-install -->
 - Document every entry of `dependencies` and `devDependencies` of `package.json` in `docs/DEPENDENCIES.md` with a truthful reason. Gate: `test/gates/dependencies-gate.test.ts`. <!-- rule: R-dependencies-doc -->
 - Do not create or edit `ios/` or `android/` by hand; configure native behavior in `app.json`. Gate: no gate. <!-- rule: R-no-native-folders -->
