@@ -31,10 +31,12 @@ const GRACE = new Session('token-of-grace', '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4
 // A device with no signed-in player: the stores, the session manager and the two use cases.
 function device() {
   const store = new InMemoryKeyValueStore();
-  const sessions = new SessionManager(new InMemorySecretStore());
+  const secrets = new InMemorySecretStore();
+  const sessions = new SessionManager(secrets);
   const progress = new LocalProgressRepository(store, sessions);
   return {
     store,
+    secrets,
     sessions,
     progress,
     loadProgress: new LoadProgress(progress),
@@ -118,5 +120,32 @@ describe('the progress that a signed-in user sees', () => {
 
     expect(answer).toEqual({ loaded: true, listed: [2, undefined] });
     await expect(on.sessions.read()).resolves.toBeUndefined();
+  });
+
+  // Issue #581: a device that signed in under #45 kept a session of version 1. It still names
+  // the owner, so the user sees the progress of the account.
+  it('should_show_the_progress_of_the_user_when_the_device_kept_a_session_of_version_1', async () => {
+    const on = device();
+    await on.secrets.set(
+      'session',
+      JSON.stringify({ version: 1, userId: ADA_ID, token: 'token-of-ada' }),
+    );
+    await saveIn(on.progress, wonFit(2, 'fit-01'), ProgressOwner.of(ADA_ID));
+
+    const answer = await shown(on);
+
+    expect(answer).toEqual({ loaded: true, listed: [2, undefined] });
+  });
+
+  // Issue #581: a kept session that the manager cannot read names no owner, so the device shows
+  // the anonymous progress and no use case fails.
+  it('should_show_the_anonymous_progress_when_the_kept_session_cannot_be_read', async () => {
+    const on = device();
+    await on.secrets.set('session', 'not json');
+    await saveIn(on.progress, wonFit(3, 'fit-01'));
+
+    const answer = await shown(on);
+
+    expect(answer).toEqual({ loaded: true, listed: [3, undefined] });
   });
 });

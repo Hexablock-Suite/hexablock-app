@@ -518,7 +518,6 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The alternative: the presenter keeps the engine and passes it in each request, which puts a domain object inside the request model.
     Before #235 the port had another name, and this decision said that it was not a repository, because it holds one game and has no search by an id.
     `InMemoryGameRepository` exists in `src/adapters/in-memory-game-repository.ts` since #162: it keeps zero or one root and gives back the same object.
-    It runs the contract suite of the port, `test/support/contracts/game-repository-contract.ts`, the same suite as the test fake.
     The composition root builds one repository for each registered game, so two variants never share a running game.
 11. **`AccountGateway`.**
     `Register` and `Login` call the backend through this port.
@@ -698,7 +697,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `BoardView` and the renderers stay in layer 4.
     `cellSize(): number` gives the diameter of the largest circle inside a cell, and `centerOf(at: TCoord): ScreenPoint` gives the center of that circle.
     Since #296 `outlineOf(at: TCoord): readonly ScreenPoint[]` gives the corners of the cell around that center: six for the hexagon, which points up, four for the square, and three for the triangle, which points up or down as `TriangleCoord.isUp()` says.
-    Two neighbor outlines share one whole side, so the cells touch with no gap and no overlap (test `test/adapters/board/board-layouts.test.ts`).
+    Two neighbor outlines share one whole side, so the cells touch with no gap and no overlap. `test/infrastructure/board/board-view.test.tsx` checks the box of each cell on each figure.
     `cellBoxOf(layout, at)` turns the outline into a `CellShape`: the box that holds the outline, the corners and the center of the circle in that box, and the diameter of the circle.
     `BoardView` and `fittedCellSize()` read the box, so the frame of the board holds every whole outline, and the renderers draw the corners with `react-native-svg`.
     The touch box of a cell stays the square of the side `cellSize()` around its inner circle: it holds the center of its cell and no center of a neighbor, so a press never reaches a neighbor, while the box of a triangle outline covers half of each side neighbor (test `test/infrastructure/board/board-view.test.tsx`).
@@ -779,7 +778,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     So a hook or a route asks for these pieces and for no other piece of the root: the root is no service locator (Seemann and van Deursen, ch. 5).
     The rule `only-provider-imports-root` of `.dependency-cruiser.cjs` keeps every other module of `src/` and `app/` from importing the root, and `pnpm arch` fails on such an import.
     The web export reads the ids of its pages from `gameRouteIds()` and `levelRouteIds()` of `src/infrastructure/route-ids.ts`, which list the entries of `registeredGames()` and build no root.
-    Each new driver and adapter runs the contract suite of its interface or port in `test/support/contracts/`, the same suite as the test fake.
+    Since #581 a driver or an adapter runs no contract suite of its own: the tests of the use cases and of the root check it through its port. `GameEventBus` keeps the contract suite of `GameEventPublisher`, the same suite as the test fake. `test/support/contracts/level-repository-contract.ts` keeps only the type `LevelData` of the level doubles.
 19. **`TimedRulesDecorator`.**
     It implements `IGameRules`, wraps an inner `IGameRules` and times the game with a `LevelTimer` that reads the time through `Clock` (rule R-domain-determinism).
     Each reading of `Clock.now()` is a `ClockReading`, and the timer keeps its start and its stop as two `ClockReading` values (#238).
@@ -2053,7 +2052,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #173 the composition root builds `ListLevels` once, and the level selector calls it through `listLevels()` (decision 63).
     Since #172 `levelOf(gameId: GameId, levelId: LevelId): Promise<LevelDefinition | undefined>` gives the definition of one level of a game, or `undefined` when the game has no level with that id.
     `LevelGameFactories` asks it when a game starts (decision 59).
-    `BundledLevelRepository` finds the level in its own `list()`, and it runs the contract suite of the port, `test/support/contracts/level-repository-contract.ts`.
+    `BundledLevelRepository` finds the level in its own `list()`.
     Since #307 the port also has `unavailable(gameId: GameId): Promise<LevelId[]>`, and `LevelList` in `src/application/levels/level-summary.ts`, the response of `ListLevels`, holds the summaries of the figure in `levels` and the unavailable levels of the game in `unavailable` (decision 68).
     The team confirms S3-12, S3-08 and S3-04 of #151, «Propuesta, pendiente del equipo».
     Views 4, 5 and 3.3 and the map of Part 3.
@@ -2236,7 +2235,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `LevelSelectorPresenter` does the same for `ListLevels` (#173, decision 63).
     `FailureCode` is not a class of decision 45: a `Record` needs a key of text, and the code leaves layer 2 as text in the log (decision 37).
     A use case passes a `FailureCode`, so `pnpm typecheck` refuses a misspelled code.
-    A type test in `test/adapters/game-presenter.test.ts` fails `pnpm typecheck` when a table without one code compiles. #342 and #180 build on this list: #342 gives each failed delivery of `ApplyMove` the code `publish-failed` of this list, and `ResultPresenter` of #180 maps the codes with its own `Record`.
+    Each table is a `Record<FailureCode, TextKey>`, so `pnpm typecheck` fails on a table without one code. #342 and #180 build on this list: #342 gives each failed delivery of `ApplyMove` the code `publish-failed` of this list, and `ResultPresenter` of #180 maps the codes with its own `Record`.
     `AccountPresenter` of #45 maps them with a third `Record`: the four codes of a refused or silent backend and `sign-in-after-sign-up-failed` have their own texts, and every other code shows `account.error`.
     `GamePresenter` and `ResultPresenter` give the seven codes of the account their general text.
     `LeaderboardPresenter` of #47 maps them with a fourth `Record`: `sign-in-required` and `session-expired` ask the player to sign in, `level-has-no-board` and `backend-unreachable` have their own texts, and every other code shows `leaderboard.error`.

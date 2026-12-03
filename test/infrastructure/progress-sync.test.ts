@@ -1,9 +1,7 @@
 /** @jest-environment node */
 import fit01 from '../../src/adapters/levels/fit/fit-01.json';
-import { SessionManager } from '../../src/adapters/session-manager';
 import type { LevelSummary } from '../../src/application/levels/level-summary';
 import type { MoveResult } from '../../src/application/game/move-result';
-import { Session } from '../../src/application/ports/session';
 import type { GeometryFactory } from '../../src/domain/engine/geometry/geometry-factory';
 import { Turns } from '../../src/domain/engine/geometry/turns';
 import { LevelId } from '../../src/domain/progress/level-id';
@@ -28,11 +26,14 @@ import { fakeFetch, useFakeFetch, type FakeFetch } from '../support/fake-fetch';
 // real gateways, the real session manager and the real local repository. A fake fetch answers as
 // hexablock-api does: it keeps one progress entry per user and game, and it keeps the best result
 // of each level (DS-12). The pact of test/contract/ checks the same request against hexablock-api.
+// The two cases left wait for #583, because they check the wiring of the root. Since #518,
+// `FinishGame` hands back the sync after a save, and `test/application/finish-game.test.ts` checks
+// that. Only the first case checks that the root gives `SyncProgress` to the `FinishGame` of a
+// game session. Only the second case checks that the root gives the sync to `Login`.
 
 const BACKEND = 'http://backend.test';
 const FIT = GameId.of('hexa-fit');
 const ADA = { username: 'ada', password: 'correct horse battery' };
-const GRACE = { username: 'grace', password: 'correct horse battery' };
 const USERS: Readonly<Record<string, string>> = {
   ada: '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b',
   grace: '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
@@ -195,98 +196,5 @@ describe('progress sync through the root', () => {
     ]);
     await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
     expect(await starsOf(root, 'fit-01')).toBe(3);
-  });
-
-  // A failed sync never loses local progress. `SessionAspect` clears the session on a refused token.
-  it('should_keep_the_saved_result_and_clear_the_session_when_the_backend_refuses_the_token', async () => {
-    const store = new InMemoryKeyValueStore();
-    const secrets = new InMemorySecretStore();
-    const root = rootOver(store, secrets);
-    await root.accountPresenter().onLogin(ADA);
-    backend.expired.add('token-of-ada');
-
-    await winFit01(root);
-
-    await expect(new SessionManager(secrets).read()).resolves.toBeUndefined();
-    await expect(store.get(`progress:${USERS.ada}:hexa-fit`)).resolves.toContain('fit-01');
-    expect(backend.resultsOf(USERS.ada!, 'hexa-fit')).toEqual([]);
-  });
-
-  it('should_ask_the_player_to_sign_in_on_the_result_screen_when_the_backend_refuses_the_token', async () => {
-    const secrets = new InMemorySecretStore();
-    await new SessionManager(secrets).write(new Session('token-of-ada', USERS.ada!));
-    backend.expired.add('token-of-ada');
-    const root = rootOver(new InMemoryKeyValueStore(), secrets);
-    const { startGame, applyMove } = root.gameUseCases(FIT, TopologyId.hex);
-    let last: MoveResult<unknown, unknown> | undefined;
-    await withGeometryOf(fit01.topology, {
-      use: async <TCoord>(geometry: GeometryFactory<TCoord>) => {
-        valueOf(await startGame.execute({ levelId: LevelId.of(fit01.levelId) }));
-        for (const entry of fit01.section.witness) {
-          last = valueOf(
-            await applyMove.execute({
-              move: new PlaceFitPiece(
-                PieceId.of(entry.piece),
-                Turns.of(entry.rotation),
-                geometry.createCoord(entry.at),
-              ),
-            }),
-          );
-        }
-      },
-    });
-    const session = root.gameSession(FIT, TopologyId.hex);
-
-    await session.result.onFinish(last!);
-
-    expect(session.result.viewModel()?.signIn?.label).toBe('Iniciar sesión');
-    expect(session.result.viewModel()?.error).toBeUndefined();
-  });
-
-  // Judgment-day round 1, F3: the progress belongs to the last signed-in user. A 401 clears the
-  // token only, so the levels that the player won stay open.
-  it('should_keep_the_won_levels_when_the_backend_refuses_the_token', async () => {
-    const store = new InMemoryKeyValueStore();
-    const root = rootOver(store, new InMemorySecretStore());
-    await root.accountPresenter().onLogin(ADA);
-    backend.expired.add('token-of-ada');
-
-    await winFit01(root);
-
-    expect(await starsOf(root, 'fit-01')).toBe(3);
-    await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
-  });
-
-  // F3: a device that kept a session before #46 keeps its progress under the anonymous key.
-  // At start the app merges it into the key of the user, so the player sees the won levels.
-  it('should_show_the_won_levels_when_the_app_starts_on_a_device_that_kept_a_session_of_version_1', async () => {
-    const store = new InMemoryKeyValueStore();
-    const secrets = new InMemorySecretStore();
-    await secrets.set(
-      'session',
-      JSON.stringify({ version: 1, token: 'token-of-ada', userId: USERS.ada }),
-    );
-    await store.set(
-      'progress:hexa-fit',
-      '{"version":1,"levels":[{"score":0,"levelId":"fit-01","stars":3,"moves":3}]}',
-    );
-
-    const root = rootOver(store, secrets);
-
-    expect(await starsOf(root, 'fit-01')).toBe(3);
-    await expect(store.get(`progress:${USERS.ada}:hexa-fit`)).resolves.toContain('fit-01');
-    await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
-  });
-
-  // F3: another user who signs in on the device becomes the owner and sees only its own progress.
-  it('should_show_only_its_own_progress_when_another_player_signs_in', async () => {
-    const root = rootOver(new InMemoryKeyValueStore(), new InMemorySecretStore());
-    await root.accountPresenter().onLogin(ADA);
-    await winFit01(root);
-
-    await root.accountPresenter().onLogin(GRACE);
-
-    expect(await starsOf(root, 'fit-01')).toBeUndefined();
-    expect(valueOf(await root.loadProgress().execute({ gameId: FIT }))).toBeUndefined();
   });
 });

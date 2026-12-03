@@ -75,7 +75,7 @@ In the defense the jury proposes «un nuevo tamaño de tablero, una política de
 
 1. For Hexa Lines or Hexa Merge, change the constant of the game in [`src/infrastructure/registered-games.ts`](../src/infrastructure/registered-games.ts): `LINES_BOARD` or `MERGE_BOARD`. Each game has its own constant, so the change resizes one game only. The factory passes the size to `BoardBuilder.withRegion(size)`, and no factory file changes. For Hexa Merge, `mergeOn()` gives the one value to `MergeSettings.of()` and to the slide controls of the Merge screen, so the ways on the screen follow the lines of the new board (#369).
 2. For Hexa Sort, change `radius` in the level file of the level, in `src/adapters/levels/sort/`. `SortLevelBuilder` turns it into the `RegionSize` of the board. `SORT_BOARD` in `registered-games.ts` is the size of the seeded Sort level of the first content.
-3. Edit the expected numbers of the outer-layer tests that pin a board size: `should_build_each_board_on_the_geometry_of_the_figure_when_the_figure_is_chosen` in `test/infrastructure/composition-root.test.ts`, which counts the cells of each board on each figure, and `FOUR_BOARDS` in `test/app/game-screen.test.tsx`, which counts the spaces of the first board of each game. A region of size n holds 3n(n − 1) + 1 hexagons, n² squares or 2n² triangles.
+3. Run `pnpm test`. Update the expected number of spaces in the `StartGame` test of the game. A region of size n holds 3n(n − 1) + 1 hexagons, n² squares or 2n² triangles.
 4. Change the board row of the comparison table in `docs/REQUIREMENTS.md` §1, for example «Hexagon, radius 2 (19 cells)» (rule R-requirements in `AGENTS.md`).
 
 ### A new scoring policy
@@ -92,7 +92,7 @@ A shape is data of one figure. It cannot be written once for every figure: the s
 
 1. For Hexa Fit, add the piece to `pieces` in the level file, in `src/adapters/levels/fit/`, or to `firstFitLevel()` in `registered-games.ts` for the level of the first content. `FitLevelBuilder` checks it.
 2. For Hexa Lines, add the shape as data of its board figure in [`src/infrastructure/registered-games.ts`](../src/infrastructure/registered-games.ts), and give `LinesSettings.of()` the shapes of the geometry followed by the shapes of the figure. The first shape of a figure also adds the optional list `linesShapes` to `BoardFigure` and fills it in `boardFigures()`, as the rehearsal branch `odjaramillo/app-53-rehearsal-piece-shape` does. The lists in `HexGeometry`, `SquareGeometry` and `TriangleGeometry` are the base set of each geometry family, and they do not change.
-3. Test that the Lines pieces of that figure include the new shape, in a test of `test/infrastructure/` that draws the pieces of the registry entry.
+3. Test through `StartGame` that the Lines pieces of that figure include the new shape.
 
 ## Check
 
@@ -107,6 +107,8 @@ The base is `main` at `3ca471d`. Each jury variation is one commit on its own br
 | New board size     | `odjaramillo/app-53-rehearsal-board-size`, `759a8f5`     | Hexa Merge goes from `RegionSize.of(3)` to `RegionSize.of(4)`: 19 to 37 hexagons, 9 to 16 squares, 18 to 32 triangles. | `src/infrastructure/registered-games.ts` (a new constant for the Merge board, which `MergeSettings.of()` and the slide controls use), `test/infrastructure/composition-root.test.ts`, `test/app/game-screen.test.tsx` | 175 suites, 1799 tests |
 | New scoring policy | `odjaramillo/app-53-rehearsal-scoring-policy`, `4a433db` | In Hexa Merge, the slide that first makes the target tile scores a bonus of 1000 points.                               | New `src/domain/variants/hexa-merge/target-bonus-decorator.ts`, which extends the engine `ScoringDecorator`, with its test; one line of `createScoring()` in `merge-factory.ts`, with its test                        | 176 suites, 1803 tests |
 | New piece shape    | `odjaramillo/app-53-rehearsal-piece-shape`, `87c72ec`    | Hexa Lines on the hexagon draws one more shape, a hook of four cells.                                                  | `src/infrastructure/registered-games.ts` (the shape is data of the hexagon figure, added to the shapes of the geometry), new `test/infrastructure/registered-games.test.ts`                                           | 176 suites, 1800 tests |
+
+Test file names refer to the revision of the rehearsal.
 
 The rehearsal showed these facts, and [#369](https://github.com/Hexablock-Suite/hexablock-app/issues/369) fixed the documents and the code:
 

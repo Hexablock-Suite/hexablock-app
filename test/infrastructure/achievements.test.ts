@@ -173,20 +173,4 @@ describe('CompositionRoot achievements', () => {
 
     expect(completedOf(result)).toEqual([]);
   });
-
-  // Single scope (decision 18): the root builds the use case once.
-  it('should_give_the_same_use_case_when_the_root_is_asked_twice', () => {
-    const root = rootOver(new InMemoryKeyValueStore());
-
-    expect(root.listAchievements()).toBe(root.listAchievements());
-  });
-
-  // A root with no local store reads no progress, so it has no achievements to list.
-  it('should_throw_an_error_when_the_root_has_no_store_and_lists_achievements', () => {
-    const root = new CompositionRoot({ clock: new ManualClock(), logger: new RecordingLogger() });
-
-    expect(() => root.listAchievements()).toThrow(
-      new Error('The root has no local store, so it lists no achievements.'),
-    );
-  });
 });

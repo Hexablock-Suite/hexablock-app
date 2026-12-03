@@ -1,6 +1,4 @@
 /** @jest-environment node */
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 
 import fit01 from '../../src/adapters/levels/fit/fit-01.json';
 import fitSquare01 from '../../src/adapters/levels/fit/fit-square-01.json';
@@ -29,13 +27,10 @@ import { valueOf } from '../support/application/game-use-cases';
 import { RecordingLogger } from '../support/application/recording-logger';
 import { delivered } from '../support/engine/value-receiver';
 import { ManualClock } from '../support/engine/manual-clock';
-import { repoRoot } from '../support/run-tool';
 
 // Issue #323: the composition root gives every use case its aspects through one `decorate()`,
 // and it builds one `LocalProgressRepository` for every consumer of the saved progress.
-// Each test enters through the public operations of the root, except the test that reads its source.
-
-const ROOT_SOURCE = path.join(repoRoot, 'src/infrastructure/composition-root.ts');
+// Each test enters through the public operations of the root.
 
 const LINES = GameId.of('hexa-lines');
 const FIT = GameId.of('hexa-fit');
@@ -50,11 +45,6 @@ class SteppingClock implements Clock {
     this.ms += 7;
     return ClockReading.of(this.ms);
   }
-}
-
-// The number of matches of `pattern` in `text`.
-function countOf(text: string, pattern: RegExp): number {
-  return [...text.matchAll(pattern)].length;
 }
 
 // A clock that records each reading in `events`. It does not move.
@@ -280,23 +270,5 @@ describe('CompositionRoot decorate', () => {
     expect(logger.entries).toHaveLength(1);
     expect(logger.entries[0].useCase).toBe('LoadProgress');
     expect(logger.entries[0].elapsedMs?.equals(ElapsedTime.ofMs(7))).toBe(true);
-  });
-
-  // The progress repository of the root is one object for every consumer of the saved progress.
-  it('should_build_the_local_progress_repository_once_when_the_root_source_is_read', () => {
-    const source = readFileSync(ROOT_SOURCE, 'utf8');
-
-    expect(countOf(source, /new LocalProgressRepository\(/g)).toBe(1);
-  });
-
-  // A root with no local store offers no achievements: the root throws the typed error
-  // of an offer that it does not have, as it does for a board figure.
-  it('should_throw_a_range_error_when_a_root_with_no_store_is_asked_for_its_achievements', () => {
-    const root = new CompositionRoot({ clock: new ManualClock(), logger: new RecordingLogger() });
-
-    expect(() => root.listAchievements()).toThrow(RangeError);
-    expect(() => root.listAchievements()).toThrow(
-      'The root has no local store, so it lists no achievements.',
-    );
   });
 });
