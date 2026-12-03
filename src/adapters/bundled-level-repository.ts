@@ -54,7 +54,8 @@ export interface LevelFile {
 
 // Every level file that the app bundles. Metro and Jest load each JSON file as an object,
 // so the files need no file system on the device. A new level file adds one import here.
-// The test of this adapter reads the folders, so a file that this list misses fails it.
+// `test/infrastructure/result-progress.test.ts` reads the Fit folder, so a Fit file that this
+// list misses fails it.
 const BUNDLED: readonly LevelFile[] = [
   fit01,
   fit02,

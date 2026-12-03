@@ -819,12 +819,12 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; C
 
 | Project    | Folders                                                                                             | Files | Tests | Script               |
 | ---------- | --------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 191   | 2053  | `pnpm test:behavior` |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 157   | 1678  | `pnpm test:behavior` |
 | `ui`       | `test/app/`, `test/infrastructure/ui/`, `test/infrastructure/board/`                                | 20    | 118   | `pnpm test:ui`       |
 | `gates`    | `test/gates/`, `test/docs/`                                                                         | 9     | 91    | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 2     | 17    | none                 |
 
-The counts are from the merge of #580 with main and #574 on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 2279 tests, one of them skipped. The three app projects hold 220 files and 2262 tests. #580 deleted the gate and document tests that no rule level asks for, so the projects `gates` and `contract` are smaller than before. Update the table when a change adds or deletes tests.
+The counts are from #581 on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 1904 tests, one of them skipped. The three app projects hold 186 files and 1887 tests. #580 deleted the gate and document tests that no rule level asks for, and #581 deleted the adapter, driver and presenter tests that no rule level asks for. Update the table when a change adds or deletes tests.
 
 Contract tests ([Pact](https://docs.pact.io/)) run inside `pnpm test`. The consumer tests call the real API client against a Pact mock server and write `pacts/hexablock-app-hexablock-api.json`, which is committed. The backend CI verifies that file from this repository's `main`. The interactions of the account (#45) declare provider states, so `pnpm contract:verify` sets up each state through the state-change endpoint of hexablock-api #151. Only the provider composition of the API mounts that endpoint: start it in hexablock-api with `PORT=3001 node --env-file=.env.example scripts/contract/start-provider.js`. Against a running backend:
 
@@ -860,7 +860,7 @@ Statement §3.6 asks for mocks or stubs in place of the repositories, the networ
 - **Random source.** `StepRandom` and `seededRandom(seed)` (`test/support/engine/step-random.ts`) give fixed draws, so a game starts the same way in every run.
 - **Logger and event publisher.** `RecordingLogger` and `RecordingPublisher` (`test/support/application/`) keep each entry and each event that they receive.
 
-The domain and the use cases stay real: no test mocks a module of `src/`. `jest.mock` replaces only native modules, such as the async storage and the secure store of the device. The contracts of `test/support/contracts/` run the same cases on a double and on the real adapter, for example `ManualClock` and `SystemClock` in `test/infrastructure/system-clock.test.ts`, so a double keeps the behavior of the port.
+The domain and the use cases stay real: no test mocks a module of `src/`. `jest.mock` replaces only native modules, such as the async storage and the secure store of the device. The contract suite `test/support/contracts/game-event-publisher-contract.ts` runs the same cases on the double `RecordingPublisher` and on the real `GameEventBus`, so the double keeps the behavior of the port. Since #581 the other adapters and drivers run no suite of their own: the use case tests check them through their ports.
 
 Two kept tests show the doubles:
 
