@@ -1,0 +1,192 @@
+import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
+import { ProgressOwner } from '../../../../src/application/ports/progress-owner';
+import type { Result } from '../../../../src/application/result';
+import { Piece } from '../../../../src/domain/engine/board/piece';
+import { BoardShape } from '../../../../src/domain/engine/geometry/board-shape';
+import { CellNode, ShapeGroup } from '../../../../src/domain/engine/geometry/shape-node';
+import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
+import type { GameProgress } from '../../../../src/domain/progress/game-progress';
+import type { GameResult, ProgressRecord } from '../../../../src/domain/progress/progress-model';
+import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
+import type { GameId } from '../../../../src/domain/shared/game-id';
+import { Moves } from '../../../../src/domain/shared/moves';
+import { TopologyId } from '../../../../src/domain/shared/topology-id';
+import { FitFactory } from '../../../../src/domain/variants/hexa-fit/fit-factory';
+import { FitLevel } from '../../../../src/domain/variants/hexa-fit/fit-level';
+import { FitStarThreshold } from '../../../../src/domain/variants/hexa-fit/fit-stars';
+import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
+import { ManualClock } from '../../engine/manual-clock';
+import { sameContent } from '../../engine/progress-content';
+import { square } from '../../engine/square-topology';
+import { GameIdMother } from '../../mothers/game-id-mother';
+import { A } from '../../variants/hexa-fit/fit-game';
+import { linesFactory } from '../../variants/hexa-lines/lines-game';
+import { TestingApi } from '../testing-api';
+import { saveProgressOver } from '../wiring/progress-wiring';
+
+// A Fit level of one domino with two star thresholds: one move in 5 s or less gives one star,
+// and one move in 2 s or less gives the second star (D22).
+function fitWithStars(): FitFactory<ReturnType<typeof square>> {
+  const domino = new Piece(
+    new ShapeGroup([new CellNode(square(0, 0)), new CellNode(square(1, 0))]),
+    A,
+  );
+  const star = (maxMoves: number, maxMs: number) =>
+    FitStarThreshold.of({ maxMoves: Moves.of(maxMoves), maxElapsedMs: ElapsedTime.ofMs(maxMs) });
+  return new FitFactory(
+    new SquareGeometry(),
+    FitLevel.of(
+      TopologyId.square,
+      BoardShape.of([square(0, 0), square(1, 0)]),
+      [domino],
+      [star(1, 5000), star(1, 2000)],
+    ),
+    new ManualClock(),
+  );
+}
+
+// The Testing API of `SaveProgress` of Hexa Fit and of Hexa Lines (issue #495). The two use cases
+// share the real `LocalProgressRepository` over one store in memory.
+export class SaveProgressTestingApi extends TestingApi<void> {
+  private readonly store = new KeyValueStoreDouble();
+  private readonly repository = new LocalProgressRepository(this.store);
+  private readonly saveFit = saveProgressOver(
+    this.repository,
+    fitWithStars().createProgressModel(),
+    GameIdMother.fit(),
+  );
+  private readonly saveLines = saveProgressOver(
+    this.repository,
+    linesFactory().createProgressModel(),
+    GameIdMother.lines(),
+  );
+  private readonly noted = new Map<GameId, string | undefined>();
+  private fit: GameProgress | undefined | 'not read' = 'not read';
+  private lines: GameProgress | undefined | 'not read' = 'not read';
+
+  givenAStoreThatRefusesEverySave(error: Error): this {
+    this.store.failWrites(error);
+    return this;
+  }
+
+  givenTheSavedText(gameId: GameId, text: string): this {
+    return this.arrange(() => this.store.set(progressKeyOf(gameId), text));
+  }
+
+  // Saves one result of each game, and notes the two saved texts.
+  givenTheSavedResults(fit: GameResult, lines: GameResult): this {
+    return this.arrange(async () => {
+      await this.saveFit.execute(fit);
+      await this.saveLines.execute(lines);
+      for (const gameId of [GameIdMother.fit(), GameIdMother.lines()]) {
+        this.noted.set(gameId, this.store.saved(progressKeyOf(gameId)));
+      }
+    });
+  }
+
+  whenAFitResultIsSaved(result: GameResult): Promise<this> {
+    return this.act(() => this.saveFit.execute(result));
+  }
+
+  whenALinesResultIsSaved(result: GameResult): Promise<this> {
+    return this.act(() => this.saveLines.execute(result));
+  }
+
+  // A new repository over the same store reads the progress, as after a restart.
+  async whenTheProgressIsReadAfterARestart(): Promise<this> {
+    await this.arranged();
+    const restarted = new LocalProgressRepository(this.store);
+    this.fit = await restarted.load(ProgressOwner.anonymous, GameIdMother.fit());
+    this.lines = await restarted.load(ProgressOwner.anonymous, GameIdMother.lines());
+    return this;
+  }
+
+  thenTheAnswersAre(...answers: Result<void>[]): this {
+    expect(this.results()).toEqual(answers);
+    return this;
+  }
+
+  thenTheAnswerCodesAre(...codes: string[]): this {
+    expect(this.results().map((result) => (result.ok ? 'success' : result.error.code))).toEqual(
+      codes,
+    );
+    return this;
+  }
+
+  // Whether the cause of each failure is a `RangeError`.
+  thenTheCausesAreRangeErrors(...expected: boolean[]): this {
+    expect(
+      this.results().map((result) =>
+        result.ok ? undefined : result.error.cause instanceof RangeError,
+      ),
+    ).toEqual(expected);
+    return this;
+  }
+
+  thenTheCauseIs(thrown: unknown): this {
+    expect(this.error().cause).toBe(thrown);
+    return this;
+  }
+
+  thenTheCauseIsAn(type: new (...args: never[]) => Error): this {
+    expect(this.error().cause).toBeInstanceOf(type);
+    return this;
+  }
+
+  thenNothingIsSavedFor(gameId: GameId): this {
+    expect(this.store.saved(progressKeyOf(gameId))).toBeUndefined();
+    return this;
+  }
+
+  thenTheSavedTextIs(gameId: GameId, text: string): this {
+    expect(this.store.saved(progressKeyOf(gameId))).toBe(text);
+    return this;
+  }
+
+  thenTheNotedTextIsKept(gameId: GameId): this {
+    expect(this.store.saved(progressKeyOf(gameId))).toBe(this.noted.get(gameId));
+    return this;
+  }
+
+  thenTheFitProgressKeeps(record: ProgressRecord): this {
+    expect(this.readOf(this.fit)?.keeps(record)).toBe(true);
+    return this;
+  }
+
+  thenTheFitProgressDoesNotKeep(record: ProgressRecord): this {
+    expect(this.readOf(this.fit)?.keeps(record)).toBe(false);
+    return this;
+  }
+
+  thenTheLinesProgressKeeps(record: ProgressRecord): this {
+    expect(this.readOf(this.lines)?.keeps(record)).toBe(true);
+    return this;
+  }
+
+  thenTheLinesProgressDoesNotKeep(record: ProgressRecord): this {
+    expect(this.readOf(this.lines)?.keeps(record)).toBe(false);
+    return this;
+  }
+
+  thenTheFitProgressIs(expected: GameProgress): this {
+    const fit = this.readOf(this.fit);
+    expect(fit !== undefined && sameContent(fit, expected)).toBe(true);
+    return this;
+  }
+
+  thenTheLinesProgressIs(expected: GameProgress): this {
+    const lines = this.readOf(this.lines);
+    expect(lines !== undefined && sameContent(lines, expected)).toBe(true);
+    return this;
+  }
+
+  thenThereIsNoFitProgress(): this {
+    expect(this.fit).toBeUndefined();
+    return this;
+  }
+
+  private readOf(progress: GameProgress | undefined | 'not read'): GameProgress | undefined {
+    if (progress === 'not read') throw new RangeError('The progress was not read.');
+    return progress;
+  }
+}
