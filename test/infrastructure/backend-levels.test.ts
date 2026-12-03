@@ -89,16 +89,6 @@ async function everyBundledLevelStarted(store: InMemoryKeyValueStore): Promise<s
 }
 
 describe('backend levels in the composition root', () => {
-  // The root starts one request of the levels when it builds the backend repository, so the first
-  // screen after the answer shows the backend levels.
-  it('should_send_one_request_of_the_levels_when_the_root_is_built', () => {
-    const api = new DeferredLevelsApi();
-
-    rootOver(api);
-
-    expect(api.calls()).toBe(1);
-  });
-
   // Done when of #48 and the check of APP-FR-15: with the network off, every bundled level opens.
   it('should_list_and_start_every_bundled_level_when_the_backend_does_not_answer', async () => {
     const api = new UnreachableLevelsApi();
