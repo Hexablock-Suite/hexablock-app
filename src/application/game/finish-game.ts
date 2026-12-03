@@ -11,7 +11,7 @@ import type { SyncProgressRequest } from '../progress/sync-progress';
 import { caughtError, FailureCode, Result, type UseCaseError } from '../result';
 import type { UseCase } from '../use-case';
 import type { MoveResult } from './move-result';
-import type { SavedEnd, SavedGameScore } from './saved-game-score';
+import type { SavedEnd, SavedGameKeeper } from './saved-game-keeper';
 
 // The request of `FinishGame`: the parts of the response of the move that ends a game.
 // A `MoveResult` is a request, so the presenter passes the response as it is.
@@ -57,9 +57,10 @@ export interface PlayedGame {
 // - A game with levels saves the result of a won level through `SaveProgress`: its level id, its
 //   moves and its time. A lost level saves nothing (SAV-03).
 // - A game with no levels saves its score at each end of a game (SAV-04, D26).
-// - A game with no levels has `savedScore`: after a successful save, it removes the saved game of
-//   the ended game, and a failed save keeps it. The record of a left game that still waits for its
-//   score stays (SAV-08, #529). `EndSavedGame` records the score of a left game.
+// - A game with a saved game has `savedGame`: after a successful save, it removes the saved game
+//   of the ended game, and a failed save keeps it. The record of another game stays: a left game
+//   that still waits for its score (SAV-08, #529) and another level (SAV-14, #531).
+//   `EndSavedGame` records the score of a left game.
 // - After a won level, it lists the levels of the figure through `ListLevels`, which holds the
 //   rule of an open level. It offers the next level only when that level exists and is not locked
 //   (RES-01).
@@ -77,7 +78,7 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
     private readonly saveProgress: UseCase<GameResult, void>,
     private readonly listLevels: UseCase<ListLevelsRequest, LevelList>,
     private readonly syncProgress?: UseCase<SyncProgressRequest, void>,
-    private readonly savedScore?: SavedGameScore,
+    private readonly savedGame?: SavedGameKeeper,
   ) {}
 
   async execute(request: FinishGameRequest): Promise<Result<FinishedGame>> {
@@ -105,8 +106,8 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
     const result = this.resultOf(request, victory);
     if (result === undefined) return undefined;
     const save = () => attempt(FailureCode.saveFailed, () => this.saveProgress.execute(result));
-    if (this.savedScore === undefined) return { saved: await save() };
-    return this.savedScore.saveEnded(save);
+    if (this.savedGame === undefined) return { saved: await save() };
+    return this.savedGame.saveEnded(save);
   }
 
   // The `GameResult` of `request` (D26): the score of a game with no levels, or the result of a

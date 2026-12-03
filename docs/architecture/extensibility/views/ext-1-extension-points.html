@@ -85,8 +85,7 @@
           GameEngine keeps its IGameRules as rules and its IScoringPolicy as scoring: two uses with
           the attribute name and its multiplicity. No box carries a role label of a pattern: a
           footnote names the pattern of each extension point. Since issue 530 createPieceSource()
-          and createInitialState() take the RandomDraw of the game, and a game with no levels adds
-          one MoveCodec.
+          and createInitialState() take the RandomDraw of the game, and a game adds one MoveCodec.
         </desc>
         <defs>
           <marker
@@ -2209,8 +2208,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A game with no levels also adds one MoveCodec in layer 3 for its saved game, and its
-          factory takes each game from one RandomDraw (#530).
+          A game also adds one MoveCodec in layer 3 for its saved game, and its factory takes each
+          game from one RandomDraw (#530, #531).
         </text>
         <text
           x="24"

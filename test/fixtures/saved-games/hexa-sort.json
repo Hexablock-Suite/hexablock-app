@@ -1,0 +1,85 @@
+{
+  "record": {
+    "version": 3,
+    "draw": 0.5,
+    "actions": [
+      {
+        "move": {
+          "slot": 0,
+          "at": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "move": {
+          "slot": 1,
+          "at": [
+            2,
+            -2
+          ]
+        }
+      }
+    ],
+    "score": 0,
+    "occupiedSpaces": 2,
+    "moves": 2,
+    "level": {
+      "levelId": "sort-01",
+      "order": 1,
+      "version": 1,
+      "topology": "hex",
+      "section": {
+        "radius": 2,
+        "goals": 3,
+        "source": {
+          "seed": 20261115,
+          "colors": [
+            "red",
+            "green",
+            "blue"
+          ]
+        },
+        "stars": [
+          {
+            "maxMoves": 40
+          },
+          {
+            "maxMoves": 30
+          },
+          {
+            "maxMoves": 20
+          }
+        ]
+      }
+    },
+    "elapsedMs": 12000
+  },
+  "board": {
+    "cells": [
+      "[[0,0],{\"colors\":[\"red\",\"green\",\"red\"]}]",
+      "[[2,-2],{\"colors\":[\"blue\",\"green\"]}]"
+    ],
+    "score": 0,
+    "payload": {
+      "goalsDone": 0,
+      "goalsNeeded": 3,
+      "tray": [
+        {
+          "colors": []
+        },
+        {
+          "colors": []
+        },
+        {
+          "colors": [
+            "blue",
+            "green",
+            "blue"
+          ]
+        }
+      ]
+    }
+  }
+}

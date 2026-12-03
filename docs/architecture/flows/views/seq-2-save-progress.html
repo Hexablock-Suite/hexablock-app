@@ -97,7 +97,7 @@
           GameProgress. SyncProgress calls update(), and its change merges the answer into the
           stored progress with mergeWith(); the repository saves it, and SyncProgress returns a
           Result with no value. The pending sync answers a success or session-expired. A footnote
-          says that a game with no levels removes its saved game after a successful save (#529).
+          says that a game with a saved game removes it after a successful save (#529, #531).
         </desc>
         <defs>
           <marker
@@ -2193,9 +2193,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A game with no levels: FinishGame saves through SavedGameScore.saveEnded(), which removes
-          the saved game of the ended game after a successful save; a failed save keeps it (SAV-08,
-          #529).
+          A saved game: FinishGame saves through SavedGameKeeper.saveEnded(), which removes the
+          saved game of the ended game after a successful save (SAV-08, SAV-14).
         </text>
         <!-- Legend -->
         <line

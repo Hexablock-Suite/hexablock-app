@@ -524,7 +524,7 @@
           stroke-width="1"
         />
         <line x1="72" y1="404" x2="304" y2="404" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="72" y1="508" x2="304" y2="508" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="72" y1="524" x2="304" y2="524" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="188"
           y="385"
@@ -572,25 +572,35 @@
         <text x="88" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - pausedFor: ElapsedTime
         </text>
-        <text x="88" y="524" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="88" y="516" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - carried: ElapsedTime
+        </text>
+        <text x="88" y="540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: LevelTimer):
         </text>
-        <text x="88" y="556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + start(): void
-        </text>
         <text x="88" y="572" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + stop(): void
+          + start(), stop(): void
         </text>
+
         <text x="88" y="588" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + pause(): void
+          + pause(), resume(): void
         </text>
-        <text x="88" y="604" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + resume(): void
+        <text
+          x="88"
+          y="604"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          textLength="210"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          + goOnFrom(time: ElapsedTime): void
         </text>
+
         <text x="88" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + elapsedMs(): ElapsedTime
         </text>
-        <text x="99" y="540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="99" y="556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           boolean
         </text>
 
@@ -599,7 +609,7 @@
           x="344"
           y="356"
           width="176"
-          height="104"
+          height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -636,6 +646,17 @@
         </text>
         <text x="360" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + resume(): void
+        </text>
+        <text
+          x="360"
+          y="468"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          textLength="150"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          + goOnFrom(time: ElapsedTime)
         </text>
 
         <!-- Class: IUndoable (interface: the history that GameEngine depends on, decision 27) -->
@@ -1220,7 +1241,7 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             GameEngine pauses and resumes its timer through ITimed, and elapsedMs() leaves out every
-            paused span: pausedAt and pausedFor (decision 19, #428).
+            paused span (decision 19, #428). goOnFrom() starts again from a saved time (#531).
           </text>
           <text
             x="24"

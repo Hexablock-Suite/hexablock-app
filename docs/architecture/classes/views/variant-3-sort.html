@@ -64,7 +64,7 @@
       <h1>Hexa Sort: stacks, cascades and levels</h1>
 
       <svg
-        viewBox="0 0 1140 1616"
+        viewBox="0 0 1140 1632"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="sort-title sort-desc"
@@ -496,10 +496,10 @@
           stars
           <tspan font-weight="600">*</tspan>
         </text>
-        <rect x="976" y="969" width="33" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="976" y="1001" width="33" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="978"
-          y="978"
+          y="1010"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1367,7 +1367,7 @@
           x="844"
           y="700"
           width="256"
-          height="256"
+          height="288"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1447,13 +1447,19 @@
         <text x="871" y="948" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           boolean
         </text>
+        <text x="860" y="964" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver:
+        </text>
+        <text x="871" y="980" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          PlaceStackReceiver&lt;TCoord&gt;): void
+        </text>
 
         <!-- PlaceStack keeps the TraySlot it names as slot: use with role and multiplicity (decision 23) -->
         <line
           x1="972"
-          y1="956"
+          y1="988"
           x2="972"
-          y2="984"
+          y2="1016"
           stroke-width="1"
           marker-end="url(#sort-open)"
           stroke="#5b6873"
@@ -1462,9 +1468,9 @@
         <!-- Class: TraySlot (value object, issue 353) -->
         <rect
           x="844"
-          y="984"
+          y="1016"
           width="256"
-          height="180"
+          height="212"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1472,15 +1478,15 @@
         />
         <line
           x1="844"
-          y1="1032"
+          y1="1064"
           x2="1100"
-          y2="1032"
+          y2="1064"
           stroke="rgba(23,33,42,0.22)"
           stroke-width="1"
         />
         <text
           x="972"
-          y="1002"
+          y="1034"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1491,7 +1497,7 @@
         </text>
         <text
           x="972"
-          y="1020"
+          y="1052"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1502,7 +1508,7 @@
         </text>
         <text
           x="860"
-          y="1048"
+          y="1080"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1511,15 +1517,15 @@
         </text>
         <line
           x1="844"
-          y1="1056"
+          y1="1088"
           x2="1100"
-          y2="1056"
+          y2="1088"
           stroke="rgba(23,33,42,0.22)"
           stroke-width="1"
         />
         <text
           x="860"
-          y="1072"
+          y="1104"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1529,7 +1535,7 @@
         </text>
         <text
           x="860"
-          y="1088"
+          y="1120"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1538,7 +1544,7 @@
         </text>
         <text
           x="860"
-          y="1104"
+          y="1136"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1547,7 +1553,7 @@
         </text>
         <text
           x="871"
-          y="1120"
+          y="1152"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1556,7 +1562,7 @@
         </text>
         <text
           x="860"
-          y="1136"
+          y="1168"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1565,12 +1571,30 @@
         </text>
         <text
           x="860"
-          y="1152"
+          y="1184"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + emptySlot(): RangeError
+        </text>
+        <text
+          x="860"
+          y="1200"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + deliverTo(receiver:
+        </text>
+        <text
+          x="871"
+          y="1216"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          ValueReceiver&lt;number&gt;): void
         </text>
 
         <!-- Class: TileCount (value object, issue 232). It sits below SortState since #353. -->
@@ -1969,8 +1993,18 @@
             does: TimedRulesDecorator wraps SortRules (Part 1, view 7). The time gives no star
             (D22).
           </text>
+          <text
+            x="24"
+            y="952"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Since #531 PlaceStack gives its slot and its cell to a PlaceStackReceiver, and TraySlot
+            its index. SortMoveCodec saves them (view 4.5).
+          </text>
           <!-- Legend: it moved down by 32 for the two notes of #352 and #353. -->
-          <g transform="translate(0 32)">
+          <g transform="translate(0 48)">
             <line
               x1="24"
               y1="928"

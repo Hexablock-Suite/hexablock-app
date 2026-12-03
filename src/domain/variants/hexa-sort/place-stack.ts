@@ -1,6 +1,11 @@
 import type { CoordKey } from '../../engine/geometry/coord-key';
 import type { TraySlot } from './tray-slot';
 
+// The receiver of the parts of a `PlaceStack`. An adapter of the edge implements it.
+export interface PlaceStackReceiver<TCoord> {
+  receive(slot: TraySlot, at: TCoord): void;
+}
+
 // The move of Hexa Sort: place the stack of the tray slot `slot` on the cell `at`
 // (statement §1.3, issue #353). It is a value object (classes.md decision 43): it never changes,
 // its fields are private, and two moves are equal when they name the same slot and the same cell.
@@ -35,6 +40,12 @@ export class PlaceStack<TCoord> {
   // The error of a tray that holds no stack at the slot of this move.
   emptySlot(): RangeError {
     return this.slot.emptySlot();
+  }
+
+  // Gives the tray slot and the cell of the move to `receiver`. It returns nothing.
+  // Only an adapter of the edge calls it, to save the move (#531, rule R-no-delivery-call).
+  deliverTo(receiver: PlaceStackReceiver<TCoord>): void {
+    receiver.receive(this.slot, this.at);
   }
 
   // Two moves are equal when they name the same slot and the same cell.

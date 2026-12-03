@@ -3,14 +3,18 @@ import type { Cloneable } from '../../domain/engine/cloneable';
 import type { PlayedAction } from '../../domain/engine/turn/played-action';
 import type { RandomDraw } from '../../domain/engine/random/random-draw';
 import type { GameEngine } from '../../domain/engine/turn/game-engine';
+import type { LevelDefinition } from '../../domain/progress/level-definition';
+import type { ElapsedTime } from '../../domain/shared/elapsed-time';
 import type { GameId } from '../../domain/shared/game-id';
 import type { Moves } from '../../domain/shared/moves';
 import type { Score } from '../../domain/shared/score';
 import type { PlayedCopy } from './game-repository';
 import type { ProgressOwner } from './progress-owner';
 
-// The saved game of one game on one board figure (#529, #530): how a game in progress was
-// played and its pending score, kept apart from `GameProgress`, one record per owner.
+// The saved game of one game on one board figure (#529 to #531): how a game in progress was
+// played, kept apart from `GameProgress`, one record per owner. The record of a game with no
+// levels also holds its pending score, and the record of a level holds the copy of the level that
+// the player played and its time.
 // It is never sent to the backend (SAV-07).
 // It is a second role of the one repository of the running game (classes.md decision 10),
 // in the shape of `AnonymousProgress`. Each repository means one game and figure, so the owner
@@ -31,13 +35,18 @@ export interface SavedGameTurn {
   // when the game of the turn wrote it, or when it holds no valid pending score.
   // It rejects when the record cannot be read, so no caller writes over a score that it cannot see.
   leftScore(owner: ProgressOwner): Promise<Score | undefined>;
-  // Writes the record of the game of the turn: how that game was played until the call, and
-  // `pendingScore`. It rejects when no game ran at the call.
-  keep(owner: ProgressOwner, pendingScore: Score): Promise<void>;
+  // Writes the record of the game of the turn: how that game was played until the call, the copy
+  // of its level and its time of play at the call, and `pendingScore` for a game with no levels.
+  // It rejects when no game ran at the call.
+  keep(owner: ProgressOwner, pendingScore?: Score): Promise<void>;
   // Removes the record.
   remove(owner: ProgressOwner): Promise<void>;
   // Removes the record only when the game of the turn wrote it.
   removeOwn(owner: ProgressOwner): Promise<void>;
+  // Removes the record only when it holds the level of the game of the turn and that game did not
+  // write it: the player starts that level again (#531). A record of another level stays, and so
+  // does a record that names no readable level. It rejects when the record cannot be read.
+  removeRestarted(owner: ProgressOwner): Promise<void>;
 }
 
 // How a saved game was played, as its record holds it (#530): the draw that started the game,
@@ -49,6 +58,10 @@ export interface SavedPlay<TMove> {
   readonly occupiedSpaces: number;
   // The moves, only for a game that counts them.
   readonly moves?: Moves;
+  // The copy of the level that the player played, only for a game of a level (SAV-12).
+  readonly level?: LevelDefinition;
+  // The time of play at the write, only for a timed game (SAV-13).
+  readonly elapsedTime?: ElapsedTime;
 }
 
 // The role of the repository of the running game that continues a saved game (#530).

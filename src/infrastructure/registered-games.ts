@@ -1,3 +1,4 @@
+import { FitMoveCodec } from '../adapters/fit-move-codec';
 import { FitMoveMapper, type FitIntent } from '../adapters/fit-move-mapper';
 import {
   FitStateMapper,
@@ -19,6 +20,7 @@ import {
   type MergeCellView,
   type MergePayloadView,
 } from '../adapters/merge-state-mapper';
+import { SortMoveCodec } from '../adapters/sort-move-codec';
 import { SortMoveMapper, type SortIntent } from '../adapters/sort-move-mapper';
 import {
   SortStateMapper,
@@ -199,7 +201,7 @@ function latticeCellOf(at: TriangleCoord): TriangleCoord {
 // No factory draws a number: `StartGame` gives each new match its draw, which picks the seed of
 // Lines, Merge and the default Sort level, so each match of the app gets new pieces (issue #417,
 // #530). A Sort level file keeps its seed.
-// Lines and Merge also take their move codec, which saves the moves of their saved game (#530).
+// Each game also takes its move codec, which saves the moves of its saved game (#530, #531).
 // Fit takes the clock for its level timer (classes.md decision 19).
 // Fit offers only the levels whose `topology` names the figure (S3-08 in #151,
 // «Propuesta, pendiente del equipo»). A figure with no Fit level has no Fit entry.
@@ -244,6 +246,8 @@ export function registeredGames<TCoord>(
       sortScreen(figure),
       worldTone(2),
       sortLevelVariant(geometry, clock),
+      undefined,
+      new SortMoveCodec(geometry),
     ),
     mergeOn(figure, MERGE_BOARD),
   ];
@@ -297,6 +301,8 @@ function fitOn<TCoord>(figure: BoardFigure<TCoord>, clock: Clock): RegisteredGam
       fitScreen(figure),
       worldTone(1),
       fitLevelVariant(figure.geometry, clock),
+      undefined,
+      new FitMoveCodec(figure.geometry),
     ),
   ];
 }

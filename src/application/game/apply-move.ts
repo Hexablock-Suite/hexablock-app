@@ -4,7 +4,7 @@ import type { GameEvent } from '../../domain/engine/events/game-events';
 import type { ContinueOffer } from '../ports/continue-offer';
 import type { GameEventPublisher } from '../ports/game-event-publisher';
 import { moveResultOf, type MoveResult, type ViewOf } from './move-result';
-import type { SavedGameScore } from './saved-game-score';
+import type { SavedGameKeeper } from './saved-game-keeper';
 import { caughtError, FailureCode, Result, UseCaseError } from '../result';
 import type { GameRepository } from '../ports/game-repository';
 import type { UseCase } from '../use-case';
@@ -30,8 +30,10 @@ const NEVER_DUE: ContinueOffer<unknown> = { isDueIn: () => false };
 // `UseCaseError` in `failedDeliveries` (issues 132 and #342).
 // The publisher failure is no domain concept (decision 48), so it stays in this use case.
 // `ApplyMove` logs nothing: the logging aspect logs each call and its failed deliveries.
-// A game with no levels has `savedScore`: after an accepted move, `ApplyMove` keeps the pending
-// score in the saved game before it answers (SAV-05, #529). A failed write does not fail the move:
+// A game with a saved game has `savedGame`: after an accepted move, `ApplyMove` keeps the saved
+// game before it answers (#529, #531). A game with no levels keeps its pending score (SAV-05).
+// A game with levels writes the record of the level in play, and a move that loses the level
+// removes it, because it leaves nothing to save (SAV-14). A failed write does not fail the move:
 // the success carries it as `saveFailure`, and the logging aspect copies it into the log entry.
 // It asks `offer` for the photo before and after the turn (MER-13, #578). When the answer turns
 // from false to true, the success offers to continue. A game with no offer never does.
@@ -46,7 +48,7 @@ export class ApplyMove<
     private readonly games: GameRepository<TCell, TCoord, TMove, TState>,
     private readonly events: GameEventPublisher,
     private readonly offer: ContinueOffer<SnapshotOf<TState>> = NEVER_DUE,
-    private readonly savedScore?: SavedGameScore,
+    private readonly savedGame?: SavedGameKeeper,
   ) {}
 
   async execute(
@@ -73,8 +75,8 @@ export class ApplyMove<
           ? {}
           : { failedDeliveries: Object.freeze(failedDeliveries) }),
       };
-      if (this.savedScore === undefined) return Result.success(result);
-      return Result.success({ ...result, ...(await this.savedScore.after(result)) });
+      if (this.savedGame === undefined) return Result.success(result);
+      return Result.success({ ...result, ...(await this.savedGame.after(result)) });
     } catch (thrown) {
       return Result.failure(caughtError(FailureCode.moveFailed, thrown));
     }

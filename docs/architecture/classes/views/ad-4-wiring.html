@@ -104,11 +104,12 @@
           screen (#411). For the leaderboards (#47) it creates ApiLeaderboardGateway over the
           transport and the same mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once
           through decorate() over SessionManager and that gateway, and gives both to each
-          LeaderboardPresenter of leaderboardPresenter(). Since #529 the root builds a
-          LocalGameRepository, a SavedGameScore and an EndSavedGame for each game with no levels and
-          figure, and a LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes
-          the one SeededRandomSource, and the root builds FindSavedGame and ContinueSavedGame for
-          each game with no levels.
+          LeaderboardPresenter of leaderboardPresenter(). Since #529 and issue 531 the root builds a
+          LocalGameRepository, an EndSavedGame and a SavedGameKeeper, SavedGameScore or
+          SavedLevelGame, for each game and figure, and a LocalPendingScores for LoadProgress. Since
+          issue 530 each StartGame takes the one SeededRandomSource, and the root builds
+          FindSavedGame, ContinueSavedGame and, since issue 531, KeepSavedGame for each game and
+          figure.
         </desc>
         <defs>
           <marker
@@ -1814,8 +1815,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          With the local store, the repository of each game with no levels and figure is a
-          LocalGameRepository, and the root builds its SavedGameScore and EndSavedGame (#529).
+          With the local store, the repository of each game and figure is a LocalGameRepository, and
+          the root builds its SavedGameKeeper and EndSavedGame (#529, #531).
         </text>
         <text
           x="24"
@@ -1844,8 +1845,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          The root gives the MoveCodec of each such game to its LocalGameRepository and builds its
-          FindSavedGame and ContinueSavedGame.
+          The root gives the MoveCodec of each game to its LocalGameRepository and builds its
+          FindSavedGame, ContinueSavedGame and KeepSavedGame (#530, #531).
         </text>
         <!-- Legend -->
         <line

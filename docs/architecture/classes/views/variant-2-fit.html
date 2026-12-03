@@ -64,7 +64,7 @@
       <h1>Hexa Fit: levels built and checked by a Builder</h1>
 
       <svg
-        viewBox="0 0 1040 2120"
+        viewBox="0 0 1040 2160"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="fit-title fit-desc"
@@ -149,7 +149,7 @@
           x="24"
           y="24"
           width="992"
-          height="1880"
+          height="1904"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -1438,7 +1438,7 @@
           x="40"
           y="1596"
           width="346"
-          height="272"
+          height="304"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1507,13 +1507,19 @@
         <text x="67" y="1860" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           CoordKey }): boolean
         </text>
+        <text x="56" y="1876" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver:
+        </text>
+        <text x="67" y="1892" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          FitMoveReceiver&lt;TCoord&gt;): void
+        </text>
 
         <!-- Class: RemoveFitPiece (value object, decision 43) -->
         <rect
           x="400"
           y="1596"
           width="258"
-          height="192"
+          height="224"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1615,13 +1621,31 @@
         >
           + equals(other: FitMove&lt;unknown&gt;): boolean
         </text>
+        <text
+          x="416"
+          y="1796"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + deliverTo&lt;TCoord&gt;(receiver:
+        </text>
+        <text
+          x="427"
+          y="1812"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          FitMoveReceiver&lt;TCoord&gt;): void
+        </text>
 
         <!-- Class: RotateFitPiece (value object, decision 43) -->
         <rect
           x="662"
           y="1596"
           width="338"
-          height="224"
+          height="256"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1754,6 +1778,24 @@
           font-family="'IBM Plex Mono', monospace"
         >
           + equals(other: FitMove&lt;unknown&gt;): boolean
+        </text>
+        <text
+          x="678"
+          y="1828"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + deliverTo&lt;TCoord&gt;(receiver:
+        </text>
+        <text
+          x="689"
+          y="1844"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          FitMoveReceiver&lt;TCoord&gt;): void
         </text>
 
         <!-- Class: PieceRegister (value object, decision 49) -->
@@ -2038,7 +2080,7 @@
           TCoord
         </text>
         <!-- The footnote and the legend sit below the zone, which grew by 920. -->
-        <g transform="translate(0 920)">
+        <g transform="translate(0 944)">
           <!-- Footnote: classes the budget leaves out -->
           <text
             x="24"
@@ -2103,133 +2145,145 @@
             FitSnapshot keeps its fields private (#245): piecePlacements() and moveCount(); FitView
             delivers the tray, the placed pieces and the move count with deliverTo() (#175).
           </text>
-          <!-- Legend -->
-          <line
-            x1="24"
-            y1="1112"
-            x2="1016"
-            y2="1112"
-            stroke="rgba(23,33,42,0.10)"
-            stroke-width="0.8"
-          />
           <text
             x="24"
-            y="1130"
+            y="1104"
             fill="#5b6873"
-            font-size="8"
-            font-family="'IBM Plex Mono', monospace"
-            letter-spacing="0.18em"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
           >
-            LEGEND
+            Since #531 each move gives its parts to a FitMoveReceiver, which has one method for each
+            kind. FitMoveCodec implements it (view 4.5).
           </text>
+          <g transform="translate(0 16)">
+            <!-- Legend -->
+            <line
+              x1="24"
+              y1="1112"
+              x2="1016"
+              y2="1112"
+              stroke="rgba(23,33,42,0.10)"
+              stroke-width="0.8"
+            />
+            <text
+              x="24"
+              y="1130"
+              fill="#5b6873"
+              font-size="8"
+              font-family="'IBM Plex Mono', monospace"
+              letter-spacing="0.18em"
+            >
+              LEGEND
+            </text>
 
-          <line
-            x1="24"
-            y1="1148"
-            x2="52"
-            y2="1148"
-            stroke="#5b6873"
-            stroke-width="1"
-            marker-end="url(#fit-open)"
-          />
-          <text
-            x="60"
-            y="1152"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Use · attribute, parameter, return, local or new
-          </text>
-          <rect
-            x="24"
-            y="1168"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#f9f4dc"
-            stroke="rgba(180,83,9,0.45)"
-            stroke-width="1"
-          />
-          <text
-            x="60"
-            y="1177"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Zone · Clean layer
-          </text>
-          <rect
-            x="184"
-            y="1168"
-            width="28"
-            height="12"
-            rx="2"
-            fill="none"
-            stroke="rgba(91,104,115,0.55)"
-            stroke-width="1"
-            stroke-dasharray="4,4"
-          />
-          <text
-            x="220"
-            y="1177"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Dashed frame · GoF pattern or principle
-          </text>
-          <rect
-            x="424"
-            y="1168"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#ffffff"
-            stroke="#5b6873"
-            stroke-width="0.8"
-            stroke-dasharray="4,3"
-          />
-          <text
-            x="460"
-            y="1177"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Corner box · type parameters
-          </text>
-          <rect
-            x="600"
-            y="1168"
-            width="28"
-            height="12"
-            rx="2"
-            fill="rgba(15,111,116,0.10)"
-            stroke="#0f6f74"
-            stroke-width="1"
-          />
-          <text
-            x="636"
-            y="1177"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Teal · focal class
-          </text>
-          <line x1="760" y1="1174" x2="776" y2="1174" stroke="#17212a" stroke-width="1" />
-          <circle cx="781" cy="1174" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-          <text
-            x="796"
-            y="1177"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Lollipop · engine interface + binding
-          </text>
+            <line
+              x1="24"
+              y1="1148"
+              x2="52"
+              y2="1148"
+              stroke="#5b6873"
+              stroke-width="1"
+              marker-end="url(#fit-open)"
+            />
+            <text
+              x="60"
+              y="1152"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Use · attribute, parameter, return, local or new
+            </text>
+            <rect
+              x="24"
+              y="1168"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#f9f4dc"
+              stroke="rgba(180,83,9,0.45)"
+              stroke-width="1"
+            />
+            <text
+              x="60"
+              y="1177"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Zone · Clean layer
+            </text>
+            <rect
+              x="184"
+              y="1168"
+              width="28"
+              height="12"
+              rx="2"
+              fill="none"
+              stroke="rgba(91,104,115,0.55)"
+              stroke-width="1"
+              stroke-dasharray="4,4"
+            />
+            <text
+              x="220"
+              y="1177"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Dashed frame · GoF pattern or principle
+            </text>
+            <rect
+              x="424"
+              y="1168"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#ffffff"
+              stroke="#5b6873"
+              stroke-width="0.8"
+              stroke-dasharray="4,3"
+            />
+            <text
+              x="460"
+              y="1177"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Corner box · type parameters
+            </text>
+            <rect
+              x="600"
+              y="1168"
+              width="28"
+              height="12"
+              rx="2"
+              fill="rgba(15,111,116,0.10)"
+              stroke="#0f6f74"
+              stroke-width="1"
+            />
+            <text
+              x="636"
+              y="1177"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Teal · focal class
+            </text>
+            <line x1="760" y1="1174" x2="776" y2="1174" stroke="#17212a" stroke-width="1" />
+            <circle cx="781" cy="1174" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <text
+              x="796"
+              y="1177"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Lollipop · engine interface + binding
+            </text>
+          </g>
         </g>
       </svg>
     </div>

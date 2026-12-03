@@ -89,9 +89,10 @@
           GameEndListener, which ResultPresenter implements (#180). ResultPresenter keeps the
           UseCase port of FinishGame, which saves the result (#518, flow 2). Since #292
           MergeControls also play a slide with a swipe on the board and, on the web, with a key.
-          GamePresenter of a game with no levels keeps the SavedGameUseCases, FindSavedGame,
-          ContinueSavedGame and EndSavedGame, asks the player about a saved game and answers with
-          onContinue() or onNewGame() (issue 530).
+          GamePresenter of a game with a saved game keeps the SavedGameUseCases, FindSavedGame,
+          ContinueSavedGame, EndSavedGame and KeepSavedGame, asks the player about a saved game and
+          answers with onContinue() or onNewGame() (issue 530), and it writes the saved game again
+          with onKeep() (issue 531).
         </desc>
         <defs>
           <marker
@@ -1110,7 +1111,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + onOpen(levelId [0..1]), onContinue(), onNewGame()
+          + onOpen(levelId [0..1]), onContinue(), onNewGame(), onKeep()
         </text>
         <text
           x="352"
@@ -2007,8 +2008,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          onOpen() asks about a saved game, onContinue() and onNewGame() answer, and GameStage shows
-          the question of GameViewModel (#530).
+          onOpen() asks about a saved game, onContinue() and onNewGame() answer, onKeep() writes it
+          again, and GameStage shows the question (#530, #531).
         </text>
 
         <!-- Legend -->

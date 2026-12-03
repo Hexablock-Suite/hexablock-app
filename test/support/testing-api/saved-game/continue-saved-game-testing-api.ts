@@ -8,12 +8,16 @@ type Answer = Result<MoveResult<unknown, unknown>>;
 // A saved record as plain data, so a test can alter one part of it.
 export interface RecordData {
   version: number;
-  pendingScore: number;
+  // Only the record of a game with no levels has a pending score.
+  pendingScore?: number;
   draw: number;
   actions: unknown[];
   score: number;
   occupiedSpaces: number;
   moves?: number;
+  // Only the record of a level has its copy and its time.
+  level?: { levelId: string; order: number; version: number; topology: string; section: unknown };
+  elapsedMs?: number;
 }
 
 // One saved record of a variant and the board that it replays to.
@@ -233,7 +237,7 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   }
 
   // The board and what the player can do now.
-  private stateNow() {
+  protected stateNow() {
     const { freeSpaces, canUndo, canRedo, outcome } = this.running();
     return {
       ...this.boardNow(),

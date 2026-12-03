@@ -62,6 +62,31 @@ export const LevelFileMother = {
   newerFit01WithAnotherFigure: () => ({ ...fit01, version: 2, section: fit02.section }),
   sort01: () => sort01,
   sort02: () => sort02,
+  // A Sort level on the hexagon with a fixed list of stacks. By default it needs one cleared
+  // stack, on the region of the radius 2, and its order comes after the bundled Sort levels.
+  fixedSort: (level: {
+    levelId: string;
+    stacks: readonly (readonly string[])[];
+    order?: number;
+    version?: number;
+    goals?: number;
+    radius?: number;
+  }): LevelFile & { gameId: string } => ({
+    gameId: 'hexa-sort',
+    levelId: level.levelId,
+    order: level.order ?? 11,
+    version: level.version ?? 1,
+    topology: 'hex',
+    section: {
+      radius: level.radius ?? 2,
+      goals: level.goals ?? 1,
+      source: { stacks: level.stacks },
+      stars: [{ maxMoves: 30 }, { maxMoves: 20 }, { maxMoves: 10 }],
+    },
+  }),
+  // The ids of the bundled Sort levels of the hexagon.
+  bundledSortIds: (): string[] =>
+    Array.from({ length: 10 }, (_, index) => `sort-${String(index + 1).padStart(2, '0')}`),
   hexFigure: (): FitFigure => HEX_FIGURE,
   squareFigure: (): FitFigure => SQUARE_FIGURE,
   triangleFigure: (): FitFigure => TRIANGLE_FIGURE,

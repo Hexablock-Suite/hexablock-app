@@ -854,14 +854,15 @@
           + isPlayedOn(figure: TopologyId): boolean
         </text>
         <text x="68" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + comesBefore(other: LevelDefinition): boolean
+          + comesBefore(), replaces(), equals(): boolean
         </text>
         <text x="68" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + replaces(other: LevelDefinition): boolean
+          + deliverTo(receiver: ValueReceiver&lt;readonly [LevelId,
         </text>
-        <text x="68" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + equals(other: LevelDefinition): boolean
+        <text x="79" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          number, number, TopologyId, unknown]&gt;): void
         </text>
+
         <!-- Class: ChooseLevelCopies (service of layer 1, decisions 52 and 68, #564). It chooses the copy of each level by the rule of DS-11. -->
         <rect
           x="496"
@@ -1632,8 +1633,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            createGame(draw) gives the RandomDraw of a new game to the factory: a source seeded each
-            match picks its Seed from it (decision 25, #530).
+            createGame(draw) gives the RandomDraw of a new game to the factory (decision 25, #530).
+            deliverTo() gives the parts of of() to the saved game (decision 59, #531).
           </text>
 
           <!-- Legend -->

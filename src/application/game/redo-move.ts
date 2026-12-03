@@ -3,7 +3,7 @@ import type { Cloneable } from '../../domain/engine/cloneable';
 import { Outcome } from '../../domain/engine/events/outcome';
 import type { GameRepository } from '../ports/game-repository';
 import { moveResultOf, type MoveResult, type ViewOf } from './move-result';
-import type { SavedGameScore } from './saved-game-score';
+import type { SavedGameKeeper } from './saved-game-keeper';
 import { caughtError, FailureCode, Result, UseCaseError } from '../result';
 import type { UseCase } from '../use-case';
 
@@ -19,8 +19,8 @@ export type RedoMoveRequest = Readonly<Record<string, never>>;
 //   always gives this failure.
 // - `redo-failed`: the engine refuses the redo, for example while the game is paused.
 // A failure changes nothing. Only a game in play has a move to redo, so the outcome is `playing`.
-// A game with no levels has `savedScore`: a redo writes the score of the move again, as
-// `ApplyMove` writes it (SAV-05, #529).
+// A game with a saved game has `savedGame`: a redo writes it again, as `ApplyMove` writes it
+// (SAV-05, #529, #531).
 export class RedoMove<
   TCell,
   TCoord,
@@ -29,7 +29,7 @@ export class RedoMove<
 > implements UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, ViewOf<TState>>> {
   constructor(
     private readonly games: GameRepository<TCell, TCoord, TMove, TState>,
-    private readonly savedScore?: SavedGameScore,
+    private readonly savedGame?: SavedGameKeeper,
   ) {}
 
   async execute(
@@ -47,8 +47,8 @@ export class RedoMove<
       }
       engine.redo();
       const result = moveResultOf(engine, Outcome.playing);
-      if (this.savedScore === undefined) return Result.success(result);
-      return Result.success({ ...result, ...(await this.savedScore.after(result)) });
+      if (this.savedGame === undefined) return Result.success(result);
+      return Result.success({ ...result, ...(await this.savedGame.after(result)) });
     } catch (thrown) {
       return Result.failure(caughtError(FailureCode.redoFailed, thrown));
     }

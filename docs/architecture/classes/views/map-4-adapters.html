@@ -71,7 +71,7 @@
       >
         <title id="mapad-title">HexaBlock adapters map · UML class diagram</title>
         <desc id="mapad-desc">
-          Overview map of the 90 classes of layers 4 and 3 in 15 groups. Since #405 the move mappers
+          Overview map of the 92 classes of layers 4 and 3 in 15 groups. Since #405 the move mappers
           group of layer 3 holds MoveMapper, LinesMoveMapper, FitMoveMapper, SortMoveMapper and
           MergeMoveMapper. Since #48 the repositories group holds CombinedLevelRepository and the
           HTTP group holds LevelsApi, the transport interface of ApiLevelRepository; since #307 the
@@ -93,7 +93,7 @@
           frame. Each group names the view that shows its members. Since #529 the local repositories
           also name LocalGameRepository and LocalPendingScores. Since issue 530 the presenters group
           holds SavedGameUseCases and the move mappers group also holds MoveCodec, LinesMoveCodec
-          and MergeMoveCodec.
+          and MergeMoveCodec, and since issue 531 FitMoveCodec and SortMoveCodec.
         </desc>
         <defs>
           <marker
@@ -2831,8 +2831,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Since #530 GamePresenter keeps SavedGameUseCases for the saved game of a game with no
-          levels (view 4.1).
+          Since #530 GamePresenter keeps SavedGameUseCases for the saved game of a game (view 4.1,
+          #531).
         </text>
         <text
           x="24"
@@ -2841,8 +2841,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          MoveCodec, LinesMoveCodec and MergeMoveCodec turn each saved move into plain data and back
-          (view 4.5).
+          MoveCodec and the four move codecs of #530 and #531 turn each saved move into plain data
+          and back (view 4.5).
         </text>
         <g data-class="SavedGameUseCases">
           <rect
@@ -2912,7 +2912,7 @@
           <rect
             x="756"
             y="1634"
-            width="216"
+            width="106"
             height="34"
             rx="4"
             fill="#ffffff"
@@ -2920,20 +2920,20 @@
             stroke-width="1"
           />
           <text
-            x="864"
+            x="809"
             y="1655"
             fill="#17212a"
             font-family="'IBM Plex Sans', sans-serif"
             text-anchor="middle"
           >
-            <tspan font-size="11" font-weight="600">LinesMoveCodec</tspan>
+            <tspan font-size="10" font-weight="600">LinesMoveCodec</tspan>
           </text>
         </g>
-        <g data-class="MergeMoveCodec">
+        <g data-class="FitMoveCodec">
           <rect
-            x="756"
-            y="1678"
-            width="216"
+            x="866"
+            y="1634"
+            width="106"
             height="34"
             rx="4"
             fill="#ffffff"
@@ -2941,13 +2941,55 @@
             stroke-width="1"
           />
           <text
-            x="864"
+            x="919"
+            y="1655"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="10" font-weight="600">FitMoveCodec</tspan>
+          </text>
+        </g>
+        <g data-class="SortMoveCodec">
+          <rect
+            x="756"
+            y="1678"
+            width="106"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="809"
             y="1699"
             fill="#17212a"
             font-family="'IBM Plex Sans', sans-serif"
             text-anchor="middle"
           >
-            <tspan font-size="11" font-weight="600">MergeMoveCodec</tspan>
+            <tspan font-size="10" font-weight="600">SortMoveCodec</tspan>
+          </text>
+        </g>
+        <g data-class="MergeMoveCodec">
+          <rect
+            x="866"
+            y="1678"
+            width="106"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="919"
+            y="1699"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="10" font-weight="600">MergeMoveCodec</tspan>
           </text>
         </g>
         <g transform="translate(0 406)">

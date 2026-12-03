@@ -50,7 +50,14 @@ import {
   type FindSavedGameRequest,
   type FoundSavedGame,
 } from '../application/game/find-saved-game';
+import {
+  KeepSavedGame,
+  type KeepSavedGameRequest,
+  type KeptSavedGame,
+} from '../application/game/keep-saved-game';
+import type { SavedGameKeeper } from '../application/game/saved-game-keeper';
 import { SavedGameScore } from '../application/game/saved-game-score';
+import { SavedLevelGame } from '../application/game/saved-level-game';
 import { GetGlobalLeaderboard } from '../application/leaderboard/get-global-leaderboard';
 import { GetLevelLeaderboard } from '../application/leaderboard/get-level-leaderboard';
 import { LoadProgress, type LoadProgressRequest } from '../application/progress/load-progress';
@@ -109,20 +116,21 @@ import type { WorldTone } from './ui/theme';
 // `saveProgress()` gives the `SaveProgress` of the game. It records a result with the progress
 // model of the played copy of the running game (#180, #523). Each call gives the same use case.
 // A root with no local store throws a RangeError, as `loadProgress()` does.
-// `savedScore`, `findSavedGame`, `continueSavedGame` and `endSavedGame` exist only for a game
-// with no levels on a root with a local store (#529, #530): the saved score of its running game,
-// the search of its saved game, the continue of it and the end of a saved game that nobody
-// continues.
+// `savedGame`, `findSavedGame`, `continueSavedGame`, `endSavedGame` and `keepSavedGame` exist
+// only on a root with a local store, for a game with a move codec (#529 to #531): the steps of the
+// saved game of its running game, the search of its saved game, the continue of it, the end of a
+// saved game that a new game replaces and the write of it again.
 export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown, TView = unknown> {
   readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>;
   readonly undoMove: UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, TView>>;
   readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>;
   saveProgress(): UseCase<GameResult, void>;
-  readonly savedScore?: SavedGameScore;
+  readonly savedGame?: SavedGameKeeper;
   readonly findSavedGame?: UseCase<FindSavedGameRequest, FoundSavedGame>;
   readonly continueSavedGame?: UseCase<ContinueSavedGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly endSavedGame?: UseCase<EndSavedGameRequest, EndedSavedGame>;
+  readonly keepSavedGame?: UseCase<KeepSavedGameRequest, KeptSavedGame>;
 }
 
 // The drivers and the logger that a test may replace. The app takes the system clock, the console
@@ -199,11 +207,13 @@ interface AccountUseCases {
 // repository and the game repository of that game. `StartGame` saves there the played copy of the
 // level with its progress model, and `SaveProgress` counts the stars with it, so a save reads
 // no level (#180, #523).
-// The saved game (#529, #530): for each game with no levels and figure on a root with a local
-// store, the repository of the running game is a `LocalGameRepository` with the move codec of the
-// registered game. Over it the root builds one `SavedGameScore`, and one `FindSavedGame`, one
-// `ContinueSavedGame` and one `EndSavedGame` through `decorate()`. It gives `SavedGameScore` to
-// `ApplyMove`, `UndoMove`, `RedoMove` and `FinishGame`, and the other three to `GamePresenter`.
+// The saved game (#529 to #531): for each game and figure on a root with a local store, the
+// repository of the running game is a `LocalGameRepository` with the move codec of the registered
+// game. Over it the root builds one `SavedGameKeeper`, which is a `SavedGameScore` for a game with
+// no levels and a `SavedLevelGame` for a game with levels, and one `FindSavedGame`, one
+// `ContinueSavedGame`, one `EndSavedGame` and one `KeepSavedGame` through `decorate()`. It gives
+// the keeper to `ApplyMove`, `UndoMove`, `RedoMove` and `FinishGame`, and the four use cases to
+// `GamePresenter`.
 // Every `StartGame` takes the one random source of the root and gives each new match its draw.
 // The root implements `ScreenServices`, the closed interface of the screens (#411). It builds
 // the presenter of each screen over its use cases: `HomePresenter`, `AchievementsPresenter`,
@@ -383,11 +393,9 @@ export class CompositionRoot implements ScreenServices {
           this.events,
           (useCase, name) => this.decorate(useCase, name),
           offer,
-          // The one home of «only a game with no levels has a pending score» (#529):
-          // the registry entry of the game says whether it has levels.
-          this.store === undefined || game.hasLevels || codec === undefined
+          this.store === undefined || codec === undefined
             ? undefined
-            : { store: this.store, codec, syncProgress: this.sync },
+            : { store: this.store, codec, hasLevels: game.hasLevels, syncProgress: this.sync },
         ),
     });
     this.wired.set(game, built);
@@ -482,11 +490,7 @@ export class CompositionRoot implements ScreenServices {
     const { screen } = this.registry(figure).gameOf(gameId);
     const game = this.gameUseCases(gameId, figure);
     const { startGame, applyMove, undoMove, redoMove } = game;
-    const { findSavedGame, continueSavedGame, endSavedGame } = game;
-    const savedGame =
-      findSavedGame === undefined || continueSavedGame === undefined || endSavedGame === undefined
-        ? undefined
-        : { findSavedGame, continueSavedGame, endSavedGame };
+    const savedGame = savedGameUseCasesOf(game);
     const result = new ResultPresenter(this.finishGame(gameId, figure, game), this.texts);
     return {
       presenter: new GamePresenter(
@@ -542,7 +546,7 @@ export class CompositionRoot implements ScreenServices {
   private finishGame(
     gameId: GameId,
     figure: TopologyId,
-    { saveProgress, savedScore }: Pick<GameUseCases, 'saveProgress' | 'savedScore'>,
+    { saveProgress, savedGame }: Pick<GameUseCases, 'saveProgress' | 'savedGame'>,
   ): UseCase<FinishGameRequest, FinishedGame> {
     // Each call reaches the use case with no `await` before it, so `SaveProgress` reads the
     // played copy of the game that ended.
@@ -558,7 +562,7 @@ export class CompositionRoot implements ScreenServices {
         save,
         listLevels,
         this.sync,
-        savedScore,
+        savedGame,
       ),
       'FinishGame',
     );
@@ -623,12 +627,29 @@ interface LevelLock {
   readonly figure: TopologyId;
 }
 
-// The drivers of the saved game of a game with no levels (#529), with the move codec of the
-// registered game (#530).
+// The drivers of the saved game of a game (#529), with the move codec of the registered game
+// (#530) and whether the game has levels (#531).
 interface SavedGameDrivers {
   readonly store: KeyValueStore;
   readonly codec: MoveCodec<unknown>;
+  readonly hasLevels: boolean;
   readonly syncProgress: UseCase<SyncProgressRequest, void> | undefined;
+}
+
+// The use cases of the saved game of `game` for `GamePresenter`, or `undefined` for a game with
+// no saved game.
+function savedGameUseCasesOf({
+  findSavedGame,
+  continueSavedGame,
+  endSavedGame,
+  keepSavedGame,
+}: GameUseCases) {
+  return findSavedGame === undefined ||
+    continueSavedGame === undefined ||
+    endSavedGame === undefined ||
+    keepSavedGame === undefined
+    ? undefined
+    : { findSavedGame, continueSavedGame, endSavedGame, keepSavedGame };
 }
 
 // The game use cases of the game of `factories` over one new repository, each through
@@ -638,7 +659,7 @@ interface SavedGameDrivers {
 // `ApplyMove` takes `offer`, the offer to continue of the registered game, if it has one (#578).
 // `StartGame` takes `random`, the one random source of the root, and draws each new match (#530).
 // With `saved`, the drivers of a saved game, the game repository is a `LocalGameRepository`, and
-// the game use cases keep, find, continue and end its saved game (#529, #530).
+// the game use cases keep, find, continue and end its saved game (#529 to #531).
 // `SaveProgress` takes the progress repository of `lock` and the game repository, where
 // `StartGame` saves the played copy with its progress model (#180, #523). With no progress
 // repository, `saveProgress()` throws a RangeError.
@@ -665,29 +686,34 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
     lock.progress === undefined
       ? undefined
       : decorate(new SaveProgress(lock.progress, games, lock.gameId), 'SaveProgress');
-  const savedScore =
-    local === undefined || lock.progress === undefined || saveProgress === undefined
-      ? undefined
+  // The one home of «only a game with no levels has a pending score» (#529): the registry entry
+  // of the game says whether it has levels.
+  let savedGame: SavedGameKeeper | undefined;
+  if (local !== undefined && lock.progress !== undefined && saveProgress !== undefined) {
+    savedGame = saved?.hasLevels
+      ? new SavedLevelGame(local, lock.progress)
       : new SavedGameScore(local, lock.progress, saveProgress, lock.gameId, saved?.syncProgress);
+  }
   return {
-    ...(local === undefined || lock.progress === undefined || savedScore === undefined
+    ...(local === undefined || lock.progress === undefined || savedGame === undefined
       ? {}
       : {
-          savedScore,
+          savedGame,
           findSavedGame: decorate(new FindSavedGame(local, lock.progress), 'FindSavedGame'),
           continueSavedGame: decorate(
             new ContinueSavedGame(local, factories, lock.progress),
             'ContinueSavedGame',
           ),
-          endSavedGame: decorate(new EndSavedGame(savedScore), 'EndSavedGame'),
+          endSavedGame: decorate(new EndSavedGame(savedGame), 'EndSavedGame'),
+          keepSavedGame: decorate(new KeepSavedGame(games, savedGame), 'KeepSavedGame'),
         }),
     startGame: decorate(
       new StartGame(factories, games, lock.levels, lock.progress, lock.gameId, lock.figure, random),
       'StartGame',
     ),
-    applyMove: decorate(new ApplyMove(games, events, offer, savedScore), 'ApplyMove'),
-    undoMove: decorate(new UndoMove(games, savedScore), 'UndoMove'),
-    redoMove: decorate(new RedoMove(games, savedScore), 'RedoMove'),
+    applyMove: decorate(new ApplyMove(games, events, offer, savedGame), 'ApplyMove'),
+    undoMove: decorate(new UndoMove(games, savedGame), 'UndoMove'),
+    redoMove: decorate(new RedoMove(games, savedGame), 'RedoMove'),
     saveProgress: () => {
       if (saveProgress === undefined) {
         throw new RangeError('The root has no local store, so it saves no progress.');
