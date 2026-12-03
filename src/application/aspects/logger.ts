@@ -4,7 +4,7 @@ import { UseCaseError, type Result } from '../result';
 // The record of one use case call (classes.md decision 37). It is a value object.
 // `useCase` names the use case of the call. A failed save of the counters of the achievements is
 // a failed call of `CountMoveEvent` (issues #384 and #557).
-// It holds data, never a message: the `Logger` adapter of layer 4 writes the text.
+// It holds data, never a message: the `Logger` adapter of layer 3 writes the text.
 // `error` comes only from a failed `Result`.
 // `elapsedMs` is the duration of the call. `LoggingAspect` measures it with the engine `Clock` (issue #343).
 // `failedDeliveries` comes only from a success that carries failed deliveries (issue #342).
@@ -16,7 +16,7 @@ export interface UseCaseLogEntry {
   readonly failedDeliveries?: readonly UseCaseError[];
 }
 
-// Output port (classes.md decision 37). `ConsoleLogger` of layer 4 implements it.
+// Output port (classes.md decision 37). `ConsoleLogger` of layer 3 implements it.
 export interface Logger {
   log(entry: UseCaseLogEntry): void;
 }

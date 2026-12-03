@@ -5,6 +5,7 @@ import { Slot } from 'expo-router';
 import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import LevelSelectorScreen, { generateStaticParams } from '../../app/levels/[gameId]';
+import { ConsoleLogger } from '../../src/adapters/console-logger';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import { GameId } from '../../src/domain/shared/game-id';
 import { GameProgress } from '../../src/domain/progress/game-progress';
@@ -13,7 +14,6 @@ import { ProgressRecord } from '../../src/domain/progress/progress-model';
 import { Score } from '../../src/domain/shared/score';
 import { Stars } from '../../src/domain/progress/stars';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
-import { ConsoleLogger } from '../../src/infrastructure/console-logger';
 import { DeviceKeyValueStore } from '../../src/infrastructure/device-key-value-store';
 import { SystemClock } from '../../src/infrastructure/system-clock';
 import { ScreenServicesContext } from '../../src/infrastructure/ui/screen-services';

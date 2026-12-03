@@ -12,6 +12,7 @@ import type { LevelsApi } from '../adapters/api/levels-api';
 import type { ProgressApi } from '../adapters/api/progress-api';
 import { BundledLevelRepository } from '../adapters/bundled-level-repository';
 import { CombinedLevelRepository } from '../adapters/combined-level-repository';
+import { ConsoleLogger } from '../adapters/console-logger';
 import { GameEventBus } from '../adapters/game-event-bus';
 import { GamePresenter } from '../adapters/game-presenter';
 import { HomePresenter } from '../adapters/home-presenter';
@@ -29,6 +30,7 @@ import { DEFAULT_LANGUAGE, textCatalog, type Texts } from '../adapters/texts/tex
 import { CountMoveEvent } from '../application/achievements/count-move-event';
 import { ApplyMove, type ApplyMoveRequest } from '../application/game/apply-move';
 import type { AnonymousMerge } from '../application/ports/anonymous-progress';
+import type { ContinueOffer } from '../application/ports/continue-offer';
 import type { Credentials } from '../application/ports/credentials';
 import type { GameEventPublisher } from '../application/ports/game-event-publisher';
 import { GetGlobalLeaderboard } from '../application/leaderboard/get-global-leaderboard';
@@ -64,7 +66,7 @@ import { StartGame, type StartGameRequest } from '../application/game/start-game
 import { UndoMove, type UndoMoveRequest } from '../application/game/undo-move';
 import type { UseCase } from '../application/use-case';
 import { wrapInAspects } from '../application/aspects/use-case-aspect';
-import type { BoardState } from '../domain/engine/board/board-state';
+import type { BoardState, SnapshotOf } from '../domain/engine/board/board-state';
 import type { Clock } from '../domain/engine/turn/clock';
 import type { Cloneable } from '../domain/engine/cloneable';
 import type { GameId } from '../domain/shared/game-id';
@@ -73,7 +75,6 @@ import type { GameResult } from '../domain/progress/progress-model';
 import { TopologyId } from '../domain/shared/topology-id';
 import type { MatchIdGenerator } from '../domain/engine/factory/match-id-generator';
 import type { CellShape } from '../adapters/board/board-layout';
-import { ConsoleLogger } from './console-logger';
 import { GameRegistry, type RegisteredGame } from './game-registry';
 import { registeredAchievements } from './registered-achievements';
 import { boardFigures, originShape, registeredGames, type BoardFigure } from './registered-games';
@@ -97,8 +98,8 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
   saveProgress(): UseCase<GameResult, void>;
 }
 
-// The drivers that a test may replace. The app takes the system clock, the console logger
-// and `DeviceKeyValueStore`, which `CompositionRootProvider` builds (#188).
+// The drivers and the logger that a test may replace. The app takes the system clock, the console
+// logger of layer 3 and `DeviceKeyValueStore`, which `CompositionRootProvider` builds (#188).
 // The store stays optional. A root with no store reads no saved progress,
 // so it lists no achievements and loads no progress.
 // `api` is the transport of the auth, the progress, the leaderboard and the levels resources of
@@ -330,12 +331,13 @@ export class CompositionRoot implements ScreenServices {
     const known = this.wired.get(game);
     if (known !== undefined) return known;
     const built = game.withFactory({
-      use: (id, variant, levels) =>
+      use: (id, variant, levels, offer) =>
         wire(
           new LevelGameFactories(id, variant, this.ids, levels),
           { levels: this.levels, progress: this.progress, gameId: id, figure },
           this.events,
           (useCase, name) => this.decorate(useCase, name),
+          offer,
         ),
     });
     this.wired.set(game, built);
@@ -570,6 +572,7 @@ interface LevelLock {
 // `decorate`. Every game shares the id generator, the event bus and the level repository,
 // so each one exists once in the app. The logger reaches a use case only through `decorate`.
 // `StartGame` also takes `lock`, so it can refuse a locked level (#397).
+// `ApplyMove` takes `offer`, the offer to continue of the registered game, if it has one (#578).
 // `SaveProgress` takes the progress repository of `lock` and the game repository, where
 // `StartGame` saves the played copy with its progress model (#180, #523). With no progress
 // repository, `saveProgress()` throws a RangeError.
@@ -578,6 +581,7 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
   lock: LevelLock,
   events: GameEventPublisher,
   decorate: Decorate,
+  offer: ContinueOffer<SnapshotOf<TState>> | undefined,
 ): GameUseCases<unknown, unknown, unknown, ViewOf<TState>> {
   const games = new InMemoryGameRepository<unknown, unknown, unknown, TState>();
   const saveProgress =
@@ -589,7 +593,7 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
       new StartGame(factories, games, lock.levels, lock.progress, lock.gameId, lock.figure),
       'StartGame',
     ),
-    applyMove: decorate(new ApplyMove(games, events), 'ApplyMove'),
+    applyMove: decorate(new ApplyMove(games, events, offer), 'ApplyMove'),
     undoMove: decorate(new UndoMove(games), 'UndoMove'),
     redoMove: decorate(new RedoMove(games), 'RedoMove'),
     saveProgress: () => {

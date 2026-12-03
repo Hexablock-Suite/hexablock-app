@@ -64,7 +64,7 @@
       <h1>The use cases at a glance</h1>
 
       <svg
-        viewBox="0 0 1040 1844"
+        viewBox="0 0 1040 1860"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="mapuc-title mapuc-desc"
@@ -451,7 +451,7 @@
         <!-- Dependencies between classes of two groups (drawn before chips). Each line starts on the class that holds, calls or implements and ends on the class it needs. No line touches a frame. -->
         <!-- UseCaseAspect implements UseCase: realization (view 3.1) -->
         <path
-          d="M504,126 L504,276"
+          d="M504 126 L504 276"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -460,7 +460,7 @@
         />
         <!-- UseCaseAspect decorates the UseCase it wraps: hollow diamond at the decorator, decorate 1 at the wrapped type (decision 23, view 3.1) -->
         <path
-          d="M536,126 L536,276"
+          d="M536 126 L536 276"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -468,7 +468,7 @@
         />
         <!-- StartGame implements UseCase: realization, one for the game use cases (view 3.2) -->
         <path
-          d="M320,410 L320,293 L428,293"
+          d="M320 410 L320 293 L428 293"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -477,7 +477,7 @@
         />
         <!-- SaveProgress implements UseCase: realization, one for the progress use cases (view 3.3) -->
         <path
-          d="M612,427 L644,427 L644,301 L612,301"
+          d="M612 427 L644 427 L644 301 L612 301"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -486,7 +486,7 @@
         />
         <!-- LoadProgress implements UseCase: realization, one for the progress use cases (view 3.3) -->
         <path
-          d="M612,477 L656,477 L656,293 L612,293"
+          d="M612 477 L656 477 L656 293 L612 293"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -495,7 +495,7 @@
         />
         <!-- Register implements UseCase: realization, one for the account use cases (view 3.4) -->
         <path
-          d="M800,410 L800,285 L612,285"
+          d="M800 410 L800 285 L612 285"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -504,7 +504,7 @@
         />
         <!-- RedoMove keeps the GameRepository as games: use with role and multiplicity (view 3.2) -->
         <path
-          d="M340,644 L340,768"
+          d="M340 644 L340 768"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -512,7 +512,7 @@
         />
         <!-- GetLevelLeaderboard keeps the LeaderboardGateway as gateway: use with role and multiplicity (view 3.7). It starts below the last progress use case since #47. -->
         <path
-          d="M500,694 L500,768"
+          d="M500 694 L500 768"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -520,7 +520,7 @@
         />
         <!-- UpdateSettings keeps the SettingsStore as settings: use with role and multiplicity (view 3.4) -->
         <path
-          d="M700,544 L700,768"
+          d="M700 544 L700 768"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1352,6 +1352,34 @@
           <text x="494" y="943" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               ProgressGateway
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ContinueOffer">
+          <rect
+            x="736"
+            y="918"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="806"
+            y="930"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="806" y="943" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ContinueOffer
             </tspan>
           </text>
         </g>
@@ -2790,8 +2818,17 @@
           Since #523: PlayedCopies and PlayedCopy, the copy of the level that the player plays, kept
           with the running game (decisions 59 and 61).
         </text>
+        <text
+          x="24"
+          y="1736"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          ContinueOffer, the offer to continue that ApplyMove asks, exists since #578 (view 3.2).
+        </text>
         <!-- The legend sits 82 lower than before: the footnote has one more line since #326 and one more since #46, and the models group has one more row since #46. Since #47 the shifts of the progress group, of the models group and of the footnote move it again, and since #307 the footnote line of LevelList moves it 16 lower. Since #518 the two new rows of the models group and one more footnote line move it 116 lower. -->
-        <g transform="translate(0 230)">
+        <g transform="translate(0 246)">
           <!-- Legend -->
           <line
             x1="24"

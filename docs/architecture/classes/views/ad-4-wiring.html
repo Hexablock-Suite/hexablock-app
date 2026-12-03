@@ -72,39 +72,39 @@
         <title id="adwiring-title">HexaBlock wiring · UML class diagram</title>
         <desc id="adwiring-desc">
           Class diagram across layers 4, 3 and 2 showing CompositionRoot in layer 4, in
-          src/infrastructure/composition-root.ts, creating each driver once: SeededRandomSource,
-          ConsoleLogger and SequentialMatchIds, which implement the RandomSource, Logger and
-          MatchIdGenerator interfaces, and the planned AudioManager. It receives ApiClient, the
-          transport that implements AccountApi, ProgressApi, LeaderboardApi and LevelsApi. It reads
-          each BoardFigure, the hexagon, the square and the triangle, keeps one GameRegistry for
-          each figure, which maps each GameId to its registered game, keeps the one LevelRepository,
-          which is a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with
-          the transport and BundledLevelRepository alone without it, and starts the first refresh()
-          of the backend levels (#48, decision 68), and creates GameEventBus, InMemoryGameRepository
-          and LevelGameFactories, which implements the GameFactories port, in layer 3, so
-          single-scope injection replaces a classic Singleton. With a store in its drivers it also
-          creates one LocalAchievementCounterRepository, which implements the
-          AchievementCounterRepository port, and builds CountMoveEvent over it once through
-          decorate() for the counter listener of the bus (#363, #557). With a store in its drivers
-          it creates LocalProgressRepository once, which implements ProgressRepository and
-          AnonymousProgress, keeps it as progress for every consumer of the saved progress, and
-          builds ListAchievements, LoadProgress and ListLevels over it once (#181, #188, #173,
-          #410). It creates the one SessionManager and the one ApiDtoMapper (#45), and gives
-          Register and Login the LocalProgressRepository in its anonymous role with the id of each
-          game, so a sign-in merges the anonymous progress (#46). With a store it also builds one
-          SaveProgress per game and figure over the LocalProgressRepository and the
-          InMemoryGameRepository of that game, which keeps the played copy (#523). For the sync
-          (#46) it creates ApiProgressGateway over the transport and that mapper, and builds
-          SyncProgress once through decorate() over SessionManager, LocalProgressRepository and the
-          gateway. It gives SyncProgress to the FinishGame of each game session, which the
-          ResultPresenter of gameSession() keeps, and to Register and Login, which the
-          AccountPresenter of accountPresenter() keeps (#518). Each of these use cases hands back
-          the pending sync, and its presenter runs it. CompositionRoot implements ScreenServices,
-          the closed interface of the screens, and builds the presenter of each screen (#411). For
-          the leaderboards (#47) it creates ApiLeaderboardGateway over the transport and the same
-          mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over
-          SessionManager and that gateway, and gives both to each LeaderboardPresenter of
-          leaderboardPresenter().
+          src/infrastructure/composition-root.ts, creating each driver once: SeededRandomSource and
+          SequentialMatchIds, which implement the RandomSource and MatchIdGenerator interfaces, and
+          the planned AudioManager. It creates ConsoleLogger of layer 3, the default adapter of the
+          Logger port (#437). It receives ApiClient, the transport that implements AccountApi,
+          ProgressApi, LeaderboardApi and LevelsApi. It reads each BoardFigure, the hexagon, the
+          square and the triangle, keeps one GameRegistry for each figure, which maps each GameId to
+          its registered game, keeps the one LevelRepository, which is a CombinedLevelRepository
+          over BundledLevelRepository and ApiLevelRepository with the transport and
+          BundledLevelRepository alone without it, and starts the first refresh() of the backend
+          levels (#48, decision 68), and creates GameEventBus, InMemoryGameRepository and
+          LevelGameFactories, which implements the GameFactories port, in layer 3, so single-scope
+          injection replaces a classic Singleton. With a store in its drivers it also creates one
+          LocalAchievementCounterRepository, which implements the AchievementCounterRepository port,
+          and builds CountMoveEvent over it once through decorate() for the counter listener of the
+          bus (#363, #557). With a store in its drivers it creates LocalProgressRepository once,
+          which implements ProgressRepository and AnonymousProgress, keeps it as progress for every
+          consumer of the saved progress, and builds ListAchievements, LoadProgress and ListLevels
+          over it once (#181, #188, #173, #410). It creates the one SessionManager and the one
+          ApiDtoMapper (#45), and gives Register and Login the LocalProgressRepository in its
+          anonymous role with the id of each game, so a sign-in merges the anonymous progress (#46).
+          With a store it also builds one SaveProgress per game and figure over the
+          LocalProgressRepository and the InMemoryGameRepository of that game, which keeps the
+          played copy (#523). For the sync (#46) it creates ApiProgressGateway over the transport
+          and that mapper, and builds SyncProgress once through decorate() over SessionManager,
+          LocalProgressRepository and the gateway. It gives SyncProgress to the FinishGame of each
+          game session, which the ResultPresenter of gameSession() keeps, and to Register and Login,
+          which the AccountPresenter of accountPresenter() keeps (#518). Each of these use cases
+          hands back the pending sync, and its presenter runs it. CompositionRoot implements
+          ScreenServices, the closed interface of the screens, and builds the presenter of each
+          screen (#411). For the leaderboards (#47) it creates ApiLeaderboardGateway over the
+          transport and the same mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once
+          through decorate() over SessionManager and that gateway, and gives both to each
+          LeaderboardPresenter of leaderboardPresenter().
         </desc>
         <defs>
           <marker
@@ -248,12 +248,10 @@
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <!-- CompositionRoot creates ConsoleLogger as the default logger: use «create» -->
-        <line
-          x1="528"
-          y1="272"
-          x2="528"
-          y2="184"
+        <!-- CompositionRoot creates ConsoleLogger of layer 3 as the default logger: use «create», down from layer 4 to layer 3 (#437) -->
+        <path
+          d="M272 400 H40 Q32 400 32 408 V966 Q32 974 40 974 H56"
+          fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
@@ -429,8 +427,8 @@
         </text>
         <rect x="532" y="222" width="46" height="12" rx="2" fill="#cfdcf3" />
         <text
-          x="534"
-          y="231"
+          x="200"
+          y="394"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -695,32 +693,6 @@
         <text x="224" y="192" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - generator: RandomSource
         </text>
-        <!-- Class: ConsoleLogger (driver) -->
-        <rect
-          x="392"
-          y="120"
-          width="144"
-          height="64"
-          rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <line x1="392" y1="160" x2="536" y2="160" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="464"
-          y="145"
-          fill="#17212a"
-          font-size="12"
-          font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          ConsoleLogger
-        </text>
-        <text x="408" y="176" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - sink: LogSink
-        </text>
         <!-- Class: SequentialMatchIds (driver, the one id generator) -->
         <rect
           x="552"
@@ -902,17 +874,17 @@
         </text>
         <!-- Class: BoardFigure (the board figure that the player chooses, #171) -->
         <rect
-          x="40"
+          x="48"
           y="696"
-          width="288"
+          width="280"
           height="174"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="40" y1="744" x2="328" y2="744" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="40" y1="802" x2="328" y2="802" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="744" x2="328" y2="744" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="802" x2="328" y2="802" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="184"
           y="714"
@@ -935,25 +907,25 @@
         >
           BoardFigure
         </text>
-        <text x="56" y="760" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="760" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + id: TopologyId
         </text>
-        <text x="56" y="776" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="776" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + geometry: GeometryFactory‹TCoord›
         </text>
-        <text x="56" y="792" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="792" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + fitLevel?: FitLevel‹TCoord›
         </text>
-        <text x="56" y="818" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="818" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + linesPlacementAt?(at: TCoord): TCoord
         </text>
-        <text x="56" y="834" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="834" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + fitPlacementAt?(at: TCoord,
         </text>
-        <text x="72" y="846" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="846" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           rotation: Turns): TCoord
         </text>
-        <text x="56" y="862" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="862" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + layoutOf(size: number): BoardLayout‹TCoord›
         </text>
         <!-- UML template box of BoardFigure: type parameter on the top-right corner -->
@@ -1010,6 +982,32 @@
         </text>
         <text x="792" y="426" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + gameOf(gameId: GameId): RegisteredGame
+        </text>
+        <!-- Class: ConsoleLogger (adapter of the Logger port, layer 3, #437) -->
+        <rect
+          x="56"
+          y="942"
+          width="120"
+          height="64"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="56" y1="982" x2="176" y2="982" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="116"
+          y="967"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ConsoleLogger
+        </text>
+        <text x="72" y="998" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - sink: LogSink
         </text>
         <!-- Class: LevelGameFactories (adapter of the GameFactories port, one per game and figure) -->
         <rect
@@ -1491,9 +1489,9 @@
         <text x="235" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           RandomSource
         </text>
-        <line x1="408" y1="120" x2="408" y2="104" stroke="#17212a" stroke-width="1" />
-        <circle cx="408" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="419" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="72" y1="1006" x2="72" y2="1022" stroke="#17212a" stroke-width="1" />
+        <circle cx="72" cy="1027" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="83" y="1030" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Logger
         </text>
         <line x1="568" y1="120" x2="568" y2="104" stroke="#17212a" stroke-width="1" />

@@ -250,7 +250,7 @@ Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), `SaveProgress` and `L
 
 ### View 3.2: playing a game
 
-![Playing a game: StartGame, ApplyMove, UndoMove and RedoMove over the GameRepository port and the engine; StartGame also keeps the GameFactories port, which gives the GameFactory of the chosen level, and the LevelRepository and ProgressRepository ports, which refuse a locked level; ApplyMove also keeps the GameEventPublisher port, and its MoveResult carries the failed deliveries](classes/views/uc-2-game.png)
+![Playing a game: StartGame, ApplyMove, UndoMove and RedoMove over the GameRepository port and the engine; StartGame also keeps the GameFactories port, which gives the GameFactory of the chosen level, and the LevelRepository and ProgressRepository ports, which refuse a locked level; ApplyMove also keeps the GameEventPublisher port, its ContinueOffer port, and its MoveResult carries the failed deliveries](classes/views/uc-2-game.png)
 
 `FinishGame` (#518) is also a game use case, and this view does not draw it. It keeps no `GameRepository`: it works over the `UseCase` ports of `SaveProgress`, `ListLevels` and `SyncProgress`, so [flow 2](#flow-2-save-progress) draws it with its members.
 
@@ -316,8 +316,7 @@ Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), only `LocalProgressRe
 ### View 4.4: wiring
 
 ![Wiring:
-CompositionRoot in src/infrastructure/composition-root.ts creates SeededRandomSource, ConsoleLogger and SequentialMatchIds once, receives ApiClient, the transport that implements AccountApi, ProgressApi, LeaderboardApi and LevelsApi, keeps GameRegistry and the LevelRepository, a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with the transport (#48), and creates the one GameEventBus, InMemoryGameRepository, which keeps the played copy of its running game (#523), LevelGameFactories and LocalProgressRepository in layer 3, keeps that LocalProgressRepository as progress, and gives ListAchievements, whose goals live in layer 1, and loadProgress(), the one LoadProgress of every game (#181, #410), and listLevels(), the one ListLevels of the level selector, which returns a LevelList (#173, #307);
-it implements ScreenServices, the closed interface of the screens (#411); over the same store it creates one LocalAchievementCounterRepository and gives it to CountMoveEvent, which the counter listener of the bus calls (#363, #557), and to ListAchievements (#364);
+CompositionRoot in src/infrastructure/composition-root.ts creates SeededRandomSource and SequentialMatchIds once, receives ApiClient, the transport that implements AccountApi, ProgressApi, LeaderboardApi and LevelsApi, keeps GameRegistry and the LevelRepository, a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with the transport (#48), and creates the one GameEventBus, ConsoleLogger, InMemoryGameRepository, which keeps the played copy of its running game (#523), LevelGameFactories and LocalProgressRepository in layer 3, keeps that LocalProgressRepository as progress, and gives ListAchievements, whose goals live in layer 1, and loadProgress(), the one LoadProgress of every game (#181, #410), and listLevels(), the one ListLevels of the level selector, which returns a LevelList (#173, #307); it implements ScreenServices, the closed interface of the screens (#411); over the same store it creates one LocalAchievementCounterRepository and gives it to CountMoveEvent, which the counter listener of the bus calls (#363, #557), and to ListAchievements (#364);
 it creates the one SessionManager in layer 3 for Register and Login (#45) and gives it to LocalProgressRepository, which implements ProgressRepository and AnonymousProgress and keeps one queue per key, and with the store it gives Register and Login that repository in its anonymous role and the id of each game, so a sign-in merges the anonymous progress (#46);
 it creates the one ApiDtoMapper and ApiProgressGateway over ApiClient as ProgressApi, builds SyncProgress once through decorate() over SessionManager, LocalProgressRepository and that gateway, and gives it to the FinishGame of each game session and to Register and Login (#46, #518);
 for the leaderboards it creates ApiLeaderboardGateway over ApiClient as LeaderboardApi with the same mapper and builds GetGlobalLeaderboard and GetLevelLeaderboard through decorate() for the LeaderboardPresenter of leaderboardPresenter() (#47); the planned AudioManager gets a single scope the same way](classes/views/ad-4-wiring.png)
@@ -332,7 +331,7 @@ One use case can cross every layer. [flows.md](flows.md) follows one call throug
 
 ### Flow 1: apply a move
 
-![ApplyMove flow: GameScreen in layer 4; GamePresenter, StateMapper, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, ApplyMoveRequest, MoveResult and the GameRepository port in layer 2; GameEngine, IGameRules and Board in layer 1](classes/views/flow-1-apply-move.png)
+![ApplyMove flow: GameScreen in layer 4; GamePresenter, StateMapper, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, ApplyMoveRequest, MoveResult and the GameRepository and ContinueOffer ports in layer 2; GameEngine, IGameRules and Board in layer 1](classes/views/flow-1-apply-move.png)
 
 ### Flow 2: save progress
 
@@ -607,12 +606,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     So the hexagon has six slide buttons and the square four, and each button names its way with a compass text.
     The controls read only the compass name and the angle of each way, a `ScreenWay`.
     A press sends a `MergeIntent` with the compass name, and `MergeMoveMapper` keeps the `SlideWay` pairs and gives the `Slide` of that name (#405).
-    When the payload says that a merge made the target tile, a prompt offers to continue, as in 2048 (A3).
-    The rules never answer a victory for Merge, so the prompt reads the flag of the payload, not the outcome.
-    The flag stays true while the game goes on, so the prompt opens once.
+    When a slide makes the target tile, a prompt offers to continue, as in 2048 (A3).
+    The rules never answer a victory for Merge, so `ApplyMove` computes the offer, an application rule (MER-13, #578, decision 29).
+    The registered game of Merge gives its `ContinueOffer` over `MergeSnapshot.hasReachedTarget()` in `registered-games.ts`, and no other game has one.
+    The view model carries the offer of the answer, the prompt opens when it is there, and the controls keep only whether the player closed it.
+    While the prompt is open, the controls play no slide, so a key of the web page cannot answer the offer for the player.
     Since #179 an undo button below the ring takes back the last slide through `undo()`, and it takes no press while no slide can go back.
     The controls draw no redo button, because Merge never redoes (decision 4).
-    An undo of the slide that made the target gives the flag back as false, and the controls forget that the player continued: the game is again before its first target, so the prompt opens again when a merge makes the target again.
+    An undo of the slide that made the target gives the flag back as false, and `UndoMove` never offers: the game is again before its first target, so the same slide offers again with no stored value.
     `registeredGames()` gives the Merge parts with `mergeScreen(figure)`.
     Since #292 a swipe anywhere on the board plays a slide too, and on the web the arrow keys and the keys Q, E, Z and C play one.
     `nearestWay(ways, angle)` in `merge-slide-ways.ts` gives the way whose angle on the screen is nearest to an angle, the first of two equally near ways clockwise from the north, so each figure answers with its own ways and no code branches on the figure.
@@ -731,7 +732,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Views 4.3 and 4.4.
     Since #162, `CompositionRoot` lives in `src/infrastructure/composition-root.ts` (S3-06 in #151, «Propuesta, pendiente del equipo»), and Q9 can still move it.
     It is the only module that imports from every layer, and `app/_layout.tsx` only calls it through `CompositionRootProvider`.
-    It takes a `RootDrivers` with a `Clock` and a `Logger`: the app gets `SystemClock` and `ConsoleLogger`, and a test passes its own.
+    It takes a `RootDrivers` with a `Clock` and a `Logger`: the app gets `SystemClock` and `ConsoleLogger` of layer 3, and a test passes its own.
     From the clock it builds `SeededRandomSource`, the one `RandomSource` of the root, and `registeredGames()` gives it to `LinesFactory`, `MergeFactory` and the `SortFactory` of every Sort level.
     Each of them draws a new `Seed` from it in each match (#417, decision 25).
     It also builds `SequentialMatchIds`, the one id generator of `MatchId` (decision 52).
@@ -990,6 +991,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #557 the listener loads and saves no counters: it gives each event that counts to the use case `CountMoveEvent` of layer 2 (decision 57).
     Since #412 the app has no `NullGameEventPublisher`: a root with no store builds the bus with no listener, and that bus already gives each event to no listener.
     `KeyValueStore` is an interface of layer 3 that the local repositories use.
+    `LogSink` is one too: `ConsoleLogger`, the adapter of the `Logger` port, writes through it, and the global `console` of the platform fits it (#437).
     Layer 4 implements the three engine interfaces, `KeyValueStore` and, with `ApiClient`, the transport interface `HealthApi` of `src/adapters/api/` (#404): `SystemClock`, `SeededRandomSource` and `SequentialMatchIds` exist since #162.
     `DeviceKeyValueStore` exists since #155: it keeps each value on the device with `@react-native-async-storage/async-storage` (S3-01 in #151, «Propuesta, pendiente del equipo»), and it gives `undefined` for a key with no value.
     `SystemClock` builds the `ClockReading` of each reading.
@@ -1162,6 +1164,12 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `moveResultOf()` only copies `view()`, and the state type sets `TView` through `ViewOf<TState>`, which reads the photo type `SnapshotOf<TState>`.
     So the use cases stay blind to the variant (rule `application-no-variants`), and `IVariantFactory` does not change.
     The `hasUndo` flag says whether the variant has undo at all, because a false `canUndo` cannot separate «no undo» from «undo used».
+    `MoveResult.offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
+    `ApplyMove` takes an optional `ContinueOffer<TSnapshot>` port with one query, `isDueIn(photo)`, and the default is never due.
+    It asks it for the photo before and after an accepted turn, and the answer offers when the query turns from false to true.
+    `StartGame`, `UndoMove` and `RedoMove` never offer.
+    Only Hexa Merge has this offer (statement §1.4), so the root gives it from the registry entry of Merge, and the generic engine names no variant (statement §3.1).
+    No file of `src/domain/` holds the offer: on paper the game only marks the target as reached (MER-12).
     `MoveResult.elapsedMs` exists only for a timed game: `moveResultOf()` copies `GameEngine.elapsedTime()` when it builds the response, so a timed variant gets it and the others have no such field (#157).
     `moveResultOf()` and `UndoMove` call only the root (#234): `moveResultOf()` asks `canUndo()`, `canRedo()` and `offersUndo()` for the three flags, and a variant has `hasUndo` when its factory gives a history.
     `MoveResult` keeps its fields and their values.
@@ -1305,7 +1313,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A success can carry failed deliveries, as `ApplyMove` does when its publisher throws (decision 29).
     Then the one entry is a `"success"` entry that also carries them in `failedDeliveries`.
     `logEntryOf()` copies the field `failedDeliveries` from the value of any success, so `LoggingAspect` names no use case and no response type.
-    `ConsoleLogger`, the adapter in layer 4, writes the text, and it ends the line of a measured call with ` in <n> ms`.
+    `ConsoleLogger`, the adapter in layer 3 (#437), writes the text through its `LogSink`, and it ends the line of a measured call with ` in <n> ms`.
     In the class of 2026-11-02 the professor said that a message parameter makes the caller build the message, and that the message belongs in the implementation of the port, a secondary adapter.
     So no use case and no aspect formats a message.
     View 3.1 and the map of Part 3.

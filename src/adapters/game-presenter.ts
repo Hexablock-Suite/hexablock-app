@@ -35,6 +35,9 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // which of them to show.
   readonly undo?: { readonly label: string; readonly enabled: boolean };
   readonly redo?: { readonly label: string; readonly enabled: boolean };
+  // It exists only when the answer offers to continue (MER-13, #578). A later success without
+  // an offer clears it. A failure keeps it, as it keeps the board.
+  readonly offersToContinue?: true;
   // The text of the last failure of a use case. A later success clears it.
   readonly error?: string;
   // The variant data for the screen. It exists after the first answer of `StartGame`.
@@ -201,6 +204,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
         ? {}
         : { time: { label: this.texts['play.time'], value: clockText(response.elapsedMs) } }),
       ...this.historyOf(response),
+      ...(response.offersToContinue === undefined ? {} : { offersToContinue: true }),
     };
   }
 
