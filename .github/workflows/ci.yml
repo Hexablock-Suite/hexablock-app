@@ -92,7 +92,9 @@ jobs:
           fi
       # hexablock-api is private, and the default token reads only this
       # repository. The GitHub App of the organization gives a token that reads
-      # the contents of hexablock-api and nothing else.
+      # the contents of hexablock-api and nothing else. The self-hosted runners
+      # keep the work folder, so persist-credentials: false keeps the token out
+      # of .git/config after the checkout.
       - name: create a token that reads hexablock-api
         id: api-token
         uses: actions/create-github-app-token@v3
@@ -107,8 +109,6 @@ jobs:
           ref: ${{ env.API_REF != '' && env.API_REF || 'main' }}
           path: hexablock-api
           token: ${{ steps.api-token.outputs.token }}
-          # The self-hosted runners keep the work folder, so the token does
-          # not stay in .git/config after the checkout.
           persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
