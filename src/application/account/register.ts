@@ -1,4 +1,5 @@
-import { keptSession, type AccountGateway } from '../ports/account-gateway';
+import type { AccountGateway } from '../ports/account-gateway';
+import { keptSession } from './kept-session';
 import type { AnonymousMerge } from '../ports/anonymous-progress';
 import type { Credentials } from '../ports/credentials';
 import { FailureCode, type Result } from '../result';
