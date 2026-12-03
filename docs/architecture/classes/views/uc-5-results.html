@@ -76,8 +76,8 @@
           whose code is one literal of the FailureCode enumeration, and ApplyMove building
           MoveResult, the plain response model with the occupied cells, the free spaces, score,
           outcome, undo flags and variant payload of a game. Since #529 MoveResult also holds the
-          optional saveFailure, a failed write of the saved game of a game with no levels, and the
-          optional sync, the pending sync of a left score.
+          optional saveFailure, a failed write of the saved game of a game, and the optional sync,
+          the pending sync of a left score.
         </desc>
         <defs>
           <marker
@@ -930,8 +930,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            A game with no levels fills saveFailure, a failed write of its saved game, and sync, the
-            pending sync of a left score (#529).
+            A game with a saved game fills saveFailure, a failed write of it. Only a game with no
+            levels fills sync, the pending sync of a left score (#529, #531).
           </text>
         </g>
       </svg>

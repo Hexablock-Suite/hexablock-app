@@ -1,7 +1,6 @@
 import type { GameId } from '../domain/shared/game-id';
 import type { RegisteredGame } from './game-registry';
 import { boardFigures, registeredGames } from './registered-games';
-import { SeededRandomSource } from './seeded-random-source';
 import { SystemClock } from './system-clock';
 
 // The ids of the games of every board figure, in the order of the figures and of the registry.
@@ -20,13 +19,11 @@ export function levelRouteIds(): string[] {
 }
 
 // The text of the id of each registered game that `keep` accepts, over every board figure.
-// The export starts no game, so the games take the system clock and a random source from it,
-// as the composition root of the app does.
+// The export starts no game. The games take the system clock, as those of the composition root do.
 function routeIdsOf(keep: (game: RegisteredGame) => boolean): string[] {
   const clock = new SystemClock();
-  const random = SeededRandomSource.fromClock(clock);
   const ids = boardFigures().flatMap((figure) =>
-    registeredGames(figure, clock, random)
+    registeredGames(figure, clock)
       .filter(keep)
       .map(({ gameId }) => textOf(gameId)),
   );

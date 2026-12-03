@@ -7,6 +7,7 @@ import type { MergeTile } from '../../../../src/domain/variants/hexa-merge/merge
 import type { NewTile } from '../../../../src/domain/variants/hexa-merge/new-tile';
 import type { Slide } from '../../../../src/domain/variants/hexa-merge/slide';
 import { gameUseCases, valueOf } from '../../application/game-use-cases';
+import { seededRandom } from '../../engine/step-random';
 import { firstValidMove } from '../../engine/variant-game';
 import { mergeFactory, mergeStateOf } from '../../variants/hexa-merge/merge-game';
 import { TestingApi } from '../testing-api';
@@ -28,8 +29,8 @@ function drawsOf(source: IPieceSource<NewTile<MergeTile>>): NewTile<MergeTile>[]
 }
 
 function openMerge(seed: number) {
-  const factory = mergeFactory(seed);
-  return { factory, ...gameUseCases(factory) };
+  const factory = mergeFactory();
+  return { factory, ...gameUseCases(factory, undefined, undefined, seededRandom(seed)) };
 }
 
 // One slide of a Merge game, its undo and the same slide again (issue #495).

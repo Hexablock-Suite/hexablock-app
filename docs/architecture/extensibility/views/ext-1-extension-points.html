@@ -63,7 +63,7 @@
       <p class="eyebrow">Extensibility diagram · View 1 · Statement §4.3</p>
       <h1>The engine in the center and the interfaces a fifth variant implements</h1>
       <svg
-        viewBox="0 0 1040 1718"
+        viewBox="0 0 1040 1734"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ext-1-extension-points-title ext-1-extension-points-desc"
@@ -84,7 +84,8 @@
           IScoringPolicy, one line per kind for every variant. No line touches a frame or a package.
           GameEngine keeps its IGameRules as rules and its IScoringPolicy as scoring: two uses with
           the attribute name and its multiplicity. No box carries a role label of a pattern: a
-          footnote names the pattern of each extension point.
+          footnote names the pattern of each extension point. Since issue 530 createPieceSource()
+          and createInitialState() take the RandomDraw of the game, and a game adds one MoveCodec.
         </desc>
         <defs>
           <marker
@@ -1079,7 +1080,7 @@
           + createRules(): IGameRules
         </text>
         <text x="80" y="712" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createPieceSource(): IPieceSource [0..1]
+          + createPieceSource(draw): IPieceSource [0..1]
         </text>
         <text x="80" y="728" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createScoring(): IScoringPolicy
@@ -1097,7 +1098,7 @@
           + createInitialState(matchId: MatchId, stateId:
         </text>
         <text x="88" y="808" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GameStateId, boardId: BoardId): TState
+          GameStateId, boardId: BoardId, draw): TState
         </text>
         <text x="80" y="824" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createHistory(): MoveHistory [0..1]
@@ -1305,10 +1306,10 @@
           + withTopology(topology: TopologyId): ILevelBuilder
         </text>
         <text x="80" y="930" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + withSection(section: unknown): ILevelBuilder
-        </text>
-        <text x="80" y="946" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           + build(): TLevel
+        </text>
+        <text x="80" y="946" fill="#7d8a94" font-size="9" font-family="'IBM Plex Mono', monospace">
+          each builder adds a step per part (#525)
         </text>
         <text x="80" y="962" fill="#7d8a94" font-size="9" font-family="'IBM Plex Mono', monospace">
           only variants with levels
@@ -2202,6 +2203,16 @@
         </text>
         <text
           x="24"
+          y="1604"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A game also adds one MoveCodec in layer 3 for its saved game, and a section reader when it
+          has levels (#525). Its factory takes each game from one RandomDraw (#530, #531).
+        </text>
+        <text
+          x="24"
           y="1476"
           fill="#5b6873"
           font-size="11"
@@ -2291,15 +2302,15 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1612"
+          y1="1628"
           x2="1016"
-          y2="1612"
+          y2="1628"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1630"
+          y="1646"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2309,9 +2320,9 @@
         </text>
         <line
           x1="24"
-          y1="1652"
+          y1="1668"
           x2="52"
-          y2="1652"
+          y2="1668"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -2319,7 +2330,7 @@
         />
         <text
           x="60"
-          y="1656"
+          y="1672"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2328,16 +2339,16 @@
         </text>
         <line
           x1="144"
-          y1="1652"
+          y1="1668"
           x2="172"
-          y2="1652"
+          y2="1668"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ext1-open)"
         />
         <text
           x="180"
-          y="1656"
+          y="1672"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2346,16 +2357,16 @@
         </text>
         <line
           x1="424"
-          y1="1652"
+          y1="1668"
           x2="452"
-          y2="1652"
+          y2="1668"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#ext1-triangle)"
         />
         <text
           x="460"
-          y="1656"
+          y="1672"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2364,7 +2375,7 @@
         </text>
         <rect
           x="520"
-          y="1690"
+          y="1706"
           width="12"
           height="5"
           rx="1"
@@ -2374,7 +2385,7 @@
         />
         <rect
           x="520"
-          y="1694"
+          y="1710"
           width="28"
           height="12"
           rx="2"
@@ -2384,7 +2395,7 @@
         />
         <text
           x="556"
-          y="1703"
+          y="1719"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2393,7 +2404,7 @@
         </text>
         <rect
           x="776"
-          y="1694"
+          y="1710"
           width="28"
           height="12"
           rx="2"
@@ -2403,7 +2414,7 @@
         />
         <text
           x="812"
-          y="1703"
+          y="1719"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2412,7 +2423,7 @@
         </text>
         <rect
           x="24"
-          y="1670"
+          y="1686"
           width="28"
           height="12"
           rx="2"
@@ -2422,7 +2433,7 @@
         />
         <text
           x="60"
-          y="1679"
+          y="1695"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2431,7 +2442,7 @@
         </text>
         <rect
           x="264"
-          y="1670"
+          y="1686"
           width="28"
           height="12"
           rx="2"
@@ -2441,7 +2452,7 @@
         />
         <text
           x="300"
-          y="1679"
+          y="1695"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2450,7 +2461,7 @@
         </text>
         <rect
           x="520"
-          y="1670"
+          y="1686"
           width="28"
           height="12"
           rx="2"
@@ -2460,7 +2471,7 @@
         />
         <text
           x="556"
-          y="1679"
+          y="1695"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2469,7 +2480,7 @@
         </text>
         <rect
           x="776"
-          y="1670"
+          y="1686"
           width="28"
           height="12"
           rx="2"
@@ -2480,7 +2491,7 @@
         />
         <text
           x="812"
-          y="1679"
+          y="1695"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2489,7 +2500,7 @@
         </text>
         <rect
           x="24"
-          y="1694"
+          y="1710"
           width="28"
           height="12"
           rx="2"
@@ -2500,7 +2511,7 @@
         />
         <text
           x="60"
-          y="1703"
+          y="1719"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2509,7 +2520,7 @@
         </text>
         <rect
           x="264"
-          y="1694"
+          y="1710"
           width="28"
           height="12"
           rx="2"
@@ -2520,7 +2531,7 @@
         />
         <text
           x="300"
-          y="1703"
+          y="1719"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"

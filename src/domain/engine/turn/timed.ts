@@ -13,4 +13,7 @@ export interface ITimed {
   pause(): void;
   // Starts the clock again after a pause. A timer with no pause ignores it.
   resume(): void;
+  // Makes the time of play `time` now, and the clock goes on from it (#531). A timer that does
+  // not run ignores it. A continued game uses it, so the time of a replay does not count.
+  goOnFrom(time: ElapsedTime): void;
 }

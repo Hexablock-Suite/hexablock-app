@@ -1,0 +1,62 @@
+{
+  "record": {
+    "version": 3,
+    "pendingScore": 16,
+    "draw": 0.27055720752105117,
+    "actions": [
+      {
+        "move": "east"
+      },
+      {
+        "move": "east"
+      },
+      {
+        "move": "east"
+      },
+      {
+        "move": "east"
+      },
+      {
+        "move": "east"
+      },
+      "undo",
+      {
+        "move": "east"
+      },
+      {
+        "move": "east"
+      },
+      {
+        "move": "east"
+      },
+      {
+        "move": "west"
+      },
+      {
+        "move": "east"
+      },
+      {
+        "move": "east"
+      }
+    ],
+    "score": 16,
+    "occupiedSpaces": 9
+  },
+  "board": {
+    "cells": [
+      "[[0,-1],{\"value\":2}]",
+      "[[0,1],{\"value\":2}]",
+      "[[0,2],{\"value\":4}]",
+      "[[1,-2],{\"value\":2}]",
+      "[[1,0],{\"value\":2}]",
+      "[[1,1],{\"value\":8}]",
+      "[[2,-1],{\"value\":2}]",
+      "[[2,-2],{\"value\":4}]",
+      "[[2,0],{\"value\":4}]"
+    ],
+    "score": 16,
+    "payload": {
+      "targetReached": false
+    }
+  }
+}

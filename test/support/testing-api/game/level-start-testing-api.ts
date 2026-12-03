@@ -5,13 +5,10 @@ import type { BoardState } from '../../../../src/domain/engine/board/board-state
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
-import { fitLevelVariant } from '../../../../src/domain/variants/hexa-fit/fit-level-variant';
-import { sortLevelVariant } from '../../../../src/domain/variants/hexa-sort/sort-level-variant';
 import { valueOf } from '../../application/game-use-cases';
 import { GameLevelRepositoryDouble } from '../../doubles/game-level-repository-double';
 import { GameProgressDouble } from '../../doubles/game-progress-double';
 import { ManualClock } from '../../engine/manual-clock';
-import { seededRandom } from '../../engine/step-random';
 import { startVariant } from '../../engine/variant-game';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { LevelFileMother, type LevelFile } from '../../mothers/level-file-mother';
@@ -22,6 +19,7 @@ import { viewData } from '../../variants/view-data';
 import { TestingApi } from '../testing-api';
 import { levelGameOver, type LevelGameParts } from '../wiring/game-wiring';
 import { fitFactoryOf, sortFactoryOf } from './level-factories';
+import { fitLevels, sortLevels } from './level-variants';
 
 type Started = MoveResult<unknown, unknown, unknown>;
 
@@ -101,7 +99,7 @@ export class LevelStartTestingApi extends TestingApi<Started> {
   }
 
   givenASortGame(): this {
-    const variant = sortLevelVariant(new HexGeometry(), seededRandom(1), new ManualClock());
+    const variant = sortLevels(new HexGeometry(), new ManualClock());
     this.progress = GameProgressDouble.withWon(GameIdMother.sort());
     this.build = () =>
       levelHandle({
@@ -209,7 +207,7 @@ export class LevelStartTestingApi extends TestingApi<Started> {
   }
 
   private fitGame(): this {
-    const variant = fitLevelVariant(new HexGeometry(), this.clock);
+    const variant = fitLevels(new HexGeometry(), this.clock);
     this.build = () =>
       levelHandle({
         gameId: GameIdMother.fit(),

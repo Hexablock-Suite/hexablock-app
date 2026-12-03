@@ -1,8 +1,9 @@
 import type { LevelRepository } from '../../../src/application/ports/level-repository';
-import { LevelDefinition } from '../../../src/domain/progress/level-definition';
+import type { LevelDefinition } from '../../../src/domain/progress/level-definition';
 import type { LevelId } from '../../../src/domain/progress/level-id';
 import type { GameId } from '../../../src/domain/shared/game-id';
 import type { LevelFile } from '../mothers/level-file-mother';
+import { levelDefinitionOf } from '../../../src/adapters/level-file-section';
 
 // A double of the `LevelRepository` port in which a newer copy of a level can arrive (#523).
 // A newer copy takes the place of the copy with the same level id, as the joined list of the
@@ -13,17 +14,17 @@ export class ArrivingLevelRepositoryDouble implements LevelRepository {
   private count = 0;
 
   constructor(files: readonly LevelFile[]) {
-    this.levels = files.map((file) => LevelDefinition.of(file));
+    this.levels = files.map((file) => levelDefinitionOf(file));
   }
 
   // The copy `file` is in each read from now on.
   arrive(file: LevelFile): void {
-    this.take(LevelDefinition.of(file));
+    this.take(levelDefinitionOf(file));
   }
 
   // The next read still gives the old copy. The copy `file` is in each read after it.
   arriveAfterTheNextRead(file: LevelFile): void {
-    this.arriving = LevelDefinition.of(file);
+    this.arriving = levelDefinitionOf(file);
   }
 
   reads(): number {

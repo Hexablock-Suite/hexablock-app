@@ -64,7 +64,7 @@
       <h1>Hexa Sort: stacks, cascades and levels</h1>
 
       <svg
-        viewBox="0 0 1140 1616"
+        viewBox="0 0 1140 1680"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="sort-title sort-desc"
@@ -73,31 +73,32 @@
         <desc id="sort-desc">
           Class diagram of the Hexa Sort variant in layer 1 showing SortFactory creating the
           SortRules and SortScoring strategies and holding a SortLevel that SortLevelBuilder builds
-          from the topology and the section of a level file: the radius of the board region, the
-          goals, the piece source and the star thresholds, each turned into its value object. The
-          builder holds a GeometryFactory and refuses a topology of another family. SortLevel is a
-          value object with private fields: the size of its board region, its goal and the data of
-          its piece source, which is the seed with its colors, the colors alone or the fixed list of
-          stacks, and the thresholds of its stars, which it counts for LevelProgress as an
-          IStarsByMoves, the star rule by moves (issue 424). SortStarThreshold implements
-          IStarThreshold, so starsOf() counts the stars of a play. It holds no piece source, and
-          SortFactory builds a new source from that data for each game, with a new seed of its
-          RandomSource in each match for the default level. The source gives ColorStack draws, so
-          SortFactory binds TPiece to ColorStack. The diagram shows SortRules typed by SortState and
-          SortState holding ColorStack cells, each variant class marked with the engine interface it
-          implements and its binding. GoalCount is the value object of the goal of a level, and
-          ClearedStacks is the value object of the count of cleared stacks that the goal reads.
-          SortPlay holds the Moves of one won level in a private field, and SortStarThreshold tells
-          whether a play meets its limit: it gives the limit to isWithin() of the play. SortState is
-          a part of GameEngine: its own GameStateId is its identity, it keeps the MatchId of its
-          game, and it changes in place only through its business methods. TileCount is the value
-          object of the height of a stack: ColorStack gives it, and SortState keeps the TileCount of
-          each cleared stack. GoalRun is the value object of the top run that clears a stack:
-          SortRules keeps it, and ColorStack tells whether its top run reaches it (issue 524). It is
-          not a TileCount, so it gives no points. SortState keeps a tray of three slots, and
-          PlaceStack names a TraySlot of the tray and the cell that takes its stack (issue 353). A
-          seeded draw gives a stack of 2 to 6 tiles in 1 to 3 color runs (issue 352). SortFactory
-          also holds a Clock and gives each game a LevelTimer, which gives no star (issue 46).
+          from the topology that LevelDefinition gives it and from the size of the board region, the
+          goals, the piece source and the star thresholds that SortSectionReader of layer 3 gives to
+          its steps as value objects. The builder holds a GeometryFactory and refuses a topology of
+          another family. SortLevel is a value object with private fields: the size of its board
+          region, its goal and the data of its piece source, which is the seed with its colors, the
+          colors alone or the fixed list of stacks, and the thresholds of its stars, which it counts
+          for LevelProgress as an IStarsByMoves, the star rule by moves (issue 424).
+          SortStarThreshold implements IStarThreshold, so starsOf() counts the stars of a play. It
+          holds no piece source, and SortFactory builds a new source from that data for each game,
+          with the seed that the draw of each match picks for the default level. The source gives
+          ColorStack draws, so SortFactory binds TPiece to ColorStack. The diagram shows SortRules
+          typed by SortState and SortState holding ColorStack cells, each variant class marked with
+          the engine interface it implements and its binding. GoalCount is the value object of the
+          goal of a level, and ClearedStacks is the value object of the count of cleared stacks that
+          the goal reads. SortPlay holds the Moves of one won level in a private field, and
+          SortStarThreshold tells whether a play meets its limit: it gives the limit to isWithin()
+          of the play. SortState is a part of GameEngine: its own GameStateId is its identity, it
+          keeps the MatchId of its game, and it changes in place only through its business methods.
+          TileCount is the value object of the height of a stack: ColorStack gives it, and SortState
+          keeps the TileCount of each cleared stack. GoalRun is the value object of the top run that
+          clears a stack: SortRules keeps it, and ColorStack tells whether its top run reaches it
+          (issue 524). It is not a TileCount, so it gives no points. SortState keeps a tray of three
+          slots, and PlaceStack names a TraySlot of the tray and the cell that takes its stack
+          (issue 353). A seeded draw gives a stack of 2 to 6 tiles in 1 to 3 color runs (issue 352).
+          SortFactory also holds a Clock and gives each game a LevelTimer, which gives no star
+          (issue 46).
         </desc>
         <defs>
           <marker
@@ -158,7 +159,7 @@
           x="24"
           y="24"
           width="1092"
-          height="1280"
+          height="1328"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -227,7 +228,7 @@
           x="48"
           y="240"
           width="440"
-          height="632"
+          height="680"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -450,16 +451,16 @@
         </text>
         <!-- SortState keeps its ClearedStacks as goalsDone: use -->
         <path
-          d="M 520 900 L 488 900 L 488 1100"
+          d="M 520 900 L 500 900 L 500 1148"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#sort-open)"
         />
-        <rect x="437" y="1083" width="57" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="449" y="1131" width="57" height="12" rx="2" fill="#f9f4dc" />
         <text
-          x="492"
-          y="1092"
+          x="504"
+          y="1140"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -470,7 +471,7 @@
         </text>
         <!-- SortLevel keeps each SortStarThreshold in stars: use. The line of the builder shares the end of this line -->
         <path
-          d="M 64 560 L 40 560 L 40 892 L 290 892 L 290 928"
+          d="M 64 560 L 40 560 L 40 940 L 290 940 L 290 976"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -478,16 +479,16 @@
         />
         <!-- SortLevelBuilder keeps each SortStarThreshold of its level in stars: use -->
         <path
-          d="M 290 842 L 290 928"
+          d="M 290 890 L 290 976"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#sort-open)"
         />
-        <rect x="293" y="907" width="38" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="293" y="955" width="38" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="295"
-          y="916"
+          y="964"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -496,10 +497,10 @@
           stars
           <tspan font-weight="600">*</tspan>
         </text>
-        <rect x="976" y="969" width="33" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="976" y="1001" width="33" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="978"
-          y="978"
+          y="1010"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -573,9 +574,6 @@
           - level: SortLevel
         </text>
         <text x="80" y="206" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - random: RandomSource
-        </text>
-        <text x="80" y="219" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - clock: Clock
         </text>
 
@@ -989,7 +987,7 @@
           x="64"
           y="620"
           width="408"
-          height="222"
+          height="270"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1033,9 +1031,18 @@
           + withTopology(topology: TopologyId): SortLevelBuilder&lt;TCoord&gt;
         </text>
         <text x="80" y="818" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + withSection(section: unknown): SortLevelBuilder&lt;TCoord&gt;
+          + withBoardSize(size: RegionSize): SortLevelBuilder&lt;TCoord&gt;
         </text>
         <text x="80" y="834" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + withGoals(goals: GoalCount): SortLevelBuilder&lt;TCoord&gt;
+        </text>
+        <text x="80" y="850" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + withSource(source: SortLevelSource): SortLevelBuilder&lt;TCoord&gt;
+        </text>
+        <text x="80" y="866" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + withStars(stars: SortStarThreshold[]): SortLevelBuilder&lt;TCoord&gt;
+        </text>
+        <text x="80" y="882" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + build(): SortLevel
         </text>
 
@@ -1071,9 +1078,9 @@
         >
           BoardState‹ColorStack, TCoord›
         </text>
-        <line x1="80" y1="842" x2="80" y2="858" stroke="#17212a" stroke-width="1" />
-        <circle cx="80" cy="863" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="91" y="866" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="80" y1="890" x2="80" y2="906" stroke="#17212a" stroke-width="1" />
+        <circle cx="80" cy="911" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="91" y="914" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ILevelBuilder‹SortLevel›
         </text>
         <line x1="440" y1="272" x2="440" y2="256" stroke="#17212a" stroke-width="1" />
@@ -1092,7 +1099,7 @@
         <!-- Class: ClearedStacks (value object, decision 42) -->
         <rect
           x="240"
-          y="1100"
+          y="1148"
           width="264"
           height="176"
           rx="6"
@@ -1100,10 +1107,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="240" y1="1148" x2="504" y2="1148" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="240" y1="1196" x2="504" y2="1196" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="372"
-          y="1118"
+          y="1166"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1114,7 +1121,7 @@
         </text>
         <text
           x="372"
-          y="1136"
+          y="1184"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1125,17 +1132,17 @@
         </text>
         <text
           x="256"
-          y="1164"
+          y="1212"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           - value: number
         </text>
-        <line x1="240" y1="1172" x2="504" y2="1172" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="240" y1="1220" x2="504" y2="1220" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="256"
-          y="1188"
+          y="1236"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1145,7 +1152,7 @@
         </text>
         <text
           x="256"
-          y="1204"
+          y="1252"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1154,7 +1161,7 @@
         </text>
         <text
           x="256"
-          y="1220"
+          y="1268"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1163,7 +1170,7 @@
         </text>
         <text
           x="256"
-          y="1236"
+          y="1284"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1172,7 +1179,7 @@
         </text>
         <text
           x="256"
-          y="1252"
+          y="1300"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1181,7 +1188,7 @@
         </text>
         <text
           x="267"
-          y="1268"
+          y="1316"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1191,7 +1198,7 @@
         <!-- Class: SortPlay (value object, decision 42, private field) -->
         <rect
           x="48"
-          y="1100"
+          y="1148"
           width="176"
           height="160"
           rx="6"
@@ -1199,10 +1206,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="48" y1="1148" x2="224" y2="1148" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="1196" x2="224" y2="1196" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="136"
-          y="1118"
+          y="1166"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1213,7 +1220,7 @@
         </text>
         <text
           x="136"
-          y="1136"
+          y="1184"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1222,13 +1229,13 @@
         >
           SortPlay
         </text>
-        <text x="64" y="1164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="1212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - moves: Moves
         </text>
-        <line x1="48" y1="1172" x2="224" y2="1172" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="1220" x2="224" y2="1220" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="64"
-          y="1188"
+          y="1236"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1236,22 +1243,22 @@
         >
           + of(moves: Moves): SortPlay
         </text>
-        <text x="64" y="1204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="1252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: SortPlay):
         </text>
-        <text x="75" y="1220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="75" y="1268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           boolean
         </text>
-        <text x="64" y="1236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="1284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isWithin(maxMoves: Moves):
         </text>
-        <text x="75" y="1252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="75" y="1300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           boolean
         </text>
         <!-- Class: SortStarThreshold (value object, decision 42) -->
         <rect
           x="48"
-          y="928"
+          y="976"
           width="264"
           height="128"
           rx="6"
@@ -1259,10 +1266,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="48" y1="976" x2="312" y2="976" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="1024" x2="312" y2="1024" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="180"
-          y="946"
+          y="994"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1273,7 +1280,7 @@
         </text>
         <text
           x="180"
-          y="964"
+          y="1012"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1282,13 +1289,13 @@
         >
           SortStarThreshold
         </text>
-        <text x="64" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="1040" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - maxMoves: Moves
         </text>
-        <line x1="48" y1="1000" x2="312" y2="1000" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="1048" x2="312" y2="1048" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="64"
-          y="1016"
+          y="1064"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1296,16 +1303,22 @@
         >
           + of(maxMoves: Moves): SortStarThreshold
         </text>
-        <text x="64" y="1032" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="1080" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: SortStarThreshold): boolean
         </text>
-        <text x="64" y="1048" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="1096" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isMetBy(play: SortPlay): boolean
         </text>
         <!-- Lollipop: SortStarThreshold implements IStarThreshold of the progress folder (issue 424) -->
-        <line x1="312" y1="992" x2="324" y2="992" stroke="#17212a" stroke-width="1" />
-        <circle cx="329" cy="992" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="340" y="995" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="312" y1="1040" x2="324" y2="1040" stroke="#17212a" stroke-width="1" />
+        <circle cx="329" cy="1040" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text
+          x="340"
+          y="1043"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           IStarThreshold‹SortPlay›
         </text>
         <!-- Class: GoalCount (value object) -->
@@ -1370,7 +1383,7 @@
           x="844"
           y="700"
           width="256"
-          height="256"
+          height="288"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1450,13 +1463,19 @@
         <text x="871" y="948" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           boolean
         </text>
+        <text x="860" y="964" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver:
+        </text>
+        <text x="871" y="980" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          PlaceStackReceiver&lt;TCoord&gt;): void
+        </text>
 
         <!-- PlaceStack keeps the TraySlot it names as slot: use with role and multiplicity (decision 23) -->
         <line
           x1="972"
-          y1="956"
+          y1="988"
           x2="972"
-          y2="984"
+          y2="1016"
           stroke-width="1"
           marker-end="url(#sort-open)"
           stroke="#5b6873"
@@ -1465,9 +1484,9 @@
         <!-- Class: TraySlot (value object, issue 353) -->
         <rect
           x="844"
-          y="984"
+          y="1016"
           width="256"
-          height="180"
+          height="212"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1475,15 +1494,15 @@
         />
         <line
           x1="844"
-          y1="1032"
+          y1="1064"
           x2="1100"
-          y2="1032"
+          y2="1064"
           stroke="rgba(23,33,42,0.22)"
           stroke-width="1"
         />
         <text
           x="972"
-          y="1002"
+          y="1034"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1494,7 +1513,7 @@
         </text>
         <text
           x="972"
-          y="1020"
+          y="1052"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1505,7 +1524,7 @@
         </text>
         <text
           x="860"
-          y="1048"
+          y="1080"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1514,15 +1533,15 @@
         </text>
         <line
           x1="844"
-          y1="1056"
+          y1="1088"
           x2="1100"
-          y2="1056"
+          y2="1088"
           stroke="rgba(23,33,42,0.22)"
           stroke-width="1"
         />
         <text
           x="860"
-          y="1072"
+          y="1104"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1532,7 +1551,7 @@
         </text>
         <text
           x="860"
-          y="1088"
+          y="1120"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1541,7 +1560,7 @@
         </text>
         <text
           x="860"
-          y="1104"
+          y="1136"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1550,7 +1569,7 @@
         </text>
         <text
           x="871"
-          y="1120"
+          y="1152"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1559,7 +1578,7 @@
         </text>
         <text
           x="860"
-          y="1136"
+          y="1168"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1568,12 +1587,30 @@
         </text>
         <text
           x="860"
-          y="1152"
+          y="1184"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + emptySlot(): RangeError
+        </text>
+        <text
+          x="860"
+          y="1200"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + deliverTo(receiver:
+        </text>
+        <text
+          x="871"
+          y="1216"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          ValueReceiver&lt;number&gt;): void
         </text>
 
         <!-- Class: TileCount (value object, issue 232). It sits below SortState since #353. -->
@@ -1844,7 +1881,7 @@
           TCoord
         </text>
         <!-- The footnote and the legend sit below the zone, which grew by 100 and then by 144. It grew by 32 more for the delivery operation of ClearedStacks (#228). The footnote has one more line for TileCount (#232). The zone grew by 40 more for the star thresholds of SortLevel (#156), and by 48 more for the fields of SortLevelBuilder (#167). SortLevel grew by 28 for seededEachMatch() (#417): its ILevelStars lollipop moved to its top edge, and SortLevelBuilder moved down by 12. The lollipop names IStarsByMoves since #424, and SortStarThreshold has an IStarThreshold lollipop on its right edge. -->
-        <g transform="translate(0 568)">
+        <g transform="translate(0 616)">
           <!-- Footnote: classes the budget leaves out -->
           <text
             x="24"
@@ -1875,8 +1912,9 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            LevelDefinition (Part 1, view 5) directs the builder: withTopology(), then withSection()
-            with the section of the level file. An adapter reads the file (decision 24).
+            LevelDefinition (Part 1, view 5) directs the builder: withTopology(), then
+            SortSectionReader of layer 3 gives each part of the level file to its step, then build()
+            (decision 24, #525).
           </text>
           <text
             x="24"
@@ -1885,8 +1923,9 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            withSection() turns the radius r into the RegionSize r + 1 and each number into its
-            value object. build() calls seeded() or fixed(), then withStars() (decision 15, D9).
+            SortSectionReader turns the radius r into the RegionSize r + 1 and each number into its
+            value object. build() calls seeded() or fixed(), then SortLevel.withStars() (decision
+            15).
           </text>
           <text
             x="24"
@@ -1972,8 +2011,18 @@
             does: TimedRulesDecorator wraps SortRules (Part 1, view 7). The time gives no star
             (D22).
           </text>
+          <text
+            x="24"
+            y="952"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Since #531 PlaceStack gives its slot and its cell to a PlaceStackReceiver, and TraySlot
+            its index. SortMoveCodec saves them (view 4.5).
+          </text>
           <!-- Legend: it moved down by 32 for the two notes of #352 and #353. -->
-          <g transform="translate(0 32)">
+          <g transform="translate(0 48)">
             <line
               x1="24"
               y1="928"

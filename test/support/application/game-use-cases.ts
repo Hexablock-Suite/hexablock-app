@@ -14,9 +14,11 @@ import type { GameId } from '../../../src/domain/shared/game-id';
 import { TopologyId } from '../../../src/domain/shared/topology-id';
 import type { LevelDefinition } from '../../../src/domain/progress/level-definition';
 import type { MatchIdGenerator } from '../../../src/domain/engine/factory/match-id-generator';
+import type { RandomSource } from '../../../src/domain/engine/random/random-source';
 import type { IVariantFactory } from '../../../src/domain/engine/factory/variant-factory';
 import { CountingMatchIds } from '../engine/match-id';
 import { gameIdOf } from '../engine/variant-game';
+import { seededRandom } from '../engine/step-random';
 import {
   applyMoveOver,
   redoMoveOver,
@@ -88,13 +90,16 @@ export function startGameOver<
   factories: GameFactories<TCell, TCoord, TMove, TState>,
   games: GameRepository<TCell, TCoord, TMove, TState>,
   gameId: GameId,
+  random: RandomSource = seededRandom(1),
 ): StartGame<TCell, TCoord, TMove, TState> {
-  return startGameWith({ factories, games, levels: noLevels, gameId, figure: TopologyId.hex });
+  const figure = TopologyId.hex;
+  return startGameWith({ factories, games, levels: noLevels, gameId, figure, random });
 }
 
 // The game use cases of one variant over one shared repository.
 // `ApplyMove` delivers the events of each turn to `events`. Its success carries each publisher
 // failure as a failed delivery (issues 132, 233 and #342).
+// `random` gives the draw of each new game. By default each game starts from the seed 1.
 // `ids` gives the id of each game that `StartGame` opens. The first state of each game
 // and its board take ids that `GameFactory` builds from that id (issue #236).
 export function gameUseCases<
@@ -107,6 +112,7 @@ export function gameUseCases<
   factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
   events: GameEventPublisher = new RecordingPublisher(),
   ids: MatchIdGenerator = new CountingMatchIds(),
+  random: RandomSource = seededRandom(1),
 ) {
   const games = new MemoryGameRepository<TCell, TCoord, TMove, TState>();
   return {
@@ -115,6 +121,7 @@ export function gameUseCases<
       factoriesOf(new GameFactory(gameIdOf(factory), factory, ids)),
       games,
       gameIdOf(factory),
+      random,
     ),
     applyMove: applyMoveOver(games, events),
     undoMove: undoMoveOver(games),

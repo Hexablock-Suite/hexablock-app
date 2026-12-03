@@ -5,6 +5,7 @@ import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
 import { MatchId } from '../../../../src/domain/engine/match-id';
 import { gameUseCases, valueOf } from '../../application/game-use-cases';
+import { seededDraw, seededRandom } from '../../engine/step-random';
 import { firstMoveOf, firstValidMove } from '../../engine/variant-game';
 import { fitFactory } from '../../variants/hexa-fit/fit-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
@@ -50,8 +51,13 @@ function referencesOf<
   TPiece,
 >(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
   return {
-    reference: factory.createInitialState(MATCH, STATE, BOARD),
-    other: factory.createInitialState(OTHER, GameStateId.of(OTHER), BoardId.of(OTHER)),
+    reference: factory.createInitialState(MATCH, STATE, BOARD, seededDraw(1)),
+    other: factory.createInitialState(
+      OTHER,
+      GameStateId.of(OTHER),
+      BoardId.of(OTHER),
+      seededDraw(1),
+    ),
   };
 }
 
@@ -90,8 +96,9 @@ export class StateIdentityTestingApi extends TestingApi<unknown> {
   private thrown: unknown;
 
   givenAStartedMergeGame(seed: number): this {
-    const factory = mergeFactory(seed);
-    const { games, startGame, applyMove } = gameUseCases(factory);
+    const factory = mergeFactory();
+    const random = seededRandom(seed);
+    const { games, startGame, applyMove } = gameUseCases(factory, undefined, undefined, random);
     const { reference, other } = referencesOf(factory);
     this.slides = async () => {
       const seen = [];
@@ -112,7 +119,7 @@ export class StateIdentityTestingApi extends TestingApi<unknown> {
     const factory = linesFactory();
     const { games, startGame } = gameUseCases(factory);
     this.startForeignState = () =>
-      games.running().start(factory.createInitialState(OTHER, STATE, BOARD));
+      games.running().start(factory.createInitialState(OTHER, STATE, BOARD, seededDraw(1)));
     this.occupied = () => games.running().snapshot().boardCopy().occupiedCells();
     this.belongsToItsMatch = () => games.running().snapshot().belongsTo(MATCH);
     return this.arrange(async () => void valueOf(await startGame.execute({})));

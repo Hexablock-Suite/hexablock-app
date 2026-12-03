@@ -12,6 +12,7 @@ import type { IProgressModel } from '../../progress/progress-model';
 import type { IGameRules } from '../turn/rules';
 import type { IScoringPolicy } from '../turn/scoring-policy';
 import type { IUndoable } from '../history/undo-capabilities';
+import type { RandomDraw } from '../random/random-draw';
 
 // Abstract Factory (statement §3.3, classes.md decision 31). One factory per variant
 // creates the whole family of its game: the rules, the scoring, the piece source,
@@ -21,6 +22,8 @@ import type { IUndoable } from '../history/undo-capabilities';
 // `isFor()` tells whether the factory builds a game, so the composition root finds the factory
 // of the chosen game and gives that id to `GameFactory` (issue #234).
 // `createPieceSource()` returns `undefined` for a variant with no piece source.
+// A source that draws a new seed in each match picks it with the draw of the match, `draw`
+// (#530). No factory draws a number itself, so the same draw gives the same source.
 // `TPiece` is the item of the source. It is a `Piece` by default.
 // Hexa Merge draws a new tile and its cell (`NewTile`), so it binds `TPiece` to that type.
 // `createRules()` gives the plain rules of the variant.
@@ -49,9 +52,14 @@ export interface IVariantFactory<
   createRules(): IGameRules<TMove, TState>;
   createTimer(matchId: MatchId): LevelTimer | undefined;
   createScoring(): IScoringPolicy<TState>;
-  createPieceSource(): IPieceSource<TPiece> | undefined;
+  createPieceSource(draw: RandomDraw): IPieceSource<TPiece> | undefined;
   createBoard(boardId: BoardId): Board<TCell, TCoord>;
-  createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId): TState;
+  createInitialState(
+    matchId: MatchId,
+    stateId: GameStateId,
+    boardId: BoardId,
+    draw: RandomDraw,
+  ): TState;
   createHistory(): IUndoable<TMove, SnapshotOf<TState>> | undefined;
   createProgressModel(): IProgressModel;
 }

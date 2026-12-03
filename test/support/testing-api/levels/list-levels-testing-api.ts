@@ -7,7 +7,6 @@ import type { ProgressRepository } from '../../../../src/application/ports/progr
 import type { Result } from '../../../../src/application/result';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import type { GameProgress } from '../../../../src/domain/progress/game-progress';
-import { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import type { LevelId } from '../../../../src/domain/progress/level-id';
 import type { GameResult } from '../../../../src/domain/progress/progress-model';
 import type { GameId } from '../../../../src/domain/shared/game-id';
@@ -24,6 +23,8 @@ import { BrokenProgressRepository } from '../saved-progress/broken-progress-repo
 import { TestingApi } from '../testing-api';
 import { listLevelsOver, saveProgressOver } from '../wiring/progress-wiring';
 import { rowOf, type Row } from './level-rows';
+import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
+import { FitSectionReader } from '../../../../src/adapters/fit-section-reader';
 
 type LevelFiles = NonNullable<ConstructorParameters<typeof BundledLevelRepository>[0]>;
 
@@ -69,7 +70,10 @@ async function laterFitIds(): Promise<string[]> {
 // The progress model of Fit that counts the stars with the thresholds of `fit-01`.
 function fit01Model() {
   const geometry = new HexGeometry();
-  const level = LevelDefinition.of(fitLevelFile()).buildWith(new FitLevelBuilder(geometry));
+  const level = levelDefinitionOf(fitLevelFile()).buildWith(
+    new FitLevelBuilder(geometry),
+    new FitSectionReader(geometry),
+  );
   return new FitFactory(geometry, level, new ManualClock()).createProgressModel();
 }
 

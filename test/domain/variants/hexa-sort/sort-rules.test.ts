@@ -31,7 +31,7 @@ import { BOARD_ID } from '../../../support/engine/entity-ids';
 import type { IScoringPolicy } from '../../../../src/domain/engine/turn/scoring-policy';
 import { playMove } from '../../../support/engine/play-move';
 import { startVariant } from '../../../support/engine/variant-game';
-import { seededRandom } from '../../../support/engine/step-random';
+import { seededDraw } from '../../../support/engine/step-random';
 import { ManualClock } from '../../../support/engine/manual-clock';
 
 // Issue #353, decision of 2026-11-24: Sort offers a tray of three stacks, as the team prototype.
@@ -328,8 +328,8 @@ describe('SortRules colors', () => {
 // The first `count` stacks that a new source of `level` gives.
 function drawnStacks(level: SortLevel, count: number): ColorStack[] {
   const found: ColorStack[] = [];
-  const factory = new SortFactory(new SquareGeometry(), level, seededRandom(1), new ManualClock());
-  for (const drawn of factory.createPieceSource()) {
+  const factory = new SortFactory(new SquareGeometry(), level, new ManualClock());
+  for (const drawn of factory.createPieceSource(seededDraw(1))) {
     if (found.length === count) break;
     found.push(drawn);
   }
@@ -391,12 +391,7 @@ describe('SortRules piece source (A4)', () => {
   it('should_offer_the_same_stacks_when_two_games_use_the_same_seed', () => {
     const level = seededLevel(7, ['red', 'blue', 'green']);
     const play = () => {
-      const factory = new SortFactory(
-        new SquareGeometry(),
-        level,
-        seededRandom(1),
-        new ManualClock(),
-      );
+      const factory = new SortFactory(new SquareGeometry(), level, new ManualClock());
       const { engine } = startVariant(factory);
       const tray = trayOf(engine.snapshot());
       playMove(engine, placeFrom(1, 0, 0));

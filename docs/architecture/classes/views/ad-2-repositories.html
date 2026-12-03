@@ -64,7 +64,7 @@
       <h1>Repositories: Adapter over storage and HTTP</h1>
 
       <svg
-        viewBox="0 0 1100 1792"
+        viewBox="0 0 1100 1872"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adrepos-title adrepos-desc"
@@ -93,7 +93,8 @@
           LevelRepository, whose unavailable() names the backend levels that break a rule (#307).
           Below them, LocalGameRepository inherits from InMemoryGameRepository and implements the
           SavedGame port, and LocalPendingScores implements PendingScores, both over KeyValueStore
-          (#529).
+          (#529). LocalGameRepository also implements ContinuableSavedGame and keeps the MoveCodec
+          of its game (issue 530).
         </desc>
         <defs>
           <marker
@@ -1352,7 +1353,7 @@
           x="24"
           y="1176"
           width="1052"
-          height="184"
+          height="236"
           rx="8"
           fill="#e2ebf8"
           stroke="rgba(29,78,216,0.40)"
@@ -1371,7 +1372,7 @@
         </text>
         <rect
           x="24"
-          y="1368"
+          y="1432"
           width="1052"
           height="96"
           rx="8"
@@ -1381,7 +1382,7 @@
         />
         <text
           x="40"
-          y="1388"
+          y="1452"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -1422,7 +1423,7 @@
           marker-end="url(#adrepos-triangle)"
         />
         <path
-          d="M468 1356 V1396"
+          d="M468 1404 V1460"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -1430,7 +1431,7 @@
           marker-end="url(#adrepos-triangle)"
         />
         <path
-          d="M880 1340 V1396"
+          d="M880 1340 V1460"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -1473,7 +1474,7 @@
         </text>
         <rect
           x="398"
-          y="1396"
+          y="1460"
           width="140"
           height="40"
           rx="6"
@@ -1484,7 +1485,7 @@
         />
         <text
           x="468"
-          y="1410"
+          y="1474"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1496,7 +1497,7 @@
         </text>
         <text
           x="468"
-          y="1427"
+          y="1491"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1507,7 +1508,7 @@
         </text>
         <rect
           x="810"
-          y="1396"
+          y="1460"
           width="140"
           height="40"
           rx="6"
@@ -1518,7 +1519,7 @@
         />
         <text
           x="880"
-          y="1410"
+          y="1474"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1530,7 +1531,7 @@
         </text>
         <text
           x="880"
-          y="1427"
+          y="1491"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1543,7 +1544,7 @@
           x="280"
           y="1214"
           width="376"
-          height="142"
+          height="190"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1599,10 +1600,19 @@
         >
           - gameId: GameId
         </text>
-        <line x1="280" y1="1316" x2="656" y2="1316" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="296"
-          y="1332"
+          y="1324"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - codec: MoveCodec&lt;TMove&gt;
+        </text>
+        <line x1="280" y1="1332" x2="656" y2="1332" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="296"
+          y="1348"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1611,12 +1621,30 @@
         </text>
         <text
           x="312"
-          y="1348"
+          y="1364"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           Promise&lt;T&gt;
+        </text>
+        <text
+          x="296"
+          y="1396"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + continueWith(owner, game, played): void
+        </text>
+        <text
+          x="296"
+          y="1380"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + savedPlayOf(owner): Promise&lt;SavedPlay | undefined&gt;
         </text>
         <rect
           x="700"
@@ -1703,7 +1731,7 @@
           gameId: GameId): Promise&lt;readonly Score[]&gt;
         </text>
 
-        <g transform="translate(0, 296)">
+        <g transform="translate(0, 360)">
           <!-- Footnote: classes the budget leaves out -->
           <text
             x="24"
@@ -1829,7 +1857,17 @@
             saved-game:&lt;figure&gt;:&lt;game id&gt; or saved-game:&lt;user
             id&gt;:&lt;figure&gt;:&lt;game id&gt; (#529, decision 10).
           </text>
-          <g transform="translate(0, 16)">
+          <text
+            x="24"
+            y="1384"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            It implements SavedGame and ContinuableSavedGame, its MoveCodec turns each move into
+            data and back, and a level record holds its played copy (#530, #531).
+          </text>
+          <g transform="translate(0, 32)">
             <!-- Legend -->
             <line
               x1="24"
@@ -2022,6 +2060,89 @@
             </text>
           </g>
         </g>
+        <rect
+          x="552"
+          y="1460"
+          width="168"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="636"
+          y="1474"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          VIEW 3.2
+        </text>
+        <text
+          x="636"
+          y="1491"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          text-anchor="middle"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          ContinuableSavedGame
+        </text>
+        <path
+          d="M620 1404 V1460"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <rect
+          x="56"
+          y="1340"
+          width="164"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="138"
+          y="1354"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          VIEW 4.5
+        </text>
+        <text
+          x="138"
+          y="1371"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          text-anchor="middle"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          MoveCodec
+        </text>
+        <path
+          d="M280 1360 H220"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
       </svg>
     </div>
   </body>

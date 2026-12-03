@@ -43,7 +43,7 @@ import { A, fitFactory, threeDominoFitFactory } from '../../support/variants/hex
 import { linesFactory } from '../../support/variants/hexa-lines/lines-game';
 import { mergeFactory } from '../../support/variants/hexa-merge/merge-game';
 import { sortFactory } from '../../support/variants/hexa-sort/sort-game';
-import { seededRandom } from '../../support/engine/step-random';
+import { seededDraw } from '../../support/engine/step-random';
 import { playMove } from '../../support/engine/play-move';
 
 // The engine runs the four variants through one code path (issue 99, APP-FR-03).
@@ -91,8 +91,8 @@ function undosAfter<
 const mergeSettings = MergeSettings.of(RegionSize.of(2), MergeTile.of(2048));
 
 function startMerge<TCoord>(geometry: GeometryFactory<TCoord>) {
-  const factory = new MergeFactory(geometry, mergeSettings, seededRandom(7));
-  const { engine, rules } = startVariant(factory);
+  const factory = new MergeFactory(geometry, mergeSettings);
+  const { engine, rules } = startVariant(factory, seededDraw(7));
   const board = engine.snapshot().boardCopy();
   const tiles = board.occupiedCells().length;
   const outcome = playMove(engine, firstValidMove(rules, liveStateOf(factory, engine.snapshot())));
@@ -125,7 +125,6 @@ function figureTests<TCoord>(
       const factory = new LinesFactory(
         geometry,
         LinesSettings.of(size, [new CellNode(origin)], [Color.of('red')]),
-        seededRandom(1),
       );
       const { engine, rules } = startVariant(factory);
       const start = engine.snapshot();
@@ -146,7 +145,6 @@ function figureTests<TCoord>(
       const factory = new SortFactory(
         geometry,
         SortLevel.fixed(size, GoalCount.of(5), [offered, offered]),
-        seededRandom(1),
         new ManualClock(),
       );
       const { engine, rules } = startVariant(factory);

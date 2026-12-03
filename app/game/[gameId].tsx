@@ -23,6 +23,7 @@ import { gameRouteIds } from '../../src/infrastructure/route-ids';
 // and the move controls of the game.
 // The level selector also opens it with the id of the chosen level in the `levelId` parameter
 // (#173), and the game starts at that level. A route with no level id starts the game with none.
+// A game with no levels and a saved game asks first whether to continue it (#530).
 // A text that names no figure goes home. An id that names no game of the figure goes back
 // to the map of the figure.
 // The route does not protect a level: `StartGame` refuses a locked level, and the screen shows

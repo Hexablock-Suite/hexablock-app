@@ -1,22 +1,28 @@
+import { FitMoveCodec } from '../adapters/fit-move-codec';
+import { FitSectionReader } from '../adapters/fit-section-reader';
 import { FitMoveMapper, type FitIntent } from '../adapters/fit-move-mapper';
 import {
   FitStateMapper,
   type FitCellView,
   type FitPayloadView,
 } from '../adapters/fit-state-mapper';
+import { LinesMoveCodec } from '../adapters/lines-move-codec';
 import { LinesMoveMapper, type LinesIntent } from '../adapters/lines-move-mapper';
 import {
   LinesStateMapper,
   type LinesCellView,
   type LinesPayloadView,
 } from '../adapters/lines-state-mapper';
+import { MergeMoveCodec } from '../adapters/merge-move-codec';
 import { MergeMoveMapper, type MergeIntent } from '../adapters/merge-move-mapper';
-import { slideWays } from '../adapters/merge-slide-ways';
+import { slideWays, type SlideWay } from '../adapters/merge-slide-ways';
 import {
   MergeStateMapper,
   type MergeCellView,
   type MergePayloadView,
 } from '../adapters/merge-state-mapper';
+import { SortMoveCodec } from '../adapters/sort-move-codec';
+import { SortSectionReader } from '../adapters/sort-section-reader';
 import { SortMoveMapper, type SortIntent } from '../adapters/sort-move-mapper';
 import {
   SortStateMapper,
@@ -34,7 +40,6 @@ import type { GridAxis } from '../domain/engine/geometry/grid-topology';
 import { HexGeometry } from '../domain/engine/geometry/hex-geometry';
 import { Moves } from '../domain/shared/moves';
 import { Piece } from '../domain/engine/board/piece';
-import type { RandomSource } from '../domain/engine/random/random-source';
 import { RegionSize } from '../domain/engine/geometry/region-size';
 import { CellNode, ShapeGroup } from '../domain/engine/geometry/shape-node';
 import { SquareGeometry } from '../domain/engine/geometry/square-geometry';
@@ -195,8 +200,10 @@ function latticeCellOf(at: TriangleCoord): TriangleCoord {
 // checks the pair with `isFor()` (issue #234).
 // Every variant factory takes the `GeometryFactory` of the figure, so the choice of the figure
 // changes only that argument, and no engine or variant file differs (APP-FR-16, #171).
-// Lines, Merge and the default Sort level take `random`, and each match draws a new seed from it,
-// so each match of the app gets new pieces (issue #417). A Sort level file keeps its seed.
+// No factory draws a number: `StartGame` gives each new match its draw, which picks the seed of
+// Lines, Merge and the default Sort level, so each match of the app gets new pieces (issue #417,
+// #530). A Sort level file keeps its seed.
+// Each game also takes its move codec, which saves the moves of its saved game (#530, #531).
 // Fit takes the clock for its level timer (classes.md decision 19).
 // Fit offers only the levels whose `topology` names the figure (S3-08 in #151,
 // «Propuesta, pendiente del equipo»). A figure with no Fit level has no Fit entry.
@@ -211,7 +218,6 @@ function latticeCellOf(at: TriangleCoord): TriangleCoord {
 export function registeredGames<TCoord>(
   figure: BoardFigure<TCoord>,
   clock: Clock,
-  random: RandomSource,
 ): RegisteredGame[] {
   const { geometry } = figure;
   return [
@@ -224,10 +230,12 @@ export function registeredGames<TCoord>(
           nonEmpty(geometry.createPieceShapes()),
           nonEmpty(LINES_COLORS),
         ),
-        random,
       ),
       linesScreen(figure),
       worldTone(0),
+      undefined,
+      undefined,
+      new LinesMoveCodec(geometry),
     ),
     ...fitOn(figure, clock),
     registered(
@@ -235,32 +243,32 @@ export function registeredGames<TCoord>(
       new SortFactory(
         geometry,
         SortLevel.seededEachMatch(SORT_BOARD, SORT_GOALS, nonEmpty(SORT_COLORS)),
-        random,
         clock,
       ),
       sortScreen(figure),
       worldTone(2),
-      sortLevelVariant(geometry, random, clock),
+      sortLevelVariant(geometry, clock, new SortSectionReader()),
+      undefined,
+      new SortMoveCodec(geometry),
     ),
-    mergeOn(figure, random, MERGE_BOARD),
+    mergeOn(figure, MERGE_BOARD),
   ];
 }
 
 // The Hexa Merge entry on the board figure `figure`, with a board region of size `board`
-// (issue #369). Each match draws its seed from `random` (issue #417). The one value `board` goes to `MergeSettings`
-// and to the slide controls, so each way on the screen follows the lines of the board.
-export function mergeOn<TCoord>(
-  figure: BoardFigure<TCoord>,
-  random: RandomSource,
-  board: RegionSize,
-): RegisteredGame {
+// (issue #369). The one value `board` goes to `MergeSettings` and to the slide ways, so each way
+// on the screen follows the lines of the board. The move mapper and the move codec (#530) share
+// the ways.
+export function mergeOn<TCoord>(figure: BoardFigure<TCoord>, board: RegionSize): RegisteredGame {
+  const ways = slideWays(figure.geometry.createTopology(), board, figure.layoutOf(1));
   return registered(
     GameId.of('hexa-merge'),
-    new MergeFactory(figure.geometry, MergeSettings.of(board, MERGE_TARGET), random),
-    mergeScreen(figure, board),
+    new MergeFactory(figure.geometry, MergeSettings.of(board, MERGE_TARGET)),
+    mergeScreen(figure, ways),
     worldTone(3),
     undefined,
     MERGE_OFFER,
+    new MergeMoveCodec(ways),
   );
 }
 
@@ -294,7 +302,9 @@ function fitOn<TCoord>(figure: BoardFigure<TCoord>, clock: Clock): RegisteredGam
       new FitFactory(figure.geometry, fitLevel, clock),
       fitScreen(figure),
       worldTone(1),
-      fitLevelVariant(figure.geometry, clock),
+      fitLevelVariant(figure.geometry, clock, new FitSectionReader(figure.geometry)),
+      undefined,
+      new FitMoveCodec(figure.geometry),
     ),
   ];
 }
@@ -369,12 +379,12 @@ function sortScreen<TCoord>(
 // The screen parts of Hexa Merge on the board figure `figure` (#177): `MergeStateMapper`,
 // `MergeCellRenderer`, `MergeControls` with one way for each axis and sense of the topology
 // of the figure, `MergeMoveMapper` with the slide of each way (#405), and the layout
-// of the figure. The ways take the board region `board` of the Merge factory, so each way
+// of the figure. `ways` are the slide ways of the board region of the Merge factory, so each way
 // on the screen follows the lines of that board. The controls read only the compass name
 // and the angle of each way.
 function mergeScreen<TCoord>(
   figure: BoardFigure<TCoord>,
-  board: RegionSize,
+  ways: readonly SlideWay[],
 ): ScreenParts<
   MergeTile,
   TCoord,
@@ -384,7 +394,6 @@ function mergeScreen<TCoord>(
   Slide<GridAxis>,
   MergeIntent
 > {
-  const ways = slideWays(figure.geometry.createTopology(), board, figure.layoutOf(1));
   return {
     mapper: new MergeStateMapper(),
     renderer: new MergeCellRenderer(),

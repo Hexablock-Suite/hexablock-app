@@ -4,6 +4,7 @@ import type { HexAxis } from '../../../../src/domain/engine/geometry/hex-topolog
 import { GameId } from '../../../../src/domain/shared/game-id';
 import type { Slide } from '../../../../src/domain/variants/hexa-merge/slide';
 import { gameUseCases, valueOf } from '../../application/game-use-cases';
+import { seededRandom } from '../../engine/step-random';
 import { mergeFactory } from '../../variants/hexa-merge/merge-game';
 import { TestingApi } from '../testing-api';
 import { tilesOf, tileValuesOf } from './merge-tiles';
@@ -37,7 +38,7 @@ export class RegisteredMergeStartsTestingApi extends TestingApi<Started> {
   }
 }
 
-// What a new Merge game of a factory that picks one seed shows: the tiles of the start
+// What a new Merge game whose match picks one seed shows: the tiles of the start
 // and the answer of each slide (issue #495).
 export class SeededMergeGameTestingApi extends TestingApi<Started> {
   private game: ReturnType<SeededMergeGameTestingApi['open']> | undefined;
@@ -72,7 +73,7 @@ export class SeededMergeGameTestingApi extends TestingApi<Started> {
   }
 
   private open(seed: number) {
-    return gameUseCases(mergeFactory(seed));
+    return gameUseCases(mergeFactory(), undefined, undefined, seededRandom(seed));
   }
 
   private opened() {

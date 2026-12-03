@@ -9,14 +9,14 @@ import type { GeometryFactory } from '../../../src/domain/engine/geometry/geomet
 import { HexGeometry } from '../../../src/domain/engine/geometry/hex-geometry';
 import { SquareGeometry } from '../../../src/domain/engine/geometry/square-geometry';
 import { TriangleGeometry } from '../../../src/domain/engine/geometry/triangle-geometry';
-import type { LevelDefinition } from '../../../src/domain/progress/level-definition';
 import { TopologyId } from '../../../src/domain/shared/topology-id';
 import { fitLevelFile, squareFitLevelFile } from '../variants/hexa-fit/fit-level-file';
 import { sortLevelFile } from '../variants/hexa-sort/sort-level-file';
 import { LevelMother } from './level-mother';
+import { levelDefinitionOf } from '../../../src/adapters/level-file-section';
 
 // The data of one level file of the shared format.
-export type LevelFile = Parameters<typeof LevelDefinition.of>[0];
+export type LevelFile = Parameters<typeof levelDefinitionOf>[0];
 
 // The figure of a Fit game: its geometry, its topology and the bundled level that the root
 // registers for it.
@@ -60,8 +60,44 @@ export const LevelFileMother = {
   }),
   // A newer copy of `fit-01` with the figure and the pieces of `fit-02`.
   newerFit01WithAnotherFigure: () => ({ ...fit01, version: 2, section: fit02.section }),
+  // `fit-01` with the keys of its section, at every depth, in the reverse order.
+  fit01WithReorderedKeys: () => ({
+    ...fit01,
+    section: LevelMother.inReverseKeyOrder(fit01.section),
+  }),
+  // `fit-01` with one other value in its section, and the same common part.
+  fit01WithAnotherStarLimit: () =>
+    LevelMother.withSectionField(fit01, 'stars', [
+      { maxMoves: 13, maxElapsedMs: 120000 },
+      ...fit01.section.stars.slice(1),
+    ]),
   sort01: () => sort01,
   sort02: () => sort02,
+  // A Sort level on the hexagon with a fixed list of stacks. By default it needs one cleared
+  // stack, on the region of the radius 2, and its order comes after the bundled Sort levels.
+  fixedSort: (level: {
+    levelId: string;
+    stacks: readonly (readonly string[])[];
+    order?: number;
+    version?: number;
+    goals?: number;
+    radius?: number;
+  }): LevelFile & { gameId: string } => ({
+    gameId: 'hexa-sort',
+    levelId: level.levelId,
+    order: level.order ?? 11,
+    version: level.version ?? 1,
+    topology: 'hex',
+    section: {
+      radius: level.radius ?? 2,
+      goals: level.goals ?? 1,
+      source: { stacks: level.stacks },
+      stars: [{ maxMoves: 30 }, { maxMoves: 20 }, { maxMoves: 10 }],
+    },
+  }),
+  // The ids of the bundled Sort levels of the hexagon.
+  bundledSortIds: (): string[] =>
+    Array.from({ length: 10 }, (_, index) => `sort-${String(index + 1).padStart(2, '0')}`),
   hexFigure: (): FitFigure => HEX_FIGURE,
   squareFigure: (): FitFigure => SQUARE_FIGURE,
   triangleFigure: (): FitFigure => TRIANGLE_FIGURE,

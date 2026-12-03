@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import { generateStaticParams } from '../../app/game/[gameId]';
@@ -34,8 +35,10 @@ async function openFirstLevel(name: string): Promise<void> {
 describe('game route', () => {
   let info: jest.SpyInstance;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     info = jest.spyOn(console, 'info').mockImplementation(() => undefined);
+    // Each test starts on a device with no saved data, so no saved game asks a question.
+    await AsyncStorage.clear();
   });
 
   afterEach(() => {
@@ -152,6 +155,49 @@ describe('game route', () => {
 
     expect(screen.getByRole('header', { name: 'Hexa Fit' })).toBeOnTheScreen();
     expect(spaces()).toHaveLength(6);
+  });
+
+  // Issue #530: the game screen asks about the saved game of a Lines or Merge game that the
+  // player left with an accepted action.
+  it('should_continue_or_start_a_new_game_when_the_player_answers_the_question', async () => {
+    await renderRouter(appDir, { initialUrl: '/map' });
+    const open = () => fireEvent.press(screen.getByRole('button', { name: /^Hexa Merge/ }));
+    const leave = () => fireEvent.press(screen.getByRole('button', { name: 'Mapa' }));
+    await open();
+    await screen.findByText('En juego');
+    const started = occupiedSpaces();
+    // A slide that moves no tile is rejected, so the player tries each way until the board changes.
+    for (const slide of screen.getAllByRole('button', { name: /^Deslizar/ })) {
+      await fireEvent.press(slide);
+      if (String(occupiedSpaces()) !== String(started)) break;
+    }
+    const left = occupiedSpaces();
+    expect(left).not.toEqual(started);
+    await leave();
+
+    await open();
+    expect(await screen.findByText('¿Continuar la partida guardada?')).toBeOnTheScreen();
+    expect(spaces()).toEqual([]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+
+    await screen.findByText('En juego');
+    expect(screen.queryByText('¿Continuar la partida guardada?')).toBeNull();
+    expect(occupiedSpaces()).toEqual(left);
+    expect(screen.getByRole('button', { name: 'Deshacer' })).toBeEnabled();
+    await leave();
+
+    await open();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Partida nueva' }));
+
+    await screen.findByText('En juego');
+    expect(occupiedSpaces()).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Deshacer' })).toBeDisabled();
+    await leave();
+
+    // The new game has no accepted action, and the old saved game is gone.
+    await open();
+    await screen.findByText('En juego');
+    expect(screen.queryByText('¿Continuar la partida guardada?')).toBeNull();
   });
 
   // Issue #287: the web export renders one page of the game route for each registered game,

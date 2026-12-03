@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { GamePresenter, GameViewModel } from '../../adapters/game-presenter';
@@ -10,6 +10,7 @@ import { fittedCellSize } from '../../adapters/board/board-fit';
 import type { BoardLayout } from '../../adapters/board/board-layout';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
+import { ContinueQuestion } from './continue-question';
 import type { MoveControls } from './move-controls';
 import { Scenery } from './scenery';
 import { column, CONTENT_WIDTH, lip, palette, radius, serif, shadow, space } from './theme';
@@ -61,8 +62,13 @@ export interface GameStageProps<TCellView> {
 // The stage of the game screen, the MVP view of `GamePresenter` (issue #170, S3-07 in #151,
 // a proposal that waits for the team). `GameScreen`, the game route, renders it with the session
 // of its game. It keeps the presenter, the cell renderer and the figure layout that it receives.
-// It starts the game when it opens, with the level of `levelId` when the route names one (#173),
-// and it shows each view model that the presenter gives:
+// It opens the game of the presenter, with the level of `levelId` when the route names one (#173).
+// With a saved game, the view model holds a question, and `ContinueQuestion` shows it over the
+// stage. The player continues the saved game, starts a new one or goes back to the map (#530).
+// When the stage closes and when the app goes to the background, it calls
+// `GamePresenter.onKeep()`, which writes the saved game again with the time of that moment
+// (SAV-13, #531). Only layer 4 reads the app state of the platform.
+// The stage shows each view model that the presenter gives:
 // `BoardView` with every space of the board, the score, the time of a timed game (#175)
 // and the outcome. The board takes the widest cell size that fits the content column.
 // A failed use case shows its text below the board. It names no variant, so it serves every game.
@@ -168,13 +174,23 @@ export function GameStage<TCellView>({
           </View>
         )}
       </View>
+      {view.question === undefined ? null : (
+        <ContinueQuestion
+          question={view.question}
+          back={view.back}
+          onContinue={() => void presenter.onContinue()}
+          onNewGame={() => void presenter.onNewGame()}
+          onLeave={onBack}
+        />
+      )}
     </View>
   );
 }
 
 // The view model that the presenter shows last. The screen attaches as the view of
-// the presenter and starts the game, at the level `levelId` when it has one.
-// It detaches when it closes.
+// the presenter and opens the game, at the level `levelId` when it has one.
+// It keeps the saved game when the app goes to the background. When it closes, it detaches and
+// keeps the saved game.
 function useGameViewModel<TCellView>(
   presenter: GamePresenter<unknown, unknown, unknown, unknown, TCellView, unknown, unknown>,
   levelId: LevelId | undefined,
@@ -182,8 +198,15 @@ function useGameViewModel<TCellView>(
   const [model, setModel] = useState(() => presenter.viewModel());
   useEffect(() => {
     presenter.attach({ show: setModel });
-    void presenter.onStart(levelId);
-    return () => presenter.detach();
+    void presenter.onOpen(levelId);
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'background') void presenter.onKeep();
+    });
+    return () => {
+      appState.remove();
+      presenter.detach();
+      void presenter.onKeep();
+    };
   }, [presenter, levelId]);
   return model;
 }

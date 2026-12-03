@@ -79,8 +79,8 @@
           MoveHistory undoes the last MoveCommand, which gives its photo of the state back to
           GameEngine through restore(). UndoMove reads the photo, its occupied cells, its free
           spaces and the queries of the root, and returns a Result with a MoveResult. GamePresenter
-          maps it as in flow 1 and GameScreen renders the board. A footnote says that a game with no
-          levels writes the lower score over its saved game before UndoMove answers (#529).
+          maps it as in flow 1 and GameScreen renders the board. A footnote says that a game with a
+          saved game writes it again before UndoMove answers (#529, #531).
         </desc>
         <defs>
           <marker
@@ -1606,8 +1606,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A game with no levels with an undo, Hexa Merge: UndoMove writes the lower score over the
-          saved game through SavedGameScore before it answers,
+          A saved game with an undo, Hexa Merge or Hexa Fit: UndoMove writes the saved game again
+          through SavedGameKeeper before it answers,
         </text>
         <text
           x="24"
@@ -1616,7 +1616,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          and a failed write keeps the older record (SAV-05, #529, view 3.2).
+          and a failed write keeps the older record (SAV-05, #529, #531, view 3.2).
         </text>
         <!-- Legend -->
         <line

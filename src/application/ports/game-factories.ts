@@ -10,6 +10,8 @@ import type { LevelDefinition } from '../../domain/progress/level-definition';
 // `LevelGameFactories` implements this port.
 // So `StartGame` keeps the choice of the level and never names a variant (decision 31).
 // `StartGame` reads the level and gives its definition, so the port reads no level (#523).
+// `ContinueSavedGame` gives the copy of a saved level the same way, so a continued level reads no
+// level repository (SAV-12, #531).
 // The composition root builds one `StartGame` for each game, and that `StartGame`
 // starts every level of the game through this port.
 export interface GameFactories<

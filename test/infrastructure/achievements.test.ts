@@ -10,7 +10,6 @@ import type { Result } from '../../src/application/result';
 import type { AchievementSummary } from '../../src/application/achievements/list-achievements';
 import { GameId } from '../../src/domain/shared/game-id';
 import type { GeometryFactory } from '../../src/domain/engine/geometry/geometry-factory';
-import { LevelDefinition } from '../../src/domain/progress/level-definition';
 import { LevelId } from '../../src/domain/progress/level-id';
 import { Moves } from '../../src/domain/shared/moves';
 import { Outcome } from '../../src/domain/engine/events/outcome';
@@ -28,6 +27,8 @@ import { withGeometryOf } from '../support/engine/geometry-of';
 import { ManualClock } from '../support/engine/manual-clock';
 import { repoRoot } from '../support/run-tool';
 import { saveProgressOver } from '../support/testing-api/wiring/progress-wiring';
+import { levelDefinitionOf } from '../../src/adapters/level-file-section';
+import { FitSectionReader } from '../../src/adapters/fit-section-reader';
 
 // Issue #188: the composition root lists the achievements of the player over the saved progress
 // of the device. The tests give the root an in-memory `KeyValueStore` in place of the device.
@@ -93,7 +94,10 @@ async function playAndSaveOn<TCoord>(
   file: FitFile,
   store: InMemoryKeyValueStore,
 ): Promise<Outcome> {
-  const level = LevelDefinition.of(file).buildWith(new FitLevelBuilder(geometry));
+  const level = levelDefinitionOf(file).buildWith(
+    new FitLevelBuilder(geometry),
+    new FitSectionReader(geometry),
+  );
   const factory = new FitFactory(geometry, level, new ManualClock());
   const { startGame, applyMove } = gameUseCases(factory);
   valueOf(await startGame.execute({}));

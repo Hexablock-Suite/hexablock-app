@@ -1,13 +1,15 @@
 /** @jest-environment node */
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { GameIdMother } from '../support/mothers/game-id-mother';
+import { ContinueSavedGameTestingApi } from '../support/testing-api/saved-game/continue-saved-game-testing-api';
 import {
+  continuableSavedGameTextOf,
   SavedGameTestingApi,
   savedGameTextOf,
 } from '../support/testing-api/saved-game/saved-game-testing-api';
 
-// Issue #529: the saved game as the composition root wires it, through its use cases and the
-// presenter of a game session. A restart builds a new root over the same stores.
+// Issues #529 and #530: the saved game as the composition root wires it, through its use cases and
+// the presenter of a game session. A restart builds a new root over the same stores.
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -33,12 +35,12 @@ describe('the saved game of the composition root', () => {
     },
   );
 
-  it('should_keep_no_saved_game_when_a_level_is_played', async () => {
+  it('should_keep_a_saved_game_with_no_pending_score_when_a_level_is_played', async () => {
     const api = await new SavedGameTestingApi(GameIdMother.fit()).whenTheGameStarts();
 
     await api.whenTheFirstFitLevelIsPlayedOneMove();
 
-    api.thenItSucceeds().thenNoKeyHoldsASavedGame().thenTheGameHasNoSavedGame();
+    api.thenItSucceeds().thenASavedGameWithNoPendingScoreIsKept();
   });
 });
 
@@ -77,24 +79,32 @@ describe('the game presenter and a left game', () => {
     api.thenTheSentHighScoresAre(900);
   });
 
-  it('should_ask_the_player_to_sign_in_when_the_backend_refuses_the_token_of_the_left_game_sync', async () => {
-    const api = new SavedGameTestingApi()
+  it('should_ask_the_player_to_sign_in_when_the_player_chooses_a_new_game_and_the_backend_refuses_the_token', async () => {
+    const api = new ContinueSavedGameTestingApi()
       .givenASignedInPlayer()
-      .givenTheSavedGameTextOfAda(savedGameTextOf(900))
+      .givenTheSavedGameTextOfAda(continuableSavedGameTextOf(900))
       .givenTheBackendRefusesTheToken();
-
     await api.whenTheGameScreenOpens();
+    api
+      .thenTheScreenAsksToContinue(true)
+      .thenTheSentHighScoresAre()
+      .thenTheScreenDoesNotAskToSignIn();
+
+    await api.whenThePlayerChoosesANewGameOnTheScreen();
 
     api.thenTheScreenShowsABoard().thenTheSentHighScoresAre(900).thenTheScreenAsksToSignIn();
   });
 
-  it('should_ask_the_player_to_sign_in_when_a_later_move_records_the_left_score_and_the_token_is_refused', async () => {
-    const api = new SavedGameTestingApi()
+  it('should_ask_the_player_to_sign_in_when_a_move_of_the_new_game_records_the_left_score_and_the_token_is_refused', async () => {
+    const api = new ContinueSavedGameTestingApi()
       .givenASignedInPlayer()
-      .givenTheSavedGameTextOfAda(savedGameTextOf(900))
+      .givenTheSavedGameTextOfAda(continuableSavedGameTextOf(900))
       .givenTheStoreRefusesTheWritesOf('progress:')
       .givenTheBackendRefusesTheToken();
     await api.whenTheGameScreenOpens();
+    api.thenTheScreenAsksToContinue(true);
+    await api.whenThePlayerChoosesANewGameOnTheScreen();
+    api.thenTheSentHighScoresAre().thenTheScreenDoesNotAskToSignIn();
 
     await api.givenTheStoreAcceptsTheWritesAgain().whenTheScreenSlides();
 

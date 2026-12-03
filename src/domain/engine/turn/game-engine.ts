@@ -13,11 +13,19 @@ import type { IScoringPolicy } from './scoring-policy';
 import type { ITimed } from './timed';
 import type { IRedoable, IUndoable } from '../history/undo-capabilities';
 import type { LevelId } from '../../progress/level-id';
+import { PlayedMove, PlayedRedo, PlayedUndo, type PlayedAction } from './played-action';
+import type { RandomDraw } from '../random/random-draw';
+
+// The receiver of how a game was played: the draw that started it and each accepted action in
+// order (#530). A game that no draw started gives no draw. An adapter of the edge implements it.
+export interface PlayReceiver<TMove> {
+  receive(draw: RandomDraw | undefined, actions: readonly PlayedAction<TMove>[]): void;
+}
 
 // The one entry of one game, a Facade (statement §3.3, classes.md decision 26).
 // Its `MatchId` is its identity, and the id never changes.
 // `GameFactory` gives each new game the id of a generator. `gameId` only names the variant.
-// Seven public methods change a game:
+// Nine public methods change a game:
 // - `start()` runs in any phase, with a first state of the same match.
 //   It puts the game in the playing phase and clears the history.
 // - `tryPlay()` runs on a started game, only while `currentPhase().canPlay()` is true.
@@ -26,6 +34,8 @@ import type { LevelId } from '../../progress/level-id';
 // - `pause()` runs on a started game. It pauses a playing game, and an ended game keeps its phase.
 // - `resume()` runs at any time. It puts a paused game back in the playing phase.
 // - `takeEvents()` runs at any time. It empties the recorded events.
+// - `replay()` runs on a new game, with no accepted action yet (#530).
+// - `goOnFrom()` runs on a started game. It moves only the clock of a timed game (#531).
 // `snapshot()` returns the photo of the state, which is immutable,
 // so no caller changes the game through it (classes.md decision 34).
 // The engine depends only on the interfaces of the rules and the scoring (Strategy, D1).
@@ -43,6 +53,10 @@ import type { LevelId } from '../../progress/level-id';
 // `levelId` names the level of the match, as `gameId` names the variant (decision 61, #180).
 // A game with no levels has none. It never changes while the match lives, and undo and redo
 // never touch it. It is not an identity of the game: it names an entry of a catalogue.
+// The root keeps the draw that started the game and the list of its accepted actions, as it keeps
+// the level id (decision 61, #530). The rules are deterministic and all randomness comes from
+// that draw (APP-NFR-07), so a new game of the same draw that plays the same actions is the same
+// game. `deliverTo()` gives both to the repository that saves the game.
 export class GameEngine<
   TCell,
   TCoord,
@@ -53,6 +67,8 @@ export class GameEngine<
   private current: GamePhase = PlayingPhase.instance;
   // The events of the saved turns that no caller has taken yet, in their order.
   private readonly recorded: GameEvent[] = [];
+  // The accepted actions since the start, in their order. A rejected action adds nothing.
+  private readonly actions: PlayedAction<TMove>[] = [];
 
   constructor(
     private readonly matchId: MatchId,
@@ -62,6 +78,7 @@ export class GameEngine<
     private readonly history?: IUndoable<TMove, SnapshotOf<TState>>,
     private readonly timer?: ITimed,
     private readonly levelId?: LevelId,
+    private readonly draw?: RandomDraw,
   ) {}
 
   // Two engines are the same game when they have the same `MatchId`.
@@ -89,6 +106,7 @@ export class GameEngine<
     }
     this.state = copy(initial);
     this.current = PlayingPhase.instance;
+    this.actions.splice(0);
     this.history?.clear();
     this.timer?.resume();
   }
@@ -99,6 +117,7 @@ export class GameEngine<
   undo(): void {
     if (this.history === undefined) throw new RangeError('The game offers no undo.');
     this.history.undo();
+    this.actions.push(new PlayedUndo());
   }
 
   // Plays the last undone move again: the state takes back the photo after that move.
@@ -107,6 +126,7 @@ export class GameEngine<
   // Only `RedoableHistory` redoes (#178).
   redo(): void {
     this.redoCapability().redo();
+    this.actions.push(new PlayedRedo());
   }
 
   // True when the game has a saved move to take back.
@@ -177,10 +197,44 @@ export class GameEngine<
     }
     this.state = turn.next;
     this.current = turn.phase;
+    this.actions.push(new PlayedMove(move));
     this.remember(move, turn.before, turn.after);
     this.recorded.push(...turn.events);
     // The engine builds the resolution, so the caller gets a real `Resolution` from any rules.
     return Resolution.resolved().evaluated(turn.outcome);
+  }
+
+  // Plays `actions` in their order on this new game, through the same turn cycle as the player
+  // (#530). So the board, the score, the piece source and the undo history are those of the game
+  // that recorded them. It delivers and keeps no event: they happened in the first play.
+  // A game with an accepted action throws a RangeError, and it stays as it was.
+  // An action that the game refuses throws too. The game then holds the actions before it,
+  // so the caller drops that game.
+  replay(actions: readonly PlayedAction<TMove>[]): void {
+    if (this.actions.length > 0) throw new RangeError('Only a new game can play actions again.');
+    for (const action of actions) action.playOn(this);
+    this.takeEvents();
+  }
+
+  // Gives the draw and the accepted actions of the game to `receiver`. It returns nothing.
+  // Only the repository of the edge that saves the game calls it (rule R-no-delivery-call).
+  deliverTo(receiver: PlayReceiver<TMove>): void {
+    receiver.receive(this.draw, Object.freeze([...this.actions]));
+  }
+
+  // Makes the clock of a timed game go on from `time` (#531). A continued game takes the time
+  // of its saved game with it, after `replay()`, so the time of the replay and the time between
+  // leaving and continuing do not count. A game with no timer ignores it, and so does a timer
+  // that does not run.
+  goOnFrom(time: ElapsedTime): void {
+    this.started();
+    this.timer?.goOnFrom(time);
+  }
+
+  // True when the game has an accepted action and has not ended, so a player can leave it and
+  // continue it (#531). A paused game counts, because it can play again after a resume.
+  isInProgress(): boolean {
+    return this.actions.length > 0 && this.current.resume().canPlay();
   }
 
   // The events that the game recorded since the last call, in their order.

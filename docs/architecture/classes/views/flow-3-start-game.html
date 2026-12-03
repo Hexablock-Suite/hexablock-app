@@ -63,7 +63,7 @@
       <p class="eyebrow">Use case flow · StartGame · class view</p>
       <h1>StartGame across the four layers: the classes of one new game</h1>
       <svg
-        viewBox="0 0 1040 1790"
+        viewBox="0 0 1040 1822"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flowstart-title flowstart-desc"
@@ -84,8 +84,10 @@
           LinesFactory implements IVariantFactory and builds the board with BoardBuilder; both keep
           the GeometryFactory as geometry, and BoardBuilder creates Board. StartGame reads the
           occupied cells and the free spaces of Board. Every dependency between layers points down.
-          For a game with no levels, GamePresenter also keeps the UseCase port of EndSavedGame and
-          calls it after a successful start (#529).
+          With a saved game, GamePresenter also keeps the UseCase port of EndSavedGame and calls it
+          after a successful start (#529). Since issue 530 StartGame keeps a RandomSource and gives
+          createGame(draw) the draw of each new game, and GamePresenter of a game with a saved game
+          keeps SavedGameUseCases and asks about a saved game with onOpen().
         </desc>
         <defs>
           <marker
@@ -269,7 +271,7 @@
         />
         <!-- StartGame asks the GameFactory that the port gives for the started game: use, down from layer 2 to layer 1 -->
         <path
-          d="M640 928 V1212 Q640 1220 648 1220 H792 Q800 1220 800 1228 V1256"
+          d="M640 944 V1212 Q640 1220 648 1220 H792 Q800 1220 800 1228 V1256"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -277,7 +279,7 @@
         />
         <!-- StartGame reads the cells of Board: use, down from layer 2 to layer 1 -->
         <path
-          d="M468 928 V1072"
+          d="M468 944 V1072"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -641,10 +643,10 @@
           applyMove, mapper: flow 1
         </text>
         <text x="56" y="336" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - endSavedGame: UseCase [0..1]
+          - savedGame: SavedGameUseCases [0..1]
         </text>
         <text x="56" y="360" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + onStart(levelId: LevelId [0..1]): Promise&lt;void&gt;
+          + onOpen(levelId [0..1]), onStart(levelId [0..1])
         </text>
         <text x="56" y="376" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + viewModel(): GameViewModel
@@ -914,7 +916,7 @@
           x="288"
           y="724"
           width="360"
-          height="204"
+          height="220"
           rx="6"
           fill="rgba(15,111,116,0.05)"
           stroke="#0f6f74"
@@ -956,7 +958,7 @@
           APP-FR-01 · APP-FR-03
         </text>
         <line x1="288" y1="784" x2="648" y2="784" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="288" y1="888" x2="648" y2="888" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <line x1="288" y1="904" x2="648" y2="904" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text x="304" y="800" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - factories: GameFactories&lt;TCell, TCoord, TMove, TState&gt;
         </text>
@@ -975,10 +977,13 @@
         <text x="304" y="880" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - figure: TopologyId
         </text>
-        <text x="304" y="904" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="304" y="896" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - random: RandomSource
+        </text>
+        <text x="304" y="920" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: StartGameRequest):
         </text>
-        <text x="320" y="920" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="320" y="936" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;Result&lt;MoveResult&lt;TCell, TCoord&gt;&gt;&gt;
         </text>
         <!-- Class: GameFactories (interface, output port) -->
@@ -1082,7 +1087,7 @@
           + createInitialState(matchId: MatchId, stateId:
         </text>
         <text x="64" y="1216" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GameStateId, boardId: BoardId): TState
+          GameStateId, boardId: BoardId, draw): TState
         </text>
         <text x="56" y="1232" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           isFor(), createBoard() and the others: view 5
@@ -1418,7 +1423,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + createGame():
+          + createGame(draw: RandomDraw):
         </text>
         <text
           x="784"
@@ -1853,21 +1858,41 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A game with no levels has endSavedGame: after a successful start, GamePresenter calls
-          EndSavedGame, which records the score of a left game (SAV-08, #529, view 3.2).
+          StartGame gives createGame(draw) the next draw of its RandomSource, and the first state of
+          the variant takes its pieces from that draw (#530).
+        </text>
+        <text
+          x="24"
+          y="1704"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A saved game of what opens: onOpen() asks FindSavedGame with the level and shows a
+          question. onContinue() calls ContinueSavedGame, and onNewGame() starts
+        </text>
+        <text
+          x="24"
+          y="1720"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          a game and then calls EndSavedGame, which ends the saved game that the new game replaces
+          (SAV-08, SAV-11, SAV-14, view 3.2).
         </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1712"
+          y1="1744"
           x2="1016"
-          y2="1712"
+          y2="1744"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1730"
+          y="1762"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1877,9 +1902,9 @@
         </text>
         <line
           x1="24"
-          y1="1748"
+          y1="1780"
           x2="52"
-          y2="1748"
+          y2="1780"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -1887,7 +1912,7 @@
         />
         <text
           x="60"
-          y="1751"
+          y="1783"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1896,16 +1921,16 @@
         </text>
         <line
           x1="155.7"
-          y1="1748"
+          y1="1780"
           x2="183.7"
-          y2="1748"
+          y2="1780"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#flowstart-open)"
         />
         <text
           x="191.7"
-          y="1751"
+          y="1783"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1914,7 +1939,7 @@
         </text>
         <rect
           x="24"
-          y="1764"
+          y="1796"
           width="28"
           height="12"
           rx="2"
@@ -1924,7 +1949,7 @@
         />
         <text
           x="60"
-          y="1773"
+          y="1805"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1933,7 +1958,7 @@
         </text>
         <rect
           x="169.8"
-          y="1764"
+          y="1796"
           width="28"
           height="12"
           rx="2"
@@ -1943,7 +1968,7 @@
         />
         <text
           x="205.8"
-          y="1773"
+          y="1805"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1952,7 +1977,7 @@
         </text>
         <rect
           x="315.6"
-          y="1764"
+          y="1796"
           width="28"
           height="12"
           rx="2"
@@ -1962,7 +1987,7 @@
         />
         <text
           x="351.6"
-          y="1773"
+          y="1805"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1971,7 +1996,7 @@
         </text>
         <rect
           x="461.40000000000003"
-          y="1764"
+          y="1796"
           width="28"
           height="12"
           rx="2"
@@ -1981,7 +2006,7 @@
         />
         <text
           x="497.4"
-          y="1773"
+          y="1805"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1990,7 +2015,7 @@
         </text>
         <rect
           x="607.2"
-          y="1764"
+          y="1796"
           width="28"
           height="12"
           rx="2"
@@ -2001,7 +2026,7 @@
         />
         <text
           x="643.2"
-          y="1773"
+          y="1805"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2010,7 +2035,7 @@
         </text>
         <rect
           x="818.8000000000001"
-          y="1764"
+          y="1796"
           width="28"
           height="12"
           rx="2"
@@ -2020,19 +2045,19 @@
         />
         <text
           x="854.8"
-          y="1773"
+          y="1805"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Teal · focal class
         </text>
-        <text x="656" y="320" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="656" y="304" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - played: PlayedCopy [0..1]
         </text>
         <text
           x="768"
-          y="1392"
+          y="1376"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"

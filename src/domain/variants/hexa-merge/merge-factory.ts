@@ -9,7 +9,7 @@ import type { GridAxis } from '../../engine/geometry/grid-topology';
 import type { MatchId } from '../../engine/match-id';
 import { MoveHistory } from '../../engine/history/move-history';
 import type { SeededPieceSource } from '../../engine/random/piece-source';
-import type { RandomSource } from '../../engine/random/random-source';
+import type { RandomDraw } from '../../engine/random/random-draw';
 import type { RegionSize } from '../../engine/geometry/region-size';
 import type { IGameRules } from '../../engine/turn/rules';
 import type { IScoringPolicy } from '../../engine/turn/scoring-policy';
@@ -34,7 +34,7 @@ const START_TILES = 2;
 const MERGE_UNDO_LIMIT = 1;
 
 // The settings of one Hexa Merge game: the board region, the target tile and the chance
-// that a new tile is a 4. The settings hold no seed: each match draws its own (issue #417).
+// that a new tile is a 4. The settings hold no seed: each match gets its own (issue #417).
 // It is a value object (classes.md decision 48, issue #210), in the form of `FitLevel`:
 // it never changes, its fields are private, and two settings are equal when their parts are equal.
 // An object literal is no longer the settings of a game.
@@ -87,8 +87,9 @@ export class MergeSettings {
 // The piece source gives `NewTile` draws, so the factory binds `TPiece` to `NewTile<MergeTile>`.
 // The geometry comes by composition (APP-FR-16, D11), so the factory runs on any figure.
 // The contract of the geometry gives a topology with any axis, so a slide takes any `GridAxis`.
-// The random source comes by injection (R-domain-determinism, classes.md decision 25).
-// Each match draws a new seed from it, so a replay gets other tiles (issue #417).
+// The randomness of a match comes as its draw (R-domain-determinism, classes.md decision 25).
+// The draw picks the seed of the match, so a new draw gets other tiles (issue #417),
+// and the same draw gives the same game (APP-NFR-07, #530).
 export class MergeFactory<TCoord> implements IVariantFactory<
   MergeTile,
   TCoord,
@@ -101,7 +102,6 @@ export class MergeFactory<TCoord> implements IVariantFactory<
   constructor(
     private readonly geometry: GeometryFactory<TCoord>,
     private readonly settings: MergeSettings,
-    private readonly random: RandomSource,
   ) {}
 
   // True when `gameId` names Hexa Merge. The id stays private (issue #234).
@@ -122,9 +122,9 @@ export class MergeFactory<TCoord> implements IVariantFactory<
     return new MergeScoring<TCoord, GridAxis>();
   }
 
-  // A new source for each match, from a new seed of the random source of the factory.
-  createPieceSource(): SeededPieceSource<NewTile<MergeTile>> {
-    return mergeTileSource(this.random.next().pickSeed(), this.settings.chanceOfFour());
+  // A new source for each match, from the seed that the draw of the match picks.
+  createPieceSource(draw: RandomDraw): SeededPieceSource<NewTile<MergeTile>> {
+    return mergeTileSource(draw.pickSeed(), this.settings.chanceOfFour());
   }
 
   createBoard(boardId: BoardId): Board<MergeTile, TCoord> {
@@ -139,12 +139,13 @@ export class MergeFactory<TCoord> implements IVariantFactory<
     matchId: MatchId,
     stateId: GameStateId,
     boardId: BoardId,
+    draw: RandomDraw,
   ): MergeState<MergeTile, TCoord, GridAxis> {
     const state = new MergeState(
       stateId,
       matchId,
       this.createBoard(boardId),
-      this.createPieceSource(),
+      this.createPieceSource(draw),
       this.settings.targetTile(),
     );
     for (let i = 0; i < START_TILES; i += 1) state.addNewTile();
