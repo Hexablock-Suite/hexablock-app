@@ -2,6 +2,7 @@ import type { ApplyMoveRequest } from '../application/game/apply-move';
 import type { ContinueSavedGameRequest } from '../application/game/continue-saved-game';
 import type { EndedSavedGame, EndSavedGameRequest } from '../application/game/end-saved-game';
 import type { FindSavedGameRequest, FoundSavedGame } from '../application/game/find-saved-game';
+import type { KeepSavedGameRequest, KeptSavedGame } from '../application/game/keep-saved-game';
 import type { MoveResult } from '../application/game/move-result';
 import type { RedoMoveRequest } from '../application/game/redo-move';
 import type { PendingSync } from '../application/progress/pending-sync';
@@ -70,11 +71,12 @@ export interface GameEndListener {
   onFinish(response: MoveResult<unknown, unknown>): Promise<void>;
 }
 
-// The use cases of the saved game of a game with no levels (#529, #530).
+// The use cases of the saved game of a game (#529 to #531).
 export interface SavedGameUseCases<TCell, TCoord, TView> {
   readonly findSavedGame: UseCase<FindSavedGameRequest, FoundSavedGame>;
   readonly continueSavedGame: UseCase<ContinueSavedGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly endSavedGame: UseCase<EndSavedGameRequest, EndedSavedGame>;
+  readonly keepSavedGame: UseCase<KeepSavedGameRequest, KeptSavedGame>;
 }
 
 // The text of each outcome. The set of outcomes is closed (classes.md decision 45).
@@ -136,12 +138,17 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // Every text comes from the catalog of one language (APP-FR-11).
 // The move that ends a game also goes to the end listener, after the view sees it (#180).
 // The composition root gives `ResultPresenter` as the listener.
-// A game with no levels has `savedGame` (#529, #530). When the screen opens, the presenter calls
-// `FindSavedGame`. With a saved game, the view model asks the player to continue it or to start
-// a new game, and the presenter plays nothing until the answer. `onContinue()` calls
-// `ContinueSavedGame`. A saved game that cannot be found or continued gives a new game with no
-// error text (SAV-11). After each successful start of a new game, the presenter shows it and then
-// calls `EndSavedGame`, which records the score of the saved game that nobody continues (SAV-08).
+// A game on a root with a local store has `savedGame` (#529 to #531). When the screen opens, the
+// presenter calls `FindSavedGame` with the level that the player opens. With a saved game of it,
+// the view model asks the player to continue it or to start a new game, and the presenter plays
+// nothing until the answer. `onContinue()` calls `ContinueSavedGame`. A saved game that cannot be
+// found or continued gives a new game of the opened level with no error text (SAV-11). After each
+// successful start of a new game, the presenter shows it and then calls `EndSavedGame`, which
+// ends the saved game that the new game replaces: it records the pending score of a game with no
+// levels (SAV-08), and it removes the record of the level that starts again (SAV-14).
+// `onKeep()` calls `KeepSavedGame` when the screen closes and when the app goes to the
+// background (SAV-13). It calls it only after this screen showed a game of its own, so a screen
+// that only asks the question writes nothing.
 // It runs the pending sync of that answer, and the pending sync of an action that saved a left
 // score, after the view sees the board, so no screen waits for the network.
 // A failure of these steps shows no text: the log keeps it. A sync that answers `session-expired`
@@ -151,6 +158,10 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
   private view: GameView<TCoord, TCellView, TPayloadView> | undefined;
+  // The level that the screen opens, and whether the screen showed a game that it started or
+  // continued.
+  private openedLevel: LevelId | undefined;
+  private playing = false;
 
   constructor(
     private readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>,
@@ -186,10 +197,11 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     return this.model;
   }
 
-  // Opens the screen of the game (#530). With a saved game, it asks the question. Else it starts
-  // a new game, as `onStart()` does with `levelId`.
+  // Opens the screen of the game at the level `levelId` (#530, #531). With a saved game of it, it
+  // asks the question. Else it starts a new game, as `onStart()` does with `levelId`.
   async onOpen(levelId?: LevelId): Promise<void> {
-    const found = await this.savedGame?.findSavedGame.execute({});
+    this.openedLevel = levelId;
+    const found = await this.savedGame?.findSavedGame.execute(requestOf(levelId));
     if (found?.ok && found.value.saved) this.ask();
     else await this.onStart(levelId);
   }
@@ -199,22 +211,32 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   async onContinue(): Promise<void> {
     if (this.savedGame === undefined || !this.closeQuestion()) return;
     const result = await this.savedGame.continueSavedGame.execute({});
-    if (result.ok) this.present(result);
-    else await this.onStart();
+    if (!result.ok) return this.onStart(this.openedLevel);
+    this.playing = true;
+    this.present(result);
   }
 
   // The player answers the question with «new game». With no open question, it does nothing.
   async onNewGame(): Promise<void> {
-    if (this.closeQuestion()) await this.onStart();
+    if (this.closeQuestion()) await this.onStart(this.openedLevel);
+  }
+
+  // The screen closes, or the app goes to the background (SAV-13). It writes the saved game of the
+  // game of this screen again, and then it runs the pending sync of that write.
+  async onKeep(): Promise<void> {
+    if (!this.playing) return;
+    const kept = await this.savedGame?.keepSavedGame.execute({});
+    if (kept?.ok) await this.sync(kept.value.sync);
   }
 
   // Opens a new game through `StartGame`. `levelId` names the level that the player chose,
   // and a game with no levels starts with no level id (issue #172).
   // The presenter passes the id on and never reads it.
   async onStart(levelId?: LevelId): Promise<void> {
-    const result = await this.startGame.execute(levelId === undefined ? {} : { levelId });
+    const result = await this.startGame.execute(requestOf(levelId));
     this.present(result);
     if (!result.ok) return;
+    this.playing = true;
     // The call comes right after the view, so it takes its turn before any move of the player.
     const ended = await this.savedGame?.endSavedGame.execute({});
     if (ended?.ok) await this.sync(ended.value.sync);
@@ -352,6 +374,11 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   private errorText(error: UseCaseError): string {
     return this.texts[ERROR_TEXTS[error.code]];
   }
+}
+
+// The request that names the level `levelId`, or no level.
+function requestOf(levelId: LevelId | undefined): { readonly levelId?: LevelId } {
+  return levelId === undefined ? {} : { levelId };
 }
 
 // A time in milliseconds as whole minutes and seconds, such as `1:05`. The presenter is an

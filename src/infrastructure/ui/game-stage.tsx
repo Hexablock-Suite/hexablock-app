@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { GamePresenter, GameViewModel } from '../../adapters/game-presenter';
@@ -65,6 +65,9 @@ export interface GameStageProps<TCellView> {
 // It opens the game of the presenter, with the level of `levelId` when the route names one (#173).
 // With a saved game, the view model holds a question, and `ContinueQuestion` shows it over the
 // stage. The player continues the saved game, starts a new one or goes back to the map (#530).
+// When the stage closes and when the app goes to the background, it calls
+// `GamePresenter.onKeep()`, which writes the saved game again with the time of that moment
+// (SAV-13, #531). Only layer 4 reads the app state of the platform.
 // The stage shows each view model that the presenter gives:
 // `BoardView` with every space of the board, the score, the time of a timed game (#175)
 // and the outcome. The board takes the widest cell size that fits the content column.
@@ -186,7 +189,8 @@ export function GameStage<TCellView>({
 
 // The view model that the presenter shows last. The screen attaches as the view of
 // the presenter and opens the game, at the level `levelId` when it has one.
-// It detaches when it closes.
+// It keeps the saved game when the app goes to the background. When it closes, it detaches and
+// keeps the saved game.
 function useGameViewModel<TCellView>(
   presenter: GamePresenter<unknown, unknown, unknown, unknown, TCellView, unknown, unknown>,
   levelId: LevelId | undefined,
@@ -195,7 +199,14 @@ function useGameViewModel<TCellView>(
   useEffect(() => {
     presenter.attach({ show: setModel });
     void presenter.onOpen(levelId);
-    return () => presenter.detach();
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'background') void presenter.onKeep();
+    });
+    return () => {
+      appState.remove();
+      presenter.detach();
+      void presenter.onKeep();
+    };
   }, [presenter, levelId]);
   return model;
 }

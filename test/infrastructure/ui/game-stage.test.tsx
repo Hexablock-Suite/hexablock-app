@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { Dimensions, StyleSheet } from 'react-native';
+import { AppState, Dimensions, StyleSheet, type AppStateStatus } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -11,6 +11,7 @@ import { CompositionRoot } from '../../../src/infrastructure/composition-root';
 import type { GameSession } from '../../../src/infrastructure/ui/screen-services';
 import { GameStage } from '../../../src/infrastructure/ui/game-stage';
 import { CONTENT_WIDTH, space } from '../../../src/infrastructure/ui/theme';
+import { InMemoryKeyValueStore } from '../../support/adapters/in-memory-key-value-store';
 import { valueOf } from '../../support/application/game-use-cases';
 import { RecordingLogger } from '../../support/application/recording-logger';
 import { ManualClock } from '../../support/engine/manual-clock';
@@ -291,6 +292,7 @@ describe('GameStage', () => {
       attach: (view: { show(shown: typeof model): void }) => view.show(model),
       detach: () => undefined,
       onOpen: async () => undefined,
+      onKeep: async () => undefined,
     } as unknown as GameSession['presenter'];
     const onSignIn = jest.fn();
     await render(
@@ -326,6 +328,57 @@ describe('GameStage', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Mapa' }));
 
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  // Issue #531 (SAV-13): the time of a level counts only while the game is open. So the stage
+  // writes the saved game again, with the time of that moment, when it closes and when the app
+  // goes to the background. Layer 4 alone reads the app state of the platform.
+  describe('saved level time', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    // A stage of Hexa Fit after one move, over a store, and the time of its saved game.
+    async function playedStage() {
+      const clock = new ManualClock();
+      const store = new InMemoryKeyValueStore();
+      const root = new CompositionRoot({ clock, logger: new RecordingLogger(), store });
+      const session = root.gameSession(GameId.of('hexa-fit'));
+      await show(session);
+      await act(() => session.presenter.onMove(firstIntentOf(GameId.of('hexa-fit'))));
+      const savedTime = async () =>
+        (JSON.parse((await store.get('saved-game:hex:hexa-fit'))!) as { elapsedMs: number })
+          .elapsedMs;
+      return { clock, savedTime };
+    }
+
+    const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+
+    it('should_keep_the_time_of_the_level_when_the_game_screen_closes', async () => {
+      const { clock, savedTime } = await playedStage();
+      clock.advance(5_000);
+
+      await screen.unmount();
+      await settle();
+
+      expect(await savedTime()).toBe(5_000);
+    });
+
+    it('should_keep_the_time_of_the_level_only_when_the_app_goes_to_the_background', async () => {
+      const listeners: ((state: AppStateStatus) => void)[] = [];
+      jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+        listeners.push(listener as (state: AppStateStatus) => void);
+        return { remove: jest.fn() };
+      });
+      const { clock, savedTime } = await playedStage();
+      const turn = async (state: AppStateStatus) => {
+        listeners.forEach((listener) => listener(state));
+        await settle();
+        return savedTime();
+      };
+      clock.advance(5_000);
+
+      expect(await turn('inactive')).toBe(0);
+      expect(await turn('background')).toBe(5_000);
+    });
   });
 
   // Issue #319: the board keeps a side margin, and no cell touches the screen edge.

@@ -10,6 +10,7 @@ import type { GeometryFactory } from '../../../../src/domain/engine/geometry/geo
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
 import { TriangleGeometry } from '../../../../src/domain/engine/geometry/triangle-geometry';
+import type { LevelId } from '../../../../src/domain/progress/level-id';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { Turns } from '../../../../src/domain/engine/geometry/turns';
@@ -64,7 +65,7 @@ export function savedGameTextOf(score: number): string {
 // The text of a saved game that the screen can offer to continue, with the pending score `score`
 // (#530). A new game replays none of it, so it holds no action.
 export function continuableSavedGameTextOf(score: number): string {
-  return `{"version":2,"pendingScore":${score},"draw":0.5,"actions":[],"score":${score},"occupiedSpaces":0}`;
+  return `{"version":3,"pendingScore":${score},"draw":0.5,"actions":[],"score":${score},"occupiedSpaces":0}`;
 }
 
 // A logger that keeps each entry and the line that `ConsoleLogger` writes for it.
@@ -87,13 +88,16 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 // the same stores. It drives Hexa Merge on the hexagon unless a test chooses another game.
 export class SavedGameTestingApi extends TestingApi<unknown> {
   protected readonly store = new SavedGameStoreDouble();
-  private readonly secrets = new InMemorySecretStore();
+  protected readonly secrets = new InMemorySecretStore();
   protected readonly log = new Log();
-  private readonly clock = new ManualClock();
+  protected readonly clock = new ManualClock();
   private syncHangs = false;
   private tokenRefused = false;
   private screen: GameSession | undefined;
+  // The levels that the backend gives. A restart reads them again.
+  protected backendLevels: readonly unknown[] = [];
   private readonly backend = fakeFetch({
+    '/v1/levels': () => ({ status: 200, body: { levels: this.backendLevels } }),
     '/v1/auth/login': { status: 200, body: { accessToken: 'token-of-ada' } },
     '/v1/auth/me': { status: 200, body: { userId: SessionMother.adaId() } },
     '/v1/progress': (request) =>
@@ -212,6 +216,8 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     await this.arranged();
     this.clock.advance(1000);
     this.root = this.newRoot();
+    // The root asks the backend for its levels when it is built.
+    await settle();
     this.last = undefined;
     return this;
   }
@@ -350,9 +356,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   // It does not wait for the presenter, which can wait for the network.
   async whenTheGameScreenOpens(): Promise<this> {
     await this.arranged();
-    this.screen = this.root.gameSession(this.gameId, this.figure);
-    void this.screen.presenter.onOpen();
-    await settle();
+    await this.openScreen();
     return this;
   }
 
@@ -419,8 +423,10 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  thenNoKeyHoldsASavedGame(): this {
-    for (const figure of GEOMETRIES.keys()) this.thenTheSavedGameTextIs(undefined, figure);
+  thenASavedGameWithNoPendingScoreIsKept(): this {
+    const key = savedGameKeyOf(this.gameId, this.figure);
+    expect(this.store.saved(key)).toBeDefined();
+    expect(this.pendingScoreAt(key)).toBeUndefined();
     return this;
   }
 
@@ -503,11 +509,6 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  thenTheGameHasNoSavedGame(): this {
-    expect(this.game().endSavedGame).toBeUndefined();
-    return this;
-  }
-
   thenAPendingSyncIsHandedBack(): this {
     expect((this.value() as EndedSavedGame).sync).toBeDefined();
     return this;
@@ -543,6 +544,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.root.gameUseCases(this.gameId, this.figure);
   }
 
+  protected async openScreen(levelId?: LevelId): Promise<void> {
+    this.screen = this.root.gameSession(this.gameId, this.figure);
+    void this.screen.presenter.onOpen(levelId);
+    await settle();
+  }
+
   protected opened(): GameSession {
     if (this.screen === undefined) throw new RangeError('No game screen is open.');
     return this.screen;
@@ -566,7 +573,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
 
   // The moves to try on the running game: each slide of the figure, or each placement of a tray
   // piece on a free space.
-  private candidates(): unknown[] {
+  protected candidates(): unknown[] {
     if (this.gameId.equals(GameIdMother.merge())) {
       return GEOMETRIES.get(this.figure)!
         .createTopology()

@@ -84,7 +84,7 @@ export interface RegisteredGame {
 // A game with levels also takes `levels`, the `LevelVariant` that builds the variant factory
 // of each level. Its type arguments are those of `factory`, so the two give one state type (#172).
 // A game that offers to continue also takes `offer`, which reads the photos of those states (#578).
-// A game with a saved game also takes `codec`, which saves its moves (#530).
+// A game with a saved game also takes `codec`, which saves its moves (#530, #531).
 export function registered<
   TCell,
   TCoord,

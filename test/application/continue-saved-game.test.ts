@@ -1,7 +1,9 @@
 /** @jest-environment node */
 import { TopologyId } from '../../src/domain/shared/topology-id';
+import fitFixture from '../fixtures/saved-games/hexa-fit.json';
 import linesFixture from '../fixtures/saved-games/hexa-lines.json';
 import mergeFixture from '../fixtures/saved-games/hexa-merge.json';
+import sortFixture from '../fixtures/saved-games/hexa-sort.json';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { SessionMother } from '../support/mothers/session-mother';
 import {
@@ -117,8 +119,8 @@ const altered = (change: (record: RecordData) => Partial<RecordData>) => (record
 // Each kind of record that cannot be continued, and whether it still holds its pending score.
 const BAD_RECORDS: readonly (readonly [string, (record: RecordData) => string, boolean])[] = [
   ['a text that is not JSON', () => 'not json', false],
-  ['an older version', altered(() => ({ version: 1 })), true],
-  ['an unknown version', altered(() => ({ version: 3 })), true],
+  ['an older version', altered(() => ({ version: 2 })), true],
+  ['an unknown version', altered(() => ({ version: 4 })), true],
   ['a move that names no way', altered((r) => ({ actions: [...r.actions, { move: 'up' }] })), true],
   ['a refused action', altered((r) => ({ actions: [...r.actions, 'undo', 'undo'] })), true],
   ['another score', altered((r) => ({ score: r.score + 1 })), true],
@@ -223,6 +225,8 @@ describe('EndSavedGame and a new game over a saved one', () => {
 describe('the fixture record of each variant', () => {
   it.each([
     [GameIdMother.lines(), linesFixture as SavedGameFixture],
+    [GameIdMother.fit(), fitFixture as SavedGameFixture],
+    [GameIdMother.sort(), sortFixture as SavedGameFixture],
     [GameIdMother.merge(), mergeFixture as SavedGameFixture],
   ])(
     'should_replay_to_the_known_board_when_the_fixture_record_of_a_variant_is_continued',

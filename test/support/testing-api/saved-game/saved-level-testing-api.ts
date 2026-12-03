@@ -1,0 +1,353 @@
+import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
+import { SessionManager } from '../../../../src/adapters/session-manager';
+import type { MoveResult } from '../../../../src/application/game/move-result';
+import type { Result } from '../../../../src/application/result';
+import { Outcome } from '../../../../src/domain/engine/events/outcome';
+import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
+import { Turns } from '../../../../src/domain/engine/geometry/turns';
+import type { GameId } from '../../../../src/domain/shared/game-id';
+import { TopologyId } from '../../../../src/domain/shared/topology-id';
+import {
+  PlaceFitPiece,
+  RemoveFitPiece,
+  RotateFitPiece,
+} from '../../../../src/domain/variants/hexa-fit/fit-move';
+import type { FitView } from '../../../../src/domain/variants/hexa-fit/fit-state';
+import { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
+import { PlaceStack } from '../../../../src/domain/variants/hexa-sort/place-stack';
+import { TraySlot } from '../../../../src/domain/variants/hexa-sort/tray-slot';
+import { saveIn } from '../../adapters/saved-progress';
+import { delivered } from '../../engine/value-receiver';
+import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelMother } from '../../mothers/level-mother';
+import { ProgressMother } from '../../mothers/progress-mother';
+import { fitViewData } from '../../variants/view-data';
+import { ContinueSavedGameTestingApi, type RecordData } from './continue-saved-game-testing-api';
+import { savedGameKeyOf } from './saved-game-testing-api';
+
+type Answer = Result<MoveResult<unknown, unknown>>;
+
+// Lets every pending step of the app run.
+const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+const HEX = new HexGeometry();
+
+// The three moves that win the bundled level `fit-01`: each piece, its rotation and its offset.
+const FIT_01_WITNESS: readonly (readonly [string, number, number, number])[] = [
+  ['a', 0, 0, 0],
+  ['b', 1, 2, 0],
+  ['c', 0, 1, 1],
+];
+
+// The Testing API of the saved game of a level (#531), over the composition root of the saved
+// game. The backend gives the levels of `backendLevels` next to the bundled ones. It drives
+// Hexa Fit on the hexagon unless a test chooses another game.
+export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
+  private notedRecord: string | undefined;
+  private neverStopped: unknown[] = [];
+  private afterTheStop: unknown[] = [];
+
+  constructor(gameId: GameId = GameIdMother.fit(), figure: TopologyId = TopologyId.hex) {
+    super(gameId, figure);
+  }
+
+  // --- Given
+
+  givenTheBackendLevels(...levels: readonly unknown[]): this {
+    return this.arrange(async () => {
+      this.backendLevels = levels;
+      await this.whenTheAppRestarts();
+    });
+  }
+
+  // The progress keeps a result of each level of `levelIds`, so the next level is open.
+  givenTheWonLevels(...levelIds: string[]): this {
+    return this.arrange(async () => {
+      const repository = this.progressRepository();
+      const won = ProgressMother.won(this.gameId, 1, ...levelIds);
+      await saveIn(repository, won, await repository.owner());
+    });
+  }
+
+  givenALevelInProgress(levelId: string): this {
+    return this.arrange(async () => {
+      await this.whenTheLevelStarts(levelId);
+      await this.whenAMoveIsPlayed();
+      this.thenItSucceeds();
+    });
+  }
+
+  // --- When
+
+  whenTheLevelStarts(levelId: string): Promise<this> {
+    return this.act(async () =>
+      this.keep(
+        (await this.game().startGame.execute({ levelId: LevelMother.id(levelId) })) as Answer,
+      ),
+    );
+  }
+
+  whenTheSavedGameOfTheLevelIsLookedFor(levelId: string): Promise<this> {
+    return this.act(async () => {
+      const find = this.game().findSavedGame;
+      if (find === undefined) throw new RangeError('The game has no saved game.');
+      return (await find.execute({ levelId: LevelMother.id(levelId) })) as Answer;
+    });
+  }
+
+  whenTheGameIsKept(): Promise<this> {
+    return this.act(async () => {
+      const keep = this.game().keepSavedGame;
+      if (keep === undefined) throw new RangeError('The game has no saved game.');
+      return (await keep.execute({})) as Answer;
+    });
+  }
+
+  async whenTimePasses(ms: number): Promise<this> {
+    await this.arranged();
+    this.clock.advance(ms);
+    return this;
+  }
+
+  // From now on, each reading of the clock moves it, so a replay takes time.
+  async whenTheDeviceTurnsSlow(ms: number): Promise<this> {
+    await this.arranged();
+    this.clock.moveAtEachReading(ms);
+    return this;
+  }
+
+  // Places the single cell `c`, turns it, takes it back, and places the domino `b` and the
+  // cell again. So the record holds each kind of move of Hexa Fit, and the level stays in play.
+  async whenEveryKindOfFitMoveIsPlayed(): Promise<this> {
+    await this.arranged();
+    await this.placeAndTurn('c');
+    await this.playMove(new RemoveFitPiece(PieceId.of('c')));
+    await this.place('b');
+    await this.place('c');
+    return this;
+  }
+
+  // The move `step` of the witness of `fit-01`, from 0.
+  whenTheWitnessMoveIsPlayed(step: number): Promise<this> {
+    const [piece, rotation, col, row] = FIT_01_WITNESS[step];
+    const move = new PlaceFitPiece(
+      PieceId.of(piece),
+      Turns.of(rotation),
+      HEX.createCoord([col, row]),
+    );
+    return this.act(async () =>
+      this.keep((await this.game().applyMove.execute({ move })) as Answer),
+    );
+  }
+
+  // Runs the result screen over the last answer, which ended the game.
+  async whenTheResultOfTheGameIsShown(): Promise<this> {
+    await this.arranged();
+    const { result } = this.root.gameSession(this.gameId, this.figure);
+    await result.onFinish(this.running());
+    await settle();
+    return this;
+  }
+
+  // Undoes two moves and redoes one on the running game with no stop, notes each state and puts
+  // back the record of before those actions.
+  async whenTheHistoryRunsWithNoStop(): Promise<this> {
+    await this.arranged();
+    const record = this.recordText()!;
+    this.neverStopped = await this.runTheHistory();
+    await this.store.set(this.key(), record);
+    return this;
+  }
+
+  async whenTheHistoryRunsAgain(): Promise<this> {
+    await this.arranged();
+    this.afterTheStop = await this.runTheHistory();
+    return this;
+  }
+
+  async whenTheRecordIsNoted(): Promise<this> {
+    await this.arranged();
+    this.notedRecord = this.recordText();
+    return this;
+  }
+
+  async whenTheProgressIsRemoved(): Promise<this> {
+    await this.arranged();
+    await this.store.remove(`progress:${delivered(this.gameId)}`);
+    return this;
+  }
+
+  // Opens the game screen of the level `levelId`, as the level selector does.
+  async whenTheScreenOfTheLevelOpens(levelId: string): Promise<this> {
+    await this.arranged();
+    await this.openScreen(LevelMother.id(levelId));
+    return this;
+  }
+
+  // The screen closes: its presenter keeps the saved game and shows nothing more.
+  async whenTheScreenCloses(): Promise<this> {
+    await this.arranged();
+    const { presenter } = this.opened();
+    presenter.detach();
+    await presenter.onKeep();
+    await settle();
+    return this;
+  }
+
+  // --- Then
+
+  thenTheRecordIsAsNoted(): this {
+    expect(this.notedRecord).toBeDefined();
+    expect(this.recordText()).toBe(this.notedRecord);
+    return this;
+  }
+
+  thenNoRecordIsSaved(): this {
+    expect(this.recordText()).toBeUndefined();
+    return this;
+  }
+
+  thenTheSavedLevelIs(levelId: string): this {
+    expect(this.record().level?.levelId).toBe(levelId);
+    return this;
+  }
+
+  thenTheSavedTimeIs(ms: number): this {
+    expect(this.record().elapsedMs).toBe(ms);
+    return this;
+  }
+
+  thenTheRecordHoldsEachKindOfFitMove(): this {
+    const kinds = this.record().actions.map(
+      (action) => Object.keys((action as { move: object }).move)[0],
+    );
+    expect(new Set(kinds)).toEqual(new Set(['place', 'turn', 'remove']));
+    return this;
+  }
+
+  thenTheContinuedHistoryMatches(): this {
+    expect(this.neverStopped).toHaveLength(3);
+    expect(this.afterTheStop).toEqual(this.neverStopped);
+    return this;
+  }
+
+  thenTheTimeShownIs(ms: number): this {
+    const { elapsedMs } = this.running();
+    expect(elapsedMs === undefined ? undefined : delivered(elapsedMs)).toBe(ms);
+    return this;
+  }
+
+  thenTheOutcomeShownIs(outcome: Outcome): this {
+    expect(this.running().outcome).toBe(outcome);
+    return this;
+  }
+
+  thenTheFreeSpacesShownAre(count: number): this {
+    expect(this.running().freeSpaces).toHaveLength(count);
+    return this;
+  }
+
+  async thenTheStoredResultOfTheLevelIs(
+    levelId: string,
+    stars: number,
+    elapsedMs: number,
+  ): Promise<this> {
+    const text = this.store.saved(`progress:${delivered(this.gameId)}`);
+    const saved = JSON.parse(text!) as { levels: Record<string, unknown>[] };
+    expect(saved.levels).toContainEqual(expect.objectContaining({ levelId, stars, elapsedMs }));
+    const repository = this.progressRepository();
+    const progress = await repository.load(await repository.owner(), this.gameId);
+    expect(delivered(progress!.starsOf(LevelMother.id(levelId))!)).toBe(stars);
+    return this;
+  }
+
+  // The occupied and the free spaces of the board of the last answer.
+  thenTheBoardHasSpaces(count: number): this {
+    const { cells, freeSpaces } = this.running();
+    expect(cells.length + freeSpaces.length).toBe(count);
+    return this;
+  }
+
+  thenTheScreenShowsSpaces(count: number): this {
+    expect(this.opened().presenter.viewModel().cells).toHaveLength(count);
+    return this;
+  }
+
+  // --- Parts
+
+  protected override candidates(): unknown[] {
+    const { freeSpaces, payload } = this.running();
+    if (this.gameId.equals(GameIdMother.sort())) {
+      return [0, 1, 2].flatMap((slot) =>
+        freeSpaces.map((at) => PlaceStack.on(TraySlot.of(slot), at)),
+      );
+    }
+    const { remaining, placed } = fitViewData(payload as FitView<unknown>);
+    return [
+      ...placed.map((id) => new RemoveFitPiece(id)),
+      ...remaining.flatMap((piece) => this.placementsOf(piece.occupant())),
+    ];
+  }
+
+  private placementsOf(piece: PieceId) {
+    return [0, 1, 2, 3, 4, 5].flatMap((turn) =>
+      this.running().freeSpaces.map((at) => new PlaceFitPiece(piece, Turns.of(turn), at)),
+    );
+  }
+
+  // Plays `move` and tells whether the rules accept it.
+  private async tryPlay(move: unknown): Promise<boolean> {
+    const answer = (await this.game().applyMove.execute({ move })) as Answer;
+    if (answer.ok) this.keep(answer);
+    return answer.ok;
+  }
+
+  private async playMove(move: unknown): Promise<void> {
+    if (!(await this.tryPlay(move))) throw new RangeError('The rules reject the move.');
+  }
+
+  private async place(piece: string): Promise<void> {
+    for (const move of this.placementsOf(PieceId.of(piece))) {
+      if (await this.tryPlay(move)) return;
+    }
+    throw new RangeError('The piece fits nowhere.');
+  }
+
+  // Places `piece` where it can also turn, and turns it.
+  private async placeAndTurn(piece: string): Promise<void> {
+    for (const move of this.placementsOf(PieceId.of(piece))) {
+      if (!(await this.tryPlay(move))) continue;
+      for (let steps = 1; steps < 6; steps += 1) {
+        if (await this.tryPlay(new RotateFitPiece(PieceId.of(piece), Turns.of(steps)))) return;
+      }
+      await this.playMove(new RemoveFitPiece(PieceId.of(piece)));
+    }
+    throw new RangeError('The piece turns nowhere.');
+  }
+
+  private async runTheHistory(): Promise<unknown[]> {
+    const { undoMove, redoMove } = this.game();
+    const states: unknown[] = [];
+    for (const step of [undoMove, undoMove, redoMove]) {
+      const answer = (await step.execute({})) as Answer;
+      if (!answer.ok) throw new RangeError(answer.error.message);
+      this.keep(answer);
+      states.push(this.stateNow());
+    }
+    return states;
+  }
+
+  private progressRepository(): LocalProgressRepository {
+    return new LocalProgressRepository(this.store, new SessionManager(this.secrets));
+  }
+
+  private key(): string {
+    return savedGameKeyOf(this.gameId, this.figure);
+  }
+
+  private record(): RecordData {
+    const text = this.recordText();
+    if (text === undefined) throw new RangeError('No saved game.');
+    return JSON.parse(text) as RecordData;
+  }
+}

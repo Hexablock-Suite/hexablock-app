@@ -35,12 +35,12 @@ describe('the saved game of the composition root', () => {
     },
   );
 
-  it('should_keep_no_saved_game_when_a_level_is_played', async () => {
+  it('should_keep_a_saved_game_with_no_pending_score_when_a_level_is_played', async () => {
     const api = await new SavedGameTestingApi(GameIdMother.fit()).whenTheGameStarts();
 
     await api.whenTheFirstFitLevelIsPlayedOneMove();
 
-    api.thenItSucceeds().thenNoKeyHoldsASavedGame().thenTheGameHasNoSavedGame();
+    api.thenItSucceeds().thenASavedGameWithNoPendingScoreIsKept();
   });
 });
 
