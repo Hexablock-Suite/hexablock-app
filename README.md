@@ -824,7 +824,7 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; C
 | `gates`    | `test/gates/`, `test/docs/`                                                                         | 32    | 250   | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 5     | 40    | none                 |
 
-The counts are from 2026-12-02. The three app projects hold the 230 files and 2325 tests of the former project `app`.
+The counts are from commit `932a06b` on 2026-12-02: each `test:*` script prints the count of its project, and `pnpm test` prints 2365 tests, one of them skipped. The three app projects hold the 230 files and 2325 tests of the former project `app`. Update the table when a change adds or deletes tests.
 
 Contract tests ([Pact](https://docs.pact.io/)) run inside `pnpm test`. The consumer tests call the real API client against a Pact mock server and write `pacts/hexablock-app-hexablock-api.json`, which is committed. The backend CI verifies that file from this repository's `main`. The interactions of the account (#45) declare provider states, so `pnpm contract:verify` sets up each state through the state-change endpoint of hexablock-api #151. Only the provider composition of the API mounts that endpoint: start it in hexablock-api with `PORT=3001 node --env-file=.env.example scripts/contract/start-provider.js`. Against a running backend:
 
@@ -849,6 +849,58 @@ The app reads `GET /v1/levels` too, when its composition root has the HTTP clien
 The CI job `contract` starts a Postgres service, migrates the database, then builds and starts hexablock-api `main`. It also starts the provider composition of the same revision on port 3001, runs `pnpm contract:verify` against it, and runs `pnpm api:check` against the API. Then it signs up a level editor, starts the API again with the id of that account in `LEVEL_EDITOR_IDS`, and runs `pnpm levels:load` and `pnpm levels:check`. Last, it runs `test/contract/bundled-levels-sync.test.ts` with `BUNDLED_LEVELS_LIVE=1`: the test loads the bundled levels, signs up a new player, syncs a result of `fit-01` and reads it back from `GET /v1/progress/hexa-fit`. Every other run skips that test, because it needs a real backend with a database.
 
 Test titles follow `should_<expected_result>_when_<condition>`. The linter and `test/gates/test-title-gate.test.ts` reject other `it` and `test` titles. A rule test enters through a use case, an application service, an aspect or a domain service; the public behavior of an entry object (`GameEngine`, `GameProgress` or `AchievementCounters`) also counts. No test checks a value object or an inner entity alone, and no test file mirrors a class. Test doubles replace only the boundaries: the layer 2 ports, such as `GameEventPublisher`, the engine interfaces `Clock` and `RandomSource`, and the scoring: a test of the rules of Lines, Sort or Merge may pass an `IScoringPolicy` double that gives no points (APP-NFR-12). Each test follows Arrange-Act-Assert, written as Given / When / Then (APP-NFR-14).
+
+### How the tests use doubles
+
+Statement §3.6 asks for mocks or stubs in place of the repositories, the network services and the random source with a fixed seed. The doubles live in `test/support/`, and each one replaces a boundary of the app:
+
+- **Repositories and key-value store.** `InMemoryKeyValueStore` (`test/support/adapters/in-memory-key-value-store.ts`) replaces the storage of the device, so the real local repositories run over it. `MemoryGameRepository` (`test/support/application/game-use-cases.ts`) keeps the running game. A use case test may also pass a stub of `ProgressRepository` with fixed answers.
+- **Backend transport.** `AnsweringLevelsApi`, `UnreachableLevelsApi` and `DeferredLevelsApi` (`test/support/adapters/levels-api-double.ts`) answer `GET /v1/levels` with no network. `fakeFetch()` (`test/support/fake-fetch.ts`) replaces `fetch`, and `startFakeBackend()` (`test/support/fake-backend.ts`) serves fixed routes on a local port for the contract scripts.
+- **Clock.** `ManualClock` (`test/support/engine/manual-clock.ts`) moves only when the test moves it.
+- **Random source.** `StepRandom` and `seededRandom(seed)` (`test/support/engine/step-random.ts`) give fixed draws, so a game starts the same way in every run.
+- **Logger and event publisher.** `RecordingLogger` and `RecordingPublisher` (`test/support/application/`) keep each entry and each event that they receive.
+
+The domain and the use cases stay real: no test mocks a module of `src/`. `jest.mock` replaces only native modules, such as the async storage and the secure store of the device. The contracts of `test/support/contracts/` run the same cases on a double and on the real adapter, for example `ManualClock` and `SystemClock` in `test/infrastructure/system-clock.test.ts`, so a double keeps the behavior of the port.
+
+Two kept tests show the doubles:
+
+- **Stub of a repository and of the network.** `test/application/backend-levels.test.ts`, case `should_open_the_backend_level_only_when_the_level_before_it_is_won`. `AnsweringLevelsApi` answers the backend level `fit-16` with no network. The real `ApiLevelRepository`, `CombinedLevelRepository` and `LocalProgressRepository` run over it and over `InMemoryKeyValueStore`, and the real use case `ListLevels` opens the level after `fit-15` is won.
+- **Random source with a fixed seed.** `test/application/start-game-level.test.ts`, case `should_start_fit_level_2_and_sort_level_1_when_the_request_of_each_start_game_names_the_level`. The Sort factory takes `seededRandom(1)`, so the use case `StartGame` starts `sort-01` with the same board as a factory that the test builds from the level file with the same seed.
+
+### Review demo
+
+Two changes show that the tests survive a refactor and catch a change of behavior ([#498](https://github.com/Hexablock-Suite/hexablock-app/issues/498)). Make each change on its own scratch branch, and never merge it. The results below are from commit `932a06b` on 2026-12-02.
+
+**1. A refactor that keeps the behavior.** Rename the private method `isLocked` of the use case `StartGame` to `isLevelLocked`. The tests reach the method only through `StartGame.execute()`, so no test names it.
+
+```bash
+git switch -c demo/refactor main
+# In src/application/game/start-game.ts, rename isLocked to isLevelLocked:
+# the declaration of the method and its one call in execute().
+git diff --stat   # 1 file changed: src/application/game/start-game.ts, no file of test/
+pnpm test         # passes
+```
+
+```diff
+-      if (levelId !== undefined && (await this.isLocked(levelId))) {
++      if (levelId !== undefined && (await this.isLevelLocked(levelId))) {
+-  private async isLocked(levelId: LevelId): Promise<boolean> {
++  private async isLevelLocked(levelId: LevelId): Promise<boolean> {
+```
+
+Observed result: `Tests: 1 skipped, 2364 passed, 2365 total`. The class diagram `docs/architecture/classes.drawio` still names `isLocked`; the demo leaves it, because nobody merges the branch.
+
+**2. A change of behavior.** Give 20 points, not 10, for each line that a placement clears in Hexa Lines.
+
+```bash
+git switch main && git branch -D demo/refactor
+git switch -c demo/behavior main
+# In src/domain/variants/hexa-lines/line-count.ts, change POINTS_PER_LINE from 10 to 20.
+pnpm test         # fails
+git switch main && git branch -D demo/behavior
+```
+
+Observed result: 17 tests fail in six suites. They are the scoring suites `lines-scoring.test.ts` (7), `line-count.test.ts` (3), `streak.test.ts` (2) and `lines-factory.test.ts` (1) of `test/domain/variants/hexa-lines/`, two edge cases of `lines-rules.test.ts` that play with the real scoring, and the README gate `test/docs/scoring-docs.test.ts` (2). For example, `Hexa Lines scoring › should_add_ten_points_for_the_line_when_the_first_clearing_placement_clears_one_line` expects `Score` 11 (1 cell + 10 for the line) and receives 21. Under a heavy machine load, a contract or UI test can also pass its 5 s timeout; that failure is not a part of the demo.
 
 ## AI Usage Documentation
 
