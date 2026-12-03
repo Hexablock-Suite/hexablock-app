@@ -2,12 +2,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import type { GeometryFactory } from '../../../../src/domain/engine/geometry/geometry-factory';
 import { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import { Moves } from '../../../../src/domain/shared/moves';
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
-import { Stars } from '../../../../src/domain/progress/stars';
 import { Turns } from '../../../../src/domain/engine/geometry/turns';
 import { FitFactory } from '../../../../src/domain/variants/hexa-fit/fit-factory';
 import type { FitLevel } from '../../../../src/domain/variants/hexa-fit/fit-level';
@@ -39,14 +37,13 @@ const FIGURES: readonly (readonly [string, string, number])[] = [
 
 // The fields of one witness entry, as the file writes them.
 type WitnessEntry = { piece: string; rotation: number; at: number[] };
-type StarEntry = { maxMoves: number; maxElapsedMs: number };
 type LevelFile = {
   gameId: string;
   levelId: string;
   order: number;
   version: number;
   topology: string;
-  section: { witness: WitnessEntry[]; stars: StarEntry[] } & Record<string, unknown>;
+  section: { witness: WitnessEntry[] } & Record<string, unknown>;
 };
 
 // Every bundled Fit level file, by its file name, in the order of the names.
@@ -76,18 +73,15 @@ function witnessMoves<TCoord>(
   );
 }
 
-// The outcomes of the witness of `file`, played by the real Fit rules on the geometry of its
-// figure, and the stars of a play of the witness that ends at the time limit of the last star.
-function witnessPlay(file: LevelFile): { outcomes: Outcome[]; moves: Moves; stars: Stars } {
+// The outcomes and the move count of the witness of `file`, played by the real Fit rules on the
+// geometry of its figure.
+function witnessPlay(file: LevelFile): { outcomes: Outcome[]; moves: Moves } {
   return withGeometryOf(file.topology, {
     use: (geometry) => {
       const level = built(file, geometry);
       const { engine } = startVariant(new FitFactory(geometry, level, new ManualClock()));
       const outcomes = witnessMoves(file, geometry).map((move) => playMove(engine, move));
-      const moves = engine.snapshot().moveCount();
-      const last = file.section.stars[file.section.stars.length - 1];
-      const stars = level.starsFor(moves, ElapsedTime.ofMs(last?.maxElapsedMs ?? 0));
-      return { outcomes, moves, stars };
+      return { outcomes, moves: engine.snapshot().moveCount() };
     },
   });
 }

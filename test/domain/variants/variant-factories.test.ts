@@ -11,6 +11,24 @@ import { RegionSize } from '../../../src/domain/engine/geometry/region-size';
 import { SquareGeometry } from '../../../src/domain/engine/geometry/square-geometry';
 import { TriangleGeometry } from '../../../src/domain/engine/geometry/triangle-geometry';
 import type { IVariantFactory } from '../../../src/domain/engine/factory/variant-factory';
+import { BoardShape } from '../../../src/domain/engine/geometry/board-shape';
+import { Color } from '../../../src/domain/engine/color';
+import { TopologyId } from '../../../src/domain/shared/topology-id';
+import { Piece } from '../../../src/domain/engine/board/piece';
+import { CellNode, ShapeGroup } from '../../../src/domain/engine/geometry/shape-node';
+import { Turns } from '../../../src/domain/engine/geometry/turns';
+import { FitFactory } from '../../../src/domain/variants/hexa-fit/fit-factory';
+import { FitLevel } from '../../../src/domain/variants/hexa-fit/fit-level';
+import { PlaceFitPiece } from '../../../src/domain/variants/hexa-fit/fit-move';
+import { CellCount } from '../../../src/domain/variants/hexa-lines/cell-count';
+import { LinesFactory, LinesSettings } from '../../../src/domain/variants/hexa-lines/lines-factory';
+import { ColorStack } from '../../../src/domain/variants/hexa-sort/color-stack';
+import { GoalCount } from '../../../src/domain/variants/hexa-sort/goal-count';
+import { SortFactory } from '../../../src/domain/variants/hexa-sort/sort-factory';
+import { SortLevel } from '../../../src/domain/variants/hexa-sort/sort-level';
+import { ManualClock } from '../../support/engine/manual-clock';
+import { delivered } from '../../support/engine/value-receiver';
+import { fitViewData } from '../../support/variants/view-data';
 import { MergeFactory, MergeSettings } from '../../../src/domain/variants/hexa-merge/merge-factory';
 import { MergeTile } from '../../../src/domain/variants/hexa-merge/merge-tile';
 import { phaseNameOf } from '../../support/engine/phase-name';
@@ -21,7 +39,7 @@ import {
   liveStateOf,
 } from '../../support/engine/variant-game';
 import { variantIdOf } from '../../support/variants/variant-id';
-import { fitFactory, threeDominoFitFactory } from '../../support/variants/hexa-fit/fit-game';
+import { A, fitFactory, threeDominoFitFactory } from '../../support/variants/hexa-fit/fit-game';
 import { linesFactory } from '../../support/variants/hexa-lines/lines-game';
 import { mergeFactory } from '../../support/variants/hexa-merge/merge-game';
 import { sortFactory } from '../../support/variants/hexa-sort/sort-game';
@@ -81,6 +99,91 @@ function startMerge<TCoord>(geometry: GeometryFactory<TCoord>) {
   return { cells: board.coordinates().length, axes: board.axes(), tiles, outcome };
 }
 
+// Gives the tests of one figure. The result keeps the coordinate type inside it.
+// The tests read the figure only through the `GeometryFactory` contract.
+// `family` is the family of the geometry. The geometry keeps it private (issue #234).
+function figureTests<TCoord>(
+  geometry: GeometryFactory<TCoord>,
+  family: TopologyId,
+  cellCount: number,
+): () => void {
+  const size = RegionSize.of(2);
+  const origin = geometry.createCoord([0, 0]);
+  const next = geometry.createCoord([1, 0]);
+  const topology = geometry.createTopology();
+  const keys = (cells: readonly TCoord[]) => cells.map((c) => delivered(topology.key(c)));
+  const region = keys(topology.region(size).coordinates());
+
+  // A level of two cells and one domino that covers them.
+  function fitLevel(named: TopologyId): FitLevel<TCoord> {
+    const domino = new ShapeGroup([new CellNode(origin), new CellNode(next)]);
+    return FitLevel.of(named, BoardShape.of([origin, next]), [new Piece(domino, A)], []);
+  }
+
+  return () => {
+    it('should_start_lines_on_the_region_of_the_geometry_when_the_lines_factory_gets_it', () => {
+      const factory = new LinesFactory(
+        geometry,
+        LinesSettings.of(size, [new CellNode(origin)], [Color.of('red')]),
+        seededRandom(1),
+      );
+      const { engine, rules } = startVariant(factory);
+      const start = engine.snapshot();
+
+      const outcome = playMove(engine, firstValidMove(rules, liveStateOf(factory, start)));
+
+      expect(region).toHaveLength(cellCount);
+      expect(keys(start.boardCopy().coordinates())).toEqual(region);
+      expect(start.boardCopy().occupiedCells()).toEqual([]);
+      expect(start.trayPieces()).toHaveLength(3);
+      expect(outcome).toBe(Outcome.playing);
+      expect(engine.snapshot().lastPlacedCells()).toEqual(CellCount.of(1));
+      expect(engine.snapshot().trayPieces()).toHaveLength(2);
+    });
+
+    it('should_start_sort_on_the_region_of_the_geometry_when_the_sort_factory_gets_it', () => {
+      const offered = ColorStack.of([Color.of('red')]);
+      const factory = new SortFactory(
+        geometry,
+        SortLevel.fixed(size, GoalCount.of(5), [offered, offered]),
+        seededRandom(1),
+        new ManualClock(),
+      );
+      const { engine, rules } = startVariant(factory);
+      const start = engine.snapshot();
+
+      const outcome = playMove(engine, firstValidMove(rules, liveStateOf(factory, start)));
+
+      expect(keys(start.boardCopy().coordinates())).toEqual(region);
+      expect(start.boardCopy().occupiedCells()).toEqual([]);
+      expect(start.trayStacks()[0]?.equals(ColorStack.of([Color.of('red')]))).toBe(true);
+      expect(outcome).toBe(Outcome.playing);
+      expect(engine.snapshot().boardCopy().occupiedCells()).toHaveLength(1);
+    });
+
+    it('should_start_and_win_the_fit_level_when_its_topology_names_the_geometry', () => {
+      const { engine } = startVariant(
+        new FitFactory(geometry, fitLevel(family), new ManualClock()),
+      );
+      const start = engine.snapshot();
+
+      const outcome = playMove(engine, new PlaceFitPiece(A, Turns.of(0), origin));
+
+      expect(keys(start.boardCopy().coordinates())).toEqual(keys([origin, next]));
+      expect(
+        fitViewData(start.view()).remaining.map((piece) => delivered(piece.occupant())),
+      ).toEqual(['a']);
+      expect(outcome).toBe(Outcome.victory);
+    });
+  };
+}
+
+const figures = [
+  ['hex', figureTests(new HexGeometry(), TopologyId.hex, 7)],
+  ['square', figureTests(new SquareGeometry(), TopologyId.square, 4)],
+  ['triangle', figureTests(new TriangleGeometry(), TopologyId.triangle, 8)],
+] as const;
+
 describe('IVariantFactory', () => {
   it('should_play_each_variant_through_the_same_path_when_the_engine_gets_the_four_factories', () => {
     const results = [
@@ -123,4 +226,8 @@ describe('IVariantFactory', () => {
       },
     ]);
   });
+});
+
+describe.each(figures)('the %s figure', (_name, tests) => {
+  tests();
 });

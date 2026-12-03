@@ -12,12 +12,13 @@ import { TopologyId } from '../../src/domain/shared/topology-id';
 import type { ColorStack } from '../../src/domain/variants/hexa-sort/color-stack';
 import type { PlaceStack } from '../../src/domain/variants/hexa-sort/place-stack';
 import { sortLevelVariant } from '../../src/domain/variants/hexa-sort/sort-level-variant';
-import type { SortState } from '../../src/domain/variants/hexa-sort/sort-state';
-import { errorOf, MemoryGameRepository } from '../support/application/game-use-cases';
+import type { SortState, SortView } from '../../src/domain/variants/hexa-sort/sort-state';
+import { errorOf, MemoryGameRepository, valueOf } from '../support/application/game-use-cases';
 import { ManualClock } from '../support/engine/manual-clock';
 import { CountingMatchIds } from '../support/engine/match-id';
 import { seededRandom } from '../support/engine/step-random';
 import { sortLevelFile } from '../support/variants/hexa-sort/sort-level-file';
+import { sortViewData } from '../support/variants/view-data';
 
 // Issue #496: a Sort level file comes from outside the app, from the bundled files or from the
 // backend. `StartGame` runs the real `LevelGameFactories` and the real level builder of Sort over a
@@ -30,8 +31,9 @@ const SORT = GameId.of('hexa-sort');
 // The data of one level file of the shared format.
 type LevelFile = Parameters<typeof LevelDefinition.of>[0];
 
-// The code and the text of the failed start of `file` on the hexagon, and whether a game runs.
-async function failedStartOf(file: LevelFile) {
+// A `StartGame` of Hexa Sort on the hexagon over a repository that holds the one level `file`,
+// with the real level factories of Sort.
+function startGameOf(file: LevelFile) {
   const level = LevelDefinition.of(file);
   const levels: LevelRepository = {
     list: async () => [level],
@@ -52,9 +54,25 @@ async function failedStartOf(file: LevelFile) {
     levels,
     variant,
   );
-  const startGame = new StartGame(factories, games, levels, undefined, SORT, TopologyId.hex);
+  return {
+    games,
+    startGame: new StartGame(factories, games, levels, undefined, SORT, TopologyId.hex),
+  };
+}
+
+// The code and the text of the failed start of `file`, and whether a game runs after it.
+async function failedStartOf(file: LevelFile) {
+  const { games, startGame } = startGameOf(file);
   const error = errorOf(await startGame.execute({ levelId: LevelId.of(file.levelId) }));
   return { code: error.code, message: error.message, running: games.current() !== undefined };
+}
+
+// The count of color runs of `stack`: a run is the top run of what stays when the runs above it
+// leave (D21).
+function runsOf(stack: ColorStack): number {
+  let runs = 0;
+  for (let rest = stack; !rest.isEmpty(); rest = rest.withoutTopRun()) runs += 1;
+  return runs;
 }
 
 // One field of the section of `sortLevelFile()` set to `value`.
@@ -99,6 +117,29 @@ describe('StartGame of a Sort level whose file breaks the level format', () => {
       const answer = await failedStartOf(file);
 
       expect(answer).toEqual({ code: 'start-failed', message, running: false });
+    },
+  );
+});
+
+// Issue #352, decision of 2026-11-24: a seeded stack holds 1 to 3 color runs, and never more runs
+// than the level has colors. Two runs next to each other have other colors, so a level of one
+// color gives stacks of one run, and a level of two colors gives stacks of one or two runs.
+describe('StartGame of a seeded Sort level with one or two colors', () => {
+  it.each([
+    { colors: ['red'], seed: 7 },
+    { colors: ['red', 'blue'], seed: 2 },
+  ])(
+    'should_offer_stacks_with_no_more_runs_than_the_level_colors_when_a_seeded_level_has_one_or_two_colors',
+    async ({ colors, seed }) => {
+      const { startGame } = startGameOf(sortFileWith('source', { seed, colors }));
+
+      const started = valueOf(await startGame.execute({ levelId: LevelId.of('sort-01') }));
+
+      const runs = sortViewData(started.payload as SortView).tray.flatMap((stack) =>
+        stack === undefined ? [] : [runsOf(stack)],
+      );
+      expect(runs).toHaveLength(3);
+      expect(Math.max(...runs)).toBeLessThanOrEqual(colors.length);
     },
   );
 });

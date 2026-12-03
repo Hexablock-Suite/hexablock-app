@@ -6,73 +6,28 @@ import { repoRoot } from '../../../support/run-tool';
 // The bundled Sort levels (issue #167, APP-FR-05, A4). Each file follows the shared level format
 // of hexablock-api `docs/level-format.md`. The test reads every file of the folder,
 // so a new level file joins the test with no change here.
-// Since #354 the folder also holds levels on the square and on the triangle. Each test reads
-// a file through the geometry of the figure that its `topology` names. Each new level gives
-// a fixed list of stacks, because #352 and #353 change the seeded stacks.
+// Since #354 the folder also holds levels on the square and on the triangle.
 
 const folder = path.join(repoRoot, 'src/adapters/levels/sort');
 
-// The figures of the bundled levels: the prefix of the level ids of each figure, the least count
-// of levels on it, the count of cells of a board of radius r, and three cells of that board
-// where no two cells are neighbors. APP-FR-05 asks for 10 Sort levels, and the hexagon holds them.
-// The square and the triangle hold 3 levels each (decision of #354). Their regions grow
-// from a corner: the radius r gives a side of r + 1 squares, or of r + 1 pairs of triangles.
+// The figures of the bundled levels: the prefix of the level ids of each figure and the least
+// count of levels on it. APP-FR-05 asks for 10 Sort levels, and the hexagon holds them.
+// The square and the triangle hold 3 levels each (decision of #354).
 const FIGURES: readonly {
   readonly topology: string;
   readonly prefix: string;
   readonly least: number;
-  readonly cells: (radius: number) => number;
-  readonly apart: readonly (readonly [number, number])[];
 }[] = [
-  {
-    topology: 'hex',
-    prefix: 'sort-',
-    least: 10,
-    cells: (r) => 3 * r * (r + 1) + 1,
-    apart: [
-      [0, 0],
-      [2, 0],
-      [-2, 0],
-    ],
-  },
-  {
-    topology: 'square',
-    prefix: 'sort-square-',
-    least: 3,
-    cells: (r) => (r + 1) ** 2,
-    apart: [
-      [0, 0],
-      [2, 0],
-      [0, 2],
-    ],
-  },
-  {
-    topology: 'triangle',
-    prefix: 'sort-triangle-',
-    least: 3,
-    cells: (r) => 2 * (r + 1) ** 2,
-    apart: [
-      [0, 0],
-      [2, 0],
-      [4, 0],
-    ],
-  },
+  { topology: 'hex', prefix: 'sort-', least: 10 },
+  { topology: 'square', prefix: 'sort-square-', least: 3 },
+  { topology: 'triangle', prefix: 'sort-triangle-', least: 3 },
 ];
 
-// The fields of the level file, as the file writes them.
-type SourceEntry = { seed: number; colors: string[] } | { stacks: string[][] };
+// The fields of the level file that the test reads, as the file writes them.
 type LevelFile = {
-  gameId: string;
   levelId: string;
   order: number;
-  version: number;
   topology: string;
-  section: {
-    radius: number;
-    goals: number;
-    source: SourceEntry;
-    stars: { maxMoves: number }[];
-  };
 };
 
 // Every bundled Sort level file, by its file name, in the order of the names.

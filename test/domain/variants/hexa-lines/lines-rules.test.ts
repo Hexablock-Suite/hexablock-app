@@ -89,7 +89,7 @@ describe('Hexa Lines rules', () => {
   it('should_reject_the_move_and_keep_the_state_when_the_piece_does_not_fit_or_names_no_tray_piece', () => {
     const domino = piece(origin, square(1, 0));
     // An overlap, a cell outside the board, and a tray index past the tray.
-    // A tray index that is negative or not whole builds no move (issue #205, moves.test.ts).
+    // A tray index that is negative or not whole builds no move (issue #205).
     const moves = [
       new PlacePiece(TrayPosition.of(0), square(1, 1)),
       new PlacePiece(TrayPosition.of(0), square(2, 1)),

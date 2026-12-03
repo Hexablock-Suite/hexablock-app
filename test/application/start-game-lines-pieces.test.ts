@@ -2,6 +2,8 @@
 import { Color } from '../../src/domain/engine/color';
 import type { GeometryFactory } from '../../src/domain/engine/geometry/geometry-factory';
 import { HexGeometry } from '../../src/domain/engine/geometry/hex-geometry';
+import { hex } from '../../src/domain/engine/geometry/hex-topology';
+import { CellNode, ShapeGroup } from '../../src/domain/engine/geometry/shape-node';
 import { RegionSize } from '../../src/domain/engine/geometry/region-size';
 import { SquareGeometry } from '../../src/domain/engine/geometry/square-geometry';
 import { TriangleGeometry } from '../../src/domain/engine/geometry/triangle-geometry';
@@ -100,6 +102,35 @@ describe('StartGame of Hexa Lines', () => {
       { valid: true, everyShapeDrawn: true },
       { valid: true, everyShapeDrawn: true },
       { valid: true, everyShapeDrawn: true },
+    ]);
+  });
+});
+
+// Issue #496 and D24 of `docs/REQUIREMENTS.md`: each tray piece reads two numbers of the seeded
+// source of its match. The first number picks the shape, and the second picks the color. The
+// settings hold a shape of one cell and a shape of two cells, and two colors, so the order of the
+// two picks changes the tray. The tray comes from the seed 0 and the seeded generator of the
+// engine, which gives the same numbers for one seed (APP-NFR-07).
+describe('StartGame of Hexa Lines with a fixed seed', () => {
+  it('should_pick_the_shape_with_the_first_number_and_the_color_with_the_second_when_a_tray_piece_is_drawn', async () => {
+    const one = new CellNode(hex(0, 0));
+    const two = new ShapeGroup([new CellNode(hex(0, 0)), new CellNode(hex(1, 0))]);
+    const factory = new LinesFactory(
+      new HexGeometry(),
+      LinesSettings.of(RegionSize.of(5), [one, two], [COLORS[0], COLORS[1]]),
+      new StepRandom([0]),
+    );
+    const { startGame } = gameUseCases(factory);
+
+    const started = valueOf(await startGame.execute({}));
+
+    const { tray } = linesViewData(started.payload as LinesView<unknown>);
+    expect(
+      tray.map((piece) => [piece.coveredCoordinates().length, delivered(piece.occupant())]),
+    ).toEqual([
+      [1, 'red'],
+      [1, 'red'],
+      [1, 'blue'],
     ]);
   });
 });
