@@ -423,7 +423,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    Hexa Merge binds it to `NewTile<MergeTile>`: one draw gives the new tile and the empty cell where it appears (decision 48).
    Since #423 Hexa Sort binds it to `ColorStack`: `SortFactory.createPieceSource()` gives an `IPieceSource<ColorStack>`, `SortState` and `SortSnapshot` keep a tray of `ColorStack` slots (#353), and `SortView`, `SortViewReceiver` and `SortStateMapper` take no `TCoord`.
    Until #423 a Sort piece was a `Piece` with a shape of one cell on the first cell of the level region, and no code read that shape: the player names the cell of a placement, and the state mapper reads only the stack.
-   The rule `sort-and-merge-no-cell-piece` of `.dependency-cruiser.cjs` keeps `hexa-sort` and `hexa-merge` from importing `engine/board/piece` and `engine/geometry/shape-node`, and `test/gates/architecture-gate.test.ts` checks it on the fixture `sort-imports-piece`.
+   The rule `sort-and-merge-no-cell-piece` of `.dependency-cruiser.cjs` keeps `hexa-sort` and `hexa-merge` from importing `engine/board/piece` and `engine/geometry/shape-node`, and `pnpm arch` fails on such an import.
    In Hexa Fit the content is a `PieceId`.
    The id is part of the value of the piece, as the color is in Hexa Lines, and it is not an identity of the piece (design decision of 2026-11-15).
    A piece never changes, so it has no life cycle that an identity must follow, and `Piece.equals()` compares the shape and the content: two pieces with one shape and one id are the same piece.
@@ -445,7 +445,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    Each variant state changes only through methods with business names: `LinesState.placePiece()` and `clearLines()`, `SortState.placeStack()`, `moveRun()` and `clearStack()`, `MergeState.addNewTile()` and `slide()`, and `FitState.place()`, `remove()` and `countMove()`.
    `BoardState.addPoints()` adds the points of a turn, a `Score` (decision 41).
    The rules decide and call these methods.
-   They assign no field of a state, and the engine assigns none either; the gate `test/gates/state-writes-gate.test.ts` checks it.
+   They assign no field of a state, and the engine assigns none either (rule R-state-writes; a reviewer checks it).
    A refused input throws a `RangeError` and leaves the whole state as it was.
    Since #522 three of these methods refuse what breaks a rule of their state, also when their caller has no check.
    `FitState.place()` refuses a piece that is already on the figure and a cell that another piece holds.
@@ -543,7 +543,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #296 the renderer draws the outline that the shape gives, so a space shows the figure of its cell: a hexagon, a square, or a triangle that points up or down.
     `BoardView` takes the pairs of `GameViewModel.cells`, the `BoardLayout` of the figure (decision 17), the `CellRenderer` of the variant and the accessible name of the board, a text of the catalog.
     It gives each cell a touch box around its inner circle, at the place that the layout gives, and it hands the cell and its `CellShape` to the renderer, which draws the whole outline over that box and lets it take no press (#296).
-    It never calls a method of `Board` or of a photo (#234), and it holds no `if`, `switch`, conditional expression or table lookup, so it never branches on the figure or on the game (gate `test/gates/board-view-gate.test.ts`).
+    It never calls a method of `Board` or of a photo (#234), and it holds no `if`, `switch`, conditional expression or table lookup, so it never branches on the figure or on the game.
     `GameRegistry` in `src/infrastructure/game-registry.ts` exists since #162: it maps each `GameId` to a `RegisteredGame`.
     The entry holds the id, the variant factory and the `ScreenParts` of the game: its state mapper, its cell renderer and `layoutOf(size)`, the layout of its figure for a cell size (#170).
     The factory keeps its id private and answers `isFor()` (decision 30, #234), and `GameFactory` cannot check the pair, because the engine never branches on a game id (rule `engine-no-variants`).
@@ -768,7 +768,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `CompositionRoot` implements it.
     `CompositionRootProvider` in `src/infrastructure/root-provider.tsx` builds the root once and puts it in the React context as `ScreenServices`, and a hook reads it with `useScreenServices()`.
     So a hook or a route asks for these pieces and for no other piece of the root: the root is no service locator (Seemann and van Deursen, ch. 5).
-    The rule `only-provider-imports-root` of `.dependency-cruiser.cjs` keeps every other module of `src/` and `app/` from importing the root, and `test/gates/architecture-gate.test.ts` tests it.
+    The rule `only-provider-imports-root` of `.dependency-cruiser.cjs` keeps every other module of `src/` and `app/` from importing the root, and `pnpm arch` fails on such an import.
     The web export reads the ids of its pages from `gameRouteIds()` and `levelRouteIds()` of `src/infrastructure/route-ids.ts`, which list the entries of `registeredGames()` and build no root.
     Each new driver and adapter runs the contract suite of its interface or port in `test/support/contracts/`, the same suite as the test fake.
 19. **`TimedRulesDecorator`.**
@@ -1382,7 +1382,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #408 layer 3 reads each value with one helper, `valueOf()` of `src/adapters/delivered.ts`, and a domain object that delivers several parts at once with `onlyValue()` of the same file.
     A source that delivers no value, or more than one value, throws one `Error`.
     The state mappers, the presenters and the local repositories keep no copy of the helper, and only the screen layouts keep `valuesOf()` for the two values of a coordinate (decision 17).
-    No line of `src/domain/` or `src/application/` calls `deliverTo()`: the domain compares with `equals()` or calls a business operation (rule R-no-delivery-call in `AGENTS.md`, gate `test/gates/delivery-gate.test.ts`).
+    No line of `src/domain/` or `src/application/` calls `deliverTo()`: the domain compares with `equals()` or calls a business operation (rule R-no-delivery-call in `AGENTS.md`, gate `pnpm lint`).
     The README table «Primitive types» keeps a row for `Score.deliverTo`, because its signature names `number`.
     `MergeTile.points()` returns a `Score` too, and so does the private `LinesScoring.lineBonus()` (#427), so no class of `src/domain/` has a score of type `number` in a public signature.
     `MergeScoring` adds the points of the merged tiles with `add()`.
@@ -1453,7 +1453,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A value outside the union reaches the rules only through a cast: it has no move operation, so `FitRules` refuses it with a `RangeError` before it calls an operation of the value.
     The message names the class of the value, such as `Unknown Fit move: JumpMove.`, or its type for a value with no named class, such as `Unknown Fit move: null.` (#425): no Fit move has a `kind` field.
     The `equals()` of a Fit move compares its parts only with a move of its own class: a private helper of `fit-move.ts` compares the prototypes of the two objects and names no move class.
-    So two moves of two kinds are never equal, and no file of `src/domain/variants/hexa-fit/` uses `instanceof` on a Fit move (gate `test/gates/fit-move-dispatch-gate.test.ts`).
+    So two moves of two kinds are never equal, and no file of `src/domain/variants/hexa-fit/` uses `instanceof` on a Fit move.
     A Fit move gives its piece with a query that says what the move does with it (`pieceToPlace()`, `pieceToRemove()` and `pieceToRotate()`, #234), a `PlaceFitPiece` gives its `Placement` (`placement()`), and a `RotateFitPiece` turns a placement (`turn()`).
     `SortRules` asks a `PlaceStack` for its cell (`cell()`).
     These piece queries and `cell()` return a value object or a coordinate of the domain, never a primitive.
@@ -1868,14 +1868,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #243 the Merge view draws the engine `RandomDraw` in place of `Draw`.
 55. **The game screen (#170, proposal).**
     The game screen follows MVP ([layers.md](layers.md)), as the home screen does (decision 53).
-    `GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent>` in `src/adapters/game-presenter.ts` imports no React and names no variant (gate `test/gates/game-presenter-gate.test.ts`).
+    `GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent>` in `src/adapters/game-presenter.ts` imports no React and names no variant.
     It keeps `StartGame` and `ApplyMove` behind the `UseCase` input port (decision 9), the `StateMapper` of the game (decision 14) and the texts of one language of the catalog (APP-FR-11).
     `onStart(levelId?)` opens a game, `onMove(intent)` plays one move, and `viewModel()` gives the last `GameViewModel`.
     Since #172 `onStart()` takes the optional `LevelId` of the chosen level and passes it in `StartGameRequest`.
     It never reads the id, and a game with no levels starts with none (decision 59, flow 3).
-    So the gate allows the presenter one more import of the engine, `LevelId`.
+    So the presenter imports one more value of the engine, `LevelId`.
     Since #405 the presenter also keeps the `MoveMapper` of the game (decision 14): `onMove(intent)` takes the plain intent of the move controls, asks the mapper for the domain move and gives that move to `ApplyMove`.
-    The gate allows the import `./move-mapper` and reads `src/adapters/move-mapper.ts` too, so the generic interface names no variant either.
+    The generic interface of `src/adapters/move-mapper.ts` names no variant either.
     It reads only the plain `MoveResult` (decision 29) and never calls a method of `Board` or of a photo (#234).
     It asks the `Score` for its number with `deliverTo()`, because a presenter is an adapter of the edge, and it compares the `Outcome` with `equals()` to find its text.
     The presenter gives each view model to its view: `GameStage` attaches as a `GameView` with `attach(view)`, sees the current view model at once and each later one, and detaches with `detach()`.
@@ -2187,7 +2187,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `AchievementsPresenter` reads no code: it shows one text for every failure of `ListAchievements`, so it has no table.
     `LevelSelectorPresenter` does the same for `ListLevels` (#173, decision 63).
     `FailureCode` is not a class of decision 45: a `Record` needs a key of text, and the code leaves layer 2 as text in the log (decision 37).
-    The gate `test/gates/failure-code-gate.test.ts` refuses the text of a code as a string literal in `src/application/` outside `result.ts`.
+    A use case passes a `FailureCode`, so `pnpm typecheck` refuses a misspelled code.
     A type test in `test/adapters/game-presenter.test.ts` fails `pnpm typecheck` when a table without one code compiles. #342 and #180 build on this list: #342 gives each failed delivery of `ApplyMove` the code `publish-failed` of this list, and `ResultPresenter` of #180 maps the codes with its own `Record`.
     `AccountPresenter` of #45 maps them with a third `Record`: the four codes of a refused or silent backend and `sign-in-after-sign-up-failed` have their own texts, and every other code shows `account.error`.
     `GamePresenter` and `ResultPresenter` give the seven codes of the account their general text.
@@ -2250,8 +2250,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Until #406 no folder of the domain imported the achievements.
     Since #406 the variants import them: an event of a variant implements `CountsForAchievements` and records its count in `AchievementCounters` (decision 60).
     The engine, `shared` and `progress` still import no achievement, so the graph keeps no cycle.
-    `test/gates/architecture-gate.test.ts` tests each rule with a wrong example, and `test/gates/real-engine-arch.test.ts` adds an engine import to the real `progress-model.ts`.
-    The gates that read the engine folder by path read the three new folders too: the game id gate (rule R-engine-no-game-id), the rules suite gate (rule R-rules-suite) and the README table of the type parameters.
+    `pnpm arch` checks each rule on `src/` and `app/`.
+    The gates that read the engine folder by path read the three new folders too: the game id gate (rule R-engine-no-game-id) and the README table of the type parameters.
     The other options were A, one folder with a README that names its three areas, B, the progress in its own folder with `createProgressModel()` in an interface that the game registry pairs with each game, and C, one folder per view.
     Option A keeps the mix.
     Option B changes four factories and their tests.
