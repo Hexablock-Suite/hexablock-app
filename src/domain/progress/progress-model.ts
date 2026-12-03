@@ -187,6 +187,12 @@ export class ProgressRecord {
     return this.levelId?.equals(levelId) === true ? this.stars : undefined;
   }
 
+  // The score of the play that this record keeps.
+  // A progress asks its high score for it (#519).
+  scoreOfPlay(): Score {
+    return this.score;
+  }
+
   // Tells if this record is better than `other`, the stored record of the same game or level.
   // A game with no levels ranks by its score: a higher score is better.
   // A level ranks by the order of DS-4 and DS-12: more stars win; on equal stars, fewer moves

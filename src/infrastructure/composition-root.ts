@@ -14,7 +14,7 @@ import { BundledLevelRepository } from '../adapters/bundled-level-repository';
 import { CombinedLevelRepository } from '../adapters/combined-level-repository';
 import { GameEventBus } from '../adapters/game-event-bus';
 import { GamePresenter } from '../adapters/game-presenter';
-import { HomePresenter, type SavedProgresses } from '../adapters/home-presenter';
+import { HomePresenter } from '../adapters/home-presenter';
 import { InMemoryGameRepository } from '../adapters/in-memory-game-repository';
 import type { KeyValueStore } from '../adapters/key-value-store';
 import { LocalAchievementCounterRepository } from '../adapters/local-achievement-counter-repository';
@@ -33,6 +33,7 @@ import type { GameEventPublisher } from '../application/ports/game-event-publish
 import { GetGlobalLeaderboard } from '../application/leaderboard/get-global-leaderboard';
 import { GetLevelLeaderboard } from '../application/leaderboard/get-level-leaderboard';
 import { LoadProgress, type LoadProgressRequest } from '../application/progress/load-progress';
+import type { ProgressSummary } from '../application/progress/progress-summary';
 import {
   ListAchievements,
   type AchievementSummary,
@@ -61,7 +62,6 @@ import type { BoardState } from '../domain/engine/board/board-state';
 import type { Clock } from '../domain/engine/turn/clock';
 import type { Cloneable } from '../domain/engine/cloneable';
 import type { GameId } from '../domain/shared/game-id';
-import type { GameProgress } from '../domain/progress/game-progress';
 import type { LevelId } from '../domain/progress/level-id';
 import type { GameResult } from '../domain/progress/progress-model';
 import { TopologyId } from '../domain/shared/topology-id';
@@ -202,7 +202,9 @@ export class CompositionRoot implements ScreenServices {
   private readonly achievements: UseCase<ListAchievementsRequest, AchievementSummary[]> | undefined;
   private readonly levelList: UseCase<ListLevelsRequest, LevelList> | undefined;
   private readonly texts: Texts = textCatalog[DEFAULT_LANGUAGE];
-  private readonly progressLoad: UseCase<LoadProgressRequest, GameProgress | undefined> | undefined;
+  private readonly progressLoad:
+    | UseCase<LoadProgressRequest, ProgressSummary | undefined>
+    | undefined;
   private readonly account: AccountUseCases | undefined;
   private readonly sync: UseCase<SyncProgressRequest, void> | undefined;
   private readonly leaderboards: LeaderboardBoards | undefined;
@@ -349,18 +351,25 @@ export class CompositionRoot implements ScreenServices {
   // names the game (#410), so each call gives the same use case for every game. A root with
   // no local store does not offer it, so it throws a RangeError, as for a board figure that
   // it does not offer.
-  loadProgress(): UseCase<LoadProgressRequest, GameProgress | undefined> {
+  loadProgress(): UseCase<LoadProgressRequest, ProgressSummary | undefined> {
     if (this.progressLoad === undefined) {
       throw new RangeError('The root has no local store, so it loads no progress.');
     }
     return this.progressLoad;
   }
 
-  // The presenter of the home screen and of the game selector map of the board figure `figure`,
-  // by default the hexagon (#169, #411). It holds the ids of the registry of that figure,
-  // the board figures of the root and the saved progress `saved` of the games, by default none.
-  homePresenter(figure: TopologyId = TopologyId.hex, saved: SavedProgresses = []): HomePresenter {
-    return new HomePresenter(this.registry(figure).gameIds(), this.figures(), this.texts, saved);
+  // A new presenter of the home screen and of the game selector map of the board figure
+  // `figure`, by default the hexagon (#169, #411). It holds the ids of the registry of that
+  // figure, the board figures of the root and the one `LoadProgress` of the root, which it calls
+  // when the map opens (#519). A root with no local store gives it no `LoadProgress`, so the
+  // home screen still opens and the map shows no record.
+  homePresenter(figure: TopologyId = TopologyId.hex): HomePresenter {
+    return new HomePresenter(
+      this.registry(figure).gameIds(),
+      this.figures(),
+      this.texts,
+      this.progressLoad,
+    );
   }
 
   // The ids of the registered games of the board figure `figure`, in the order of its registry.
