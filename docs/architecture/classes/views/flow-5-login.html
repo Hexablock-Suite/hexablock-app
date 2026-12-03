@@ -797,10 +797,10 @@
         </text>
         <line x1="340" y1="476" x2="660" y2="476" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="356" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - register: UseCase&lt;Credentials, Session&gt;
+          - register: UseCase&lt;Credentials, SignedIn&gt;
         </text>
         <text x="356" y="468" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - login: UseCase&lt;Credentials, Session&gt;
+          - login: UseCase&lt;Credentials, SignedIn&gt;
         </text>
         <text x="356" y="492" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + onRegister(credentials: Credentials): Promise&lt;void&gt;
@@ -952,7 +952,7 @@
           + execute(request: Credentials):
         </text>
         <text x="412" y="884" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;Session&gt;&gt;
+          Promise&lt;Result&lt;SignedIn&gt;&gt;
         </text>
         <!-- Class: AccountGateway (interface, output port) -->
         <rect
@@ -1160,7 +1160,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           With merge, an AnonymousMerge, Login then merges the progress played with no account into
-          that user through the AnonymousProgress port of view 3.3.
+          that user through the AnonymousProgress port of view 3.3. Since #518 Login answers
+          SignedIn, the session and the pending sync of each game (view 3.4).
         </text>
         <!-- Legend -->
         <line

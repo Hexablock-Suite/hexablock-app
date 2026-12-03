@@ -346,7 +346,7 @@
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <!-- CompositionRoot creates a ResultPresenter in gameSession() and gives it SyncProgress: use «create» (#46) -->
+        <!-- CompositionRoot creates a ResultPresenter in gameSession() and gives it the FinishGame of the game, which takes SyncProgress (#46, #518): use «create» -->
         <path
           d="M728 534 H972 Q980 534 980 542 V1198 Q980 1206 972 1206 H156 Q148 1206 148 1214 V1274"
           fill="none"
@@ -354,7 +354,7 @@
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <!-- CompositionRoot creates the AccountPresenter in accountPresenter() and gives it SyncProgress: use «create» (#46) -->
+        <!-- CompositionRoot creates the AccountPresenter in accountPresenter() over Register and Login, which take SyncProgress (#46, #518): use «create» -->
         <path
           d="M728 518 H992 Q1000 518 1000 526 V1210 Q1000 1218 992 1218 H380 Q372 1218 372 1226 V1274"
           fill="none"
@@ -392,24 +392,6 @@
           y1="1302"
           x2="720"
           y2="1302"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#adwiring-open)"
-        />
-        <!-- ResultPresenter calls SyncProgress after each save through useCases.syncProgress(): use with role and multiplicity (#46) -->
-        <path
-          d="M148 1338 V1348 Q148 1356 156 1356 H292 Q300 1356 300 1364 V1466"
-          fill="none"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#adwiring-open)"
-        />
-        <!-- AccountPresenter calls SyncProgress for every game after a sign-in through sync.syncProgress: use with role and multiplicity (#46) -->
-        <line
-          x1="372"
-          y1="1338"
-          x2="372"
-          y2="1466"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
@@ -643,30 +625,6 @@
         >
           mapper
           <tspan font-weight="600">1</tspan>
-        </text>
-        <rect x="212" y="1449" width="90" height="12" rx="2" fill="#efe7f8" />
-        <text
-          x="214"
-          y="1458"
-          fill="#17212a"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="start"
-        >
-          syncProgress
-          <tspan font-weight="600">0..1</tspan>
-        </text>
-        <rect x="376" y="1449" width="90" height="12" rx="2" fill="#efe7f8" />
-        <text
-          x="378"
-          y="1458"
-          fill="#17212a"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="start"
-        >
-          syncProgress
-          <tspan font-weight="600">0..1</tspan>
         </text>
         <!-- Class: AudioManager (audio facade, single scope, planned) -->
         <rect
@@ -1292,12 +1250,12 @@
         >
           - secrets: SecretStore
         </text>
-        <!-- Class: ResultPresenter (presenter of the result of a game, #180; syncs after each save since #46) -->
+        <!-- Class: ResultPresenter (presenter of the result of a game, #180; runs the pending sync of FinishGame since #518) -->
         <rect
           x="48"
           y="1274"
           width="200"
-          height="64"
+          height="96"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1316,14 +1274,20 @@
           ResultPresenter
         </text>
         <text x="64" y="1330" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - useCases: ResultUseCases
+          - finishGame:
         </text>
-        <!-- Class: AccountPresenter (presenter of the account screen, #45; syncs every game after a sign-in since #46) -->
+        <text x="80" y="1344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          UseCase‹FinishGameRequest,
+        </text>
+        <text x="80" y="1358" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          FinishedGame›
+        </text>
+        <!-- Class: AccountPresenter (presenter of the account screen, #45; runs the pending sync of SignedIn since #518) -->
         <rect
           x="272"
           y="1274"
           width="200"
-          height="64"
+          height="112"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1348,7 +1312,34 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          - sync: SignInSync [0..1]
+          - register: UseCase‹Credentials,
+        </text>
+        <text
+          x="304"
+          y="1344"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          SignedIn›
+        </text>
+        <text
+          x="288"
+          y="1358"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - login: UseCase‹Credentials,
+        </text>
+        <text
+          x="304"
+          y="1372"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          SignedIn›
         </text>
         <!-- Class: ApiDtoMapper (the one mapper of the DTOs, #45, #46) -->
         <rect
@@ -1794,8 +1785,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          gameSession() gives SyncProgress to each ResultPresenter, which syncs after each save, and
-          accountPresenter() gives it to AccountPresenter, which syncs every game after a sign-in.
+          gameSession() gives SyncProgress to the FinishGame of each session, and Register and Login
+          take it too (#518). Each use case hands back the pending sync, and its presenter runs it.
         </text>
         <text
           x="24"

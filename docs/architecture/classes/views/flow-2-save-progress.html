@@ -221,7 +221,7 @@
           stroke-width="1"
           marker-end="url(#flowsave-open)"
         />
-        <!-- ResultPresenter keeps the UseCase input ports of SaveProgress and SyncProgress in useCases: use, down from layer 3 to layer 2, along the left side of the zones -->
+        <!-- ResultPresenter keeps the UseCase input port of FinishGame as finishGame (#518): use with role and multiplicity, down from layer 3 to layer 2, along the left side of the zones -->
         <path
           d="M40 410 H32 V620 H60"
           fill="none"
@@ -477,17 +477,17 @@
           ended
           <tspan font-weight="600">0..1</tspan>
         </text>
-        <rect x="42.0" y="531" width="186.2" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="42.0" y="531" width="60" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="44"
           y="540"
-          fill="#7d8a94"
+          fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
-          letter-spacing="0.06em"
         >
-          SAVEPROGRESSOF() · SYNCPROGRESS()
+          finishGame
+          <tspan font-weight="600">1</tspan>
         </text>
         <rect x="721.0" y="850" width="52.1" height="12" rx="2" fill="#efe7f8" />
         <text
@@ -823,10 +823,10 @@
         <line x1="40" y1="340" x2="340" y2="340" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <line x1="40" y1="380" x2="340" y2="380" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="56" y="356" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - useCases: ResultUseCases
+          - finishGame: UseCase‹FinishGameRequest,
         </text>
-        <text x="56" y="372" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          saves the result, then syncs it
+        <text x="72" y="372" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          FinishedGame›
         </text>
         <text x="56" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + onFinish(response: MoveResult): Promise&lt;void&gt;
@@ -1257,6 +1257,58 @@
           text-anchor="middle"
         >
           ProgressOwner
+        </text>
+        <!-- FinishGame implements UseCase: realization (#518) -->
+        <path
+          d="M300 692 V672"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#flowsave-triangle)"
+        />
+        <!-- Class: FinishGame (use case, #518): it keeps the UseCase ports of SaveProgress, ListLevels and SyncProgress as attributes -->
+        <rect
+          x="160"
+          y="692"
+          width="196"
+          height="96"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="258"
+          y="708"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «use case»
+        </text>
+        <text
+          x="258"
+          y="724"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          FinishGame
+        </text>
+        <line x1="160" y1="732" x2="356" y2="732" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="168" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - saveProgressOf: SaveProgressOf
+        </text>
+        <text x="168" y="764" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - listLevels: UseCase
+        </text>
+        <text x="168" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - syncProgress: UseCase [0..1]
         </text>
         <!-- Class: SaveProgress (focal, use case) -->
         <rect
@@ -1790,8 +1842,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           One saved result, top to bottom: GamePresenter gives the last MoveResult to
-          ResultPresenter, which builds the GameResult and calls SaveProgress through the UseCase
-          port (#180).
+          ResultPresenter, which calls FinishGame; FinishGame builds the GameResult and calls
+          SaveProgress through the UseCase port (#180, #518).
         </text>
         <text
           x="24"
@@ -1822,9 +1874,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          After a save, ResultPresenter calls SyncProgress (#46). With a session, its user is the
-          owner: it merges the anonymous progress into the owner, sends the progress through
-          ProgressGateway, and through update() merges
+          After a save, ResultPresenter runs the pending sync that FinishGame hands back (#46,
+          #518). With a session, SyncProgress merges the anonymous progress into its owner, sends
+          the progress through ProgressGateway,
         </text>
         <text
           x="24"
@@ -1833,8 +1885,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          the answer with GameProgress.mergeWith() (DS-12). ApiProgressGateway, an Adapter, sends
-          POST /v1/progress through ProgressApi, which ApiClient implements (decisions 22 and 66).
+          and through update() merges the answer with GameProgress.mergeWith() (DS-12).
+          ApiProgressGateway, an Adapter, sends POST /v1/progress through ProgressApi, which
+          ApiClient implements (decisions 22 and 66).
         </text>
         <text
           x="24"

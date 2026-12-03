@@ -1211,7 +1211,7 @@
         >
           MoveResult): Promise&lt;void&gt;
         </text>
-        <!-- Class: ResultPresenter (#180): the presenter of VictoryScreen and DefeatScreen -->
+        <!-- Class: ResultPresenter (#180): the presenter of VictoryScreen and DefeatScreen; FinishGame saves the result since #518 (flow 2) -->
         <rect
           x="552"
           y="1128"
@@ -1241,16 +1241,16 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          - useCases: ResultUseCases
+          - finishGame: UseCase‹FinishGameRequest,
         </text>
         <text
-          x="568"
+          x="584"
           y="1196"
-          fill="#5b6873"
+          fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          builds and saves the GameResult: flow 2
+          FinishedGame›
         </text>
         <line x1="552" y1="1204" x2="852" y2="1204" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
