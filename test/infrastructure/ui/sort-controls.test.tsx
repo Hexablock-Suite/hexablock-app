@@ -16,7 +16,6 @@ import { GameStage } from '../../../src/infrastructure/ui/game-stage';
 import { gameUseCases } from '../../support/application/game-use-cases';
 import { RecordingLogger } from '../../support/application/recording-logger';
 import { ManualClock } from '../../support/engine/manual-clock';
-import { seededRandom } from '../../support/engine/step-random';
 import { occupiedSpaces, pressSpace, spaces } from '../../support/ui/board-spaces';
 import { outlinesIn } from '../../support/ui/cell-outlines';
 
@@ -35,7 +34,7 @@ async function openLevel(stacks: readonly (readonly string[])[]): Promise<void> 
     stacks.map((stack) => ColorStack.of(stack.map(Color.of))),
   );
   const { startGame, applyMove, undoMove, redoMove } = gameUseCases(
-    new SortFactory(new HexGeometry(), level, seededRandom(1), new ManualClock()),
+    new SortFactory(new HexGeometry(), level, new ManualClock()),
   );
   const presenter = new GamePresenter(
     startGame,

@@ -9,6 +9,7 @@ import { LevelStatus } from '../../src/domain/progress/level-status';
 import { ProgressRecord } from '../../src/domain/progress/progress-model';
 import { Score } from '../../src/domain/shared/score';
 import { Stars } from '../../src/domain/progress/stars';
+import { SeededRandomSource } from '../../src/infrastructure/seeded-random-source';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
 import { errorOf, valueOf } from '../support/application/game-use-cases';
@@ -29,30 +30,37 @@ function testRoot(logger = new RecordingLogger()): CompositionRoot {
   return new CompositionRoot({ clock: new ManualClock(), logger });
 }
 
-// The first valid move of a new game of the registered game `gameId` on the board figure
-// `figure`, by default the hexagon. Each match draws a new seed from the random source of the root
-// (issue #417). Each test root takes the same manual clock reading, so it draws the same seeds
-// in the same order. So a test that plays the move in a game of one root asks a twin root
-// for it, after the same starts.
-function firstMoveIn(root: CompositionRoot, gameId: GameId, figure = TopologyId.hex): unknown {
+// The draws of the new games of a test root. Each root draws from a source that takes its seed
+// from the clock (issue #417), and each test root takes the same manual clock reading. So the
+// n-th start of a test root takes the n-th draw of this source.
+const drawsOfTestRoot = () => SeededRandomSource.fromClock(new ManualClock());
+
+// The first valid move of a new game of the draw `draw` of the registered game `gameId` on the
+// board figure `figure`, by default the hexagon.
+function firstMoveIn(
+  root: CompositionRoot,
+  gameId: GameId,
+  draw = drawsOfTestRoot().next(),
+  figure = TopologyId.hex,
+): unknown {
   return root
     .registry(figure)
     .gameOf(gameId)
-    .withFactory({ use: (_gameId, factory) => firstMoveOf(factory) });
+    .withFactory({ use: (_gameId, factory) => firstMoveOf(factory, draw) });
 }
 
 describe('CompositionRoot', () => {
-  // The first move of a new game of the twin root is valid in the game that `StartGame` of the
-  // root opens: both games are the first match of their root, so they start from the same seed.
+  // The first move of a new game of the draw of a start is valid in the game that `StartGame` of
+  // the root opens with that draw.
   it('should_start_each_game_and_accept_one_move_when_the_use_cases_come_from_the_root', async () => {
     const root = testRoot();
-    const twin = testRoot();
+    const draws = drawsOfTestRoot();
     const played: string[] = [];
 
     for (const gameId of root.registry().gameIds()) {
       const { startGame, applyMove } = root.gameUseCases(gameId);
       valueOf(await startGame.execute({}));
-      const move = firstMoveIn(twin, gameId);
+      const move = firstMoveIn(root, gameId, draws.next());
       valueOf(await applyMove.execute({ move }));
       played.push(variantIdOf(gameId));
     }
@@ -208,7 +216,7 @@ describe('CompositionRoot', () => {
 
     it('should_start_each_game_and_accept_one_move_when_the_game_runs_on_each_figure', async () => {
       const root = testRoot();
-      const twin = testRoot();
+      const draws = drawsOfTestRoot();
       const played: string[][] = [];
 
       for (const figure of FIGURES) {
@@ -216,7 +224,8 @@ describe('CompositionRoot', () => {
         for (const gameId of root.registry(figure).gameIds()) {
           const { startGame, applyMove } = root.gameUseCases(gameId, figure);
           valueOf(await startGame.execute({}));
-          valueOf(await applyMove.execute({ move: firstMoveIn(twin, gameId, figure) }));
+          const move = firstMoveIn(root, gameId, draws.next(), figure);
+          valueOf(await applyMove.execute({ move }));
           ids.push(variantIdOf(gameId));
         }
         played.push(ids);
@@ -230,7 +239,7 @@ describe('CompositionRoot', () => {
       const lines = GameId.of('hexa-lines');
       await root.gameUseCases(lines, TopologyId.hex).startGame.execute({});
 
-      const move = firstMoveIn(root, lines, TopologyId.square);
+      const move = firstMoveIn(root, lines, undefined, TopologyId.square);
       const result = await root.gameUseCases(lines, TopologyId.square).applyMove.execute({ move });
 
       expect(

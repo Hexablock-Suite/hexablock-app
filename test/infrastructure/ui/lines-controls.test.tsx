@@ -16,7 +16,6 @@ import { GameStage } from '../../../src/infrastructure/ui/game-stage';
 import { gameUseCases } from '../../support/application/game-use-cases';
 import { RecordingLogger } from '../../support/application/recording-logger';
 import { ManualClock } from '../../support/engine/manual-clock';
-import { seededRandom } from '../../support/engine/step-random';
 import { occupiedSpaces, pressSpace } from '../../support/ui/board-spaces';
 import { linesFactory } from '../../support/variants/hexa-lines/lines-game';
 
@@ -121,7 +120,6 @@ async function placeOnTriangle(index: number): Promise<void> {
   const factory = new LinesFactory(
     new TriangleGeometry(),
     LinesSettings.of(RegionSize.of(3), [new CellNode(triangle(0, 0))], [Color.of('red')]),
-    seededRandom(1),
   );
   await openGame(TopologyId.triangle, factory);
   await fireEvent.press(tray()[0]);

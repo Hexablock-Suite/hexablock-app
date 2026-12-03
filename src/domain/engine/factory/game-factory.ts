@@ -11,6 +11,7 @@ import { TimedRulesDecorator } from '../turn/timed-rules-decorator';
 import type { IVariantFactory } from './variant-factory';
 import type { LevelId } from '../../progress/level-id';
 import type { IProgressModel } from '../../progress/progress-model';
+import type { RandomDraw } from '../random/random-draw';
 
 // The factory of the aggregate (classes.md decision 40). It assembles one whole game:
 // the id of the match, the local ids of the first state and of its board, and the family
@@ -48,12 +49,15 @@ export class GameFactory<
 
   // A new game that has started. Each call asks the generator for one new `MatchId`,
   // and the variant factory for new rules, a new timer, a new history and a new first state.
+  // `draw` is the randomness of the match (#530): the variant factory picks the seed of its piece
+  // source with it, and the root keeps it. So the same draw gives the same first state and the
+  // same later pieces, and a saved game can be played again.
   // The first state gets the `MatchId` of the game, and its own id and the id of its board
   // come from that `MatchId`, so the state belongs to the game. The timer gets the `MatchId` too,
   // so a timed variant gives its timer the id of the match (decision 50).
   // The root and the decorator of a timed game hold the same timer (decision 19).
   // So two games share no id, no board, no timer and no move.
-  createGame(): GameEngine<TCell, TCoord, TMove, TState> {
+  createGame(draw: RandomDraw): GameEngine<TCell, TCoord, TMove, TState> {
     const matchId = this.ids.next();
     const timer = this.variant.createTimer(matchId);
     const game = new GameEngine<TCell, TCoord, TMove, TState>(
@@ -64,9 +68,10 @@ export class GameFactory<
       this.variant.createHistory(),
       timer,
       this.levelId,
+      draw,
     );
     game.start(
-      this.variant.createInitialState(matchId, GameStateId.of(matchId), BoardId.of(matchId)),
+      this.variant.createInitialState(matchId, GameStateId.of(matchId), BoardId.of(matchId), draw),
     );
     return game;
   }

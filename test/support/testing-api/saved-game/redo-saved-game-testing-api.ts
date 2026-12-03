@@ -1,5 +1,6 @@
 import { LocalGameRepository } from '../../../../src/adapters/local-game-repository';
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
+import type { MoveCodec } from '../../../../src/adapters/move-codec';
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { BoardState } from '../../../../src/domain/engine/board/board-state';
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
@@ -18,6 +19,17 @@ import { TestingApi } from '../testing-api';
 import { applyMoveOver, redoMoveOver, undoMoveOver } from '../wiring/play-wiring';
 import { savedScoreOver } from '../wiring/saved-game-wiring';
 
+// A codec for a game that no app codec serves yet. It writes the same data for each move,
+// and no test here reads a record back.
+function writeOnlyCodec<TMove>(): MoveCodec<TMove> {
+  return {
+    toData: () => 'a move',
+    toMove: () => {
+      throw new RangeError('The test codec reads no move.');
+    },
+  };
+}
+
 // The game use cases of `factory` with a saved game over `store`, with the real repositories.
 function savedGameUseCases<
   TCell,
@@ -34,6 +46,7 @@ function savedGameUseCases<
     store,
     TopologyId.square,
     gameId,
+    writeOnlyCodec(),
   );
   const savedScore = savedScoreOver({
     savedGame: games,

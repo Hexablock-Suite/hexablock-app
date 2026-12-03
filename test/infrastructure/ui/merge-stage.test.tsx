@@ -116,9 +116,14 @@ function targetFourSession(): GameSession {
   const factory = new MergeFactory(
     new HexGeometry(),
     MergeSettings.of(RegionSize.of(3), MergeTile.of(4)),
-    seededRandom(7),
   );
-  const { games, startGame, undoMove, redoMove } = gameUseCases(factory);
+  const random = seededRandom(7);
+  const { games, startGame, undoMove, redoMove } = gameUseCases(
+    factory,
+    undefined,
+    undefined,
+    random,
+  );
   const applyMove = applyMoveOver(games, new RecordingPublisher(), offer);
   return {
     presenter: new GamePresenter(

@@ -79,9 +79,9 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 // fetch of the backend, the clock and the logger are doubles. A restart builds a new root over
 // the same stores. It drives Hexa Merge on the hexagon unless a test chooses another game.
 export class SavedGameTestingApi extends TestingApi<unknown> {
-  private readonly store = new SavedGameStoreDouble();
+  protected readonly store = new SavedGameStoreDouble();
   private readonly secrets = new InMemorySecretStore();
-  private readonly log = new Log();
+  protected readonly log = new Log();
   private readonly clock = new ManualClock();
   private syncHangs = false;
   private screen: GameSession | undefined;
@@ -98,18 +98,18 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
       },
     }),
   });
-  private root: CompositionRoot;
+  protected root: CompositionRoot;
   private last: MoveResult<unknown, unknown> | undefined;
   private loaded: ProgressSummary | undefined;
   private scoring: { slide: unknown; before: number; after: number } | undefined;
   private noted: string | undefined;
   private settledInOrder: string[] = [];
   private secondLastScore: number | undefined;
-  private readonly accepted: unknown[] = [];
+  protected readonly accepted: unknown[] = [];
 
   constructor(
-    private readonly gameId: GameId = GameIdMother.merge(),
-    private readonly figure: TopologyId = TopologyId.hex,
+    protected readonly gameId: GameId = GameIdMother.merge(),
+    protected readonly figure: TopologyId = TopologyId.hex,
   ) {
     super();
     useFakeFetch({
@@ -335,7 +335,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   async whenTheGameScreenOpens(): Promise<this> {
     await this.arranged();
     this.screen = this.root.gameSession(this.gameId, this.figure);
-    void this.screen.presenter.onStart();
+    void this.screen.presenter.onOpen();
     await settle();
     return this;
   }
@@ -380,18 +380,20 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   thenASavedGameIsKept(): this {
-    const text = this.store.saved(savedGameKeyOf(this.gameId, this.figure));
-    expect(text).toMatch(/^\{"version":1,"pendingScore":\d+\}$/);
+    expect(this.pendingScoreAt(savedGameKeyOf(this.gameId, this.figure))).toEqual(
+      expect.any(Number),
+    );
     return this;
   }
 
   thenTheSavedPendingScoreIs(score: number): this {
-    return this.thenTheSavedGameTextIs(savedGameTextOf(score));
+    expect(this.pendingScoreAt(savedGameKeyOf(this.gameId, this.figure))).toBe(score);
+    return this;
   }
 
   thenTheSavedPendingScoreOfAdaIs(score: number): this {
     const key = savedGameKeyOf(this.gameId, this.figure, SessionMother.adaId());
-    expect(this.store.saved(key)).toBe(savedGameTextOf(score));
+    expect(this.pendingScoreAt(key)).toBe(score);
     return this;
   }
 
@@ -511,27 +513,27 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     });
   }
 
-  private game(): Game {
+  protected game(): Game {
     return this.root.gameUseCases(this.gameId, this.figure);
   }
 
-  private opened(): GameSession {
+  protected opened(): GameSession {
     if (this.screen === undefined) throw new RangeError('No game screen is open.');
     return this.screen;
   }
 
-  private endSavedGame(): NonNullable<Game['endSavedGame']> {
+  protected endSavedGame(): NonNullable<Game['endSavedGame']> {
     const { endSavedGame } = this.game();
     if (endSavedGame === undefined) throw new RangeError('The game has no saved game.');
     return endSavedGame;
   }
 
-  private keep(answer: Answer): Answer {
+  protected keep(answer: Answer): Answer {
     if (answer.ok) this.last = answer.value;
     return answer;
   }
 
-  private running(): MoveResult<unknown, unknown> {
+  protected running(): MoveResult<unknown, unknown> {
     if (this.last === undefined) throw new RangeError('No game is running.');
     return this.last;
   }
@@ -550,7 +552,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     );
   }
 
-  private async accept(): Promise<Answer> {
+  protected async accept(): Promise<Answer> {
     for (const move of this.candidates()) {
       const answer = (await this.game().applyMove.execute({ move })) as Answer;
       if (answer.ok) {
@@ -590,10 +592,20 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     });
   }
 
+  // The pending score of the record under `key`, whatever its version.
+  private pendingScoreAt(key: string): number | undefined {
+    const text = this.store.saved(key);
+    return text === undefined ? undefined : (JSON.parse(text) as StoredRecord).pendingScore;
+  }
+
   private progressText(userId?: string): string | undefined {
     const owner = userId === undefined ? '' : `${userId}:`;
     return this.store.saved(`progress:${owner}${delivered(this.gameId)}`);
   }
+}
+
+interface StoredRecord {
+  readonly pendingScore?: number;
 }
 
 interface StoredProgress {

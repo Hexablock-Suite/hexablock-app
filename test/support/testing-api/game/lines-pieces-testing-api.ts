@@ -58,9 +58,8 @@ async function drawnPieces<TCoord>(geometry: GeometryFactory<TCoord>): Promise<T
   const factory = new LinesFactory(
     geometry,
     LinesSettings.of(RegionSize.of(5), [first, ...rest], GameBoardMother.linesColors()),
-    walkingSeeds(),
   );
-  const { startGame } = gameUseCases(factory);
+  const { startGame } = gameUseCases(factory, undefined, undefined, walkingSeeds());
   const pieces: TCoord[][] = [];
   for (let start = 0; start < STARTS; start += 1) {
     const started = valueOf(await startGame.execute({}));
@@ -100,9 +99,8 @@ export class LinesPiecesTestingApi extends TestingApi<MoveResult<unknown, unknow
         [GameBoardMother.oneCellShape(), GameBoardMother.twoCellShape()],
         [red, blue],
       ),
-      new StepRandom([0]),
     );
-    const { startGame } = gameUseCases(factory);
+    const { startGame } = gameUseCases(factory, undefined, undefined, new StepRandom([0]));
     this.start = () => startGame.execute({});
     return this;
   }

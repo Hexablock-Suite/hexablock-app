@@ -10,7 +10,8 @@ const SEEDS = 2 ** 32;
 // The random driver (issue #162). It implements the engine interface `RandomSource`
 // (classes.md decision 25). The same seed gives the same draws (APP-NFR-07).
 // It draws with the engine generator `Mulberry32Random`, so the app and the tests
-// share one generator. Each variant factory draws the seed of each match from it (#417).
+// share one generator. `StartGame` takes the draw of each new game from it, and the draw picks
+// the seed of the match (#417, #530).
 export class SeededRandomSource implements RandomSource {
   private generator: RandomSource;
 

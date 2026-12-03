@@ -34,7 +34,6 @@ import { MATCH_ID } from '../../engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../engine/entity-ids';
 import { boardLike } from '../../engine/variant-game';
 import { delivered } from '../../engine/value-receiver';
-import { seededRandom } from '../../engine/step-random';
 
 // Builders for the Hexa Lines rules tests. They exist only in test/.
 
@@ -111,19 +110,13 @@ export function filledKeys<TCoord>(photo: { boardCopy(): ReadonlyBoard<Color, TC
 }
 
 // A Lines factory on a 3 × 3 square board. By default each piece is one red cell.
-// Each match of the factory starts from the seed `seed` (issue #417).
 export function linesFactory(
-  seed = 1,
   shapes: readonly [ShapeNode<SquareCoord>, ...ShapeNode<SquareCoord>[]] = [
     new CellNode(square(0, 0)),
   ],
   colors: readonly [Color, ...Color[]] = [red],
 ): LinesFactory<SquareCoord> {
-  return new LinesFactory(
-    new SquareGeometry(),
-    LinesSettings.of(RegionSize.of(3), shapes, colors),
-    seededRandom(seed),
-  );
+  return new LinesFactory(new SquareGeometry(), LinesSettings.of(RegionSize.of(3), shapes, colors));
 }
 
 // A live state built again from a photo, so a test can ask the rules about the state that a game

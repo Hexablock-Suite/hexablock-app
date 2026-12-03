@@ -8,8 +8,9 @@ export type EndSavedGameRequest = Readonly<Record<string, never>>;
 // The answer of `EndSavedGame`. It is empty when no score of a left game waits.
 export type EndedSavedGame = SavedGameNotes;
 
-// Ends the saved game of a game with no levels that the player left (SAV-08, #529,
-// docs/architecture/flows.md). The player opens the game again, so the old game is over.
+// Ends the saved game of a game with no levels that the player does not continue (SAV-08, #529,
+// docs/architecture/flows.md): the player chose a new game, or the saved game cannot be
+// continued (#530). Opening a game ends nothing.
 // It runs after `StartGame`: `SaveProgress` takes the progress model of the running game.
 // It records the pending score of the left game through `SaveProgress` and then removes its record.
 // After a successful save, it hands back the pending sync of the game, as `FinishGame` does.

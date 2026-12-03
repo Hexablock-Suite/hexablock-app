@@ -12,6 +12,7 @@ import type { MatchId } from '../../engine/match-id';
 import { Piece } from '../../engine/board/piece';
 import { frozenListOf } from '../../engine/random/frozen-list';
 import { SeededPieceSource } from '../../engine/random/piece-source';
+import type { RandomDraw } from '../../engine/random/random-draw';
 import type { RandomSource } from '../../engine/random/random-source';
 import type { RegionSize } from '../../engine/geometry/region-size';
 import type { IGameRules } from '../../engine/turn/rules';
@@ -25,7 +26,7 @@ import { LinesState } from './lines-state';
 import type { PlacePiece } from './place-piece';
 
 // The settings of one Hexa Lines game: the board region, and the piece shapes and colors
-// that the source draws from. The settings hold no seed: each match draws its own (issue #417).
+// that the source draws from. The settings hold no seed: each match gets its own (issue #417).
 // It is a value object (classes.md decision 48, issue #210), in the form of `FitLevel`:
 // it never changes, its fields are private, and two settings are equal when their parts are equal.
 // An object literal is no longer the settings of a game.
@@ -90,9 +91,9 @@ export class LinesSettings<TCoord> {
 
 // Abstract Factory (classes.md decision 31): the whole family of Hexa Lines.
 // The geometry comes by composition (APP-FR-16, D11), so the factory runs on any figure.
-// The random source comes by injection (R-domain-determinism, classes.md decision 25).
-// Each match draws a new seed from it, so a replay gets other pieces (issue #417).
-// A source with the same draws gives the same game (APP-NFR-07).
+// The randomness of a match comes as its draw (R-domain-determinism, classes.md decision 25).
+// The draw picks the seed of the match, so a new draw gets other pieces (issue #417),
+// and the same draw gives the same game (APP-NFR-07, #530).
 export class LinesFactory<TCoord> implements IVariantFactory<
   Color,
   TCoord,
@@ -104,7 +105,6 @@ export class LinesFactory<TCoord> implements IVariantFactory<
   constructor(
     private readonly geometry: GeometryFactory<TCoord>,
     private readonly settings: LinesSettings<TCoord>,
-    private readonly random: RandomSource,
   ) {}
 
   // True when `gameId` names Hexa Lines. The id stays private (issue #234).
@@ -125,11 +125,11 @@ export class LinesFactory<TCoord> implements IVariantFactory<
     return new ComboMultiplierDecorator(new LinesScoring<TCoord>());
   }
 
-  // A new source for each match, from a new seed of the random source of the factory.
+  // A new source for each match, from the seed that the draw of the match picks.
   // The settings draw each piece.
-  createPieceSource(): SeededPieceSource<Piece<Color, TCoord>> {
+  createPieceSource(draw: RandomDraw): SeededPieceSource<Piece<Color, TCoord>> {
     const { settings } = this;
-    return new SeededPieceSource(this.random.next().pickSeed(), (random: RandomSource) =>
+    return new SeededPieceSource(draw.pickSeed(), (random: RandomSource) =>
       settings.drawPiece(random),
     );
   }
@@ -140,8 +140,14 @@ export class LinesFactory<TCoord> implements IVariantFactory<
       .build<Color>(boardId);
   }
 
-  createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId): LinesState<TCoord> {
-    return LinesState.start(stateId, matchId, this.createBoard(boardId), this.createPieceSource());
+  createInitialState(
+    matchId: MatchId,
+    stateId: GameStateId,
+    boardId: BoardId,
+    draw: RandomDraw,
+  ): LinesState<TCoord> {
+    const source = this.createPieceSource(draw);
+    return LinesState.start(stateId, matchId, this.createBoard(boardId), source);
   }
 
   // Hexa Lines has no undo (APP-FR-08, classes.md decision 3).

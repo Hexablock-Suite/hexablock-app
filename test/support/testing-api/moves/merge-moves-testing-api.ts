@@ -26,6 +26,7 @@ import { mergeViewData } from '../../variants/view-data';
 import { shownTiles, tilesOf } from './merge-tiles';
 import { type AppliesMoves, type Moved, MovesTestingApi } from './moves-testing-api';
 import { movesRoot } from './root-wiring';
+import { seededDraw } from '../../engine/step-random';
 
 // The variant factory of Hexa Merge that `root` registers on the hexagon.
 function registeredMergeFactory(root: CompositionRoot = movesRoot()): MergeFactory<HexCoord> {
@@ -62,6 +63,7 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
       MATCH_ID,
       STATE_ID,
       BOARD_ID,
+      seededDraw(1),
     ) as unknown as HexMergeState;
     state.restore(chosen.snapshot() as MergeSnapshot<MergeTile, HexCoord, HexAxis>);
     return this.givenABoard(state);
@@ -75,8 +77,13 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
     const root = movesRoot();
     const factory = registeredMergeFactory(root);
     const createInitialState = factory.createInitialState.bind(factory);
-    jest.spyOn(factory, 'createInitialState').mockImplementation((matchId) => {
-      const state = createInitialState(matchId, STATE_ID, BOARD_ID) as unknown as HexMergeState;
+    jest.spyOn(factory, 'createInitialState').mockImplementation((matchId, _stateId, _id, draw) => {
+      const state = createInitialState(
+        matchId,
+        STATE_ID,
+        BOARD_ID,
+        draw,
+      ) as unknown as HexMergeState;
       state.restore(chosen.snapshot() as MergeSnapshot<MergeTile, HexCoord, HexAxis>);
       return state as unknown as ReturnType<typeof createInitialState>;
     });

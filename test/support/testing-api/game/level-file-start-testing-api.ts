@@ -8,7 +8,6 @@ import { sortLevelVariant } from '../../../../src/domain/variants/hexa-sort/sort
 import type { SortView } from '../../../../src/domain/variants/hexa-sort/sort-state';
 import { GameLevelRepositoryDouble } from '../../doubles/game-level-repository-double';
 import { ManualClock } from '../../engine/manual-clock';
-import { seededRandom } from '../../engine/step-random';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { LevelFileMother, type FitFigure, type LevelFile } from '../../mothers/level-file-mother';
 import { LevelMother } from '../../mothers/level-mother';
@@ -53,7 +52,7 @@ export class LevelFileStartTestingApi extends TestingApi<Started> {
 
   // A `StartGame` of Hexa Sort on the hexagon over a repository that holds the one level `file`.
   givenASortLevelFile(file: LevelFile): this {
-    const variant = sortLevelVariant(new HexGeometry(), seededRandom(1), new ManualClock());
+    const variant = sortLevelVariant(new HexGeometry(), new ManualClock());
     const { games, startGame } = levelGameOver({
       gameId: GameIdMother.sort(),
       registered: variant.factoryOf(LevelDefinition.of(LevelFileMother.sort01())),

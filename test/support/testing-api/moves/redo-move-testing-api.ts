@@ -7,12 +7,12 @@ import { redoMoveOver } from '../wiring/play-wiring';
 import { HistoryTestingApi, type Played } from './history-testing-api';
 
 // `RedoMove` over a running game (issue #495). The first move of a Merge or Lines game comes
-// from a new factory of the same seed.
+// from a new factory and the draw of the same seed.
 export class RedoMoveTestingApi extends HistoryTestingApi {
   private redo: (() => Promise<Result<Played>>) | undefined;
 
   givenAMergeGame(seed: number): this {
-    return this.open(mergeFactory(seed), mergeFactory(seed));
+    return this.open(mergeFactory(), mergeFactory(), seed);
   }
 
   givenALinesGame(): this {

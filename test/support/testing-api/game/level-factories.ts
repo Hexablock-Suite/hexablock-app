@@ -6,7 +6,6 @@ import { FitLevelBuilder } from '../../../../src/domain/variants/hexa-fit/fit-le
 import { SortFactory } from '../../../../src/domain/variants/hexa-sort/sort-factory';
 import { SortLevelBuilder } from '../../../../src/domain/variants/hexa-sort/sort-level-builder';
 import { ManualClock } from '../../engine/manual-clock';
-import { seededRandom } from '../../engine/step-random';
 import type { LevelFile } from '../../mothers/level-file-mother';
 
 // The Fit factory and the Sort factory of one level file, built with the level builder.
@@ -24,7 +23,6 @@ export function sortFactoryOf(file: LevelFile) {
   return new SortFactory(
     geometry,
     LevelDefinition.of(file).buildWith(new SortLevelBuilder(geometry)),
-    seededRandom(1),
     new ManualClock(),
   );
 }

@@ -28,13 +28,13 @@ export class UndoMoveTestingApi extends HistoryTestingApi {
   }
 
   givenAMergeGame(seed?: number): this {
-    const factory = mergeFactory(seed);
+    const factory = mergeFactory();
     this.nextSlide = () =>
       firstValidMove(
         factory.createRules(),
         mergeStateOf(this.opened().running().snapshot() as never, FIRST_MATCH),
       );
-    return this.open(factory);
+    return this.open(factory, factory, seed);
   }
 
   // The first valid slide of the running Merge game.

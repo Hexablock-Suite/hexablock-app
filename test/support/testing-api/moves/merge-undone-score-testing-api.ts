@@ -11,6 +11,7 @@ import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store'
 import { gameUseCases, valueOf } from '../../application/game-use-cases';
 import { RecordingPublisher } from '../../application/recording-publisher';
 import { dataOf, gameEndedEventsIn } from '../../engine/game-ended';
+import { seededRandom } from '../../engine/step-random';
 import { firstValidMove } from '../../engine/variant-game';
 import { mergeFactory, mergeStateOf } from '../../variants/hexa-merge/merge-game';
 import { TestingApi } from '../testing-api';
@@ -29,7 +30,13 @@ const MOST_TURNS = 500;
 // and the score after the undo, the final score of the event and the count of kept slides.
 async function playToTheEnd(factory: MergeFactory<HexCoord>, undoOnce: boolean) {
   const events = new RecordingPublisher();
-  const { games, startGame, applyMove, undoMove } = gameUseCases(factory, events);
+  const random = seededRandom(7);
+  const { games, startGame, applyMove, undoMove } = gameUseCases(
+    factory,
+    events,
+    undefined,
+    random,
+  );
   let score = valueOf(await startGame.execute({})).score;
   let kept = 0;
   let undone: { before: Score; after: Score; undone: Score } | undefined;
@@ -59,7 +66,7 @@ type Playthrough = Awaited<ReturnType<typeof playToTheEnd>>;
 // The score that `SaveProgress` keeps after a Merge game with one undone slide (issue #495).
 // The saved progress is real: a `LocalProgressRepository` over the in-memory store (APP-NFR-15).
 export class MergeUndoneScoreTestingApi extends TestingApi<void> {
-  private readonly factory = mergeFactory(7);
+  private readonly factory = mergeFactory();
   private readonly store = new InMemoryKeyValueStore();
   private withUndo: Playthrough | undefined;
   private withoutUndo: Playthrough | undefined;

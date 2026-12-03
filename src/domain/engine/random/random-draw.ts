@@ -43,7 +43,7 @@ export class RandomDraw {
 
   // The seed that this draw picks: the draw times the count of seeds, rounded down (issue #417).
   // So the draw 0 picks the seed 0, and the largest draw picks the seed 4294967295.
-  // A variant factory draws the seed of each new match with it, so no number leaves the draw.
+  // A variant factory picks the seed of a new match with it, so no number leaves the draw (#530).
   pickSeed(): Seed {
     return Seed.of(Math.floor(this.value * SEEDS));
   }

@@ -32,8 +32,8 @@ export interface SavedEnd {
 // The saved game holds the pending score of the game in progress, outside `GameProgress`, so no
 // stored high score ever goes down. Each step runs in a turn of the `SavedGame` port, so the
 // writes of a record keep the order of the actions, and the owner is read inside the turn.
-// A record that the running game did not write holds the score of a left game. No step removes it
-// or writes over it before `SaveProgress` saves that score in the progress.
+// A record that the running game did not write or continue holds the score of a left game.
+// No step removes it or writes over it before `SaveProgress` saves that score in the progress.
 export class SavedGameScore {
   constructor(
     private readonly savedGame: SavedGame,
