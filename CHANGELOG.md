@@ -14,6 +14,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Added
 
+- Section 12 of `docs/REQUIREMENTS.md` has one row for each place, turn, remove, move count, win and no-defeat rule of Hexa Fit, FIT-01 to FIT-14 and FIT-19, and `test/application/fit-business-rules.test.ts` tests them through `ApplyMove`, with a chiral piece for the rule that never mirrors a piece and two cases for FIT-08 ([#560](https://github.com/Hexablock-Suite/hexablock-app/issues/560)).
 - Section 12 of `docs/REQUIREMENTS.md` has an «ID» column and one row for each clearing and score rule of Hexa Lines, LIN-09 to LIN-15, and `test/application/lines-business-rules.test.ts` tests them through `ApplyMove`, with one case for each hex axis ([#559](https://github.com/Hexablock-Suite/hexablock-app/issues/559)).
 - The README shows a badge for the types of tests and one for the license, and one code fragment under each SOLID principle, copied from its linked file ([#552](https://github.com/Hexablock-Suite/hexablock-app/issues/552)).
 - The `verify` job builds the Android bundle with `pnpm exec expo export --platform android` after `pnpm verify`, so an import that only Node has fails CI; a web build does not catch it. `docs/ROADMAP.md` records that Sprint 3 has no `v0.3.0` tag in either repository and that Sprint 4 closes with a late `v0.4.0` tag ([#515](https://github.com/Hexablock-Suite/hexablock-app/issues/515)).
@@ -47,6 +48,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Changed
 
+- Hexa Fit rejects a rotation of no net turn, zero steps or a full turn, and counts no move for it (FIT-08, [#560](https://github.com/Hexablock-Suite/hexablock-app/issues/560)): `RotateFitPiece.isValidOn()` checks the step count that the board normalizes. Before, the rules accepted such a rotation and counted it, though it changed nothing. The app sends no rotation of a placed piece, so no screen changes. D22 and decision 43 of `docs/architecture/classes.md` record the rule.
 - The class views follow their notation: missing attribute lines, verbs, templates and multiplicities are fixed, a UML note gives the level build order, and classes.md says when a view leaves a line out ([#527](https://github.com/Hexablock-Suite/hexablock-app/issues/527)).
 - Docs, views and source comments say what the code does, and the business rule table has two rule types: a rule with an enterprise part and an application part is an application rule ([#512](https://github.com/Hexablock-Suite/hexablock-app/issues/512)). No code changes.
 - `docs/architecture/classes.drawio` is generated again with the generator of Hexablock-Suite/.github#14: each reference box of an aspect class carries «aspect» (`LoggingAspect` twice, `SessionAspect`), as the solid boxes do.
