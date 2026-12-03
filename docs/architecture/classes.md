@@ -930,8 +930,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `levelId()` names the level, `isPlayedOn(figure: TopologyId)` tells whether the topology of the level is the chosen figure, and `comesBefore(other)` compares the two orders.
     `equals()` compares the level id and the order too.
     Since #48 the definition also holds the `version` of the file: `of()` refuses a version that is not a whole number of 1 or more with a `RangeError`, and the error carries the version as its `cause`.
-    `equals()` compares the version, and `replaces(other)` holds the rule of DS-11: a copy replaces another copy of the same level id only with a higher version.
-    The caller knows which copy the app bundles, so it keeps the bundled copy when no copy replaces it (decision 68).
+    `equals()` compares the version, and `replaces(other)` compares two copies: a copy replaces another copy of the same level id only with a higher version.
+    The domain service `ChooseLevelCopies` knows which copy the app bundles, so it keeps the bundled copy when no copy replaces it (decision 68, #564).
     The bundled level files live in `src/adapters/levels/<game>/`, one JSON file per level in the shared level format of hexablock-api `docs/level-format.md` (S3-02 in hexablock-api#76, confirmed on 2026-11-16).
     The first Fit level holds the complete Fit example of that document, and since #167 the first Sort level holds its complete Sort example.
     Layer 3 may import the files, so `BundledLevelRepository` imports each one as a JSON module since #168 (decision 58).
@@ -1794,7 +1794,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       It replaces no object with identity: the rules of each boundary stay inside the boundary.
       A use case is a service of layer 2, not a service of layer 1.
       A Strategy that the root holds is a piece of the game, not a service of layer 1 (decision 26).
-      Layer 1 has no such service today.
+      Since #564 layer 1 has one such service: `ChooseLevelCopies` in `src/domain/progress/` chooses the copy of each level (decision 68).
 53. **The home screen and the game selector map (#169, proposal).**
     The home screen and the game selector map follow MVP ([layers.md](layers.md)).
     `HomePresenter` in `src/adapters/home-presenter.ts` is the presenter of both views, and it imports no React.
@@ -1988,7 +1988,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The adapter gives the files whose `gameId` names the game, each one through `LevelDefinition.of()`, and `GameId.of()` checks the `gameId`.
     A new level file adds one import, and the test of the adapter reads the folders, so a file that the list misses fails it.
     The constructor takes other files for a test, for example a square level.
-    Since #48 `ApiLevelRepository` implements it over the levels of the backend, and `CombinedLevelRepository` joins the two with the rule of DS-11 (decision 68).
+    Since #48 `ApiLevelRepository` implements it over the levels of the backend, and `CombinedLevelRepository` joins the two: the domain service `ChooseLevelCopies` applies the rule of DS-11 (decision 68).
     `ListLevels` in `src/application/levels/list-levels.ts` implements `UseCase<ListLevelsRequest, LevelList>` (`LevelSummary[]` until #307).
     `ListLevelsRequest` holds the `GameId` of the game and the chosen figure as a `TopologyId`: the level selector of #173 passes the `TopologyId` of the `BoardFigure` that the player chose (#171).
     The use case loads the definitions and the progress of the game, keeps the levels that answer `isPlayedOn(figure)` (S3-08), orders them with `comesBefore()` and gives one `LevelSummary` per level.
@@ -2440,25 +2440,29 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `CombinedLevelRepository` in `src/adapters/combined-level-repository.ts` is a Composite over two repositories of the same port.
     The composition root gives it `BundledLevelRepository` and `ApiLevelRepository` when its drivers hold the transport `api`, and a root with no transport keeps `BundledLevelRepository` alone.
     The bundled levels always come, and a backend repository that rejects counts as a backend with no level, so `ListLevels`, `ListAchievements` and `StartGame` never fail with the network off.
+    The repository compares no version and picks no copy: it reads the two sources and gives their copies to the domain service `ChooseLevelCopies` (see «The owner of the choice of a copy» below).
     A backend level whose id no bundled level has adds a level after the bundled levels.
-    When both hold a copy of one level id, `LevelDefinition.replaces()` decides in layer 1 (DS-11): the backend copy takes the place of the bundled copy only with a higher version, so an equal version keeps the bundled copy.
+    When both hold a copy of one level id, the backend copy takes the place of the bundled copy only with a higher version, so an equal version keeps the bundled copy (DS-11). `LevelDefinition.replaces()` compares the two versions.
     Each copy keeps its own `order`, and `levelsOnFigure()` sorts the levels of a figure by it.
     The sort is stable, so a bundled level comes before a backend level of the same order.
     A backend level joins the chain of open levels (S3-12) and the goal of `fit-all`, which asks for every level of the game.
     Both follow the list that the adapter holds when the use case runs, and `test/application/backend-levels.test.ts` pins both.
-    **The place of the choice of a copy (#558).**
-    Today `CombinedLevelRepository.list()`, layer 3, picks the copy of a level: it keeps the bundled copy, unless a backend copy replaces it (LVL-12 in section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md)).
-    It also keeps the bundled levels when the backend fails or does not answer (LVL-13).
-    `LevelDefinition.replaces()`, layer 1, only compares two copies.
+    **The owner of the choice of a copy (#558, #564).**
     By the layer rules, a business rule does not live in a repository of layer 3.
-    The choice stays in the repository for now, because four consumers read the joined list through the `LevelRepository` port: `ListLevels`, `ListAchievements`, `StartGame` and `LevelGameFactories`.
+    Until #564, `CombinedLevelRepository.list()`, layer 3, picked the copy of a level (LVL-12 in section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md)) and kept the bundled levels when the backend failed or did not answer (LVL-13).
+    Since #564 the domain service `ChooseLevelCopies` in `src/domain/progress/choose-level-copies.ts`, layer 1, owns that choice (decision 52).
+    Its one method `choose(bundled, backend, unavailableOnBackend)` takes the bundled copies, the backend copies and the ids of the unavailable backend levels, and gives the levels and the unavailable ids that the player gets.
+    It keeps every bundled level, takes a backend copy only with a higher version, adds a level that only the backend has after the bundled ones, and drops an unavailable backend level that has a bundled copy.
+    `LevelDefinition.replaces()`, layer 1, only compares two copies.
+    `CombinedLevelRepository` only reads the two sources, counts a backend that fails as a backend with no level, and asks the service.
+    The service stays behind the `LevelRepository` port, because four consumers read the joined list through it: `ListLevels`, `ListAchievements`, `StartGame` and `LevelGameFactories`.
     A move into one use case would leave the other three out.
-    The target is a domain service, and #564 moves LVL-12 and LVL-13 there.
+    The cases of the rule enter through the service in `test/domain/progress/choose-level-copies.test.ts`.
     **The unavailable levels (#307).**
     The answer names each stored level that breaks a rule in `unavailable` (hexablock-api#147).
     `LevelStatus` stays a closed set of three, so the port has `unavailable(gameId)`, and `ListLevels` returns `LevelList`: the summaries of the figure in `levels`, and apart from them the `LevelId` of each unavailable level of the game in `unavailable`.
     An unavailable level has no figure and no order, so it is in no chain.
-    `CombinedLevelRepository` drops an unavailable level that has a bundled copy: the bundled copy wins, and the player plays it (the decision of 2026-11-27 on #307).
+    `ChooseLevelCopies` drops an unavailable level that has a bundled copy: the bundled copy wins, and the player plays it (the decision of 2026-11-27 on #307).
     The level selector shows each other unavailable level in a section at the end of the list of the game, by its id and with the text `levels.status.unavailable` («No disponible», «Not available»), with no button of a leaderboard, and a press does not start it.
     `StartGame` cannot start it either: no repository gives its definition, so the call gives `start-failed`.
     The app shows no code of the broken rule.

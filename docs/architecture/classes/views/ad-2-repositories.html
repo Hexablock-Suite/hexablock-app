@@ -87,10 +87,10 @@
           stops after LEVELS_TIMEOUT_MS. ApiLevelRepository in layer 3 holds LevelsApi and the last
           good answer of GET /v1/levels, answers from it at once and starts one refresh() at a time
           (decision 68, #48). CombinedLevelRepository, a Composite, holds two parts of the
-          LevelRepository port, the bundled one and the backend one, and joins their levels by the
-          rule of DS-11. CombinedLevelRepository, BundledLevelRepository and ApiLevelRepository
-          implement LevelRepository, whose unavailable() names the backend levels that break a rule
-          (#307).
+          LevelRepository port, the bundled one and the backend one, and joins their levels; the
+          domain service ChooseLevelCopies of layer 1 applies the rule of DS-11 (#564).
+          CombinedLevelRepository, BundledLevelRepository and ApiLevelRepository implement
+          LevelRepository, whose unavailable() names the backend levels that break a rule (#307).
         </desc>
         <defs>
           <marker
@@ -1392,8 +1392,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          CombinedLevelRepository joins the bundled levels and the backend levels: a backend copy
-          replaces a bundled copy only with a higher version (DS-11).
+          CombinedLevelRepository joins the two sources, and ChooseLevelCopies of layer 1 keeps a
+          backend copy only with a higher version (DS-11, #564).
         </text>
         <text
           x="24"
