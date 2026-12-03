@@ -7,8 +7,8 @@ import type { LevelId } from '../../domain/progress/level-id';
 // A level is data that the player never changes, so the port only reads.
 // `BundledLevelRepository` in layer 3 implements it over the level files of the app,
 // so the bundled levels work offline (APP-FR-15). `ApiLevelRepository` of layer 3 implements it over
-// the levels of hexablock-api, and `CombinedLevelRepository` joins the two with the rule of DS-11
-// (#48).
+// the levels of hexablock-api, and `CombinedLevelRepository` joins the two. The domain service
+// `ChooseLevelCopies` applies the rule of DS-11 to the join (#48, #564).
 // `ListLevels` asks for the levels of a game, and the definition answers the questions
 // of the list: its level id, its order and its figure.
 // `LevelGameFactories` asks for the one level that a game starts (issue #172).
