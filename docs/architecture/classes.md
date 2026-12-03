@@ -32,7 +32,7 @@ Seven classes is a target, not a limit: a view that needs more boxes to show one
 | View 4.3, game events and sound (`ad-3-events`)                  | 8       | The Observer frame holds the bus, the listener interface and `AchievementCounterListener`, the first listener (#362), next to the publisher port, the event and the audio Facade with its sound library and the presenter.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | View 4.5, move mappers (`ad-5-moves`)                            | 10      | The interface `MoveMapper` stands with its four mappers, one per variant, and the reference box of `GamePresenter`, which keeps the mapper of its game. The reference boxes of the four moves of layer 1 show what each mapper builds (#405).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
-The five class views of the use case flows draw 12 to 21 classes, because a flow crosses the four layers. [flows.md](flows.md) holds them and sets no target.
+The five class views of the use case flows draw 12 to 22 classes, because a flow crosses the four layers. [flows.md](flows.md) holds them and sets no target.
 
 ## Whole model in draw.io
 
@@ -259,11 +259,11 @@ LevelStatus in layer 1 gives the status of each level with ofEach() and reads Ga
 ProgressRepository gives the ProgressOwner with owner(), the last signed-in user or the anonymous owner, and loads and updates GameProgress of that owner in one queue per key, the one object of a game with the high score and the best result of each level, which gives the stars of a level;
 AchievementCounterRepository loads and saves AchievementCounters, the counters of the achievements of one game, saved apart from the progress, with a best count and a total, each an AchievementCount (#363);
 SyncProgress (#46) reads the session through SessionStore, merges the anonymous progress into the owner of the session through mergeAnonymousInto() of AnonymousProgress, loads the progress and merges the answer through load() and update() of ProgressRepository, and sends the progress through ProgressGateway, which throws a SyncFailure;
-GameProgress merges another progress of its game with mergeWith(); the footnote names the leaderboard use cases of view 3.7 (#47)](classes/views/uc-3-progress.png)
+GameProgress merges another progress of its game with mergeWith() and gives withTimedResultsOnly(), the progress that SyncProgress sends; the footnote names the leaderboard use cases of view 3.7 (#47)](classes/views/uc-3-progress.png)
 
 ### View 3.4: account and settings
 
-![Account and settings: Register, Login and UpdateSettings over the AccountGateway, SessionStore and SettingsStore ports; Register and Login also keep an optional AnonymousMerge, so a sign-in merges the progress played with no account into its user (#46); AccountGateway returns a Session and rejects with an AccountFailure; SessionStore reads, writes and clears the session and gives owner(), the user of the last sign-in, and SessionAspect of view 3.1 clears the token when the backend refuses it, which keeps the owner (#46, #481)](classes/views/uc-4-account.png)
+![Account and settings: Register, Login and UpdateSettings over the AccountGateway, SessionStore and SettingsStore ports; Register and Login also keep an optional AnonymousMerge, so a sign-in merges the progress played with no account into its user (#46); they answer SignedIn and keep an optional SignInSync for its pending sync (#518); AccountGateway returns a Session and rejects with an AccountFailure; SessionStore reads, writes and clears the session and gives owner(), the user of the last sign-in, and SessionAspect of view 3.1 clears the token when the backend refuses it, which keeps the owner (#46, #481)](classes/views/uc-4-account.png)
 
 ### View 3.5: results and response models
 
@@ -334,7 +334,7 @@ One use case can cross every layer. [flows.md](flows.md) follows one call throug
 
 ### Flow 2: save progress
 
-![SaveProgress and SyncProgress flow: VictoryScreen and ApiClient, the driver, in layer 4; GamePresenter, ResultPresenter, LocalProgressRepository, ApiDtoMapper, the transport interface ProgressApi, ApiProgressGateway and SessionManager in layer 3; UseCase, SaveProgress, SyncProgress, which creates the ProgressOwner of the session, and the ProgressRepository, AnonymousProgress, ProgressGateway and SessionStore ports in layer 2, the progress ports with the owner, owner(), load(), update() and mergeAnonymousInto(), and SessionStore with owner(); LocalProgressRepository keeps one queue per key; IProgressModel, GameProgress with mergeWith(), GameResult and ProgressRecord in layer 1](classes/views/flow-2-save-progress.png)
+![SaveProgress and SyncProgress flow: VictoryScreen and ApiClient, the driver, in layer 4; GamePresenter, ResultPresenter, which keeps the UseCase port of FinishGame, LocalProgressRepository, ApiDtoMapper, the transport interface ProgressApi, ApiProgressGateway and SessionManager in layer 3; UseCase, FinishGame, which uses the UseCase ports of SaveProgress and SyncProgress, SaveProgress, SyncProgress, which creates the ProgressOwner of the session, and the ProgressRepository, AnonymousProgress, ProgressGateway and SessionStore ports in layer 2, the progress ports with the owner, owner(), load(), update() and mergeAnonymousInto(), and SessionStore with owner(); LocalProgressRepository keeps one queue per key; IProgressModel, GameProgress with mergeWith() and withTimedResultsOnly(), GameResult and ProgressRecord in layer 1](classes/views/flow-2-save-progress.png)
 
 Since #46 this view draws the path of D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325): `SaveProgress` saves to `LocalProgressRepository`, and `SyncProgress` takes the path to the backend after each save (decision 66, [flows.md](flows.md#use-case-2-save-progress)).
 
@@ -423,7 +423,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    Hexa Merge binds it to `NewTile<MergeTile>`: one draw gives the new tile and the empty cell where it appears (decision 48).
    Since #423 Hexa Sort binds it to `ColorStack`: `SortFactory.createPieceSource()` gives an `IPieceSource<ColorStack>`, `SortState` and `SortSnapshot` keep a tray of `ColorStack` slots (#353), and `SortView`, `SortViewReceiver` and `SortStateMapper` take no `TCoord`.
    Until #423 a Sort piece was a `Piece` with a shape of one cell on the first cell of the level region, and no code read that shape: the player names the cell of a placement, and the state mapper reads only the stack.
-   The rule `sort-and-merge-no-cell-piece` of `.dependency-cruiser.cjs` keeps `hexa-sort` and `hexa-merge` from importing `engine/board/piece` and `engine/geometry/shape-node`, and `test/gates/architecture-gate.test.ts` checks it on the fixture `sort-imports-piece`.
+   The rule `sort-and-merge-no-cell-piece` of `.dependency-cruiser.cjs` keeps `hexa-sort` and `hexa-merge` from importing `engine/board/piece` and `engine/geometry/shape-node`, and `pnpm arch` fails on such an import.
    In Hexa Fit the content is a `PieceId`.
    The id is part of the value of the piece, as the color is in Hexa Lines, and it is not an identity of the piece (design decision of 2026-11-15).
    A piece never changes, so it has no life cycle that an identity must follow, and `Piece.equals()` compares the shape and the content: two pieces with one shape and one id are the same piece.
@@ -445,7 +445,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    Each variant state changes only through methods with business names: `LinesState.placePiece()` and `clearLines()`, `SortState.placeStack()`, `moveRun()` and `clearStack()`, `MergeState.addNewTile()` and `slide()`, and `FitState.place()`, `remove()` and `countMove()`.
    `BoardState.addPoints()` adds the points of a turn, a `Score` (decision 41).
    The rules decide and call these methods.
-   They assign no field of a state, and the engine assigns none either; the gate `test/gates/state-writes-gate.test.ts` checks it.
+   They assign no field of a state, and the engine assigns none either (rule R-state-writes; a reviewer checks it).
    A refused input throws a `RangeError` and leaves the whole state as it was.
    Since #522 three of these methods refuse what breaks a rule of their state, also when their caller has no check.
    `FitState.place()` refuses a piece that is already on the figure and a cell that another piece holds.
@@ -543,7 +543,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #296 the renderer draws the outline that the shape gives, so a space shows the figure of its cell: a hexagon, a square, or a triangle that points up or down.
     `BoardView` takes the pairs of `GameViewModel.cells`, the `BoardLayout` of the figure (decision 17), the `CellRenderer` of the variant and the accessible name of the board, a text of the catalog.
     It gives each cell a touch box around its inner circle, at the place that the layout gives, and it hands the cell and its `CellShape` to the renderer, which draws the whole outline over that box and lets it take no press (#296).
-    It never calls a method of `Board` or of a photo (#234), and it holds no `if`, `switch`, conditional expression or table lookup, so it never branches on the figure or on the game (gate `test/gates/board-view-gate.test.ts`).
+    It never calls a method of `Board` or of a photo (#234), and it holds no `if`, `switch`, conditional expression or table lookup, so it never branches on the figure or on the game.
     `GameRegistry` in `src/infrastructure/game-registry.ts` exists since #162: it maps each `GameId` to a `RegisteredGame`.
     The entry holds the id, the variant factory and the `ScreenParts` of the game: its state mapper, its cell renderer and `layoutOf(size)`, the layout of its figure for a cell size (#170).
     The factory keeps its id private and answers `isFor()` (decision 30, #234), and `GameFactory` cannot check the pair, because the engine never branches on a game id (rule `engine-no-variants`).
@@ -768,7 +768,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `CompositionRoot` implements it.
     `CompositionRootProvider` in `src/infrastructure/root-provider.tsx` builds the root once and puts it in the React context as `ScreenServices`, and a hook reads it with `useScreenServices()`.
     So a hook or a route asks for these pieces and for no other piece of the root: the root is no service locator (Seemann and van Deursen, ch. 5).
-    The rule `only-provider-imports-root` of `.dependency-cruiser.cjs` keeps every other module of `src/` and `app/` from importing the root, and `test/gates/architecture-gate.test.ts` tests it.
+    The rule `only-provider-imports-root` of `.dependency-cruiser.cjs` keeps every other module of `src/` and `app/` from importing the root, and `pnpm arch` fails on such an import.
     The web export reads the ids of its pages from `gameRouteIds()` and `levelRouteIds()` of `src/infrastructure/route-ids.ts`, which list the entries of `registeredGames()` and build no root.
     Each new driver and adapter runs the contract suite of its interface or port in `test/support/contracts/`, the same suite as the test fake.
 19. **`TimedRulesDecorator`.**
@@ -1382,7 +1382,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #408 layer 3 reads each value with one helper, `valueOf()` of `src/adapters/delivered.ts`, and a domain object that delivers several parts at once with `onlyValue()` of the same file.
     A source that delivers no value, or more than one value, throws one `Error`.
     The state mappers, the presenters and the local repositories keep no copy of the helper, and only the screen layouts keep `valuesOf()` for the two values of a coordinate (decision 17).
-    No line of `src/domain/` or `src/application/` calls `deliverTo()`: the domain compares with `equals()` or calls a business operation (rule R-no-delivery-call in `AGENTS.md`, gate `test/gates/delivery-gate.test.ts`).
+    No line of `src/domain/` or `src/application/` calls `deliverTo()`: the domain compares with `equals()` or calls a business operation (rule R-no-delivery-call in `AGENTS.md`, gate `pnpm lint`).
     The README table «Primitive types» keeps a row for `Score.deliverTo`, because its signature names `number`.
     `MergeTile.points()` returns a `Score` too, and so does the private `LinesScoring.lineBonus()` (#427), so no class of `src/domain/` has a score of type `number` in a public signature.
     `MergeScoring` adds the points of the merged tiles with `add()`.
@@ -1410,6 +1410,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #46 a Sort game has a timer too, so a new Sort result keeps its time, and the time breaks a tie on equal stars and equal moves (DS-4).
     A tie keeps the stored record.
     `isForSameLevelAs(other)` tells whether two records are results of one level, and since #372 `isOfGame(gameId)` tells whether a record is of a game (decision 56).
+    Since #574 `hasTime()` tells whether a record holds the time of its play, and `GameProgress.withTimedResultsOnly()` asks it (SYN-05, decision 66).
     `ITimed.elapsedMs()` and `LevelTimer.elapsedMs()` return an `ElapsedTime`.
     `LevelTimer` still gives 0 for a clock that goes back, and it drops a fraction of a millisecond, because an `ElapsedTime` is a whole number.
     `LevelTimer` stayed a plain class here: it got an identity of its own in #214 (decision 50).
@@ -1455,7 +1456,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A value outside the union reaches the rules only through a cast: it has no move operation, so `FitRules` refuses it with a `RangeError` before it calls an operation of the value.
     The message names the class of the value, such as `Unknown Fit move: JumpMove.`, or its type for a value with no named class, such as `Unknown Fit move: null.` (#425): no Fit move has a `kind` field.
     The `equals()` of a Fit move compares its parts only with a move of its own class: a private helper of `fit-move.ts` compares the prototypes of the two objects and names no move class.
-    So two moves of two kinds are never equal, and no file of `src/domain/variants/hexa-fit/` uses `instanceof` on a Fit move (gate `test/gates/fit-move-dispatch-gate.test.ts`).
+    So two moves of two kinds are never equal, and no file of `src/domain/variants/hexa-fit/` uses `instanceof` on a Fit move.
     A Fit move gives its piece with a query that says what the move does with it (`pieceToPlace()`, `pieceToRemove()` and `pieceToRotate()`, #234), a `PlaceFitPiece` gives its `Placement` (`placement()`), and a `RotateFitPiece` turns a placement (`turn()`).
     `SortRules` asks a `PlaceStack` for its cell (`cell()`).
     These piece queries and `cell()` return a value object or a coordinate of the domain, never a primitive.
@@ -1870,14 +1871,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #243 the Merge view draws the engine `RandomDraw` in place of `Draw`.
 55. **The game screen (#170, proposal).**
     The game screen follows MVP ([layers.md](layers.md)), as the home screen does (decision 53).
-    `GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent>` in `src/adapters/game-presenter.ts` imports no React and names no variant (gate `test/gates/game-presenter-gate.test.ts`).
+    `GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent>` in `src/adapters/game-presenter.ts` imports no React and names no variant.
     It keeps `StartGame` and `ApplyMove` behind the `UseCase` input port (decision 9), the `StateMapper` of the game (decision 14) and the texts of one language of the catalog (APP-FR-11).
     `onStart(levelId?)` opens a game, `onMove(intent)` plays one move, and `viewModel()` gives the last `GameViewModel`.
     Since #172 `onStart()` takes the optional `LevelId` of the chosen level and passes it in `StartGameRequest`.
     It never reads the id, and a game with no levels starts with none (decision 59, flow 3).
-    So the gate allows the presenter one more import of the engine, `LevelId`.
+    So the presenter imports one more value of the engine, `LevelId`.
     Since #405 the presenter also keeps the `MoveMapper` of the game (decision 14): `onMove(intent)` takes the plain intent of the move controls, asks the mapper for the domain move and gives that move to `ApplyMove`.
-    The gate allows the import `./move-mapper` and reads `src/adapters/move-mapper.ts` too, so the generic interface names no variant either.
+    The generic interface of `src/adapters/move-mapper.ts` names no variant either.
     It reads only the plain `MoveResult` (decision 29) and never calls a method of `Board` or of a photo (#234).
     It asks the `Score` for its number with `deliverTo()`, because a presenter is an adapter of the edge, and it compares the `Outcome` with `equals()` to find its text.
     The presenter gives each view model to its view: `GameStage` attaches as a `GameView` with `attach(view)`, sees the current view model at once and each later one, and detaches with `detach()`.
@@ -1922,6 +1923,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A saved entry that breaks one of these two rules makes the load fail, and the repository does not write over the saved text (decision 57).
     #46 kept this check on the game id: the owner is not a part of the progress, and it lives in the key of the repository (decision 66).
     `keeps(record)` tells whether the progress keeps a record as its high score or as the result of its level.
+    Since #574 `withTimedResultsOnly()` gives a new progress of the same game with the same high score and only the level results that hold a time, and `SyncProgress` sends it (decision 66).
+    It gives no record and no list, and the progress that it reads does not change.
     Since #168 `starsOf(levelId: LevelId): Stars | undefined` gives the stars of the best result of a level, or `undefined` when the progress keeps no result of it.
     It asks each level record with `ProgressRecord.starsOf(levelId)`, which gives the stars only for the level of the record, and `ListLevels` asks it (decision 58).
     `IProgressModel` is the Strategy that turns a result into progress: `record(result, progress)` records the `GameResult` in the `GameProgress` of its game and returns nothing, as `BaseGameRules.apply()` changes a state in place.
@@ -2195,7 +2198,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `AchievementsPresenter` reads no code: it shows one text for every failure of `ListAchievements`, so it has no table.
     `LevelSelectorPresenter` does the same for `ListLevels` (#173, decision 63).
     `FailureCode` is not a class of decision 45: a `Record` needs a key of text, and the code leaves layer 2 as text in the log (decision 37).
-    The gate `test/gates/failure-code-gate.test.ts` refuses the text of a code as a string literal in `src/application/` outside `result.ts`.
+    A use case passes a `FailureCode`, so `pnpm typecheck` refuses a misspelled code.
     A type test in `test/adapters/game-presenter.test.ts` fails `pnpm typecheck` when a table without one code compiles. #342 and #180 build on this list: #342 gives each failed delivery of `ApplyMove` the code `publish-failed` of this list, and `ResultPresenter` of #180 maps the codes with its own `Record`.
     `AccountPresenter` of #45 maps them with a third `Record`: the four codes of a refused or silent backend and `sign-in-after-sign-up-failed` have their own texts, and every other code shows `account.error`.
     `GamePresenter` and `ResultPresenter` give the seven codes of the account their general text.
@@ -2258,8 +2261,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Until #406 no folder of the domain imported the achievements.
     Since #406 the variants import them: an event of a variant implements `CountsForAchievements` and records its count in `AchievementCounters` (decision 60).
     The engine, `shared` and `progress` still import no achievement, so the graph keeps no cycle.
-    `test/gates/architecture-gate.test.ts` tests each rule with a wrong example, and `test/gates/real-engine-arch.test.ts` adds an engine import to the real `progress-model.ts`.
-    The gates that read the engine folder by path read the three new folders too: the game id gate (rule R-engine-no-game-id), the rules suite gate (rule R-rules-suite) and the README table of the type parameters.
+    `pnpm arch` checks each rule on `src/` and `app/`.
+    The gates that read the engine folder by path read the three new folders too: the game id gate (rule R-engine-no-game-id) and the README table of the type parameters.
     The other options were A, one folder with a README that names its three areas, B, the progress in its own folder with `createProgressModel()` in an interface that the game registry pairs with each game, and C, one folder per view.
     Option A keeps the mix.
     Option B changes four factories and their tests.
@@ -2275,7 +2278,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `Session` is a value object of layer 2 with the bearer token and the user id of the account.
     A blank token or user id throws a `RangeError`.
     Each use case asks its operation of the `AccountGateway` port for the session and writes it through the `SessionStore` port (decision 11).
-    Both share one function, `keptSession()`, so their rule has one home.
+    Both share one function, `keptSession()` of `src/application/account/kept-session.ts`, so their rule has one home.
+    Since #517 it lives in the folder of its use cases, because `ports/` keeps the ports, their failures and their types, and no function of `ports/` calls a port.
     A known failure of the gateway is an `AccountFailure` with its failure code: `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable` or `sign-in-after-sign-up-failed` (decision 62).
     Any other thrown value, from the gateway or from the store, gives `register-failed` or `login-failed`.
     A failure of the gateway writes no session.
@@ -2339,7 +2343,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     With a session, the user of the session is the owner for the whole sync, even when the session changes during the request.
     It merges the anonymous progress into that owner through `AnonymousProgress` and loads the progress of the owner.
     A game with no local progress sends nothing.
-    It sends the progress through the gateway outside the queue of the repository.
+    It sends `withTimedResultsOnly()` of the progress through the gateway, outside the queue of the repository (#574, SYN-05).
+    That query gives a new progress of the same game with the same high score and only the level results that hold a time, because the backend asks for the time of each level result (DS-5).
+    It gives no record and no list, so every field of `GameProgress` stays private, and its name says what the progress gives, not who asks.
+    The stored progress does not change, so a level result with no time, which Sort saved before #46, stays on the device after the merge of the answer.
+    So the choice of what goes to the backend is an application rule in layer 2, with its enterprise part in layer 1.
     Then it merges the answer with `mergeWith()` through `update()`, into the progress that the repository holds at that moment.
     So a result saved during the request stays, and a better result of another device reaches this device.
     A failed sync never loses local progress: every step before a failure keeps its save, and the anonymous progress stays until the merged progress is saved.
@@ -2358,8 +2366,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ApiProgressGateway` in `src/adapters/api/` implements `ProgressGateway` over the transport interface `ProgressApi` (decision 22): `POST /v1/progress` with the token in the `Authorization` header.
     A 401 throws the `SyncFailure` of `session-expired`, and no answer the one of `backend-unreachable`.
     Any other failure goes on as it is, for example the 400 of a level that the backend does not hold.
-    `ApiDtoMapper.toSyncProgressDto()` sends the high score and each level result with its stars, moves and time.
-    A level result with no time, which Sort saved before #46, stays local, because the backend asks for the time (DS-5).
+    `ApiDtoMapper.toSyncProgressDto()` maps the high score and each level result with its stars, moves and time.
+    It decides nothing about the time: since #574 `SyncProgress` chooses the level results that go.
+    Each field of `LevelResultDto` is required, so the mapper skips a record with no moves or no time only to fit the DTO type.
     `toGameProgress()` builds the progress of the answer, and each level result of the answer has the score 0, because the backend keeps no score per level and no reader reads the score of a level result.
     `ApiClient.syncProgress(token, body)` implements `ProgressApi`.
     **The trigger (decided by odjaramillo on 2026-11-27 on #46).**
@@ -2393,12 +2402,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     **The use cases.**
     One input port per board, as hexablock-api#218 decided for the API: `GetGlobalLeaderboard` implements `UseCase<GlobalLeaderboardRequest, Leaderboard>`, and `GetLevelLeaderboard` implements `UseCase<LevelLeaderboardRequest, Leaderboard>`.
     The board of a level has its own request with the `LevelId` and its own failure, `level-has-no-board`, so a second port keeps each request exact and adds no optional field.
-    Both share `readBoard()` of `src/application/ports/leaderboard.ts`, so the failures have one home.
+    Both share `readBoard()` of `src/application/leaderboard/read-board.ts`, so the failures have one home.
+    Since #517 it lives in the folder of its use cases, as `keptSession()` does (decision 65).
     Both routes of the API need a token, so the use case reads the session through `SessionStore`, as `SyncProgress` does (decision 66).
     Since #481 `SessionAspect` requires the session before both use cases (decision 69).
     With no session it calls no backend and gives `sign-in-required`.
     A `LeaderboardFailure` of the `LeaderboardGateway` port gives its code: `session-expired` for a refused token, on which `SessionAspect` clears the token through `SessionStore.clear()` and keeps the owner of the progress, `backend-unreachable` for no answer, and `level-has-no-board` for a level that the backend does not hold (hexablock-api#134).
-    A session that cannot be read and any other thrown value give `leaderboard-failed` (decision 62).
+    A session that cannot be read, a session that is gone at the read of the use case and any other thrown value give `leaderboard-failed` (decision 62, #517).
     **The model.**
     `Leaderboard` is the plain response model of both use cases: its `LeaderboardRow` values keep the order and the `rank` of the backend, so a full tie shares a rank (1, 1, 3), and the app never sorts and never computes a rank.
     Each row has the `username` of hexablock-api#230 and a `LeaderboardRecord`, a union told apart by `kind`: `score` with the `Score` of Lines and Merge, `standing` with the totals of the level results of Fit and Sort (`Stars`, the number of completed levels, `Moves` and `ElapsedTime`), and `level` with the best result of the player on one level.
@@ -2466,7 +2476,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The unit tests of `ApiLevelRepository` and the generated type `LevelsDto` cover it as well.
     Views 3.3, 4.2 and 5, the maps of Parts 3 and 4, flow 3 and the layer view `layers-1-clean` of [layers.md](layers.md) draw the classes of #48 and #307.
 
-69. **The session aspect, `SessionAspect`, and the aspect chain of each use case (#481, #344, APP-FR-12, APP-NFR-11).**
+69. **The session aspect, `SessionAspect`, and the aspect chain of each use case (#481, #344, #517, APP-FR-12, APP-NFR-11).**
     The decision of odjaramillo on 2026-11-28 on #481 is option A, reformulated: the planned authorization aspect becomes a class of the code, `SessionAspect`.
     The app does not authorize: the backend checks the token.
     The app requires a session before a use case that needs one, and it clears the session when the backend rejects the token.
@@ -2492,9 +2502,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The use case is the inner end of each chain.
     No aspect of a chain runs a use case a second time: #46 delivered the sync with no such aspect.
     `test/infrastructure/composition-root-session.test.ts` checks through the root that a board read with no session calls no backend and leaves one `sign-in-required` entry.
+    With `required` removed from both leaderboard chains, that test fails: each entry then has `leaderboard-failed` (#517).
     The use cases no longer clear the session: `readBoard()` and `SyncProgress` only give `session-expired`.
     Each use case still reads the session for its token, because its gateway needs it, so a call reads the session twice.
-    `readBoard()` still gives `sign-in-required` with no session, because the session can disappear between the two reads.
+    Since #517 `SessionAspect` is the only owner of the rule «a leaderboard needs a session», row LEA-01 of section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md).
+    No use case checks the rule a second time, so the code `sign-in-required` has one source.
+    The session can still disappear between the read of the aspect and the read of the use case.
+    Then `readBoard()` has no token, so it gives `leaderboard-failed`, the code of a session that cannot be read, and calls no backend.
+    So the race stays covered, with no rule of its own.
     Option B would remove the planned aspect from the README, this file and the views, and keep the check of the session in each use case.
     Option B was not chosen.
     View 3.1 draws `SessionAspect` as a class of the code, and views 3.4 and 3.7, the map of Part 3 and view 4 of [extensibility.md](extensibility.md) name it.

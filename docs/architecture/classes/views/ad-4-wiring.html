@@ -93,9 +93,11 @@
           the id of each game, so a sign-in merges the anonymous progress (#46). For the sync (#46)
           it creates ApiProgressGateway over the transport and that mapper, and builds SyncProgress
           once through decorate() over SessionManager, LocalProgressRepository and the gateway. It
-          gives SyncProgress to each ResultPresenter of gameSession() and to the AccountPresenter of
-          accountPresenter(). CompositionRoot implements ScreenServices, the closed interface of the
-          screens, and builds the presenter of each screen (#411). For the leaderboards (#47) it
+          gives SyncProgress to the FinishGame of each game session, which the ResultPresenter of
+          gameSession() keeps, and to Register and Login, which the AccountPresenter of
+          accountPresenter() keeps (#518). Each of these use cases hands back the pending sync, and
+          its presenter runs it. CompositionRoot implements ScreenServices, the closed interface of
+          the screens, and builds the presenter of each screen (#411). For the leaderboards (#47) it
           creates ApiLeaderboardGateway over the transport and the same mapper, builds
           GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over SessionManager
           and that gateway, and gives both to each LeaderboardPresenter of leaderboardPresenter().
