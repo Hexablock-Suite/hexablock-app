@@ -1,8 +1,9 @@
+import type { LoadProgressRequest } from '../application/progress/load-progress';
+import type { ProgressSummary } from '../application/progress/progress-summary';
+import type { UseCase } from '../application/use-case';
 import { GameId } from '../domain/shared/game-id';
-import type { GameProgress } from '../domain/progress/game-progress';
 import type { TopologyId } from '../domain/shared/topology-id';
-import type { ProgressRecord } from '../domain/progress/progress-model';
-import { onlyValue, valueOf } from './delivered';
+import { valueOf } from './delivered';
 import type { TextKey, Texts } from './texts/text-catalog';
 
 // One board figure of the figure selector (#171).
@@ -58,9 +59,10 @@ export interface GameSelectorViewModel {
 // The key of the name of a game in the text catalog: `game.<id>.name`.
 const GAME_NAME = /^game\.([a-z0-9-]+)\.name$/;
 
-// The saved progress of each game, as the map hook loads it (#181). Each pair joins a `GameId`
-// with the progress that the device keeps for it, or `undefined` when the game has none.
-export type SavedProgresses = readonly (readonly [GameId, GameProgress | undefined])[];
+// The view of MVP: the game selector map, which shows each new view model (#519).
+export interface GameSelectorView {
+  show(model: GameSelectorViewModel): void;
+}
 
 // The presenter of the home screen and of the game selector map (MVP, issue #169).
 // It lives in layer 3 and imports no React. A route gives it the ids of the registered games,
@@ -72,16 +74,50 @@ export type SavedProgresses = readonly (readonly [GameId, GameProgress | undefin
 // it compares the id of each game that the catalog names with the registered id.
 // `TopologyId` delivers its text to a receiver (issue #237). A presenter is an adapter of the
 // edge, so it takes that text as the id of a figure and finds its name under `figure.<id>`.
-// The choice of a game whose saved progress keeps a high score also carries the record text:
-// the presenter reads the `Score` of the high score through `deliverTo()`, the one exit of a
-// value (rule R-no-delivery-call), and composes it with the `map.highScore` text of the catalog.
+// When the map opens, `onOpen()` calls `LoadProgress` through the `UseCase` input port
+// (decision 9) once for each registered game (#181, #519). It reads only the plain
+// `ProgressSummary` of each game. The choice of a game whose summary has a high score also
+// carries the record text: the presenter reads the `Score` through `deliverTo()`, the one exit
+// of a value (rule R-no-delivery-call), and composes it with the `map.highScore` text of the
+// catalog. A failed `Result` never throws (decision 28): the game of a failed load shows no
+// record, because the `LoggingAspect` of the root already logged the failure.
+// A view attaches to see each new view model of the map. It sees the current one at once.
 export class HomePresenter {
+  // The read record of each game whose load succeeded, after `onOpen()`.
+  private summaries: readonly (readonly [GameId, ProgressSummary])[] = [];
+  private view: GameSelectorView | undefined;
+
   constructor(
     private readonly games: readonly GameId[],
     private readonly figures: readonly TopologyId[],
     private readonly texts: Texts,
-    private readonly saved: SavedProgresses = [],
+    private readonly loadProgress?: UseCase<LoadProgressRequest, ProgressSummary | undefined>,
   ) {}
+
+  // The view sees the current view model of the map at once, and each later one.
+  attach(view: GameSelectorView): void {
+    this.view = view;
+    view.show(this.gameSelector());
+  }
+
+  // The view sees no later view model.
+  detach(): void {
+    this.view = undefined;
+  }
+
+  // Reads the saved progress of each registered game through `LoadProgress`. The view then sees
+  // the map with the record of each game. A presenter with no `LoadProgress` reads nothing.
+  async onOpen(): Promise<void> {
+    const load = this.loadProgress;
+    if (load === undefined) return;
+    const answers = await Promise.all(
+      this.games.map(async (gameId) => [gameId, await load.execute({ gameId })] as const),
+    );
+    this.summaries = answers.flatMap(([gameId, result]) =>
+      result.ok && result.value !== undefined ? [[gameId, result.value] as const] : [],
+    );
+    this.view?.show(this.gameSelector());
+  }
 
   // A figure that the catalog does not name throws a RangeError.
   home(): HomeViewModel {
@@ -121,20 +157,13 @@ export class HomePresenter {
   }
 
   // The record text of the saved progress of `gameId`, or `undefined` when the game has no
-  // saved progress or its progress keeps no high score. The presenter is an adapter of the
-  // edge, so it receives the values with the helpers of `delivered.ts`, which call
-  // `deliverTo()` (rule R-no-delivery-call, issue #408).
+  // read record or its record has no high score. The presenter is an adapter of the edge,
+  // so it receives the score with `valueOf()` of `delivered.ts`, which calls `deliverTo()`
+  // (rule R-no-delivery-call, issue #408).
   private highScoreText(gameId: GameId): string | undefined {
-    const progress = this.saved.find(([game]) => game.equals(gameId))?.[1];
-    if (progress === undefined) return undefined;
-    const highScore = onlyValue<ProgressRecord | undefined>((keep) =>
-      progress.deliverTo({ receive: (_id, record) => keep(record) }),
-    );
+    const highScore = this.summaries.find(([game]) => game.equals(gameId))?.[1].highScore;
     if (highScore === undefined) return undefined;
-    const score = onlyValue<number>((keep) =>
-      highScore.deliverTo({ receive: (_id, scoreValue) => keep(valueOf(scoreValue)) }),
-    );
-    return `${this.text('map.highScore')} ${score}`;
+    return `${this.text('map.highScore')} ${valueOf(highScore)}`;
   }
 
   // The id of each game that the catalog names, from its keys `game.<id>.name`.

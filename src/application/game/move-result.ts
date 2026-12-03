@@ -35,7 +35,7 @@ export type ViewOf<TState> = SnapshotOf<TState> extends { view(): infer TView } 
 // `moves` exists only for a game that counts its moves, Fit and Sort: it asks the photo
 // for `moveCount()` (D26, decision 61). `levelId` exists only for a game that started at a level:
 // it asks the root for `levelOfMatch()`. Both are value objects that no use case opens.
-// The result presenter builds the saved `GameResult` from them (#180).
+// `FinishGame` builds the saved `GameResult` from them (#518).
 // `failedDeliveries` exists only when the publisher refused an event of the turn (issue #342).
 // It holds one `publish-failed` `UseCaseError` per refused event. The turn is saved all the same,
 // so the call is a success (decision 29). `logEntryOf()` copies the list into the log entry.

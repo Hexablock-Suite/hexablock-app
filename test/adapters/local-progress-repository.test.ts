@@ -46,8 +46,9 @@ const levelRecord = (level: string, stars: number, moves: number, ms?: number) =
     elapsedMs: ms === undefined ? undefined : ElapsedTime.ofMs(ms),
   });
 
-const ADA = new Session('token-of-ada', '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b');
-const GRACE = new Session('token-of-grace', '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f');
+const ADA_ID = '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
+const GRACE_ID = '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f';
+const ADA = new Session('token-of-ada', ADA_ID);
 
 // A session manager over a new secure store that keeps `session`.
 function signedIn(session: Session): SessionManager {
@@ -65,7 +66,7 @@ function fitWith(...records: ProgressRecord[]): GameProgress {
 // #46 (D27): the local key carries the owner, so two accounts on one device do not share progress.
 // The progress saved with no account stays under the key of the game: the anonymous space.
 describe('LocalProgressRepository and the owner of the progress', () => {
-  const ADA_OWNER = ProgressOwner.of(ADA.userId);
+  const ADA_OWNER = ProgressOwner.of(ADA_ID);
   const SAVED_FIT_01 =
     '{"version":1,"levels":[{"score":0,"levelId":"fit-01","stars":3,"moves":10}]}';
   const SAVED_FIT_02 =
@@ -89,7 +90,7 @@ describe('LocalProgressRepository and the owner of the progress', () => {
       ADA_OWNER,
     );
 
-    await expect(store.get(`progress:${ADA.userId}:hexa-fit`)).resolves.toBe(SAVED_FIT_01);
+    await expect(store.get(`progress:${ADA_ID}:hexa-fit`)).resolves.toBe(SAVED_FIT_01);
     await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
   });
 
@@ -145,7 +146,7 @@ describe('LocalProgressRepository and the owner of the progress', () => {
     const repository = new LocalProgressRepository(store);
     await saveIn(repository, fitWith(levelRecord('fit-01', 3, 10)), ADA_OWNER);
 
-    const loaded = await repository.load(ProgressOwner.of(GRACE.userId), FIT);
+    const loaded = await repository.load(ProgressOwner.of(GRACE_ID), FIT);
 
     expect(loaded).toBeUndefined();
   });
@@ -154,7 +155,7 @@ describe('LocalProgressRepository and the owner of the progress', () => {
   it('should_merge_the_anonymous_progress_into_the_progress_of_the_user_and_forget_it_when_it_is_merged', async () => {
     const store = new InMemoryKeyValueStore();
     const repository = new LocalProgressRepository(store);
-    await store.set(`progress:${ADA.userId}:hexa-fit`, SAVED_FIT_01);
+    await store.set(`progress:${ADA_ID}:hexa-fit`, SAVED_FIT_01);
     await store.set('progress:hexa-fit', SAVED_FIT_02);
 
     await repository.mergeAnonymousInto(ADA_OWNER, FIT);
@@ -180,7 +181,7 @@ describe('LocalProgressRepository and the owner of the progress', () => {
     );
 
     await expect(store.get('progress:hexa-fit')).resolves.toBe(SAVED_FIT_02);
-    await expect(store.get(`progress:${ADA.userId}:hexa-fit`)).resolves.toBeUndefined();
+    await expect(store.get(`progress:${ADA_ID}:hexa-fit`)).resolves.toBeUndefined();
   });
 
   it('should_change_nothing_when_the_anonymous_progress_merges_into_the_anonymous_owner', async () => {
@@ -203,14 +204,14 @@ describe('LocalProgressRepository and the owner of the progress', () => {
     expect(loaded !== undefined && sameContent(loaded, fitWith(levelRecord('fit-02', 1, 40)))).toBe(
       true,
     );
-    await expect(store.get(`progress:${ADA.userId}:hexa-fit`)).resolves.toBe(SAVED_FIT_02);
+    await expect(store.get(`progress:${ADA_ID}:hexa-fit`)).resolves.toBe(SAVED_FIT_02);
     await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
   });
 
   it('should_keep_the_anonymous_progress_apart_when_the_key_of_the_user_holds_progress', async () => {
     const store = new InMemoryKeyValueStore();
     await store.set('progress:hexa-fit', SAVED_FIT_02);
-    await store.set(`progress:${ADA.userId}:hexa-fit`, SAVED_FIT_01);
+    await store.set(`progress:${ADA_ID}:hexa-fit`, SAVED_FIT_01);
 
     const loaded = await new LocalProgressRepository(store).load(ADA_OWNER, FIT);
 

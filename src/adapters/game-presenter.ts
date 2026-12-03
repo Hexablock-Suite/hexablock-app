@@ -46,7 +46,7 @@ export interface GameView<TCoord, TCellView, TPayloadView> {
   show(model: GameViewModel<TCoord, TCellView, TPayloadView>): void;
 }
 
-// What hears the end of a game (#180): `ResultPresenter` saves the result and shows it.
+// What hears the end of a game (#180): `ResultPresenter` calls `FinishGame` and shows its answer.
 // It gets the response of the move that ends the game.
 export interface GameEndListener {
   onFinish(response: MoveResult<unknown, unknown>): Promise<void>;

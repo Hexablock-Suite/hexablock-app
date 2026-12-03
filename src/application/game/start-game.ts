@@ -8,7 +8,6 @@ import { Outcome } from '../../domain/engine/events/outcome';
 import type { GameFactories } from '../ports/game-factories';
 import type { GameRepository } from '../ports/game-repository';
 import type { LevelRepository } from '../ports/level-repository';
-import { levelsOnFigure } from '../levels/list-levels';
 import { moveResultOf, type MoveResult, type ViewOf } from './move-result';
 import type { ProgressRepository } from '../ports/progress-repository';
 import { caughtError, FailureCode, Result, UseCaseError } from '../result';
@@ -31,8 +30,8 @@ const LOCKED = 'The level is locked.';
 // and injects the port that `LevelGameFactories` of layer 3 implements.
 // A request with a level id starts only a level that the player can play (APP-FR-02, #397).
 // Every caller passes here, so a link to a locked level cannot start it.
-// The use case lists the levels of its game on its figure in the order of their files,
-// as `ListLevels` does, and asks `LevelStatus.ofEach()` for the status of the level.
+// The use case asks `LevelStatus.ofFigure()` of layer 1 for the levels of its game on its figure,
+// with their status, as `ListLevels` does (LVL-04, issue #524).
 // A completed level and an open level start. A locked level gives a `level-locked` failure.
 // With no progress repository, or with no saved progress, only the first level is open.
 // A level id that the list does not hold goes to the port, which rejects it.
@@ -70,15 +69,15 @@ export class StartGame<
     }
   }
 
-  // Whether `LevelStatus.ofEach()` gives the level `levelId` the status `locked`.
+  // Whether `LevelStatus.ofFigure()` gives the level `levelId` the status `locked`.
   // A level that the list of the figure does not hold is not locked.
   private async isLocked(levelId: LevelId): Promise<boolean> {
-    const levels = levelsOnFigure(await this.levels.list(this.gameId), this.figure);
+    const levels = await this.levels.list(this.gameId);
     const progress =
       this.progress === undefined
         ? undefined
         : await this.progress.load(await this.progress.owner(), this.gameId);
-    const found = LevelStatus.ofEach(levels, progress).find(([level]) =>
+    const found = LevelStatus.ofFigure(levels, this.figure, progress).find(([level]) =>
       level.levelId().equals(levelId),
     );
     return found !== undefined && found[1].equals(LevelStatus.locked);

@@ -80,8 +80,10 @@
           writes it to SessionManager in layer 3 through the SessionStore port, so its user becomes
           the owner of the progress. Then it merges the progress played with no account into that
           user through the AnonymousProgress port, for each registered game (#46), and returns a
-          successful Result. On a rejected sign-in the backend answers 401, the gateway rejects with
-          an AccountFailure, and Login returns a failed Result with the code wrong-credentials.
+          successful Result with SignedIn, the session and the pending sync of each registered game,
+          which AccountPresenter runs after it shows the signed-in player (#518). On a rejected
+          sign-in the backend answers 401, the gateway rejects with an AccountFailure, and Login
+          returns a failed Result with the code wrong-credentials.
         </desc>
         <defs>
           <marker

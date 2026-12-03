@@ -15,6 +15,7 @@ import { ElapsedTime } from '../../src/domain/shared/elapsed-time';
 import { GameId } from '../../src/domain/shared/game-id';
 import { Moves } from '../../src/domain/shared/moves';
 import { Score } from '../../src/domain/shared/score';
+import { tokenOf, userIdOf } from '../support/application/session-parts';
 
 // Issue #47 (APP-FR-14): `GetGlobalLeaderboard` and `GetLevelLeaderboard` read one board of
 // hexablock-api through the `LeaderboardGateway` port with the session of the player. Each board
@@ -62,7 +63,7 @@ class MemorySessions implements SessionStore {
     return Promise.resolve(this.session);
   }
   owner(): Promise<string | undefined> {
-    return Promise.resolve(this.session?.userId);
+    return Promise.resolve(this.session === undefined ? undefined : userIdOf(this.session));
   }
   write(session: Session): Promise<void> {
     this.session = session;
@@ -80,12 +81,12 @@ class FakeGateway implements LeaderboardGateway {
   readonly calls: string[] = [];
   constructor(private readonly failure?: unknown) {}
   globalBoard(session: Session, gameId: GameId): Promise<Leaderboard> {
-    this.calls.push(`global ${session.token} ${gameId.equals(LINES) ? 'hexa-lines' : 'other'}`);
+    this.calls.push(`global ${tokenOf(session)} ${gameId.equals(LINES) ? 'hexa-lines' : 'other'}`);
     return this.failure === undefined ? Promise.resolve(SCORES) : Promise.reject(this.failure);
   }
   levelBoard(session: Session, gameId: GameId, levelId: LevelId): Promise<Leaderboard> {
     const names = `${gameId.equals(FIT) ? 'hexa-fit' : 'other'} ${levelId.equals(FIT_01) ? 'fit-01' : 'other'}`;
-    this.calls.push(`level ${session.token} ${names}`);
+    this.calls.push(`level ${tokenOf(session)} ${names}`);
     return this.failure === undefined ? Promise.resolve(LEVEL) : Promise.reject(this.failure);
   }
 }
@@ -135,8 +136,9 @@ describe('GetGlobalLeaderboard and GetLevelLeaderboard', () => {
     expect(gateway.calls).toEqual(['level token-of-ada hexa-fit fit-01']);
   });
 
+  // #517: `SessionAspect` is the only owner of LEA-01. With no aspect, an empty session is a failed read.
   it.each(['global', 'level'])(
-    'should_fail_with_sign_in_required_and_call_no_backend_when_no_player_signed_in',
+    'should_fail_with_leaderboard_failed_and_call_no_backend_when_no_player_signed_in',
     async (board) => {
       const gateway = new FakeGateway();
       const sessions = new MemorySessions(undefined);
@@ -145,7 +147,7 @@ describe('GetGlobalLeaderboard and GetLevelLeaderboard', () => {
         .find(({ name }) => name === board)!
         .read();
 
-      expect(codeOf(result)).toBe(FailureCode.signInRequired);
+      expect(codeOf(result)).toBe(FailureCode.leaderboardFailed);
       expect(gateway.calls).toEqual([]);
       expect(sessions.clears).toBe(0);
     },

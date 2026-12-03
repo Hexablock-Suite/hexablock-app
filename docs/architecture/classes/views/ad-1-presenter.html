@@ -85,8 +85,10 @@
           the registry has no default parts. GamePresenter also undoes and redoes a move through the
           UseCase port, and GameViewModel holds the undo and the redo of a variant with undo, which
           FitControls show as two buttons. MergeControls show the undo only, because Merge never
-          redoes. Since #292 MergeControls also play a slide with a swipe on the board and, on the
-          web, with a key.
+          redoes. GamePresenter also gives the response of the move that ends a game to its
+          GameEndListener, which ResultPresenter implements (#180). ResultPresenter keeps the
+          UseCase port of FinishGame, which saves the result (#518, flow 2). Since #292
+          MergeControls also play a slide with a swipe on the board and, on the web, with a key.
         </desc>
         <defs>
           <marker
@@ -1893,7 +1895,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           BoardView lives in src/infrastructure/board/ (S3-07, Q8), and the figure layouts in
-          src/adapters/board/ (#393). HomePresenter calls no use case (decision 53).
+          src/adapters/board/ (#393). HomePresenter calls LoadProgress for the map (decision 53,
+          #519).
         </text>
         <text
           x="24"
