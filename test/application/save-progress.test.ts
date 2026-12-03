@@ -213,6 +213,23 @@ describe('SaveProgress', () => {
     await expect(store.get('progress:hexa-lines')).resolves.toBe(saved);
   });
 
+  // Issues #496 and #581: the saved text comes from the device. A negative star count is a broken
+  // value, so the use case keeps the text.
+  it('should_give_a_save_failed_failure_and_keep_the_saved_text_when_a_saved_star_count_is_negative', async () => {
+    const store = new InMemoryKeyValueStore();
+    const saved =
+      '{"version":1,"levels":[{"score":0,"levelId":"fit-01","stars":-1,"moves":2,"elapsedMs":1000}]}';
+    await store.set('progress:hexa-fit', saved);
+
+    const result = await useCases(store).saveFit.execute(fitPlay(1, 3000));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('save-failed');
+    expect(result.error.cause).toBeInstanceOf(RangeError);
+    await expect(store.get('progress:hexa-fit')).resolves.toBe(saved);
+  });
+
   // Issue #581: a saved text that is not JSON is no progress either, so the use case keeps it.
   it('should_give_a_save_failed_failure_and_keep_the_saved_text_when_the_saved_progress_is_not_json', async () => {
     const store = new InMemoryKeyValueStore();

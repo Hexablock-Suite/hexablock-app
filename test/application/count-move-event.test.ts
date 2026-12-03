@@ -62,4 +62,20 @@ describe('CountMoveEvent', () => {
     );
     await expect(store.get(KEY)).resolves.toBe('{"version":9}');
   });
+
+  // Issues #496 and #581: the saved text comes from the device. A count that is not a whole number
+  // of 0 or more is a broken value, so the use case keeps the text.
+  it.each(['{"version":1,"best":-1,"total":2}', '{"version":1,"best":4,"total":1.5}'])(
+    'should_answer_save_failed_and_write_nothing_when_a_stored_count_is_not_a_whole_number_of_0_or_more',
+    async (saved) => {
+      const store = new InMemoryKeyValueStore();
+      await store.set(KEY, saved);
+      const { countMoveEvent } = countingOver(store);
+
+      const result = await countMoveEvent.execute({ gameId: SORT, event: SORT_GOAL });
+
+      expect(errorOf(result).code).toBe('save-failed');
+      await expect(store.get(KEY)).resolves.toBe(saved);
+    },
+  );
 });
