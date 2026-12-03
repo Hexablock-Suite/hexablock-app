@@ -28,11 +28,9 @@ export interface AchievementGoal {
   ): boolean;
 }
 
-// The count of the levels of `levels` that `LevelStatus.ofEach()` gives as completed.
+// The count of the levels of `levels` that `LevelStatus.completedOf()` gives (issue #524).
 function wonCountOf(levels: readonly LevelDefinition[], progress: GameProgress | undefined) {
-  return LevelStatus.ofEach(levels, progress).filter(([, status]) =>
-    status.equals(LevelStatus.completed),
-  ).length;
+  return LevelStatus.completedOf(levels, progress).length;
 }
 
 // The smallest count of a goal. A goal of 0 holds before the first move.
