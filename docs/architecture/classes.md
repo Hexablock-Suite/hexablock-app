@@ -2552,7 +2552,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The root builds a `FinishGame` for each game session through `decorate()` (#518). It saves through the decorated `SaveProgress` of the level, lists through the decorated `ListLevels` and builds its pending sync over the decorated `SyncProgress`, so each of these calls keeps its own chain.
     `SaveProgress` and `ListLevels` need no session (D27), so they get no `SessionAspect`.
     Why this order: the log sits outside the session check, so a call that the session rejects leaves one `failure` entry with the code `sign-in-required` and its duration.
-    This is the decision of the product owner of 2026-11-23, the row «Log each call, rejected calls included» of [REQUIREMENTS.md](../REQUIREMENTS.md) and APP-NFR-11.
+    This is the decision of the product owner of 2026-11-23, APP-NFR-11 and the row LOG-01 of [REQUIREMENTS.md](../REQUIREMENTS.md), which replaced the summary row «Log each call, rejected calls included» (#576).
     With the session check outside, a rejected call would never reach the log.
     `SessionAspect` wraps the use case itself, so it stops a call with no session before the use case and its backend run.
     It also sees the result of the use case first, so it clears a refused session before `LoggingAspect` writes the `session-expired` entry.
