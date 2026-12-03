@@ -51,6 +51,8 @@ export interface GameStageProps<TCellView> {
   readonly texts: Texts;
   // Goes back to the game selector map.
   readonly onBack: () => void;
+  // Opens the account screen, when the view model asks the player to sign in (#529).
+  readonly onSignIn: () => void;
   // The level that the player chose on the level selector (#173). A game with no levels,
   // or a route that names no level, starts with none.
   readonly levelId?: LevelId;
@@ -64,6 +66,8 @@ export interface GameStageProps<TCellView> {
 // `BoardView` with every space of the board, the score, the time of a timed game (#175)
 // and the outcome. The board takes the widest cell size that fits the content column.
 // A failed use case shows its text below the board. It names no variant, so it serves every game.
+// A request to sign in of the view model (#529, SYN-07) shows its text and a button below the board,
+// as the result screens show it. The button calls `onSignIn`.
 // The move controls of the game lay out the board with their own parts (#175): the stage gives
 // them the view model, the board and `play()`, which gives the intent of the controls
 // to `GamePresenter.onMove()` (#405).
@@ -79,6 +83,7 @@ export function GameStage<TCellView>({
   layoutOf,
   texts,
   onBack,
+  onSignIn,
   levelId,
 }: GameStageProps<TCellView>) {
   const view = useGameViewModel(presenter, levelId);
@@ -152,6 +157,14 @@ export function GameStage<TCellView>({
             style={styles.error}
           >
             <Text style={styles.errorText}>{view.error}</Text>
+          </View>
+        )}
+        {view.signIn === undefined ? null : (
+          <View style={styles.error}>
+            <Text accessibilityRole="alert" style={styles.errorText}>
+              {view.signIn.text}
+            </Text>
+            <LipButton label={view.signIn.label} look="panel" onPress={onSignIn} />
           </View>
         )}
       </View>

@@ -1,7 +1,9 @@
 import type { ApplyMoveRequest } from '../application/game/apply-move';
+import type { EndedSavedGame, EndSavedGameRequest } from '../application/game/end-saved-game';
 import type { MoveResult } from '../application/game/move-result';
 import type { RedoMoveRequest } from '../application/game/redo-move';
-import type { FailureCode, Result, UseCaseError } from '../application/result';
+import type { PendingSync } from '../application/progress/pending-sync';
+import { FailureCode, type Result, type UseCaseError } from '../application/result';
 import type { StartGameRequest } from '../application/game/start-game';
 import type { UndoMoveRequest } from '../application/game/undo-move';
 import type { UseCase } from '../application/use-case';
@@ -40,6 +42,10 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   readonly offersToContinue?: true;
   // The text of the last failure of a use case. A later success clears it.
   readonly error?: string;
+  // The request to sign in again, with its text and the label of its button (#529, SYN-07).
+  // It exists when the sync of a left score answers `session-expired`: the backend refused the
+  // token. It stays until the screen closes, because the session is gone until the player signs in.
+  readonly signIn?: { readonly text: string; readonly label: string };
   // The variant data for the screen. It exists after the first answer of `StartGame`.
   readonly payload?: TPayloadView;
 }
@@ -114,6 +120,13 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // Every text comes from the catalog of one language (APP-FR-11).
 // The move that ends a game also goes to the end listener, after the view sees it (#180).
 // The composition root gives `ResultPresenter` as the listener.
+// A game with no levels has `endSavedGame`: after each successful start, the presenter shows the
+// new game and then calls `EndSavedGame`, which records the score of a game that the player left
+// (SAV-08, #529). It runs the pending sync of that answer, and the pending sync of an action that
+// saved a left score, after the view sees the board, so no screen waits for the network.
+// A failure of these steps shows no text: the log keeps it. A sync that answers `session-expired`
+// adds the request to sign in, with the texts of the result screen (SYN-07). `SessionAspect`
+// has already cleared the refused token.
 // A view attaches to see each new view model. It sees the current one at once.
 export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
@@ -128,6 +141,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     private readonly moves: MoveMapper<TIntent, TMove>,
     private readonly texts: Texts,
     private readonly ended?: GameEndListener,
+    private readonly endSavedGame?: UseCase<EndSavedGameRequest, EndedSavedGame>,
   ) {
     this.model = {
       ...this.labels(),
@@ -156,7 +170,12 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // and a game with no levels starts with no level id (issue #172).
   // The presenter passes the id on and never reads it.
   async onStart(levelId?: LevelId): Promise<void> {
-    this.present(await this.startGame.execute(levelId === undefined ? {} : { levelId }));
+    const result = await this.startGame.execute(levelId === undefined ? {} : { levelId });
+    this.present(result);
+    if (!result.ok) return;
+    // The call comes right after the view, so it takes its turn before any move of the player.
+    const ended = await this.endSavedGame?.execute({});
+    if (ended?.ok) await this.sync(ended.value.sync);
   }
 
   // Plays the move of `intent` through `ApplyMove`. The move mapper builds the domain move (#405).
@@ -164,24 +183,42 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   async onMove(intent: TIntent): Promise<void> {
     const result = await this.applyMove.execute({ move: this.moves.toMove(intent) });
     this.present(result);
-    if (result.ok && !result.value.outcome.equals(Outcome.playing)) {
-      await this.ended?.onFinish(result.value);
-    }
+    if (!result.ok) return;
+    if (!result.value.outcome.equals(Outcome.playing)) await this.ended?.onFinish(result.value);
+    await this.sync(result.value.sync);
   }
 
   // Takes back the last move through `UndoMove` (#178).
   async onUndo(): Promise<void> {
-    this.present(await this.undoMove.execute({}));
+    await this.presentAndSync(await this.undoMove.execute({}));
   }
 
   // Plays the last undone move again through `RedoMove` (#178).
   async onRedo(): Promise<void> {
-    this.present(await this.redoMove.execute({}));
+    await this.presentAndSync(await this.redoMove.execute({}));
+  }
+
+  // Shows `result` and then runs the pending sync of a left score that the action saved (#529).
+  private async presentAndSync(result: Result<MoveResult<TCell, TCoord, TView>>): Promise<void> {
+    this.present(result);
+    if (result.ok) await this.sync(result.value.sync);
+  }
+
+  // Runs the pending sync of a left score (#529). A refused token adds the request to sign in.
+  private async sync(pending: PendingSync | undefined): Promise<void> {
+    const answer = await pending?.();
+    if (answer === undefined || answer.ok) return;
+    if (answer.error.code !== FailureCode.sessionExpired) return;
+    this.model = {
+      ...this.model,
+      signIn: { text: this.texts['result.session-expired'], label: this.texts['result.sign-in'] },
+    };
+    this.view?.show(this.model);
   }
 
   private present(result: Result<MoveResult<TCell, TCoord, TView>>): void {
     this.model = result.ok
-      ? this.modelOf(result.value)
+      ? { ...this.modelOf(result.value), ...this.signInOf(this.model) }
       : { ...this.model, error: this.errorText(result.error) };
     this.view?.show(this.model);
   }
@@ -206,6 +243,13 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
       ...this.historyOf(response),
       ...(response.offersToContinue === undefined ? {} : { offersToContinue: true }),
     };
+  }
+
+  // The request to sign in of `model`, which a later answer keeps.
+  private signInOf(
+    model: GameViewModel<TCoord, TCellView, TPayloadView>,
+  ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'signIn'> {
+    return model.signIn === undefined ? {} : { signIn: model.signIn };
   }
 
   // The undo and the redo of a variant with undo, and nothing for a variant with no undo.

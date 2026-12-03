@@ -51,7 +51,7 @@ async function show(session: GameSession): Promise<void> {
   await render(
     <GestureHandlerRootView>
       <SafeAreaProvider initialMetrics={METRICS}>
-        <GameStage title="Hexa Merge" {...session} onBack={jest.fn()} />
+        <GameStage title="Hexa Merge" {...session} onBack={jest.fn()} onSignIn={jest.fn()} />
       </SafeAreaProvider>
     </GestureHandlerRootView>,
   );

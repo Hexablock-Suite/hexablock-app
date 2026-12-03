@@ -64,7 +64,7 @@
       <h1>Wiring: the drivers and the composition root</h1>
 
       <svg
-        viewBox="0 0 1100 2008"
+        viewBox="0 0 1100 2040"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adwiring-title adwiring-desc"
@@ -104,7 +104,9 @@
           screen (#411). For the leaderboards (#47) it creates ApiLeaderboardGateway over the
           transport and the same mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once
           through decorate() over SessionManager and that gateway, and gives both to each
-          LeaderboardPresenter of leaderboardPresenter().
+          LeaderboardPresenter of leaderboardPresenter(). Since #529 the root builds a
+          LocalGameRepository, a SavedGameScore and an EndSavedGame for each game with no levels and
+          figure, and a LocalPendingScores for LoadProgress.
         </desc>
         <defs>
           <marker
@@ -1803,18 +1805,38 @@
           same mapper; GetGlobalLeaderboard and GetLevelLeaderboard (view 3.7) go to
           LeaderboardPresenter.
         </text>
+        <text
+          x="24"
+          y="1890"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          With the local store, the repository of each game with no levels and figure is a
+          LocalGameRepository, and the root builds its SavedGameScore and EndSavedGame (#529).
+        </text>
+        <text
+          x="24"
+          y="1906"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          It gives LoadProgress a LocalPendingScores over the same store and every board figure
+          (views 3.2, 3.3 and 4.2).
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1898"
+          y1="1930"
           x2="1076"
-          y2="1898"
+          y2="1930"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1916"
+          y="1948"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1824,16 +1846,16 @@
         </text>
         <line
           x1="24"
-          y1="1934"
+          y1="1966"
           x2="52"
-          y2="1934"
+          y2="1966"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
         <text
           x="60"
-          y="1938"
+          y="1970"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1842,7 +1864,7 @@
         </text>
         <rect
           x="24"
-          y="1954"
+          y="1986"
           width="28"
           height="12"
           rx="2"
@@ -1852,7 +1874,7 @@
         />
         <rect
           x="56"
-          y="1954"
+          y="1986"
           width="28"
           height="12"
           rx="2"
@@ -1862,7 +1884,7 @@
         />
         <rect
           x="88"
-          y="1954"
+          y="1986"
           width="28"
           height="12"
           rx="2"
@@ -1872,7 +1894,7 @@
         />
         <text
           x="124"
-          y="1963"
+          y="1995"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1881,7 +1903,7 @@
         </text>
         <rect
           x="248"
-          y="1954"
+          y="1986"
           width="28"
           height="12"
           rx="2"
@@ -1892,7 +1914,7 @@
         />
         <text
           x="284"
-          y="1963"
+          y="1995"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1901,7 +1923,7 @@
         </text>
         <rect
           x="472"
-          y="1954"
+          y="1986"
           width="28"
           height="12"
           rx="2"
@@ -1912,7 +1934,7 @@
         />
         <text
           x="508"
-          y="1963"
+          y="1995"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1921,7 +1943,7 @@
         </text>
         <rect
           x="648"
-          y="1954"
+          y="1986"
           width="28"
           height="12"
           rx="2"
@@ -1932,7 +1954,7 @@
         />
         <text
           x="684"
-          y="1963"
+          y="1995"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1941,7 +1963,7 @@
         </text>
         <rect
           x="872"
-          y="1954"
+          y="1986"
           width="28"
           height="12"
           rx="2"
@@ -1951,18 +1973,18 @@
         />
         <text
           x="908"
-          y="1963"
+          y="1995"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Teal · focal class
         </text>
-        <line x1="24" y1="1984" x2="40" y2="1984" stroke="#17212a" stroke-width="1" />
-        <circle cx="45" cy="1984" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="24" y1="2016" x2="40" y2="2016" stroke="#17212a" stroke-width="1" />
+        <circle cx="45" cy="2016" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="60"
-          y="1988"
+          y="2020"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1972,7 +1994,7 @@
         <!-- Legend: the «Sprint N» marker of a planned class -->
         <text
           x="320"
-          y="1994"
+          y="2026"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1981,7 +2003,7 @@
         </text>
         <text
           x="388"
-          y="1994"
+          y="2026"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1991,7 +2013,7 @@
         </text>
         <text
           x="608"
-          y="1020"
+          y="1052"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -2000,7 +2022,7 @@
         </text>
         <text
           x="24"
-          y="1618"
+          y="1650"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"

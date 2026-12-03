@@ -64,7 +64,7 @@
       <h1>Results and response models: errors as values, plain data out</h1>
 
       <svg
-        viewBox="0 0 1040 1024"
+        viewBox="0 0 1040 1056"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucresult-title ucresult-desc"
@@ -75,7 +75,9 @@
           object, which carries either a value or an error whose type defaults to UseCaseError,
           whose code is one literal of the FailureCode enumeration, and ApplyMove building
           MoveResult, the plain response model with the occupied cells, the free spaces, score,
-          outcome, undo flags and variant payload of a game.
+          outcome, undo flags and variant payload of a game. Since #529 MoveResult also holds the
+          optional saveFailure, a failed write of the saved game of a game with no levels, and the
+          optional sync, the pending sync of a left score.
         </desc>
         <defs>
           <marker
@@ -136,7 +138,7 @@
           x="24"
           y="24"
           width="992"
-          height="756"
+          height="788"
           rx="8"
           fill="#efe7f8"
           stroke="rgba(126,34,206,0.40)"
@@ -182,7 +184,7 @@
           x="40"
           y="480"
           width="952"
-          height="284"
+          height="316"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -596,7 +598,7 @@
           x="360"
           y="490"
           width="320"
-          height="264"
+          height="296"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -664,6 +666,18 @@
         <text x="376" y="746" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + offersToContinue?: true
         </text>
+        <text x="376" y="762" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + saveFailure?: UseCaseError
+        </text>
+        <text x="376" y="778" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + sync?: PendingSync
+        </text>
+        <!-- MoveResult keeps the error of a failed write of the saved game (#529): the same line as failedDeliveries -->
+        <rect x="692" y="505" width="88" height="12" rx="2" fill="#efe7f8" />
+        <text x="694" y="514" fill="#17212a" font-size="8" font-family="'IBM Plex Mono', monospace">
+          saveFailure
+          <tspan font-weight="600">0..1</tspan>
+        </text>
 
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
@@ -709,197 +723,217 @@
           TCell, TCoord, TView = unknown
         </text>
 
-        <!-- Footnote -->
-        <text
-          x="24"
-          y="808"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          A use case never throws to the presenter: it returns Result.success(value) or
-          Result.failure(error) (decision 28).
-        </text>
-        <text
-          x="24"
-          y="824"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          E defaults to UseCaseError, so execute() returns Promise&lt;Result&lt;TResponse&gt;&gt;.
-        </text>
-        <text
-          x="24"
-          y="840"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          ApplyMove builds MoveResult from GameEngine.snapshot(), and the other game use cases
-          return it too (view 3.2).
-        </text>
-        <text
-          x="24"
-          y="856"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          MoveResult is plain data: it copies the occupied cells, the free spaces and the payload of
-          BoardState.view(), so no Board and no engine reach a presenter in layer 3 (decision 29).
-        </text>
-        <text
-          x="24"
-          y="872"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          A presenter maps every FailureCode to a text with Record&lt;FailureCode, TextKey&gt;, so a
-          new code with no text fails the type check (decision 62).
-        </text>
-        <text
-          x="24"
-          y="888"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          The Result box sums up a union type and its companion object: the union of { ok: true,
-          value } and { ok: false, error }, and the object Result with success() and failure().
-        </text>
+        <g transform="translate(0, 32)">
+          <!-- Footnote -->
+          <text
+            x="24"
+            y="808"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            A use case never throws to the presenter: it returns Result.success(value) or
+            Result.failure(error) (decision 28).
+          </text>
+          <text
+            x="24"
+            y="824"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            E defaults to UseCaseError, so execute() returns Promise&lt;Result&lt;TResponse&gt;&gt;.
+          </text>
+          <text
+            x="24"
+            y="840"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            ApplyMove builds MoveResult from GameEngine.snapshot(), and the other game use cases
+            return it too (view 3.2).
+          </text>
+          <text
+            x="24"
+            y="856"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            MoveResult is plain data: it copies the occupied cells, the free spaces and the payload
+            of BoardState.view(), so no Board and no engine reach a presenter in layer 3 (decision
+            29).
+          </text>
+          <text
+            x="24"
+            y="872"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            A presenter maps every FailureCode to a text with Record&lt;FailureCode, TextKey&gt;, so
+            a new code with no text fails the type check (decision 62).
+          </text>
+          <text
+            x="24"
+            y="888"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            The Result box sums up a union type and its companion object: the union of { ok: true,
+            value } and { ok: false, error }, and the object Result with success() and failure().
+          </text>
 
-        <!-- Legend -->
-        <line x1="24" y1="912" x2="1016" y2="912" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />
-        <text
-          x="24"
-          y="930"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.18em"
-        >
-          LEGEND
-        </text>
+          <!-- Legend -->
+          <line
+            x1="24"
+            y1="912"
+            x2="1016"
+            y2="912"
+            stroke="rgba(23,33,42,0.10)"
+            stroke-width="0.8"
+          />
+          <text
+            x="24"
+            y="930"
+            fill="#5b6873"
+            font-size="8"
+            font-family="'IBM Plex Mono', monospace"
+            letter-spacing="0.18em"
+          >
+            LEGEND
+          </text>
 
-        <line
-          x1="24"
-          y1="948"
-          x2="52"
-          y2="948"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#ucresult-open)"
-        />
-        <text
-          x="60"
-          y="952"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Use · attribute, parameter, return, local or new
-        </text>
+          <line
+            x1="24"
+            y1="948"
+            x2="52"
+            y2="948"
+            stroke="#5b6873"
+            stroke-width="1"
+            marker-end="url(#ucresult-open)"
+          />
+          <text
+            x="60"
+            y="952"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Use · attribute, parameter, return, local or new
+          </text>
 
-        <rect
-          x="24"
-          y="968"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
-          stroke-width="1"
-        />
-        <text
-          x="60"
-          y="977"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · layer 2 · use cases
-        </text>
-        <rect
-          x="204"
-          y="968"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(91,104,115,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
-        />
-        <text
-          x="240"
-          y="977"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Dashed frame · GoF pattern or principle
-        </text>
-        <rect
-          x="444"
-          y="968"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="0.8"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="480"
-          y="977"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Corner box · type parameters
-        </text>
-        <rect
-          x="620"
-          y="968"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
-          stroke-width="1"
-        />
-        <text
-          x="656"
-          y="977"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
-        </text>
-        <rect
-          x="24"
-          y="988"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#7d8a94"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="60"
-          y="997"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Reference box · class detailed in another view
-        </text>
+          <rect
+            x="24"
+            y="968"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#efe7f8"
+            stroke="rgba(126,34,206,0.40)"
+            stroke-width="1"
+          />
+          <text
+            x="60"
+            y="977"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Zone · layer 2 · use cases
+          </text>
+          <rect
+            x="204"
+            y="968"
+            width="28"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="rgba(91,104,115,0.55)"
+            stroke-width="1"
+            stroke-dasharray="4,4"
+          />
+          <text
+            x="240"
+            y="977"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Dashed frame · GoF pattern or principle
+          </text>
+          <rect
+            x="444"
+            y="968"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="0.8"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="480"
+            y="977"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Corner box · type parameters
+          </text>
+          <rect
+            x="620"
+            y="968"
+            width="28"
+            height="12"
+            rx="2"
+            fill="rgba(15,111,116,0.10)"
+            stroke="#0f6f74"
+            stroke-width="1"
+          />
+          <text
+            x="656"
+            y="977"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Teal · focal class
+          </text>
+          <rect
+            x="24"
+            y="988"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#7d8a94"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="60"
+            y="997"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Reference box · class detailed in another view
+          </text>
+          <text
+            x="24"
+            y="904"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            A game with no levels fills saveFailure, a failed write of its saved game, and sync, the
+            pending sync of a left score (#529).
+          </text>
+        </g>
       </svg>
     </div>
   </body>

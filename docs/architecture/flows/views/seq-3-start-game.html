@@ -63,7 +63,7 @@
       <p class="eyebrow">Use case flow · StartGame · sequence diagram</p>
       <h1>StartGame step by step: one new game from the screen to the engine and back</h1>
       <svg
-        viewBox="0 0 2172 2536"
+        viewBox="0 0 2172 2568"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seqstart-title seqstart-desc"
@@ -95,7 +95,8 @@
           GameRepository port, with the played copy: the LevelDefinition and that model. It then
           reads the photo of the state, the occupied cells and the free spaces of its board, and
           returns a Result with a MoveResult. GamePresenter maps the cells as in flow 1 and
-          GameScreen renders the board.
+          GameScreen renders the board. A footnote says that GamePresenter of a game with no levels
+          calls EndSavedGame after a successful start (#529).
         </desc>
         <defs>
           <marker
@@ -2905,18 +2906,38 @@
           BundledLevelRepository. ApiLevelRepository answers from memory and starts its refresh in
           the background (decision 68).
         </text>
+        <text
+          x="24"
+          y="2442"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A game with no levels: after a successful start, GamePresenter calls execute() on
+          EndSavedGame. EndSavedGame records the pending score of a left game through SaveProgress,
+          removes its record and hands back the pending sync,
+        </text>
+        <text
+          x="24"
+          y="2458"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          which GamePresenter runs after it shows the board (SAV-08, APP-FR-13, #529, view 3.2).
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="2458"
+          y1="2490"
           x2="2148"
-          y2="2458"
+          y2="2490"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="2476"
+          y="2508"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2926,16 +2947,16 @@
         </text>
         <line
           x1="24"
-          y1="2494"
+          y1="2526"
           x2="52"
-          y2="2494"
+          y2="2526"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
         <text
           x="60"
-          y="2497"
+          y="2529"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2944,9 +2965,9 @@
         </text>
         <line
           x1="245"
-          y1="2494"
+          y1="2526"
           x2="273"
-          y2="2494"
+          y2="2526"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
@@ -2954,7 +2975,7 @@
         />
         <text
           x="281"
-          y="2497"
+          y="2529"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2963,16 +2984,16 @@
         </text>
         <line
           x1="447.1"
-          y1="2487"
+          y1="2519"
           x2="447.1"
-          y2="2501"
+          y2="2533"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="443.1"
-          y="2490"
+          y="2522"
           width="8"
           height="8"
           fill="#ffffff"
@@ -2981,7 +3002,7 @@
         />
         <text
           x="469.1"
-          y="2497"
+          y="2529"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2990,7 +3011,7 @@
         </text>
         <rect
           x="644.7"
-          y="2488"
+          y="2520"
           width="28"
           height="12"
           rx="1"
@@ -3000,7 +3021,7 @@
         />
         <text
           x="680.7"
-          y="2497"
+          y="2529"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3009,7 +3030,7 @@
         </text>
         <rect
           x="24"
-          y="2510"
+          y="2542"
           width="28"
           height="12"
           rx="2"
@@ -3019,7 +3040,7 @@
         />
         <text
           x="60"
-          y="2519"
+          y="2551"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3028,7 +3049,7 @@
         </text>
         <rect
           x="179.2"
-          y="2510"
+          y="2542"
           width="28"
           height="12"
           rx="2"
@@ -3038,7 +3059,7 @@
         />
         <text
           x="215.2"
-          y="2519"
+          y="2551"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3047,7 +3068,7 @@
         </text>
         <rect
           x="334.4"
-          y="2510"
+          y="2542"
           width="28"
           height="12"
           rx="2"
@@ -3057,7 +3078,7 @@
         />
         <text
           x="370.4"
-          y="2519"
+          y="2551"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3066,7 +3087,7 @@
         </text>
         <rect
           x="489.6"
-          y="2510"
+          y="2542"
           width="28"
           height="12"
           rx="2"
@@ -3076,7 +3097,7 @@
         />
         <text
           x="525.6"
-          y="2519"
+          y="2551"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"

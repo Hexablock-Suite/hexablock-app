@@ -64,7 +64,7 @@
       <h1>Adapters, presenters and drivers at a glance</h1>
 
       <svg
-        viewBox="0 0 1040 2227"
+        viewBox="0 0 1040 2293"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="mapad-title mapad-desc"
@@ -90,7 +90,8 @@
           CompositionRoot creates InMemoryGameRepository, DeviceKeyValueStore implements
           KeyValueStore, DeviceSecretStore implements SecretStore, GamePresenter keeps its
           StateMapper and LocalProgressRepository keeps its KeyValueStore. No line touches a group
-          frame. Each group names the view that shows its members.
+          frame. Each group names the view that shows its members. Since #529 the local repositories
+          also name LocalGameRepository and LocalPendingScores.
         </desc>
         <defs>
           <marker
@@ -155,7 +156,7 @@
           x="24"
           y="766"
           width="992"
-          height="1068"
+          height="1118"
           rx="8"
           fill="#e2ebf8"
           stroke="rgba(29,78,216,0.40)"
@@ -529,7 +530,7 @@
           x="464"
           y="1040"
           width="520"
-          height="228"
+          height="278"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -562,7 +563,7 @@
         <!-- Group: view models -->
         <rect
           x="56"
-          y="1292"
+          y="1342"
           width="288"
           height="276"
           rx="8"
@@ -573,7 +574,7 @@
         />
         <text
           x="68"
-          y="1308"
+          y="1358"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -584,7 +585,7 @@
         </text>
         <text
           x="332"
-          y="1308"
+          y="1358"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -597,7 +598,7 @@
         <!-- Group: events -->
         <rect
           x="368"
-          y="1292"
+          y="1342"
           width="360"
           height="122"
           rx="8"
@@ -608,7 +609,7 @@
         />
         <text
           x="380"
-          y="1308"
+          y="1358"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -619,7 +620,7 @@
         </text>
         <text
           x="716"
-          y="1308"
+          y="1358"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -1853,7 +1854,7 @@
         <g data-class="GameViewModel">
           <rect
             x="72"
-            y="1320"
+            y="1370"
             width="120"
             height="34"
             rx="4"
@@ -1863,62 +1864,6 @@
           />
           <text
             x="132"
-            y="1332"
-            fill="#5b6873"
-            font-size="7"
-            font-family="'IBM Plex Mono', monospace"
-            text-anchor="middle"
-            letter-spacing="0.08em"
-          >
-            value object
-          </text>
-          <text x="132" y="1345" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              GameViewModel
-            </tspan>
-          </text>
-        </g>
-        <g data-class="SpaceView">
-          <rect
-            x="208"
-            y="1320"
-            width="120"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text
-            x="268"
-            y="1332"
-            fill="#5b6873"
-            font-size="7"
-            font-family="'IBM Plex Mono', monospace"
-            text-anchor="middle"
-            letter-spacing="0.08em"
-          >
-            value object
-          </text>
-          <text x="268" y="1345" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              SpaceView
-            </tspan>
-          </text>
-        </g>
-        <g data-class="AchievementsViewModel">
-          <rect
-            x="72"
-            y="1370"
-            width="160"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text
-            x="152"
             y="1382"
             fill="#5b6873"
             font-size="7"
@@ -1928,17 +1873,17 @@
           >
             value object
           </text>
-          <text x="152" y="1395" fill="#17212a" text-anchor="middle">
+          <text x="132" y="1395" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              AchievementsViewModel
+              GameViewModel
             </tspan>
           </text>
         </g>
-        <g data-class="LevelSelectorViewModel">
+        <g data-class="SpaceView">
           <rect
-            x="72"
-            y="1420"
-            width="172"
+            x="208"
+            y="1370"
+            width="120"
             height="34"
             rx="4"
             fill="#ffffff"
@@ -1946,7 +1891,35 @@
             stroke-width="1"
           />
           <text
-            x="158"
+            x="268"
+            y="1382"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="268" y="1395" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              SpaceView
+            </tspan>
+          </text>
+        </g>
+        <g data-class="AchievementsViewModel">
+          <rect
+            x="72"
+            y="1420"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="152"
             y="1432"
             fill="#5b6873"
             font-size="7"
@@ -1956,13 +1929,13 @@
           >
             value object
           </text>
-          <text x="158" y="1445" fill="#17212a" text-anchor="middle">
+          <text x="152" y="1445" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              LevelSelectorViewModel
+              AchievementsViewModel
             </tspan>
           </text>
         </g>
-        <g data-class="LeaderboardViewModel">
+        <g data-class="LevelSelectorViewModel">
           <rect
             x="72"
             y="1470"
@@ -1986,12 +1959,11 @@
           </text>
           <text x="158" y="1495" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              LeaderboardViewModel
+              LevelSelectorViewModel
             </tspan>
           </text>
         </g>
-        <!-- UnavailableSection, the section of the unavailable levels in LevelSelectorViewModel (#307) -->
-        <g data-class="UnavailableSection">
+        <g data-class="LeaderboardViewModel">
           <rect
             x="72"
             y="1520"
@@ -2015,6 +1987,35 @@
           </text>
           <text x="158" y="1545" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LeaderboardViewModel
+            </tspan>
+          </text>
+        </g>
+        <!-- UnavailableSection, the section of the unavailable levels in LevelSelectorViewModel (#307) -->
+        <g data-class="UnavailableSection">
+          <rect
+            x="72"
+            y="1570"
+            width="172"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="158"
+            y="1582"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="158" y="1595" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               UnavailableSection
             </tspan>
           </text>
@@ -2023,7 +2024,7 @@
         <g data-class="GameEventBus">
           <rect
             x="384"
-            y="1320"
+            y="1370"
             width="128"
             height="34"
             rx="4"
@@ -2031,7 +2032,7 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="448" y="1341" fill="#17212a" text-anchor="middle">
+          <text x="448" y="1391" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               GameEventBus
             </tspan>
@@ -2040,7 +2041,7 @@
         <g data-class="GameEventListener">
           <rect
             x="528"
-            y="1320"
+            y="1370"
             width="128"
             height="34"
             rx="4"
@@ -2050,7 +2051,7 @@
           />
           <text
             x="592"
-            y="1332"
+            y="1382"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -2059,7 +2060,7 @@
           >
             interface
           </text>
-          <text x="592" y="1345" fill="#17212a" text-anchor="middle">
+          <text x="592" y="1395" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               GameEventListener
             </tspan>
@@ -2068,7 +2069,7 @@
         <g data-class="AchievementCounterListener">
           <rect
             x="528"
-            y="1364"
+            y="1414"
             width="184"
             height="34"
             rx="4"
@@ -2076,7 +2077,7 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="620" y="1385" fill="#17212a" text-anchor="middle">
+          <text x="620" y="1435" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               AchievementCounterListener
             </tspan>
@@ -2085,7 +2086,7 @@
         <!-- Group: board layout (layer 3, #393) -->
         <rect
           x="368"
-          y="1430"
+          y="1480"
           width="352"
           height="128"
           rx="8"
@@ -2096,7 +2097,7 @@
         />
         <text
           x="380"
-          y="1446"
+          y="1496"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -2107,7 +2108,7 @@
         </text>
         <text
           x="708"
-          y="1446"
+          y="1496"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -2121,7 +2122,7 @@
         <g data-class="BoardLayout">
           <rect
             x="384"
-            y="1458"
+            y="1508"
             width="152"
             height="34"
             rx="4"
@@ -2131,7 +2132,7 @@
           />
           <text
             x="460"
-            y="1470"
+            y="1520"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -2140,47 +2141,13 @@
           >
             interface
           </text>
-          <text x="460" y="1483" fill="#17212a" text-anchor="middle">
+          <text x="460" y="1533" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               BoardLayout
             </tspan>
           </text>
         </g>
         <g data-class="HexLayout">
-          <rect
-            x="552"
-            y="1458"
-            width="152"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="628" y="1479" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              HexLayout
-            </tspan>
-          </text>
-        </g>
-        <g data-class="SquareLayout">
-          <rect
-            x="384"
-            y="1508"
-            width="152"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="460" y="1529" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              SquareLayout
-            </tspan>
-          </text>
-        </g>
-        <g data-class="TriangleLayout">
           <rect
             x="552"
             y="1508"
@@ -2193,6 +2160,40 @@
           />
           <text x="628" y="1529" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              HexLayout
+            </tspan>
+          </text>
+        </g>
+        <g data-class="SquareLayout">
+          <rect
+            x="384"
+            y="1558"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="460" y="1579" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              SquareLayout
+            </tspan>
+          </text>
+        </g>
+        <g data-class="TriangleLayout">
+          <rect
+            x="552"
+            y="1558"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="628" y="1579" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               TriangleLayout
             </tspan>
           </text>
@@ -2200,7 +2201,7 @@
         <!-- Group: move mappers (layer 3, decision 14, #405) -->
         <rect
           x="744"
-          y="1292"
+          y="1342"
           width="240"
           height="266"
           rx="8"
@@ -2211,7 +2212,7 @@
         />
         <text
           x="756"
-          y="1308"
+          y="1358"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -2222,7 +2223,7 @@
         </text>
         <text
           x="972"
-          y="1308"
+          y="1358"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -2236,7 +2237,7 @@
         <g data-class="MoveMapper">
           <rect
             x="756"
-            y="1320"
+            y="1370"
             width="216"
             height="34"
             rx="4"
@@ -2246,7 +2247,7 @@
           />
           <text
             x="864"
-            y="1332"
+            y="1382"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -2255,7 +2256,7 @@
           >
             interface
           </text>
-          <text x="864" y="1345" fill="#17212a" text-anchor="middle">
+          <text x="864" y="1395" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               MoveMapper
             </tspan>
@@ -2264,7 +2265,7 @@
         <g data-class="LinesMoveMapper">
           <rect
             x="756"
-            y="1364"
+            y="1414"
             width="216"
             height="34"
             rx="4"
@@ -2272,7 +2273,7 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="864" y="1385" fill="#17212a" text-anchor="middle">
+          <text x="864" y="1435" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               LinesMoveMapper
             </tspan>
@@ -2281,7 +2282,7 @@
         <g data-class="FitMoveMapper">
           <rect
             x="756"
-            y="1408"
+            y="1458"
             width="216"
             height="34"
             rx="4"
@@ -2289,7 +2290,7 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="864" y="1429" fill="#17212a" text-anchor="middle">
+          <text x="864" y="1479" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               FitMoveMapper
             </tspan>
@@ -2298,7 +2299,7 @@
         <g data-class="SortMoveMapper">
           <rect
             x="756"
-            y="1452"
+            y="1502"
             width="216"
             height="34"
             rx="4"
@@ -2306,7 +2307,7 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="864" y="1473" fill="#17212a" text-anchor="middle">
+          <text x="864" y="1523" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               SortMoveMapper
             </tspan>
@@ -2315,7 +2316,7 @@
         <g data-class="MergeMoveMapper">
           <rect
             x="756"
-            y="1496"
+            y="1546"
             width="216"
             height="34"
             rx="4"
@@ -2323,7 +2324,7 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="864" y="1517" fill="#17212a" text-anchor="middle">
+          <text x="864" y="1567" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               MergeMoveMapper
             </tspan>
@@ -2332,7 +2333,7 @@
         <!-- Group: HTTP repositories and transport interfaces (layer 3, decision 22, #404) -->
         <rect
           x="40"
-          y="1624"
+          y="1674"
           width="960"
           height="178"
           rx="8"
@@ -2343,7 +2344,7 @@
         />
         <text
           x="52"
-          y="1640"
+          y="1690"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -2354,7 +2355,7 @@
         </text>
         <text
           x="988"
-          y="1640"
+          y="1690"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -2368,7 +2369,7 @@
         <g data-class="ApiProgressGateway">
           <rect
             x="56"
-            y="1652"
+            y="1702"
             width="152"
             height="34"
             rx="4"
@@ -2376,7 +2377,7 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="132" y="1673" fill="#17212a" text-anchor="middle">
+          <text x="132" y="1723" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               ApiProgressGateway
             </tspan>
@@ -2384,6 +2385,102 @@
         </g>
         <!-- LevelsApi, the transport interface of the levels resource (#48) -->
         <g data-class="LevelsApi">
+          <rect
+            x="56"
+            y="1802"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="132"
+            y="1814"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="132" y="1827" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LevelsApi
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ApiLevelRepository">
+          <rect
+            x="224"
+            y="1702"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="300" y="1723" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ApiLevelRepository
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ApiLeaderboardGateway">
+          <rect
+            x="392"
+            y="1702"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="468" y="1723" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ApiLeaderboardGateway
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ApiAccountGateway">
+          <rect
+            x="560"
+            y="1702"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="636" y="1723" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ApiAccountGateway
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ApiDtoMapper">
+          <rect
+            x="728"
+            y="1702"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="804" y="1723" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ApiDtoMapper
+            </tspan>
+          </text>
+        </g>
+        <g data-class="HealthApi">
           <rect
             x="56"
             y="1752"
@@ -2407,102 +2504,6 @@
           </text>
           <text x="132" y="1777" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              LevelsApi
-            </tspan>
-          </text>
-        </g>
-        <g data-class="ApiLevelRepository">
-          <rect
-            x="224"
-            y="1652"
-            width="152"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="300" y="1673" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ApiLevelRepository
-            </tspan>
-          </text>
-        </g>
-        <g data-class="ApiLeaderboardGateway">
-          <rect
-            x="392"
-            y="1652"
-            width="152"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="468" y="1673" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ApiLeaderboardGateway
-            </tspan>
-          </text>
-        </g>
-        <g data-class="ApiAccountGateway">
-          <rect
-            x="560"
-            y="1652"
-            width="152"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="636" y="1673" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ApiAccountGateway
-            </tspan>
-          </text>
-        </g>
-        <g data-class="ApiDtoMapper">
-          <rect
-            x="728"
-            y="1652"
-            width="152"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="804" y="1673" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ApiDtoMapper
-            </tspan>
-          </text>
-        </g>
-        <g data-class="HealthApi">
-          <rect
-            x="56"
-            y="1702"
-            width="152"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text
-            x="132"
-            y="1714"
-            fill="#5b6873"
-            font-size="7"
-            font-family="'IBM Plex Mono', monospace"
-            text-anchor="middle"
-            letter-spacing="0.08em"
-          >
-            interface
-          </text>
-          <text x="132" y="1727" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               HealthApi
             </tspan>
           </text>
@@ -2510,7 +2511,7 @@
         <g data-class="LeaderboardApi">
           <rect
             x="728"
-            y="1702"
+            y="1752"
             width="152"
             height="34"
             rx="4"
@@ -2520,7 +2521,7 @@
           />
           <text
             x="804"
-            y="1714"
+            y="1764"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -2529,7 +2530,7 @@
           >
             interface
           </text>
-          <text x="804" y="1727" fill="#17212a" text-anchor="middle">
+          <text x="804" y="1777" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               LeaderboardApi
             </tspan>
@@ -2538,7 +2539,7 @@
         <g data-class="ProgressApi">
           <rect
             x="224"
-            y="1702"
+            y="1752"
             width="152"
             height="34"
             rx="4"
@@ -2548,7 +2549,7 @@
           />
           <text
             x="300"
-            y="1714"
+            y="1764"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -2557,7 +2558,7 @@
           >
             interface
           </text>
-          <text x="300" y="1727" fill="#17212a" text-anchor="middle">
+          <text x="300" y="1777" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               ProgressApi
             </tspan>
@@ -2566,7 +2567,7 @@
         <g data-class="AccountApi">
           <rect
             x="392"
-            y="1702"
+            y="1752"
             width="152"
             height="34"
             rx="4"
@@ -2576,7 +2577,7 @@
           />
           <text
             x="468"
-            y="1714"
+            y="1764"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -2585,7 +2586,7 @@
           >
             interface
           </text>
-          <text x="468" y="1727" fill="#17212a" text-anchor="middle">
+          <text x="468" y="1777" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               AccountApi
             </tspan>
@@ -2594,7 +2595,7 @@
         <g data-class="ApiFailure">
           <rect
             x="560"
-            y="1702"
+            y="1752"
             width="152"
             height="34"
             rx="4"
@@ -2602,7 +2603,7 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="636" y="1723" fill="#17212a" text-anchor="middle">
+          <text x="636" y="1773" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               ApiFailure
             </tspan>
@@ -2611,7 +2612,7 @@
         <!-- Footnote -->
         <text
           x="24"
-          y="1862"
+          y="1912"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2621,7 +2622,7 @@
         </text>
         <text
           x="24"
-          y="1878"
+          y="1928"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2632,7 +2633,7 @@
         </text>
         <text
           x="24"
-          y="1894"
+          y="1944"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2642,7 +2643,7 @@
         </text>
         <text
           x="24"
-          y="1910"
+          y="1960"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2652,7 +2653,7 @@
         </text>
         <text
           x="24"
-          y="1926"
+          y="1976"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2662,7 +2663,7 @@
         </text>
         <text
           x="24"
-          y="1942"
+          y="1992"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2672,7 +2673,7 @@
         </text>
         <text
           x="24"
-          y="1958"
+          y="2008"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2682,7 +2683,7 @@
         </text>
         <text
           x="24"
-          y="1974"
+          y="2024"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2693,7 +2694,7 @@
         <!-- The last footnote line and the legend sit 32 lower than before: the footnote has one more line since #326 and one more since #363. -->
         <text
           x="24"
-          y="1990"
+          y="2040"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2704,7 +2705,7 @@
         <!-- The last footnote line and the legend sit 16 lower again: the footnote has one more line since #45. -->
         <text
           x="24"
-          y="2006"
+          y="2056"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2715,7 +2716,7 @@
         <!-- The last footnote line and the legend sit 16 lower again: the footnote has one more line since #46. -->
         <text
           x="24"
-          y="2022"
+          y="2072"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2726,7 +2727,7 @@
         </text>
         <text
           x="24"
-          y="2038"
+          y="2088"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2737,7 +2738,7 @@
         <!-- The last footnote line and the legend sit 32 lower again: the footnote has two more lines since #48 and #307. -->
         <text
           x="24"
-          y="2054"
+          y="2104"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2747,7 +2748,7 @@
         </text>
         <text
           x="24"
-          y="2070"
+          y="2120"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2758,7 +2759,7 @@
         <!-- The last footnote line and the legend sit 16 lower again: the footnote has one more line since #469. -->
         <text
           x="24"
-          y="2086"
+          y="2136"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2766,7 +2767,62 @@
           Since #405 each game has its own move mapper: MoveMapper turns the intent of the move
           controls into the move of the variant (view 4.5).
         </text>
-        <g transform="translate(0 176)">
+        <!-- The adapters of the saved game of a game with no levels (#529) -->
+        <g data-class="LocalGameRepository">
+          <rect
+            x="480"
+            y="1268"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+
+          <text
+            x="556"
+            y="1289"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">LocalGameRepository</tspan>
+          </text>
+        </g>
+        <g data-class="LocalPendingScores">
+          <rect
+            x="648"
+            y="1268"
+            width="152"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+
+          <text
+            x="724"
+            y="1289"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">LocalPendingScores</tspan>
+          </text>
+        </g>
+        <text
+          x="24"
+          y="2152"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Since #529 LocalGameRepository extends InMemoryGameRepository with the saved game, and
+          LocalPendingScores reads the pending scores for LoadProgress (view 4.2).
+        </text>
+        <g transform="translate(0 242)">
           <text
             x="24"
             y="1926"

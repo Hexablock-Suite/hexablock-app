@@ -1,5 +1,6 @@
 import { ApplyMove } from '../../../../src/application/game/apply-move';
 import { RedoMove } from '../../../../src/application/game/redo-move';
+import type { SavedGameScore } from '../../../../src/application/game/saved-game-score';
 import { StartGame } from '../../../../src/application/game/start-game';
 import { UndoMove } from '../../../../src/application/game/undo-move';
 import type { GameEventPublisher } from '../../../../src/application/ports/game-event-publisher';
@@ -50,8 +51,9 @@ export function applyMoveOver<
   games: GameRepository<TCell, TCoord, TMove, TState>,
   events: GameEventPublisher,
   offer?: ContinueOffer<SnapshotOf<TState>>,
+  savedScore?: SavedGameScore,
 ) {
-  return new ApplyMove(games, events, offer);
+  return new ApplyMove(games, events, offer, savedScore);
 }
 
 export function undoMoveOver<
@@ -59,8 +61,8 @@ export function undoMoveOver<
   TCoord,
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
->(games: GameRepository<TCell, TCoord, TMove, TState>) {
-  return new UndoMove(games);
+>(games: GameRepository<TCell, TCoord, TMove, TState>, savedScore?: SavedGameScore) {
+  return new UndoMove(games, savedScore);
 }
 
 export function redoMoveOver<
@@ -68,6 +70,6 @@ export function redoMoveOver<
   TCoord,
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
->(games: GameRepository<TCell, TCoord, TMove, TState>) {
-  return new RedoMove(games);
+>(games: GameRepository<TCell, TCoord, TMove, TState>, savedScore?: SavedGameScore) {
+  return new RedoMove(games, savedScore);
 }

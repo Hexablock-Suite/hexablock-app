@@ -142,6 +142,7 @@ async function openLevelOn<TCoord>(
         controls={controls.controls}
         texts={textCatalog.es}
         onBack={jest.fn()}
+        onSignIn={jest.fn()}
       />
     </SafeAreaProvider>,
   );
