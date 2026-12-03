@@ -15,7 +15,7 @@ Seven classes is a target, not a limit: a view that needs more boxes to show one
 | View 4, piece sources, scoring and progress (`engine-4-sources`) | 20      | Three Strategies stand side by side with their concrete classes and value objects. `Moves`, `ElapsedTime`, `Stars` and `LevelId` stand below `GameResult` and `ProgressRecord`, which hold them (decision 42). `Seed` stands by `SeededPieceSource` (decision 48). The progress models stand by the star rules `IStarsByMoves` and `IStarsByMovesAndTime`, by `IStarThreshold` with `starsOf()`, and by `GameProgress` (#156, #424).                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Hexa Fit (`variant-2-fit`)                                       | 15      | A variant view shows the whole family of one variant. Fit adds the level, its builder, five value objects: `PieceId`, `Placement`, `FitPlay`, `FitStarThreshold` (decision 42) and `PieceRegister` (decision 49), and the three moves `PlaceFitPiece`, `RemoveFitPiece` and `RotateFitPiece` (decision 43).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | View 2, board and pieces (`engine-2-board`)                      | 8       | The board comes with its shape, its space and its topology, next to the three classes of the shape Composite.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Hexa Sort (`variant-3-sort`)                                     | 14      | The whole family of Sort, with its cell `ColorStack`, its move `PlaceStack` with the `TraySlot` that the move names (#353), its level, its builder, `GoalCount`, `ClearedStacks`, `SortPlay` and `SortStarThreshold` (decision 42), and `TileCount` (decision 54).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Hexa Sort (`variant-3-sort`)                                     | 15      | The whole family of Sort, with its cell `ColorStack`, its move `PlaceStack` with the `TraySlot` that the move names (#353), its level, its builder, `GoalCount`, `ClearedStacks`, `SortPlay` and `SortStarThreshold` (decision 42), `TileCount` (decision 54) and `GoalRun` (#524).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Hexa Merge (`variant-4-merge`)                                   | 12      | The whole family of Merge, with the bound `IMergeable`, the move `Slide` and its `SlideSense`, and three value objects: `MergeSettings`, `Chance` and `NewTile` (decision 48), and the engine `RandomDraw` that `NewTile` and `Chance` take (decisions 48 and 54).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Hexa Lines (`variant-1-lines`)                                   | 14      | The whole family of Lines, with the engine `ScoringDecorator`, the move `PlacePiece` and the value object `LinesSettings` (decision 48). The three counts of a placement and the `TrayPosition` of a move stand in one row below them (decision 54). The reference box of `Board` ends the use `board 1` of `LinesState`. `ComboFactor`, the combo multiplier of `Streak` and `LineCount`, stands with them (#427).                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | View 3.4, account and settings (`uc-4-account`)                  | 8       | `Register`, `Login` and the planned `UpdateSettings` (#163) stand with their three ports, `AccountGateway`, `SessionStore` and the planned `SettingsStore`, and with `Session` and `AccountFailure`, the value and the error of `AccountGateway` (#45).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -215,7 +215,7 @@ BoardState creates BoardSnapshot, the immutable photo of the Memento pattern tha
 
 ### Hexa Sort
 
-![Hexa Sort: stacks of colors, cascades and levels; SortFactory keeps a Clock and gives each game a LevelTimer since #46](classes/views/variant-3-sort.png)
+![Hexa Sort: stacks of colors, cascades and levels; SortFactory keeps a Clock and gives each game a LevelTimer since #46; SortRules keeps its GoalRun, and ColorStack tells if its top run reaches it (#524)](classes/views/variant-3-sort.png)
 
 ### Hexa Merge
 
@@ -255,7 +255,7 @@ Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), `SaveProgress` and `L
 ### View 3.3: progress and levels
 
 ![Progress and levels: SaveProgress, LoadProgress and ListLevels over their repository ports; LoadProgress reads the progress of the game of its request back, or undefined when the game has none (#181, #410); ListLevels takes the game and the chosen figure and returns a LevelList (#307): one LevelSummary with a LevelStatus per level and, apart, the LevelId of each unavailable level;
-LevelStatus in layer 1 gives the status of each level with ofEach() and reads GameProgress; LevelRepository also finds one level of a game by its id and names its unavailable levels with unavailable() (#307);
+LevelStatus in layer 1 gives the levels of one figure with their status with ofFigure(), gives the completed levels with completedOf() (#524) and reads GameProgress; LevelRepository also finds one level of a game by its id and names its unavailable levels with unavailable() (#307);
 ProgressRepository gives the ProgressOwner with owner(), the last signed-in user or the anonymous owner, and loads and updates GameProgress of that owner in one queue per key, the one object of a game with the high score and the best result of each level, which gives the stars of a level;
 AchievementCounterRepository loads and saves AchievementCounters, the counters of the achievements of one game, saved apart from the progress, with a best count and a total, each an AchievementCount (#363);
 SyncProgress (#46) reads the session through SessionStore, merges the anonymous progress into the owner of the session through mergeAnonymousInto() of AnonymousProgress, loads the progress and merges the answer through load() and update() of ProgressRepository, and sends the progress through ProgressGateway, which throws a SyncFailure;
@@ -273,7 +273,7 @@ The `Result` box sums up two declarations of `src/application/result.ts`: the un
 
 ### View 3.6: achievements
 
-![Achievements: AchievementsScreen in layer 4 keeps the AchievementsPresenter of its hook; the presenter keeps the UseCase port and an AchievementsViewModel with two AchievementSection values; ListAchievements keeps LevelRepository, ProgressRepository, which gives the owner with owner() and its progress with load(owner, gameId) (#46), AchievementCounterRepository and a list of Achievement values, each with an optional AchievementGoal of layer 1 that LevelsWon, EveryLevelWon, BestCountReached and TotalCountReached implement, and returns one AchievementSummary per achievement; LevelsWon and EveryLevelWon count the levels that LevelStatus.ofEach() of layer 1 gives as completed; AchievementCounterRepository loads the AchievementCounters of layer 1 that AchievementGoal reads (#364)](classes/views/uc-6-achievements.png)
+![Achievements: AchievementsScreen in layer 4 keeps the AchievementsPresenter of its hook; the presenter keeps the UseCase port and an AchievementsViewModel with two AchievementSection values; ListAchievements keeps LevelRepository, ProgressRepository, which gives the owner with owner() and its progress with load(owner, gameId) (#46), AchievementCounterRepository and a list of Achievement values, each with an optional AchievementGoal of layer 1 that LevelsWon, EveryLevelWon, BestCountReached and TotalCountReached implement, and returns one AchievementSummary per achievement; LevelsWon and EveryLevelWon count the completed levels that LevelStatus.completedOf() of layer 1 gives (#524); AchievementCounterRepository loads the AchievementCounters of layer 1 that AchievementGoal reads (#364)](classes/views/uc-6-achievements.png)
 
 ### View 3.7: leaderboards
 
@@ -489,7 +489,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    `MergeRules<TCell extends IMergeable<TCell>>` is the bounded generic of §3.1.
    The Merge factory binds it to `MergeTile`.
    Only one cell type uses it today.
-   The bound states which capability the rules need from a cell.
+   The bound states which capabilities the Merge classes need from a cell.
+   Since #524 `IMergeable<T>` asks for `equals()`, `canMergeWith()`, `mergeWith()` and `asAchievementCount()`.
+   `MergeState` compares two cells, and a made tile with the target, by `equals()`, and it asks `canMergeWith()` only when it merges two tiles.
+   So a cell type where «can merge» and «equal» differ still gets the right board change.
+   Each cell gives its own achievement count, so `TileMerged` asks no cell class.
    `MergeTile.points()` gives the points of a tile, so `MergeScoring` does not read the number of a tile.
    Since #426 `MergeState` keeps the target tile in a private field, as `SortState` keeps its goal.
    The state decides when a merge makes the target (`targetReached`), and the domain object holds both the data and the rule (class of 2026-11-09), so the state owns the target.
@@ -1047,7 +1051,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The variant state keeps the facts of the last move, as it keeps `linesCleared`, `merged` and `clearedTiles`, and the root asks the photo after the move `BoardSnapshot.eventsOfLastMove(game: GameId, match: MatchId): readonly GameEvent[]` with its own two ids.
     The base photo gives no event, and each variant photo builds the events of its variant.
     So the root builds each event with its ids, it never imports a variant and never branches on the game id (rules R-engine-variants and R-engine-no-game-id), and the `Resolution` stays a value without facts.
-    The three events live in their variant folders and extend `GameEvent`: `LinesCleared<TCoord>` (one per Lines placement that clears one line or more: the `LineCount` of the combo and the cleared cells in the order of the wave, the order in which the rules find the lines, each cell once; a count of no line throws a `RangeError`), `TileMerged<TCell>` (one per merge of a Merge slide, in the order of the merges: the tile that the merge made), and `StackCleared<TCoord>` (one per stack that a Sort turn clears, in the order of the clears: the cell and the `TileCount` height of the stack).
+    The three events live in their variant folders and extend `GameEvent`: `LinesCleared<TCoord>` (one per Lines placement that clears one line or more: the `LineCount` of the combo and the cleared cells in the order of the wave, the order in which the rules find the lines, each cell once; a count of no line throws a `RangeError`), `TileMerged<TCell extends IMergeable<TCell>>` (one per merge of a Merge slide, in the order of the merges: the tile that the merge made), and `StackCleared<TCoord>` (one per stack that a Sort turn clears, in the order of the clears: the cell and the `TileCount` height of the stack).
     One Sort goal is one cleared stack, as `ClearedStacks` counts it; `GoalCount` stays the goal of a level.
     Each event also keeps the `MatchId`, as `GameEnded` does.
     A rejected move records no event.
@@ -1640,7 +1644,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Both fields are private, and the instance is frozen.
     `Chance.of()` also compares its number itself since #239, as `RandomDraw.of()` does (decisions 38 and 54).
     `appearsOn(empty)` gives the empty cell that the place picks with `RandomDraw.pick()` and the tile, and it throws a `RangeError` for a list with no cell; `MergeState.addNewTile()` calls it and reads no field.
-    `equals()` compares the place and the tiles, and the bound gives it `canMergeWith()`, which is true exactly for two equal tiles (decision 8).
+    `equals()` compares the place and the tiles, and it compares the tiles with `equals()` of the bound (decision 8, #524).
     `TurnReport` and `PublishFailure` are gone from `src/domain/`: a publisher failure is not a concept of the game.
     `GameEngine.tryPlay(move: TMove): Resolution` returns the `Resolution` of the turn (decision 26), which already says whether the rules accepted the move and gives the outcome.
     Until #233 the engine published `GameEnded` itself and gave a publisher failure to a handler `onPublishFailure` of type `PublishFailureHandler`.
@@ -1844,6 +1848,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Each one is a safe integer of 0 or more, and the public constructor of `LinesState` takes the three value objects.
     `TrayPosition` is the tray index of a `PlacePiece`: it finds the piece in a tray (`pieceIn()`, `trayWithout()`) and builds the two messages that name the index (`missingPiece()`, `misfitAt()`).
     In Hexa Sort, `TileCount` is the height of a stack: `ColorStack.tileCount()` returns it, and `SortSnapshot.clearedTiles` holds one for each stack that the last turn cleared.
+    Since #524 the goal run of the Sort rules is the value object `GoalRun`, not a `TileCount`: a threshold is not a height, so it gives no points and no stack keeps it as its height.
+    `GoalRun.of()` refuses a value below 1, `equals()` compares two goal runs, and `isReachedBy(run: TileCount)` tells if a top run reaches the goal; `SortRules` keeps `GOAL_RUN = GoalRun.of(10)`.
+    `ColorStack.topRunReaches(goal: GoalRun)` asks the goal run, so `SortRules` compares no length (SOR-12).
     In Hexa Merge, a draw is one number of the tile source, from 0 up to 1 with 1 left out. #232 made it the Merge class `Draw`, and #243 replaced that class with the engine `RandomDraw`, which `RandomSource.next()` gives, so one concept has one type (decision 48): `NewTile.of(place, tile)` takes it as the place, `pick(items)` picks the empty cell, and `Chance.hits(draw)` compares it with the chance.
     The chance of a 4 can be 1, and a draw is always below 1.
     The Merge `Draw` therefore compared as a `Chance` with `isBelow(chance)`.
@@ -1987,9 +1994,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #48 `ApiLevelRepository` implements it over the levels of the backend, and `CombinedLevelRepository` joins the two with the rule of DS-11 (decision 68).
     `ListLevels` in `src/application/levels/list-levels.ts` implements `UseCase<ListLevelsRequest, LevelList>` (`LevelSummary[]` until #307).
     `ListLevelsRequest` holds the `GameId` of the game and the chosen figure as a `TopologyId`: the level selector of #173 passes the `TopologyId` of the `BoardFigure` that the player chose (#171).
-    The use case loads the definitions and the progress of the game, keeps the levels that answer `isPlayedOn(figure)` (S3-08), orders them with `comesBefore()` and gives one `LevelSummary` per level.
-    The filter and the order live in `levelsOnFigure()` of `list-levels.ts`, and `StartGame` reads the same list since #397 (decision 59).
-    `LevelStatus.ofEach()` gives the status of each level, so the use case holds no copy of the rule (#326).
+    The use case loads the definitions and the progress of the game, asks `LevelStatus.ofFigure()` for the levels of the chosen figure with their status, and gives one `LevelSummary` per level.
+    `ofFigure()` keeps the levels that answer `isPlayedOn(figure)` (S3-08), orders them with `comesBefore()` and asks the private `ofEach()` for the status of each level (#326, #524).
+    Since #524 the filter and the order live in layer 1, next to the rule of the status (LVL-04), and `StartGame` reads the same list since #397 (decision 59), so no use case holds a copy of the filter, the order or the rule.
     A level is completed when `GameProgress.starsOf()` gives its stars, zero stars included (decision 56): the progress keeps a result of a level only for a won level, because the victory screen saves it (flow 2).
     The first level of the list is open, the level after a completed level is open, and every other level is locked (S3-12, option A).
     So a win with zero stars opens the next level, as D22 allows.
@@ -2006,9 +2013,12 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It has no `of()` and no `deliverTo()`, because no file names a status and no reader needs its text yet.
     Since #326 it lives in layer 1, in `src/domain/progress/level-status.ts`, with the one rule of a won, open and locked level: `LevelStatus.ofEach(levels: readonly LevelDefinition[], progress: GameProgress | undefined)` gives each level with its status, in the order of the caller.
     A level is won when the progress keeps its stars, the first level is open, the level after a won level is open, and every other level is locked.
-    The caller chooses the levels, so the rule reads no figure: `ListLevels` gives the levels of the chosen figure in the order of their files, and a goal of decision 60 gives the levels of every figure.
+    `ofEach()` reads no figure and keeps the order of its caller. Since #524 it is private, so no caller outside `LevelStatus` gets `open` or `locked` without the filter and the order of a figure.
     The order changes only `open` and `locked`.
-    `ListLevels` and the goals of the levels call it and hold no copy of the rule.
+    Since #524 `LevelStatus.ofFigure(levels, figure, progress)` keeps the levels of one figure, orders them by the `order` of their files and asks `ofEach()` for their status (LVL-04).
+    `ListLevels` and `StartGame` call `ofFigure()`.
+    The goals of the levels call `LevelStatus.completedOf(levels, progress)`, which gives the completed levels of every figure in the order of the caller, because completion reads no order (#524).
+    None of them holds a copy of the rule.
     The goals of the counters of #364 read no level (decision 60).
     `LevelSummary` stays in layer 2 as the plain response model.
     Since #173 the composition root builds `ListLevels` once, and the level selector calls it through `listLevels()` (decision 63).
@@ -2029,7 +2039,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #397 `StartGame` refuses a locked level, so a link or a deep link cannot skip the progression of APP-FR-02: every caller passes through the use case, and the route has no check of its own.
     It also takes the `LevelRepository` port, the `ProgressRepository` port, the `GameId` of its game and its figure as a `TopologyId` in its constructor.
     The root builds one `StartGame` per game and figure, so the request keeps one member, and `GamePresenter` and `GameStage` do not change.
-    For a request with a level id, it lists the levels of the game, keeps the levels of its figure in the order of their files with `levelsOnFigure()`, the list of `ListLevels` (decision 58), loads the saved progress and asks `LevelStatus.ofEach()` for the status of the level.
+    For a request with a level id, it lists the levels of the game, loads the saved progress and asks `LevelStatus.ofFigure()` for the levels of its figure with their status, the list of `ListLevels` (decision 58, #524).
     A locked level gives the failure `level-locked`, and the repository keeps its old game.
     A completed level and an open level start, as on the level selector (decision 63).
     A level that the list of the figure does not hold goes to the port, which rejects it with `start-failed` as before.
@@ -2080,7 +2090,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #406 (option 1c) the four goals are built the same way: a private constructor and a static `of()`, and no public signature takes a bare `number`.
     `LevelsWon.of()` takes an `AchievementCount`, as the two goals of the counters do.
     APP-NFR-25 does not change: its gate still accepts the parameters of any static factory method, and a stricter gate is a separate issue.
-    A level is won when `LevelStatus.ofEach()` gives it `completed`: the one rule of decision 58 (S3-12), so no goal holds a copy.
+    A level is won when `LevelStatus.completedOf()` gives it (#524): the one rule of decision 58 (S3-12), so no goal holds a copy.
     A goal counts the levels of every figure.
     `ListAchievements` loads the levels, the saved progress and the saved counters of each game once per call, through `LevelRepository`, `ProgressRepository` and `AchievementCounterRepository`, and passes them to each goal of that game.
     A count of won levels below 1 throws a `RangeError` with the count as its `cause`, and two achievements with one id throw a `RangeError`, because one id names one text.
@@ -2099,8 +2109,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     No variant names an achievement.
     Since #406 (option 1a, decided on 2026-11-26) each event of a variant gives its own count its meaning.
     `CountsForAchievements` in `src/domain/achievements/counts-for-achievements.ts` is the capability of an event that counts: `recordIn(counters: AchievementCounters): void` applies the count, and `deliverTo(receiver: ValueReceiver<GameId>): void` gives the game id to the listener, because the receiver of each event takes the game id first.
-    `LinesCleared` keeps its `LineCount` as the best count, `TileMerged` keeps the value of a `MergeTile` as the best count, and `StackCleared` adds one goal to the total.
+    `LinesCleared` keeps its `LineCount` as the best count, `TileMerged` keeps the count of its tile as the best count, and `StackCleared` adds one goal to the total.
     `LineCount.asAchievementCount()` and `MergeTile.asAchievementCount()` give the count, so no number leaves either value object.
+    Since #524 the bound `IMergeable` declares `asAchievementCount()`, so `TileMerged` asks its tile for the count with no `instanceof` (decision 8).
     The rule «a cleared line is a best count, a merged tile is a best count, a cleared stack is one more goal» holds on paper, so it lives in layer 1 (class of 2026-11-23), and §12 of `docs/REQUIREMENTS.md` has its row.
     `AGENTS.md` keeps `deliverTo` calls out of the domain and the use cases, and the domain has no getters, so only the event can apply the rule to its own data.
     `AchievementCounterListener` of layer 3 asks `countsForAchievements(event)`, queues one save for the game of the event and lets the event record its count in the counters of that game.
@@ -2171,7 +2182,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A lost level saves nothing: a saved level result completes the level and opens the next one (S3-12).
     A level counts its stars with its own star rule, so `SaveProgress` takes the progress model of the level of the finished game: `GameUseCases.saveProgressOf(levelId)` builds it with the model that `LevelGameFactories.progressModelFor(levelId)` gives.
     A root with no local store rejects the call with a `RangeError`, as `loadProgress()` throws one, and the presenter shows the text of a failed save.
-    After a won level, the presenter asks `ListLevels` for the levels of its game on its figure and offers the level after the won level when that level is not locked, so it holds no copy of the rule of `LevelStatus.ofEach()` (#326).
+    After a won level, the presenter asks `ListLevels` for the levels of its game on its figure and offers the level after the won level when that level is not locked, so it holds no copy of the rule of `LevelStatus.ofFigure()` (#326, #524).
     It maps the failure codes with its own `Record<FailureCode, TextKey>` (decision 62).
     `VictoryScreen` and `DefeatScreen` in `src/infrastructure/ui/result-screens.tsx` open as a modal over the game route, not as routes of their own: the result needs the session of the running game, which a route parameter cannot carry.
     The next level opens the game route with the id of that level, and a retry or a new game closes the result and starts the game again at the same level.
@@ -2203,7 +2214,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It gives each `LevelSelectorViewModel` to its view with `attach(view)`, `detach()`, `viewModel()` and `onOpen()`.
     The view model holds the title, the label of the back button, one `LevelChoice` per level in the order of the list, and an optional loading text, text of no levels and error text.
     A `LevelChoice` holds the text of the `LevelId`, the name of the level from its place in the list, such as «Nivel 2», the text of its status, `completed`, `playable` and, only for a completed level, the stars as one text, such as «Estrellas 2».
-    The presenter reads the `LevelStatus` that `ListLevels` gives and compares it with `equals()`, so it holds no copy of the rule of `LevelStatus.ofEach()` (decision 58).
+    The presenter reads the `LevelStatus` that `ListLevels` gives and compares it with `equals()`, so it holds no copy of the rule of `LevelStatus.ofFigure()` (decision 58, #524).
     A completed level and an open level are playable, and a locked level is not.
     The presenter is an adapter of the edge, so it reads the id and the stars with `deliverTo()` (rule R-no-delivery-call).
     A successful empty list gives the text of no levels, `levels.none`, in place of an empty list: a figure with no levels says so (S3-08).
@@ -2433,7 +2444,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The bundled levels always come, and a backend repository that rejects counts as a backend with no level, so `ListLevels`, `ListAchievements` and `StartGame` never fail with the network off.
     A backend level whose id no bundled level has adds a level after the bundled levels.
     When both hold a copy of one level id, `LevelDefinition.replaces()` decides in layer 1 (DS-11): the backend copy takes the place of the bundled copy only with a higher version, so an equal version keeps the bundled copy.
-    Each copy keeps its own `order`, and `levelsOnFigure()` sorts the levels of a figure by it.
+    Each copy keeps its own `order`, and `LevelStatus.ofFigure()` sorts the levels of a figure by it.
     The sort is stable, so a bundled level comes before a backend level of the same order.
     A backend level joins the chain of open levels (S3-12) and the goal of `fit-all`, which asks for every level of the game.
     Both follow the list that the adapter holds when the use case runs, and `test/application/backend-levels.test.ts` pins both.
