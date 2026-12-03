@@ -20,4 +20,8 @@ export class ThrowingGameRepository<
   replace(_game: GameEngine<TCell, TCoord, TMove, TState>): void {
     if (this.failing === 'replace') throw new Error('The repository cannot write.');
   }
+
+  playedCopyOf(): undefined {
+    return undefined;
+  }
 }

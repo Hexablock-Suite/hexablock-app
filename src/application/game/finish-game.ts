@@ -48,10 +48,6 @@ export interface PlayedGame {
   readonly hasLevels: boolean;
 }
 
-// Gives the `SaveProgress` of the level `levelId`, or of the game with no levels. A level counts
-// its stars with its own star rule, so each level has its own progress model (#180).
-export type SaveProgressOf = (levelId: LevelId | undefined) => Promise<UseCase<GameResult, void>>;
-
 // Ends a game (APP-FR-07, APP-FR-09, APP-FR-13, #518, docs/architecture/flows.md use case 2).
 // It is the one owner of the order «save, then sync». The kind of the game comes from the game.
 // - A game with levels saves the result of a won level through `SaveProgress`: its level id, its
@@ -71,7 +67,7 @@ export type SaveProgressOf = (levelId: LevelId | undefined) => Promise<UseCase<G
 export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
   constructor(
     private readonly game: PlayedGame,
-    private readonly saveProgressOf: SaveProgressOf,
+    private readonly saveProgress: UseCase<GameResult, void>,
     private readonly listLevels: UseCase<ListLevelsRequest, LevelList>,
     private readonly syncProgress?: UseCase<SyncProgressRequest, void>,
   ) {}
@@ -101,9 +97,7 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
   ): Promise<Result<void> | undefined> {
     const result = this.resultOf(request, victory);
     if (result === undefined) return undefined;
-    return attempt(FailureCode.saveFailed, async () =>
-      (await this.saveProgressOf(request.levelId)).execute(result),
-    );
+    return attempt(FailureCode.saveFailed, () => this.saveProgress.execute(result));
   }
 
   // The `GameResult` of `request` (D26): the score of a game with no levels, or the result of a

@@ -88,9 +88,10 @@
           timer of a timed game in createTimer(). GameFactory keeps the GameId of the game, an
           IVariantFactory that answers isFor() for it and the MatchIdGenerator, wraps the rules of a
           timed game in TimedRulesDecorator, gives the same timer to the root and creates the
-          started GameEngine. GameEnded keeps the MatchId, the Outcome and the final Score, a value
-          object, GameEvent keeps the GameId, and the fields are private: a listener asks
-          isVictory() or receives the data through deliverTo(). ChooseLevelCopies, a service of
+          started GameEngine. It also gives the progress model of its variant with
+          createProgressModel() (#523). GameEnded keeps the MatchId, the Outcome and the final
+          Score, a value object, GameEvent keeps the GameId, and the fields are private: a listener
+          asks isVictory() or receives the data through deliverTo(). ChooseLevelCopies, a service of
           layer 1, uses LevelDefinition: it chooses the copy of each level from the bundled and the
           backend copies by the rule of DS-11 (decision 68, #564).
         </desc>
@@ -253,7 +254,7 @@
           x="40"
           y="868"
           width="432"
-          height="164"
+          height="180"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -1156,7 +1157,7 @@
         </text>
         <!-- GameFactory builds the GameStateId of the first state from the MatchId: use with a verb -->
         <path
-          d="M 440 1024 V 1068 H 512"
+          d="M 440 1040 V 1068 H 512"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1176,7 +1177,7 @@
         </text>
         <!-- GameFactory builds the BoardId of its board from the MatchId: use with a verb -->
         <path
-          d="M 424 1024 V 1228 H 512"
+          d="M 424 1040 V 1228 H 512"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1448,7 +1449,7 @@
           x="56"
           y="896"
           width="400"
-          height="128"
+          height="144"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1770,6 +1771,9 @@
             Teal · focal class
           </text>
         </g>
+        <text x="72" y="1032" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + createProgressModel(): IProgressModel
+        </text>
       </svg>
     </div>
   </body>

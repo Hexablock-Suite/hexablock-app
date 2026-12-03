@@ -59,6 +59,12 @@ export class GameResult {
     );
   }
 
+  // The level of the play of this result. The result of a game with no levels has none.
+  // `SaveProgress` asks for it, to take the played copy of that level (STA-06, #523).
+  levelOfPlay(): LevelId | undefined {
+    return this.levelId;
+  }
+
   // The record that a progress model keeps for this result: the game id, the score and
   // the level id of the result, with `stars`. A model of a game with no levels gives no stars.
   // A model of a game with levels counts the stars of the level. Then the record also keeps

@@ -90,16 +90,16 @@
           ElapsedTime, Stars and LevelId are the value objects of the counters: GameResult holds a
           Moves (none for a game with no levels, D26), a LevelId and an ElapsedTime, and
           ProgressRecord holds a LevelId, Stars, a Moves and an ElapsedTime. Their fields are
-          private: GameResult creates the ProgressRecord of a progress model with recordWith(), and
-          ProgressRecord tells with improves() whether it is better than the stored record, by the
-          order of DS-4. ProgressRecord tells with isOfGame() whether it is a record of a game, so a
-          GameProgress refuses a record of another game. It tells with hasLevelId() and
-          isLevelResult(), so a GameProgress refuses a high score with a level id and a level result
-          with no level id or no stars. ProgressRecord tells with hasTime() whether it holds the
-          time of its play, so a GameProgress keeps only the timed level results in
-          withTimedResultsOnly() (SYN-05). ProgressRecord gives the stars of its level with
-          starsOf(), the score of its play with scoreOfPlay() and its value objects to a repository
-          of the edge with deliverTo().
+          private: GameResult creates the ProgressRecord of a progress model with recordWith() and
+          gives the level of its play with levelOfPlay() (#523), and ProgressRecord tells with
+          improves() whether it is better than the stored record, by the order of DS-4.
+          ProgressRecord tells with isOfGame() whether it is a record of a game, so a GameProgress
+          refuses a record of another game. It tells with hasLevelId() and isLevelResult(), so a
+          GameProgress refuses a high score with a level id and a level result with no level id or
+          no stars. ProgressRecord tells with hasTime() whether it holds the time of its play, so a
+          GameProgress keeps only the timed level results in withTimedResultsOnly() (SYN-05).
+          ProgressRecord gives the stars of its level with starsOf(), the score of its play with
+          scoreOfPlay() and its value objects to a repository of the edge with deliverTo().
         </desc>
         <defs>
           <marker
@@ -360,7 +360,7 @@
         />
         <!-- GameResult keeps zero or one LevelId: GameResult and ProgressRecord share the end of their lines -->
         <path
-          d="M 654 832 L 654 1146 L 200 1146 L 200 1160"
+          d="M 654 848 L 654 1146 L 200 1146 L 200 1160"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -384,7 +384,7 @@
         />
         <!-- GameResult keeps zero or one ElapsedTime: GameResult and ProgressRecord share the end of their lines -->
         <path
-          d="M 780 832 L 780 1160"
+          d="M 780 848 L 780 1160"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1030,7 +1030,7 @@
           x="608"
           y="592"
           width="200"
-          height="240"
+          height="256"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1213,7 +1213,7 @@
         <!-- GameResult keeps its Moves as moves: use with role and multiplicity (decision 23) -->
         <line
           x1="660"
-          y1="832"
+          y1="848"
           x2="660"
           y2="1160"
           stroke="#5b6873"
@@ -2271,6 +2271,9 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Lollipop · engine interface
+        </text>
+        <text x="624" y="840" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + levelOfPlay(): LevelId [0..1]
         </text>
       </svg>
     </div>

@@ -10,6 +10,7 @@ import type { IGameRules } from '../turn/rules';
 import { TimedRulesDecorator } from '../turn/timed-rules-decorator';
 import type { IVariantFactory } from './variant-factory';
 import type { LevelId } from '../../progress/level-id';
+import type { IProgressModel } from '../../progress/progress-model';
 
 // The factory of the aggregate (classes.md decision 40). It assembles one whole game:
 // the id of the match, the local ids of the first state and of its board, and the family
@@ -24,6 +25,8 @@ import type { LevelId } from '../../progress/level-id';
 // The item type of the piece source is `unknown`, because this class reads no piece.
 // `levelId` names the level of the games of a level factory (decision 61, #180).
 // `LevelGameFactories` gives it, and each new game keeps it. A game with no levels has none.
+// `createProgressModel()` gives the progress model of the same variant factory, so `StartGame`
+// keeps the star rule of the level that it built the game from (STA-06, #523).
 export class GameFactory<
   TCell,
   TCoord,
@@ -36,6 +39,12 @@ export class GameFactory<
     private readonly ids: MatchIdGenerator,
     private readonly levelId?: LevelId,
   ) {}
+
+  // The progress model that records the result of a game of this factory.
+  // A level counts its stars with its own star rule (#180).
+  createProgressModel(): IProgressModel {
+    return this.variant.createProgressModel();
+  }
 
   // A new game that has started. Each call asks the generator for one new `MatchId`,
   // and the variant factory for new rules, a new timer, a new history and a new first state.

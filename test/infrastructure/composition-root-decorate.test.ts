@@ -135,13 +135,13 @@ describe('CompositionRoot decorate', () => {
       api: backendOf(),
       secrets: new InMemorySecretStore(),
     });
-    const { startGame, applyMove, undoMove, redoMove, saveProgressOf } = root.gameUseCases(FIT);
+    const { startGame, applyMove, undoMove, redoMove, saveProgress } = root.gameUseCases(FIT);
 
     await startGame.execute({ levelId: LevelId.of(fit01.levelId) });
     await applyMove.execute({ move: undefined });
     await undoMove.execute({});
     await redoMove.execute({});
-    await (await saveProgressOf(LevelId.of(fit01.levelId))).execute(wonFitLevel(fit01));
+    await saveProgress().execute(wonFitLevel(fit01));
     await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex });
     await root.loadProgress().execute({ gameId: FIT });
     await root.listAchievements().execute({});
@@ -210,12 +210,12 @@ describe('CompositionRoot decorate', () => {
       logger: new RecordingLogger(),
       store: new InMemoryKeyValueStore(),
     });
-    const hexagon = await root
-      .gameUseCases(FIT, TopologyId.hex)
-      .saveProgressOf(LevelId.of(fit01.levelId));
-    const square = await root
-      .gameUseCases(FIT, TopologyId.square)
-      .saveProgressOf(LevelId.of(fitSquare01.levelId));
+    const onHexagon = root.gameUseCases(FIT, TopologyId.hex);
+    const onSquare = root.gameUseCases(FIT, TopologyId.square);
+    valueOf(await onHexagon.startGame.execute({ levelId: LevelId.of(fit01.levelId) }));
+    valueOf(await onSquare.startGame.execute({ levelId: LevelId.of(fitSquare01.levelId) }));
+    const hexagon = onHexagon.saveProgress();
+    const square = onSquare.saveProgress();
 
     const saved = await Promise.all([
       hexagon.execute(wonFitLevel(fit01)),

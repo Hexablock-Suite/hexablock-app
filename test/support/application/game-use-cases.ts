@@ -1,6 +1,8 @@
 import type { GameEventPublisher } from '../../../src/application/ports/game-event-publisher';
 import type { GameFactories } from '../../../src/application/ports/game-factories';
-import type { GameRepository } from '../../../src/application/ports/game-repository';
+import { InMemoryGameRepository } from '../../../src/adapters/in-memory-game-repository';
+import type { GameRepository, PlayedCopy } from '../../../src/application/ports/game-repository';
+import { HighScoreProgress } from '../../../src/domain/progress/high-score-progress';
 import type { LevelRepository } from '../../../src/application/ports/level-repository';
 import type { Result, UseCaseError } from '../../../src/application/result';
 import type { StartGame } from '../../../src/application/game/start-game';
@@ -10,7 +12,7 @@ import type { GameEngine } from '../../../src/domain/engine/turn/game-engine';
 import { GameFactory } from '../../../src/domain/engine/factory/game-factory';
 import type { GameId } from '../../../src/domain/shared/game-id';
 import { TopologyId } from '../../../src/domain/shared/topology-id';
-import type { LevelId } from '../../../src/domain/progress/level-id';
+import type { LevelDefinition } from '../../../src/domain/progress/level-definition';
 import type { MatchIdGenerator } from '../../../src/domain/engine/factory/match-id-generator';
 import type { IVariantFactory } from '../../../src/domain/engine/factory/variant-factory';
 import { CountingMatchIds } from '../engine/match-id';
@@ -25,29 +27,27 @@ import { RecordingPublisher } from './recording-publisher';
 
 // Helpers for the game use case tests. They exist only in test/.
 
-// A test double of the `GameRepository` port, the repository of the game aggregate.
-// It keeps zero or one engine in memory.
-// `InMemoryGameRepository` of layer 3 comes with the composition root.
+// The game repository of the use case tests: the real adapter, which keeps zero or one engine
+// in memory, with two additions for a test.
 export class MemoryGameRepository<
   TCell,
   TCoord,
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
-> implements GameRepository<TCell, TCoord, TMove, TState> {
-  private game: GameEngine<TCell, TCoord, TMove, TState> | undefined;
-
-  current(): GameEngine<TCell, TCoord, TMove, TState> | undefined {
-    return this.game;
-  }
-
-  replace(game: GameEngine<TCell, TCoord, TMove, TState>): void {
-    this.game = game;
+> extends InMemoryGameRepository<TCell, TCoord, TMove, TState> {
+  // A test that places an engine by hand gives no played copy. Such a game has no level.
+  override replace(
+    game: GameEngine<TCell, TCoord, TMove, TState>,
+    played: PlayedCopy = { progressModel: new HighScoreProgress() },
+  ): void {
+    super.replace(game, played);
   }
 
   // The running engine. A test that expects a game and finds none fails here.
   running(): GameEngine<TCell, TCoord, TMove, TState> {
-    if (this.game === undefined) throw new RangeError('No game is running.');
-    return this.game;
+    const game = this.current();
+    if (game === undefined) throw new RangeError('No game is running.');
+    return game;
   }
 }
 
@@ -61,9 +61,9 @@ export function factoriesOf<
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
 >(factory: GameFactory<TCell, TCoord, TMove, TState>): GameFactories<TCell, TCoord, TMove, TState> {
   return {
-    factoryFor: async (levelId?: LevelId) => {
-      if (levelId !== undefined) {
-        throw new RangeError('The game has no level with this id.', { cause: levelId });
+    factoryFor: (level?: LevelDefinition) => {
+      if (level !== undefined) {
+        throw new RangeError('The game has no level with this id.', { cause: level.levelId() });
       }
       return factory;
     },

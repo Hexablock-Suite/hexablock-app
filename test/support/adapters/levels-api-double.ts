@@ -52,6 +52,20 @@ export class AnsweringLevelsApi implements LevelsApi {
   }
 }
 
+// A test double of the transport `LevelsApi` whose levels a test can change (#523). Each call
+// answers the levels that the backend holds at that moment.
+export class ChangingLevelsApi implements LevelsApi {
+  private levels: readonly LevelData[] = [];
+
+  publish(...levels: LevelData[]): void {
+    this.levels = levels;
+  }
+
+  async getLevels(): Promise<LevelsDto> {
+    return levelsAnswer(this.levels);
+  }
+}
+
 // A transport with no network: each call rejects with an `ApiFailure` with no status, as the
 // client does on a phone with no network. It counts the calls.
 export class UnreachableLevelsApi implements LevelsApi {

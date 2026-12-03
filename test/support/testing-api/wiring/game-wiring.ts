@@ -46,7 +46,6 @@ export function levelGameOver<
     parts.gameId,
     parts.registered,
     parts.ids ?? new CountingMatchIds(),
-    parts.levels,
     parts.levelVariant,
   );
   return {

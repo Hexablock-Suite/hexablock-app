@@ -107,7 +107,8 @@ function finalResponse(
 }
 
 // The presenter of `gameId` on the square over a saving port and a listing port, with a view
-// that records each model it shows. `asked` keeps the level id of each asked `SaveProgress`.
+// that records each model it shows. With `saveThrows`, the saving port throws, as a root with no
+// local store does.
 function presenterWith(
   gameId: GameId,
   options: {
@@ -120,17 +121,15 @@ function presenterWith(
 ) {
   const save = options.save ?? new SavingUseCase();
   const list = options.list ?? new ListingUseCase(Result.success(AFTER_FIRST));
-  const asked: (LevelId | undefined)[] = [];
+  const unsaved: UseCase<GameResult, void> = {
+    execute: async () => {
+      throw new RangeError('The root has no local store, so it saves no progress.');
+    },
+  };
   const presenter = new ResultPresenter(
     finishGameWith({
       game: { gameId, figure: TopologyId.square, hasLevels: gameId.equals(FIT) },
-      saveProgressOf: async (levelId) => {
-        asked.push(levelId);
-        if (options.saveThrows === true) {
-          throw new RangeError('The root has no local store, so it saves no progress.');
-        }
-        return save;
-      },
+      saveProgress: options.saveThrows === true ? unsaved : save,
       listLevels: list,
       syncProgress: options.sync,
     }),
@@ -138,19 +137,18 @@ function presenterWith(
   );
   const shown: (ResultViewModel | undefined)[] = [];
   presenter.attach({ show: (model) => shown.push(model) });
-  return { presenter, save, list, asked, shown };
+  return { presenter, save, list, shown };
 }
 
 describe('ResultPresenter', () => {
   // A won level saves a level result and offers the next level, which `ListLevels` opens.
   it('should_save_the_level_result_and_offer_the_next_level_when_the_player_wins_a_level', async () => {
-    const { presenter, save, list, asked, shown } = presenterWith(FIT);
+    const { presenter, save, list, shown } = presenterWith(FIT);
 
     await presenter.onFinish(
       finalResponse(Outcome.victory, 0, { levelId: 'fit-01', moves: 3, elapsedMs: 9000 }),
     );
 
-    expect(asked).toEqual([LevelId.of('fit-01')]);
     expect(save.saved).toHaveLength(1);
     expect(
       save.saved[0]?.equals(
@@ -191,11 +189,11 @@ describe('ResultPresenter', () => {
 
   // A lost level is not won, so nothing is saved and nothing opens. The screen offers a retry.
   it('should_save_nothing_and_offer_a_retry_when_the_player_loses_a_level', async () => {
-    const { presenter, save, list, asked, shown } = presenterWith(FIT);
+    const { presenter, save, list, shown } = presenterWith(FIT);
 
     await presenter.onFinish(finalResponse(Outcome.gameOver, 20, { levelId: 'fit-01', moves: 5 }));
 
-    expect([asked, save.saved, list.requests]).toEqual([[], [], []]);
+    expect([save.saved, list.requests]).toEqual([[], []]);
     expect(shown.at(-1)).toEqual({
       victory: false,
       title: 'Fin de la partida',
@@ -208,11 +206,10 @@ describe('ResultPresenter', () => {
 
   // Lines and Merge end only by a game over. Their score is the result (D26).
   it('should_save_the_score_and_offer_a_retry_when_a_game_with_no_levels_ends', async () => {
-    const { presenter, save, list, asked, shown } = presenterWith(LINES);
+    const { presenter, save, list, shown } = presenterWith(LINES);
 
     await presenter.onFinish(finalResponse(Outcome.gameOver, 130));
 
-    expect(asked).toEqual([undefined]);
     expect(save.saved[0]?.equals(GameResult.endless({ gameId: LINES, score: Score.of(130) }))).toBe(
       true,
     );

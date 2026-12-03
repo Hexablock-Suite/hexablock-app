@@ -64,33 +64,34 @@
       <h1>The use cases at a glance</h1>
 
       <svg
-        viewBox="0 0 1040 1844"
+        viewBox="0 0 1040 1860"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="mapuc-title mapuc-desc"
       >
         <title id="mapuc-title">HexaBlock use cases map · UML class diagram</title>
         <desc id="mapuc-desc">
-          Overview map of the 73 layer 2 classes in 8 groups, FinishGame of #518 among the game use
+          Overview map of the 74 layer 2 classes in 8 groups, FinishGame of #518 among the game use
           cases, with the note that flow 2 draws it, and FinishGameRequest, FinishedGame,
-          NextChoice, PlayedGame, SaveProgressOf, PendingSync, SignInSync and SignedIn of #518 among
-          the models, LevelList of #307 and ProgressSummary of #519 among the models,
-          GetGlobalLeaderboard and GetLevelLeaderboard of #47 among the progress use cases with
-          their port LeaderboardGateway, their requests, Leaderboard, LeaderboardRow,
-          LeaderboardRecord and their error LeaderboardFailure among the models,
-          AchievementCounterRepository of #363 among the output ports, SyncProgress of #46 among the
-          progress use cases with its ports AnonymousProgress and ProgressGateway, its request
-          SyncProgressRequest and its error SyncFailure, the owner ProgressOwner and the merge
-          AnonymousMerge of #46 among the models with LoadProgressRequest, UndoMoveRequest,
-          RedoMoveRequest and FailureCode, the achievements of #188 among them, CountMoveEvent of
-          #557 among the achievements with its request CountMoveEventRequest among the models, with
-          LevelDefinition, LevelStatus, AchievementGoal, LevelsWon, EveryLevelWon, BestCountReached
-          and TotalCountReached of layer 1 as dashed chips (#326, #364). Each line joins two
-          classes: UseCaseAspect implements UseCase and decorates the one it wraps, StartGame,
-          SaveProgress, LoadProgress and Register each implement UseCase for their group, and
-          RedoMove, GetLevelLeaderboard and UpdateSettings keep an output port. No line touches a
-          group frame. Each group names the view that shows its members. Each aspect chip carries
-          the stereotype aspect, and UseCaseAspect carries abstract · aspect (#345).
+          NextChoice, PlayedGame, PendingSync, SignInSync and SignedIn of #518 among the models,
+          PlayedCopy of #523 among the models and its port PlayedCopies among the output ports,
+          LevelList of #307 and ProgressSummary of #519 among the models, GetGlobalLeaderboard and
+          GetLevelLeaderboard of #47 among the progress use cases with their port
+          LeaderboardGateway, their requests, Leaderboard, LeaderboardRow, LeaderboardRecord and
+          their error LeaderboardFailure among the models, AchievementCounterRepository of #363
+          among the output ports, SyncProgress of #46 among the progress use cases with its ports
+          AnonymousProgress and ProgressGateway, its request SyncProgressRequest and its error
+          SyncFailure, the owner ProgressOwner and the merge AnonymousMerge of #46 among the models
+          with LoadProgressRequest, UndoMoveRequest, RedoMoveRequest and FailureCode, the
+          achievements of #188 among them, CountMoveEvent of #557 among the achievements with its
+          request CountMoveEventRequest among the models, with LevelDefinition, LevelStatus,
+          AchievementGoal, LevelsWon, EveryLevelWon, BestCountReached and TotalCountReached of layer
+          1 as dashed chips (#326, #364). Each line joins two classes: UseCaseAspect implements
+          UseCase and decorates the one it wraps, StartGame, SaveProgress, LoadProgress and Register
+          each implement UseCase for their group, and RedoMove, GetLevelLeaderboard and
+          UpdateSettings keep an output port. No line touches a group frame. Each group names the
+          view that shows its members. Each aspect chip carries the stereotype aspect, and
+          UseCaseAspect carries abstract · aspect (#345).
         </desc>
         <defs>
           <marker
@@ -1297,6 +1298,35 @@
             </tspan>
           </text>
         </g>
+        <!-- The reading role of the repository of the running game (#523, decision 61) -->
+        <g data-class="PlayedCopies">
+          <rect
+            x="580"
+            y="918"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="650"
+            y="930"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="650" y="943" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              PlayedCopies
+            </tspan>
+          </text>
+        </g>
         <g data-class="ProgressGateway">
           <rect
             x="424"
@@ -1327,7 +1357,7 @@
         </g>
         <g data-class="ContinueOffer">
           <rect
-            x="580"
+            x="736"
             y="918"
             width="140"
             height="34"
@@ -1337,7 +1367,7 @@
             stroke-width="1"
           />
           <text
-            x="650"
+            x="806"
             y="930"
             fill="#5b6873"
             font-size="7"
@@ -1347,7 +1377,7 @@
           >
             interface
           </text>
-          <text x="650" y="943" fill="#17212a" text-anchor="middle">
+          <text x="806" y="943" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               ContinueOffer
             </tspan>
@@ -2287,7 +2317,7 @@
             </tspan>
           </text>
         </g>
-        <g data-class="SaveProgressOf">
+        <g data-class="PlayedCopy">
           <rect
             x="616"
             y="1320"
@@ -2298,9 +2328,20 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="696" y="1341" fill="#17212a" text-anchor="middle">
+          <text
+            x="696"
+            y="1332"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="696" y="1345" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              SaveProgressOf
+              PlayedCopy
             </tspan>
           </text>
         </g>
@@ -2765,7 +2806,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Since #518: FinishGame, FinishGameRequest, FinishedGame, NextChoice, PlayedGame,
-          SaveProgressOf, PendingSync, SignInSync and SignedIn (decisions 61 and 66).
+          PendingSync, SignInSync and SignedIn (decisions 61 and 66).
         </text>
         <text
           x="24"
@@ -2774,10 +2815,20 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
+          Since #523: PlayedCopies and PlayedCopy, the copy of the level that the player plays, kept
+          with the running game (decisions 59 and 61).
+        </text>
+        <text
+          x="24"
+          y="1736"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
           ContinueOffer, the offer to continue that ApplyMove asks, exists since #578 (view 3.2).
         </text>
         <!-- The legend sits 82 lower than before: the footnote has one more line since #326 and one more since #46, and the models group has one more row since #46. Since #47 the shifts of the progress group, of the models group and of the footnote move it again, and since #307 the footnote line of LevelList moves it 16 lower. Since #518 the two new rows of the models group and one more footnote line move it 116 lower. -->
-        <g transform="translate(0 230)">
+        <g transform="translate(0 246)">
           <!-- Legend -->
           <line
             x1="24"
