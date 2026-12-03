@@ -24,8 +24,9 @@ import { fakeFetch, useFakeFetch, type FakeFetch } from '../support/fake-fetch';
 // real gateways, the real session manager and the real local repository. A fake fetch answers as
 // hexablock-api does: it keeps one progress entry per user and game, and it keeps the best result
 // of each level (DS-12). The pact of test/contract/ checks the same request against hexablock-api.
-// The case left waits for its rule to move to a use case (#518, #583): the result screen syncs
-// the progress of the game after each save.
+// The case left waits for #583. Since #518, `FinishGame` hands back the sync after a save, and
+// `test/application/finish-game.test.ts` checks that. Only this case checks that the root gives
+// `SyncProgress` to the `FinishGame` of a game session.
 
 const BACKEND = 'http://backend.test';
 const FIT = GameId.of('hexa-fit');

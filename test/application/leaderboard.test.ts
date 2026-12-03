@@ -135,8 +135,9 @@ describe('GetGlobalLeaderboard and GetLevelLeaderboard', () => {
     expect(gateway.calls).toEqual(['level token-of-ada hexa-fit fit-01']);
   });
 
+  // #517: `SessionAspect` is the only owner of LEA-01. With no aspect, an empty session is a failed read.
   it.each(['global', 'level'])(
-    'should_fail_with_sign_in_required_and_call_no_backend_when_no_player_signed_in',
+    'should_fail_with_leaderboard_failed_and_call_no_backend_when_no_player_signed_in',
     async (board) => {
       const gateway = new FakeGateway();
       const sessions = new MemorySessions(undefined);
@@ -145,7 +146,7 @@ describe('GetGlobalLeaderboard and GetLevelLeaderboard', () => {
         .find(({ name }) => name === board)!
         .read();
 
-      expect(codeOf(result)).toBe(FailureCode.signInRequired);
+      expect(codeOf(result)).toBe(FailureCode.leaderboardFailed);
       expect(gateway.calls).toEqual([]);
       expect(sessions.clears).toBe(0);
     },
