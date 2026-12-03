@@ -78,7 +78,7 @@ async function show(session: GameSession, onBack = jest.fn()) {
   await render(
     <GestureHandlerRootView>
       <SafeAreaProvider initialMetrics={METRICS}>
-        <GameStage title="Hexa Fit" {...session} onBack={onBack} />
+        <GameStage title="Hexa Fit" {...session} onBack={onBack} onSignIn={jest.fn()} />
       </SafeAreaProvider>
     </GestureHandlerRootView>,
   );
@@ -132,6 +132,7 @@ async function boardsAt(width: number): Promise<[string, string, number, number]
               title="Hexa"
               {...testRoot().gameSession(gameId, figure)}
               onBack={jest.fn()}
+              onSignIn={jest.fn()}
             />
           </SafeAreaProvider>
         </GestureHandlerRootView>,
@@ -277,6 +278,45 @@ describe('GameStage', () => {
       ['hexa-sort', 0, 0],
       ['hexa-merge', 1, 0],
     ]);
+  });
+
+  // Issue #529 (SYN-07): the sync of a left score can find a refused token. The presenter then adds
+  // the request to sign in, and the stage shows its text and a button that opens the account screen.
+  it('should_show_the_text_and_open_the_sign_in_when_the_model_asks_the_player_to_sign_in', async () => {
+    const session = testRoot().gameSession(GameId.of('hexa-merge'));
+    const signIn = { text: 'Tu sesión venció.', label: 'Iniciar sesión' };
+    const model = { ...session.presenter.viewModel(), outcome: 'En juego', signIn };
+    const presenter = {
+      viewModel: () => model,
+      attach: (view: { show(shown: typeof model): void }) => view.show(model),
+      detach: () => undefined,
+      onOpen: async () => undefined,
+    } as unknown as GameSession['presenter'];
+    const onSignIn = jest.fn();
+    await render(
+      <GestureHandlerRootView>
+        <SafeAreaProvider initialMetrics={METRICS}>
+          <GameStage
+            title="Hexa Merge"
+            {...session}
+            presenter={presenter}
+            onBack={jest.fn()}
+            onSignIn={onSignIn}
+          />
+        </SafeAreaProvider>
+      </GestureHandlerRootView>,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: signIn.label }));
+
+    expect(screen.getByText(signIn.text)).toBeOnTheScreen();
+    expect(onSignIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('should_show_no_sign_in_when_the_model_does_not_ask_for_it', async () => {
+    await show(testRoot().gameSession(GameId.of('hexa-merge')));
+
+    expect(screen.queryByRole('button', { name: 'Iniciar sesión' })).toBeNull();
   });
 
   it('should_call_back_when_the_player_presses_the_map_button', async () => {

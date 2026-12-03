@@ -124,6 +124,14 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this;
   }
 
+  // Answers the question of the open game screen with «new game».
+  async whenThePlayerChoosesANewGameOnTheScreen(): Promise<this> {
+    await this.arranged();
+    await this.opened().presenter.onNewGame();
+    await settle();
+    return this;
+  }
+
   // --- Then
 
   thenASavedGameIsFound(found: boolean): this {
@@ -172,6 +180,11 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
 
   thenTheScreenAsksToContinue(asks: boolean): this {
     expect(this.opened().presenter.viewModel().question !== undefined).toBe(asks);
+    return this;
+  }
+
+  thenTheScreenDoesNotAskToSignIn(): this {
+    expect(this.opened().presenter.viewModel().signIn).toBeUndefined();
     return this;
   }
 
