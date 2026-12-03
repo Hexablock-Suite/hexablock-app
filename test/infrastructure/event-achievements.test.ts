@@ -2,9 +2,7 @@
 import { AchievementCounterListener } from '../../src/adapters/achievement-counter-listener';
 import { GameEventBus } from '../../src/adapters/game-event-bus';
 import { LocalAchievementCounterRepository } from '../../src/adapters/local-achievement-counter-repository';
-import { CountMoveEvent } from '../../src/application/achievements/count-move-event';
 import type { AchievementSummary } from '../../src/application/achievements/list-achievements';
-import { ApplyMove } from '../../src/application/game/apply-move';
 import type { Result } from '../../src/application/result';
 import { hex, HexAxis } from '../../src/domain/engine/geometry/hex-topology';
 import { PlacePiece } from '../../src/domain/variants/hexa-lines/place-piece';
@@ -16,6 +14,8 @@ import { MemoryGameRepository, valueOf } from '../support/application/game-use-c
 import { RecordingLogger } from '../support/application/recording-logger';
 import { ManualClock } from '../support/engine/manual-clock';
 import { square, squareTopology } from '../support/engine/square-topology';
+import { countMoveEventOver } from '../support/testing-api/wiring/achievement-wiring';
+import { applyMoveOver } from '../support/testing-api/wiring/play-wiring';
 import { linesGame, linesState, piece } from '../support/variants/hexa-lines/lines-game';
 import { mergeGame, mergeState } from '../support/variants/hexa-merge/merge-game';
 import {
@@ -43,7 +43,7 @@ class RefusingStore extends InMemoryKeyValueStore {
 // A bus with the listener of the counters over `store`.
 function counting(store: InMemoryKeyValueStore) {
   const listener = new AchievementCounterListener(
-    new CountMoveEvent(new LocalAchievementCounterRepository(store)),
+    countMoveEventOver(new LocalAchievementCounterRepository(store)),
   );
   const bus = new GameEventBus();
   bus.subscribe(listener);
@@ -55,7 +55,7 @@ async function playThrough(store: InMemoryKeyValueStore, engine: unknown, move: 
   const { listener, bus } = counting(store);
   const games = new MemoryGameRepository();
   games.replace(engine as never);
-  valueOf(await new ApplyMove(games, bus).execute({ move }));
+  valueOf(await applyMoveOver(games, bus).execute({ move }));
   await listener.saved();
 }
 
@@ -137,7 +137,7 @@ describe('CompositionRoot achievements of the move events', () => {
       const turn = oneSortGoal();
       games.replace(turn.engine as never);
 
-      const result = await new ApplyMove(games, bus).execute({ move: turn.move });
+      const result = await applyMoveOver(games, bus).execute({ move: turn.move });
       await listener.saved();
 
       expect(valueOf(result).failedDeliveries).toBeUndefined();

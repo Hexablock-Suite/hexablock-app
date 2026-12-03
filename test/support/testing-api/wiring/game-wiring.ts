@@ -1,8 +1,4 @@
 import { LevelGameFactories } from '../../../../src/adapters/level-game-factories';
-import { ApplyMove } from '../../../../src/application/game/apply-move';
-import { RedoMove } from '../../../../src/application/game/redo-move';
-import { StartGame } from '../../../../src/application/game/start-game';
-import { UndoMove } from '../../../../src/application/game/undo-move';
 import type { GameEventPublisher } from '../../../../src/application/ports/game-event-publisher';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
@@ -16,9 +12,10 @@ import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { MemoryGameRepository } from '../../application/game-use-cases';
 import { RecordingPublisher } from '../../application/recording-publisher';
 import { CountingMatchIds } from '../../engine/match-id';
+import { applyMoveOver, redoMoveOver, startGameWith, undoMoveOver } from './play-wiring';
 
-// The one place of test/ where a Testing API gets the game use cases of a game with levels
-// (issue #495). A game with no levels uses `gameUseCases()` and `startGameOver()` of
+// The game use cases of a game with levels (issue #495). `play-wiring.ts` constructs them.
+// A game with no levels uses `gameUseCases()` and `startGameOver()` of
 // `test/support/application/game-use-cases.ts`.
 
 export interface LevelGameParts<
@@ -55,16 +52,16 @@ export function levelGameOver<
   return {
     games,
     factories,
-    startGame: new StartGame(
+    startGame: startGameWith({
       factories,
       games,
-      parts.levels,
-      parts.progress,
-      parts.gameId,
-      parts.topology ?? TopologyId.hex,
-    ),
-    applyMove: new ApplyMove(games, parts.events ?? new RecordingPublisher()),
-    undoMove: new UndoMove(games),
-    redoMove: new RedoMove(games),
+      levels: parts.levels,
+      progress: parts.progress,
+      gameId: parts.gameId,
+      figure: parts.topology ?? TopologyId.hex,
+    }),
+    applyMove: applyMoveOver(games, parts.events ?? new RecordingPublisher()),
+    undoMove: undoMoveOver(games),
+    redoMove: redoMoveOver(games),
   };
 }

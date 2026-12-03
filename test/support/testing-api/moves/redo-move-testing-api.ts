@@ -1,9 +1,9 @@
-import { RedoMove } from '../../../../src/application/game/redo-move';
 import type { Result } from '../../../../src/application/result';
 import { valueOf } from '../../application/game-use-cases';
 import { UnreadableGameRepositoryDouble } from '../../doubles/move-unreadable-games-double';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { mergeFactory } from '../../variants/hexa-merge/merge-game';
+import { redoMoveOver } from '../wiring/play-wiring';
 import { HistoryTestingApi, type Played } from './history-testing-api';
 
 // `RedoMove` over a running game (issue #495). The first move of a Merge or Lines game comes
@@ -20,7 +20,7 @@ export class RedoMoveTestingApi extends HistoryTestingApi {
   }
 
   givenAGameRepositoryThatCannotRead(): this {
-    const useCase = new RedoMove(new UnreadableGameRepositoryDouble());
+    const useCase = redoMoveOver(new UnreadableGameRepositoryDouble());
     this.redo = () => useCase.execute({});
     return this;
   }

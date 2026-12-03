@@ -1,4 +1,3 @@
-import { UndoMove } from '../../../../src/application/game/undo-move';
 import type { Result } from '../../../../src/application/result';
 import type { GamePhase } from '../../../../src/domain/engine/turn/game-phase';
 import { MatchId } from '../../../../src/domain/engine/match-id';
@@ -8,6 +7,7 @@ import { firstValidMove } from '../../engine/variant-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { mergeFactory, mergeStateOf } from '../../variants/hexa-merge/merge-game';
 import { sortFactory } from '../../variants/hexa-sort/sort-game';
+import { undoMoveOver } from '../wiring/play-wiring';
 import { HistoryTestingApi, type Played } from './history-testing-api';
 
 // The match of the first game that `gameUseCases()` starts: its generator counts from 1.
@@ -46,7 +46,7 @@ export class UndoMoveTestingApi extends HistoryTestingApi {
   }
 
   givenAGameRepositoryThatCannotRead(): this {
-    const useCase = new UndoMove(new UnreadableGameRepositoryDouble());
+    const useCase = undoMoveOver(new UnreadableGameRepositoryDouble());
     this.undo = () => useCase.execute({});
     return this;
   }

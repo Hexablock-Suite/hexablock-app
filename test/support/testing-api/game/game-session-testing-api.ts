@@ -44,7 +44,7 @@ import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { mergeFactory } from '../../variants/hexa-merge/merge-game';
 import { viewData } from '../../variants/view-data';
 import { TestingApi } from '../testing-api';
-import { applyMoveOver } from './apply-move-over';
+import { applyMoveOver } from '../wiring/play-wiring';
 import { gameHandle, type Answer, type GameHandle } from './game-handle';
 
 type Answered = MoveResult<unknown, unknown, unknown>;

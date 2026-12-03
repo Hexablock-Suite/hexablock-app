@@ -1,0 +1,68 @@
+import { ApplyMove } from '../../../../src/application/game/apply-move';
+import { RedoMove } from '../../../../src/application/game/redo-move';
+import { StartGame } from '../../../../src/application/game/start-game';
+import { UndoMove } from '../../../../src/application/game/undo-move';
+import type { GameEventPublisher } from '../../../../src/application/ports/game-event-publisher';
+import type { GameFactories } from '../../../../src/application/ports/game-factories';
+import type { GameRepository } from '../../../../src/application/ports/game-repository';
+import type { LevelRepository } from '../../../../src/application/ports/level-repository';
+import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
+import type { BoardState } from '../../../../src/domain/engine/board/board-state';
+import type { Cloneable } from '../../../../src/domain/engine/cloneable';
+import type { GameId } from '../../../../src/domain/shared/game-id';
+import type { TopologyId } from '../../../../src/domain/shared/topology-id';
+
+// The one place of test/ that constructs `StartGame`, `ApplyMove`, `UndoMove` and `RedoMove`
+// (issue #495). `gameUseCases()` and `levelGameOver()` build their games through it. A new
+// constructor argument of one of these use cases changes this file only.
+
+export interface StartGameParts<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+> {
+  readonly factories: GameFactories<TCell, TCoord, TMove, TState>;
+  readonly games: GameRepository<TCell, TCoord, TMove, TState>;
+  readonly levels: LevelRepository;
+  readonly progress?: ProgressRepository;
+  readonly gameId: GameId;
+  readonly figure: TopologyId;
+}
+
+export function startGameWith<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+>(parts: StartGameParts<TCell, TCoord, TMove, TState>): StartGame<TCell, TCoord, TMove, TState> {
+  const { factories, games, levels, progress, gameId, figure } = parts;
+  return new StartGame(factories, games, levels, progress, gameId, figure);
+}
+
+export function applyMoveOver<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+>(games: GameRepository<TCell, TCoord, TMove, TState>, events: GameEventPublisher) {
+  return new ApplyMove(games, events);
+}
+
+export function undoMoveOver<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+>(games: GameRepository<TCell, TCoord, TMove, TState>) {
+  return new UndoMove(games);
+}
+
+export function redoMoveOver<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+>(games: GameRepository<TCell, TCoord, TMove, TState>) {
+  return new RedoMove(games);
+}

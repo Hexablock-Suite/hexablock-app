@@ -1,9 +1,17 @@
-import { FinishGame, type PlayedGame } from '../../../../src/application/game/finish-game';
+import {
+  FinishGame,
+  type PlayedGame,
+  type SaveProgressOf,
+} from '../../../../src/application/game/finish-game';
+import type { LevelList } from '../../../../src/application/levels/level-summary';
+import type { ListLevelsRequest } from '../../../../src/application/levels/list-levels';
 import type { AnonymousProgress } from '../../../../src/application/ports/anonymous-progress';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import type { ProgressGateway } from '../../../../src/application/ports/progress-gateway';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
 import type { SessionStore } from '../../../../src/application/ports/session-store';
+import type { SyncProgressRequest } from '../../../../src/application/progress/sync-progress';
+import type { UseCase } from '../../../../src/application/use-case';
 import type { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import type { IProgressModel } from '../../../../src/domain/progress/progress-model';
 import {
@@ -13,7 +21,20 @@ import {
   wrappedSyncProgressOver,
 } from './progress-wiring';
 
-// The one place of test/ where a Testing API gets `FinishGame` (issue #495).
+// The one place of test/ that constructs `FinishGame` (issue #495).
+
+// The collaborators of `FinishGame`.
+export interface FinishGameCollaborators {
+  readonly game: PlayedGame;
+  readonly saveProgressOf: SaveProgressOf;
+  readonly listLevels: UseCase<ListLevelsRequest, LevelList>;
+  readonly syncProgress?: UseCase<SyncProgressRequest, void>;
+}
+
+export function finishGameWith(parts: FinishGameCollaborators): FinishGame {
+  const { game, saveProgressOf, listLevels, syncProgress } = parts;
+  return new FinishGame(game, saveProgressOf, listLevels, syncProgress);
+}
 
 export interface FinishGameParts {
   readonly game: PlayedGame;
@@ -32,9 +53,9 @@ export interface FinishGameParts {
 export function finishGameOver(parts: FinishGameParts) {
   const { game, levels, progress, sessions, gateway } = parts;
   const listLevels = listLevelsOver(levels, progress);
-  const finishGame = new FinishGame(
+  const finishGame = finishGameWith({
     game,
-    async (levelId) => {
+    saveProgressOf: async (levelId) => {
       if (levelId === undefined) {
         return saveProgressOver(progress, parts.endlessModel(), game.gameId);
       }
@@ -43,7 +64,7 @@ export function finishGameOver(parts: FinishGameParts) {
       return saveProgressOver(progress, parts.levelModelOf(definition), game.gameId);
     },
     listLevels,
-    wrappedSyncProgressOver({ sessions, progress, gateway }),
-  );
+    syncProgress: wrappedSyncProgressOver({ sessions, progress, gateway }),
+  });
   return { finishGame, listLevels, loadProgress: loadProgressOver(progress) };
 }

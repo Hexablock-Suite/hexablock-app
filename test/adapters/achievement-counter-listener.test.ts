@@ -2,8 +2,6 @@
 import { AchievementCounterListener } from '../../src/adapters/achievement-counter-listener';
 import { GameEventBus } from '../../src/adapters/game-event-bus';
 import { LocalAchievementCounterRepository } from '../../src/adapters/local-achievement-counter-repository';
-import { CountMoveEvent } from '../../src/application/achievements/count-move-event';
-import { ApplyMove } from '../../src/application/game/apply-move';
 import type { Logger, UseCaseLogEntry } from '../../src/application/aspects/logger';
 import { LoggingAspect } from '../../src/application/aspects/logging-aspect';
 import { GameId } from '../../src/domain/shared/game-id';
@@ -19,6 +17,8 @@ import { RecordingLogger } from '../support/application/recording-logger';
 import { countsOf } from '../support/engine/counters-content';
 import { MATCH_ID } from '../support/engine/match-id';
 import { square, squareTopology } from '../support/engine/square-topology';
+import { countMoveEventOver } from '../support/testing-api/wiring/achievement-wiring';
+import { applyMoveOver } from '../support/testing-api/wiring/play-wiring';
 import { linesGame, linesState, piece } from '../support/variants/hexa-lines/lines-game';
 import { mergeGame, mergeState } from '../support/variants/hexa-merge/merge-game';
 import {
@@ -49,7 +49,7 @@ const SORT = GameId.of('hexa-sort');
 async function playThrough(bus: GameEventBus, engine: unknown, move: unknown): Promise<void> {
   const games = new MemoryGameRepository();
   games.replace(engine as never);
-  valueOf(await new ApplyMove(games, bus).execute({ move }));
+  valueOf(await applyMoveOver(games, bus).execute({ move }));
 }
 
 // A bus with one listener that saves its counters in `store` through `CountMoveEvent` inside
@@ -57,7 +57,7 @@ async function playThrough(bus: GameEventBus, engine: unknown, move: unknown): P
 function counting(store = new InMemoryKeyValueStore(), logger: Logger = new RecordingLogger()) {
   const counters = new LocalAchievementCounterRepository(store);
   const listener = new AchievementCounterListener(
-    new LoggingAspect(new CountMoveEvent(counters), logger, 'CountMoveEvent'),
+    new LoggingAspect(countMoveEventOver(counters), logger, 'CountMoveEvent'),
   );
   const bus = new GameEventBus();
   bus.subscribe(listener);

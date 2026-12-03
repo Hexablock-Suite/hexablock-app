@@ -7,7 +7,6 @@ import fit01 from '../../src/adapters/levels/fit/fit-01.json';
 import fit02 from '../../src/adapters/levels/fit/fit-02.json';
 import type { MoveResult } from '../../src/application/game/move-result';
 import type { Result } from '../../src/application/result';
-import { SaveProgress } from '../../src/application/progress/save-progress';
 import type { AchievementSummary } from '../../src/application/achievements/list-achievements';
 import { GameId } from '../../src/domain/shared/game-id';
 import type { GeometryFactory } from '../../src/domain/engine/geometry/geometry-factory';
@@ -28,6 +27,7 @@ import { RecordingLogger } from '../support/application/recording-logger';
 import { withGeometryOf } from '../support/engine/geometry-of';
 import { ManualClock } from '../support/engine/manual-clock';
 import { repoRoot } from '../support/run-tool';
+import { saveProgressOver } from '../support/testing-api/wiring/progress-wiring';
 
 // Issue #188: the composition root lists the achievements of the player over the saved progress
 // of the device. The tests give the root an in-memory `KeyValueStore` in place of the device.
@@ -102,7 +102,7 @@ async function playAndSaveOn<TCoord>(
     last = valueOf(await applyMove.execute({ move }));
   }
   if (last === undefined) throw new RangeError('The witness holds no move.');
-  const save = new SaveProgress(
+  const save = saveProgressOver(
     new LocalProgressRepository(store),
     factory.createProgressModel(),
     FIT,

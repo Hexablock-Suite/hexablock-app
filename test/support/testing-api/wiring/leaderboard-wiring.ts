@@ -4,7 +4,7 @@ import { GetLevelLeaderboard } from '../../../../src/application/leaderboard/get
 import type { LeaderboardGateway } from '../../../../src/application/ports/leaderboard-gateway';
 import type { SessionStore } from '../../../../src/application/ports/session-store';
 
-// The one place of test/ where a Testing API gets the leaderboard use cases (issue #495).
+// The one place of test/ that constructs the leaderboard use cases (issue #495).
 
 export function leaderboardsOver(sessions: SessionStore, gateway: LeaderboardGateway) {
   return {

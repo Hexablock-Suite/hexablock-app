@@ -19,7 +19,7 @@ import { playMove } from '../../engine/play-move';
 import type { SquareCoord } from '../../engine/square-topology';
 import { GameMoveMother } from '../../mothers/game-move-mother';
 import { TestingApi } from '../testing-api';
-import { applyMoveOver } from './apply-move-over';
+import { applyMoveOver } from '../wiring/play-wiring';
 
 // The score of the state is the largest safe integer, so one more point passes it.
 const FULL = Score.of(Number.MAX_SAFE_INTEGER);

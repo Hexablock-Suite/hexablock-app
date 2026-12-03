@@ -14,8 +14,8 @@ import { SyncProgress } from '../../../../src/application/progress/sync-progress
 import type { IProgressModel } from '../../../../src/domain/progress/progress-model';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 
-// The one place of test/ where a Testing API gets the use cases of the progress, the levels and
-// the achievements (issue #495). A new constructor argument changes this file only.
+// The one place of test/ that constructs the use cases of the progress and the levels, and
+// `ListAchievements` (issue #495). A new constructor argument changes this file only.
 
 export interface SyncParts {
   readonly sessions: SessionStore;
