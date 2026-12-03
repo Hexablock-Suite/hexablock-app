@@ -34,7 +34,7 @@ The professor answered Q1 in `REQUIREMENTS.md`: the final project is defended on
 ## Releases
 
 - Sprint N closes on its Sunday with the tag `v0.N.0`, the same tag in both repositories. Sprint 0 closes with `v0.0.0`. Sprint 5 closes with `v1.0.0`, the final delivery (APP-NFR-23), instead of `v0.5.0`.
-- Before the tag, each repository moves the entries under `## [Unreleased]` in its `CHANGELOG.md` into a new section `## [0.N.0] - YYYY-MM-DD`. Rule R-sprint-release in each `AGENTS.md` holds this step, and a CHANGELOG format test is its gate.
+- Before the tag, each repository moves the entries under `## [Unreleased]` in its `CHANGELOG.md` into a new section `## [0.N.0] - YYYY-MM-DD`. Rule R-sprint-release in each `AGENTS.md` holds this step. In the app no test checks the CHANGELOG format since #580.
 - App: the tag runs `.github/workflows/release-apk.yml`, which builds the APK and attaches it to a GitHub Release (rule R-apk-release). While no game code exists, that APK is the empty skeleton: it installs and opens the home route, and it holds no game.
 - Backend: there is no release workflow. The team creates the GitHub Release by hand, with that version's CHANGELOG section as its notes.
 - Sprint 3 closed with no `v0.3.0` tag in either repository. Sprint 4 closes with a late `v0.4.0` tag in both repositories, after the release APK points to the published API. Nobody tags the old commit of Sprint 3: a late tag of a version that nobody built proves nothing, and the released section `## [0.3.0]` of each `CHANGELOG.md` does not change ([#515](https://github.com/Hexablock-Suite/hexablock-app/issues/515)). This file holds the plan of both repositories, so hexablock-api keeps no second copy of this note.

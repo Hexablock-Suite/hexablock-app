@@ -1448,6 +1448,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Each Fit move holds its own check and its own change (#244): `isValidOn(state, photo)` tells whether the move is valid on a `FitState` and the photo of that state, and `applyTo(state)` changes the state only through its business methods `place()` and `remove()`.
     A move asks the photo for its board, so it still holds no figure: a `PlaceFitPiece` builds its placement on that board, and a `RotateFitPiece` turns its placement on it.
     `RotateFitPiece.applyTo()` throws a `RangeError` that carries the piece as its `cause` for a piece off the figure, before any change.
+    Since 2026-12-03 `RotateFitPiece.isValidOn()` also rejects a rotation of no net turn: a step count that normalizes to zero on the board, such as zero steps or a full turn (FIT-08 of section 12 and D22 in [`../REQUIREMENTS.md`](../REQUIREMENTS.md), [#560](https://github.com/Hexablock-Suite/hexablock-app/issues/560)).
+    Such a rotation changes nothing, so it counts no move, and `FitRules.validMoves()` does not yield it either.
     `FitRules` calls the two operations and never tells the moves apart by their class, so a new kind of move adds a class and changes no function that checks or applies a move.
     `validMoves()` takes one photo for every move that it checks.
     A value outside the union reaches the rules only through a cast: it has no move operation, so `FitRules` refuses it with a `RangeError` before it calls an operation of the value.
@@ -2125,7 +2127,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The store stays optional.
     A root with no store throws a `RangeError` there, as for a board figure that the root does not offer (#323).
     `CompositionRootProvider` passes `SystemClock`, `ConsoleLogger` and `DeviceKeyValueStore`.
-    So `jest.setup.js`, the setup file of the `app` project of Jest, gives every test the official mock of AsyncStorage.
+    So `jest.setup.js`, the setup file of the projects `behavior`, `ui` and `gates` of Jest, gives every test the official mock of AsyncStorage.
     Since #363 the counters that the four goals of the counters read are saved through `AchievementCounterRepository` (decision 57): the most lines at once and the highest tile as the best count of their game, and the Sort goals as the total of Hexa Sort.
     Since #364 the root gives its one `LocalAchievementCounterRepository` to `ListAchievements` too.
     View 3.6, views 4.3 and 4.4 and the maps of Parts 3 and 4.

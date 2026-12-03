@@ -1,4 +1,5 @@
-// Setup of the `app` project of Jest. It runs before each test file of that project.
+// Setup of the projects `behavior`, `ui` and `gates` of Jest.
+// It runs before each test file of those projects.
 // The device storage of the app is AsyncStorage. Its native module is missing under Jest,
 // and the package throws when a test imports it without a mock. The root layout gives the
 // composition root `DeviceKeyValueStore` (#188), so every router test imports it.
