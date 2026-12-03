@@ -155,6 +155,8 @@ export class GameEngine<
   // at its old position, and a retry draws the same piece.
   // The rules change their copy in place (classes.md decision 7), and a `Resolution` holds
   // no state. So the engine keeps the copy that it gave to the rules as the next state.
+  // Source: AI (Claude Code) wrote this turn cycle. The record names no outside source
+  // (AI_USAGE.md, row of 2026-11-04, #71).
   tryPlay(move: TMove): Resolution {
     const state = this.started();
     this.current.checkAcceptsMove();

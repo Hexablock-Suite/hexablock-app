@@ -10,6 +10,8 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 // Rotation uses triangle coordinates (x, y, z): x + y + z is 1 for an up triangle
 // and 2 for a down triangle. The lattice cell (i, j) holds the up triangle
 // (col 2i + j, row j) = (i, j, 1 - i - j) and the down triangle on its right = (i + 1, j, 1 - i - j).
+// Source: AI (Claude Code) wrote these triangle coordinates and the rotation of `turned()`.
+// The record names no outside source (AI_USAGE.md, row of 2026-11-09, #160).
 type Cube = readonly [number, number, number];
 
 // A triangle at (col, row) points up when col + row is even, and down when it is odd.
