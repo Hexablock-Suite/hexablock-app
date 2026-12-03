@@ -4,7 +4,7 @@ import type { Cloneable } from '../domain/engine/cloneable';
 import type { GameEngine } from '../domain/engine/turn/game-engine';
 import type { LevelId } from '../domain/progress/level-id';
 
-// Adapter of the `GameRepository` port: the repository of the game aggregate
+// Adapter of the `GameRepository` port: the repository of the running game
 // (classes.md decisions 10 and 52, issue #162). It keeps zero or one root in memory, with the
 // played copy of that game (#523).
 // The composition root builds one repository for each registered game, so two games

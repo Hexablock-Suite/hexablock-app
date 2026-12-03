@@ -23,10 +23,10 @@ export interface PlayedCopies {
   playedCopyOf(levelId: LevelId | undefined): PlayedCopy | undefined;
 }
 
-// Output port and repository of the game aggregate (classes.md decisions 10 and 52).
-// It saves and gives back the whole aggregate root, `GameEngine` (decision 26), and it keeps
+// Output port and repository of the running game (classes.md decisions 10 and 52).
+// It saves and gives back the whole root, `GameEngine` (decision 26), and it keeps
 // the played copy of that game next to it.
-// No internal entity of the aggregate has a repository.
+// No part of the game has a repository.
 // The game use cases ask only for the running game, so the port has no search by a match id.
 // `InMemoryGameRepository` in layer 3 implements it and keeps both in memory.
 export interface GameRepository<

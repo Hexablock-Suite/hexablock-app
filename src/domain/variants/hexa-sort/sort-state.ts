@@ -146,7 +146,7 @@ export class SortSnapshot<TCoord> extends BoardSnapshot<ColorStack, TCoord> {
 }
 
 // The state of one Hexa Sort game (classes.md, Hexa Sort view).
-// It is an entity inside the `GameEngine` aggregate (classes.md decisions 7 and 26).
+// It is a part of `GameEngine` with its own identity (classes.md decisions 7 and 26).
 // Its identity is its own `GameStateId`, and `equals()` compares only that identity.
 // It also keeps the `MatchId` of its game, and `belongsTo()` reads it.
 // It changes only through `placeStack()`, `moveRun()`, `clearStack()`,

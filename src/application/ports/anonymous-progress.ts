@@ -2,8 +2,8 @@ import type { GameId } from '../../domain/shared/game-id';
 import type { ProgressOwner } from './progress-owner';
 
 // The anonymous space of the local progress (D27, issue #46, classes.md decision 66): the progress
-// that the player saves with no account. It is a second role of the one repository of the progress
-// aggregate, `LocalProgressRepository`, so `SaveProgress` and `ListLevels` do not see it (ISP).
+// that the player saves with no account. It is a second role of the one progress
+// repository, `LocalProgressRepository`, so `SaveProgress` and `ListLevels` do not see it (ISP).
 // `Login`, `Register` and `SyncProgress` merge it into the progress of the account. So the
 // progress merges into the first account that signs in.
 export interface AnonymousProgress {

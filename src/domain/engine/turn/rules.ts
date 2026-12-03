@@ -18,7 +18,7 @@ export interface IGameRules<TMove, TState> {
 // Template Method (D13, classes.md decision 21). `playTurn()` fixes the order of the turn.
 // Each variant rules class extends this class and writes the abstract steps.
 // The steps are protected, so only the template method calls them (issue #413).
-// The state is an entity, so `apply()` changes it in place and returns the same object.
+// The state has identity, so `apply()` changes it in place and returns the same object.
 export abstract class BaseGameRules<TMove, TState> implements IGameRules<TMove, TState> {
   playTurn(state: TState, move: TMove): Resolution {
     if (!this.isValid(state, move)) return Resolution.rejected();

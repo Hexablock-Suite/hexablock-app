@@ -118,7 +118,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
   Since #501 no box carries `«aggregate root»`, `«entity»` or `«domain event»` (option C of #497).
   Option C removes the three marks above only, and it keeps `«value object»`.
   `«factory»` and `«repository»` are not in that list: each one names the job of a class that creates objects or saves them, and the statement uses both words (the Abstract Factory of §3.3 and the repositories of §3.4).
-  `«value object»` stays until the professor answers the question of #497 (Martin Fowler, bliki «ValueObject»).
+  `«value object»` stays until the professor answers C8 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md), the question of #497 (Martin Fowler, bliki «ValueObject»).
   `GameEngine` carries no role label: the text of view 1 names it the Facade of a game (statement §3.3, decision 26).
   A factory box carries `«factory»`, next to `«interface»` on an interface such as `GeometryFactory`, and no role label: the title of its frame names its design pattern, for example `HexGeometry` in the `ABSTRACT FACTORY` frame of view 6.
   A repository port carries `«repository»` next to `«port»`, and a repository adapter carries `«repository»` only.
