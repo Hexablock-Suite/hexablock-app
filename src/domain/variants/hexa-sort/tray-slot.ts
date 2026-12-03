@@ -1,3 +1,5 @@
+import type { ValueReceiver } from '../../shared/value-receiver';
+
 // The place of one stack in the Hexa Sort tray, from 0 (issue #353).
 // A `PlaceStack` names the stack that it places with it (classes.md decision 43).
 // It is a value object: it never changes, and two slots are equal when their indexes are equal.
@@ -5,7 +7,7 @@
 // so the rules and the state never check the index again. A negative zero is stored as 0.
 // The object is frozen, so no caller writes the index.
 // The index is private, and no operation returns it. The slot finds its stack in a tray,
-// and it builds the error that names its index.
+// it builds the error that names its index, and it delivers the index to an adapter of the edge.
 export class TraySlot {
   private constructor(private readonly index: number) {
     Object.freeze(this);
@@ -16,6 +18,12 @@ export class TraySlot {
       throw new RangeError(`A tray slot needs a whole number of 0 or more, not ${index}.`);
     }
     return new TraySlot(index === 0 ? 0 : index);
+  }
+
+  // Gives the index to `receiver`. It returns nothing.
+  // Only an adapter of the edge calls it, to save a move (#531, rule R-no-delivery-call).
+  deliverTo(receiver: ValueReceiver<number>): void {
+    receiver.receive(this.index);
   }
 
   // Two slots are equal when they hold the same index.

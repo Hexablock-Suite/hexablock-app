@@ -25,7 +25,7 @@ export interface PlayReceiver<TMove> {
 // The one entry of one game, a Facade (statement §3.3, classes.md decision 26).
 // Its `MatchId` is its identity, and the id never changes.
 // `GameFactory` gives each new game the id of a generator. `gameId` only names the variant.
-// Eight public methods change a game:
+// Nine public methods change a game:
 // - `start()` runs in any phase, with a first state of the same match.
 //   It puts the game in the playing phase and clears the history.
 // - `tryPlay()` runs on a started game, only while `currentPhase().canPlay()` is true.
@@ -35,6 +35,7 @@ export interface PlayReceiver<TMove> {
 // - `resume()` runs at any time. It puts a paused game back in the playing phase.
 // - `takeEvents()` runs at any time. It empties the recorded events.
 // - `replay()` runs on a new game, with no accepted action yet (#530).
+// - `goOnFrom()` runs on a started game. It moves only the clock of a timed game (#531).
 // `snapshot()` returns the photo of the state, which is immutable,
 // so no caller changes the game through it (classes.md decision 34).
 // The engine depends only on the interfaces of the rules and the scoring (Strategy, D1).
@@ -219,6 +220,21 @@ export class GameEngine<
   // Only the repository of the edge that saves the game calls it (rule R-no-delivery-call).
   deliverTo(receiver: PlayReceiver<TMove>): void {
     receiver.receive(this.draw, Object.freeze([...this.actions]));
+  }
+
+  // Makes the clock of a timed game go on from `time` (#531). A continued game takes the time
+  // of its saved game with it, after `replay()`, so the time of the replay and the time between
+  // leaving and continuing do not count. A game with no timer ignores it, and so does a timer
+  // that does not run.
+  goOnFrom(time: ElapsedTime): void {
+    this.started();
+    this.timer?.goOnFrom(time);
+  }
+
+  // True when the game has an accepted action and has not ended, so a player can leave it and
+  // continue it (#531). A paused game counts, because it can play again after a resume.
+  isInProgress(): boolean {
+    return this.actions.length > 0 && this.current.resume().canPlay();
   }
 
   // The events that the game recorded since the last call, in their order.

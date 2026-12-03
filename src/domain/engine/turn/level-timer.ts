@@ -16,6 +16,8 @@ import type { ITimed } from './timed';
 // `GameFactory` gives the same timer to the root and to the decorator, and the root reads
 // the time of play in `elapsedTime()` (issue #234).
 // The timer keeps each reading of the clock as a `ClockReading` (issue #238).
+// A continued game gives the timer the time of its saved game, and the timer counts from there
+// (issue #531).
 export class LevelTimer implements ITimed {
   private startedAt: ClockReading | undefined;
   private stoppedAt: ClockReading | undefined;
@@ -23,6 +25,8 @@ export class LevelTimer implements ITimed {
   private pausedAt: ClockReading | undefined;
   // The sum of the paused spans that ended.
   private pausedFor = ElapsedTime.ofMs(0);
+  // The time of play before the reading of `startedAt`.
+  private carried = ElapsedTime.ofMs(0);
 
   constructor(
     private readonly identity: LevelTimerId,
@@ -61,6 +65,17 @@ export class LevelTimer implements ITimed {
     this.pausedAt = undefined;
   }
 
+  // Sets the time of play to `time`: the timer counts from the reading of now, and the readings
+  // before it no longer count. A timer that has not started, that has stopped or that is paused
+  // ignores the call.
+  goOnFrom(time: ElapsedTime): void {
+    if (this.startedAt === undefined || this.stoppedAt !== undefined) return;
+    if (this.pausedAt !== undefined) return;
+    this.startedAt = this.clock.now();
+    this.pausedFor = ElapsedTime.ofMs(0);
+    this.carried = time;
+  }
+
   // The time of play as an `ElapsedTime`: a whole number of milliseconds of 0 or more.
   // `ClockReading.elapsedSince()` gives the time between the start and the stop,
   // or between the start and now while the game goes on.
@@ -73,7 +88,7 @@ export class LevelTimer implements ITimed {
       this.pausedAt === undefined
         ? this.pausedFor
         : this.pausedFor.plus(end.elapsedSince(this.pausedAt));
-    return end.elapsedSince(this.startedAt).minus(paused);
+    return this.carried.plus(end.elapsedSince(this.startedAt).minus(paused));
   }
 
   // The reading where the time of play ends: the stop, or now while the game goes on.

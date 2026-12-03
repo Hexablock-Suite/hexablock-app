@@ -1,4 +1,5 @@
 import { TopologyId } from '../shared/topology-id';
+import type { ValueReceiver } from '../shared/value-receiver';
 import type { ILevelBuilder } from './level-builder';
 import { LevelId } from './level-id';
 
@@ -66,6 +67,30 @@ export class LevelDefinition {
   // its topology, then a new copy of its section, and then it asks the builder for the level.
   buildWith<TLevel>(builder: ILevelBuilder<TLevel>): TLevel {
     return builder.withTopology(this.topology).withSection(JSON.parse(this.section)).build();
+  }
+
+  // Gives the parts that `of()` takes to `receiver`, with the level id and the topology as value
+  // objects and a new copy of the section. It returns nothing. Only an adapter of the edge calls
+  // it, to save the copy that the player played (#531, rule R-no-delivery-call), and `of()`
+  // builds the definition again from the saved parts.
+  deliverTo(
+    receiver: ValueReceiver<
+      readonly [
+        levelId: LevelId,
+        order: number,
+        version: number,
+        topology: TopologyId,
+        section: unknown,
+      ]
+    >,
+  ): void {
+    receiver.receive([
+      this.id,
+      this.order,
+      this.version,
+      this.topology,
+      JSON.parse(this.section) as unknown,
+    ]);
   }
 
   // The id of the level. The list of levels names each level with it, and the progress
