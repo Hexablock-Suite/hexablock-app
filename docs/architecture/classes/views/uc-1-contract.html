@@ -87,7 +87,9 @@
           reads the engine Clock before and after the call (#343). Logger takes a UseCaseLogEntry
           with the use case name, the outcome, the duration of the call, the error and the failed
           deliveries of a success, and the adapter writes the text. Each aspect box carries the
-          stereotype «aspect», and UseCaseAspect carries «abstract» «aspect» (#345).
+          stereotype «aspect», and UseCaseAspect carries «abstract» «aspect» (#345). Since #529 the
+          UseCaseLogEntry also carries the failed write of a saved game that a success holds, in
+          saveFailure.
         </desc>
         <defs>
           <marker
@@ -572,7 +574,7 @@
           x="760"
           y="568"
           width="240"
-          height="136"
+          height="152"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -615,6 +617,9 @@
         </text>
         <text x="776" y="696" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + failedDeliveries: UseCaseError [*]
+        </text>
+        <text x="776" y="712" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + saveFailure: UseCaseError [0..1]
         </text>
 
         <!-- Class: SyncProgress (a use case of the code, #46, decision 66; view 3.3 details its ports) -->

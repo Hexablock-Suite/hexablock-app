@@ -89,6 +89,9 @@
           GameEndListener, which ResultPresenter implements (#180). ResultPresenter keeps the
           UseCase port of FinishGame, which saves the result (#518, flow 2). Since #292
           MergeControls also play a slide with a swipe on the board and, on the web, with a key.
+          Since #529 GamePresenter of a game with no levels also keeps the UseCase port of
+          EndSavedGame as endSavedGame: after each successful start it calls it and runs the pending
+          sync of the left score.
         </desc>
         <defs>
           <marker
@@ -390,7 +393,7 @@
         <!-- GamePresenter keeps the UseCase input port it receives as applyMove: use with role and multiplicity, down from layer 3 to layer 2 -->
         <line
           x1="528"
-          y1="1060"
+          y1="1076"
           x2="528"
           y2="1332"
           stroke="#5b6873"
@@ -1058,7 +1061,7 @@
           x="336"
           y="876"
           width="424"
-          height="184"
+          height="200"
           rx="6"
           fill="rgba(15,111,116,0.05)"
           stroke="#0f6f74"
@@ -1067,7 +1070,7 @@
         <rect x="336" y="876" width="424" height="40" rx="6" fill="rgba(15,111,116,0.10)" />
         <rect x="336" y="908" width="424" height="8" fill="rgba(15,111,116,0.10)" />
         <line x1="336" y1="916" x2="760" y2="916" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="336" y1="972" x2="760" y2="972" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <line x1="336" y1="988" x2="760" y2="988" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text
           x="548"
           y="901"
@@ -1088,8 +1091,8 @@
         <text x="352" y="964" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - ended: GameEndListener [0..1]
         </text>
-        <text x="352" y="988" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + onStart(levelId: LevelId [0..1]): Promise&lt;void&gt;
+        <text x="352" y="980" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - endSavedGame: UseCase&lt;EndSavedGameRequest, EndedSavedGame&gt; [0..1]
         </text>
         <text
           x="352"
@@ -1098,7 +1101,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + onMove(intent: TIntent): Promise&lt;void&gt;
+          + onStart(levelId: LevelId [0..1]): Promise&lt;void&gt;
         </text>
         <text
           x="352"
@@ -1107,7 +1110,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + onUndo(): Promise&lt;void&gt;
+          + onMove(intent: TIntent): Promise&lt;void&gt;
         </text>
         <text
           x="352"
@@ -1116,11 +1119,20 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + onRedo(): Promise&lt;void&gt;
+          + onUndo(): Promise&lt;void&gt;
         </text>
         <text
           x="352"
           y="1052"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + onRedo(): Promise&lt;void&gt;
+        </text>
+        <text
+          x="352"
+          y="1068"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1131,7 +1143,7 @@
         <!-- GamePresenter keeps the GameEndListener it receives as ended: use with role and multiplicity (#180) -->
         <line
           x1="428"
-          y1="1060"
+          y1="1076"
           x2="428"
           y2="1112"
           stroke="#5b6873"
