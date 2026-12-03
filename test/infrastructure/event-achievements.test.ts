@@ -2,6 +2,7 @@
 import { AchievementCounterListener } from '../../src/adapters/achievement-counter-listener';
 import { GameEventBus } from '../../src/adapters/game-event-bus';
 import { LocalAchievementCounterRepository } from '../../src/adapters/local-achievement-counter-repository';
+import { CountMoveEvent } from '../../src/application/achievements/count-move-event';
 import type { AchievementSummary } from '../../src/application/achievements/list-achievements';
 import { ApplyMove } from '../../src/application/game/apply-move';
 import type { Result } from '../../src/application/result';
@@ -28,15 +29,21 @@ import {
 
 // Issue #364 (part 4 of #277): the four achievements of the move events. A game plays through
 // `ApplyMove` and one `GameEventBus` with `AchievementCounterListener`, which saves the counters
-// over the store, as the composition root wires them. The root lists the achievements over the
+// over the store through `CountMoveEvent` (#557), as the composition root wires them. The root lists the achievements over the
 // same store. A new root over the same store is a restart of the app: it builds the repositories
 // and `ListAchievements` again, and the store keeps what the listener saved.
+
+// A local store that refuses every write, as a full disk does.
+class RefusingStore extends InMemoryKeyValueStore {
+  override set(): Promise<void> {
+    return Promise.reject(new Error('The store refuses the write.'));
+  }
+}
 
 // A bus with the listener of the counters over `store`.
 function counting(store: InMemoryKeyValueStore) {
   const listener = new AchievementCounterListener(
-    new LocalAchievementCounterRepository(store),
-    new RecordingLogger(),
+    new CountMoveEvent(new LocalAchievementCounterRepository(store)),
   );
   const bus = new GameEventBus();
   bus.subscribe(listener);
@@ -115,6 +122,46 @@ const oneSortGoal = () => ({
 });
 
 describe('CompositionRoot achievements of the move events', () => {
+  // Issue #557 (ACH-10): the root gives its listener `CountMoveEvent` inside `LoggingAspect`. A Sort turn
+  // plays through `ApplyMove` and the bus of the root, and the store refuses the write of its goal.
+  // The move stays a success, and the log of the root gets one entry for the failed save.
+  it('should_keep_the_move_successful_and_log_one_entry_when_the_counter_store_refuses_the_write', async () => {
+    const subscribe = jest.spyOn(GameEventBus.prototype, 'subscribe');
+    try {
+      const store = new RefusingStore();
+      const logger = new RecordingLogger();
+      new CompositionRoot({ clock: new ManualClock(), logger, store });
+      const bus = subscribe.mock.contexts[0] as GameEventBus;
+      const listener = subscribe.mock.calls[0][0] as AchievementCounterListener;
+      const games = new MemoryGameRepository();
+      const turn = oneSortGoal();
+      games.replace(turn.engine as never);
+
+      const result = await new ApplyMove(games, bus).execute({ move: turn.move });
+      await listener.saved();
+
+      expect(valueOf(result).failedDeliveries).toBeUndefined();
+      expect(
+        logger.entries.map(({ useCase, outcome, error }) => ({
+          useCase,
+          outcome,
+          code: error?.code,
+          message: error?.message,
+        })),
+      ).toEqual([
+        {
+          useCase: 'CountMoveEvent',
+          outcome: 'failure',
+          code: 'save-failed',
+          message: 'The store refuses the write.',
+        },
+      ]);
+      await expect(store.get('achievement-counters:hexa-sort')).resolves.toBeUndefined();
+    } finally {
+      subscribe.mockRestore();
+    }
+  });
+
   it('should_complete_clear_3_lines_at_once_and_keep_it_after_a_restart_when_a_placement_clears_3_lines', async () => {
     const store = new InMemoryKeyValueStore();
     const fewer = twoLines();
