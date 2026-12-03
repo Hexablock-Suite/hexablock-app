@@ -90,7 +90,9 @@
           timed game in TimedRulesDecorator, gives the same timer to the root and creates the
           started GameEngine. GameEnded keeps the MatchId, the Outcome and the final Score, a value
           object, GameEvent keeps the GameId, and the fields are private: a listener asks
-          isVictory() or receives the data through deliverTo().
+          isVictory() or receives the data through deliverTo(). ChooseLevelCopies, a service of
+          layer 1, uses LevelDefinition: it chooses the copy of each level from the bundled and the
+          backend copies by the rule of DS-11 (decision 68, #564).
         </desc>
         <defs>
           <marker
@@ -741,6 +743,26 @@
         >
           BUILDWITH()
         </text>
+        <!-- ChooseLevelCopies chooses from the bundled and the backend LevelDefinition copies: use with a verb (decision 68, #564) -->
+        <path
+          d="M 760 748 V 620 H 412"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#factory-open)"
+        />
+        <rect x="578.5" y="614" width="43" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="600"
+          y="623"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          CHOOSES
+        </text>
         <!-- Class: LevelDefinition (value object, director of the builder, decision 24). The version and replaces() compare two copies; ChooseLevelCopies applies DS-11 (decision 68, #48, #564). -->
         <rect
           x="52"
@@ -839,6 +861,50 @@
         <text x="68" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: LevelDefinition): boolean
         </text>
+        <!-- Class: ChooseLevelCopies (service of layer 1, decisions 52 and 68, #564). It chooses the copy of each level by the rule of DS-11. -->
+        <rect
+          x="496"
+          y="748"
+          width="488"
+          height="108"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="496" y1="796" x2="984" y2="796" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="740"
+          y="766"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «service»
+        </text>
+        <text
+          x="740"
+          y="784"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ChooseLevelCopies
+        </text>
+        <text x="512" y="812" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + choose(bundled: readonly LevelDefinition[], backend: readonly
+        </text>
+        <text x="523" y="828" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          LevelDefinition[], unavailableOnBackend: readonly LevelId[]):
+        </text>
+        <text x="523" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          { levels: LevelDefinition[]; unavailable: LevelId[] }
+        </text>
+
         <!-- Class: ILevelBuilder (interface of the Builder: only «interface», decision 23) -->
         <rect
           x="52"
