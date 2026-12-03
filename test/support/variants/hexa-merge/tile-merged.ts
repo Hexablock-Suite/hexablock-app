@@ -5,6 +5,7 @@ import {
   TileMerged,
   type TileMergedReceiver,
 } from '../../../../src/domain/variants/hexa-merge/tile-merged';
+import type { IMergeable } from '../../../../src/domain/variants/hexa-merge/mergeable';
 
 // Reads a `TileMerged` event as a listener of the edge does. It exists only in test/.
 // The event keeps its fields private and delivers them to a receiver (issue #361).
@@ -32,7 +33,9 @@ class RecordingTileMergedReceiver<TCell> implements TileMergedReceiver<TCell> {
 // The data that a `TileMerged` event delivers to one receiver. Another event throws,
 // and so does an event that delivers its data no time or more than one time.
 // A test may ask the class of an event. Production code never does (issue #233).
-export function tileMergedDataOf<TCell>(event: GameEvent): TileMergedData<TCell> {
+export function tileMergedDataOf<TCell extends IMergeable<TCell>>(
+  event: GameEvent,
+): TileMergedData<TCell> {
   if (!(event instanceof TileMerged)) throw new Error('The event is not a TileMerged.');
   const receiver = new RecordingTileMergedReceiver<TCell>();
   (event as TileMerged<TCell>).deliverTo(receiver);
