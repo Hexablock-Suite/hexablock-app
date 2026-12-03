@@ -819,12 +819,12 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; C
 
 | Project    | Folders                                                                                             | Files | Tests | Script               |
 | ---------- | --------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 190   | 2029  | `pnpm test:behavior` |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 191   | 2049  | `pnpm test:behavior` |
 | `ui`       | `test/app/`, `test/infrastructure/ui/`, `test/infrastructure/board/`                                | 20    | 118   | `pnpm test:ui`       |
 | `gates`    | `test/gates/`, `test/docs/`                                                                         | 9     | 91    | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 2     | 17    | none                 |
 
-The counts are from the merge of #580 with main `b3a18d6` on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 2255 tests, one of them skipped. The three app projects hold 219 files and 2238 tests. #580 deleted the gate and document tests that no rule level asks for, so the projects `gates` and `contract` are smaller than before. Update the table when a change adds or deletes tests.
+The counts are from the merge of #580 with main `ebd3a55` on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 2275 tests, one of them skipped. The three app projects hold 220 files and 2258 tests. #580 deleted the gate and document tests that no rule level asks for, so the projects `gates` and `contract` are smaller than before. Update the table when a change adds or deletes tests.
 
 Contract tests ([Pact](https://docs.pact.io/)) run inside `pnpm test`. The consumer tests call the real API client against a Pact mock server and write `pacts/hexablock-app-hexablock-api.json`, which is committed. The backend CI verifies that file from this repository's `main`. The interactions of the account (#45) declare provider states, so `pnpm contract:verify` sets up each state through the state-change endpoint of hexablock-api #151. Only the provider composition of the API mounts that endpoint: start it in hexablock-api with `PORT=3001 node --env-file=.env.example scripts/contract/start-provider.js`. Against a running backend:
 
@@ -900,7 +900,7 @@ pnpm test         # fails
 git switch main && git branch -D demo/behavior
 ```
 
-Observed result: 20 tests fail in six suites. They are the scoring suites `lines-scoring.test.ts` (7), `line-count.test.ts` (3), `streak.test.ts` (2) and `lines-factory.test.ts` (1) of `test/domain/variants/hexa-lines/`, two edge cases of `lines-rules.test.ts` that play with the real scoring, and the use case suite `test/application/lines-business-rules.test.ts` (5). The README test `test/docs/scoring-docs.test.ts` failed here too until #580 deleted it. For example, `Hexa Lines scoring › should_add_ten_points_for_the_line_when_the_first_clearing_placement_clears_one_line` expects `Score` 11 (1 cell + 10 for the line) and receives 21. Under a heavy machine load, a contract or UI test can also pass its 5 s timeout; that failure is not a part of the demo.
+Observed result: 20 tests fail in six suites. They are the scoring suites `lines-scoring.test.ts` (7), `line-count.test.ts` (3), `streak.test.ts` (2) and `lines-factory.test.ts` (1) of `test/domain/variants/hexa-lines/`, two edge cases of `lines-rules.test.ts` that play with the real scoring, and the use case suite `test/application/lines-business-rules.test.ts` (5). Before #580, a document test of the README scoring section failed here too. For example, `Hexa Lines scoring › should_add_ten_points_for_the_line_when_the_first_clearing_placement_clears_one_line` expects `Score` 11 (1 cell + 10 for the line) and receives 21. Under a heavy machine load, a contract or UI test can also pass its 5 s timeout; that failure is not a part of the demo.
 
 ## AI Usage Documentation
 
