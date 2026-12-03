@@ -144,8 +144,8 @@ export class SourceState implements BoardState<FakeCell, SquareCoord> {
 
   // Takes the next piece, and keeps the next source in place of the source.
   draw(): FakeCell {
-    const [piece, rest] = this.source.take();
-    this.source = rest;
+    const piece = this.source.nextPiece();
+    this.source = this.source.afterDraw();
     return piece;
   }
 

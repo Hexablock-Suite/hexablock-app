@@ -216,7 +216,7 @@
           x="48"
           y="424"
           width="280"
-          height="332"
+          height="364"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -256,9 +256,9 @@
         <!-- MergeTile implements IMergeable: realization with binding -->
         <line
           x1="128"
-          y1="596"
+          y1="628"
           x2="128"
-          y2="548"
+          y2="580"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -323,10 +323,10 @@
           «bind» TCell → MergeTile
         </text>
 
-        <rect x="136" y="566" width="112" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="136" y="598" width="112" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="192"
-          y="575"
+          y="607"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -338,16 +338,16 @@
 
         <!-- MergeSettings keeps its MergeTile as target: use with role and multiplicity (decision 23) -->
         <path
-          d="M 196 880 L 196 756"
+          d="M 196 880 L 196 788"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#merge-open)"
         />
-        <rect x="200" y="765" width="42" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="200" y="797" width="42" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="202"
-          y="774"
+          y="806"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -706,16 +706,16 @@
         <rect
           x="64"
           y="452"
-          width="240"
-          height="96"
+          width="264"
+          height="128"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="64" y1="508" x2="304" y2="508" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="508" x2="328" y2="508" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="184"
+          x="196"
           y="474"
           fill="#5b6873"
           font-size="8"
@@ -726,7 +726,7 @@
           «interface»
         </text>
         <text
-          x="184"
+          x="196"
           y="494"
           fill="#17212a"
           font-size="12"
@@ -737,16 +737,22 @@
           IMergeable
         </text>
         <text x="80" y="524" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + canMergeWith(other: T): boolean
+          + equals(other: T): boolean
         </text>
         <text x="80" y="540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + canMergeWith(other: T): boolean
+        </text>
+        <text x="80" y="556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + mergeWith(other: T): T
+        </text>
+        <text x="80" y="572" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + asAchievementCount(): AchievementCount
         </text>
 
         <!-- Class: MergeTile (value object) -->
         <rect
           x="64"
-          y="596"
+          y="628"
           width="264"
           height="160"
           rx="6"
@@ -754,11 +760,11 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="64" y1="644" x2="328" y2="644" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="64" y1="668" x2="328" y2="668" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="676" x2="328" y2="676" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="700" x2="328" y2="700" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="196"
-          y="614"
+          y="646"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -769,7 +775,7 @@
         </text>
         <text
           x="196"
-          y="632"
+          y="664"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -778,22 +784,22 @@
         >
           MergeTile
         </text>
-        <text x="80" y="660" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="692" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - value: number
         </text>
-        <text x="80" y="684" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canMergeWith(other: MergeTile): boolean
         </text>
-        <text x="80" y="700" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + mergeWith(other: MergeTile): MergeTile
         </text>
-        <text x="80" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + points(): Score
         </text>
-        <text x="80" y="732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="764" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="91" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="91" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ValueReceiver&lt;number&gt;): void
         </text>
 
@@ -872,7 +878,7 @@
           TCell extends IMergeable‹TCell›
         </text>
         <rect
-          x="292"
+          x="316"
           y="442"
           width="24"
           height="18"
@@ -883,7 +889,7 @@
           stroke-dasharray="4,3"
         />
         <text
-          x="304"
+          x="328"
           y="454"
           fill="#5b6873"
           font-size="8.5"

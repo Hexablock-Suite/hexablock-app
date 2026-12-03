@@ -4,6 +4,7 @@ import { Session } from '../../src/application/ports/session';
 import type { SessionStore } from '../../src/application/ports/session-store';
 import { FailureCode, Result, UseCaseError } from '../../src/application/result';
 import type { UseCase } from '../../src/application/use-case';
+import { userIdOf } from '../support/application/session-parts';
 
 // Issue #481: `SessionAspect` requires a session before a use case that needs one, and it clears
 // the session when the backend refuses the token. The app does not authorize: the backend checks
@@ -28,7 +29,7 @@ class MemorySessions implements SessionStore {
     return Promise.resolve(this.session);
   }
   owner(): Promise<string | undefined> {
-    return Promise.resolve(this.session?.userId);
+    return Promise.resolve(this.session === undefined ? undefined : userIdOf(this.session));
   }
   write(session: Session): Promise<void> {
     this.session = session;

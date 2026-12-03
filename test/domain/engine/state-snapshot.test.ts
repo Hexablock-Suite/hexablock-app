@@ -199,7 +199,7 @@ describe('the restore of a state from its photo', () => {
       photo.lastCombo(),
       photo.lastPlacedCells(),
     ]);
-    expect(json(back.pieceSource().take()[0])).toBe(json(photo.pieceSource().take()[0]));
+    expect(json(back.pieceSource().nextPiece())).toBe(json(photo.pieceSource().nextPiece()));
   });
 
   it('should_give_back_the_tray_and_the_source_when_sort_restores', () => {
@@ -234,7 +234,7 @@ describe('the restore of a state from its photo', () => {
     expect(json([back.clearedStackHeights(), back.lastPlacedAt()])).toBe(
       json([photo.clearedStackHeights(), photo.lastPlacedAt()]),
     );
-    expect(json(back.pieceSource().take()[0])).toBe(json(photo.pieceSource().take()[0]));
+    expect(json(back.pieceSource().nextPiece())).toBe(json(photo.pieceSource().nextPiece()));
   });
 
   it('should_give_back_the_tiles_and_the_tile_source_when_merge_restores', () => {
@@ -262,7 +262,7 @@ describe('the restore of a state from its photo', () => {
         photo.mergedTiles(),
       ]),
     );
-    expect(json(back.tileSource().take()[0])).toBe(json(photo.tileSource().take()[0]));
+    expect(json(back.tileSource().nextPiece())).toBe(json(photo.tileSource().nextPiece()));
   });
 
   // Issue 215: a piece source is a value. A draw replaces the source of the state,
@@ -328,9 +328,9 @@ describe('the restore of a state from its photo', () => {
     const twin = mergeFactory(5).createInitialState(MATCH_ID, OTHER_STATE, BOARD_ID);
     const photo = state.snapshot();
 
-    const drawn = [photo.tileSource().take()[0], photo.tileSource().take()[1].take()[0]];
+    const drawn = [photo.tileSource().nextPiece(), photo.tileSource().afterDraw().nextPiece()];
 
-    expect(json(drawn[0])).toBe(json(state.snapshot().tileSource().take()[0]));
+    expect(json(drawn[0])).toBe(json(state.snapshot().tileSource().nextPiece()));
     state.addNewTile();
     twin.addNewTile();
     expect(json(state.snapshot().boardCopy().occupiedCells())).toBe(
@@ -576,7 +576,7 @@ describe('the fields of a state', () => {
       // @ts-expect-error `LinesState.tray` is private.
       () => lines.tray,
       // @ts-expect-error `LinesState.source` is private.
-      () => lines.source.take(),
+      () => lines.source.nextPiece(),
       // @ts-expect-error `LinesState.streak` is private.
       () => lines.streak,
       // @ts-expect-error `LinesState.linesCleared` is private.
@@ -594,7 +594,7 @@ describe('the fields of a state', () => {
       // @ts-expect-error `SortState.board` is private.
       () => sort.board,
       // @ts-expect-error `SortState.source` is private.
-      () => sort.source.take(),
+      () => sort.source.nextPiece(),
       // @ts-expect-error `SortState.goalsNeeded` is private.
       () => sort.goalsNeeded,
       // @ts-expect-error `SortState.tray` is private.
@@ -610,7 +610,7 @@ describe('the fields of a state', () => {
       // @ts-expect-error `MergeState.board` is private.
       () => merge.board,
       // @ts-expect-error `MergeState.tiles` is private.
-      () => merge.tiles.take(),
+      () => merge.tiles.nextPiece(),
       // @ts-expect-error `MergeState.targetReached` is private.
       () => merge.targetReached,
       // @ts-expect-error `MergeState.merged` is private.

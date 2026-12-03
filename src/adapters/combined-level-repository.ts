@@ -14,8 +14,8 @@ import type { GameId } from '../domain/shared/game-id';
 // - The adapter compares no version and picks no copy (#564). It reads the two sources and gives
 //   their copies to the domain service `ChooseLevelCopies`, which holds the rule of DS-11 and
 //   drops each unavailable backend level that has a bundled copy (#307).
-// `ListLevels` orders the levels of a figure by the `order` of each copy, and its sort is
-// stable: a bundled level comes before a backend level of the same order.
+// `LevelStatus.ofFigure()` orders the levels of a figure by the `order` of each copy, and its
+// sort is stable: a bundled level comes before a backend level of the same order.
 export class CombinedLevelRepository implements LevelRepository {
   constructor(
     private readonly bundled: LevelRepository,

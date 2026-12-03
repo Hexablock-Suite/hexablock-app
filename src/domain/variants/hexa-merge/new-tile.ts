@@ -30,8 +30,8 @@ export class NewTile<TCell extends IMergeable<TCell>> {
   }
 
   // Two draws are equal when they hold the same place and equal tiles.
-  // `canMergeWith()` is true exactly for two equal tiles (§1.4).
+  // It asks `equals()` of the bound (issue #524).
   equals(other: NewTile<TCell>): boolean {
-    return this.place.equals(other.place) && this.tile.canMergeWith(other.tile);
+    return this.place.equals(other.place) && this.tile.equals(other.tile);
   }
 }

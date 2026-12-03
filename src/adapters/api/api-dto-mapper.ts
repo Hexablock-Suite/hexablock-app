@@ -38,9 +38,10 @@ export class ApiDtoMapper {
 
   // The body of the sync of `progress` (#46, DS-5): the game, the high score when the progress
   // keeps one, and the result of each level when the progress keeps one.
-  // The backend asks for the stars, the moves and the time of each result. Sort saved its results
-  // with no time before #46, so a result with no moves or no time stays out of the body and stays
-  // local. The backend keeps no score per level, so a level result sends no score.
+  // The backend keeps no score per level, so a level result sends no score.
+  // `SyncProgress` chooses the level results that go: it sends only the results that hold a time
+  // (SYN-05, #574). Each field of `LevelResultDto` is required, so a record with no moves or no
+  // time gives no result. This check only fits the DTO type.
   toSyncProgressDto(progress: GameProgress): SyncProgressDto {
     return onlyValue<SyncProgressDto>((keep) =>
       progress.deliverTo({
@@ -141,7 +142,7 @@ function highScoreOf(record: ProgressRecord): number {
 }
 
 // The level result of a record, or none when the record has no level id, no stars, no moves or no
-// time.
+// time. Each field of `LevelResultDto` is required.
 function levelResultOf(record: ProgressRecord): LevelResultDto[] {
   return onlyValue<LevelResultDto[]>((keep) =>
     record.deliverTo({

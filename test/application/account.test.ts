@@ -6,6 +6,7 @@ import {
 import type { Credentials } from '../../src/application/ports/credentials';
 import { Login } from '../../src/application/account/login';
 import { Register } from '../../src/application/account/register';
+import type { SignedIn } from '../../src/application/account/signed-in';
 import { FailureCode, type Result } from '../../src/application/result';
 import { Session } from '../../src/application/ports/session';
 import type { SessionStore } from '../../src/application/ports/session-store';
@@ -13,6 +14,7 @@ import type { UseCase } from '../../src/application/use-case';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import { GameId } from '../../src/domain/shared/game-id';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
+import { tokenOf, userIdOf } from '../support/application/session-parts';
 
 // APP-FR-12 (#45): the player signs up and signs in, and the app keeps the session.
 
@@ -30,7 +32,8 @@ class KeptSessions implements SessionStore {
   }
 
   owner(): Promise<string | undefined> {
-    return Promise.resolve(this.written.at(-1)?.userId);
+    const session = this.written.at(-1);
+    return Promise.resolve(session === undefined ? undefined : userIdOf(session));
   }
 
   write(session: Session): Promise<void> {
@@ -61,12 +64,12 @@ function gatewayOf(answer: () => Promise<Session>): AccountGateway & { calls: st
   };
 }
 
-const codeOf = (result: Result<Session>) => (result.ok ? undefined : result.error.code);
+const codeOf = (result: Result<unknown>) => (result.ok ? undefined : result.error.code);
 
 describe('Session', () => {
   it('should_keep_the_token_and_the_user_id_when_both_are_given', () => {
-    expect(SESSION.token).toBe('token-of-ada');
-    expect(SESSION.userId).toBe('0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b');
+    expect(tokenOf(SESSION)).toBe('token-of-ada');
+    expect(userIdOf(SESSION)).toBe('0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b');
     expect(Object.isFrozen(SESSION)).toBe(true);
   });
 
@@ -95,7 +98,7 @@ describe.each([
   const useCaseOf = (
     accounts: AccountGateway,
     sessions: SessionStore,
-  ): UseCase<Credentials, Session> => make(accounts, sessions);
+  ): UseCase<Credentials, SignedIn> => make(accounts, sessions);
 
   it('should_keep_the_session_and_give_it_when_the_gateway_gives_one', async () => {
     const accounts = gatewayOf(() => Promise.resolve(SESSION));
@@ -103,7 +106,7 @@ describe.each([
 
     const result = await useCaseOf(accounts, sessions).execute(ADA);
 
-    expect(result).toEqual({ ok: true, value: SESSION });
+    expect(result.ok && result.value.session).toBe(SESSION);
     expect(accounts.calls).toEqual([call]);
     expect(sessions.written).toEqual([SESSION]);
   });
@@ -186,7 +189,7 @@ describe('Login and the progress played with no account', () => {
     ).execute(ADA);
 
     expect(result.ok).toBe(true);
-    await expect(store.get(`progress:${SESSION.userId}:hexa-fit`)).resolves.toBe(ANONYMOUS);
+    await expect(store.get(`progress:${userIdOf(SESSION)}:hexa-fit`)).resolves.toBe(ANONYMOUS);
     await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
   });
 

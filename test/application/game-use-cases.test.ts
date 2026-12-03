@@ -227,7 +227,7 @@ async function playNoMove<
   return { ok, before, after: runningGameOf(games) };
 }
 
-// A Sort factory whose first state gets a source that throws in `take()`.
+// A Sort factory whose first state gets a source that throws in `nextPiece()` and `afterDraw()`.
 // A `SortLevel` holds only data, and the source that `SortFactory` builds from it never throws
 // on the first draw. So this double gives `SortState.start()` a broken source itself.
 function sortFactoryWithFailingSource(): IVariantFactory<
@@ -241,7 +241,10 @@ function sortFactoryWithFailingSource(): IVariantFactory<
   const pieces = new FixedListPieceSource([stack('red')]);
   const source: IPieceSource<ColorStack> = {
     hasNext: () => pieces.hasNext(),
-    take: () => {
+    nextPiece: () => {
+      throw new RangeError('The level source cannot be read.');
+    },
+    afterDraw: () => {
       throw new RangeError('The level source cannot be read.');
     },
     [Symbol.iterator]: () => pieces[Symbol.iterator](),

@@ -66,7 +66,7 @@
         result
       </h1>
       <svg
-        viewBox="0 0 1240 1532"
+        viewBox="0 0 1240 1548"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flowsave-title flowsave-desc"
@@ -79,17 +79,20 @@
           that runs after each save (#46, D27). In layer 4, VictoryScreen shows the view model of
           ResultPresenter, and ApiClient, the driver, implements the ProgressApi transport interface
           of layer 3 (decision 22). In layer 3, GamePresenter gives the last MoveResult to
-          ResultPresenter, which builds the GameResult and uses the UseCase input ports of
-          SaveProgress and SyncProgress. LocalProgressRepository keeps KeyValueStore, SessionStore
-          and one queue per key, and implements the ProgressRepository and AnonymousProgress ports.
-          ApiProgressGateway keeps ApiDtoMapper and ProgressApi and implements the ProgressGateway
-          port. SessionManager implements the SessionStore port. In layer 2, SaveProgress implements
-          UseCase and keeps ProgressRepository, IProgressModel and the GameId of its game.
-          SyncProgress implements UseCase and keeps SessionStore, ProgressRepository,
-          AnonymousProgress and ProgressGateway, and creates the ProgressOwner of the session. The
-          three progress ports take that owner explicitly. In layer 1, IProgressModel records a
-          GameResult in the GameProgress, and SyncProgress merges a progress into it with
-          mergeWith(). Every dependency between layers points down.
+          ResultPresenter, which keeps the UseCase input port of FinishGame and runs the pending
+          sync that FinishGame hands back (#518). LocalProgressRepository keeps KeyValueStore,
+          SessionStore and one queue per key, and implements the ProgressRepository and
+          AnonymousProgress ports. ApiProgressGateway keeps ApiDtoMapper and ProgressApi and
+          implements the ProgressGateway port. SessionManager implements the SessionStore port. In
+          layer 2, FinishGame implements UseCase, builds the GameResult and keeps the UseCase input
+          ports of SaveProgress, ListLevels and SyncProgress. SaveProgress implements UseCase and
+          keeps ProgressRepository, IProgressModel and the GameId of its game. SyncProgress
+          implements UseCase and keeps SessionStore, ProgressRepository, AnonymousProgress and
+          ProgressGateway, and gets the ProgressOwner of the session with owner() (#520). The three
+          progress ports take that owner explicitly. In layer 1, IProgressModel records a GameResult
+          in the GameProgress, and SyncProgress merges a progress into it with mergeWith() and sends
+          its withTimedResultsOnly(), the progress with only the level results that hold a time
+          (#574). Every dependency between layers points down.
         </desc>
         <defs>
           <marker
@@ -187,7 +190,7 @@
           x="24"
           y="1072"
           width="1192"
-          height="244"
+          height="260"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -221,7 +224,7 @@
           stroke-width="1"
           marker-end="url(#flowsave-open)"
         />
-        <!-- ResultPresenter keeps the UseCase input ports of SaveProgress and SyncProgress in useCases: use, down from layer 3 to layer 2, along the left side of the zones -->
+        <!-- ResultPresenter keeps the UseCase input port of FinishGame as finishGame (#518): use with role and multiplicity, down from layer 3 to layer 2, along the left side of the zones -->
         <path
           d="M40 410 H32 V620 H60"
           fill="none"
@@ -287,7 +290,7 @@
           stroke-width="1"
           marker-end="url(#flowsave-open)"
         />
-        <!-- SyncProgress creates the ProgressOwner of the session with ProgressOwner.of(): use with a verb, inside layer 2 (#46, decision 66) -->
+        <!-- SyncProgress gets the ProgressOwner of the session with Session.owner(): use with a verb, inside layer 2 (#46, #520, decision 66) -->
         <path
           d="M708 800 V776 H960 V732"
           fill="none"
@@ -390,7 +393,7 @@
         />
         <!-- IProgressModel takes a GameResult: use -->
         <path
-          d="M120 1196 V1294 H900 V1284"
+          d="M120 1196 V1310 H900 V1284"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -441,7 +444,7 @@
           anonymous
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="962" y="746" width="45.8" height="12" rx="2" fill="#efe7f8" />
+        <rect x="962" y="746" width="28.1" height="12" rx="2" fill="#efe7f8" />
         <text
           x="964"
           y="755"
@@ -451,7 +454,7 @@
           text-anchor="start"
           letter-spacing="0.06em"
         >
-          CREATES
+          GETS
         </text>
         <rect x="279.0" y="275" width="35.0" height="12" rx="2" fill="#e2ebf8" />
         <text
@@ -477,17 +480,17 @@
           ended
           <tspan font-weight="600">0..1</tspan>
         </text>
-        <rect x="42.0" y="531" width="186.2" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="42.0" y="531" width="60" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="44"
           y="540"
-          fill="#7d8a94"
+          fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
-          letter-spacing="0.06em"
         >
-          SAVEPROGRESSOF() · SYNCPROGRESS()
+          finishGame
+          <tspan font-weight="600">1</tspan>
         </text>
         <rect x="721.0" y="850" width="52.1" height="12" rx="2" fill="#efe7f8" />
         <text
@@ -585,10 +588,10 @@
         >
           RECORDS
         </text>
-        <rect x="478.0" y="1295" width="35.0" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="478.0" y="1311" width="35.0" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="480"
-          y="1304"
+          y="1320"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -631,16 +634,16 @@
         </text>
         <!-- GameProgress keeps zero or one ProgressRecord as its high score -->
         <path
-          d="M 640 1268 L 640 1288 L 1100 1288 L 1100 1184"
+          d="M 640 1284 L 640 1304 L 1100 1304 L 1100 1184"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#flowsave-open)"
         />
-        <rect x="1027" y="1289" width="71" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="1027" y="1305" width="71" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="1096"
-          y="1298"
+          y="1314"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -651,16 +654,16 @@
         </text>
         <!-- GameProgress keeps the ProgressRecord of each level -->
         <path
-          d="M 600 1268 L 600 1308 L 1180 1308 L 1180 1184"
+          d="M 600 1284 L 600 1324 L 1180 1324 L 1180 1184"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#flowsave-open)"
         />
-        <rect x="1121" y="1295" width="57" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="1121" y="1311" width="57" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="1176"
-          y="1304"
+          y="1320"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -823,10 +826,10 @@
         <line x1="40" y1="340" x2="340" y2="340" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <line x1="40" y1="380" x2="340" y2="380" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="56" y="356" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - useCases: ResultUseCases
+          - finishGame: UseCase‹FinishGameRequest,
         </text>
-        <text x="56" y="372" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          saves the result, then syncs it
+        <text x="72" y="372" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          FinishedGame›
         </text>
         <text x="56" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + onFinish(response: MoveResult): Promise&lt;void&gt;
@@ -1258,6 +1261,58 @@
         >
           ProgressOwner
         </text>
+        <!-- FinishGame implements UseCase: realization (#518) -->
+        <path
+          d="M300 692 V672"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#flowsave-triangle)"
+        />
+        <!-- Class: FinishGame (use case, #518): it keeps the UseCase ports of SaveProgress, ListLevels and SyncProgress as attributes -->
+        <rect
+          x="160"
+          y="692"
+          width="196"
+          height="96"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="258"
+          y="708"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «use case»
+        </text>
+        <text
+          x="258"
+          y="724"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          FinishGame
+        </text>
+        <line x1="160" y1="732" x2="356" y2="732" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="168" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - saveProgressOf: SaveProgressOf
+        </text>
+        <text x="168" y="764" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - listLevels: UseCase
+        </text>
+        <text x="168" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - syncProgress: UseCase [0..1]
+        </text>
         <!-- Class: SaveProgress (focal, use case) -->
         <rect
           x="40"
@@ -1539,7 +1594,7 @@
           x="400"
           y="1108"
           width="320"
-          height="160"
+          height="176"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1611,6 +1666,15 @@
           font-family="'IBM Plex Mono', monospace"
         >
           + mergeWith(other: GameProgress): void
+        </text>
+        <text
+          x="416"
+          y="1276"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + withTimedResultsOnly(): GameProgress
         </text>
         <!-- Class: GameResult (value object, request model, private fields) -->
         <rect
@@ -1784,18 +1848,18 @@
         <!-- Footnote -->
         <text
           x="24"
-          y="1344"
+          y="1360"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
           One saved result, top to bottom: GamePresenter gives the last MoveResult to
-          ResultPresenter, which builds the GameResult and calls SaveProgress through the UseCase
-          port (#180).
+          ResultPresenter, which calls FinishGame; FinishGame builds the GameResult and calls
+          SaveProgress through the UseCase port (#180, #518).
         </text>
         <text
           x="24"
-          y="1360"
+          y="1376"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1806,7 +1870,7 @@
         </text>
         <text
           x="24"
-          y="1376"
+          y="1392"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1817,28 +1881,29 @@
         </text>
         <text
           x="24"
-          y="1392"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          After a save, ResultPresenter calls SyncProgress (#46). With a session, its user is the
-          owner: it merges the anonymous progress into the owner, sends the progress through
-          ProgressGateway, and through update() merges
-        </text>
-        <text
-          x="24"
           y="1408"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          the answer with GameProgress.mergeWith() (DS-12). ApiProgressGateway, an Adapter, sends
-          POST /v1/progress through ProgressApi, which ApiClient implements (decisions 22 and 66).
+          After a save, ResultPresenter runs the pending sync that FinishGame hands back (#46,
+          #518). With a session, SyncProgress merges the anonymous progress into its owner, sends
+          the progress through ProgressGateway,
         </text>
         <text
           x="24"
           y="1424"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          and through update() merges the answer with GameProgress.mergeWith() (DS-12).
+          ApiProgressGateway, an Adapter, sends POST /v1/progress through ProgressApi, which
+          ApiClient implements (decisions 22 and 66).
+        </text>
+        <text
+          x="24"
+          y="1440"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1850,15 +1915,15 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1452"
+          y1="1468"
           x2="1216"
-          y2="1452"
+          y2="1468"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1470"
+          y="1486"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1868,9 +1933,9 @@
         </text>
         <line
           x1="24"
-          y1="1488"
+          y1="1504"
           x2="52"
-          y2="1488"
+          y2="1504"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -1878,7 +1943,7 @@
         />
         <text
           x="60"
-          y="1491"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1887,16 +1952,16 @@
         </text>
         <line
           x1="144"
-          y1="1488"
+          y1="1504"
           x2="172"
-          y2="1488"
+          y2="1504"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#flowsave-open)"
         />
         <text
           x="180"
-          y="1491"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1905,7 +1970,7 @@
         </text>
         <rect
           x="444"
-          y="1482"
+          y="1498"
           width="28"
           height="12"
           rx="2"
@@ -1916,7 +1981,7 @@
         />
         <text
           x="480"
-          y="1491"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1925,7 +1990,7 @@
         </text>
         <rect
           x="704"
-          y="1482"
+          y="1498"
           width="28"
           height="12"
           rx="2"
@@ -1935,7 +2000,7 @@
         />
         <text
           x="740"
-          y="1491"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1944,7 +2009,7 @@
         </text>
         <rect
           x="24"
-          y="1504"
+          y="1520"
           width="28"
           height="12"
           rx="2"
@@ -1954,7 +2019,7 @@
         />
         <text
           x="60"
-          y="1513"
+          y="1529"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1963,7 +2028,7 @@
         </text>
         <rect
           x="144"
-          y="1504"
+          y="1520"
           width="28"
           height="12"
           rx="2"
@@ -1973,7 +2038,7 @@
         />
         <text
           x="180"
-          y="1513"
+          y="1529"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1982,7 +2047,7 @@
         </text>
         <rect
           x="264"
-          y="1504"
+          y="1520"
           width="28"
           height="12"
           rx="2"
@@ -1992,7 +2057,7 @@
         />
         <text
           x="300"
-          y="1513"
+          y="1529"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2001,7 +2066,7 @@
         </text>
         <rect
           x="384"
-          y="1504"
+          y="1520"
           width="28"
           height="12"
           rx="2"
@@ -2011,7 +2076,7 @@
         />
         <text
           x="420"
-          y="1513"
+          y="1529"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2020,7 +2085,7 @@
         </text>
         <rect
           x="504"
-          y="1504"
+          y="1520"
           width="28"
           height="12"
           rx="2"
@@ -2031,7 +2096,7 @@
         />
         <text
           x="540"
-          y="1513"
+          y="1529"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"

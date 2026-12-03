@@ -146,9 +146,10 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
 
 // The key of the progress of the game `gameId` of `owner`.
 function keyOf(owner: ProgressOwner, gameId: GameId): string {
-  return owner.userId === undefined
+  const userId = valueOf<string | undefined>(owner);
+  return userId === undefined
     ? `progress:${valueOf(gameId)}`
-    : `progress:${owner.userId}:${valueOf(gameId)}`;
+    : `progress:${userId}:${valueOf(gameId)}`;
 }
 
 // The saved form of `progress`.

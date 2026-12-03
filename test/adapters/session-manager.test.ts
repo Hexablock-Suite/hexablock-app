@@ -5,8 +5,10 @@ import { InMemorySecretStore } from '../support/adapters/in-memory-secret-store'
 // #45 (APP-FR-12): `SessionManager` keeps the session of the signed-in player in the secure
 // storage of the device, so the session survives a restart of the app.
 
-const ADA = new Session('token-of-ada', '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b');
-const GRACE = new Session('token-of-grace', '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f');
+const ADA_ID = '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
+const GRACE_ID = '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f';
+const ADA = new Session('token-of-ada', ADA_ID);
+const GRACE = new Session('token-of-grace', GRACE_ID);
 
 describe('SessionManager', () => {
   it('should_give_no_session_when_no_player_signed_in', async () => {
@@ -39,10 +41,10 @@ describe('SessionManager', () => {
 
     await new SessionManager(secrets).clear();
 
-    await expect(new SessionManager(secrets).owner()).resolves.toBe(ADA.userId);
+    await expect(new SessionManager(secrets).owner()).resolves.toBe(ADA_ID);
     expect(JSON.parse((await secrets.get('session')) ?? '')).toEqual({
       version: 2,
-      userId: ADA.userId,
+      userId: ADA_ID,
     });
   });
 
@@ -57,7 +59,7 @@ describe('SessionManager', () => {
 
     await sessions.write(GRACE);
 
-    await expect(sessions.owner()).resolves.toBe(GRACE.userId);
+    await expect(sessions.owner()).resolves.toBe(GRACE_ID);
     await expect(sessions.read()).resolves.toEqual(GRACE);
   });
 
@@ -66,11 +68,11 @@ describe('SessionManager', () => {
     const secrets = new InMemorySecretStore();
     await secrets.set(
       'session',
-      JSON.stringify({ version: 1, token: 'token-of-ada', userId: ADA.userId }),
+      JSON.stringify({ version: 1, token: 'token-of-ada', userId: ADA_ID }),
     );
 
     await expect(new SessionManager(secrets).read()).resolves.toEqual(ADA);
-    await expect(new SessionManager(secrets).owner()).resolves.toBe(ADA.userId);
+    await expect(new SessionManager(secrets).owner()).resolves.toBe(ADA_ID);
   });
 
   it('should_keep_no_session_when_a_manager_with_no_session_is_cleared', async () => {

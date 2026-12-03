@@ -1,8 +1,9 @@
 /** @jest-environment node */
+import { BundledLevelRepository } from '../../src/adapters/bundled-level-repository';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import fit01 from '../../src/adapters/levels/fit/fit-01.json';
 import sort01 from '../../src/adapters/levels/sort/sort-01.json';
-import { LoadProgress } from '../../src/application/progress/load-progress';
+import { ListLevels } from '../../src/application/levels/list-levels';
 import { SaveProgress } from '../../src/application/progress/save-progress';
 import { HexGeometry } from '../../src/domain/engine/geometry/hex-geometry';
 import { LevelDefinition } from '../../src/domain/progress/level-definition';
@@ -12,6 +13,7 @@ import { ElapsedTime } from '../../src/domain/shared/elapsed-time';
 import { GameId } from '../../src/domain/shared/game-id';
 import { Moves } from '../../src/domain/shared/moves';
 import { Score } from '../../src/domain/shared/score';
+import { TopologyId } from '../../src/domain/shared/topology-id';
 import { fitLevelVariant } from '../../src/domain/variants/hexa-fit/fit-level-variant';
 import { sortLevelVariant } from '../../src/domain/variants/hexa-sort/sort-level-variant';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
@@ -24,7 +26,8 @@ import { fitLevelFile } from '../support/variants/hexa-fit/fit-level-file';
 // Issue #579, case R7: the stars that `SaveProgress` stores for a won level (STA-01) and the
 // limits of a star (STA-02 for Fit, STA-03 for Sort). Each save takes the progress model that
 // the variant factory of the level gives, as the composition root does, and the real local
-// repository on a store in memory. `LoadProgress` reads the stored stars back.
+// repository on a store in memory. `ListLevels` reads the stored stars back over the bundled
+// levels of the hexagon (#519: `LoadProgress` gives no stars).
 
 const FIT = GameId.of('hexa-fit');
 const SORT = GameId.of('hexa-sort');
@@ -63,7 +66,13 @@ async function storedStars(
 
   valueOf(await new SaveProgress(repository, model, gameId).execute(result));
 
-  const stars = valueOf(await new LoadProgress(repository).execute({ gameId }))?.starsOf(levelId);
+  const listed = valueOf(
+    await new ListLevels(new BundledLevelRepository(), repository).execute({
+      gameId,
+      figure: TopologyId.hex,
+    }),
+  );
+  const stars = listed.levels.find((summary) => summary.levelId.equals(levelId))?.stars;
   return stars === undefined ? undefined : delivered(stars);
 }
 

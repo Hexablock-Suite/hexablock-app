@@ -73,12 +73,12 @@
         <desc id="adevents-desc">
           Class diagram across layers 4, 3, 2 and 1 showing GameEventBus in layer 3 implementing the
           GameEventPublisher port of layer 2 and holding many GameEventListener objects,
-          AchievementCounterListener, the first listener, which counts the events of a move of each
-          game and logs each failed save of the counters (each event that counts records its own
-          count through CountsForAchievements, #406), and, as planned realizations, GamePresenter
-          and AudioManager, the audio facade of layer 4, implementing GameEventListener,
-          AudioManager playing through an external SoundLibrary, and GameEventPublisher publishing
-          GameEvent of layer 1.
+          AchievementCounterListener, the first listener, which gives each event of a move that
+          counts to the use case CountMoveEvent of layer 2 through the UseCase port (#557; each
+          event that counts records its own count through CountsForAchievements, #406), and, as
+          planned realizations, GamePresenter and AudioManager, the audio facade of layer 4,
+          implementing GameEventListener, AudioManager playing through an external SoundLibrary, and
+          GameEventPublisher publishing GameEvent of layer 1.
         </desc>
         <defs>
           <marker
@@ -549,10 +549,10 @@
           AchievementCounterListener
         </text>
         <text x="336" y="492" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - counters: AchievementCounterRepository
+          - countMoveEvent:
         </text>
-        <text x="336" y="508" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - logger: Logger
+        <text x="348" y="508" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          UseCase&lt;CountMoveEventRequest, void&gt;
         </text>
         <text x="336" y="524" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - queue: Promise&lt;void&gt;
@@ -749,8 +749,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          AchievementCounterListener queues each save of the counters, and it writes each failed
-          save to the Logger port of the root as one save-failed entry (#384).
+          AchievementCounterListener queues one call of CountMoveEvent per event, and LoggingAspect
+          writes each failed save of the counters as one save-failed entry (#384, #557).
         </text>
         <text
           x="24"

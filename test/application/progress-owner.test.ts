@@ -24,7 +24,8 @@ import { delivered } from '../support/engine/value-receiver';
 // store in memory, and the bundled levels. The owner of the progress is the last signed-in user.
 
 const FIT = GameId.of('hexa-fit');
-const ADA = new Session('token-of-ada', '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b');
+const ADA_ID = '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
+const ADA = new Session('token-of-ada', ADA_ID);
 const GRACE = new Session('token-of-grace', '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f');
 
 // A device with no signed-in player: the stores, the session manager and the two use cases.
@@ -57,15 +58,16 @@ function wonFit(stars: number, ...levelIds: string[]): GameProgress {
   return progress;
 }
 
-// What the device shows of the first two Fit levels of the hexagon: the stars that
-// `LoadProgress` gives for each, and the stars of each in the list of `ListLevels`.
+// What the device shows of Hexa Fit: whether `LoadProgress` reads a saved progress, and the
+// stars of the first two levels of the hexagon in the list of `ListLevels`. Since #519
+// `LoadProgress` answers a read record with the high score only, and a Fit progress has none.
 async function shown(on: ReturnType<typeof device>) {
   const loaded = valueOf(await on.loadProgress.execute({ gameId: FIT }));
   const listed = valueOf(await on.listLevels.execute({ gameId: FIT, figure: TopologyId.hex }));
   const starsIn = (stars: Stars | undefined) =>
     stars === undefined ? undefined : delivered(stars);
   return {
-    loaded: ['fit-01', 'fit-02'].map((id) => starsIn(loaded?.starsOf(LevelId.of(id)))),
+    loaded: loaded !== undefined,
     listed: listed.levels.slice(0, 2).map(({ stars }) => starsIn(stars)),
   };
 }
@@ -79,42 +81,42 @@ describe('the progress that a signed-in user sees', () => {
 
     const answer = await shown(on);
 
-    expect(answer).toEqual({ loaded: [3, undefined], listed: [3, undefined] });
+    expect(answer).toEqual({ loaded: true, listed: [3, undefined] });
   });
 
   // The key of the user holds progress before the anonymous space gets any, so no merge runs.
   it('should_not_show_the_anonymous_progress_when_the_signed_in_user_has_progress', async () => {
     const on = device();
-    await saveIn(on.progress, wonFit(1, 'fit-01'), ProgressOwner.of(ADA.userId));
+    await saveIn(on.progress, wonFit(1, 'fit-01'), ProgressOwner.of(ADA_ID));
     await saveIn(on.progress, wonFit(3, 'fit-01', 'fit-02'));
     await on.sessions.write(ADA);
 
     const answer = await shown(on);
 
-    expect(answer).toEqual({ loaded: [1, undefined], listed: [1, undefined] });
+    expect(answer).toEqual({ loaded: true, listed: [1, undefined] });
   });
 
   it('should_show_only_its_own_progress_when_a_second_account_reads', async () => {
     const on = device();
     await on.sessions.write(ADA);
-    await saveIn(on.progress, wonFit(2, 'fit-01'), ProgressOwner.of(ADA.userId));
+    await saveIn(on.progress, wonFit(2, 'fit-01'), ProgressOwner.of(ADA_ID));
 
     await on.sessions.write(GRACE);
     const answer = await shown(on);
 
-    expect(answer).toEqual({ loaded: [undefined, undefined], listed: [undefined, undefined] });
+    expect(answer).toEqual({ loaded: false, listed: [undefined, undefined] });
   });
 
   // A refused token clears the session: the token goes, and the user stays the owner.
   it('should_keep_the_progress_of_the_last_user_when_the_token_is_removed', async () => {
     const on = device();
     await on.sessions.write(ADA);
-    await saveIn(on.progress, wonFit(2, 'fit-01'), ProgressOwner.of(ADA.userId));
+    await saveIn(on.progress, wonFit(2, 'fit-01'), ProgressOwner.of(ADA_ID));
 
     await on.sessions.clear();
     const answer = await shown(on);
 
-    expect(answer).toEqual({ loaded: [2, undefined], listed: [2, undefined] });
+    expect(answer).toEqual({ loaded: true, listed: [2, undefined] });
     await expect(on.sessions.read()).resolves.toBeUndefined();
   });
 });

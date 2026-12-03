@@ -2,6 +2,7 @@ import { Session } from '../application/ports/session';
 import type { SessionStore } from '../application/ports/session-store';
 import { isObject, optionalTextIn } from './saved-json';
 import type { SecretStore } from './secret-store';
+import { onlyValue } from './delivered';
 
 // The key of the session in the secure storage.
 const KEY = 'session';
@@ -53,7 +54,9 @@ export class SessionManager implements SessionStore {
   }
 
   async write(session: Session): Promise<void> {
-    const saved: SavedSession = { version: VERSION, userId: session.userId, token: session.token };
+    const saved = onlyValue<SavedSession>((keep) =>
+      session.deliverTo({ receive: (token, userId) => keep({ version: VERSION, userId, token }) }),
+    );
     await this.secrets.set(KEY, JSON.stringify(saved));
   }
 
