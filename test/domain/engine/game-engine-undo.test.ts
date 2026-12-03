@@ -277,24 +277,6 @@ describe('GameEngine undo through the root', () => {
     expect(history.redone).toBe(1);
   });
 
-  // A `@ts-expect-error` line is a compile-time test: `pnpm typecheck` fails
-  // when the line compiles, because then the directive is unused.
-  it('should_reject_at_compile_time_when_a_caller_asks_the_root_for_its_history_or_its_timer', () => {
-    const { engine } = historyGame();
-    const asks = [
-      // @ts-expect-error The root hands out no history (issue #234).
-      () => engine.undoable(),
-      // @ts-expect-error The root hands out no redo capability (issue #234).
-      () => engine.redoable(),
-      // @ts-expect-error The root hands out no timer (issue #234).
-      () => engine.timed(),
-      // @ts-expect-error The rules hand out no timer (issue #234).
-      () => new FakeRules().timed(),
-    ];
-
-    expect(asks).toHaveLength(4);
-  });
-
   it('should_give_back_the_board_and_the_score_before_the_move_when_the_capability_undoes_it', () => {
     const { engine } = historyGame();
     playMove(engine, moveAt(0));

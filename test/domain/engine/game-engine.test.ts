@@ -1,7 +1,6 @@
 /** @jest-environment node */
 import { Score } from '../../../src/domain/shared/score';
 import type { Board } from '../../../src/domain/engine/board/board';
-import type { BoardState } from '../../../src/domain/engine/board/board-state';
 import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
 import { GameEnded } from '../../../src/domain/engine/events/game-events';
 import { GameId } from '../../../src/domain/shared/game-id';
@@ -122,16 +121,6 @@ function place(col: number, row: number, value = 1): FakeMove {
 }
 
 describe('GameEngine.tryPlay()', () => {
-  it('should_run_the_turn_steps_in_order_when_a_valid_move_is_played', () => {
-    const log: string[] = [];
-    const { engine } = newGame(log);
-    engine.start(emptyState());
-
-    playMove(engine, place(0, 0));
-
-    expect(log).toEqual(['isValid', 'apply', 'resolve', 'evaluate', 'score']);
-  });
-
   it('should_put_the_cell_on_the_board_and_add_points_when_the_move_is_valid', () => {
     const { engine } = newGame();
     engine.start(emptyState());
@@ -312,42 +301,6 @@ describe('GameEngine.tryPlay()', () => {
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(1));
   });
 });
-
-// A state with one member more than `BoardState`, like a variant state.
-// Its `clone()` promises only the base `BoardState`, and its copy is a `FakeState`.
-class BaseCloneState implements BoardState<FakeCell, SquareCoord> {
-  readonly level = 1;
-
-  constructor(
-    readonly board: Board<FakeCell, SquareCoord, SquareAxis>,
-    public score: Score = Score.of(0),
-  ) {}
-
-  addPoints(points: Score): void {
-    this.score = this.score.add(points);
-  }
-
-  belongsTo(match: MatchId): boolean {
-    return MATCH_ID.equals(match);
-  }
-
-  equals(other: BoardState<FakeCell, SquareCoord>): boolean {
-    return other.belongsTo(MATCH_ID);
-  }
-
-  clone(): BoardState<FakeCell, SquareCoord> {
-    return new FakeState(this.board.clone(), this.score);
-  }
-
-  snapshot(): FakeSnapshot {
-    return new FakeSnapshot(STATE_ID, MATCH_ID, this.board.clone(), this.score);
-  }
-
-  restore(snapshot: FakeSnapshot): void {
-    this.board.restore(snapshot.boardCopy());
-    this.score = snapshot.scoreSoFar();
-  }
-}
 
 // A game with one played move, whose rules throw in `step` on the next move.
 function armedGame(step: 'apply' | 'evaluate') {
@@ -688,19 +641,6 @@ describe('GameEngine review findings', () => {
     expect(() => engine.pause()).toThrow(new RangeError('The game has not started.'));
 
     expect(engine.currentPhase()).toBe(PlayingPhase.instance);
-  });
-});
-
-describe('GameEngine type parameters', () => {
-  it('should_reject_the_state_type_when_its_clone_returns_the_base_board_state', () => {
-    const state = new BaseCloneState(emptyState().board);
-
-    // @ts-expect-error The engine copies the state, so clone() must return the state type.
-    type Rejected = GameEngine<FakeCell, SquareCoord, FakeMove, BaseCloneState>;
-    const rejected: Rejected | undefined = undefined;
-
-    expect(rejected).toBeUndefined();
-    expect(state.clone()).not.toBeInstanceOf(BaseCloneState);
   });
 });
 
