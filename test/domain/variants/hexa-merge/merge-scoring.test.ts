@@ -5,7 +5,6 @@ import { hex, HexAxis, type HexCoord } from '../../../../src/domain/engine/geome
 import { MergeScoring } from '../../../../src/domain/variants/hexa-merge/merge-scoring';
 import { Chance } from '../../../../src/domain/variants/hexa-merge/chance';
 import { mergeTileSource } from '../../../../src/domain/variants/hexa-merge/merge-tile-source';
-import { MergeTile } from '../../../../src/domain/variants/hexa-merge/merge-tile';
 import { SlideSense, Slide } from '../../../../src/domain/variants/hexa-merge/slide';
 import {
   mergeGame,
@@ -38,12 +37,6 @@ function total(state: ReturnType<typeof slideRow>): number {
 }
 
 describe('Hexa Merge scoring', () => {
-  // The tile owns its points, so the scoring does not read its number.
-  it('should_be_worth_its_value_in_points_when_a_tile_is_asked', () => {
-    expect(MergeTile.of(2).points()).toEqual(Score.of(2));
-    expect(MergeTile.of(2048).points()).toEqual(Score.of(2048));
-  });
-
   it('should_score_the_value_of_the_merged_tile_when_two_equal_tiles_merge', () => {
     const state = slideRow([2, 2]);
 

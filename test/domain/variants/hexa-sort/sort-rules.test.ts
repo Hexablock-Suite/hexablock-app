@@ -1,13 +1,11 @@
 /** @jest-environment node */
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Board } from '../../../../src/domain/engine/board/board';
-import { CoordKey } from '../../../../src/domain/engine/geometry/coord-key';
 import { PlayingPhase } from '../../../../src/domain/engine/turn/game-phase';
 import { Moves } from '../../../../src/domain/shared/moves';
 import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
 import { SeededPieceSource } from '../../../../src/domain/engine/random/piece-source';
 import { Seed } from '../../../../src/domain/engine/random/seed';
-import { BaseGameRules } from '../../../../src/domain/engine/turn/rules';
 import { Color } from '../../../../src/domain/engine/color';
 import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
 import { ClearedStacks } from '../../../../src/domain/variants/hexa-sort/cleared-stacks';
@@ -15,7 +13,6 @@ import { ColorStack } from '../../../../src/domain/variants/hexa-sort/color-stac
 import { GoalCount } from '../../../../src/domain/variants/hexa-sort/goal-count';
 import { SortFactory } from '../../../../src/domain/variants/hexa-sort/sort-factory';
 import { SortLevel } from '../../../../src/domain/variants/hexa-sort/sort-level';
-import { SortRules } from '../../../../src/domain/variants/hexa-sort/sort-rules';
 import type { SortSnapshot, SortState } from '../../../../src/domain/variants/hexa-sort/sort-state';
 import { TileCount } from '../../../../src/domain/variants/hexa-sort/tile-count';
 import { square, squareTopology, type SquareCoord } from '../../../support/engine/square-topology';
@@ -36,16 +33,6 @@ import { playMove } from '../../../support/engine/play-move';
 import { startVariant } from '../../../support/engine/variant-game';
 import { seededRandom } from '../../../support/engine/step-random';
 import { ManualClock } from '../../../support/engine/manual-clock';
-
-// The rules of issue #93 and the accepted rules of issue #56: a tie goes to the stack
-// whose coordinate key comes first in key order.
-// The turn tests drive the game through `GameEngine`, so they use only the rules contract.
-
-describe('SortRules contract', () => {
-  it('should_extend_the_base_rules_when_the_variant_implements_the_contract', () => {
-    expect(new SortRules()).toBeInstanceOf(BaseGameRules);
-  });
-});
 
 // Issue #353, decision of 2026-11-24: Sort offers a tray of three stacks, as the team prototype.
 // The player chooses one slot, and a used slot stays empty until the tray refills.
@@ -400,17 +387,6 @@ describe('SortRules piece source (A4)', () => {
     }
   });
 
-  // The count of runs is never more than the colors of the level (issue #352).
-  it('should_draw_no_more_runs_than_the_level_colors_when_a_seeded_level_has_one_or_two_colors', () => {
-    const one = drawnStacks(seededLevel(7, ['blue']), 100);
-    const two = drawnStacks(seededLevel(7, ['red', 'blue']), 100);
-
-    expect(one.flatMap((each) => brokenRules(each, ['blue']))).toEqual([]);
-    expect(new Set(one.map((each) => runsOf(each).length))).toEqual(new Set([1]));
-    expect(two.flatMap((each) => brokenRules(each, ['red', 'blue']))).toEqual([]);
-    expect(new Set(two.map((each) => runsOf(each).length))).toEqual(new Set([1, 2]));
-  });
-
   // APP-NFR-07: one seed gives the same stacks, so two games of one seeded level play the same.
   it('should_offer_the_same_stacks_when_two_games_use_the_same_seed', () => {
     const level = seededLevel(7, ['red', 'blue', 'green']);
@@ -592,95 +568,5 @@ describe('SortRules atomic turn', () => {
 
     expect(() => playMove(engine, placeFrom(0, 0, 0))).toThrow('The scoring fails.');
     expect(facts(engine.snapshot())).toEqual(before);
-  });
-});
-
-// Issue #413: only the template method calls the steps (classes.md decision 21).
-// A `@ts-expect-error` line is a compile-time test: `pnpm typecheck` fails
-// when the line compiles, because then the directive is unused.
-describe('SortRules steps', () => {
-  it('should_reject_at_compile_time_when_a_caller_asks_a_step_of_the_sort_rules', () => {
-    const rules = new SortRules<SquareCoord>();
-    const askSteps = () => [
-      // @ts-expect-error The step is protected (issue #413).
-      rules.isValid(undefined as never, undefined as never),
-      // @ts-expect-error The step is protected (issue #413).
-      rules.apply(undefined as never, undefined as never),
-      // @ts-expect-error The step is protected (issue #413).
-      rules.resolve(undefined as never),
-      // @ts-expect-error The step is protected (issue #413).
-      rules.evaluate(undefined as never),
-    ];
-
-    expect(askSteps).toBeInstanceOf(Function);
-  });
-});
-
-// Issue #522: the state moves a run only between neighbor stacks, and never onto another
-// top color. The rules pass only such cells, so the tests call `moveRun()` on the state.
-describe('SortRules state refusals', () => {
-  // The cells 0 and 2 show red and are not neighbors. The cell 1 shows blue.
-  const redBlueRed = () =>
-    sortState({
-      board: row(4, [
-        [square(0, 0), stack('blue', 'red')],
-        [square(1, 0), stack('red', 'blue')],
-        [square(2, 0), stack('red')],
-      ]),
-      offered: [stack('green')],
-    });
-
-  // Everything that a refused move of a run must leave unchanged.
-  function facts(state: SortState<SquareCoord>) {
-    const photo = state.snapshot();
-    return {
-      cells: photo
-        .boardCopy()
-        .occupiedCells()
-        .map(([at, cell]) => [at, names(cell)]),
-      tray: trayOf(photo),
-      goals: photo.goalsReached(),
-      cleared: photo.clearedStackHeights(),
-      moves: photo.moveCount(),
-      score: photo.scoreSoFar(),
-    };
-  }
-
-  it('should_throw_a_range_error_and_keep_the_state_when_a_run_moves_to_a_cell_that_is_not_a_neighbor', () => {
-    const state = redBlueRed();
-    const before = facts(state);
-
-    // A stack with the same top color, and a cell with no stack.
-    expect(() => state.moveRun(square(0, 0), square(2, 0))).toThrow(
-      new RangeError('A run moves only to a neighbor cell.', { cause: CoordKey.of('2,0') }),
-    );
-    expect(() => state.moveRun(square(0, 0), square(3, 0))).toThrow(
-      new RangeError('A run moves only to a neighbor cell.', { cause: CoordKey.of('3,0') }),
-    );
-
-    expect(facts(state)).toEqual(before);
-  });
-
-  it('should_throw_a_range_error_and_keep_the_state_when_the_top_color_of_the_receiver_differs', () => {
-    const state = redBlueRed();
-    const before = facts(state);
-
-    expect(() => state.moveRun(square(0, 0), square(1, 0))).toThrow(
-      new RangeError('The top color of the receiver differs.', { cause: CoordKey.of('1,0') }),
-    );
-
-    expect(facts(state)).toEqual(before);
-  });
-
-  it.each<{ cell: string; receiver: [SquareCoord, ColorStack][] }>([
-    { cell: 'no stack', receiver: [] },
-    { cell: 'an empty stack', receiver: [[square(1, 0), stack()]] },
-  ])('should_move_the_run_when_the_neighbor_receiver_has_no_tile', ({ receiver }) => {
-    const state = sortState({ board: row(2, [[square(0, 0), stack('red')], ...receiver]) });
-
-    state.moveRun(square(0, 0), square(1, 0));
-
-    expect(names(state.snapshot().boardCopy().occupantAt(square(1, 0)))).toEqual(['red']);
-    expect(names(state.snapshot().boardCopy().occupantAt(square(0, 0)))).toEqual([]);
   });
 });

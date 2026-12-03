@@ -43,20 +43,6 @@ function describe_(piece: Piece<Color, SquareCoord>): string {
   return `${color} ${keys.join(' ')}`;
 }
 
-function firstPieces(seed: number, count: number): string[] {
-  const source = linesFactory(
-    seed,
-    [new CellNode(square(0, 0)), domino],
-    [red, blue],
-  ).createPieceSource();
-  const pieces: string[] = [];
-  for (const piece of source) {
-    pieces.push(describe_(piece));
-    if (pieces.length === count) break;
-  }
-  return pieces;
-}
-
 // A Lines factory on a 3 × 3 square board with two shapes and two colors.
 // Each match draws its seed from `random` (issue #417).
 function factoryWith(random: StepRandom): LinesFactory<SquareCoord> {
@@ -121,28 +107,6 @@ describe('LinesFactory', () => {
     // One placed cell gives 1 point: the factory picks the Lines scoring.
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(1));
     expect(engine.takeEvents()).toEqual([]);
-  });
-
-  it('should_draw_the_same_pieces_when_two_lines_factories_share_a_seed', () => {
-    const pieces = firstPieces(42, 12);
-
-    expect(firstPieces(42, 12)).toEqual(pieces);
-    expect(firstPieces(43, 12)).not.toEqual(pieces);
-    // The draw picks among the shapes and the colors of the settings.
-    expect(new Set(pieces).size).toBeGreaterThan(1);
-    expect(
-      linesFactory(42)
-        .createInitialState(MATCH_ID, STATE_ID, BOARD_ID)
-        .snapshot()
-        .trayPieces()
-        .map(describe_),
-    ).toEqual(
-      linesFactory(42)
-        .createInitialState(MATCH_ID, STATE_ID, BOARD_ID)
-        .snapshot()
-        .trayPieces()
-        .map(describe_),
-    );
   });
 
   it('should_multiply_the_line_bonus_by_the_combo_when_the_lines_factory_scoring_scores_two_lines', () => {

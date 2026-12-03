@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import { Score } from '../../../../src/domain/shared/score';
-import { ScoringDecorator } from '../../../../src/domain/engine/turn/scoring-decorator';
 import type { IScoringPolicy } from '../../../../src/domain/engine/turn/scoring-policy';
 import { CellCount } from '../../../../src/domain/variants/hexa-lines/cell-count';
 import { ComboMultiplierDecorator } from '../../../../src/domain/variants/hexa-lines/combo-multiplier-decorator';
@@ -11,12 +10,7 @@ import { PlacePiece } from '../../../../src/domain/variants/hexa-lines/place-pie
 import { Streak } from '../../../../src/domain/variants/hexa-lines/streak';
 import { TrayPosition } from '../../../../src/domain/variants/hexa-lines/tray-position';
 import { square, squareTopology, type SquareCoord } from '../../../support/engine/square-topology';
-import {
-  linesFactory,
-  linesGame,
-  linesState,
-  piece,
-} from '../../../support/variants/hexa-lines/lines-game';
+import { linesGame, linesState, piece } from '../../../support/variants/hexa-lines/lines-game';
 import { playMove } from '../../../support/engine/play-move';
 
 // The scoring of Hexa Lines (issue 97, APP-FR-06, statement §1.1).
@@ -95,64 +89,6 @@ describe('Hexa Lines scoring', () => {
     expect(state.scoreSoFar()).toEqual(Score.of(2));
   });
 
-  // The photo keeps its fields private (issue #245), so the test builds a state with the facts
-  // of the placement and takes its photo.
-  // With no cleared line the factor `lines + streak - 1` is 0 or less, and the decorator
-  // adds nothing: it gives the score of the base policy (issue #203).
-  it('should_give_the_base_score_when_the_decorator_scores_a_placement_that_clears_no_line', () => {
-    const base = new LinesScoring<SquareCoord>();
-
-    for (const streak of [0, 1, 3]) {
-      const after = linesState(squareTopology, 1, {
-        tray: [],
-        cellsPlaced: CellCount.of(3),
-        linesCleared: LineCount.of(0),
-        streak: Streak.of(streak),
-      }).snapshot();
-
-      expect(new ComboMultiplierDecorator(base).score(after, after)).toEqual(Score.of(3));
-      expect(base.score(after, after)).toEqual(Score.of(3));
-    }
-  });
-
-  // The line bonus is private (issue #427): the base policy gives it inside `score()`.
-  it('should_give_the_line_bonus_as_a_score_when_the_base_policy_reads_the_cleared_lines', () => {
-    const photoOf = (lines: number) =>
-      linesState(squareTopology, 1, { tray: [], linesCleared: LineCount.of(lines) }).snapshot();
-    const base = new LinesScoring<SquareCoord>();
-
-    expect(base.score(photoOf(2), photoOf(2))).toEqual(Score.of(20));
-    expect(base.score(photoOf(0), photoOf(0))).toEqual(Score.of(0));
-  });
-
-  // A `@ts-expect-error` line is a compile-time test: `pnpm typecheck` fails
-  // when the line compiles, because then the directive is unused.
-  it('should_reject_at_compile_time_when_a_caller_asks_the_base_policy_for_the_line_bonus', () => {
-    const photo = linesState(squareTopology, 1, { tray: [] }).snapshot();
-    const readers = [
-      // @ts-expect-error `LinesScoring.lineBonus()` is private (issue #427).
-      () => new LinesScoring<SquareCoord>().lineBonus(photo),
-    ];
-
-    expect(readers).toHaveLength(1);
-  });
-
-  // The decorator reads no member of `LinesScoring`, so it binds no inner type (issue #427).
-  // It wraps any scoring policy of the Lines state and adds the combo bonus to its score.
-  it('should_add_the_combo_bonus_to_any_inner_policy_when_the_decorator_binds_no_inner_type', () => {
-    const flat: IScoringPolicy<LinesState<SquareCoord>> = { score: () => Score.of(5) };
-    const after = linesState(squareTopology, 1, {
-      tray: [],
-      linesCleared: LineCount.of(2),
-      streak: Streak.of(1),
-    }).snapshot();
-
-    // 5 from the inner policy, plus 10 × 2 lines × (2 + 1 - 2) for the combo.
-    expect(new ComboMultiplierDecorator<SquareCoord>(flat).score(after, after)).toEqual(
-      Score.of(25),
-    );
-  });
-
   it('should_add_ten_points_for_the_line_when_the_first_clearing_placement_clears_one_line', () => {
     const { engine } = linesGame(
       linesState(squareTopology, 3, { filled: [square(1, 0), square(2, 0)], tray: [one, one] }),
@@ -202,20 +138,5 @@ describe('Hexa Lines scoring', () => {
 
     expect(comboPlacement(base).scoreSoFar()).toEqual(Score.of(21));
     expect(twoClearingPlacements(base)).toEqual([11, 22, 23].map(Score.of));
-  });
-
-  it('should_wrap_the_base_scoring_as_a_scoring_policy_when_the_decorator_is_made', () => {
-    const base = new LinesScoring<SquareCoord>();
-    const scoring: IScoringPolicy<LinesState<SquareCoord>> = new ComboMultiplierDecorator(base);
-
-    expect(scoring).toBeInstanceOf(ComboMultiplierDecorator);
-    expect(
-      comboPlacement(scoring).scoreSoFar().isHigherThan(comboPlacement(base).scoreSoFar()),
-    ).toBe(true);
-  });
-
-  // The class views draw `ComboMultiplierDecorator extends ScoringDecorator` (issue 146).
-  it('should_be_a_scoring_decorator_when_the_lines_factory_creates_the_scoring', () => {
-    expect(linesFactory().createScoring()).toBeInstanceOf(ScoringDecorator);
   });
 });

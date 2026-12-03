@@ -265,3 +265,40 @@ describe('SaveProgress', () => {
     expect(lines?.keeps(linesRecord(900))).toBe(false);
   });
 });
+
+// Issue #496: `SaveProgress` takes the result of a finished game from the screen. A Fit level
+// counts its stars by the moves and the time, so a result with no time or no moves gives
+// `save-failed` with the text of the check, and the store keeps no progress.
+describe('SaveProgress of a level result with no moves or no time', () => {
+  it.each([
+    {
+      result: GameResult.of({
+        gameId: FIT,
+        score: Score.of(0),
+        moves: Moves.of(1),
+        levelId: LevelId.of('fit-01'),
+      }),
+      message: 'A timed level counts its stars only with the time of the play.',
+    },
+    {
+      result: GameResult.endless({ gameId: FIT, score: Score.of(0) }),
+      message: 'An endless result has no moves, so no level counts its stars.',
+    },
+  ])(
+    'should_give_save_failed_and_keep_no_progress_when_a_timed_level_gets_a_result_with_no_time_or_moves',
+    async ({ result, message }) => {
+      const store = new InMemoryKeyValueStore();
+      const { saveFit } = useCases(store);
+
+      const saved = await saveFit.execute(result);
+
+      expect(saved.ok ? undefined : [saved.error.code, saved.error.message]).toEqual([
+        'save-failed',
+        message,
+      ]);
+      await expect(
+        new LocalProgressRepository(store).load(ProgressOwner.anonymous, FIT),
+      ).resolves.toBeUndefined();
+    },
+  );
+});

@@ -276,3 +276,30 @@ describe('LIN-15 the game ends when no tray piece fits after the clear and the r
     expect(linesClearedDataOf<SquareCoord>(publisher.events[0]).lines).toEqual(LineCount.of(1));
   });
 });
+
+// Issue #496: the end check of a turn asks the board for the offsets that put the first cell of a
+// tray piece on each free cell. A piece whose first cell is not its origin moves by an offset that
+// differs from the coordinate of that cell. On the hexagon of 19 cells, the blockers leave one run
+// of 3 free cells on a row, at the east end of row 0. After a piece of one cell goes on `(-2, 0)`,
+// the tray holds two pieces of 3 cells in a row whose first cell is `(1, 0)`, and only that run
+// takes them: the game goes on.
+describe('Hexa Lines end of the game', () => {
+  it('should_keep_playing_when_a_tray_piece_fits_only_with_its_first_cell_off_its_origin', async () => {
+    const blockers = [hex(1, -2), hex(1, -1), hex(-1, 0), hex(-1, 1), hex(-1, 2)];
+    const run = piece(hex(1, 0), hex(2, 0), hex(3, 0));
+    const factory = new LinesFactory(
+      new HexGeometry(),
+      LinesSettings.of(RegionSize.of(3), [new CellNode(hex(0, 0))], [red]),
+      seededRandom(1),
+    );
+    const { place } = linesMovesOf(
+      factory,
+      linesState(hexTopology, 3, { filled: blockers, tray: [piece(hex(0, 0)), run, run] }),
+    );
+
+    const result = await place(hex(-2, 0));
+
+    expect(result.cells).toHaveLength(blockers.length + 1);
+    expect(result.outcome).toBe(Outcome.playing);
+  });
+});

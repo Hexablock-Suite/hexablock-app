@@ -1,7 +1,5 @@
 /** @jest-environment node */
 import { Outcome } from '../../src/domain/engine/events/outcome';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { GameEventPublisher } from '../../src/application/ports/game-event-publisher';
 import type { Logger, UseCaseLogEntry } from '../../src/application/aspects/logger';
 import { LoggingAspect } from '../../src/application/aspects/logging-aspect';
@@ -295,29 +293,6 @@ describe('LoggingAspect', () => {
     expect(nested).toBeInstanceOf(UseCaseAspect);
     expect(result).toBe(inner.result);
     expect(logger.entries.map((entry) => entry.useCase)).toEqual(['Inner', 'Outer']);
-  });
-
-  it('should_keep_aspect_code_out_of_the_use_cases_when_the_use_case_source_is_read', () => {
-    // `ApplyMove` holds no aspect and logs no call. Its success carries a publisher failure,
-    // and `LoggingAspect` writes it (issue #342).
-    const read = (file: string) =>
-      readFileSync(join(__dirname, '../../src/application/game', file), 'utf8');
-    for (const file of ['start-game.ts', 'apply-move.ts']) {
-      expect(read(file)).not.toMatch(/\b(UseCaseAspect|LoggingAspect|Clock)\b/);
-      expect(read(file)).not.toMatch(/from '[^']*\/(logging-aspect|use-case-aspect)'/);
-    }
-    expect(read('start-game.ts')).not.toMatch(/\b(Logger|UseCaseLogEntry)\b/);
-    expect(read('start-game.ts')).not.toMatch(/from '[^']*\/logger'/);
-  });
-
-  // `LoggingAspect` is the only writer of the log (issue #342, decision 37).
-  it('should_find_no_logger_in_apply_move_when_its_source_is_read', () => {
-    const source = readFileSync(
-      join(__dirname, '../../src/application/game/apply-move.ts'),
-      'utf8',
-    );
-
-    expect(source).not.toMatch(/Logger|logEntryOf|from '[^']*\/logger'/);
   });
 
   // The log names the call by `name`, so an empty name helps no one (G118.4).

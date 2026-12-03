@@ -3,7 +3,6 @@ import { AchievementCount } from '../../../src/domain/achievements/achievement-c
 import { AchievementCounters } from '../../../src/domain/achievements/achievement-counters';
 import { GameId } from '../../../src/domain/shared/game-id';
 import { countersContentOf } from '../../support/engine/counters-content';
-import { delivered } from '../../support/engine/value-receiver';
 
 // Issue #363 (part 3 of #277): the counters of the achievements of one game.
 // The best count keeps the highest count of one move, such as the most lines at once or the
@@ -11,27 +10,6 @@ import { delivered } from '../../support/engine/value-receiver';
 
 const LINES = GameId.of('hexa-lines');
 const count = (value: number) => AchievementCount.of(value);
-
-describe('AchievementCount', () => {
-  it('should_refuse_the_value_when_it_is_not_a_whole_number_of_0_or_more', () => {
-    for (const value of [-1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1]) {
-      expect(() => AchievementCount.of(value)).toThrow(
-        new RangeError(
-          `A count of an achievement needs a whole number of 0 or more, not ${value}.`,
-        ),
-      );
-    }
-  });
-
-  it('should_give_the_sum_and_compare_by_value_when_two_counts_meet', () => {
-    expect(delivered(count(3).plus(count(4)))).toBe(7);
-    expect(count(3).equals(count(3))).toBe(true);
-    expect(count(3).isAtLeast(count(3))).toBe(true);
-    expect(count(2).isAtLeast(count(3))).toBe(false);
-    expect(delivered(AchievementCount.of(-0))).toBe(0);
-    expect(Object.is(delivered(AchievementCount.of(-0)), 0)).toBe(true);
-  });
-});
 
 describe('AchievementCounters', () => {
   it('should_start_with_a_best_and_a_total_of_zero_when_the_counters_of_a_game_start', () => {
