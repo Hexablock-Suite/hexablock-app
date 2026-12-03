@@ -197,6 +197,20 @@ describe('SaveProgress', () => {
     await expect(store.get('progress:hexa-lines')).resolves.toBe('{"version":2}');
   });
 
+  // Issue #581: a saved text that is not JSON is no progress either, so the use case keeps it.
+  it('should_give_a_save_failed_failure_and_keep_the_saved_text_when_the_saved_progress_is_not_json', async () => {
+    const store = new InMemoryKeyValueStore();
+    await store.set('progress:hexa-lines', 'not json');
+
+    const result = await useCases(store).saveLines.execute(linesPlay(36));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('save-failed');
+    expect(result.error.cause).toBeInstanceOf(SyntaxError);
+    await expect(store.get('progress:hexa-lines')).resolves.toBe('not json');
+  });
+
   // Issue #372: the progress of a game refuses a result of another game. So the use case
   // gives a `save-failed` failure before it saves anything, and the store keeps its progress.
   it('should_give_a_save_failed_failure_and_keep_the_stored_progress_when_the_result_is_of_another_game', async () => {

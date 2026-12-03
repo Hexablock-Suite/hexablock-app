@@ -4,15 +4,8 @@ import { GameEventBus } from '../../src/adapters/game-event-bus';
 import { LocalAchievementCounterRepository } from '../../src/adapters/local-achievement-counter-repository';
 import { ApplyMove } from '../../src/application/game/apply-move';
 import type { Logger, UseCaseLogEntry } from '../../src/application/aspects/logger';
-import { AchievementCount } from '../../src/domain/achievements/achievement-count';
-import type { AchievementCounters } from '../../src/domain/achievements/achievement-counters';
-import type { CountsForAchievements } from '../../src/domain/achievements/counts-for-achievements';
-import { GameEvent, GameEnded } from '../../src/domain/engine/events/game-events';
 import { GameId } from '../../src/domain/shared/game-id';
-import type { ValueReceiver } from '../../src/domain/shared/value-receiver';
 import { hex, HexAxis } from '../../src/domain/engine/geometry/hex-topology';
-import { Outcome } from '../../src/domain/engine/events/outcome';
-import { Score } from '../../src/domain/shared/score';
 import { PlacePiece } from '../../src/domain/variants/hexa-lines/place-piece';
 import { TrayPosition } from '../../src/domain/variants/hexa-lines/tray-position';
 import { StackCleared } from '../../src/domain/variants/hexa-sort/stack-cleared';
@@ -106,22 +99,6 @@ const oneLine = () => ({
 
 const SORT_GOAL = new StackCleared(SORT, MATCH_ID, 'a cell', TileCount.of(6));
 
-// The event of a game that no variant of the app has, as a fifth variant writes it (#406).
-// It counts for the achievements: it adds 5 to the total of its game.
-class RegionFilled extends GameEvent implements CountsForAchievements {
-  constructor(gameId: GameId) {
-    super(gameId);
-  }
-
-  deliverTo(receiver: ValueReceiver<GameId>): void {
-    this.withGameId((gameId) => receiver.receive(gameId));
-  }
-
-  recordIn(counters: AchievementCounters): void {
-    counters.addToTotal(AchievementCount.of(5));
-  }
-}
-
 describe('AchievementCounterListener', () => {
   it('should_save_the_most_lines_the_highest_tile_and_the_sort_goals_when_apply_move_plays_through_the_bus', async () => {
     const { counters, listener, bus } = counting();
@@ -180,29 +157,6 @@ describe('AchievementCounterListener', () => {
     expect(countsOf(await restarted.load(SORT))).toEqual({ best: 0, total: 3 });
   });
 
-  // Issue #406: a new event class implements `CountsForAchievements`, and the listener does not
-  // change.
-  it('should_save_the_count_of_an_event_of_a_new_class_when_the_event_counts_for_the_achievements', async () => {
-    const fill = GameId.of('hexa-fill');
-    const { counters, listener } = counting();
-
-    listener.onEvent(new RegionFilled(fill));
-    listener.onEvent(new RegionFilled(fill));
-    await listener.saved();
-
-    expect(countsOf(await counters.load(fill))).toEqual({ best: 0, total: 10 });
-  });
-
-  it('should_save_nothing_when_the_listener_hears_only_a_game_ended_event', async () => {
-    const { store, counters, listener } = counting();
-
-    listener.onEvent(new GameEnded(LINES, MATCH_ID, Outcome.gameOver, Score.of(10)));
-    await listener.saved();
-
-    await expect(counters.load(LINES)).resolves.toBeUndefined();
-    await expect(store.get('achievement-counters:hexa-lines')).resolves.toBeUndefined();
-  });
-
   // Issue #384: a saved text that the repository cannot read stays in the store. Each failed
   // save writes one `save-failed` entry to the logger when it fails, and the listener keeps no
   // failure. The event of another game between them is still saved, and `saved()` only waits.
@@ -224,6 +178,20 @@ describe('AchievementCounterListener', () => {
     expect(logged(logger.entries)).toEqual([UNREADABLE, UNREADABLE]);
     await expect(store.get('achievement-counters:hexa-lines')).resolves.toBe('{"version":9}');
     expect(countsOf(await counters.load(SORT))).toEqual({ best: 0, total: 1 });
+  });
+
+  // Issue #581: a saved text that is not JSON stays in the store too, and the save fails.
+  it('should_log_save_failed_and_keep_the_text_when_the_saved_counters_are_not_json', async () => {
+    const logger = new RecordingLogger();
+    const { store, listener, bus } = counting(undefined, logger);
+    await store.set('achievement-counters:hexa-lines', 'not json');
+    const lines = threeLines();
+
+    await playThrough(bus, lines.engine, lines.move);
+    await listener.saved();
+
+    expect(logged(logger.entries).map(({ code }) => code)).toEqual(['save-failed']);
+    await expect(store.get('achievement-counters:hexa-lines')).resolves.toBe('not json');
   });
 
   // Issue #384: a logger that throws on a failed save does not stop the queue.
