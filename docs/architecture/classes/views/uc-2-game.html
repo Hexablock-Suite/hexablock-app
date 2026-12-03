@@ -64,7 +64,7 @@
       <h1>Playing a game: the game use cases</h1>
 
       <svg
-        viewBox="0 0 1040 1268"
+        viewBox="0 0 1040 1284"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucgame-title ucgame-desc"
@@ -74,14 +74,16 @@
           Class diagram of layers 2 and 1 showing the StartGame, ApplyMove, UndoMove and RedoMove
           use cases, each implementing the UseCase input port and reaching the running game through
           the GameRepository output port, which holds at most one GameEngine; StartGame asks its
-          GameFactories output port for the GameFactory of the level of the request and asks that
-          GameFactory for the started game, and ApplyMove plays the move on the GameEngine of layer
-          1 and delivers the events that the engine records to the GameEventPublisher port; its
-          MoveResult carries each failed delivery in failedDeliveries; each use case answers with a
-          plain MoveResult, and UndoMove and RedoMove ask the root offersUndo(), canUndo(), undo(),
-          canRedo() and redo(). StartGame also keeps the LevelRepository and ProgressRepository
-          ports, the GameId of its game and its figure, and it answers level-locked for a level that
-          LevelStatus.ofFigure() gives as locked (#397, #524).
+          GameFactories output port for the GameFactory of the level of the request, with the copy
+          of the level that StartGame lists once, asks that GameFactory for the started game and its
+          progress model, and keeps the game in GameRepository with that copy and that model
+          (STA-06, #523), and ApplyMove plays the move on the GameEngine of layer 1 and delivers the
+          events that the engine records to the GameEventPublisher port; its MoveResult carries each
+          failed delivery in failedDeliveries; each use case answers with a plain MoveResult, and
+          UndoMove and RedoMove ask the root offersUndo(), canUndo(), undo(), canRedo() and redo().
+          StartGame also keeps the LevelRepository and ProgressRepository ports, the GameId of its
+          game and its figure, and it answers level-locked for a level that LevelStatus.ofFigure()
+          gives as locked (#397, #524).
         </desc>
         <defs>
           <marker
@@ -211,7 +213,7 @@
           x="56"
           y="284"
           width="404"
-          height="136"
+          height="168"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -251,7 +253,7 @@
         />
         <!-- StartGame keeps the GameRepository it receives as games: use with role and multiplicity (decision 23) -->
         <path
-          d="M632 552 H384 Q376 552 376 544 V404"
+          d="M632 552 H384 Q376 552 376 544 V436"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -259,7 +261,7 @@
         />
         <!-- ApplyMove keeps the GameRepository it receives as games: use with role and multiplicity (decision 23) -->
         <path
-          d="M632 800 H352 Q344 800 344 792 V404"
+          d="M632 800 H352 Q344 800 344 792 V436"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -268,7 +270,7 @@
         <!-- GameRepository stores and returns the GameEngine: use, the interface keeps no attribute -->
         <line
           x1="288"
-          y1="404"
+          y1="436"
           x2="288"
           y2="984"
           stroke="#5b6873"
@@ -367,10 +369,10 @@
           games
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="380" y="427" width="38" height="12" rx="2" fill="#efe7f8" />
+        <rect x="380" y="459" width="38" height="12" rx="2" fill="#efe7f8" />
         <text
           x="382"
-          y="436"
+          y="468"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -379,10 +381,10 @@
           games
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="302" y="427" width="38" height="12" rx="2" fill="#efe7f8" />
+        <rect x="302" y="459" width="38" height="12" rx="2" fill="#efe7f8" />
         <text
           x="338"
-          y="436"
+          y="468"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -670,7 +672,7 @@
           x="64"
           y="316"
           width="388"
-          height="88"
+          height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -703,7 +705,13 @@
           + current(): GameEngine&lt;TCell, TCoord, TMove, TState&gt; | undefined
         </text>
         <text x="80" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + replace(game: GameEngine&lt;TCell, TCoord, TMove, TState&gt;): void
+          + replace(game: GameEngine&lt;TCell, TCoord, TMove, TState&gt;,
+        </text>
+        <text x="96" y="412" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          played: PlayedCopy): void
+        </text>
+        <text x="80" y="428" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+          extends PlayedCopies: flow 2
         </text>
 
         <!-- Class: GameFactories (interface, output port) -->
@@ -741,16 +749,16 @@
         </text>
         <line x1="392" y1="624" x2="568" y2="624" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="408" y="640" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + factoryFor(levelId:
+          + factoryFor(level:
         </text>
         <text x="416" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          LevelId [0..1]):
+          LevelDefinition [0..1]):
         </text>
         <text x="416" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;GameFactory&lt;TCell,
+          GameFactory&lt;TCell,
         </text>
         <text x="424" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          TCoord, TMove, TState&gt;&gt;
+          TCoord, TMove, TState&gt;
         </text>
 
         <!-- Reference box: GameFactory, detailed in Part 1 -->
@@ -1029,23 +1037,22 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          StartGame refuses a locked level (#397): it reads LevelRepository and ProgressRepository,
-          and LevelStatus.ofFigure() gives the levels of its figure with their status, as for
-          ListLevels (#524).
+          StartGame refuses a locked level (#397): LevelStatus.ofFigure() gives the status of each
+          level of its figure, as for ListLevels (#524). It lists the levels once per start, and
         </text>
 
         <!-- Legend -->
         <line
           x1="24"
-          y1="1160"
+          y1="1176"
           x2="1016"
-          y2="1160"
+          y2="1176"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1178"
+          y="1194"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1056,16 +1063,16 @@
 
         <line
           x1="24"
-          y1="1196"
+          y1="1212"
           x2="52"
-          y2="1196"
+          y2="1212"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ucgame-open)"
         />
         <text
           x="60"
-          y="1200"
+          y="1216"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1075,7 +1082,7 @@
 
         <rect
           x="24"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1085,7 +1092,7 @@
         />
         <text
           x="60"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1094,7 +1101,7 @@
         </text>
         <rect
           x="204"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1104,7 +1111,7 @@
         />
         <text
           x="240"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1113,7 +1120,7 @@
         </text>
         <rect
           x="384"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1124,7 +1131,7 @@
         />
         <text
           x="420"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1133,7 +1140,7 @@
         </text>
         <rect
           x="624"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1144,7 +1151,7 @@
         />
         <text
           x="660"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1153,7 +1160,7 @@
         </text>
         <rect
           x="820"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1163,7 +1170,7 @@
         />
         <text
           x="856"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1171,11 +1178,11 @@
           Teal · focal class
         </text>
 
-        <line x1="24" y1="1242" x2="40" y2="1242" stroke="#17212a" stroke-width="1" />
-        <circle cx="45" cy="1242" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="24" y1="1258" x2="40" y2="1258" stroke="#17212a" stroke-width="1" />
+        <circle cx="45" cy="1258" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="60"
-          y="1245"
+          y="1261"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1184,7 +1191,7 @@
         </text>
         <rect
           x="384"
-          y="1236"
+          y="1252"
           width="28"
           height="12"
           rx="2"
@@ -1195,12 +1202,22 @@
         />
         <text
           x="420"
-          y="1245"
+          y="1261"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Reference box · class detailed in another view
+        </text>
+        <text
+          x="24"
+          y="1152"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          the lock check, the factory and the played copy that GameRepository keeps take the same
+          copy of the level (STA-06, #523).
         </text>
       </svg>
     </div>

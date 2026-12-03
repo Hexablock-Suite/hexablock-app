@@ -63,7 +63,7 @@
       <p class="eyebrow">Use case flow · UndoMove · class view</p>
       <h1>UndoMove across the four layers: the classes of one undo</h1>
       <svg
-        viewBox="0 0 1040 1478"
+        viewBox="0 0 1040 1526"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flowundo-title flowundo-desc"
@@ -72,13 +72,13 @@
         <desc id="flowundo-desc">
           Cross-layer class diagram of the UndoMove use case only. In layer 4, GameScreen uses
           GamePresenter. In layer 3, GamePresenter uses the UseCase input port, and
-          InMemoryGameRepository implements the GameRepository port and keeps the running
-          GameEngine. In layer 2, UndoMove implements UseCase, keeps the GameRepository port and
-          builds a MoveResult. In layer 1, GameEngine keeps zero or one IUndoable as history and
-          answers for it: UndoMove asks offersUndo() and canUndo() and calls undo() on GameEngine,
-          which asks its history; MoveHistory implements IUndoable and keeps its MoveCommands as
-          done. UndoMove reads the occupied cells and the free spaces of Board. Every dependency
-          between layers points down.
+          InMemoryGameRepository implements the GameRepository port and keeps the running GameEngine
+          with its PlayedCopy (#523). In layer 2, UndoMove implements UseCase, keeps the
+          GameRepository port and builds a MoveResult. In layer 1, GameEngine keeps zero or one
+          IUndoable as history and answers for it: UndoMove asks offersUndo() and canUndo() and
+          calls undo() on GameEngine, which asks its history; MoveHistory implements IUndoable and
+          keeps its MoveCommands as done. UndoMove reads the occupied cells and the free spaces of
+          Board. Every dependency between layers points down.
         </desc>
         <defs>
           <marker
@@ -132,7 +132,7 @@
           x="24"
           y="180"
           width="992"
-          height="188"
+          height="204"
           rx="8"
           fill="#e2ebf8"
           stroke="rgba(29,78,216,0.40)"
@@ -152,9 +152,9 @@
         <!-- Layer zone: layer 2 -->
         <rect
           x="24"
-          y="376"
+          y="392"
           width="992"
-          height="428"
+          height="460"
           rx="8"
           fill="#efe7f8"
           stroke="rgba(126,34,206,0.40)"
@@ -162,7 +162,7 @@
         />
         <text
           x="40"
-          y="396"
+          y="412"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -174,7 +174,7 @@
         <!-- Layer zone: layer 1 -->
         <rect
           x="24"
-          y="816"
+          y="864"
           width="992"
           height="464"
           rx="8"
@@ -184,7 +184,7 @@
         />
         <text
           x="40"
-          y="836"
+          y="884"
           fill="#b45309"
           font-size="8"
           font-weight="500"
@@ -204,7 +204,7 @@
         />
         <!-- GamePresenter keeps the UseCase input port it receives as undoMove: use with role and multiplicity, down from layer 3 to layer 2 -->
         <path
-          d="M360 352 V420"
+          d="M360 368 V436"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -212,7 +212,7 @@
         />
         <!-- InMemoryGameRepository implements GameRepository: realization, down from layer 3 to layer 2 -->
         <path
-          d="M820 296 V420"
+          d="M820 312 V436"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -221,7 +221,7 @@
         />
         <!-- InMemoryGameRepository keeps zero or one running GameEngine as game: use with role and multiplicity, down from layer 3 to layer 1 -->
         <path
-          d="M980 260 H994 Q1002 260 1002 268 V910 Q1002 918 994 918 H940"
+          d="M980 260 H994 Q1002 260 1002 268 V958 Q1002 966 994 966 H940"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -229,7 +229,7 @@
         />
         <!-- UndoMove implements UseCase: realization -->
         <path
-          d="M460 556 V492"
+          d="M460 604 V508"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -238,7 +238,7 @@
         />
         <!-- UndoMove keeps the GameRepository it receives as games: use with role and multiplicity -->
         <path
-          d="M660 600 H692 Q700 600 700 592 V508"
+          d="M660 648 H692 Q700 648 700 640 V556"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -246,7 +246,7 @@
         />
         <!-- UndoMove builds the MoveResult it returns: use -->
         <path
-          d="M300 650 H250"
+          d="M300 698 H250"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -254,7 +254,7 @@
         />
         <!-- UndoMove reads the cells of Board: use, down from layer 2 to layer 1 -->
         <path
-          d="M320 696 V836 Q320 844 312 844 H158 Q150 844 150 852 V864"
+          d="M320 744 V884 Q320 892 312 892 H158 Q150 892 150 900 V912"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -262,7 +262,7 @@
         />
         <!-- UndoMove asks GameEngine offersUndo() and canUndo() and calls undo(): use, down from layer 2 to layer 1 (#234) -->
         <path
-          d="M600 696 V836 Q600 844 608 844 H692 Q700 844 700 852 V864"
+          d="M600 744 V884 Q600 892 608 892 H692 Q700 892 700 900 V912"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -270,7 +270,7 @@
         />
         <!-- GameEngine keeps zero or one IUndoable it receives as history: use with role and multiplicity (decisions 23 and 27, #414) -->
         <path
-          d="M660 928 H480"
+          d="M660 976 H480"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -278,7 +278,7 @@
         />
         <!-- MoveHistory implements IUndoable: realization -->
         <path
-          d="M600 1096 V1008 Q600 1000 592 1000 H408 Q400 1000 400 992 V952"
+          d="M600 1144 V1056 Q600 1048 592 1048 H408 Q400 1048 400 1040 V1000"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -287,17 +287,17 @@
         />
         <!-- MoveHistory keeps each done MoveCommand as done: use with role and multiplicity (decision 23) -->
         <path
-          d="M560 1146 H260"
+          d="M560 1194 H260"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#flowundo-open)"
         />
         <!-- Arrow labels -->
-        <rect x="252" y="635" width="39.68" height="12" rx="2" fill="#efe7f8" />
+        <rect x="252" y="683" width="39.68" height="12" rx="2" fill="#efe7f8" />
         <text
           x="256"
-          y="644"
+          y="692"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -306,10 +306,10 @@
         >
           BUILDS
         </text>
-        <rect x="322" y="700" width="153" height="12" rx="2" fill="#efe7f8" />
+        <rect x="322" y="748" width="153" height="12" rx="2" fill="#efe7f8" />
         <text
           x="326"
-          y="709"
+          y="757"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -318,10 +318,10 @@
         >
           OCCUPIEDCELLS(), FREESPACES()
         </text>
-        <rect x="602" y="831" width="39.68" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="602" y="879" width="39.68" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="606"
-          y="840"
+          y="888"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -343,10 +343,10 @@
           presenter
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="364" y="403" width="55" height="12" rx="2" fill="#efe7f8" />
+        <rect x="364" y="419" width="55" height="12" rx="2" fill="#efe7f8" />
         <text
           x="366"
-          y="412"
+          y="428"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -355,10 +355,10 @@
           undoMove
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="704" y="515" width="40.6" height="12" rx="2" fill="#efe7f8" />
+        <rect x="704" y="563" width="40.6" height="12" rx="2" fill="#efe7f8" />
         <text
           x="706"
-          y="524"
+          y="572"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -367,10 +367,10 @@
           games
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="949.8" y="903" width="50.2" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="949.8" y="951" width="50.2" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="998"
-          y="912"
+          y="960"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -379,10 +379,10 @@
           game
           <tspan font-weight="600">0..1</tspan>
         </text>
-        <rect x="484" y="913" width="64.6" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="484" y="961" width="64.6" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="486"
-          y="922"
+          y="970"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -391,10 +391,10 @@
           history
           <tspan font-weight="600">0..1</tspan>
         </text>
-        <rect x="262" y="1130" width="50.2" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="262" y="1178" width="50.2" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="264"
-          y="1139"
+          y="1187"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -459,7 +459,7 @@
           x="40"
           y="224"
           width="400"
-          height="128"
+          height="144"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -477,17 +477,17 @@
           GamePresenter
         </text>
         <line x1="40" y1="272" x2="440" y2="272" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="40" y1="312" x2="440" y2="312" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="40" y1="328" x2="440" y2="328" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="56" y="288" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - undoMove: UseCase&lt;UndoMoveRequest, MoveResult&lt;TCell, TCoord&gt;&gt;
         </text>
-        <text x="56" y="304" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="320" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           applyMove, mapper: flow 1
         </text>
-        <text x="56" y="328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + onUndo(): Promise&lt;void&gt;
         </text>
-        <text x="56" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="360" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + viewModel(): GameViewModel
         </text>
         <!-- Class: InMemoryGameRepository (adapter) -->
@@ -495,7 +495,7 @@
           x="640"
           y="224"
           width="340"
-          height="72"
+          height="88"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -519,7 +519,7 @@
         <!-- Class: UseCase (interface, input port) -->
         <rect
           x="236"
-          y="420"
+          y="436"
           width="336"
           height="72"
           rx="6"
@@ -529,7 +529,7 @@
         />
         <text
           x="404"
-          y="438"
+          y="454"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -540,7 +540,7 @@
         </text>
         <text
           x="404"
-          y="456"
+          y="472"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -549,16 +549,16 @@
         >
           UseCase
         </text>
-        <line x1="236" y1="468" x2="572" y2="468" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="252" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="236" y1="484" x2="572" y2="484" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="252" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: TRequest): Promise&lt;Result&lt;TResponse&gt;&gt;
         </text>
         <!-- Class: GameRepository (interface, output port, repository) -->
         <rect
           x="592"
-          y="420"
+          y="436"
           width="384"
-          height="88"
+          height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -566,7 +566,7 @@
         />
         <text
           x="784"
-          y="438"
+          y="454"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -577,7 +577,7 @@
         </text>
         <text
           x="784"
-          y="456"
+          y="472"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -586,17 +586,24 @@
         >
           GameRepository
         </text>
-        <line x1="592" y1="468" x2="976" y2="468" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="608" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="592" y1="484" x2="976" y2="484" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="608" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + current(): GameEngine&lt;TCell, TCoord, TMove, TState&gt; | undefined
         </text>
-        <text x="608" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + replace(game: GameEngine&lt;TCell, TCoord, TMove, TState&gt;): void
+        <text x="608" y="516" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + replace(game: GameEngine&lt;TCell, TCoord, TMove, TState&gt;,
         </text>
+        <text x="624" y="532" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          played: PlayedCopy): void
+        </text>
+        <text x="608" y="548" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+          extends PlayedCopies: flow 2
+        </text>
+
         <!-- Class: MoveResult (interface, value object, response model) -->
         <rect
           x="40"
-          y="540"
+          y="588"
           width="210"
           height="248"
           rx="6"
@@ -606,7 +613,7 @@
         />
         <text
           x="145"
-          y="558"
+          y="606"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -617,7 +624,7 @@
         </text>
         <text
           x="145"
-          y="576"
+          y="624"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -626,47 +633,47 @@
         >
           MoveResult
         </text>
-        <line x1="40" y1="588" x2="250" y2="588" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="604" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="40" y1="636" x2="250" y2="636" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="56" y="652" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + cells: [TCoord, TCell][]
         </text>
-        <text x="56" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="668" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + freeSpaces: TCoord[]
         </text>
-        <text x="56" y="636" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="684" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + score: Score
         </text>
-        <text x="56" y="652" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="700" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + outcome: Outcome
         </text>
-        <text x="56" y="668" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canUndo: boolean
         </text>
-        <text x="56" y="684" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canRedo: boolean
         </text>
-        <text x="56" y="700" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + hasUndo: boolean
         </text>
-        <text x="56" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="764" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + payload: TView
         </text>
-        <text x="56" y="732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + elapsedMs?: ElapsedTime
         </text>
-        <text x="56" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="796" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + moves?: Moves
         </text>
-        <text x="56" y="764" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="812" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + levelId?: LevelId
         </text>
-        <text x="56" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="828" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + failedDeliveries?: UseCaseError[]
         </text>
         <!-- Class: UndoMove (focal, use case) -->
         <rect
           x="300"
-          y="556"
+          y="604"
           width="360"
           height="140"
           rx="6"
@@ -674,11 +681,11 @@
           stroke="#0f6f74"
           stroke-width="1"
         />
-        <rect x="300" y="556" width="360" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="300" y="608" width="360" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="300" y="604" width="360" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
+        <rect x="300" y="656" width="360" height="8" fill="rgba(15,111,116,0.10)" />
         <text
           x="480"
-          y="574"
+          y="622"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -689,7 +696,7 @@
         </text>
         <text
           x="480"
-          y="592"
+          y="640"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -700,7 +707,7 @@
         </text>
         <text
           x="480"
-          y="606"
+          y="654"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -709,24 +716,24 @@
         >
           APP-FR-08
         </text>
-        <line x1="300" y1="616" x2="660" y2="616" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="300" y1="656" x2="660" y2="656" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="316" y="632" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="300" y1="664" x2="660" y2="664" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <line x1="300" y1="704" x2="660" y2="704" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <text x="316" y="680" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - games: GameRepository&lt;TCell, TCoord, TMove, TState&gt;
         </text>
-        <text x="316" y="648" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="316" y="696" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           failed Result when offersUndo() or canUndo() is false
         </text>
-        <text x="316" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="316" y="720" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: UndoMoveRequest):
         </text>
-        <text x="332" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="332" y="736" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;Result&lt;MoveResult&lt;TCell, TCoord&gt;&gt;&gt;
         </text>
         <!-- Class: Board (no role label of a pattern, decision 23) -->
         <rect
           x="40"
-          y="864"
+          y="912"
           width="220"
           height="88"
           rx="6"
@@ -736,7 +743,7 @@
         />
         <text
           x="150"
-          y="894"
+          y="942"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -745,17 +752,17 @@
         >
           Board
         </text>
-        <line x1="40" y1="912" x2="260" y2="912" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="40" y1="960" x2="260" y2="960" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="56" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + occupiedCells(): [TCoord, TCell][]
         </text>
-        <text x="56" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + freeSpaces(): TCoord[]
         </text>
         <!-- Class: IUndoable (interface, capability) -->
         <rect
           x="300"
-          y="864"
+          y="912"
           width="180"
           height="88"
           rx="6"
@@ -765,7 +772,7 @@
         />
         <text
           x="390"
-          y="882"
+          y="930"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -776,7 +783,7 @@
         </text>
         <text
           x="390"
-          y="900"
+          y="948"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -785,17 +792,17 @@
         >
           IUndoable
         </text>
-        <line x1="300" y1="912" x2="480" y2="912" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="316" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="300" y1="960" x2="480" y2="960" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="316" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canUndo(): boolean
         </text>
-        <text x="316" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="316" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + undo(): void
         </text>
         <!-- Class: GameEngine (the Facade of a game, decision 26) -->
         <rect
           x="660"
-          y="864"
+          y="912"
           width="280"
           height="208"
           rx="6"
@@ -805,7 +812,7 @@
         />
         <text
           x="800"
-          y="900"
+          y="948"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -814,11 +821,11 @@
         >
           GameEngine
         </text>
-        <line x1="660" y1="912" x2="940" y2="912" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="660" y1="952" x2="940" y2="952" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="660" y1="960" x2="940" y2="960" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="660" y1="1000" x2="940" y2="1000" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="676"
-          y="928"
+          y="976"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -827,23 +834,8 @@
         >
           - history: IUndoable&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
         </text>
-        <text x="676" y="944" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="676" y="992" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           matchId, rules, scoring, phase, timer: view 1
-        </text>
-        <text x="676" y="968" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + undo(): void
-        </text>
-        <text x="676" y="984" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + canUndo(): boolean
-        </text>
-        <text
-          x="676"
-          y="1000"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          + canRedo(): boolean
         </text>
         <text
           x="676"
@@ -852,7 +844,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + offersUndo(): boolean
+          + undo(): void
         </text>
         <text
           x="676"
@@ -861,7 +853,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + elapsedTime(): ElapsedTime | undefined
+          + canUndo(): boolean
         </text>
         <text
           x="676"
@@ -870,11 +862,38 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + snapshot(): SnapshotOf&lt;TState&gt;
+          + canRedo(): boolean
         </text>
         <text
           x="676"
           y="1064"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + offersUndo(): boolean
+        </text>
+        <text
+          x="676"
+          y="1080"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + elapsedTime(): ElapsedTime | undefined
+        </text>
+        <text
+          x="676"
+          y="1096"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + snapshot(): SnapshotOf&lt;TState&gt;
+        </text>
+        <text
+          x="676"
+          y="1112"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -884,7 +903,7 @@
         <!-- Class: MoveCommand (a piece of the Command pattern: the footnote names it, decision 23) -->
         <rect
           x="40"
-          y="1096"
+          y="1144"
           width="220"
           height="160"
           rx="6"
@@ -894,7 +913,7 @@
         />
         <text
           x="150"
-          y="1126"
+          y="1174"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -903,20 +922,20 @@
         >
           MoveCommand
         </text>
-        <line x1="40" y1="1144" x2="260" y2="1144" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="40" y1="1216" x2="260" y2="1216" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="1160" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="40" y1="1192" x2="260" y2="1192" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="40" y1="1264" x2="260" y2="1264" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="56" y="1208" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - move: TMove
         </text>
-        <text x="56" y="1176" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1224" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - before: TMemento
         </text>
-        <text x="56" y="1192" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1240" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - after: TMemento
         </text>
         <text
           x="56"
-          y="1208"
+          y="1256"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -925,16 +944,16 @@
         >
           - restore: (memento: TMemento) =&gt; void
         </text>
-        <text x="56" y="1232" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1280" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + undo(): void
         </text>
-        <text x="56" y="1248" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + redo(): void
         </text>
         <!-- Class: MoveHistory (a piece of the Command pattern: the footnote names it, decision 23) -->
         <rect
           x="560"
-          y="1096"
+          y="1144"
           width="300"
           height="144"
           rx="6"
@@ -944,7 +963,7 @@
         />
         <text
           x="710"
-          y="1126"
+          y="1174"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -953,11 +972,11 @@
         >
           MoveHistory
         </text>
-        <line x1="560" y1="1144" x2="860" y2="1144" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="560" y1="1184" x2="860" y2="1184" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="560" y1="1192" x2="860" y2="1192" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="560" y1="1232" x2="860" y2="1232" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="576"
-          y="1160"
+          y="1208"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -966,7 +985,7 @@
         </text>
         <text
           x="576"
-          y="1176"
+          y="1224"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -975,7 +994,7 @@
         </text>
         <text
           x="576"
-          y="1200"
+          y="1248"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -986,7 +1005,7 @@
         </text>
         <text
           x="576"
-          y="1216"
+          y="1264"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -995,7 +1014,7 @@
         </text>
         <text
           x="576"
-          y="1232"
+          y="1280"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1057,7 +1076,7 @@
         </text>
         <rect
           x="469.1"
-          y="410"
+          y="426"
           width="114.9"
           height="18"
           rx="2"
@@ -1068,7 +1087,7 @@
         />
         <text
           x="526.55"
-          y="422"
+          y="438"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1078,7 +1097,7 @@
         </text>
         <rect
           x="827.2"
-          y="410"
+          y="426"
           width="160.8"
           height="18"
           rx="2"
@@ -1089,7 +1108,7 @@
         />
         <text
           x="907.6"
-          y="422"
+          y="438"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1099,7 +1118,7 @@
         </text>
         <rect
           x="87.7"
-          y="530"
+          y="578"
           width="164.3"
           height="18"
           rx="2"
@@ -1110,7 +1129,7 @@
         />
         <text
           x="169.85"
-          y="542"
+          y="590"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1120,7 +1139,7 @@
         </text>
         <rect
           x="511.2"
-          y="546"
+          y="594"
           width="160.8"
           height="18"
           rx="2"
@@ -1131,7 +1150,7 @@
         />
         <text
           x="591.6"
-          y="558"
+          y="606"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1141,7 +1160,7 @@
         </text>
         <rect
           x="187.7"
-          y="854"
+          y="902"
           width="84.3"
           height="18"
           rx="2"
@@ -1152,7 +1171,7 @@
         />
         <text
           x="229.85"
-          y="866"
+          y="914"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1162,7 +1181,7 @@
         </text>
         <rect
           x="730"
-          y="842"
+          y="890"
           width="222"
           height="42"
           rx="2"
@@ -1173,7 +1192,7 @@
         />
         <text
           x="841"
-          y="854"
+          y="902"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1183,7 +1202,7 @@
         </text>
         <text
           x="841"
-          y="866"
+          y="914"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1193,7 +1212,7 @@
         </text>
         <text
           x="841"
-          y="878"
+          y="926"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1203,7 +1222,7 @@
         </text>
         <rect
           x="187.7"
-          y="1086"
+          y="1134"
           width="84.3"
           height="18"
           rx="2"
@@ -1214,7 +1233,7 @@
         />
         <text
           x="229.85"
-          y="1098"
+          y="1146"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1224,7 +1243,7 @@
         </text>
         <rect
           x="787.7"
-          y="1086"
+          y="1134"
           width="84.3"
           height="18"
           rx="2"
@@ -1235,7 +1254,7 @@
         />
         <text
           x="829.85"
-          y="1098"
+          y="1146"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1246,7 +1265,7 @@
         <!-- Footnote -->
         <text
           x="24"
-          y="1310"
+          y="1358"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1256,7 +1275,7 @@
         </text>
         <text
           x="24"
-          y="1326"
+          y="1374"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1266,7 +1285,7 @@
         </text>
         <text
           x="24"
-          y="1342"
+          y="1390"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1276,7 +1295,7 @@
         </text>
         <text
           x="24"
-          y="1358"
+          y="1406"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1286,7 +1305,7 @@
         </text>
         <text
           x="24"
-          y="1374"
+          y="1422"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1297,15 +1316,15 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1398"
+          y1="1446"
           x2="1016"
-          y2="1398"
+          y2="1446"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1416"
+          y="1464"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1315,9 +1334,9 @@
         </text>
         <line
           x1="24"
-          y1="1434"
+          y1="1482"
           x2="52"
-          y2="1434"
+          y2="1482"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -1325,7 +1344,7 @@
         />
         <text
           x="60"
-          y="1437"
+          y="1485"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1334,16 +1353,16 @@
         </text>
         <line
           x1="155.7"
-          y1="1434"
+          y1="1482"
           x2="183.7"
-          y2="1434"
+          y2="1482"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#flowundo-open)"
         />
         <text
           x="191.7"
-          y="1437"
+          y="1485"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1352,7 +1371,7 @@
         </text>
         <rect
           x="24"
-          y="1450"
+          y="1498"
           width="28"
           height="12"
           rx="2"
@@ -1362,7 +1381,7 @@
         />
         <text
           x="60"
-          y="1459"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1371,7 +1390,7 @@
         </text>
         <rect
           x="169.8"
-          y="1450"
+          y="1498"
           width="28"
           height="12"
           rx="2"
@@ -1381,7 +1400,7 @@
         />
         <text
           x="205.8"
-          y="1459"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1390,7 +1409,7 @@
         </text>
         <rect
           x="315.6"
-          y="1450"
+          y="1498"
           width="28"
           height="12"
           rx="2"
@@ -1400,7 +1419,7 @@
         />
         <text
           x="351.6"
-          y="1459"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1409,7 +1428,7 @@
         </text>
         <rect
           x="461.40000000000003"
-          y="1450"
+          y="1498"
           width="28"
           height="12"
           rx="2"
@@ -1419,7 +1438,7 @@
         />
         <text
           x="497.4"
-          y="1459"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1428,7 +1447,7 @@
         </text>
         <rect
           x="607.2"
-          y="1450"
+          y="1498"
           width="28"
           height="12"
           rx="2"
@@ -1439,7 +1458,7 @@
         />
         <text
           x="643.2"
-          y="1459"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1448,7 +1467,7 @@
         </text>
         <rect
           x="818.8000000000001"
-          y="1450"
+          y="1498"
           width="28"
           height="12"
           rx="2"
@@ -1458,12 +1477,15 @@
         />
         <text
           x="854.8"
-          y="1459"
+          y="1507"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Teal · focal class
+        </text>
+        <text x="656" y="304" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - played: PlayedCopy [0..1]
         </text>
       </svg>
     </div>

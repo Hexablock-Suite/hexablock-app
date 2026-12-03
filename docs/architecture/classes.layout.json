@@ -263,8 +263,7 @@
             "FinishGameRequest",
             "FinishedGame",
             "NextChoice",
-            "PlayedGame",
-            "SaveProgressOf"
+            "PlayedGame"
           ]
         },
         {
@@ -309,6 +308,8 @@
           "group": "usecases|src/application/ports",
           "types": [
             "GameRepository",
+            "PlayedCopies",
+            "PlayedCopy",
             "ProgressRepository",
             "AccountFailureCode",
             "GameEventPublisher",
@@ -824,7 +825,8 @@
             "FinishGame",
             "NextChoice",
             "PlayedGame",
-            "SaveProgressOf",
+            "PlayedCopies",
+            "PlayedCopy",
             "SignInSync"
           ]
         }
@@ -1123,8 +1125,7 @@
             "FinishGameRequest",
             "FinishedGame",
             "NextChoice",
-            "PlayedGame",
-            "SaveProgressOf"
+            "PlayedGame"
           ]
         },
         {
@@ -1174,6 +1175,8 @@
             "ProgressRepository",
             "SyncFailureCode",
             "GameRepository",
+            "PlayedCopies",
+            "PlayedCopy",
             "LeaderboardFailureCode",
             "SessionStore",
             "ProgressOwner",
@@ -1318,6 +1321,7 @@
             "UseCaseError",
             "ApplyMoveRequest",
             "GameRepository",
+            "PlayedCopy",
             "MoveResult",
             "StartGameRequest",
             "RedoMoveRequest",

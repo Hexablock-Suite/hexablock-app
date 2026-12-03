@@ -64,7 +64,7 @@
       <h1>Wiring: the drivers and the composition root</h1>
 
       <svg
-        viewBox="0 0 1100 1992"
+        viewBox="0 0 1100 2008"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adwiring-title adwiring-desc"
@@ -91,17 +91,20 @@
           builds ListAchievements, LoadProgress and ListLevels over it once (#181, #188, #173,
           #410). It creates the one SessionManager and the one ApiDtoMapper (#45), and gives
           Register and Login the LocalProgressRepository in its anonymous role with the id of each
-          game, so a sign-in merges the anonymous progress (#46). For the sync (#46) it creates
-          ApiProgressGateway over the transport and that mapper, and builds SyncProgress once
-          through decorate() over SessionManager, LocalProgressRepository and the gateway. It gives
-          SyncProgress to the FinishGame of each game session, which the ResultPresenter of
-          gameSession() keeps, and to Register and Login, which the AccountPresenter of
-          accountPresenter() keeps (#518). Each of these use cases hands back the pending sync, and
-          its presenter runs it. CompositionRoot implements ScreenServices, the closed interface of
-          the screens, and builds the presenter of each screen (#411). For the leaderboards (#47) it
-          creates ApiLeaderboardGateway over the transport and the same mapper, builds
-          GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over SessionManager
-          and that gateway, and gives both to each LeaderboardPresenter of leaderboardPresenter().
+          game, so a sign-in merges the anonymous progress (#46). With a store it also builds one
+          SaveProgress per game and figure over the LocalProgressRepository and the
+          InMemoryGameRepository of that game, which keeps the played copy (#523). For the sync
+          (#46) it creates ApiProgressGateway over the transport and that mapper, and builds
+          SyncProgress once through decorate() over SessionManager, LocalProgressRepository and the
+          gateway. It gives SyncProgress to the FinishGame of each game session, which the
+          ResultPresenter of gameSession() keeps, and to Register and Login, which the
+          AccountPresenter of accountPresenter() keeps (#518). Each of these use cases hands back
+          the pending sync, and its presenter runs it. CompositionRoot implements ScreenServices,
+          the closed interface of the screens, and builds the presenter of each screen (#411). For
+          the leaderboards (#47) it creates ApiLeaderboardGateway over the transport and the same
+          mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over
+          SessionManager and that gateway, and gives both to each LeaderboardPresenter of
+          leaderboardPresenter().
         </desc>
         <defs>
           <marker
@@ -1057,7 +1060,7 @@
           x="592"
           y="942"
           width="352"
-          height="72"
+          height="88"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1538,11 +1541,11 @@
         >
           GameEventPublisher
         </text>
-        <line x1="608" y1="1014" x2="608" y2="1030" stroke="#17212a" stroke-width="1" />
-        <circle cx="608" cy="1035" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="608" y1="1030" x2="608" y2="1046" stroke="#17212a" stroke-width="1" />
+        <circle cx="608" cy="1051" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="619"
-          y="1038"
+          y="1054"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1638,7 +1641,7 @@
         </text>
         <text
           x="24"
-          y="1618"
+          y="1634"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1649,17 +1652,17 @@
         </text>
         <text
           x="24"
-          y="1634"
+          y="1650"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          StartGame takes one LevelGameFactories per game and figure over the one LevelRepository
-          (#172), and the one LocalProgressRepository, so it refuses a locked level (#397).
+          StartGame takes one LevelGameFactories per game and figure (#172), the one LevelRepository
+          and the one LocalProgressRepository, so it refuses a locked level (#397, #523).
         </text>
         <text
           x="24"
-          y="1650"
+          y="1666"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1669,7 +1672,7 @@
         </text>
         <text
           x="24"
-          y="1666"
+          y="1682"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1680,7 +1683,7 @@
         </text>
         <text
           x="24"
-          y="1682"
+          y="1698"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1690,7 +1693,7 @@
         </text>
         <text
           x="24"
-          y="1698"
+          y="1714"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1701,7 +1704,7 @@
         </text>
         <text
           x="24"
-          y="1714"
+          y="1730"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1712,7 +1715,7 @@
         </text>
         <text
           x="24"
-          y="1730"
+          y="1746"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1722,7 +1725,7 @@
         </text>
         <text
           x="24"
-          y="1746"
+          y="1762"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1732,7 +1735,7 @@
         </text>
         <text
           x="24"
-          y="1762"
+          y="1778"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1742,7 +1745,7 @@
         </text>
         <text
           x="24"
-          y="1778"
+          y="1794"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1753,7 +1756,7 @@
         </text>
         <text
           x="24"
-          y="1794"
+          y="1810"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1763,7 +1766,7 @@
         </text>
         <text
           x="24"
-          y="1810"
+          y="1826"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1773,7 +1776,7 @@
         </text>
         <text
           x="24"
-          y="1826"
+          y="1842"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1783,7 +1786,7 @@
         </text>
         <text
           x="24"
-          y="1842"
+          y="1858"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1793,7 +1796,7 @@
         </text>
         <text
           x="24"
-          y="1858"
+          y="1874"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1805,15 +1808,15 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1882"
+          y1="1898"
           x2="1076"
-          y2="1882"
+          y2="1898"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1900"
+          y="1916"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1823,16 +1826,16 @@
         </text>
         <line
           x1="24"
-          y1="1918"
+          y1="1934"
           x2="52"
-          y2="1918"
+          y2="1934"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
         <text
           x="60"
-          y="1922"
+          y="1938"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1841,7 +1844,7 @@
         </text>
         <rect
           x="24"
-          y="1938"
+          y="1954"
           width="28"
           height="12"
           rx="2"
@@ -1851,7 +1854,7 @@
         />
         <rect
           x="56"
-          y="1938"
+          y="1954"
           width="28"
           height="12"
           rx="2"
@@ -1861,7 +1864,7 @@
         />
         <rect
           x="88"
-          y="1938"
+          y="1954"
           width="28"
           height="12"
           rx="2"
@@ -1871,7 +1874,7 @@
         />
         <text
           x="124"
-          y="1947"
+          y="1963"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1880,7 +1883,7 @@
         </text>
         <rect
           x="248"
-          y="1938"
+          y="1954"
           width="28"
           height="12"
           rx="2"
@@ -1891,7 +1894,7 @@
         />
         <text
           x="284"
-          y="1947"
+          y="1963"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1900,7 +1903,7 @@
         </text>
         <rect
           x="472"
-          y="1938"
+          y="1954"
           width="28"
           height="12"
           rx="2"
@@ -1911,7 +1914,7 @@
         />
         <text
           x="508"
-          y="1947"
+          y="1963"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1920,7 +1923,7 @@
         </text>
         <rect
           x="648"
-          y="1938"
+          y="1954"
           width="28"
           height="12"
           rx="2"
@@ -1931,7 +1934,7 @@
         />
         <text
           x="684"
-          y="1947"
+          y="1963"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1940,7 +1943,7 @@
         </text>
         <rect
           x="872"
-          y="1938"
+          y="1954"
           width="28"
           height="12"
           rx="2"
@@ -1950,18 +1953,18 @@
         />
         <text
           x="908"
-          y="1947"
+          y="1963"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Teal · focal class
         </text>
-        <line x1="24" y1="1968" x2="40" y2="1968" stroke="#17212a" stroke-width="1" />
-        <circle cx="45" cy="1968" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="24" y1="1984" x2="40" y2="1984" stroke="#17212a" stroke-width="1" />
+        <circle cx="45" cy="1984" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="60"
-          y="1972"
+          y="1988"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1971,7 +1974,7 @@
         <!-- Legend: the «Sprint N» marker of a planned class -->
         <text
           x="320"
-          y="1978"
+          y="1994"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1980,13 +1983,32 @@
         </text>
         <text
           x="388"
-          y="1978"
+          y="1994"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
           it serves
+        </text>
+        <text
+          x="608"
+          y="1020"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - played: PlayedCopy [0..1]
+        </text>
+        <text
+          x="24"
+          y="1618"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          The InMemoryGameRepository of a game and figure also keeps the played copy, and the root
+          builds one SaveProgress over it and the progress repository (#523, decision 61).
         </text>
       </svg>
     </div>
