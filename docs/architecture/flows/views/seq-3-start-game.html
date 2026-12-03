@@ -95,10 +95,10 @@
           GameRepository port, with the played copy: the LevelDefinition and that model. It then
           reads the photo of the state, the occupied cells and the free spaces of its board, and
           returns a Result with a MoveResult. GamePresenter maps the cells as in flow 1 and
-          GameScreen renders the board. A footnote says that GamePresenter of a game with no levels
-          calls EndSavedGame after a successful start (#529). Since issue 530 StartGame gives
-          createGame() the next draw of its RandomSource, createInitialState() receives the draw,
-          and the footnote tells how a game with no levels asks about a saved game.
+          GameScreen renders the board. A footnote says that GamePresenter of a game with a saved
+          game calls EndSavedGame after a successful start (#529, #531). Since issue 530 StartGame
+          gives createGame() the next draw of its RandomSource, createInitialState() receives the
+          draw, and the footnote tells how a screen asks about a saved game.
         </desc>
         <defs>
           <marker
@@ -2915,9 +2915,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A game with no levels: onOpen() asks FindSavedGame first. With a saved game GamePresenter
-          shows a question: onContinue() calls ContinueSavedGame, which calls createGame(draw) with
-          the saved draw and replays the saved actions.
+          A saved game of what opens: onOpen() asks FindSavedGame with the level. With one,
+          GamePresenter shows a question: onContinue() calls ContinueSavedGame, which builds
         </text>
         <text
           x="24"
@@ -2926,9 +2925,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          onNewGame() starts as above, then calls execute() on EndSavedGame, which records the
-          pending score of the saved game, and GamePresenter runs the pending sync (SAV-08, SAV-11,
-          APP-FR-13, #530, view 3.2).
+          the saved level copy and replays the saved actions. onNewGame() starts as above and calls
+          execute() on EndSavedGame (SAV-08, SAV-12, SAV-14, view 3.2).
         </text>
         <!-- Legend -->
         <line

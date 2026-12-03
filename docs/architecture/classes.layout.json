@@ -167,6 +167,7 @@
             "FitLevelBuilder",
             "PlaceFitPiece",
             "FitMove",
+            "FitMoveReceiver",
             "RotateFitPiece",
             "FitView",
             "FitRules",
@@ -244,6 +245,7 @@
             "TileCount",
             "GoalRun",
             "PlaceStack",
+            "PlaceStackReceiver",
             "TraySlot",
             "SortPlay",
             "ClearedStacks",
@@ -282,7 +284,13 @@
             "FindSavedGameRequest",
             "FoundSavedGame",
             "ContinueSavedGame",
-            "ContinueSavedGameRequest"
+            "ContinueSavedGameRequest",
+            "SavedGameKeeper",
+            "SavedLevelGame",
+            "KeptAnswer",
+            "KeepSavedGame",
+            "KeepSavedGameRequest",
+            "KeptSavedGame"
           ]
         },
         {
@@ -409,6 +417,8 @@
             "MoveCodec",
             "LinesMoveCodec",
             "MergeMoveCodec",
+            "FitMoveCodec",
+            "SortMoveCodec",
             "LevelFile",
             "Compass",
             "SlideWay",
@@ -939,6 +949,7 @@
           "types": [
             "FitState",
             "FitMove",
+            "FitMoveReceiver",
             "PieceRegister",
             "RemoveFitPiece",
             "RotateFitPiece",
@@ -978,6 +989,7 @@
             "SortFactory",
             "SortRules",
             "PlaceStack",
+            "PlaceStackReceiver",
             "StackClearedReceiver",
             "StackCleared",
             "TraySlot",
@@ -1176,7 +1188,13 @@
             "FindSavedGameRequest",
             "FoundSavedGame",
             "ContinueSavedGame",
-            "ContinueSavedGameRequest"
+            "ContinueSavedGameRequest",
+            "SavedGameKeeper",
+            "SavedLevelGame",
+            "KeptAnswer",
+            "KeepSavedGame",
+            "KeepSavedGameRequest",
+            "KeptSavedGame"
           ]
         },
         {
@@ -1456,6 +1474,8 @@
             "MoveCodec",
             "LinesMoveCodec",
             "MergeMoveCodec",
+            "FitMoveCodec",
+            "SortMoveCodec",
             "Compass",
             "SlideWay",
             "ScreenWay",
@@ -1670,6 +1690,8 @@
             "FinishGame",
             "EndSavedGame",
             "SavedGameScore",
+            "SavedLevelGame",
+            "KeepSavedGame",
             "FinishGameRequest",
             "FinishedGame",
             "SignInSync"

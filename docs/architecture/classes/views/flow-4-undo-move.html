@@ -78,8 +78,8 @@
           IUndoable as history and answers for it: UndoMove asks offersUndo() and canUndo() and
           calls undo() on GameEngine, which asks its history; MoveHistory implements IUndoable and
           keeps its MoveCommands as done. UndoMove reads the occupied cells and the free spaces of
-          Board. Every dependency between layers points down. For a game with no levels, UndoMove
-          also keeps SavedGameScore as savedScore and writes the lower score (#529).
+          Board. Every dependency between layers points down. With a saved game, UndoMove also keeps
+          a SavedGameKeeper as savedGame and writes the saved game again (#529, #531).
         </desc>
         <defs>
           <marker
@@ -213,7 +213,7 @@
         />
         <!-- InMemoryGameRepository implements GameRepository: realization, down from layer 3 to layer 2 -->
         <path
-          d="M820 312 V436"
+          d="M820 328 V436"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -307,10 +307,10 @@
         >
           BUILDS
         </text>
-        <rect x="322" y="748" width="153" height="12" rx="2" fill="#efe7f8" />
+        <rect x="322" y="768" width="153" height="12" rx="2" fill="#efe7f8" />
         <text
           x="326"
-          y="757"
+          y="777"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -496,7 +496,7 @@
           x="640"
           y="224"
           width="340"
-          height="88"
+          height="104"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -726,7 +726,7 @@
           - games: GameRepository&lt;TCell, TCoord, TMove, TState&gt;
         </text>
         <text x="316" y="696" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - savedScore: SavedGameScore [0..1]
+          - savedGame: SavedGameKeeper [0..1]
         </text>
         <text x="316" y="712" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           failed Result when offersUndo() or canUndo() is false
@@ -1339,8 +1339,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A game with no levels has savedScore: an undo writes the lower score over its saved game
-          before it answers (SAV-05, #529, view 3.2).
+          With a saved game, UndoMove has savedGame: an undo writes the saved game again before it
+          answers, so Merge keeps the lower score (SAV-05, view 3.2).
         </text>
         <!-- Legend -->
         <line

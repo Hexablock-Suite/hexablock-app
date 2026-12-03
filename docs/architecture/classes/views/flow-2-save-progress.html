@@ -94,8 +94,8 @@
           progress ports take that owner explicitly. In layer 1, IProgressModel records a GameResult
           in the GameProgress, and SyncProgress merges a progress into it with mergeWith() and sends
           its withTimedResultsOnly(), the progress with only the level results that hold a time
-          (#574). Every dependency between layers points down. For a game with no levels, FinishGame
-          also keeps SavedGameScore as savedScore (#529).
+          (#574). Every dependency between layers points down. With a saved game, FinishGame also
+          keeps a SavedGameKeeper as savedGame (#529, #531).
         </desc>
         <defs>
           <marker
@@ -396,7 +396,7 @@
         />
         <!-- IProgressModel takes a GameResult: use -->
         <path
-          d="M120 1308 V1438 H900 V1412"
+          d="M120 1308 V1438 H900 V1428"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1325,7 +1325,7 @@
           textLength="180"
           lengthAdjust="spacingAndGlyphs"
         >
-          - savedScore: SavedGameScore [0..1]
+          - savedGame: SavedGameKeeper [0..1]
         </text>
         <!-- Class: SaveProgress (focal, use case) -->
         <rect
@@ -1847,7 +1847,7 @@
           x="780"
           y="1220"
           width="270"
-          height="192"
+          height="208"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -2085,8 +2085,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A game with no levels has savedScore: after SaveProgress saves the result of an ended
-          game, FinishGame removes its saved game, and a failed save keeps it (#529).
+          With a saved game, FinishGame has savedGame: after SaveProgress saves the result of an
+          ended game, it removes that saved game, and a failed save keeps it (#529, #531).
         </text>
         <!-- Legend -->
         <line
@@ -2290,7 +2290,7 @@
         </text>
         <text
           x="24"
-          y="1520"
+          y="1504"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"

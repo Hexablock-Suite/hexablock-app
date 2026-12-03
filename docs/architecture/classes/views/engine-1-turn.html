@@ -750,25 +750,26 @@
           + redo(): void
         </text>
         <text x="396" y="578" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + canUndo(): boolean
+          + canUndo(), canRedo(), offersUndo(): boolean
         </text>
+
         <text x="396" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + canRedo(): boolean
-        </text>
-        <text x="396" y="606" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + offersUndo(): boolean
-        </text>
-        <text x="396" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + elapsedTime(): ElapsedTime | undefined
         </text>
-        <text x="396" y="634" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="606" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + levelOfMatch(): LevelId | undefined
         </text>
-        <text x="396" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + replay(actions: PlayedAction&lt;TMove&gt;[]): void
         </text>
-        <text x="396" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="634" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + goOnFrom(time: ElapsedTime): void
+        </text>
+        <text x="396" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver: PlayReceiver&lt;TMove&gt;): void
+        </text>
+        <text x="396" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + isInProgress(): boolean
         </text>
         <text
           x="396"
@@ -1651,8 +1652,8 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             GameEngine is the Facade of a game (§3.3): MatchId is its identity. start(), tryPlay(),
-            undo(), redo(), replay(), pause(), resume() and takeEvents() change a game (decision
-            26).
+            undo(), redo(), replay(), pause(), resume(), goOnFrom() and takeEvents() change a game
+            (decision 26).
           </text>
           <text
             x="24"
@@ -1671,8 +1672,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            pause() needs a started game. resume() and takeEvents() run at any time. replay() needs
-            a new game, and deliverTo() gives the draw and the actions (view 3, #530).
+            pause() and goOnFrom() need a started game, and goOnFrom() moves only the clock (#531).
+            resume() and takeEvents() run at any time. replay() needs a new game (view 3, #530).
           </text>
           <text
             x="24"
