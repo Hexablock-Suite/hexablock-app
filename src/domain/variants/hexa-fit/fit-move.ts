@@ -1,9 +1,11 @@
 import type { ReadonlyBoard } from '../../engine/board/board';
 import type { CoordKey } from '../../engine/geometry/coord-key';
-import type { Turns } from '../../engine/geometry/turns';
+import { Turns } from '../../engine/geometry/turns';
 import type { FitSnapshot, FitState } from './fit-state';
 import type { PieceId } from './piece-id';
 import { Placement } from './placement';
+
+const NO_TURN = Turns.of(0);
 
 // The moves of Hexa Fit: place, remove or rotate a piece (REQUIREMENTS.md §1).
 // `FitMove` is a closed union of three classes.
@@ -108,12 +110,17 @@ export class RotateFitPiece {
     return placement.turned(this.steps, topology);
   }
 
-  // True when the piece is on the figure and the turned piece fits on free figure cells
-  // or on its own cells.
+  // True when the piece is on the figure, the move turns it, and the turned piece fits
+  // on free figure cells or on its own cells. A rotation of zero steps or of a full turn
+  // changes nothing, so it is not a move and counts no move (FIT-08, #560).
   isValidOn<TCoord>(state: FitState<TCoord>, photo: FitSnapshot<TCoord>): boolean {
     const board = photo.boardCopy();
     const placement = state.placementOf(this.pieceId);
-    return placement !== undefined && fits(state, board, this.pieceId, this.turn(placement, board));
+    return (
+      placement !== undefined &&
+      !this.steps.normalized(board).equals(NO_TURN) &&
+      fits(state, board, this.pieceId, this.turn(placement, board))
+    );
   }
 
   // Removes the piece and places it again, turned. A piece off the figure throws a RangeError
