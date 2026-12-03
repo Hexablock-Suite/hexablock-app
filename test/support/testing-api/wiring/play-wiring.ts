@@ -11,7 +11,9 @@ import type { ProgressRepository } from '../../../../src/application/ports/progr
 import type { ContinueOffer } from '../../../../src/application/ports/continue-offer';
 import type { BoardState, SnapshotOf } from '../../../../src/domain/engine/board/board-state';
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
+import type { RandomSource } from '../../../../src/domain/engine/random/random-source';
 import type { GameId } from '../../../../src/domain/shared/game-id';
+import { seededRandom } from '../../engine/step-random';
 import type { TopologyId } from '../../../../src/domain/shared/topology-id';
 
 // The one place of test/ that constructs `StartGame`, `ApplyMove`, `UndoMove` and `RedoMove`
@@ -30,6 +32,8 @@ export interface StartGameParts<
   readonly progress?: ProgressRepository;
   readonly gameId: GameId;
   readonly figure: TopologyId;
+  // The source of the draw of each new game. By default each game starts from the seed 1.
+  readonly random?: RandomSource;
 }
 
 export function startGameWith<
@@ -38,8 +42,8 @@ export function startGameWith<
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
 >(parts: StartGameParts<TCell, TCoord, TMove, TState>): StartGame<TCell, TCoord, TMove, TState> {
-  const { factories, games, levels, progress, gameId, figure } = parts;
-  return new StartGame(factories, games, levels, progress, gameId, figure);
+  const { factories, games, levels, progress, gameId, figure, random = seededRandom(1) } = parts;
+  return new StartGame(factories, games, levels, progress, gameId, figure, random);
 }
 
 export function applyMoveOver<

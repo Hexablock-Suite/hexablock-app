@@ -64,7 +64,7 @@
       <h1>Playing a game: the game use cases</h1>
 
       <svg
-        viewBox="0 0 1040 1780"
+        viewBox="0 0 1040 2244"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucgame-title ucgame-desc"
@@ -87,7 +87,10 @@
           locked (#397, #524). Above them, for a game with no levels (#529), SavedGameScore keeps
           the SavedGame port, whose turn is a SavedGameTurn, and answers SavedGameNotes; UndoMove,
           RedoMove and ApplyMove keep it as savedScore, and the EndSavedGame use case records the
-          score of a left game through it.
+          score of a left game through it. StartGame also keeps the engine RandomSource and gives
+          the draw of each new game to the factory. Below the layer 1 zone, FindSavedGame and
+          ContinueSavedGame of issue 530 keep the ContinuableSavedGame port, which returns a
+          SavedPlay.
         </desc>
         <defs>
           <marker
@@ -699,11 +702,11 @@
           <text
             x="648"
             y="660"
-            fill="#5b6873"
+            fill="#17212a"
             font-size="9"
             font-family="'IBM Plex Mono', monospace"
           >
-            failed Result level-locked for a locked level
+            - random: RandomSource
           </text>
           <line x1="632" y1="668" x2="960" y2="668" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
           <text
@@ -1334,250 +1337,622 @@
             MoveResult‹TCell, TCoord››
           </text>
 
-          <!-- Footnote -->
-          <text
-            x="24"
-            y="1072"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            StartGame never names a variant: its GameFactories port gives the factory of the level
-            of the request (#172). ApplyMove calls GameEngine.tryPlay(),
-          </text>
-          <text
-            x="24"
-            y="1088"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            so the turn stays in the domain (D1). GameRepository is a proposal. Each class bounds
-            TState as GameEngine does (Part 1, view 1).
-          </text>
-          <text
-            x="24"
-            y="1104"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            UndoMove and RedoMove ask only the root and return a failed Result when no move can go
-            back or forward (decision 27). MoveResult is plain data, so no Board leaves layer 2
-            (view 3.5).
-          </text>
-          <text
-            x="24"
-            y="1120"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            After the turn, ApplyMove takes the move events that GameEngine records and delivers
-            each one to its GameEventPublisher port (#233). A failed delivery goes into
-            MoveResult.failedDeliveries (#342).
-          </text>
-          <text
-            x="24"
-            y="1136"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            StartGame refuses a locked level (#397): LevelStatus.ofFigure() gives the status of each
-            level of its figure, as for ListLevels (#524). It lists the levels once per start, and
-          </text>
-          <text
-            x="24"
-            y="1168"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            ApplyMove asks its ContinueOffer for the photo before and after a turn (#578). The root
-            gives the one of Hexa Merge; with none, no turn offers.
-          </text>
+          <g transform="translate(0 464)">
+            <!-- Footnote -->
+            <text
+              x="24"
+              y="1072"
+              fill="#5b6873"
+              font-size="11"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              StartGame never names a variant: its GameFactories port gives the factory of the level
+              of the request (#172). ApplyMove calls GameEngine.tryPlay(),
+            </text>
+            <text
+              x="24"
+              y="1088"
+              fill="#5b6873"
+              font-size="11"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              so the turn stays in the domain (D1). GameRepository is a proposal. Each class bounds
+              TState as GameEngine does (Part 1, view 1).
+            </text>
+            <text
+              x="24"
+              y="1104"
+              fill="#5b6873"
+              font-size="11"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              UndoMove and RedoMove ask only the root and return a failed Result when no move can go
+              back or forward (decision 27). MoveResult is plain data, so no Board leaves layer 2
+              (view 3.5).
+            </text>
+            <text
+              x="24"
+              y="1120"
+              fill="#5b6873"
+              font-size="11"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              After the turn, ApplyMove takes the move events that GameEngine records and delivers
+              each one to its GameEventPublisher port (#233). A failed delivery goes into
+              MoveResult.failedDeliveries (#342).
+            </text>
+            <text
+              x="24"
+              y="1136"
+              fill="#5b6873"
+              font-size="11"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              StartGame refuses a locked level (#397): LevelStatus.ofFigure() gives the status of
+              each level of its figure, as for ListLevels (#524). It lists the levels once per
+              start, and
+            </text>
+            <text
+              x="24"
+              y="1168"
+              fill="#5b6873"
+              font-size="11"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              ApplyMove asks its ContinueOffer for the photo before and after a turn (#578). The
+              root gives the one of Hexa Merge; with none, no turn offers.
+            </text>
 
-          <!-- Legend -->
-          <line
-            x1="24"
-            y1="1192"
-            x2="1016"
-            y2="1192"
-            stroke="rgba(23,33,42,0.10)"
-            stroke-width="0.8"
-          />
-          <text
-            x="24"
-            y="1210"
-            fill="#5b6873"
-            font-size="8"
-            font-family="'IBM Plex Mono', monospace"
-            letter-spacing="0.18em"
-          >
-            LEGEND
-          </text>
+            <!-- Legend -->
+            <line
+              x1="24"
+              y1="1192"
+              x2="1016"
+              y2="1192"
+              stroke="rgba(23,33,42,0.10)"
+              stroke-width="0.8"
+            />
+            <text
+              x="24"
+              y="1210"
+              fill="#5b6873"
+              font-size="8"
+              font-family="'IBM Plex Mono', monospace"
+              letter-spacing="0.18em"
+            >
+              LEGEND
+            </text>
 
-          <line
-            x1="24"
-            y1="1228"
-            x2="52"
-            y2="1228"
-            stroke="#5b6873"
-            stroke-width="1"
-            marker-end="url(#ucgame-open)"
-          />
-          <text
-            x="60"
-            y="1232"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Use · attribute, parameter, return, local or new
-          </text>
+            <line
+              x1="24"
+              y1="1228"
+              x2="52"
+              y2="1228"
+              stroke="#5b6873"
+              stroke-width="1"
+              marker-end="url(#ucgame-open)"
+            />
+            <text
+              x="60"
+              y="1232"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Use · attribute, parameter, return, local or new
+            </text>
 
-          <rect
-            x="24"
-            y="1248"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#efe7f8"
-            stroke="rgba(126,34,206,0.40)"
-            stroke-width="1"
-          />
-          <text
-            x="60"
-            y="1257"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Zone · layer 2 · use cases
-          </text>
-          <rect
-            x="204"
-            y="1248"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#f9f4dc"
-            stroke="rgba(180,83,9,0.45)"
-            stroke-width="1"
-          />
-          <text
-            x="240"
-            y="1257"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Zone · layer 1 · entities
-          </text>
-          <rect
-            x="384"
-            y="1248"
-            width="28"
-            height="12"
-            rx="2"
-            fill="none"
-            stroke="rgba(91,104,115,0.55)"
-            stroke-width="1"
-            stroke-dasharray="4,4"
-          />
-          <text
-            x="420"
-            y="1257"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Dashed frame · GoF pattern or principle
-          </text>
-          <rect
-            x="624"
-            y="1248"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#ffffff"
-            stroke="#5b6873"
-            stroke-width="0.8"
-            stroke-dasharray="4,3"
-          />
-          <text
-            x="660"
-            y="1257"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Corner box · type parameters
-          </text>
-          <rect
-            x="820"
-            y="1248"
-            width="28"
-            height="12"
-            rx="2"
-            fill="rgba(15,111,116,0.10)"
-            stroke="#0f6f74"
-            stroke-width="1"
-          />
-          <text
-            x="856"
-            y="1257"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Teal · focal class
-          </text>
+            <rect
+              x="24"
+              y="1248"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#efe7f8"
+              stroke="rgba(126,34,206,0.40)"
+              stroke-width="1"
+            />
+            <text
+              x="60"
+              y="1257"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Zone · layer 2 · use cases
+            </text>
+            <rect
+              x="204"
+              y="1248"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#f9f4dc"
+              stroke="rgba(180,83,9,0.45)"
+              stroke-width="1"
+            />
+            <text
+              x="240"
+              y="1257"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Zone · layer 1 · entities
+            </text>
+            <rect
+              x="384"
+              y="1248"
+              width="28"
+              height="12"
+              rx="2"
+              fill="none"
+              stroke="rgba(91,104,115,0.55)"
+              stroke-width="1"
+              stroke-dasharray="4,4"
+            />
+            <text
+              x="420"
+              y="1257"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Dashed frame · GoF pattern or principle
+            </text>
+            <rect
+              x="624"
+              y="1248"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#ffffff"
+              stroke="#5b6873"
+              stroke-width="0.8"
+              stroke-dasharray="4,3"
+            />
+            <text
+              x="660"
+              y="1257"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Corner box · type parameters
+            </text>
+            <rect
+              x="820"
+              y="1248"
+              width="28"
+              height="12"
+              rx="2"
+              fill="rgba(15,111,116,0.10)"
+              stroke="#0f6f74"
+              stroke-width="1"
+            />
+            <text
+              x="856"
+              y="1257"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Teal · focal class
+            </text>
 
-          <line x1="24" y1="1274" x2="40" y2="1274" stroke="#17212a" stroke-width="1" />
-          <circle cx="45" cy="1274" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-          <text
-            x="60"
-            y="1277"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Lollipop · input port it implements + binding
-          </text>
-          <rect
-            x="384"
-            y="1268"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#ffffff"
-            stroke="#7d8a94"
-            stroke-width="1"
-            stroke-dasharray="4,3"
-          />
-          <text
-            x="420"
-            y="1277"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Reference box · class detailed in another view
-          </text>
-          <text
-            x="24"
-            y="1152"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            the lock check, the factory and the played copy that GameRepository keeps take the same
-            copy of the level (STA-06, #523).
-          </text>
+            <line x1="24" y1="1274" x2="40" y2="1274" stroke="#17212a" stroke-width="1" />
+            <circle cx="45" cy="1274" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <text
+              x="60"
+              y="1277"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Lollipop · input port it implements + binding
+            </text>
+            <rect
+              x="384"
+              y="1268"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#ffffff"
+              stroke="#7d8a94"
+              stroke-width="1"
+              stroke-dasharray="4,3"
+            />
+            <text
+              x="420"
+              y="1277"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Reference box · class detailed in another view
+            </text>
+            <text
+              x="24"
+              y="1152"
+              fill="#5b6873"
+              font-size="11"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              the lock check, the factory and the played copy that GameRepository keeps take the
+              same copy of the level (STA-06, #523).
+            </text>
+            <text
+              x="24"
+              y="1184"
+              fill="#5b6873"
+              font-size="11"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              StartGame gives GameFactory.createGame(draw) the draw of each new game from its
+              RandomSource (#530). ContinueSavedGame takes no GameEventPublisher (SAV-10).
+            </text>
+          </g>
         </g>
 
+        <!-- Continue a saved game (#530). It stands below the layer 1 zone. -->
+        <rect
+          x="24"
+          y="1540"
+          width="992"
+          height="448"
+          rx="8"
+          fill="#efe7f8"
+          stroke="rgba(126,34,206,0.40)"
+          stroke-width="1"
+        />
+        <text
+          x="40"
+          y="1560"
+          fill="#7e22ce"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.18em"
+        >
+          LAYER 2 · USE CASES · src/application/
+        </text>
+        <rect
+          x="40"
+          y="1572"
+          width="936"
+          height="400"
+          rx="8"
+          fill="none"
+          stroke="rgba(91,104,115,0.55)"
+          stroke-width="1"
+          stroke-dasharray="4,4"
+        />
+        <text
+          x="52"
+          y="1592"
+          fill="#5b6873"
+          font-size="8"
+          font-weight="600"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.18em"
+        >
+          CONTINUE A SAVED GAME · SAV-09 · SAV-11
+        </text>
+        <rect
+          x="64"
+          y="1636"
+          width="388"
+          height="140"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="258"
+          y="1654"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface» «port»
+        </text>
+        <text
+          x="258"
+          y="1672"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ContinuableSavedGame
+        </text>
+        <line x1="64" y1="1684" x2="452" y2="1684" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="1700" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + savedPlayOf(owner: ProgressOwner):
+        </text>
+        <text x="91" y="1716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;SavedPlay&lt;TMove&gt; | undefined&gt;
+        </text>
+        <text x="80" y="1732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + continueWith(owner: ProgressOwner,
+        </text>
+        <text x="91" y="1748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          game: GameEngine&lt;TCell, TCoord, TMove, TState&gt;,
+        </text>
+        <text x="91" y="1764" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          played: PlayedCopy): void
+        </text>
+        <rect
+          x="64"
+          y="1808"
+          width="388"
+          height="140"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="258"
+          y="1826"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="258"
+          y="1844"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SavedPlay
+        </text>
+        <line x1="64" y1="1856" x2="452" y2="1856" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="1872" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + draw: RandomDraw
+        </text>
+        <text x="80" y="1888" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + actions: readonly PlayedAction&lt;TMove&gt;[]
+        </text>
+        <text x="80" y="1904" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + score: Score
+        </text>
+        <text x="80" y="1920" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + occupiedSpaces: number
+        </text>
+        <text x="80" y="1936" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + moves: Moves [0..1]
+        </text>
+        <line x1="656" y1="1636" x2="656" y2="1620" stroke="#17212a" stroke-width="1" />
+        <circle cx="656" cy="1615" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text
+          x="667"
+          y="1618"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          UseCase‹FindSavedGameRequest, FoundSavedGame›
+        </text>
+        <rect
+          x="632"
+          y="1636"
+          width="328"
+          height="136"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="796"
+          y="1654"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «use case»
+        </text>
+        <text
+          x="796"
+          y="1672"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          FindSavedGame
+        </text>
+        <line x1="632" y1="1684" x2="960" y2="1684" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="648"
+          y="1700"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - savedGame: ContinuableSavedGame
+        </text>
+        <text
+          x="648"
+          y="1716"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - progress: Pick&lt;ProgressRepository, 'owner'&gt;
+        </text>
+        <line x1="632" y1="1728" x2="960" y2="1728" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="648"
+          y="1744"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + execute(request: FindSavedGameRequest):
+        </text>
+        <text
+          x="659"
+          y="1760"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          Promise&lt;Result&lt;FoundSavedGame&gt;&gt;
+        </text>
+        <line x1="656" y1="1808" x2="656" y2="1792" stroke="#17212a" stroke-width="1" />
+        <circle cx="656" cy="1787" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text
+          x="667"
+          y="1790"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          UseCase‹ContinueSavedGameRequest, MoveResult›
+        </text>
+        <rect
+          x="632"
+          y="1808"
+          width="328"
+          height="152"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="796"
+          y="1826"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «use case»
+        </text>
+        <text
+          x="796"
+          y="1844"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ContinueSavedGame
+        </text>
+        <line x1="632" y1="1856" x2="960" y2="1856" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="648"
+          y="1872"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - savedGame: ContinuableSavedGame
+        </text>
+        <text
+          x="648"
+          y="1888"
+          fill="#17212a"
+          font-size="8.4"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - factories: GameFactories&lt;TCell, TCoord, TMove, TState&gt;
+        </text>
+        <text
+          x="648"
+          y="1904"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - progress: Pick&lt;ProgressRepository, 'owner'&gt;
+        </text>
+        <line x1="632" y1="1916" x2="960" y2="1916" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="648"
+          y="1932"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + execute(request: ContinueSavedGameRequest):
+        </text>
+        <text
+          x="659"
+          y="1948"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          Promise&lt;Result&lt;MoveResult&lt;TCell, TCoord&gt;&gt;&gt;
+        </text>
+        <path
+          d="M632 1680 H452"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucgame-open)"
+        />
+        <text
+          x="560"
+          y="1674"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          savedGame 1
+        </text>
+        <path
+          d="M632 1856 H540 V1720 H452"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucgame-open)"
+        />
+        <text
+          x="546"
+          y="1790"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          savedGame 1
+        </text>
+        <path
+          d="M258 1776 V1808"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucgame-open)"
+        />
+        <text
+          x="264"
+          y="1796"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          RETURNS
+        </text>
         <!-- Saved game of a game with no levels (#529) -->
         <rect
           x="40"

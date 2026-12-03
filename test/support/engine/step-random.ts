@@ -7,9 +7,14 @@ import type { RandomSource } from '../../../src/domain/engine/random/random-sour
 // A clone starts at the position of its original, and neither one moves the other.
 // A fixed source whose each draw picks the seed `seed` (issue #417): `RandomDraw.pickSeed()`
 // multiplies the draw by 4294967296, and `seed / 2 ** 32` is exact for a whole seed.
-// So each match of a factory with this source starts from `seed`, as a fixed seed did before.
+// So each match that takes a draw of this source starts from `seed`, as a fixed seed did before.
 export function seededRandom(seed: number): StepRandom {
   return new StepRandom([seed / 2 ** 32]);
+}
+
+// The draw of a match that starts from the seed `seed`.
+export function seededDraw(seed: number): RandomDraw {
+  return RandomDraw.of(seed / 2 ** 32);
 }
 
 export class StepRandom implements RandomSource {

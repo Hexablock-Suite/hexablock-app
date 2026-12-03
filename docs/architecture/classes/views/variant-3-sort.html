@@ -81,8 +81,8 @@
           stacks, and the thresholds of its stars, which it counts for LevelProgress as an
           IStarsByMoves, the star rule by moves (issue 424). SortStarThreshold implements
           IStarThreshold, so starsOf() counts the stars of a play. It holds no piece source, and
-          SortFactory builds a new source from that data for each game, with a new seed of its
-          RandomSource in each match for the default level. The source gives ColorStack draws, so
+          SortFactory builds a new source from that data for each game, with the seed that the draw
+          of each match picks for the default level. The source gives ColorStack draws, so
           SortFactory binds TPiece to ColorStack. The diagram shows SortRules typed by SortState and
           SortState holding ColorStack cells, each variant class marked with the engine interface it
           implements and its binding. GoalCount is the value object of the goal of a level, and
@@ -573,9 +573,6 @@
           - level: SortLevel
         </text>
         <text x="80" y="206" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - random: RandomSource
-        </text>
-        <text x="80" y="219" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - clock: Clock
         </text>
 

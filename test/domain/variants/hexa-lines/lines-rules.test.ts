@@ -4,6 +4,7 @@ import { Score } from '../../../../src/domain/shared/score';
 import { GameOverPhase, PlayingPhase } from '../../../../src/domain/engine/turn/game-phase';
 import type { GridTopology } from '../../../../src/domain/engine/geometry/grid-topology';
 import { GameEnded } from '../../../../src/domain/engine/events/game-events';
+import { seededDraw } from '../../../support/engine/step-random';
 import { SeededPieceSource } from '../../../../src/domain/engine/random/piece-source';
 import { Seed } from '../../../../src/domain/engine/random/seed';
 import { ComboMultiplierDecorator } from '../../../../src/domain/variants/hexa-lines/combo-multiplier-decorator';
@@ -428,7 +429,7 @@ describe('LinesRules atomic turn', () => {
         throw new Error('The scoring fails.');
       },
     };
-    const start = linesFactory(5).createInitialState(MATCH_ID, STATE_ID, BOARD_ID);
+    const start = linesFactory().createInitialState(MATCH_ID, STATE_ID, BOARD_ID, seededDraw(5));
     const { engine } = linesGame(start, failing);
     const facts = (state: LinesSnapshot<SquareCoord>) => ({
       cells: state.boardCopy().occupiedCells(),

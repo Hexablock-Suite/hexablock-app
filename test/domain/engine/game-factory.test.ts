@@ -19,6 +19,7 @@ import {
   type FakeSnapshot,
 } from '../../support/engine/fake-game';
 import { CountingMatchIds, MATCH_ID } from '../../support/engine/match-id';
+import { seededDraw } from '../../support/engine/step-random';
 import { dataOf } from '../../support/engine/game-ended';
 import { ManualClock } from '../../support/engine/manual-clock';
 import { phaseNameOf } from '../../support/engine/phase-name';
@@ -48,7 +49,7 @@ describe('GameFactory', () => {
   it('should_give_a_started_game_of_the_variant_when_a_game_is_created', () => {
     const games = new GameFactory(FAKE_GAME, fakeGameFactory(), new CountingMatchIds());
 
-    const game = games.createGame();
+    const game = games.createGame(seededDraw(1));
 
     expect(phaseNameOf(game.currentPhase())).toBe('playing');
     expect(game.snapshot().boardCopy().occupiedCells()).toEqual([]);
@@ -61,8 +62,8 @@ describe('GameFactory', () => {
   it('should_give_two_games_with_different_ids_and_boards_when_one_variant_starts_twice', () => {
     const games = new GameFactory(FAKE_GAME, fakeGameFactory(), new CountingMatchIds());
 
-    const first = games.createGame();
-    const second = games.createGame();
+    const first = games.createGame(seededDraw(1));
+    const second = games.createGame(seededDraw(1));
     playMove(first, moveAt(0));
 
     expect([first.equals(second), second.equals(first)]).toEqual([false, false]);
@@ -71,7 +72,7 @@ describe('GameFactory', () => {
 
   it('should_give_the_engine_and_its_game_ended_event_the_id_of_the_generator_when_the_generator_is_fixed', () => {
     const ids = new FixedMatchId();
-    const game = new GameFactory(FAKE_GAME, fakeGameFactory(1), ids).createGame();
+    const game = new GameFactory(FAKE_GAME, fakeGameFactory(1), ids).createGame(seededDraw(1));
     const sameMatch = new GameEngine(
       MATCH_ID,
       GameId.of('another-game'),
@@ -99,8 +100,8 @@ describe('GameFactory', () => {
       createHistory: () => new MoveHistory<FakeMove, FakeSnapshot>(),
     };
     const games = new GameFactory(FAKE_GAME, withUndo, new CountingMatchIds());
-    const first = games.createGame();
-    const second = games.createGame();
+    const first = games.createGame(seededDraw(1));
+    const second = games.createGame(seededDraw(1));
 
     playMove(first, moveAt(0));
 
@@ -119,8 +120,8 @@ describe('GameFactory', () => {
       createTimer: (matchId: MatchId) => new LevelTimer(LevelTimerId.of(matchId), clock),
     };
     const games = new GameFactory(FAKE_GAME, timed, new CountingMatchIds());
-    const first = games.createGame();
-    const second = games.createGame();
+    const first = games.createGame(seededDraw(1));
+    const second = games.createGame(seededDraw(1));
     // The time before the first turn does not count.
     clock.advance(5_000);
 

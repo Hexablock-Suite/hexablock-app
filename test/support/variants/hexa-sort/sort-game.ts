@@ -26,7 +26,6 @@ import { square, squareTopology, type SquareCoord } from '../../engine/square-to
 import { MATCH_ID } from '../../engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../engine/entity-ids';
 import { boardLike } from '../../engine/variant-game';
-import { seededRandom } from '../../engine/step-random';
 import { ManualClock } from '../../engine/manual-clock';
 import type { Clock } from '../../../../src/domain/engine/turn/clock';
 
@@ -149,7 +148,6 @@ export function sortFactory(
   return new SortFactory(
     new SquareGeometry(),
     SortLevel.fixed(RegionSize.of(2), GoalCount.of(goalsNeeded), offered),
-    seededRandom(1),
     clock,
   );
 }

@@ -15,7 +15,6 @@ import { PlacePiece } from '../../../../src/domain/variants/hexa-lines/place-pie
 import { TrayPosition } from '../../../../src/domain/variants/hexa-lines/tray-position';
 import { gameUseCases } from '../../application/game-use-cases';
 import { squareTopology, type SquareCoord } from '../../engine/square-topology';
-import { seededRandom } from '../../engine/step-random';
 import { LinesMoveMother } from '../../mothers/move-lines-mother';
 import { linesClearedDataOf } from '../../variants/hexa-lines/lines-cleared';
 import { linesFactory, linesGame, linesState, red } from '../../variants/hexa-lines/lines-game';
@@ -90,7 +89,6 @@ export class HexLinesMovesTestingApi extends LinesMovesTestingApi<HexCoord> {
     return new LinesFactory(
       new HexGeometry(),
       LinesSettings.of(RegionSize.of(size), [new CellNode(hex(0, 0))], [red]),
-      seededRandom(1),
     );
   }
 

@@ -27,7 +27,7 @@ export function brokenStart<
     createRules: () => factory.createRules(),
     createTimer: (matchId) => factory.createTimer(matchId),
     createScoring: () => factory.createScoring(),
-    createPieceSource: () => factory.createPieceSource(),
+    createPieceSource: (draw) => factory.createPieceSource(draw),
     createBoard: (boardId) => factory.createBoard(boardId),
     createInitialState: () => {
       throw new RangeError('The level is broken.');

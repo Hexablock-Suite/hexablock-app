@@ -22,7 +22,14 @@
             "Resolution",
             "IGameRules",
             "IScoringPolicy",
-            "ScoringDecorator"
+            "ScoringDecorator",
+            "PlayedAction",
+            "ActionReceiver",
+            "Playable",
+            "PlayedMove",
+            "PlayedUndo",
+            "PlayedRedo",
+            "PlayReceiver"
           ]
         },
         {
@@ -193,6 +200,7 @@
             "CellCount",
             "LineCount",
             "PlacePiece",
+            "PlacePieceReceiver",
             "LinesClearedReceiver"
           ]
         },
@@ -269,7 +277,12 @@
             "SavedGameNotes",
             "SavedEnd",
             "EndSavedGameRequest",
-            "EndedSavedGame"
+            "EndedSavedGame",
+            "FindSavedGame",
+            "FindSavedGameRequest",
+            "FoundSavedGame",
+            "ContinueSavedGame",
+            "ContinueSavedGameRequest"
           ]
         },
         {
@@ -319,6 +332,8 @@
             "SavedGame",
             "SavedGameTurn",
             "PendingScores",
+            "ContinuableSavedGame",
+            "SavedPlay",
             "ProgressRepository",
             "AccountFailureCode",
             "GameEventPublisher",
@@ -387,9 +402,13 @@
             "LocalProgressRepository",
             "FitStateMapper",
             "GamePresenter",
+            "SavedGameUseCases",
             "InMemoryGameRepository",
             "LocalGameRepository",
             "LocalPendingScores",
+            "MoveCodec",
+            "LinesMoveCodec",
+            "MergeMoveCodec",
             "LevelFile",
             "Compass",
             "SlideWay",
@@ -602,7 +621,14 @@
             "PausedPhase",
             "ITimed",
             "GamePhase",
-            "VictoryPhase"
+            "VictoryPhase",
+            "PlayedAction",
+            "ActionReceiver",
+            "Playable",
+            "PlayedMove",
+            "PlayedUndo",
+            "PlayedRedo",
+            "PlayReceiver"
           ]
         },
         {
@@ -1046,6 +1072,7 @@
           "types": [
             "LinesState",
             "PlacePiece",
+            "PlacePieceReceiver",
             "LinesScoring",
             "TrayPosition",
             "LineCount",
@@ -1144,7 +1171,12 @@
             "SavedGameNotes",
             "SavedEnd",
             "EndSavedGameRequest",
-            "EndedSavedGame"
+            "EndedSavedGame",
+            "FindSavedGame",
+            "FindSavedGameRequest",
+            "FoundSavedGame",
+            "ContinueSavedGame",
+            "ContinueSavedGameRequest"
           ]
         },
         {
@@ -1199,6 +1231,8 @@
             "SavedGame",
             "SavedGameTurn",
             "PendingScores",
+            "ContinuableSavedGame",
+            "SavedPlay",
             "LeaderboardFailureCode",
             "SessionStore",
             "ProgressOwner",
@@ -1414,10 +1448,14 @@
             "HomePresenter",
             "BundledLevelRepository",
             "GamePresenter",
+            "SavedGameUseCases",
             "LocalProgressRepository",
             "InMemoryGameRepository",
             "LocalGameRepository",
             "LocalPendingScores",
+            "MoveCodec",
+            "LinesMoveCodec",
+            "MergeMoveCodec",
             "Compass",
             "SlideWay",
             "ScreenWay",

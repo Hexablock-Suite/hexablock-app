@@ -1,4 +1,5 @@
 import type { CoordKey } from '../../engine/geometry/coord-key';
+import type { ValueReceiver } from '../../shared/value-receiver';
 
 // The place of one piece in the Hexa Lines tray, from 0 (issue #232).
 // A `PlacePiece` names its tray piece with it (classes.md decision 43).
@@ -7,7 +8,7 @@ import type { CoordKey } from '../../engine/geometry/coord-key';
 // so the rules and the state never check the index again. A negative zero is stored as 0.
 // The object is frozen, so no caller writes the index.
 // The index is private, and no operation returns it. The position finds its piece in a tray,
-// and it builds the errors that name its index.
+// it builds the errors that name its index, and it delivers the index to an adapter of the edge.
 export class TrayPosition {
   private constructor(private readonly index: number) {
     Object.freeze(this);
@@ -18,6 +19,12 @@ export class TrayPosition {
       throw new RangeError(`A tray index needs a whole number of 0 or more, not ${index}.`);
     }
     return new TrayPosition(index === 0 ? 0 : index);
+  }
+
+  // Gives the index to `receiver`. It returns nothing.
+  // Only an adapter of the edge calls it, to save a move (#530, rule R-no-delivery-call).
+  deliverTo(receiver: ValueReceiver<number>): void {
+    receiver.receive(this.index);
   }
 
   // Two positions are equal when they hold the same index.

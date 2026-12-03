@@ -35,6 +35,7 @@ import {
   type FakeState,
 } from '../../engine/fake-game';
 import type { GameEndedData } from '../../engine/game-ended';
+import { seededDraw } from '../../engine/step-random';
 import { CountingMatchIds, MATCH_ID } from '../../engine/match-id';
 import { phaseNameOf } from '../../engine/phase-name';
 import type { SquareCoord } from '../../engine/square-topology';
@@ -125,7 +126,7 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
 
   givenASortGameWhoseSourceThrows(): this {
     const factory = sortFactoryWithFailingSource();
-    this.firstState = () => factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID);
+    this.firstState = () => factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID, seededDraw(1));
     return this.over(gameHandle(factory));
   }
 

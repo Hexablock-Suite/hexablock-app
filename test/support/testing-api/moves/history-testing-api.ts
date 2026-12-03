@@ -5,6 +5,7 @@ import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
 import { gameUseCases, valueOf } from '../../application/game-use-cases';
 import { phaseNameOf } from '../../engine/phase-name';
+import { seededRandom, seededDraw } from '../../engine/step-random';
 import { firstMoveOf } from '../../engine/variant-game';
 import { threeDominoFitFactory } from '../../variants/hexa-fit/fit-game';
 import { viewData } from '../../variants/view-data';
@@ -24,15 +25,16 @@ function historyGameOf<
 >(
   factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
   firstMoves: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
+  seed: number,
 ) {
-  const uses = gameUseCases(factory);
+  const uses = gameUseCases(factory, undefined, undefined, seededRandom(seed));
   return {
     startGame: (): Answer => uses.startGame.execute({}),
     applyMove: (move: unknown): Answer => uses.applyMove.execute({ move: move as TMove }),
     undoMove: (): Answer => uses.undoMove.execute({}),
     redoMove: (): Answer => uses.redoMove.execute({}),
     running: () => uses.games.running(),
-    firstMove: (): unknown => firstMoveOf(firstMoves),
+    firstMove: (): unknown => firstMoveOf(firstMoves, seededDraw(seed)),
   };
 }
 
@@ -98,8 +100,9 @@ export abstract class HistoryTestingApi extends TestingApi<Played> {
   >(
     factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
     firstMoves: IVariantFactory<TCell, TCoord, TMove, TState, TPiece> = factory,
+    seed = 1,
   ): this {
-    this.game = historyGameOf(factory, firstMoves) as unknown as HistoryGame;
+    this.game = historyGameOf(factory, firstMoves, seed) as unknown as HistoryGame;
     return this;
   }
 

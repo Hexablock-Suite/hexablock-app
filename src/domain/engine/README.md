@@ -6,7 +6,7 @@ The files sit in subfolders by game concern (#499, decision 64). A subfolder imp
 
 | Folder      | Holds                                                                                                                | May import of the engine                              | May import of the rest of `src/domain/` |
 | ----------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------- |
-| `turn/`     | `GameEngine`, the phases, `Resolution`, the rule and scoring contracts and their decorators, the timer and the clock | `board/`, `events/`, `history/` and the root          | `shared/`, `progress/` (`LevelId`)      |
+| `turn/`     | `GameEngine`, the phases, `Resolution`, the played actions, the rule and scoring contracts, the timers and the clock | `board/`, `events/`, `history/` and the root          | `shared/`, `progress/` (`LevelId`)      |
 | `board/`    | `Board`, `BoardBuilder`, `BoardState`, `Piece`, `BoardId` and `GameStateId`                                          | `geometry/`, `events/` and the root                   | `shared/`                               |
 | `geometry/` | The topologies, the geometry families, the shape Composite and the values of a coordinate                            | Nothing                                               | `shared/`                               |
 | `history/`  | `MoveCommand`, `MoveHistory`, `RedoableHistory`, the undo capabilities and `UndoLimit`                               | Nothing                                               | Nothing                                 |

@@ -9,11 +9,13 @@ import { GameId } from '../../../src/domain/shared/game-id';
 import type { GeometryFactory } from '../../../src/domain/engine/geometry/geometry-factory';
 import type { GridAxis, GridTopology } from '../../../src/domain/engine/geometry/grid-topology';
 import type { MatchId } from '../../../src/domain/engine/match-id';
+import type { RandomDraw } from '../../../src/domain/engine/random/random-draw';
 import type { IGameRules } from '../../../src/domain/engine/turn/rules';
 import { CellNode, ShapeGroup } from '../../../src/domain/engine/geometry/shape-node';
 import type { IVariantFactory } from '../../../src/domain/engine/factory/variant-factory';
 import { MATCH_ID } from './match-id';
 import { BOARD_ID, STATE_ID } from './entity-ids';
+import { seededDraw } from './step-random';
 
 // The games that the tests know: the four variants and the fake game of the engine tests.
 const KNOWN_GAMES = ['hexa-lines', 'hexa-fit', 'hexa-sort', 'hexa-merge', 'fake-game'].map((id) =>
@@ -40,10 +42,13 @@ export function startVariant<
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
   TPiece,
->(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
+>(
+  factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
+  draw: RandomDraw = seededDraw(1),
+) {
   const engine = new GameFactory<TCell, TCoord, TMove, TState>(gameIdOf(factory), factory, {
     next: () => MATCH_ID,
-  }).createGame();
+  }).createGame(draw);
   return { engine, rules: factory.createRules() };
 }
 
@@ -118,10 +123,13 @@ export function firstMoveOf<
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
   TPiece,
->(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>): TMove {
+>(
+  factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
+  draw: RandomDraw = seededDraw(1),
+): TMove {
   return firstValidMove(
     factory.createRules(),
-    factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID),
+    factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID, draw),
   );
 }
 
@@ -139,7 +147,7 @@ export function liveStateOf<
   factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
   photo: SnapshotOf<TState>,
 ): TState {
-  const state = factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID);
+  const state = factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID, seededDraw(1));
   state.restore(photo);
   return state;
 }

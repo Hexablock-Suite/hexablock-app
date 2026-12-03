@@ -1,3 +1,4 @@
+import type { MoveCodec } from '../adapters/move-codec';
 import type { MoveMapper } from '../adapters/move-mapper';
 import type { StateMapper } from '../adapters/state-mapper';
 import type { ContinueOffer } from '../application/ports/continue-offer';
@@ -20,13 +21,15 @@ import type { WorldTone } from './ui/theme';
 // `use()` gets the id with its factory, so a caller never pairs them again (issue #234).
 // It also gets the `LevelVariant` of a game with levels, which builds the variant factory
 // of each level of the game with the same state type, or `undefined` (issue #172).
-// It gets the offer to continue of the game too, or `undefined` (MER-13, #578).
+// It gets the offer to continue of the game too, or `undefined` (MER-13, #578), and the move
+// codec of a game with a saved game, or `undefined` (#530).
 export interface FactoryUse<TResult> {
   use<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
     gameId: GameId,
     factory: IVariantFactory<unknown, unknown, unknown, TState, unknown>,
     levels: LevelVariant<unknown, unknown, unknown, TState> | undefined,
     offer: ContinueOffer<SnapshotOf<TState>> | undefined,
+    codec: MoveCodec<unknown> | undefined,
   ): TResult;
 }
 
@@ -81,6 +84,7 @@ export interface RegisteredGame {
 // A game with levels also takes `levels`, the `LevelVariant` that builds the variant factory
 // of each level. Its type arguments are those of `factory`, so the two give one state type (#172).
 // A game that offers to continue also takes `offer`, which reads the photos of those states (#578).
+// A game with a saved game also takes `codec`, which saves its moves (#530).
 export function registered<
   TCell,
   TCoord,
@@ -97,6 +101,7 @@ export function registered<
   tone: WorldTone,
   levels?: LevelVariant<TCell, TCoord, TMove, TState>,
   offer?: ContinueOffer<SnapshotOf<TState>>,
+  codec?: MoveCodec<TMove>,
 ): RegisteredGame {
   if (!factory.isFor(gameId)) {
     throw new RangeError('The factory does not build the game of this id.');
@@ -106,7 +111,8 @@ export function registered<
     screen,
     tone,
     hasLevels: levels !== undefined,
-    withFactory: <TResult>(use: FactoryUse<TResult>) => use.use(gameId, factory, levels, offer),
+    withFactory: <TResult>(use: FactoryUse<TResult>) =>
+      use.use(gameId, factory, levels, offer, codec),
   });
 }
 

@@ -2,6 +2,7 @@ import type { BoardState } from '../../domain/engine/board/board-state';
 import type { Cloneable } from '../../domain/engine/cloneable';
 import type { GameId } from '../../domain/shared/game-id';
 import type { TopologyId } from '../../domain/shared/topology-id';
+import type { RandomSource } from '../../domain/engine/random/random-source';
 import type { LevelDefinition } from '../../domain/progress/level-definition';
 import type { LevelId } from '../../domain/progress/level-id';
 import { LevelStatus } from '../../domain/progress/level-status';
@@ -31,6 +32,8 @@ const NO_LEVEL = 'The game has no level with this id.';
 // level. It saves that copy and its progress model with the game: the stars are counted with
 // the copy that the player plays (STA-06, #523). The next start reads the levels again.
 // It builds no part of the game, so it never names a variant.
+// It takes one draw of the random source for each new game and gives it to the factory
+// (classes.md decision 31, #530). The game keeps the draw, so a saved game can be played again.
 // The composition root builds one `StartGame` for each game and figure, with its aspects,
 // and injects the port that `LevelGameFactories` of layer 3 implements.
 // A request with a level id starts only a level that the player can play (APP-FR-02, #397).
@@ -54,6 +57,7 @@ export class StartGame<
     private readonly progress: ProgressRepository | undefined,
     private readonly gameId: GameId,
     private readonly figure: TopologyId,
+    private readonly random: RandomSource,
   ) {}
 
   async execute(
@@ -71,7 +75,7 @@ export class StartGame<
         if (level === undefined) throw new RangeError(NO_LEVEL, { cause: levelId });
       }
       const factory = this.factories.factoryFor(level);
-      const engine = factory.createGame();
+      const engine = factory.createGame(this.random.next());
       this.games.replace(engine, { level, progressModel: factory.createProgressModel() });
       return Result.success(moveResultOf(engine, Outcome.playing));
     } catch (thrown) {

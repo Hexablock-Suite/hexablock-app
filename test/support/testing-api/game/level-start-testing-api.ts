@@ -11,7 +11,6 @@ import { valueOf } from '../../application/game-use-cases';
 import { GameLevelRepositoryDouble } from '../../doubles/game-level-repository-double';
 import { GameProgressDouble } from '../../doubles/game-progress-double';
 import { ManualClock } from '../../engine/manual-clock';
-import { seededRandom } from '../../engine/step-random';
 import { startVariant } from '../../engine/variant-game';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { LevelFileMother, type LevelFile } from '../../mothers/level-file-mother';
@@ -101,7 +100,7 @@ export class LevelStartTestingApi extends TestingApi<Started> {
   }
 
   givenASortGame(): this {
-    const variant = sortLevelVariant(new HexGeometry(), seededRandom(1), new ManualClock());
+    const variant = sortLevelVariant(new HexGeometry(), new ManualClock());
     this.progress = GameProgressDouble.withWon(GameIdMother.sort());
     this.build = () =>
       levelHandle({

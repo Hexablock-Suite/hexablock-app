@@ -14,6 +14,7 @@ import { BOARD_ID, STATE_ID } from '../../support/engine/entity-ids';
 import { gameIdOf } from '../../support/engine/variant-game';
 import { ManualClock } from '../../support/engine/manual-clock';
 import { CountingMatchIds, MATCH_ID } from '../../support/engine/match-id';
+import { seededDraw } from '../../support/engine/step-random';
 import { square } from '../../support/engine/square-topology';
 import { A, fitFactory, threeDominoFitFactory } from '../../support/variants/hexa-fit/fit-game';
 import { linesFactory } from '../../support/variants/hexa-lines/lines-game';
@@ -62,10 +63,10 @@ function recordingTimers<TCell, TCoord, TMove, TState extends AnyState<TCell, TC
       return timer;
     },
     createScoring: () => variant.createScoring(),
-    createPieceSource: () => variant.createPieceSource(),
+    createPieceSource: (draw) => variant.createPieceSource(draw),
     createBoard: (boardId) => variant.createBoard(boardId),
-    createInitialState: (matchId, stateId, boardId) =>
-      variant.createInitialState(matchId, stateId, boardId),
+    createInitialState: (matchId, stateId, boardId, draw) =>
+      variant.createInitialState(matchId, stateId, boardId, draw),
     createHistory: () => variant.createHistory(),
     createProgressModel: () => variant.createProgressModel(),
   };
@@ -86,7 +87,12 @@ function stateCopyOf<TCell, TCoord, TMove, TState extends AnyState<TCell, TCoord
   photo: SnapshotOf<TState>,
   matchId: MatchId,
 ): BoardState<TCell, TCoord> {
-  const state = variant.createInitialState(matchId, GameStateId.of(matchId), BoardId.of(matchId));
+  const state = variant.createInitialState(
+    matchId,
+    GameStateId.of(matchId),
+    BoardId.of(matchId),
+    seededDraw(1),
+  );
   state.restore(photo);
   return state.clone();
 }
@@ -96,8 +102,8 @@ function idFactsOf<TCell, TCoord, TMove, TState extends AnyState<TCell, TCoord, 
   variant: IVariantFactory<TCell, TCoord, TMove, TState, unknown>,
 ): Record<string, boolean> {
   const games = gamesOf(variant);
-  const first = games.createGame();
-  const second = games.createGame();
+  const first = games.createGame(seededDraw(1));
+  const second = games.createGame(seededDraw(1));
   const firstState = first.snapshot();
   const secondState = second.snapshot();
   return {
@@ -134,8 +140,8 @@ describe('own ids of the board and the states (T18 probe)', () => {
   it('should_give_different_states_boards_and_timers_when_two_games_have_different_match_ids', () => {
     const { timers, recording } = recordingTimers(fitFactory());
     const games = gamesOf(recording);
-    const first = games.createGame();
-    const second = games.createGame();
+    const first = games.createGame(seededDraw(1));
+    const second = games.createGame(seededDraw(1));
     const timerOf = (game: typeof first) => timerAt(timers, game === first ? 0 : 1);
 
     expect([first.equals(second), second.equals(first)]).toEqual([false, false]);
@@ -160,8 +166,8 @@ describe('own ids of the board and the states (T18 probe)', () => {
   it('should_hold_equal_games_states_boards_and_timers_when_the_match_id_generator_repeats_an_id', () => {
     const { timers, recording } = recordingTimers(fitFactory());
     const games = gamesOf(recording, { next: () => MATCH_ID });
-    const first = games.createGame();
-    const second = games.createGame();
+    const first = games.createGame(seededDraw(1));
+    const second = games.createGame(seededDraw(1));
 
     expect([
       first.equals(second),
@@ -175,8 +181,8 @@ describe('own ids of the board and the states (T18 probe)', () => {
   it('should_keep_separate_times_when_two_games_share_one_clock', () => {
     const clock = new ManualClock();
     const games = gamesOf(threeDominoFitFactory(clock));
-    const first = games.createGame();
-    const second = games.createGame();
+    const first = games.createGame(seededDraw(1));
+    const second = games.createGame(seededDraw(1));
 
     playMove(first, new PlaceFitPiece(A, Turns.of(0), square(0, 0)));
     clock.advance(1_000);
@@ -188,9 +194,9 @@ describe('own ids of the board and the states (T18 probe)', () => {
   });
 
   it('should_stay_equal_when_a_move_changes_the_content_of_the_state', () => {
-    const game = gamesOf(sortFactory()).createGame();
+    const game = gamesOf(sortFactory()).createGame(seededDraw(1));
     const before = game.snapshot();
-    const state = sortFactory().createInitialState(MATCH_ID, STATE_ID, BOARD_ID);
+    const state = sortFactory().createInitialState(MATCH_ID, STATE_ID, BOARD_ID, seededDraw(1));
     const earlier = state.clone();
 
     playMove(game, placeFrom(0, 0, 0));

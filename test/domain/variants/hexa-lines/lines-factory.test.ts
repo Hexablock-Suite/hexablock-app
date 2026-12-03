@@ -28,7 +28,8 @@ import {
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
 import { delivered } from '../../../support/engine/value-receiver';
-import { StepRandom } from '../../../support/engine/step-random';
+import type { RandomDraw } from '../../../../src/domain/engine/random/random-draw';
+import { seededDraw, StepRandom } from '../../../support/engine/step-random';
 import { playMove } from '../../../support/engine/play-move';
 
 // The Lines factory creates the whole family of Hexa Lines (issue 99, classes.md decision 31).
@@ -44,18 +45,16 @@ function describe_(piece: Piece<Color, SquareCoord>): string {
 }
 
 // A Lines factory on a 3 × 3 square board with two shapes and two colors.
-// Each match draws its seed from `random` (issue #417).
-function factoryWith(random: StepRandom): LinesFactory<SquareCoord> {
+function factoryWithTwoShapes(): LinesFactory<SquareCoord> {
   return new LinesFactory(
     new SquareGeometry(),
     LinesSettings.of(RegionSize.of(3), [new CellNode(square(0, 0)), domino], [red, blue]),
-    random,
   );
 }
 
 // The pieces of a new match of `factory`: the three tray pieces and the next nine of its source.
-function piecesOfMatch(factory: LinesFactory<SquareCoord>): string[] {
-  const photo = startVariant(factory).engine.snapshot();
+function piecesOfMatch(factory: LinesFactory<SquareCoord>, draw: RandomDraw): string[] {
+  const photo = startVariant(factory, draw).engine.snapshot();
   const pieces = photo.trayPieces().map(describe_);
   for (const piece of photo.pieceSource()) {
     pieces.push(describe_(piece));
@@ -67,30 +66,32 @@ function piecesOfMatch(factory: LinesFactory<SquareCoord>): string[] {
 describe('LinesFactory', () => {
   // Issue #417: each match draws a new seed, so a replay in one app session gets other pieces.
   it('should_draw_other_pieces_when_two_matches_start_with_a_random_source_that_gives_other_draws', () => {
-    const factory = factoryWith(new StepRandom([0.1, 0.6]));
+    const factory = factoryWithTwoShapes();
+    const random = new StepRandom([0.1, 0.6]);
 
-    const first = piecesOfMatch(factory);
-    const second = piecesOfMatch(factory);
+    const first = piecesOfMatch(factory, random.next());
+    const second = piecesOfMatch(factory, random.next());
 
     expect(first).toHaveLength(12);
     expect(second).not.toEqual(first);
   });
 
-  // APP-NFR-07: the randomness comes by injection, so a fixed source gives the same game.
+  // APP-NFR-07: the randomness comes as a draw, so the same draw gives the same game.
   it('should_draw_the_same_pieces_twice_when_the_random_source_gives_the_same_draw_each_time', () => {
-    const factory = factoryWith(new StepRandom([0.3]));
+    const factory = factoryWithTwoShapes();
+    const random = new StepRandom([0.3]);
 
-    const first = piecesOfMatch(factory);
+    const first = piecesOfMatch(factory, random.next());
 
-    expect(piecesOfMatch(factory)).toEqual(first);
-    expect(piecesOfMatch(factoryWith(new StepRandom([0.3])))).toEqual(first);
+    expect(piecesOfMatch(factory, random.next())).toEqual(first);
+    expect(piecesOfMatch(factoryWithTwoShapes(), random.next())).toEqual(first);
     expect(new Set(first).size).toBeGreaterThan(1);
   });
 
   it('should_start_a_game_that_plays_one_move_when_the_lines_factory_builds_it', () => {
     const factory = linesFactory();
 
-    const initial = factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID);
+    const initial = factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID, seededDraw(1));
     const { engine, rules } = startVariant(factory);
     const outcome = playMove(
       engine,

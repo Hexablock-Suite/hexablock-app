@@ -290,7 +290,7 @@ describe('GameStage', () => {
       viewModel: () => model,
       attach: (view: { show(shown: typeof model): void }) => view.show(model),
       detach: () => undefined,
-      onStart: async () => undefined,
+      onOpen: async () => undefined,
     } as unknown as GameSession['presenter'];
     const onSignIn = jest.fn();
     await render(

@@ -33,6 +33,7 @@ import {
   type SquareCoord,
 } from '../../support/engine/square-topology';
 import { MATCH_ID } from '../../support/engine/match-id';
+import { seededDraw } from '../../support/engine/step-random';
 import { delivered } from '../../support/engine/value-receiver';
 import { playMove } from '../../support/engine/play-move';
 
@@ -213,7 +214,7 @@ describe('GameEngine undo through IUndoable', () => {
     const factory = { ...fakeGameFactory(), createHistory: () => history };
     const engine = new GameFactory(GameId.of('fake-game'), factory, {
       next: () => MATCH_ID,
-    }).createGame();
+    }).createGame(seededDraw(1));
 
     playMove(engine, moveAt(0));
 

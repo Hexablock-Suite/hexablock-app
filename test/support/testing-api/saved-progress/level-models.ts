@@ -8,11 +8,10 @@ import { SortFactory } from '../../../../src/domain/variants/hexa-sort/sort-fact
 import { SortLevelBuilder } from '../../../../src/domain/variants/hexa-sort/sort-level-builder';
 import { sortLevelVariant } from '../../../../src/domain/variants/hexa-sort/sort-level-variant';
 import { ManualClock } from '../../engine/manual-clock';
-import { seededRandom } from '../../engine/step-random';
 
 // The progress models of the levels of the hexagon (issue #495). The factory of a level gives its
-// model, so the model counts the stars with the thresholds of the level. The clock and the random
-// source are doubles, so the models are built here and not in a test.
+// model, so the model counts the stars with the thresholds of the level. The clock is a
+// double, so the models are built here and not in a test.
 
 export type LevelFile = Parameters<typeof LevelDefinition.of>[0];
 
@@ -26,7 +25,7 @@ export const fitModelOfFile = (file: LevelFile): IProgressModel =>
 
 // The progress model of the Sort level `file`, as the level variant gives it.
 export const sortModelOfFile = (file: LevelFile): IProgressModel =>
-  sortLevelVariant(geometry, seededRandom(1), new ManualClock())
+  sortLevelVariant(geometry, new ManualClock())
     .factoryOf(LevelDefinition.of(file))
     .createProgressModel();
 
@@ -43,6 +42,5 @@ export const sortModelOf = (definition: LevelDefinition): IProgressModel =>
   new SortFactory(
     geometry,
     definition.buildWith(new SortLevelBuilder(geometry)),
-    seededRandom(1),
     new ManualClock(),
   ).createProgressModel();

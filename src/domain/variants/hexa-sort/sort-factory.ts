@@ -14,7 +14,7 @@ import {
   SeededPieceSource,
   type IPieceSource,
 } from '../../engine/random/piece-source';
-import type { RandomSource } from '../../engine/random/random-source';
+import type { RandomDraw } from '../../engine/random/random-draw';
 import type { IGameRules } from '../../engine/turn/rules';
 import type { IScoringPolicy } from '../../engine/turn/scoring-policy';
 import type { IVariantFactory } from '../../engine/factory/variant-factory';
@@ -30,9 +30,9 @@ import { SortState } from './sort-state';
 // as Hexa Merge binds it to `NewTile` (classes.md decision 6, issue #423). A stack has no shape:
 // the player names the cell of each placement.
 // The geometry comes by composition (APP-FR-16, D11), so the factory runs on any figure.
-// The random source comes by injection (R-domain-determinism, classes.md decision 25).
-// A level seeded each match draws a new seed from it in each match (issue #417).
-// A level file names its seed or its stacks, so the factory draws nothing for it.
+// The randomness of a match comes as its draw (R-domain-determinism, classes.md decision 25).
+// A level seeded each match takes the seed that the draw picks (issue #417, #530).
+// A level file names its seed or its stacks, so the factory reads no draw for it.
 // The clock times each level (issue #46): the backend asks for the time of each level result
 // (DS-5), though Sort gives no star by time (D22).
 export class SortFactory<TCoord> implements IVariantFactory<
@@ -47,7 +47,6 @@ export class SortFactory<TCoord> implements IVariantFactory<
   constructor(
     private readonly geometry: GeometryFactory<TCoord>,
     private readonly level: SortLevel,
-    private readonly random: RandomSource,
     private readonly clock: Clock,
   ) {}
 
@@ -75,12 +74,12 @@ export class SortFactory<TCoord> implements IVariantFactory<
   // A new source for each game, built from the data of the level (classes.md decision 47).
   // The level holds no source: it gives its seed and its draw, its draw alone,
   // or its fixed list of stacks. A level with a seed or a fixed list gives the same stacks
-  // in every game. A level seeded each match takes a new seed of the random source in each game.
+  // in every game. A level seeded each match takes the seed that the draw of the match picks.
   // No game moves the source of another.
-  createPieceSource(): IPieceSource<ColorStack> {
+  createPieceSource(draw: RandomDraw): IPieceSource<ColorStack> {
     return this.level.sourceWith<IPieceSource<ColorStack>>({
       seeded: (seed, draw) => new SeededPieceSource(seed, draw),
-      seededEachMatch: (draw) => new SeededPieceSource(this.random.next().pickSeed(), draw),
+      seededEachMatch: (drawStack) => new SeededPieceSource(draw.pickSeed(), drawStack),
       fixed: (stacks) => new FixedListPieceSource(stacks),
     });
   }
@@ -91,12 +90,17 @@ export class SortFactory<TCoord> implements IVariantFactory<
       .build<ColorStack>(boardId);
   }
 
-  createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId): SortState<TCoord> {
+  createInitialState(
+    matchId: MatchId,
+    stateId: GameStateId,
+    boardId: BoardId,
+    draw: RandomDraw,
+  ): SortState<TCoord> {
     return SortState.start({
       stateId,
       matchId,
       board: this.createBoard(boardId),
-      source: this.createPieceSource(),
+      source: this.createPieceSource(draw),
       goalsNeeded: this.level.goal(),
     });
   }
