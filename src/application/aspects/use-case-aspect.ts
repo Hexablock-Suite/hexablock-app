@@ -9,7 +9,7 @@ import type { UseCase } from '../use-case';
 // from the inner use case or from the aspect's own work, into an `unexpected-failure`
 // `Result` whose error keeps the exception as its `cause` (G118.1, G118.2).
 export abstract class UseCaseAspect<TRequest, TResponse> implements UseCase<TRequest, TResponse> {
-  constructor(protected readonly inner: UseCase<TRequest, TResponse>) {}
+  constructor(private readonly inner: UseCase<TRequest, TResponse>) {}
 
   async execute(request: TRequest): Promise<Result<TResponse>> {
     try {

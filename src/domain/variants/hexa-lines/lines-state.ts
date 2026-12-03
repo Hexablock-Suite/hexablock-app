@@ -287,9 +287,9 @@ export class LinesState<TCoord> implements BoardState<Color, TCoord> {
     const pieces: Piece<Color, TCoord>[] = [];
     let source = this.source;
     while (pieces.length < TRAY_SIZE && source.hasNext()) {
-      const [piece, rest] = source.take();
+      const piece = source.nextPiece();
       pieces.push(piece);
-      source = rest;
+      source = source.afterDraw();
     }
     this.tray = pieces;
     this.source = source;

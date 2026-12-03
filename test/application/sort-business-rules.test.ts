@@ -24,8 +24,8 @@ import {
 import { stackClearedDataOf } from '../support/variants/hexa-sort/stack-cleared';
 import { sortViewData } from '../support/variants/view-data';
 
-// The transfer, cascade, goal, score and end rules of Hexa Sort, SOR-08 to SOR-11, SOR-13 to
-// SOR-16, SOR-18 and SOR-22 of section 12 of `docs/REQUIREMENTS.md` (issue #561). Each case plays
+// The transfer, cascade, goal, score and end rules of Hexa Sort, SOR-08 to SOR-16, SOR-18 and
+// SOR-22 of section 12 of `docs/REQUIREMENTS.md` (issues #561 and #524). Each case plays
 // its moves through `ApplyMove` on the real engine, with the rules of Hexa Sort and the scoring
 // that `SortFactory` gives a game. A `RecordingPublisher` gets the events, and the test reads an
 // event only through a receiver double, as a listener of the edge does. The cases start from
@@ -184,6 +184,26 @@ describe('SOR-11 transfers cascade until no transfer is left', () => {
     const result = await place(0, 1);
 
     expect(rowOf(result, 3)).toEqual([['yellow', ...blue(3)], [], ['green', ...red(4)]]);
+  });
+});
+
+describe('SOR-12 a top run of 10 or more tiles removes the whole stack', () => {
+  // The placed stack gives its 3 red tiles to the 6 red tiles of (0, 0). A top run of 9 tiles
+  // is below the goal run, so the stack stays with its blue tile.
+  it('should_keep_the_stack_when_a_transfer_makes_a_top_run_of_9_tiles', async () => {
+    const { place, publisher } = sortRow(
+      3,
+      [[0, stack('blue', ...red(6))]],
+      [stack(...red(3)), stack('yellow')],
+    );
+
+    const result = await place(0, 1);
+
+    expect(rowOf(result, 3)).toEqual([['blue', ...red(9)], [], []]);
+    expect(goalsDone(result)).toEqual(ClearedStacks.of(0));
+    expect(publisher.events).toEqual([]);
+    expect(result.score).toEqual(Score.of(0));
+    expect(result.outcome).toBe(Outcome.playing);
   });
 });
 

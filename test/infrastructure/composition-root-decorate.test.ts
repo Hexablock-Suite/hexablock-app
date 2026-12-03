@@ -213,8 +213,8 @@ describe('CompositionRoot decorate', () => {
   // The root builds one `LocalProgressRepository` and gives it to every consumer of the saved progress.
   // `SaveProgress` of Hexa Fit on two figures writes one progress of the game at the same time.
   // The one repository runs the two writes in one queue, so the progress keeps both results.
-  // `ListLevels` and `LoadProgress` read that same progress.
-  it('should_let_list_levels_and_load_progress_see_both_results_when_save_progress_of_two_figures_runs_at_once', async () => {
+  // `ListLevels` reads that same progress on each figure.
+  it('should_let_list_levels_see_both_results_when_save_progress_of_two_figures_runs_at_once', async () => {
     const root = new CompositionRoot({
       clock: new ManualClock(),
       logger: new RecordingLogger(),
@@ -231,14 +231,10 @@ describe('CompositionRoot decorate', () => {
       hexagon.execute(wonFitLevel(fit01)),
       square.execute(wonFitLevel(fitSquare01)),
     ]);
-    const loaded = valueOf(await root.loadProgress().execute({ gameId: FIT }));
 
     expect(saved.map((result) => result.ok)).toEqual([true, true]);
     expect(await completedFitLevels(root, TopologyId.hex)).toEqual([fit01.levelId]);
     expect(await completedFitLevels(root, TopologyId.square)).toEqual([fitSquare01.levelId]);
-    expect(
-      [fit01, fitSquare01].map((file) => loaded?.starsOf(LevelId.of(file.levelId)) !== undefined),
-    ).toEqual([true, true]);
   });
 
   it('should_log_each_use_case_under_its_own_name_when_the_root_decorates_it', async () => {

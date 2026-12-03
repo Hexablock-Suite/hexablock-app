@@ -3,15 +3,16 @@ import { Outcome } from '../../engine/events/outcome';
 import { Resolution } from '../../engine/turn/resolution';
 import { BaseGameRules } from '../../engine/turn/rules';
 import type { ColorStack } from './color-stack';
+import { GoalRun } from './goal-run';
 import { PlaceStack } from './place-stack';
 import type { SortState } from './sort-state';
 import { TraySlot } from './tray-slot';
 
-// A top run of this many tiles of one color clears its stack (statement §1.3).
+// A top run of this many tiles of one color clears its stack (statement §1.3, SOR-12).
 // The accepted rule of issue #56: a top run of 10 or more removes the whole stack,
 // tiles of other colors below included, and counts one goal.
-// Only this file reads the length (issue #232).
-const GOAL_RUN = 10;
+// The goal run is a `GoalRun`, and the stack compares its top run with it (issue #524).
+const GOAL_RUN = GoalRun.of(10);
 
 // The rules of Hexa Sort (statement §1.3). The player places the stack of one slot of the tray
 // on an empty cell (issue #353). Then the top tiles of neighbor stacks with the same top color
@@ -107,10 +108,10 @@ function targetOf<TCoord>(
 }
 
 // The accepted rule of issue #56: a top run of `GOAL_RUN` or more removes
-// the whole stack and counts one goal. `SortState.clearStack()` keeps an empty stack
-// on the cell and the size for the scoring (#98).
+// the whole stack and counts one goal. The stack answers whether its top run reaches the goal.
+// `SortState.clearStack()` keeps an empty stack on the cell and the size for the scoring (#98).
 function clearIfGoal<TCoord>(state: SortState<TCoord>, at: TCoord): void {
   const cell = state.snapshot().boardCopy().occupantAt(at);
-  if (cell === undefined || cell.topRun().length < GOAL_RUN) return;
+  if (cell === undefined || !cell.topRunReaches(GOAL_RUN)) return;
   state.clearStack(at);
 }

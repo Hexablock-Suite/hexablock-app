@@ -17,6 +17,7 @@ import { ApiDtoMapper } from '../../src/adapters/api/api-dto-mapper';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import { GameId } from '../../src/domain/shared/game-id';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
+import { userIdOf } from '../support/application/session-parts';
 
 // APP-FR-12 (#45): the player signs up and signs in, and the app keeps the session.
 
@@ -34,7 +35,8 @@ class KeptSessions implements SessionStore {
   }
 
   owner(): Promise<string | undefined> {
-    return Promise.resolve(this.written.at(-1)?.userId);
+    const session = this.written.at(-1);
+    return Promise.resolve(session === undefined ? undefined : userIdOf(session));
   }
 
   write(session: Session): Promise<void> {
@@ -177,7 +179,7 @@ describe('Login and the progress played with no account', () => {
     ).execute(ADA);
 
     expect(result.ok).toBe(true);
-    await expect(store.get(`progress:${SESSION.userId}:hexa-fit`)).resolves.toBe(ANONYMOUS);
+    await expect(store.get(`progress:${userIdOf(SESSION)}:hexa-fit`)).resolves.toBe(ANONYMOUS);
     await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
   });
 

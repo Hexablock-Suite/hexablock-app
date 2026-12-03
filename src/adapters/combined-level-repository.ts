@@ -1,4 +1,5 @@
 import type { LevelRepository } from '../application/ports/level-repository';
+import { ChooseLevelCopies } from '../domain/progress/choose-level-copies';
 import type { LevelDefinition } from '../domain/progress/level-definition';
 import type { LevelId } from '../domain/progress/level-id';
 import type { GameId } from '../domain/shared/game-id';
@@ -10,14 +11,11 @@ import type { GameId } from '../domain/shared/game-id';
 // - The bundled levels always come. A failure of the bundled repository rejects the call.
 // - A failure of the backend repository counts as a backend with no level. So with the network
 //   off, every bundled level lists and opens, and no use case fails with `list-failed`.
-// - A backend level whose id no bundled level has adds a level, after the bundled levels.
-// - When both repositories hold a copy of one level, `LevelDefinition.replaces()` decides
-//   (DS-11): the backend copy takes the place of the bundled copy only with a higher version.
-//   With an equal version, the app keeps the bundled copy.
-// - `unavailable()` gives each unavailable backend level that no bundled level has (#307).
-//   A bundled copy of an unavailable level wins, and the player plays it.
-// `ListLevels` orders the levels of a figure by the `order` of each copy, and its sort is
-// stable: a bundled level comes before a backend level of the same order.
+// - The adapter compares no version and picks no copy (#564). It reads the two sources and gives
+//   their copies to the domain service `ChooseLevelCopies`, which holds the rule of DS-11 and
+//   drops each unavailable backend level that has a bundled copy (#307).
+// `LevelStatus.ofFigure()` orders the levels of a figure by the `order` of each copy, and its
+// sort is stable: a bundled level comes before a backend level of the same order.
 export class CombinedLevelRepository implements LevelRepository {
   constructor(
     private readonly bundled: LevelRepository,
@@ -25,13 +23,8 @@ export class CombinedLevelRepository implements LevelRepository {
   ) {}
 
   async list(gameId: GameId): Promise<LevelDefinition[]> {
-    const [bundled, backend] = await Promise.all([
-      this.bundled.list(gameId),
-      orNone(() => this.backend.list(gameId)),
-    ]);
-    const kept = bundled.map((copy) => backend.find((other) => other.replaces(copy)) ?? copy);
-    const added = backend.filter((level) => !hasCopyOf(bundled, level.levelId()));
-    return [...kept, ...added];
+    const { levels } = await this.chosen(gameId);
+    return levels;
   }
 
   // The level of the game whose level id is `levelId` in the joined list, or `undefined`.
@@ -40,13 +33,25 @@ export class CombinedLevelRepository implements LevelRepository {
     return levels.find((level) => level.levelId().equals(levelId));
   }
 
+  // The unavailable levels of the bundled repository, then the unavailable backend levels that
+  // the service keeps.
   async unavailable(gameId: GameId): Promise<LevelId[]> {
-    const [bundled, ownUnavailable, backend] = await Promise.all([
-      this.bundled.list(gameId),
+    const [ownUnavailable, { unavailable }] = await Promise.all([
       this.bundled.unavailable(gameId),
+      this.chosen(gameId),
+    ]);
+    return [...ownUnavailable, ...unavailable];
+  }
+
+  // The choice of the domain service over the copies of the two sources. The service keeps no
+  // state, so each call creates one.
+  private async chosen(gameId: GameId) {
+    const [bundled, backend, unavailableOnBackend] = await Promise.all([
+      this.bundled.list(gameId),
+      orNone(() => this.backend.list(gameId)),
       orNone(() => this.backend.unavailable(gameId)),
     ]);
-    return [...ownUnavailable, ...backend.filter((levelId) => !hasCopyOf(bundled, levelId))];
+    return new ChooseLevelCopies().choose(bundled, backend, unavailableOnBackend);
   }
 }
 
@@ -57,9 +62,4 @@ async function orNone<T>(call: () => Promise<T[]>): Promise<T[]> {
   } catch {
     return [];
   }
-}
-
-// Whether `levels` holds a level with the id `levelId`.
-function hasCopyOf(levels: readonly LevelDefinition[], levelId: LevelId): boolean {
-  return levels.some((level) => level.levelId().equals(levelId));
 }

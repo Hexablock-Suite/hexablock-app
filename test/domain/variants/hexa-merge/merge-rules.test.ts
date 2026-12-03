@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { AchievementCount } from '../../../../src/domain/achievements/achievement-count';
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Seed } from '../../../../src/domain/engine/random/seed';
 import { Score } from '../../../../src/domain/shared/score';
@@ -269,10 +270,12 @@ describe('Merge edge cases', () => {
       return {
         label,
         canMergeWith: (other) => other.label === label,
+        equals: (other) => other.label === label,
         mergeWith: (other) => {
           if (failing) throw new Error('The merge failed.');
           return chip(label + other.label);
         },
+        asAchievementCount: () => AchievementCount.of(label.length),
       };
     }
     function chipGame(cells: readonly [HexCoord, Chip][]) {
@@ -346,6 +349,79 @@ describe('Merge edge cases', () => {
   });
 });
 
+// Issue #524: the state compares two cells with `equals()` of the bound, never with
+// `canMergeWith()`. The probe cell of this case gives two different answers.
+// Two probes of one length can merge, and two probes of one label are equal.
+// A rock is equal to a rock, but it merges with no cell.
+describe('MergeState cell equality', () => {
+  it('should_use_equality_and_not_can_merge_when_the_state_compares_two_cells', () => {
+    interface Probe extends IMergeable<Probe> {
+      readonly label: string;
+      equals(other: Probe): boolean;
+      asAchievementCount(): AchievementCount;
+    }
+    function probe(label: string): Probe {
+      return {
+        label,
+        canMergeWith: (other) => label !== 'rock' && other.label.length === label.length,
+        equals: (other) => other.label === label,
+        mergeWith: (other) => probe(label + other.label),
+        asAchievementCount: () => AchievementCount.of(label.length),
+      };
+    }
+    function probeGame(cells: readonly [HexCoord, Probe][], target: Probe) {
+      const board = new Board<Probe, HexCoord, HexAxis>(
+        BOARD_ID,
+        hexTopology.region(RegionSize.of(3)),
+        hexTopology,
+      );
+      for (const [at, cell] of cells) board.occupy(at, cell);
+      const engine = new GameEngine<
+        Probe,
+        HexCoord,
+        Slide<HexAxis>,
+        MergeState<Probe, HexCoord, HexAxis>
+      >(MATCH_ID, GameId.of('hexa-merge'), new MergeRules<Probe, HexCoord, HexAxis>(), {
+        score: () => Score.of(0),
+      });
+      engine.start(
+        new MergeState(
+          STATE_ID,
+          MATCH_ID,
+          board,
+          new FixedListPieceSource<NewTile<Probe>>([]),
+          target,
+        ),
+      );
+      return engine;
+    }
+    const toEdge = Slide.of(HexAxis.q, SlideSense.forward);
+    // The rock lies on the leading edge, so the slide changes no cell.
+    const still = probeGame([[hex(2, 0), probe('rock')]], probe('aa'));
+    // Two probes `a` merge into the probe `aa`.
+    const pair: readonly [HexCoord, Probe][] = [
+      [hex(1, 0), probe('a')],
+      [hex(2, 0), probe('a')],
+    ];
+    const otherTarget = probeGame(pair, probe('bb'));
+    const equalTarget = probeGame(pair, probe('aa'));
+
+    const stillRockMoves = still.tryPlay(toEdge).wasAccepted();
+    otherTarget.tryPlay(toEdge);
+    equalTarget.tryPlay(toEdge);
+
+    expect({
+      slideOfTheStillRock: stillRockMoves,
+      targetThatCanMergeButIsNotEqual: otherTarget.snapshot().hasReachedTarget(),
+      targetThatIsEqual: equalTarget.snapshot().hasReachedTarget(),
+    }).toEqual({
+      slideOfTheStillRock: false,
+      targetThatCanMergeButIsNotEqual: false,
+      targetThatIsEqual: true,
+    });
+  });
+});
+
 // Issue #426: the state keeps the target, and the rules pass no target.
 describe('MergeRules target', () => {
   // An undo takes back the photo in place, so the state keeps its target.
@@ -416,7 +492,7 @@ describe('MergeRules in place', () => {
       cells: state.boardCopy().occupiedCells(),
       merged: state.mergedTiles(),
       targetReached: state.hasReachedTarget(),
-      nextTile: state.tileSource().take()[0],
+      nextTile: state.tileSource().nextPiece(),
       score: state.scoreSoFar(),
     });
     const before = facts(engine.snapshot());

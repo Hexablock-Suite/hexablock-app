@@ -88,11 +88,11 @@
           ports of SaveProgress, ListLevels and SyncProgress. SaveProgress implements UseCase and
           keeps ProgressRepository, IProgressModel and the GameId of its game. SyncProgress
           implements UseCase and keeps SessionStore, ProgressRepository, AnonymousProgress and
-          ProgressGateway, and creates the ProgressOwner of the session. The three progress ports
-          take that owner explicitly. In layer 1, IProgressModel records a GameResult in the
-          GameProgress, and SyncProgress merges a progress into it with mergeWith() and sends its
-          withTimedResultsOnly(), the progress with only the level results that hold a time (#574).
-          Every dependency between layers points down.
+          ProgressGateway, and gets the ProgressOwner of the session with owner() (#520). The three
+          progress ports take that owner explicitly. In layer 1, IProgressModel records a GameResult
+          in the GameProgress, and SyncProgress merges a progress into it with mergeWith() and sends
+          its withTimedResultsOnly(), the progress with only the level results that hold a time
+          (#574). Every dependency between layers points down.
         </desc>
         <defs>
           <marker
@@ -290,7 +290,7 @@
           stroke-width="1"
           marker-end="url(#flowsave-open)"
         />
-        <!-- SyncProgress creates the ProgressOwner of the session with ProgressOwner.of(): use with a verb, inside layer 2 (#46, decision 66) -->
+        <!-- SyncProgress gets the ProgressOwner of the session with Session.owner(): use with a verb, inside layer 2 (#46, #520, decision 66) -->
         <path
           d="M708 800 V776 H960 V732"
           fill="none"
@@ -444,7 +444,7 @@
           anonymous
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="962" y="746" width="45.8" height="12" rx="2" fill="#efe7f8" />
+        <rect x="962" y="746" width="28.1" height="12" rx="2" fill="#efe7f8" />
         <text
           x="964"
           y="755"
@@ -454,7 +454,7 @@
           text-anchor="start"
           letter-spacing="0.06em"
         >
-          CREATES
+          GETS
         </text>
         <rect x="279.0" y="275" width="35.0" height="12" rx="2" fill="#e2ebf8" />
         <text

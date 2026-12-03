@@ -2,8 +2,10 @@
 import { AchievementCounterListener } from '../../src/adapters/achievement-counter-listener';
 import { GameEventBus } from '../../src/adapters/game-event-bus';
 import { LocalAchievementCounterRepository } from '../../src/adapters/local-achievement-counter-repository';
+import { CountMoveEvent } from '../../src/application/achievements/count-move-event';
 import { ApplyMove } from '../../src/application/game/apply-move';
 import type { Logger, UseCaseLogEntry } from '../../src/application/aspects/logger';
+import { LoggingAspect } from '../../src/application/aspects/logging-aspect';
 import { AchievementCount } from '../../src/domain/achievements/achievement-count';
 import type { AchievementCounters } from '../../src/domain/achievements/achievement-counters';
 import type { CountsForAchievements } from '../../src/domain/achievements/counts-for-achievements';
@@ -41,6 +43,8 @@ import {
 // Merge keeps its highest tile as the best count, and Sort adds each cleared stack, one goal,
 // to the total.
 // Issue #384: a failed save of the counters goes to the `Logger` port, one entry per failed save.
+// Issue #557: the listener gives each event to the use case `CountMoveEvent`, inside
+// `LoggingAspect` as the composition root wraps it, so the aspect writes one entry per count.
 // Issue #406: each event that counts for an achievement records its own count, so the listener
 // names no event class.
 
@@ -55,10 +59,13 @@ async function playThrough(bus: GameEventBus, engine: unknown, move: unknown): P
   valueOf(await new ApplyMove(games, bus).execute({ move }));
 }
 
-// A bus with one listener that saves its counters in `store` and logs each failed save.
+// A bus with one listener that saves its counters in `store` through `CountMoveEvent` inside
+// `LoggingAspect`, so `logger` gets one entry per count.
 function counting(store = new InMemoryKeyValueStore(), logger: Logger = new RecordingLogger()) {
   const counters = new LocalAchievementCounterRepository(store);
-  const listener = new AchievementCounterListener(counters, logger);
+  const listener = new AchievementCounterListener(
+    new LoggingAspect(new CountMoveEvent(counters), logger, 'CountMoveEvent'),
+  );
   const bus = new GameEventBus();
   bus.subscribe(listener);
   return { store, counters, listener, bus };
@@ -74,8 +81,15 @@ function logged(entries: readonly UseCaseLogEntry[]) {
   }));
 }
 
+const COUNTED = {
+  useCase: 'CountMoveEvent',
+  outcome: 'success',
+  code: undefined,
+  message: undefined,
+};
+
 const UNREADABLE = {
-  useCase: 'AchievementCounterListener',
+  useCase: 'CountMoveEvent',
   outcome: 'failure',
   code: 'save-failed',
   message:
@@ -206,6 +220,7 @@ describe('AchievementCounterListener', () => {
   // Issue #384: a saved text that the repository cannot read stays in the store. Each failed
   // save writes one `save-failed` entry to the logger when it fails, and the listener keeps no
   // failure. The event of another game between them is still saved, and `saved()` only waits.
+  // Issue #557: the saved event of the other game writes its own success entry.
   it('should_log_one_save_failed_entry_per_failed_save_and_keep_the_unreadable_text_when_the_saved_counters_cannot_be_read', async () => {
     const logger = new RecordingLogger();
     const { store, counters, listener, bus } = counting(undefined, logger);
@@ -220,8 +235,8 @@ describe('AchievementCounterListener', () => {
     const afterTheSaves = logged(logger.entries);
     await listener.saved();
 
-    expect(afterTheSaves).toEqual([UNREADABLE, UNREADABLE]);
-    expect(logged(logger.entries)).toEqual([UNREADABLE, UNREADABLE]);
+    expect(afterTheSaves).toEqual([UNREADABLE, COUNTED, UNREADABLE]);
+    expect(logged(logger.entries)).toEqual([UNREADABLE, COUNTED, UNREADABLE]);
     await expect(store.get('achievement-counters:hexa-lines')).resolves.toBe('{"version":9}');
     expect(countsOf(await counters.load(SORT))).toEqual({ best: 0, total: 1 });
   });

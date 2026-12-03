@@ -20,6 +20,7 @@ import { GameId } from '../../src/domain/shared/game-id';
 import { Moves } from '../../src/domain/shared/moves';
 import { Score } from '../../src/domain/shared/score';
 import { contentOf, sameContent } from '../support/engine/progress-content';
+import { userIdOf, userIdOfOwner } from '../support/application/session-parts';
 
 // Issue #46 (APP-FR-13, D27): `SyncProgress` sends the local progress of one game to the backend
 // through the `ProgressGateway` port and merges the answer into the local progress (DS-12).
@@ -63,7 +64,7 @@ class MemorySessions implements SessionStore {
     return Promise.resolve(this.session);
   }
   owner(): Promise<string | undefined> {
-    return Promise.resolve(this.session?.userId);
+    return Promise.resolve(this.session === undefined ? undefined : userIdOf(this.session));
   }
   write(session: Session): Promise<void> {
     this.session = session;
@@ -88,7 +89,7 @@ class TwoSpaces implements ProgressRepository, AnonymousProgress {
     return Promise.resolve(ProgressOwner.anonymous);
   }
   load(owner: ProgressOwner): Promise<GameProgress | undefined> {
-    this.owners.push(owner.userId);
+    this.owners.push(userIdOfOwner(owner));
     return Promise.resolve(this.own.get('fit'));
   }
   update(
@@ -96,7 +97,7 @@ class TwoSpaces implements ProgressRepository, AnonymousProgress {
     _gameId: GameId,
     change: (progress: GameProgress) => void,
   ): Promise<void> {
-    this.owners.push(owner.userId);
+    this.owners.push(userIdOfOwner(owner));
     const stored = this.own.get('fit');
     const progress = stored === undefined ? GameProgress.start(FIT) : fitCopy(stored);
     change(progress);
@@ -169,7 +170,7 @@ describe('SyncProgress', () => {
     expect(result).toEqual({ ok: true, value: undefined });
     expect(gateway.sent).toHaveLength(1);
     expect(gateway.sent[0]?.session).toBe(ADA);
-    expect(spaces.owners).toEqual([ADA.userId, ADA.userId]);
+    expect(spaces.owners).toEqual([userIdOf(ADA), userIdOf(ADA)]);
     expect(sameContent(gateway.sent[0]!.progress, fitWith(level('fit-01', 2, 12, 9000)))).toBe(
       true,
     );

@@ -10,6 +10,7 @@ import type { GameId } from '../../domain/shared/game-id';
 import { valueOf } from '../delivered';
 import type { ApiDtoMapper } from './api-dto-mapper';
 import { ApiFailure } from './api-failure';
+import { tokenOf } from './session-token';
 import type { LeaderboardApi } from './leaderboard-api';
 
 // Adapter of the `LeaderboardGateway` port over hexablock-api (APP-FR-14, issue #47, classes.md
@@ -29,7 +30,7 @@ export class ApiLeaderboardGateway implements LeaderboardGateway {
 
   async globalBoard(session: Session, gameId: GameId): Promise<Leaderboard> {
     const answer = await answerOf(
-      () => this.api.globalLeaderboard(session.token, valueOf(gameId)),
+      () => this.api.globalLeaderboard(tokenOf(session), valueOf(gameId)),
       false,
     );
     return this.mapper.toGlobalLeaderboard(answer);
@@ -37,7 +38,7 @@ export class ApiLeaderboardGateway implements LeaderboardGateway {
 
   async levelBoard(session: Session, gameId: GameId, levelId: LevelId): Promise<Leaderboard> {
     const answer = await answerOf(
-      () => this.api.levelLeaderboard(session.token, valueOf(gameId), valueOf(levelId)),
+      () => this.api.levelLeaderboard(tokenOf(session), valueOf(gameId), valueOf(levelId)),
       true,
     );
     return this.mapper.toLevelLeaderboard(answer);

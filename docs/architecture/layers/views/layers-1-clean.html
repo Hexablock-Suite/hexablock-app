@@ -82,7 +82,8 @@
           and SessionManager implements SessionStore. LocalAchievementCounterRepository implements
           AchievementCounterRepository and keeps the counters through KeyValueStore.
           AchievementCounterListener implements GameEventListener, the interface through which
-          GameEventBus calls its listeners, and it uses AchievementCounterRepository. In layer 3,
+          GameEventBus calls its listeners, and it calls the input port UseCase: the use case
+          CountMoveEvent uses AchievementCounterRepository (#557). In layer 3,
           InMemoryGameRepository, LevelGameFactories, CombinedLevelRepository,
           BundledLevelRepository, GameEventBus and LocalProgressRepository implement the output
           ports, LocalProgressRepository keeps its data through the KeyValueStore interface, and the
@@ -407,9 +408,9 @@
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
         />
-        <!-- AchievementCounterListener uses the AchievementCounterRepository port: use, from layer 3 to the edge of layer 2 (#363) -->
+        <!-- AchievementCounterListener calls the input port UseCase: use, from layer 3 to the edge of layer 2, with a hop over the four lines that end at the ports below (#557) -->
         <path
-          d="M594 444 L594 578"
+          d="M594 444 V554 H515 a 6,6 0 0,0 -12,0 H384.5 a 6,6 0 0,0 -12,0 H298 a 6,6 0 0,0 -12,0 H268 a 6,6 0 0,0 -12,0 H240 V566 H192 V578"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -507,7 +508,7 @@
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
-        <!-- ListAchievements uses the AchievementCounterRepository port: use, inside layer 2 (#363) -->
+        <!-- ListAchievements and CountMoveEvent use the AchievementCounterRepository port: use, inside layer 2 (#363, #557) -->
         <path
           d="M594 672 L594 614"
           fill="none"
@@ -2352,7 +2353,8 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          ListAchievements · Register · Login · GetGlobalLeaderboard · GetLevelLeaderboard
+          ListAchievements · CountMoveEvent · Register · Login · GetGlobalLeaderboard ·
+          GetLevelLeaderboard
         </text>
         <text
           x="296"

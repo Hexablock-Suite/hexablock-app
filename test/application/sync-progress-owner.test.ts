@@ -19,6 +19,7 @@ import { GameId } from '../../src/domain/shared/game-id';
 import { Moves } from '../../src/domain/shared/moves';
 import { Score } from '../../src/domain/shared/score';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
+import { userIdOf } from '../support/application/session-parts';
 
 // Issue #46, judgment-day round 1: `SyncProgress` reads the owner of the progress once, sends the
 // request outside the queue of the repository, and merges the answer into the progress that the
@@ -30,7 +31,7 @@ const FIT = GameId.of('hexa-fit');
 const LINES = GameId.of('hexa-lines');
 const ADA = new Session('token-of-ada', '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b');
 const GRACE = new Session('token-of-grace', '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f');
-const keyOf = (session: Session, gameId: string) => `progress:${session.userId}:${gameId}`;
+const keyOf = (session: Session, gameId: string) => `progress:${userIdOf(session)}:${gameId}`;
 
 const level = (id: string, stars: number, moves: number, ms: number) =>
   ProgressRecord.of({
@@ -60,7 +61,7 @@ class MemorySessions implements SessionStore {
     return Promise.resolve(this.kept);
   }
   owner(): Promise<string | undefined> {
-    return this.read().then((session) => session?.userId);
+    return this.read().then((session) => (session === undefined ? undefined : userIdOf(session)));
   }
   write(session: Session): Promise<void> {
     this.kept = session;

@@ -14,11 +14,7 @@ import { GameProgress } from '../../../src/domain/progress/game-progress';
 import type { MatchId } from '../../../src/domain/engine/match-id';
 import { GameOverPhase } from '../../../src/domain/engine/turn/game-phase';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
-import {
-  piecesFrom,
-  type IPieceSource,
-  type PieceDraw,
-} from '../../../src/domain/engine/random/piece-source';
+import { piecesFrom, type IPieceSource } from '../../../src/domain/engine/random/piece-source';
 import {
   GameResult,
   ProgressRecord,
@@ -46,14 +42,17 @@ import { playMove } from '../../support/engine/play-move';
 // The model records the result in the progress of the game (issue #156).
 
 // Dummy piece sources: both endless, each with its own sequence of cell values.
-// Each one is a value: `take()` returns the piece and the next source, and changes nothing.
+// Each one is a value: `nextPiece()` and `afterDraw()` change nothing.
 class CountingSource implements IPieceSource<FakeCell> {
   constructor(private readonly value = 0) {}
   hasNext(): boolean {
     return true;
   }
-  take(): PieceDraw<FakeCell> {
-    return [fakeCell(this.value + 1), new CountingSource(this.value + 1)];
+  nextPiece(): FakeCell {
+    return fakeCell(this.value + 1);
+  }
+  afterDraw(): IPieceSource<FakeCell> {
+    return new CountingSource(this.value + 1);
   }
   [Symbol.iterator](): Iterator<FakeCell> {
     return piecesFrom(this);
@@ -64,8 +63,11 @@ class ConstantSource implements IPieceSource<FakeCell> {
   hasNext(): boolean {
     return true;
   }
-  take(): PieceDraw<FakeCell> {
-    return [fakeCell(9), this];
+  nextPiece(): FakeCell {
+    return fakeCell(9);
+  }
+  afterDraw(): IPieceSource<FakeCell> {
+    return this;
   }
   [Symbol.iterator](): Iterator<FakeCell> {
     return piecesFrom(this);

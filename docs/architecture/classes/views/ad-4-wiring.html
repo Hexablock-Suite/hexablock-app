@@ -84,16 +84,17 @@
           and LevelGameFactories, which implements the GameFactories port, in layer 3, so
           single-scope injection replaces a classic Singleton. With a store in its drivers it also
           creates one LocalAchievementCounterRepository, which implements the
-          AchievementCounterRepository port, and gives it to the counter listener of the bus (#363).
-          With a store in its drivers it creates LocalProgressRepository once, which implements
-          ProgressRepository and AnonymousProgress, keeps it as progress for every consumer of the
-          saved progress, and builds ListAchievements, LoadProgress and ListLevels over it once
-          (#181, #188, #173, #410). It creates the one SessionManager and the one ApiDtoMapper
-          (#45), and gives Register and Login the LocalProgressRepository in its anonymous role with
-          the id of each game, so a sign-in merges the anonymous progress (#46). For the sync (#46)
-          it creates ApiProgressGateway over the transport and that mapper, and builds SyncProgress
-          once through decorate() over SessionManager, LocalProgressRepository and the gateway. It
-          gives SyncProgress to the FinishGame of each game session, which the ResultPresenter of
+          AchievementCounterRepository port, and builds CountMoveEvent over it once through
+          decorate() for the counter listener of the bus (#363, #557). With a store in its drivers
+          it creates LocalProgressRepository once, which implements ProgressRepository and
+          AnonymousProgress, keeps it as progress for every consumer of the saved progress, and
+          builds ListAchievements, LoadProgress and ListLevels over it once (#181, #188, #173,
+          #410). It creates the one SessionManager and the one ApiDtoMapper (#45), and gives
+          Register and Login the LocalProgressRepository in its anonymous role with the id of each
+          game, so a sign-in merges the anonymous progress (#46). For the sync (#46) it creates
+          ApiProgressGateway over the transport and that mapper, and builds SyncProgress once
+          through decorate() over SessionManager, LocalProgressRepository and the gateway. It gives
+          SyncProgress to the FinishGame of each game session, which the ResultPresenter of
           gameSession() keeps, and to Register and Login, which the AccountPresenter of
           accountPresenter() keeps (#518). Each of these use cases hands back the pending sync, and
           its presenter runs it. CompositionRoot implements ScreenServices, the closed interface of
@@ -320,7 +321,7 @@
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <!-- CompositionRoot creates LocalAchievementCounterRepository over the store of its drivers and gives it to AchievementCounterListener: use «create», down from layer 4 to layer 3 (#363) -->
+        <!-- CompositionRoot creates LocalAchievementCounterRepository over the store of its drivers and gives it to CountMoveEvent, which AchievementCounterListener calls: use «create», down from layer 4 to layer 3 (#363, #557) -->
         <line
           x1="352"
           y1="664"
@@ -882,7 +883,7 @@
           + loadProgress(): UseCase‹LoadProgressRequest,
         </text>
         <text x="304" y="600" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GameProgress | undefined›
+          ProgressSummary | undefined›
         </text>
         <text x="288" y="614" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + gameSession(gameId: GameId, figure: TopologyId = hex): GameSession
@@ -1695,7 +1696,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Over the same store, the root builds one LocalAchievementCounterRepository and gives it to
-          AchievementCounterListener, which saves the counters (#363), and to ListAchievements
+          CountMoveEvent, which the counter listener calls (#363, #557), and to ListAchievements
           (#364).
         </text>
         <text

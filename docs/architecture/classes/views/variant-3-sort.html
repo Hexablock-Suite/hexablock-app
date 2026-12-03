@@ -92,10 +92,12 @@
           a part of GameEngine: its own GameStateId is its identity, it keeps the MatchId of its
           game, and it changes in place only through its business methods. TileCount is the value
           object of the height of a stack: ColorStack gives it, and SortState keeps the TileCount of
-          each cleared stack. SortState keeps a tray of three slots, and PlaceStack names a TraySlot
-          of the tray and the cell that takes its stack (issue 353). A seeded draw gives a stack of
-          2 to 6 tiles in 1 to 3 color runs (issue 352). SortFactory also holds a Clock and gives
-          each game a LevelTimer, which gives no star (issue 46).
+          each cleared stack. GoalRun is the value object of the top run that clears a stack:
+          SortRules keeps it, and ColorStack tells whether its top run reaches it (issue 524). It is
+          not a TileCount, so it gives no points. SortState keeps a tray of three slots, and
+          PlaceStack names a TraySlot of the tray and the cell that takes its stack (issue 353). A
+          seeded draw gives a stack of 2 to 6 tiles in 1 to 3 color runs (issue 352). SortFactory
+          also holds a Clock and gives each game a LevelTimer, which gives no star (issue 46).
         </desc>
         <defs>
           <marker
@@ -283,6 +285,27 @@
           marker-end="url(#sort-open)"
           stroke="#5b6873"
         />
+
+        <!-- SortRules keeps its GoalRun in the constant GOAL_RUN of its file: use (issue 524) -->
+        <path
+          d="M 840 296 L 900 296"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#sort-open)"
+        />
+        <rect x="846" y="281" width="52" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="896"
+          y="290"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+        >
+          GOAL_RUN
+          <tspan font-weight="600">1</tspan>
+        </text>
 
         <!-- Arrow labels -->
         <rect x="320" y="126" width="48" height="12" rx="2" fill="#f9f4dc" />
@@ -782,19 +805,19 @@
         <!-- Class: ColorStack (value object) -->
         <rect
           x="916"
-          y="400"
+          y="368"
           width="160"
-          height="128"
+          height="160"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="916" y1="448" x2="1076" y2="448" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="916" y1="472" x2="1076" y2="472" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="916" y1="416" x2="1076" y2="416" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="916" y1="440" x2="1076" y2="440" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="996"
-          y="418"
+          y="386"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -805,7 +828,7 @@
         </text>
         <text
           x="996"
-          y="436"
+          y="404"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -814,14 +837,20 @@
         >
           ColorStack
         </text>
-        <text x="932" y="464" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="932" y="432" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - chips: Color[]
         </text>
-        <text x="932" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="932" y="456" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + top(): Color
         </text>
-        <text x="932" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="932" y="472" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + topRun(): Color[]
+        </text>
+        <text x="932" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + topRunReaches(goal:
+        </text>
+        <text x="943" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          GoalRun): boolean
         </text>
         <text x="932" y="520" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + tileCount(): TileCount
@@ -1552,7 +1581,7 @@
           x="520"
           y="980"
           width="220"
-          height="144"
+          height="176"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1626,7 +1655,86 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
+          + isAtLeast(other: TileCount):
+        </text>
+        <text
+          x="544"
+          y="1132"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          boolean
+        </text>
+        <text
+          x="536"
+          y="1148"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + points(): Score
+        </text>
+
+        <!-- Class: GoalRun (value object, issue 524). It sits right of SortRules, which keeps GOAL_RUN. -->
+        <rect
+          x="900"
+          y="160"
+          width="200"
+          height="160"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="900" y1="208" x2="1100" y2="208" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="1000"
+          y="178"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «value object»
+        </text>
+        <text
+          x="1000"
+          y="196"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          GoalRun
+        </text>
+        <text x="916" y="224" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - value: number
+        </text>
+        <line x1="900" y1="232" x2="1100" y2="232" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="916"
+          y="248"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + of(value: number): GoalRun
+        </text>
+        <text x="916" y="264" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + equals(other: GoalRun):
+        </text>
+        <text x="924" y="280" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          boolean
+        </text>
+        <text x="916" y="296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + isReachedBy(run: TileCount):
+        </text>
+        <text x="924" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          boolean
         </text>
 
         <!-- UML template boxes: type parameters on the top-right corner -->

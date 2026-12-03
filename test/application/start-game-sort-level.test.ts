@@ -17,6 +17,7 @@ import { errorOf, MemoryGameRepository, valueOf } from '../support/application/g
 import { ManualClock } from '../support/engine/manual-clock';
 import { CountingMatchIds } from '../support/engine/match-id';
 import { seededRandom } from '../support/engine/step-random';
+import { names } from '../support/variants/hexa-sort/sort-game';
 import { sortLevelFile } from '../support/variants/hexa-sort/sort-level-file';
 import { sortViewData } from '../support/variants/view-data';
 
@@ -142,4 +143,32 @@ describe('StartGame of a seeded Sort level with one or two colors', () => {
       expect(Math.max(...runs)).toBeLessThanOrEqual(colors.length);
     },
   );
+});
+
+// The colors of each stack of the first tray of a seeded Sort level, from the bottom tile up.
+async function firstTrayOf(seed: number, colors: readonly string[]): Promise<string[][]> {
+  const { startGame } = startGameOf(sortFileWith('source', { seed, colors }));
+  const started = valueOf(await startGame.execute({ levelId: LevelId.of('sort-01') }));
+  return sortViewData(started.payload as SortView).tray.flatMap((stack) =>
+    stack === undefined ? [] : [names(stack)],
+  );
+}
+
+// APP-NFR-07, A4 and issue #352: the seed of a level file fixes the stacks, and each color of the
+// level can be drawn.
+describe('StartGame of a seeded Sort level with three colors', () => {
+  const colors = ['red', 'blue', 'green'];
+
+  it('should_offer_other_stacks_when_the_level_file_names_another_seed', async () => {
+    const first = await firstTrayOf(42, colors);
+    const second = await firstTrayOf(43, colors);
+
+    expect(second).not.toEqual(first);
+  });
+
+  it('should_offer_every_color_of_the_level_when_the_first_tray_of_seed_42_is_drawn', async () => {
+    const tray = await firstTrayOf(42, colors);
+
+    expect(new Set(tray.flat())).toEqual(new Set(colors));
+  });
 });
