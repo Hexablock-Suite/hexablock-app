@@ -2272,7 +2272,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `Session` is a value object of layer 2 with the bearer token and the user id of the account.
     A blank token or user id throws a `RangeError`.
     Each use case asks its operation of the `AccountGateway` port for the session and writes it through the `SessionStore` port (decision 11).
-    Both share one function, `keptSession()`, so their rule has one home.
+    Both share one function, `keptSession()` of `src/application/account/kept-session.ts`, so their rule has one home.
+    Since #517 it lives in the folder of its use cases, because `ports/` keeps the ports, their failures and their types, and no function of `ports/` calls a port.
     A known failure of the gateway is an `AccountFailure` with its failure code: `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable` or `sign-in-after-sign-up-failed` (decision 62).
     Any other thrown value, from the gateway or from the store, gives `register-failed` or `login-failed`.
     A failure of the gateway writes no session.
@@ -2388,12 +2389,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     **The use cases.**
     One input port per board, as hexablock-api#218 decided for the API: `GetGlobalLeaderboard` implements `UseCase<GlobalLeaderboardRequest, Leaderboard>`, and `GetLevelLeaderboard` implements `UseCase<LevelLeaderboardRequest, Leaderboard>`.
     The board of a level has its own request with the `LevelId` and its own failure, `level-has-no-board`, so a second port keeps each request exact and adds no optional field.
-    Both share `readBoard()` of `src/application/ports/leaderboard.ts`, so the failures have one home.
+    Both share `readBoard()` of `src/application/leaderboard/read-board.ts`, so the failures have one home.
+    Since #517 it lives in the folder of its use cases, as `keptSession()` does (decision 65).
     Both routes of the API need a token, so the use case reads the session through `SessionStore`, as `SyncProgress` does (decision 66).
     Since #481 `SessionAspect` requires the session before both use cases (decision 69).
     With no session it calls no backend and gives `sign-in-required`.
     A `LeaderboardFailure` of the `LeaderboardGateway` port gives its code: `session-expired` for a refused token, on which `SessionAspect` clears the token through `SessionStore.clear()` and keeps the owner of the progress, `backend-unreachable` for no answer, and `level-has-no-board` for a level that the backend does not hold (hexablock-api#134).
-    A session that cannot be read and any other thrown value give `leaderboard-failed` (decision 62).
+    A session that cannot be read, a session that is gone at the read of the use case and any other thrown value give `leaderboard-failed` (decision 62, #517).
     **The model.**
     `Leaderboard` is the plain response model of both use cases: its `LeaderboardRow` values keep the order and the `rank` of the backend, so a full tie shares a rank (1, 1, 3), and the app never sorts and never computes a rank.
     Each row has the `username` of hexablock-api#230 and a `LeaderboardRecord`, a union told apart by `kind`: `score` with the `Score` of Lines and Merge, `standing` with the totals of the level results of Fit and Sort (`Stars`, the number of completed levels, `Moves` and `ElapsedTime`), and `level` with the best result of the player on one level.
@@ -2461,7 +2463,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The unit tests of `ApiLevelRepository` and the generated type `LevelsDto` cover it as well.
     Views 3.3, 4.2 and 5, the maps of Parts 3 and 4, flow 3 and the layer view `layers-1-clean` of [layers.md](layers.md) draw the classes of #48 and #307.
 
-69. **The session aspect, `SessionAspect`, and the aspect chain of each use case (#481, #344, APP-FR-12, APP-NFR-11).**
+69. **The session aspect, `SessionAspect`, and the aspect chain of each use case (#481, #344, #517, APP-FR-12, APP-NFR-11).**
     The decision of odjaramillo on 2026-11-28 on #481 is option A, reformulated: the planned authorization aspect becomes a class of the code, `SessionAspect`.
     The app does not authorize: the backend checks the token.
     The app requires a session before a use case that needs one, and it clears the session when the backend rejects the token.
@@ -2487,9 +2489,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The use case is the inner end of each chain.
     No aspect of a chain runs a use case a second time: #46 delivered the sync with no such aspect.
     `test/infrastructure/composition-root-session.test.ts` checks through the root that a board read with no session calls no backend and leaves one `sign-in-required` entry.
+    With `required` removed from both leaderboard chains, that test fails: each entry then has `leaderboard-failed` (#517).
     The use cases no longer clear the session: `readBoard()` and `SyncProgress` only give `session-expired`.
     Each use case still reads the session for its token, because its gateway needs it, so a call reads the session twice.
-    `readBoard()` still gives `sign-in-required` with no session, because the session can disappear between the two reads.
+    Since #517 `SessionAspect` is the only owner of the rule «a leaderboard needs a session», row LEA-01 of section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md).
+    No use case checks the rule a second time, so the code `sign-in-required` has one source.
+    The session can still disappear between the read of the aspect and the read of the use case.
+    Then `readBoard()` has no token, so it gives `leaderboard-failed`, the code of a session that cannot be read, and calls no backend.
+    So the race stays covered, with no rule of its own.
     Option B would remove the planned aspect from the README, this file and the views, and keep the check of the session in each use case.
     Option B was not chosen.
     View 3.1 draws `SessionAspect` as a class of the code, and views 3.4 and 3.7, the map of Part 3 and view 4 of [extensibility.md](extensibility.md) name it.
