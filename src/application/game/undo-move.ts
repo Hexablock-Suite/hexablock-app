@@ -3,7 +3,7 @@ import type { Cloneable } from '../../domain/engine/cloneable';
 import { Outcome } from '../../domain/engine/events/outcome';
 import type { GameRepository } from '../ports/game-repository';
 import { moveResultOf, type MoveResult, type ViewOf } from './move-result';
-import type { SavedGameScore } from './saved-game-score';
+import type { SavedGameKeeper } from './saved-game-keeper';
 import { caughtError, FailureCode, Result, UseCaseError } from '../result';
 import type { UseCase } from '../use-case';
 
@@ -18,9 +18,10 @@ export type UndoMoveRequest = Readonly<Record<string, never>>;
 // - `nothing-to-undo`: the history has no move to give back.
 // - `undo-failed`: the engine refuses the undo, for example while the game is paused.
 // A failure changes nothing. Only a game in play has a move to undo, so the outcome is `playing`.
-// A game with no levels has `savedScore`: an undo writes the lower score over the saved game
-// before it answers, because undone points do not count (SAV-05, #529). A failed write keeps the
-// older record, and the success carries it as `saveFailure`.
+// A game with a saved game has `savedGame`: an undo writes it again before it answers, so a game
+// with no levels keeps the lower score, because undone points do not count (SAV-05, #529), and a
+// level keeps its undo and redo (#531). A failed write keeps the older record, and the success
+// carries it as `saveFailure`.
 export class UndoMove<
   TCell,
   TCoord,
@@ -29,7 +30,7 @@ export class UndoMove<
 > implements UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, ViewOf<TState>>> {
   constructor(
     private readonly games: GameRepository<TCell, TCoord, TMove, TState>,
-    private readonly savedScore?: SavedGameScore,
+    private readonly savedGame?: SavedGameKeeper,
   ) {}
 
   async execute(
@@ -50,8 +51,8 @@ export class UndoMove<
       }
       engine.undo();
       const result = moveResultOf(engine, Outcome.playing);
-      if (this.savedScore === undefined) return Result.success(result);
-      return Result.success({ ...result, ...(await this.savedScore.after(result)) });
+      if (this.savedGame === undefined) return Result.success(result);
+      return Result.success({ ...result, ...(await this.savedGame.after(result)) });
     } catch (thrown) {
       return Result.failure(caughtError(FailureCode.undoFailed, thrown));
     }
