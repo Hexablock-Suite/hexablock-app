@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { ResultPresenter, type ResultViewModel } from '../../src/adapters/result-presenter';
 import { textCatalog } from '../../src/adapters/texts/text-catalog';
+import { FinishGame } from '../../src/application/game/finish-game';
 import type { LevelList, LevelSummary } from '../../src/application/levels/level-summary';
 import type { ListLevelsRequest } from '../../src/application/levels/list-levels';
 import type { MoveResult } from '../../src/application/game/move-result';
@@ -21,7 +22,8 @@ import { TopologyId } from '../../src/domain/shared/topology-id';
 // Issue #180 (APP-FR-07, APP-FR-09): `ResultPresenter` ends a game on a result screen.
 // It saves the result through `SaveProgress` (flows.md, use case 2) and finds the next level
 // through `ListLevels`, which holds the rule of an open level (S3-12, #326).
-// The fakes stand for the use cases of the composition root.
+// Since #518 the presenter calls the real `FinishGame`. The fakes stand for the use cases that
+// `FinishGame` takes from the composition root.
 
 const FIT = GameId.of('hexa-fit');
 const LINES = GameId.of('hexa-lines');
@@ -114,19 +116,18 @@ function presenterWith(
   const list = options.list ?? new ListingUseCase(Result.success(AFTER_FIRST));
   const asked: (LevelId | undefined)[] = [];
   const presenter = new ResultPresenter(
-    gameId,
-    TopologyId.square,
-    {
-      saveProgressOf: async (levelId) => {
+    new FinishGame(
+      { gameId, figure: TopologyId.square, hasLevels: gameId.equals(FIT) },
+      async (levelId) => {
         asked.push(levelId);
         if (options.saveThrows === true) {
           throw new RangeError('The root has no local store, so it saves no progress.');
         }
         return save;
       },
-      listLevels: () => list,
-      ...(options.sync === undefined ? {} : { syncProgress: () => options.sync! }),
-    },
+      list,
+      options.sync,
+    ),
     options.texts ?? textCatalog.es,
   );
   const shown: (ResultViewModel | undefined)[] = [];
@@ -418,13 +419,12 @@ describe('ResultPresenter', () => {
       execute: () => new Promise((resolve) => (answer = resolve)),
     };
     const presenter = new ResultPresenter(
-      LINES,
-      TopologyId.square,
-      {
-        saveProgressOf: async () => new SavingUseCase(),
-        listLevels: () => new ListingUseCase(Result.success(AFTER_FIRST)),
-        syncProgress: () => slow,
-      },
+      new FinishGame(
+        { gameId: LINES, figure: TopologyId.square, hasLevels: false },
+        async () => new SavingUseCase(),
+        new ListingUseCase(Result.success(AFTER_FIRST)),
+        slow,
+      ),
       textCatalog.es,
     );
 

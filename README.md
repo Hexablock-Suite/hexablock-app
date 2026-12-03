@@ -819,12 +819,12 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; C
 
 | Project    | Folders                                                                                             | Files | Tests | Script               |
 | ---------- | --------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 116   | 1019  | `pnpm test:behavior` |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 118   | 1035  | `pnpm test:behavior` |
 | `ui`       | `test/app/`, `test/infrastructure/ui/`, `test/infrastructure/board/`                                | 20    | 118   | `pnpm test:ui`       |
 | `gates`    | `test/gates/`, `test/docs/`                                                                         | 9     | 91    | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 2     | 17    | none                 |
 
-The counts are from #496 on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 1245 tests, one of them skipped. The three app projects hold 145 files and 1228 tests. #580 deleted the gate and document tests that no rule level asks for, and #496 deleted the domain and application tests of inner parts, so the projects `behavior`, `gates` and `contract` are smaller than before. Update the table when a change adds or deletes tests.
+The counts are from the tree of #496, merged with #517 and #518, on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 1261 tests, one of them skipped. The three app projects hold 147 files and 1244 tests. #580 deleted the gate and document tests that no rule level asks for, and #496 deleted the domain and application tests of inner parts, so the projects `behavior`, `gates` and `contract` are smaller than before. Update the table when a change adds or deletes tests.
 
 Contract tests ([Pact](https://docs.pact.io/)) run inside `pnpm test`. The consumer tests call the real API client against a Pact mock server and write `pacts/hexablock-app-hexablock-api.json`, which is committed. The backend CI verifies that file from this repository's `main`. The interactions of the account (#45) declare provider states, so `pnpm contract:verify` sets up each state through the state-change endpoint of hexablock-api #151. Only the provider composition of the API mounts that endpoint: start it in hexablock-api with `PORT=3001 node --env-file=.env.example scripts/contract/start-provider.js`. Against a running backend:
 
@@ -869,7 +869,7 @@ Two kept tests show the doubles:
 
 ### Review demo
 
-Two changes show that the tests survive a refactor and catch a change of behavior ([#498](https://github.com/Hexablock-Suite/hexablock-app/issues/498)). Make each change on its own scratch branch, and never merge it. The results below are from the merge of #580 with main `b3a18d6` on 2026-12-03.
+Two changes show that the tests survive a refactor and catch a change of behavior ([#498](https://github.com/Hexablock-Suite/hexablock-app/issues/498)). Make each change on its own scratch branch, and never merge it. The results below are from the tree of #496, merged with main `6996675` (#517 and #518), on 2026-12-03.
 
 **1. A refactor that keeps the behavior.** Rename the private method `isLocked` of the use case `StartGame` to `isLevelLocked`. The tests reach the method only through `StartGame.execute()`, so no test names it.
 
@@ -888,7 +888,7 @@ pnpm test         # passes
 +  private async isLevelLocked(levelId: LevelId): Promise<boolean> {
 ```
 
-Observed result: `Tests: 1 skipped, 1244 passed, 1245 total`. The class diagram `docs/architecture/classes.drawio` still names `isLocked`; the demo leaves it, because nobody merges the branch.
+Observed result: `Tests: 1 skipped, 1260 passed, 1261 total`. The class diagram `docs/architecture/classes.drawio` still names `isLocked`; the demo leaves it, because nobody merges the branch.
 
 **2. A change of behavior.** Give 20 points, not 10, for each line that a placement clears in Hexa Lines.
 

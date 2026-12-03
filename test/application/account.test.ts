@@ -6,6 +6,7 @@ import {
 import type { Credentials } from '../../src/application/ports/credentials';
 import { Login } from '../../src/application/account/login';
 import { Register } from '../../src/application/account/register';
+import type { SignedIn } from '../../src/application/account/signed-in';
 import { FailureCode, type Result } from '../../src/application/result';
 import { Session } from '../../src/application/ports/session';
 import type { SessionStore } from '../../src/application/ports/session-store';
@@ -64,7 +65,7 @@ function gatewayOf(answer: () => Promise<Session>): AccountGateway & { calls: st
   };
 }
 
-const codeOf = (result: Result<Session>) => (result.ok ? undefined : result.error.code);
+const codeOf = (result: Result<unknown>) => (result.ok ? undefined : result.error.code);
 
 // Register and Login share their rule: each one asks its operation of the gateway for the
 // session and keeps it. Each one has its own failure code for an unknown failure.
@@ -85,7 +86,7 @@ describe.each([
   const useCaseOf = (
     accounts: AccountGateway,
     sessions: SessionStore,
-  ): UseCase<Credentials, Session> => make(accounts, sessions);
+  ): UseCase<Credentials, SignedIn> => make(accounts, sessions);
 
   it('should_keep_the_session_and_give_it_when_the_gateway_gives_one', async () => {
     const accounts = gatewayOf(() => Promise.resolve(SESSION));
@@ -93,7 +94,7 @@ describe.each([
 
     const result = await useCaseOf(accounts, sessions).execute(ADA);
 
-    expect(result).toEqual({ ok: true, value: SESSION });
+    expect(result.ok && result.value.session).toBe(SESSION);
     expect(accounts.calls).toEqual([call]);
     expect(sessions.written).toEqual([SESSION]);
   });
