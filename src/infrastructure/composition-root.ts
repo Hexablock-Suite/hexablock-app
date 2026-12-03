@@ -52,6 +52,11 @@ import { Register } from '../application/account/register';
 import { SaveProgress } from '../application/progress/save-progress';
 import type { SessionStore } from '../application/ports/session-store';
 import { SyncProgress, type SyncProgressRequest } from '../application/progress/sync-progress';
+import {
+  FinishGame,
+  type FinishedGame,
+  type FinishGameRequest,
+} from '../application/game/finish-game';
 import type { SignedIn, SignInSync } from '../application/account/signed-in';
 import { StartGame, type StartGameRequest } from '../application/game/start-game';
 import { UndoMove, type UndoMoveRequest } from '../application/game/undo-move';
@@ -405,27 +410,15 @@ export class CompositionRoot implements ScreenServices {
   // so two sessions of one game on one figure share its running game. It also takes the state
   // mapper and the move mapper (#405) of the registry entry. The session also holds the screen
   // parts of the registry entry. Its `ResultPresenter` hears the end of each game of the
-  // `GamePresenter` (#180): it saves the result with `saveProgressOf()` of the game and finds
-  // the next level with `listLevels()`. A root with no local store throws a RangeError for both,
-  // and the presenter shows the text of the failure. An id that the registry of the figure does
-  // not hold throws a RangeError.
+  // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). An id that the registry
+  // of the figure does not hold throws a RangeError.
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
     const { screen } = this.registry(figure).gameOf(gameId);
     const { startGame, applyMove, undoMove, redoMove, saveProgressOf } = this.gameUseCases(
       gameId,
       figure,
     );
-    const sync = this.sync;
-    const result = new ResultPresenter(
-      gameId,
-      figure,
-      {
-        saveProgressOf,
-        listLevels: () => this.listLevels(),
-        ...(sync === undefined ? {} : { syncProgress: () => sync }),
-      },
-      this.texts,
-    );
+    const result = new ResultPresenter(this.finishGame(gameId, figure, saveProgressOf), this.texts);
     return {
       presenter: new GamePresenter(
         startGame,
@@ -468,6 +461,30 @@ export class CompositionRoot implements ScreenServices {
       this.leaderboards,
       levelId === undefined ? { gameId } : { gameId, levelId },
       this.texts,
+    );
+  }
+
+  // `FinishGame` of the game `gameId` on the board figure `figure`, through `decorate()` (#518).
+  // It saves through `saveProgressOf` of the game, lists the levels through `listLevels()` and
+  // syncs through the one decorated `SyncProgress`. The registry entry says whether the game has
+  // levels. A root with no local store throws its RangeError from `saveProgressOf` and
+  // `listLevels()` at each call, so `FinishGame` answers `save-failed` and `list-failed`.
+  private finishGame(
+    gameId: GameId,
+    figure: TopologyId,
+    saveProgressOf: GameUseCases['saveProgressOf'],
+  ): UseCase<FinishGameRequest, FinishedGame> {
+    const listLevels: UseCase<ListLevelsRequest, LevelList> = {
+      execute: (request) => this.listLevels().execute(request),
+    };
+    return this.decorate(
+      new FinishGame(
+        { gameId, figure, hasLevels: this.hasLevels(figure, gameId) },
+        saveProgressOf,
+        listLevels,
+        this.sync,
+      ),
+      'FinishGame',
     );
   }
 
