@@ -85,17 +85,17 @@
           GameEventBus calls its listeners, and it calls the input port UseCase: the use case
           CountMoveEvent uses AchievementCounterRepository (#557). In layer 3,
           InMemoryGameRepository, LevelGameFactories, CombinedLevelRepository,
-          BundledLevelRepository, GameEventBus and LocalProgressRepository implement the output
-          ports, LocalProgressRepository keeps its data through the KeyValueStore interface, and the
-          board components of layer 4 use the board layouts of layer 3. The HTTP adapters of layer 3
-          hold the transport interfaces HealthApi, AccountApi, ProgressApi, LeaderboardApi and
-          LevelsApi, ApiAccountGateway, ApiProgressGateway, ApiLeaderboardGateway,
-          ApiLevelRepository, ApiDtoMapper and the DTO types, and ApiClient of layer 4 implements
-          the transport interfaces (decision 22). Since #46 ApiProgressGateway implements the
-          ProgressGateway port, and LocalProgressRepository also implements the AnonymousProgress
-          port and reads SessionStore for its key. Since #48 ApiLevelRepository implements the
-          LevelRepository port, and CombinedLevelRepository joins it with BundledLevelRepository
-          (decision 68). In layer 4, ConsoleLogger implements Logger, DeviceKeyValueStore implements
+          BundledLevelRepository, GameEventBus, LocalProgressRepository and ConsoleLogger implement
+          the output ports, LocalProgressRepository keeps its data through the KeyValueStore
+          interface, and the board components of layer 4 use the board layouts of layer 3. The HTTP
+          adapters of layer 3 hold the transport interfaces HealthApi, AccountApi, ProgressApi,
+          LeaderboardApi and LevelsApi, ApiAccountGateway, ApiProgressGateway,
+          ApiLeaderboardGateway, ApiLevelRepository, ApiDtoMapper and the DTO types, and ApiClient
+          of layer 4 implements the transport interfaces (decision 22). Since #46 ApiProgressGateway
+          implements the ProgressGateway port, and LocalProgressRepository also implements the
+          AnonymousProgress port and reads SessionStore for its key. Since #48 ApiLevelRepository
+          implements the LevelRepository port, and CombinedLevelRepository joins it with
+          BundledLevelRepository (decision 68). In layer 4, DeviceKeyValueStore implements
           KeyValueStore, DeviceSecretStore implements SecretStore, and SystemClock,
           SeededRandomSource and SequentialMatchIds implement the engine interfaces Clock,
           RandomSource and MatchIdGenerator. The routes use the presenters, and CompositionRoot
@@ -303,9 +303,9 @@
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
         />
-        <!-- ConsoleLogger implements the Logger port: realization, from layer 4 to the edge of layer 2 -->
+        <!-- ConsoleLogger implements the Logger port: realization, from layer 3 to the edge of layer 2 (#437) -->
         <path
-          d="M1236 200 L1236 578"
+          d="M1236 506 L1236 578"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -1187,10 +1187,11 @@
         >
           DeviceKeyValueStore
         </text>
-        <!-- Component: driver of the Logger port -->
+        <!-- Layer 3: presenters, state mappers, text catalog, driver interface and the adapters of the output ports -->
+        <!-- Component: ConsoleLogger, the adapter of the Logger port (#437) -->
         <rect
           x="1192"
-          y="174"
+          y="480"
           width="88"
           height="26"
           rx="4"
@@ -1200,7 +1201,7 @@
         />
         <text
           x="1236"
-          y="193"
+          y="499"
           fill="#17212a"
           font-size="10"
           font-weight="600"
@@ -1209,7 +1210,6 @@
         >
           ConsoleLogger
         </text>
-        <!-- Layer 3: presenters, state mappers, text catalog, driver interface and the adapters of the output ports -->
         <!-- Component: state mappers and move mappers (#405), and the slide ways of Merge (#409) -->
         <rect
           x="826"

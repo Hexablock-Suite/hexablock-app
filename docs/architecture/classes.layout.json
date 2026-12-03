@@ -426,7 +426,9 @@
             "LocalAchievementCounterRepository",
             "AchievementCounterListener",
             "CombinedLevelRepository",
-            "SortStateMapper"
+            "SortStateMapper",
+            "ConsoleLogger",
+            "LogSink"
           ]
         },
         {
@@ -487,7 +489,6 @@
           "types": [
             "CompositionRoot",
             "GameRegistry",
-            "ConsoleLogger",
             "SequentialMatchIds",
             "SeededRandomSource",
             "RootDrivers",
@@ -496,7 +497,6 @@
             "DeviceKeyValueStore",
             "SystemClock",
             "GameUseCases",
-            "LogSink",
             "FactoryUse",
             "DeviceSecretStore",
             "BoardFigure"
@@ -1231,20 +1231,15 @@
             "AchievementCounterListener",
             "LocalAchievementCounterRepository",
             "CombinedLevelRepository",
-            "ApiDtoMapper"
+            "ApiDtoMapper",
+            "ConsoleLogger"
           ]
         }
       ],
       "4": [
         {
           "group": "ref|infrastructure",
-          "types": [
-            "CompositionRoot",
-            "RootDrivers",
-            "ConsoleLogger",
-            "GameUseCases",
-            "ScreenServices"
-          ]
+          "types": ["CompositionRoot", "RootDrivers", "GameUseCases", "ScreenServices"]
         }
       ]
     },
@@ -1440,7 +1435,9 @@
             "LocalAchievementCounterRepository",
             "SortStateMapper",
             "CombinedLevelRepository",
-            "AchievementCounterListener"
+            "AchievementCounterListener",
+            "ConsoleLogger",
+            "LogSink"
           ]
         },
         {
@@ -1676,7 +1673,8 @@
             "LevelGameFactories",
             "LocalProgressRepository",
             "ResultPresenter",
-            "ApiDtoMapper"
+            "ApiDtoMapper",
+            "ConsoleLogger"
           ]
         }
       ],
@@ -1690,9 +1688,7 @@
           "types": [
             "CompositionRoot",
             "GameRegistry",
-            "ConsoleLogger",
             "ScreenParts",
-            "LogSink",
             "GameUseCases",
             "DeviceKeyValueStore",
             "SystemClock",

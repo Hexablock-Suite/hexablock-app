@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 
+import { ConsoleLogger } from '../adapters/console-logger';
 import { apiBaseUrl } from './api/api-url';
 import { createApiClient } from './api/client';
 import { CompositionRoot } from './composition-root';
-import { ConsoleLogger } from './console-logger';
 import { DeviceKeyValueStore } from './device-key-value-store';
 import { DeviceSecretStore } from './device-secret-store';
 import { SystemClock } from './system-clock';
@@ -11,7 +11,7 @@ import { ScreenServicesContext } from './ui/screen-services';
 
 // Builds the composition root once for the life of the app and gives it to every route below.
 // `app/_layout.tsx` renders it around the routes, so the layout holds no wiring (issue #162).
-// The root takes the drivers of the app: the system clock, the console logger and the storage
+// The root takes the system clock, the console logger of layer 3 and the storage
 // of the device, which keeps the saved progress after a restart (#188). It also takes the HTTP
 // client of hexablock-api at the address of the build and the secure storage of the session (#45).
 // The context holds the root as `ScreenServices`, the closed interface of the screens (#411).
