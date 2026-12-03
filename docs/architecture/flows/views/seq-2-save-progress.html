@@ -82,8 +82,8 @@
           of the key, the repository loads the progress, calls the change, which records the result
           with IProgressModel, and saves it. ResultPresenter shows VictoryScreen, then calls
           execute() on SyncProgress. SyncProgress reads the session. With no session it returns and
-          sends nothing. Otherwise the user of the session is the owner: SyncProgress calls
-          mergeAnonymousInto() on the repository, which merges any anonymous progress with
+          sends nothing. Otherwise the session gives its owner with owner() (#520): SyncProgress
+          calls mergeAnonymousInto() on the repository, which merges any anonymous progress with
           mergeWith(), saves it and forgets the anonymous key, and then loads the progress of the
           owner. It calls sync() on ApiProgressGateway with withTimedResultsOnly() of the progress,
           a new progress with only the level results that hold a time (#574). The gateway maps it
@@ -1461,7 +1461,7 @@
           stroke-width="1"
           marker-end="url(#seqsave-call)"
         />
-        <rect x="490" y="718" width="174" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="490" y="718" width="128" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="494"
           y="728"
@@ -1469,7 +1469,7 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          owner = ProgressOwner.of(userId)
+          owner = session.owner()
         </text>
         <line
           x1="460"
