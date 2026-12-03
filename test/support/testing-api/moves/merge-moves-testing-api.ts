@@ -2,6 +2,8 @@ import type { Outcome } from '../../../../src/domain/engine/events/outcome';
 import type { HexAxis, HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
 import { GameId } from '../../../../src/domain/shared/game-id';
 import { MergeFactory } from '../../../../src/domain/variants/hexa-merge/merge-factory';
+import type { Result } from '../../../../src/application/result';
+import type { CompositionRoot } from '../../../../src/infrastructure/composition-root';
 import { MergeScoring } from '../../../../src/domain/variants/hexa-merge/merge-scoring';
 import type {
   MergeSnapshot,
@@ -9,7 +11,7 @@ import type {
 } from '../../../../src/domain/variants/hexa-merge/merge-state';
 import type { MergeTile } from '../../../../src/domain/variants/hexa-merge/merge-tile';
 import type { Slide } from '../../../../src/domain/variants/hexa-merge/slide';
-import { gameUseCases } from '../../application/game-use-cases';
+import { gameUseCases, valueOf } from '../../application/game-use-cases';
 import { BOARD_ID, STATE_ID } from '../../engine/entity-ids';
 import { MATCH_ID } from '../../engine/match-id';
 import type { TileAt } from '../../mothers/move-merge-mother';
@@ -22,12 +24,12 @@ import {
 import { tileMergedDataOf } from '../../variants/hexa-merge/tile-merged';
 import { mergeViewData } from '../../variants/view-data';
 import { shownTiles, tilesOf } from './merge-tiles';
-import { type AppliesMoves, MovesTestingApi } from './moves-testing-api';
+import { type AppliesMoves, type Moved, MovesTestingApi } from './moves-testing-api';
 import { movesRoot } from './root-wiring';
 
-// The variant factory of Hexa Merge that the composition root registers on the hexagon.
-function registeredMergeFactory(): MergeFactory<HexCoord> {
-  const factory = movesRoot()
+// The variant factory of Hexa Merge that `root` registers on the hexagon.
+function registeredMergeFactory(root: CompositionRoot = movesRoot()): MergeFactory<HexCoord> {
+  const factory = root
     .registry()
     .gameOf(GameId.of('hexa-merge'))
     .withFactory({ use: (_gameId, variant) => variant as unknown });
@@ -39,6 +41,7 @@ function registeredMergeFactory(): MergeFactory<HexCoord> {
 // `MergeScoring` (issue #495).
 export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, Slide<HexAxis>> {
   private moves: AppliesMoves<MergeTile, HexCoord, Slide<HexAxis>> | undefined;
+  private undo: (() => Promise<Result<Moved<MergeTile, HexCoord>>>) | undefined;
 
   protected applyMove(): AppliesMoves<MergeTile, HexCoord, Slide<HexAxis>> {
     if (this.moves === undefined) throw new RangeError('No given method opened a game.');
@@ -62,6 +65,39 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
     ) as unknown as HexMergeState;
     state.restore(chosen.snapshot() as MergeSnapshot<MergeTile, HexCoord, HexAxis>);
     return this.givenABoard(state);
+  }
+
+  // The Hexa Merge game of the composition root, with its own `ApplyMove` and `UndoMove`, so the
+  // offer to continue is the one that the root wires (MER-13). A start of the registered factory
+  // draws its first tiles from a seed, so the given part makes that start take back the photo
+  // of a chosen board of the same size. The registered target stays.
+  givenTheGameOfTheRootThatStartsWith(chosen: HexMergeState): this {
+    const root = movesRoot();
+    const factory = registeredMergeFactory(root);
+    const createInitialState = factory.createInitialState.bind(factory);
+    jest.spyOn(factory, 'createInitialState').mockImplementation((matchId) => {
+      const state = createInitialState(matchId, STATE_ID, BOARD_ID) as unknown as HexMergeState;
+      state.restore(chosen.snapshot() as MergeSnapshot<MergeTile, HexCoord, HexAxis>);
+      return state as unknown as ReturnType<typeof createInitialState>;
+    });
+    const game = root.gameUseCases(GameId.of('hexa-merge'));
+    this.moves = game.applyMove as unknown as AppliesMoves<MergeTile, HexCoord, Slide<HexAxis>>;
+    this.undo = () => game.undoMove.execute({}) as Promise<Result<Moved<MergeTile, HexCoord>>>;
+    return this.arrange(async () => {
+      valueOf(await game.startGame.execute({}));
+    });
+  }
+
+  whenTheSlideIsUndone(): Promise<this> {
+    const undo = this.undo;
+    if (undo === undefined) throw new RangeError('No given method opened a game of the root.');
+    return this.act(undo);
+  }
+
+  // Whether the answer of every `when...` call offers to continue, in call order.
+  thenTheOffersToContinueAre(offers: boolean[]): this {
+    expect(this.values().map((value) => value.offersToContinue === true)).toEqual(offers);
+    return this;
   }
 
   thenTheTilesAre(tiles: readonly TileAt[]): this {

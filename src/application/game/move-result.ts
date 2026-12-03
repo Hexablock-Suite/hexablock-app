@@ -36,6 +36,8 @@ export type ViewOf<TState> = SnapshotOf<TState> extends { view(): infer TView } 
 // for `moveCount()` (D26, decision 61). `levelId` exists only for a game that started at a level:
 // it asks the root for `levelOfMatch()`. Both are value objects that no use case opens.
 // `FinishGame` builds the saved `GameResult` from them (#518).
+// `offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
+// `StartGame`, `UndoMove` and `RedoMove` never offer.
 // `failedDeliveries` exists only when the publisher refused an event of the turn (issue #342).
 // It holds one `publish-failed` `UseCaseError` per refused event. The turn is saved all the same,
 // so the call is a success (decision 29). `logEntryOf()` copies the list into the log entry.
@@ -51,6 +53,7 @@ export interface MoveResult<TCell, TCoord, TView = unknown> {
   readonly elapsedMs?: ElapsedTime;
   readonly moves?: Moves;
   readonly levelId?: LevelId;
+  readonly offersToContinue?: true;
   readonly failedDeliveries?: readonly UseCaseError[];
 }
 

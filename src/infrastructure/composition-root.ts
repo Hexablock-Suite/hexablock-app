@@ -29,6 +29,7 @@ import { DEFAULT_LANGUAGE, textCatalog, type Texts } from '../adapters/texts/tex
 import { CountMoveEvent } from '../application/achievements/count-move-event';
 import { ApplyMove, type ApplyMoveRequest } from '../application/game/apply-move';
 import type { AnonymousMerge } from '../application/ports/anonymous-progress';
+import type { ContinueOffer } from '../application/ports/continue-offer';
 import type { Credentials } from '../application/ports/credentials';
 import type { GameEventPublisher } from '../application/ports/game-event-publisher';
 import { GetGlobalLeaderboard } from '../application/leaderboard/get-global-leaderboard';
@@ -64,7 +65,7 @@ import { StartGame, type StartGameRequest } from '../application/game/start-game
 import { UndoMove, type UndoMoveRequest } from '../application/game/undo-move';
 import type { UseCase } from '../application/use-case';
 import { wrapInAspects } from '../application/aspects/use-case-aspect';
-import type { BoardState } from '../domain/engine/board/board-state';
+import type { BoardState, SnapshotOf } from '../domain/engine/board/board-state';
 import type { Clock } from '../domain/engine/turn/clock';
 import type { Cloneable } from '../domain/engine/cloneable';
 import type { GameId } from '../domain/shared/game-id';
@@ -330,12 +331,13 @@ export class CompositionRoot implements ScreenServices {
     const known = this.wired.get(game);
     if (known !== undefined) return known;
     const built = game.withFactory({
-      use: (id, variant, levels) =>
+      use: (id, variant, levels, offer) =>
         wire(
           new LevelGameFactories(id, variant, this.ids, this.levels, levels),
           { levels: this.levels, progress: this.progress, gameId: id, figure },
           this.events,
           (useCase, name) => this.decorate(useCase, name),
+          offer,
         ),
     });
     this.wired.set(game, built);
@@ -565,6 +567,7 @@ interface LevelLock {
 // `decorate`. Every game shares the id generator, the event bus and the level repository,
 // so each one exists once in the app. The logger reaches a use case only through `decorate`.
 // `StartGame` also takes `lock`, so it can refuse a locked level (#397).
+// `ApplyMove` takes `offer`, the offer to continue of the registered game, if it has one (#578).
 // `saveProgressOf()` builds `SaveProgress` over the progress repository of `lock`, with the
 // progress model that `factories` gives for the level (#180). With no progress repository
 // it rejects with a RangeError.
@@ -573,6 +576,7 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
   lock: LevelLock,
   events: GameEventPublisher,
   decorate: Decorate,
+  offer: ContinueOffer<SnapshotOf<TState>> | undefined,
 ): GameUseCases<unknown, unknown, unknown, ViewOf<TState>> {
   const games = new InMemoryGameRepository<unknown, unknown, unknown, TState>();
   return {
@@ -580,7 +584,7 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
       new StartGame(factories, games, lock.levels, lock.progress, lock.gameId, lock.figure),
       'StartGame',
     ),
-    applyMove: decorate(new ApplyMove(games, events), 'ApplyMove'),
+    applyMove: decorate(new ApplyMove(games, events, offer), 'ApplyMove'),
     undoMove: decorate(new UndoMove(games), 'UndoMove'),
     redoMove: decorate(new RedoMove(games), 'RedoMove'),
     saveProgressOf: async (levelId) => {

@@ -1,6 +1,7 @@
-import type { BoardState } from '../../domain/engine/board/board-state';
+import type { BoardState, SnapshotOf } from '../../domain/engine/board/board-state';
 import type { Cloneable } from '../../domain/engine/cloneable';
 import type { GameEvent } from '../../domain/engine/events/game-events';
+import type { ContinueOffer } from '../ports/continue-offer';
 import type { GameEventPublisher } from '../ports/game-event-publisher';
 import { moveResultOf, type MoveResult, type ViewOf } from './move-result';
 import { caughtError, FailureCode, Result, UseCaseError } from '../result';
@@ -11,6 +12,9 @@ import type { UseCase } from '../use-case';
 export interface ApplyMoveRequest<TMove> {
   readonly move: TMove;
 }
+
+// The offer of a game that never offers to continue.
+const NEVER_DUE: ContinueOffer<unknown> = { isDueIn: () => false };
 
 // Plays one move on the running game (APP-FR-03, view 3.2).
 // The engine plays the turn, so the turn cycle stays in the domain (D1).
@@ -25,6 +29,9 @@ export interface ApplyMoveRequest<TMove> {
 // `UseCaseError` in `failedDeliveries` (issues 132 and #342).
 // The publisher failure is no domain concept (decision 48), so it stays in this use case.
 // `ApplyMove` logs nothing: the logging aspect logs each call and its failed deliveries.
+// It asks `offer` for the photo before and after the turn (MER-13, #578). When the answer turns
+// from false to true, the success offers to continue. A game with no offer never does.
+// An undo takes the state back, so the same move offers again with no stored value.
 export class ApplyMove<
   TCell,
   TCoord,
@@ -34,6 +41,7 @@ export class ApplyMove<
   constructor(
     private readonly games: GameRepository<TCell, TCoord, TMove, TState>,
     private readonly events: GameEventPublisher,
+    private readonly offer: ContinueOffer<SnapshotOf<TState>> = NEVER_DUE,
   ) {}
 
   async execute(
@@ -44,6 +52,7 @@ export class ApplyMove<
       if (engine === undefined) {
         return Result.failure(new UseCaseError(FailureCode.noRunningGame, 'No game is running.'));
       }
+      const wasDue = this.offer.isDueIn(engine.snapshot());
       const turn = engine.tryPlay(request.move);
       const failedDeliveries = this.deliver(engine.takeEvents());
       if (!turn.wasAccepted()) {
@@ -51,7 +60,11 @@ export class ApplyMove<
           new UseCaseError(FailureCode.moveRejected, 'The rules rejected the move.'),
         );
       }
-      const result = moveResultOf(engine, turn.leadsTo());
+      const offers = !wasDue && this.offer.isDueIn(engine.snapshot());
+      const result: MoveResult<TCell, TCoord, ViewOf<TState>> = {
+        ...moveResultOf(engine, turn.leadsTo()),
+        ...(offers ? { offersToContinue: true } : {}),
+      };
       if (failedDeliveries.length === 0) return Result.success(result);
       return Result.success({ ...result, failedDeliveries: Object.freeze(failedDeliveries) });
     } catch (thrown) {
