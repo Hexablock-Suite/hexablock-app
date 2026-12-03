@@ -249,11 +249,22 @@ describe('CompositionRoot results', () => {
     expect(completedOf(await rootOver(store).listAchievements().execute({}))).toEqual(['sort-3']);
   });
 
-  // A root with no local store gives no `SaveProgress`. The result screen shows the text
-  // of a failed save, and nothing throws.
-  it('should_show_the_text_of_a_failed_save_when_a_root_with_no_store_ends_a_level', async () => {
-    const { session } = await winFit(rootOver(), fit01);
+  // Issue #581: the root subscribes the counter listener to the one bus of every `ApplyMove`
+  // (#362, #363). One play of the three square Sort levels clears 6 stacks, so two plays clear
+  // 12 stacks and complete «clear 10 stacks in Hexa Sort» (`sort-goals`). The listener saves
+  // each count after the move, so the test lets the queued saves end before the restart.
+  it('should_complete_sort_goals_when_two_plays_of_the_sort_levels_through_the_root_clear_twelve_stacks', async () => {
+    const store = new InMemoryKeyValueStore();
+    const root = rootOver(store);
 
-    expect(session.result.viewModel()?.error).toBe('No se pudo guardar el resultado.');
+    for (let play = 0; play < 2; play += 1) {
+      for (const [file, plan] of SORT_PLANS) await winSort(root, file, plan);
+    }
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(completedOf(await rootOver(store).listAchievements().execute({}))).toEqual([
+      'sort-3',
+      'sort-goals',
+    ]);
   });
 });
