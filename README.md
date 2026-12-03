@@ -359,7 +359,7 @@ The fourteen patterns of statement §3.3 all appear in the design (D14). Each ro
 
 Notes on the decided design:
 
-- **Iterator in two more places.** `IPieceSource<TPiece>` is a Strategy and an Iterator: it has `hasNext()`, `take()` and `[Symbol.iterator]()`, so a caller reads pieces with `for...of`. `SeededPieceSource` never ends, and `FixedListPieceSource` ends after its last piece (decision 32). A source is a value object: `take()` returns the piece and the next source as the pair `[piece, rest]`, and no operation changes the source, so a second `for...of` gives the same pieces (decision 51). A variant state holds its source and keeps `rest` in its place after a draw. The state, its photo and its copy share the source with no `clone()`, so the rollback of a turn covers the source ([decision 31](docs/architecture/classes.md#decisions-to-check-with-the-team)). `IGameRules.validMoves(state): Iterable<TMove>` yields one valid move at a time (decision 33).
+- **Iterator in two more places.** `IPieceSource<TPiece>` is a Strategy and an Iterator: it has `hasNext()`, `nextPiece()`, `afterDraw()` and `[Symbol.iterator]()`, so a caller reads pieces with `for...of`. `SeededPieceSource` never ends, and `FixedListPieceSource` ends after its last piece (decision 32). A source is a value object: `nextPiece()` gives the next piece, `afterDraw()` gives the source after that piece, and no operation changes the source, so a second `for...of` gives the same pieces (decision 51). A variant state holds its source and keeps the source of `afterDraw()` in its place after a draw. The state, its photo and its copy share the source with no `clone()`, so the rollback of a turn covers the source ([decision 31](docs/architecture/classes.md#decisions-to-check-with-the-team)). `IGameRules.validMoves(state): Iterable<TMove>` yields one valid move at a time (decision 33).
 - **Memento inside Command.** Memento is not one of the fourteen patterns of §3.3, so the class diagram names it inside the Command row (decision 34). `MoveHistory` keeps the commands and never reads the state inside them.
 
 ### Code fragments
@@ -614,7 +614,7 @@ export class ApiProgressGateway implements ProgressGateway {
 
   async sync(session: Session, progress: GameProgress): Promise<GameProgress> {
     const body = this.mapper.toSyncProgressDto(progress);
-    const answer = await answerOf(() => this.api.syncProgress(session.token, body));
+    const answer = await answerOf(() => this.api.syncProgress(tokenOf(session), body));
     return this.mapper.toGameProgress(answer);
   }
 }
@@ -723,7 +723,8 @@ From [`piece-source.ts`](src/domain/engine/random/piece-source.ts):
 ```ts
 export interface IPieceSource<TPiece> extends Iterable<TPiece> {
   hasNext(): boolean;
-  take(): PieceDraw<TPiece>;
+  nextPiece(): TPiece;
+  afterDraw(): IPieceSource<TPiece>;
   [Symbol.iterator](): Iterator<TPiece>;
 }
 ```

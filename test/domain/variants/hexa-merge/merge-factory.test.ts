@@ -113,8 +113,8 @@ describe('MergeFactory', () => {
     };
 
     expect(play(9)).toEqual(play(9));
-    expect(mergeFactory(9).createPieceSource().take()[0]).toEqual(
-      mergeFactory(9).createPieceSource().take()[0],
+    expect(mergeFactory(9).createPieceSource().nextPiece()).toEqual(
+      mergeFactory(9).createPieceSource().nextPiece(),
     );
   });
 

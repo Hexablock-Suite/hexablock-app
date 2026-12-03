@@ -150,7 +150,9 @@ describe('CompositionRoot screens', () => {
     expect(account).toBeInstanceOf(AccountPresenter);
     expect(account.viewModel().signedIn).toBe(`${textCatalog.es['account.signed-in']} ada`);
     expect(services.accountPresenter() === account).toBe(false);
-    expect((await new SessionManager(secrets).read())?.token).toBe('token-of-ada');
+    await expect(new SessionManager(secrets).read()).resolves.toEqual(
+      new Session('token-of-ada', ADA),
+    );
     expect(logger.entries.map(({ useCase, outcome }) => `${useCase} ${outcome}`)).toEqual([
       'Login success',
       'Register success',

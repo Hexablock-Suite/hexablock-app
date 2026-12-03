@@ -135,10 +135,10 @@ export class MergeState<
   addNewTile(): void {
     const empty = this.board.coordinates().filter((c) => this.board.occupantAt(c) === undefined);
     if (empty.length === 0 || !this.tiles.hasNext()) return;
-    const [piece, rest] = this.tiles.take();
+    const piece = this.tiles.nextPiece();
     const [at, tile] = piece.appearsOn(empty);
     this.board.occupy(at, tile);
-    this.tiles = rest;
+    this.tiles = this.tiles.afterDraw();
   }
 
   // True when the slide changes at least one cell of the board.

@@ -482,7 +482,7 @@ describe('MergeRules in place', () => {
       cells: state.boardCopy().occupiedCells(),
       merged: state.mergedTiles(),
       targetReached: state.hasReachedTarget(),
-      nextTile: state.tileSource().take()[0],
+      nextTile: state.tileSource().nextPiece(),
       score: state.scoreSoFar(),
     });
     const before = facts(engine.snapshot());

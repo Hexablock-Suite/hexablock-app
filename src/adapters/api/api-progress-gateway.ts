@@ -4,6 +4,7 @@ import type { Session } from '../../application/ports/session';
 import type { GameProgress } from '../../domain/progress/game-progress';
 import type { ApiDtoMapper } from './api-dto-mapper';
 import { ApiFailure } from './api-failure';
+import { tokenOf } from './session-token';
 import type { ProgressApi } from './progress-api';
 
 // Adapter of the `ProgressGateway` port over hexablock-api (APP-FR-13, D27, classes.md decisions 22
@@ -24,7 +25,7 @@ export class ApiProgressGateway implements ProgressGateway {
 
   async sync(session: Session, progress: GameProgress): Promise<GameProgress> {
     const body = this.mapper.toSyncProgressDto(progress);
-    const answer = await answerOf(() => this.api.syncProgress(session.token, body));
+    const answer = await answerOf(() => this.api.syncProgress(tokenOf(session), body));
     return this.mapper.toGameProgress(answer);
   }
 }
