@@ -36,6 +36,7 @@ import { GameIdMother } from '../../mothers/game-id-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
+import { textCatalog } from '../../../../src/adapters/texts/text-catalog';
 import { TestingApi } from '../testing-api';
 
 const BACKEND = 'http://backend.test';
@@ -84,19 +85,23 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   private readonly log = new Log();
   private readonly clock = new ManualClock();
   private syncHangs = false;
+  private tokenRefused = false;
   private screen: GameSession | undefined;
   private readonly backend = fakeFetch({
     '/v1/auth/login': { status: 200, body: { accessToken: 'token-of-ada' } },
     '/v1/auth/me': { status: 200, body: { userId: SessionMother.adaId() } },
-    '/v1/progress': (request) => ({
-      status: 200,
-      body: {
-        gameId: (JSON.parse(request.body) as { gameId: string }).gameId,
-        highScore: null,
-        updatedAt: '2026-12-03T10:00:00.000Z',
-        results: [],
-      },
-    }),
+    '/v1/progress': (request) =>
+      this.tokenRefused
+        ? { status: 401, body: { statusCode: 401 } }
+        : {
+            status: 200,
+            body: {
+              gameId: (JSON.parse(request.body) as { gameId: string }).gameId,
+              highScore: null,
+              updatedAt: '2026-12-03T10:00:00.000Z',
+              results: [],
+            },
+          },
   });
   private root: CompositionRoot;
   private last: MoveResult<unknown, unknown> | undefined;
@@ -180,6 +185,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
 
   givenTheBackendDoesNotAnswerTheSync(): this {
     return this.arrange(() => void (this.syncHangs = true));
+  }
+
+  // The backend answers 401 to each sync: it refuses the token of the session.
+  givenTheBackendRefusesTheToken(): this {
+    return this.arrange(() => void (this.tokenRefused = true));
   }
 
   givenTheSavedGamesCannotBeRead(): this {
@@ -472,6 +482,16 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
 
   thenTheScreenShowsABoard(): this {
     expect(this.opened().presenter.viewModel().cells.length).toBeGreaterThan(0);
+    return this;
+  }
+
+  // The game screen asks the player to sign in, with the texts of the result screen (SYN-07).
+  thenTheScreenAsksToSignIn(): this {
+    const texts = textCatalog.es;
+    expect(this.opened().presenter.viewModel().signIn).toEqual({
+      text: texts['result.session-expired'],
+      label: texts['result.sign-in'],
+    });
     return this;
   }
 

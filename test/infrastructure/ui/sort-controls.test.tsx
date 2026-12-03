@@ -56,6 +56,7 @@ async function openLevel(stacks: readonly (readonly string[])[]): Promise<void> 
         layoutOf={layoutOf}
         texts={textCatalog.es}
         onBack={jest.fn()}
+        onSignIn={jest.fn()}
       />
     </SafeAreaProvider>,
   );

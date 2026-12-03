@@ -50,6 +50,7 @@ async function openGame<TCoord>(figure: TopologyId, factory: LinesFactory<TCoord
         layoutOf={layoutOf}
         texts={textCatalog.es}
         onBack={jest.fn()}
+        onSignIn={jest.fn()}
       />
     </SafeAreaProvider>,
   );

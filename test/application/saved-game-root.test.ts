@@ -76,4 +76,28 @@ describe('the game presenter and a left game', () => {
 
     api.thenTheSentHighScoresAre(900);
   });
+
+  it('should_ask_the_player_to_sign_in_when_the_backend_refuses_the_token_of_the_left_game_sync', async () => {
+    const api = new SavedGameTestingApi()
+      .givenASignedInPlayer()
+      .givenTheSavedGameTextOfAda(savedGameTextOf(900))
+      .givenTheBackendRefusesTheToken();
+
+    await api.whenTheGameScreenOpens();
+
+    api.thenTheScreenShowsABoard().thenTheSentHighScoresAre(900).thenTheScreenAsksToSignIn();
+  });
+
+  it('should_ask_the_player_to_sign_in_when_a_later_move_records_the_left_score_and_the_token_is_refused', async () => {
+    const api = new SavedGameTestingApi()
+      .givenASignedInPlayer()
+      .givenTheSavedGameTextOfAda(savedGameTextOf(900))
+      .givenTheStoreRefusesTheWritesOf('progress:')
+      .givenTheBackendRefusesTheToken();
+    await api.whenTheGameScreenOpens();
+
+    await api.givenTheStoreAcceptsTheWritesAgain().whenTheScreenSlides();
+
+    api.thenTheSentHighScoresAre(900).thenTheScreenAsksToSignIn();
+  });
 });
