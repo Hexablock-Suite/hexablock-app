@@ -26,6 +26,7 @@ import { ResultPresenter } from '../adapters/result-presenter';
 import type { SecretStore } from '../adapters/secret-store';
 import { SessionManager } from '../adapters/session-manager';
 import { DEFAULT_LANGUAGE, textCatalog, type Texts } from '../adapters/texts/text-catalog';
+import { CountMoveEvent } from '../application/achievements/count-move-event';
 import { ApplyMove, type ApplyMoveRequest } from '../application/game/apply-move';
 import type { AnonymousMerge } from '../application/ports/anonymous-progress';
 import type { Credentials } from '../application/ports/credentials';
@@ -151,9 +152,9 @@ interface AccountUseCases {
 // The one `GameEventBus` goes to every `ApplyMove`, which delivers the events of each turn (#233).
 // The root subscribes the listeners to it once: today `AchievementCounterListener` (#362).
 // With the local store of its drivers, the root builds one `LocalAchievementCounterRepository`
-// and gives it to that listener, which saves the counters of the achievements (#363).
-// The listener also takes the logger of the drivers, so a failed save of the counters reaches the
-// log (#384).
+// and, over it, one `CountMoveEvent` through `decorate()` (#557). It gives that use case to the
+// listener, which saves the counters of the achievements through it (#363). So `LoggingAspect`
+// writes each failed save of the counters to the log (#384).
 // A root with no store has no place for the counters, so it subscribes no counter listener.
 // Every use case of the root goes through `decorate()`, which gives it its aspects (#323).
 // Each use case has its own chain: `LoggingAspect` first, then the aspects of that use case.
@@ -236,7 +237,11 @@ export class CompositionRoot implements ScreenServices {
         ? undefined
         : new LocalAchievementCounterRepository(drivers.store);
     if (counters !== undefined) {
-      events.subscribe(new AchievementCounterListener(counters, drivers.logger));
+      events.subscribe(
+        new AchievementCounterListener(
+          this.decorate(new CountMoveEvent(counters), 'CountMoveEvent'),
+        ),
+      );
     }
     this.events = events;
     this.levels = levelRepositoryOf(drivers.api);
