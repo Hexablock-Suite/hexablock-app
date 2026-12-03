@@ -14,6 +14,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Added
 
+- Section 12 of `docs/REQUIREMENTS.md` has one row for each transfer, cascade, goal, score and end rule of Hexa Sort, SOR-08 to SOR-11, SOR-13 to SOR-16, SOR-18 and SOR-22, and `test/application/sort-business-rules.test.ts` tests them through `ApplyMove`, with one turn that clears two stacks for the goal and the score rules ([#561](https://github.com/Hexablock-Suite/hexablock-app/issues/561)).
 - Section 12 of `docs/REQUIREMENTS.md` has one row for each place, turn, remove, move count, win and no-defeat rule of Hexa Fit, FIT-01 to FIT-14 and FIT-19, and `test/application/fit-business-rules.test.ts` tests them through `ApplyMove`, with a chiral piece for the rule that never mirrors a piece and two cases for FIT-08 ([#560](https://github.com/Hexablock-Suite/hexablock-app/issues/560)).
 - Section 12 of `docs/REQUIREMENTS.md` has an «ID» column and one row for each clearing and score rule of Hexa Lines, LIN-09 to LIN-15, and `test/application/lines-business-rules.test.ts` tests them through `ApplyMove`, with one case for each hex axis ([#559](https://github.com/Hexablock-Suite/hexablock-app/issues/559)).
 - The README shows a badge for the types of tests and one for the license, and one code fragment under each SOLID principle, copied from its linked file ([#552](https://github.com/Hexablock-Suite/hexablock-app/issues/552)).
