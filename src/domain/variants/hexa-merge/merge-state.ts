@@ -135,10 +135,10 @@ export class MergeState<
   addNewTile(): void {
     const empty = this.board.coordinates().filter((c) => this.board.occupantAt(c) === undefined);
     if (empty.length === 0 || !this.tiles.hasNext()) return;
-    const [piece, rest] = this.tiles.take();
+    const piece = this.tiles.nextPiece();
     const [at, tile] = piece.appearsOn(empty);
     this.board.occupy(at, tile);
-    this.tiles = rest;
+    this.tiles = this.tiles.afterDraw();
   }
 
   // True when the slide changes at least one cell of the board.
@@ -151,8 +151,7 @@ export class MergeState<
   // So `occupiedCells()` lists the tiles in the order of the packed lines.
   // `merged` takes the tiles that the merges of this slide make.
   // A merge that makes the target of the state sets `targetReached`. The tile source and the score
-  // do not change. The state compares a tile with the target by `canMergeWith()`: two tiles merge
-  // exactly when they are equal (§1.4).
+  // do not change. The state compares a tile with the target by `equals()` of the bound (#524).
   // A slide that changes no cell, or a slide on an axis of another topology, throws a RangeError
   // before any change.
   slide(slide: Slide<TAxis>): void {
@@ -160,7 +159,7 @@ export class MergeState<
     if (plan === undefined) throw new RangeError('The slide changes no cell of the board.');
     for (const [c] of this.board.occupiedCells()) this.board.vacate(c);
     for (const [c, cell] of plan.cells) this.board.occupy(c, cell);
-    this.targetReached ||= plan.merged.some((tile) => tile.canMergeWith(this.target));
+    this.targetReached ||= plan.merged.some((tile) => tile.equals(this.target));
     this.merged = plan.merged;
   }
 
@@ -252,13 +251,13 @@ export class MergeState<
 }
 
 // Two cells are the same when both are empty, or when their tiles are equal.
-// The bound has no `equals`. `canMergeWith()` is true exactly for two equal tiles (§1.4).
+// It asks `equals()` of the bound, not `canMergeWith()` (issue #524).
 function isSameCell<TCell extends IMergeable<TCell>>(
   left: TCell | undefined,
   right: TCell | undefined,
 ): boolean {
   if (left === undefined || right === undefined) return left === right;
-  return left.canMergeWith(right);
+  return left.equals(right);
 }
 
 function tileAt<TCell, TCoord>(board: Board<TCell, TCoord>, c: TCoord): TCell[] {

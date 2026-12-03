@@ -1,9 +1,11 @@
 /** @jest-environment node */
 import fit01 from '../../src/adapters/levels/fit/fit-01.json';
+import type { LevelSummary } from '../../src/application/levels/level-summary';
 import type { MoveResult } from '../../src/application/game/move-result';
 import type { GeometryFactory } from '../../src/domain/engine/geometry/geometry-factory';
 import { Turns } from '../../src/domain/engine/geometry/turns';
 import { LevelId } from '../../src/domain/progress/level-id';
+import { Stars } from '../../src/domain/progress/stars';
 import { GameId } from '../../src/domain/shared/game-id';
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { PlaceFitPiece } from '../../src/domain/variants/hexa-fit/fit-move';
@@ -24,9 +26,10 @@ import { fakeFetch, useFakeFetch, type FakeFetch } from '../support/fake-fetch';
 // real gateways, the real session manager and the real local repository. A fake fetch answers as
 // hexablock-api does: it keeps one progress entry per user and game, and it keeps the best result
 // of each level (DS-12). The pact of test/contract/ checks the same request against hexablock-api.
-// The case left waits for #583. Since #518, `FinishGame` hands back the sync after a save, and
-// `test/application/finish-game.test.ts` checks that. Only this case checks that the root gives
-// `SyncProgress` to the `FinishGame` of a game session.
+// The two cases left wait for #583, because they check the wiring of the root. Since #518,
+// `FinishGame` hands back the sync after a save, and `test/application/finish-game.test.ts` checks
+// that. Only the first case checks that the root gives `SyncProgress` to the `FinishGame` of a
+// game session. Only the second case checks that the root gives the sync to `Login`.
 
 const BACKEND = 'http://backend.test';
 const FIT = GameId.of('hexa-fit');
@@ -129,6 +132,18 @@ async function winFit01(root: CompositionRoot): Promise<void> {
   });
 }
 
+// The stars of the level `levelId` in the list of the levels of Hexa Fit on the hexagon of `root`,
+// or `undefined` when the progress keeps no result of the level.
+async function starsOf(root: CompositionRoot, levelId: string): Promise<number | undefined> {
+  const levels: LevelSummary[] = valueOf(
+    await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex }),
+  ).levels;
+  const stars = levels.find((summary) => summary.levelId.equals(LevelId.of(levelId)))?.stars;
+  return stars === undefined
+    ? undefined
+    : [0, 1, 2, 3].find((count) => stars.equals(Stars.of(count)));
+}
+
 describe('progress sync through the root', () => {
   let backend: ProgressBackend;
   let fake: FakeFetch;
@@ -165,5 +180,21 @@ describe('progress sync through the root', () => {
     ]);
     expect(progressCalls().at(-1)?.headers.authorization).toBe('Bearer token-of-ada');
     expect(backend.resultsOf(USERS.grace!, 'hexa-fit')).toEqual([]);
+  });
+
+  // D27: the progress played with no account merges into the first account that signs in.
+  it('should_upload_the_progress_played_with_no_account_when_the_player_signs_in', async () => {
+    const store = new InMemoryKeyValueStore();
+    const root = rootOver(store, new InMemorySecretStore());
+    await winFit01(root);
+    expect(progressCalls()).toHaveLength(0);
+
+    await root.accountPresenter().onLogin(ADA);
+
+    expect(backend.resultsOf(USERS.ada!, 'hexa-fit')).toEqual([
+      { levelId: 'fit-01', stars: 3, moves: 3, elapsedMs: 0 },
+    ]);
+    await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
+    expect(await starsOf(root, 'fit-01')).toBe(3);
   });
 });

@@ -16,7 +16,7 @@ import { LevelId } from './level-id';
 // so neither the caller nor a builder can change the section of the definition.
 // A builder reads the topology and the section. The list of levels reads the level id,
 // the order and the topology (#168). The version tells two copies of one level apart:
-// `replaces()` holds the rule of DS-11 (#48).
+// `replaces()` compares two versions, and `ChooseLevelCopies` applies DS-11 (#48, #564).
 export class LevelDefinition {
   private constructor(
     private readonly id: LevelId,
@@ -88,8 +88,8 @@ export class LevelDefinition {
 
   // Tells if this copy of a level replaces the copy `other` (DS-11, #48): both copies have one
   // level id, and this copy has the higher version. A copy of an equal or a lower version does not
-  // replace `other`, and a copy of another level never replaces it. The caller knows which copy
-  // the app bundles, so it keeps the bundled copy when no copy replaces it.
+  // replace `other`, and a copy of another level never replaces it. `ChooseLevelCopies` knows
+  // which copy the app bundles, so it keeps the bundled copy when no copy replaces it.
   replaces(other: LevelDefinition): boolean {
     return this.id.equals(other.id) && this.version > other.version;
   }

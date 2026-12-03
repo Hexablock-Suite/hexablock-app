@@ -94,7 +94,7 @@ describe('Hexa Lines rules', () => {
 
     const state = engine.snapshot();
     expect(state.trayPieces()).toEqual([a, b, c]);
-    expect(state.pieceSource().take()[0]).toBe(d);
+    expect(state.pieceSource().nextPiece()).toBe(d);
   });
 
   it('should_reject_the_move_and_keep_the_state_when_the_piece_does_not_fit_or_names_no_tray_piece', () => {
@@ -524,7 +524,7 @@ describe('LinesRules atomic turn', () => {
     const facts = (state: LinesSnapshot<SquareCoord>) => ({
       cells: state.boardCopy().occupiedCells(),
       tray: [...state.trayPieces()],
-      nextPiece: state.pieceSource().take()[0],
+      nextPiece: state.pieceSource().nextPiece(),
       counts: [state.currentStreak(), state.lastCombo(), state.lastPlacedCells()],
       score: state.scoreSoFar(),
     });

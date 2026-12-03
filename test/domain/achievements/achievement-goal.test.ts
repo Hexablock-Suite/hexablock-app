@@ -16,7 +16,7 @@ import { Stars } from '../../../src/domain/progress/stars';
 
 // The goals of the achievements live in the domain (issue #326, classes.md decision 60).
 // A goal receives the levels and the progress that the use case loaded, and it calls
-// no repository. A level is won when `LevelStatus.ofEach()` gives it `completed`.
+// no repository. A level is won when `LevelStatus.completedOf()` gives it.
 // Issue #406: the four goals have a private constructor and `of()`, and `isReachedBy()` always
 // gets the counters of the game. A game with no saved counters gets new counters.
 

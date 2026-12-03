@@ -186,13 +186,12 @@ describe('CompositionRoot results', () => {
     const root = rootOver(store, logger);
 
     const { last, session } = await winFit(root, fit01);
-    const progress = valueOf(await rootOver(store).loadProgress().execute({ gameId: FIT }));
     const levels = valueOf(
       await rootOver(store).listLevels().execute({ gameId: FIT, figure: TopologyId.hex }),
     );
 
     expect(last.outcome.equals(Outcome.victory)).toBe(true);
-    expect(progress?.starsOf(LevelId.of('fit-01'))?.equals(Stars.of(3))).toBe(true);
+    expect(levels.levels[0]?.stars?.equals(Stars.of(3))).toBe(true);
     expect(levels.levels.slice(0, 3).map(({ status }) => status)).toEqual([
       LevelStatus.completed,
       LevelStatus.open,

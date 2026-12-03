@@ -71,25 +71,26 @@
       >
         <title id="mapuc-title">HexaBlock use cases map · UML class diagram</title>
         <desc id="mapuc-desc">
-          Overview map of the 70 layer 2 classes in 8 groups, FinishGame of #518 among the game use
+          Overview map of the 73 layer 2 classes in 8 groups, FinishGame of #518 among the game use
           cases, with the note that flow 2 draws it, and FinishGameRequest, FinishedGame,
           NextChoice, PlayedGame, SaveProgressOf, PendingSync, SignInSync and SignedIn of #518 among
-          the models, LevelList of #307 among the models, GetGlobalLeaderboard and
-          GetLevelLeaderboard of #47 among the progress use cases with their port
-          LeaderboardGateway, their requests, Leaderboard, LeaderboardRow, LeaderboardRecord and
-          their error LeaderboardFailure among the models, AchievementCounterRepository of #363
-          among the output ports, SyncProgress of #46 among the progress use cases with its ports
-          AnonymousProgress and ProgressGateway, its request SyncProgressRequest and its error
-          SyncFailure, the owner ProgressOwner and the merge AnonymousMerge of #46 among the models
-          with LoadProgressRequest, UndoMoveRequest, RedoMoveRequest and FailureCode, the
-          achievements of #188 among them, with LevelDefinition, LevelStatus, AchievementGoal,
-          LevelsWon, EveryLevelWon, BestCountReached and TotalCountReached of layer 1 as dashed
-          chips (#326, #364). Each line joins two classes: UseCaseAspect implements UseCase and
-          decorates the one it wraps, StartGame, SaveProgress, LoadProgress and Register each
-          implement UseCase for their group, and RedoMove, GetLevelLeaderboard and UpdateSettings
-          keep an output port. No line touches a group frame. Each group names the view that shows
-          its members. Each aspect chip carries the stereotype aspect, and UseCaseAspect carries
-          abstract · aspect (#345).
+          the models, LevelList of #307 and ProgressSummary of #519 among the models,
+          GetGlobalLeaderboard and GetLevelLeaderboard of #47 among the progress use cases with
+          their port LeaderboardGateway, their requests, Leaderboard, LeaderboardRow,
+          LeaderboardRecord and their error LeaderboardFailure among the models,
+          AchievementCounterRepository of #363 among the output ports, SyncProgress of #46 among the
+          progress use cases with its ports AnonymousProgress and ProgressGateway, its request
+          SyncProgressRequest and its error SyncFailure, the owner ProgressOwner and the merge
+          AnonymousMerge of #46 among the models with LoadProgressRequest, UndoMoveRequest,
+          RedoMoveRequest and FailureCode, the achievements of #188 among them, CountMoveEvent of
+          #557 among the achievements with its request CountMoveEventRequest among the models, with
+          LevelDefinition, LevelStatus, AchievementGoal, LevelsWon, EveryLevelWon, BestCountReached
+          and TotalCountReached of layer 1 as dashed chips (#326, #364). Each line joins two
+          classes: UseCaseAspect implements UseCase and decorates the one it wraps, StartGame,
+          SaveProgress, LoadProgress and Register each implement UseCase for their group, and
+          RedoMove, GetLevelLeaderboard and UpdateSettings keep an output port. No line touches a
+          group frame. Each group names the view that shows its members. Each aspect chip carries
+          the stereotype aspect, and UseCaseAspect carries abstract · aspect (#345).
         </desc>
         <defs>
           <marker
@@ -2348,6 +2349,64 @@
             </tspan>
           </text>
         </g>
+        <!-- ProgressSummary, the response model of LoadProgress (#519) -->
+        <g data-class="ProgressSummary">
+          <rect
+            x="440"
+            y="1370"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="520"
+            y="1382"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object · view 3.3
+          </text>
+          <text x="520" y="1395" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ProgressSummary
+            </tspan>
+          </text>
+        </g>
+        <!-- CountMoveEventRequest, the request of CountMoveEvent (#557) -->
+        <g data-class="CountMoveEventRequest">
+          <rect
+            x="616"
+            y="1370"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="696"
+            y="1382"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="696" y="1395" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              CountMoveEventRequest
+            </tspan>
+          </text>
+        </g>
         <!-- Chips: achievements -->
         <g data-class="ListAchievements">
           <rect
@@ -2597,6 +2656,24 @@
           <text x="696" y="1547" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               TotalCountReached
+            </tspan>
+          </text>
+        </g>
+        <!-- CountMoveEvent, the use case that counts one event of a move (#557) -->
+        <g data-class="CountMoveEvent">
+          <rect
+            x="792"
+            y="1522"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="872" y="1543" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              CountMoveEvent
             </tspan>
           </text>
         </g>

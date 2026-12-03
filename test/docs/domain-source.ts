@@ -7,13 +7,26 @@ import { repoRoot } from '../support/run-tool';
 // The folder that the two domain gates read (issue #231): every `.ts` file under it, at any depth.
 export const domainDir = path.join(repoRoot, 'src/domain');
 
-// The text of every `.ts` file under `src/domain/`, each named by its absolute path.
-export function domainSources(): Record<string, string> {
-  const files = readdirSync(domainDir, { recursive: true, encoding: 'utf8' })
+// The folder that the private-field gate also reads (issue #520).
+export const applicationDir = path.join(repoRoot, 'src/application');
+
+// The text of every `.ts` file under `dir`, at any depth, each named by its absolute path.
+function sourcesIn(dir: string): Record<string, string> {
+  const files = readdirSync(dir, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.ts'))
     .sort()
-    .map((file) => path.join(domainDir, file));
+    .map((file) => path.join(dir, file));
   return Object.fromEntries(files.map((file) => [file, readFileSync(file, 'utf8')]));
+}
+
+// The text of every `.ts` file under `src/domain/`, each named by its absolute path.
+export function domainSources(): Record<string, string> {
+  return sourcesIn(domainDir);
+}
+
+// The text of every `.ts` file under `src/application/`, each named by its absolute path.
+export function applicationSources(): Record<string, string> {
+  return sourcesIn(applicationDir);
 }
 
 export function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {

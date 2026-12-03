@@ -129,16 +129,13 @@ describe('CompositionRoot', () => {
     const merge = await load.execute({ gameId: GameId.of('hexa-merge') });
 
     expect(root.loadProgress() === load).toBe(true);
-    expect(
-      lines.ok
-        ? lines.value?.keeps(ProgressRecord.of({ gameId: LINES, score: Score.of(36) }))
-        : false,
-    ).toBe(true);
+    expect(valueOf(lines)).toStrictEqual({ highScore: Score.of(36) });
     expect(merge.ok ? merge.value : 'failed').toBeUndefined();
   });
 
   // The level selector and `LoadProgress` read one saved progress: a won level that the device
-  // keeps is completed in the list, and the next level opens (#323).
+  // keeps is completed in the list, and the next level opens (#323). `LoadProgress` reads the
+  // progress too, and a progress of levels only has no high score (#519).
   it('should_list_the_saved_level_as_completed_when_the_root_has_a_store', async () => {
     const FIT = GameId.of('hexa-fit');
     const store = new InMemoryKeyValueStore();
@@ -178,7 +175,7 @@ describe('CompositionRoot', () => {
       ['fit-02', 1, undefined],
       ['fit-03', 2, undefined],
     ]);
-    expect(loaded.ok ? loaded.value?.keeps(won) : false).toBe(true);
+    expect(valueOf(loaded)).toStrictEqual({});
   });
 
   // Issue #581: the root takes the seed of its random source from the clock (#417), so an app
@@ -278,7 +275,7 @@ describe('CompositionRoot', () => {
     });
 
     // Issue #397: a root with no store has no saved progress, so only the first level
-    // of the figure is open, as `LevelStatus.ofEach()` gives it with no progress.
+    // of the figure is open, as `LevelStatus.ofFigure()` gives it with no progress.
     it('should_start_only_the_first_level_when_the_root_has_no_store', async () => {
       const { startGame } = testRoot().gameUseCases(GameId.of('hexa-fit'));
 

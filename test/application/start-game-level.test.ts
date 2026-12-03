@@ -222,8 +222,8 @@ describe('StartGame with a level id', () => {
 });
 
 // Issue #397: a link can name any level, so `StartGame` checks that the level is open.
-// It lists the levels of its figure in the order of their files, as `ListLevels` does,
-// and asks `LevelStatus.ofEach()` for the status of the level. A locked level gives
+// It asks `LevelStatus.ofFigure()` for the levels of its figure with their status, as
+// `ListLevels` does (issue #524). A locked level gives
 // a `level-locked` failure, and the repository keeps its old game.
 describe('StartGame with a locked level', () => {
   const lockedCodes = async (
@@ -252,7 +252,7 @@ describe('StartGame with a locked level', () => {
   });
 
   // A game with no saved progress, or a root with no progress repository, has no won level:
-  // only the first level is open (`LevelStatus.ofEach()` with no progress).
+  // only the first level is open (`LevelStatus.ofFigure()` with no progress).
   it('should_start_only_the_first_level_when_the_game_has_no_saved_progress', async () => {
     const empty = fitGame(progressWith(FIT));
     const noRepository = startGameOf(

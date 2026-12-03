@@ -1,6 +1,7 @@
 import type { GameId } from '../shared/game-id';
 import type { LevelId } from './level-id';
 import type { ProgressRecord } from './progress-model';
+import type { Score } from '../shared/score';
 import type { Stars } from './stars';
 
 // The local progress of one game (S3-04, issue #156): its high score and the best result
@@ -118,6 +119,12 @@ export class GameProgress {
       if (stars !== undefined) return stars;
     }
     return undefined;
+  }
+
+  // The score of the high score, or `undefined` when the progress keeps no high score.
+  // `LoadProgress` asks it for the read record of the game selector map (#519).
+  bestScore(): Score | undefined {
+    return this.highScore?.scoreOfPlay();
   }
 
   // Throws a RangeError when `record` is a record of another game.

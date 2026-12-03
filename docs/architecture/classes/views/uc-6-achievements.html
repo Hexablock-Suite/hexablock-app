@@ -77,14 +77,17 @@
           AchievementsViewModel, which holds two AchievementSection values: in progress and
           completed. ListAchievements in layer 2 implements UseCase, keeps LevelRepository,
           ProgressRepository, AchievementCounterRepository and a list of Achievement values, and
-          returns one AchievementSummary per achievement. An Achievement keeps an optional
-          AchievementGoal, a Strategy of layer 1 that LevelsWon, EveryLevelWon, BestCountReached and
-          TotalCountReached implement. Each goal has a private constructor and a static of(), and
-          isReachedBy() takes three required parameters (#406). AchievementCounterRepository loads
-          AchievementCounters of layer 1, and AchievementGoal reads them (#364). ProgressRepository
-          gives the owner of the progress with owner() and loads GameProgress of layer 1 for that
-          owner (#46). The goals count the levels that LevelStatus.ofEach() of layer 1 gives as
-          completed, and LevelStatus reads GameProgress (#326).
+          returns one AchievementSummary per achievement. CountMoveEvent in layer 2 implements
+          UseCase with the binding CountMoveEventRequest and void, keeps
+          AchievementCounterRepository, and loads and saves the counters of the game of one event of
+          a move (#557). An Achievement keeps an optional AchievementGoal, a Strategy of layer 1
+          that LevelsWon, EveryLevelWon, BestCountReached and TotalCountReached implement. Each goal
+          has a private constructor and a static of(), and isReachedBy() takes three required
+          parameters (#406). AchievementCounterRepository loads AchievementCounters of layer 1, and
+          AchievementGoal reads them (#364). ProgressRepository gives the owner of the progress with
+          owner() and loads GameProgress of layer 1 for that owner (#46). The goals count the
+          completed levels that LevelStatus.completedOf() of layer 1 gives, and LevelStatus reads
+          GameProgress (#326, #524).
         </desc>
         <defs>
           <marker
@@ -291,7 +294,7 @@
           stroke-width="1"
           marker-end="url(#ucach-open)"
         />
-        <!-- LevelsWon counts the levels that LevelStatus.ofEach() gives as completed: use (#326) -->
+        <!-- LevelsWon counts the completed levels that LevelStatus.completedOf() gives: use (#326, #524) -->
         <path
           d="M544 1308 H512"
           fill="none"
@@ -299,7 +302,7 @@
           stroke-width="1"
           marker-end="url(#ucach-open)"
         />
-        <!-- LevelStatus.ofEach() reads the GameProgress it receives as progress: use with role and multiplicity -->
+        <!-- LevelStatus.completedOf() reads the GameProgress it receives as progress: use with role and multiplicity -->
         <path
           d="M272 1168 V1136"
           fill="none"
@@ -325,7 +328,7 @@
         />
         <!-- AchievementCounterRepository loads the AchievementCounters of one game: use, down from layer 2 to layer 1 (#363) -->
         <path
-          d="M480 916 V1096"
+          d="M480 948 V1096"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -844,6 +847,81 @@
         <text x="96" y="784" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise‹Result‹AchievementSummary[]››
         </text>
+        <!-- Class: CountMoveEvent (use case, #557): counts one event of a move for the achievements -->
+        <rect
+          x="712"
+          y="620"
+          width="288"
+          height="124"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="712" y1="680" x2="1000" y2="680" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="704" x2="1000" y2="704" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="856"
+          y="638"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «use case»
+        </text>
+        <text
+          x="856"
+          y="656"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          CountMoveEvent
+        </text>
+        <text
+          x="856"
+          y="670"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          #557
+        </text>
+        <text x="728" y="696" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - counters: AchievementCounterRepository
+        </text>
+        <text x="728" y="720" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + execute(request: CountMoveEventRequest):
+        </text>
+        <text x="744" y="736" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise‹Result‹void››
+        </text>
+        <!-- CountMoveEvent keeps the AchievementCounterRepository it receives as counters: use with role and multiplicity, with a hop over the goal line of Achievement (#557) -->
+        <path
+          d="M760 744 V884 Q760 892 752 892 H694 a 6,6 0 0,0 -12,0 H672"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucach-open)"
+        />
+        <rect x="764" y="811" width="52" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="766"
+          y="820"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          counters
+          <tspan font-weight="600">1</tspan>
+        </text>
         <!-- Class: AchievementSummary (interface, value object, the response model of ListAchievements) -->
         <rect
           x="432"
@@ -1261,7 +1339,7 @@
         >
           isReachedBy()
         </text>
-        <!-- Class: LevelStatus (value object of layer 1, view 3.3: ofEach() holds the rule of a won, open and locked level, #326) -->
+        <!-- Class: LevelStatus (value object of layer 1, view 3.3: completedOf() gives the won levels with the rule of a won level, #326, #524) -->
         <rect
           x="64"
           y="1168"
@@ -1317,7 +1395,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          + ofEach(levels: LevelDefinition[*],
+          + completedOf(levels: LevelDefinition[*],
         </text>
         <text
           x="96"
@@ -1337,17 +1415,17 @@
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          [LevelDefinition, LevelStatus][*]
+          LevelDefinition[*]
         </text>
         <text x="80" y="1320" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: LevelStatus): boolean
         </text>
-        <!-- Class: AchievementCounterRepository (interface, port, #363; ListAchievements loads the counters through it since #364) -->
+        <!-- Class: AchievementCounterRepository (interface, port, #363; ListAchievements loads the counters through it since #364, and CountMoveEvent loads and saves them since #557) -->
         <rect
           x="440"
           y="828"
           width="232"
-          height="88"
+          height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1381,6 +1459,12 @@
         </text>
         <text x="472" y="908" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           AchievementCounters | undefined›
+        </text>
+        <text x="456" y="924" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + save(counters:
+        </text>
+        <text x="472" y="940" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          AchievementCounters): Promise‹void›
         </text>
         <!-- Reference box: AchievementCounters, detailed in part 3 · view 3.3 (#363) -->
         <rect
@@ -1594,6 +1678,11 @@
         <text x="91" y="602" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           UseCase‹ListAchievementsRequest, AchievementSummary[]›
         </text>
+        <line x1="728" y1="620" x2="728" y2="604" stroke="#17212a" stroke-width="1" />
+        <circle cx="728" cy="599" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="739" y="602" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          UseCase‹CountMoveEventRequest, void›
+        </text>
         <!-- The footnote and the legend sit 456 lower than before: layer 1 holds the goals and LevelStatus since #326, and the goals of the counters since #364. -->
         <g transform="translate(0 456)">
           <!-- Footnote: what the view leaves out -->
@@ -1634,7 +1723,7 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            LevelsWon and EveryLevelWon count the levels that LevelStatus.ofEach() gives as
+            LevelsWon and EveryLevelWon count the levels that LevelStatus.completedOf() gives as
             completed: a level is won when
           </text>
           <text

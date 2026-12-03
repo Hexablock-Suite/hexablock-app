@@ -24,7 +24,6 @@ import { GetLevelLeaderboard } from '../../src/application/leaderboard/get-level
 import type { LeaderboardRecord } from '../../src/application/ports/leaderboard';
 import { ProgressOwner } from '../../src/application/ports/progress-owner';
 import { Session } from '../../src/application/ports/session';
-import { LoadProgress } from '../../src/application/progress/load-progress';
 import { SyncProgress } from '../../src/application/progress/sync-progress';
 import { GameProgress } from '../../src/domain/progress/game-progress';
 import { LevelId } from '../../src/domain/progress/level-id';
@@ -48,7 +47,8 @@ import { delivered } from '../support/engine/value-receiver';
 
 const LINES = GameId.of('hexa-lines');
 const FIT = GameId.of('hexa-fit');
-const ADA = new Session('token-of-ada', '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b');
+const ADA_ID = '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
+const ADA = new Session('token-of-ada', ADA_ID);
 const CREDENTIALS = { username: 'ada', password: 'correct horse battery' };
 
 // The `ApiFailure` of a call that got the status `status`, or no answer with no status.
@@ -110,9 +110,11 @@ function syncOver(device: Awaited<ReturnType<typeof signedIn>>, api: ProgressApi
   );
 }
 
-// The high score and the stars of each level that `LoadProgress` gives for `gameId`.
+// The high score and the stars of each level of the progress of `gameId` that the device keeps
+// for the account. Since #519 `LoadProgress` answers the high score only, so the test reads the
+// repository.
 async function loaded(progress: LocalProgressRepository, gameId: GameId) {
-  const read = valueOf(await new LoadProgress(progress).execute({ gameId }));
+  const read = await progress.load(ProgressOwner.of(ADA_ID), gameId);
   if (read === undefined) return undefined;
   const { highScore, levels } = contentOf(read);
   return {
@@ -129,7 +131,7 @@ describe('SyncProgress over ApiProgressGateway', () => {
   // and a Fit level that another device won, and the local progress keeps both.
   it('should_send_the_token_and_the_progress_and_keep_the_answer_when_the_backend_syncs', async () => {
     const device = await signedIn();
-    const owner = ProgressOwner.of(ADA.userId);
+    const owner = ProgressOwner.of(ADA_ID);
     const lines = GameProgress.start(LINES);
     lines.recordScore(ProgressRecord.of({ gameId: LINES, score: Score.of(36) }));
     await saveIn(device.progress, lines, owner);
@@ -175,6 +177,23 @@ describe('SyncProgress over ApiProgressGateway', () => {
     });
   });
 
+  // A device that signed in under #45 kept a session of version 1. Its token still signs the sync.
+  it('should_send_the_token_when_the_device_kept_a_session_of_version_1', async () => {
+    const device = await signedIn();
+    await device.secrets.set(
+      'session',
+      JSON.stringify({ version: 1, token: 'token-of-v1', userId: ADA_ID }),
+    );
+    const fit = GameProgress.start(FIT);
+    fit.recordLevel(fitLevel('fit-01', 3));
+    await saveIn(device.progress, fit, ProgressOwner.of(ADA_ID));
+    const api = new ProgressTransport();
+
+    valueOf(await syncOver(device, api).execute({ gameId: FIT }));
+
+    expect(api.calls.map(({ token }) => token)).toEqual(['token-of-v1']);
+  });
+
   // A refused token, a call with no answer and any other status lose no local progress (SYN-06).
   it.each<[number | undefined, string]>([
     [401, 'session-expired'],
@@ -186,7 +205,7 @@ describe('SyncProgress over ApiProgressGateway', () => {
       const device = await signedIn();
       const fit = GameProgress.start(FIT);
       fit.recordLevel(fitLevel('fit-01', 3));
-      await saveIn(device.progress, fit, ProgressOwner.of(ADA.userId));
+      await saveIn(device.progress, fit, ProgressOwner.of(ADA_ID));
 
       const result = await syncOver(device, new ProgressTransport({}, failure(status))).execute({
         gameId: FIT,
@@ -201,6 +220,7 @@ describe('SyncProgress over ApiProgressGateway', () => {
   );
 
   // A kept session that the manager cannot read gives no session, so the sync sends nothing.
+  // The device holds anonymous progress, so a sync that reads any session has progress to send.
   // V8 quotes the start of a text that is not JSON in the message of its error, and so the token.
   // The answer and its cause hold no part of the kept text, so the log of the use case never shows it.
   it.each<[string, string]>([
@@ -214,13 +234,17 @@ describe('SyncProgress over ApiProgressGateway', () => {
     'should_answer_sync_failed_and_send_nothing_when_the_kept_session_cannot_be_read',
     async (_case, kept) => {
       const device = await signedIn();
+      const fit = GameProgress.start(FIT);
+      fit.recordLevel(fitLevel('fit-01', 3));
+      await saveIn(device.progress, fit);
       await device.secrets.set('session', kept);
       const api = new ProgressTransport();
 
-      const error = errorOf(await syncOver(device, api).execute({ gameId: FIT }));
+      const result = await syncOver(device, api).execute({ gameId: FIT });
 
-      expect(error.code).toBe('sync-failed');
       expect(api.calls).toEqual([]);
+      const error = errorOf(result);
+      expect(error.code).toBe('sync-failed');
       expect(`${error.message} ${String(error.cause)}`).not.toContain('SECRET');
     },
   );
@@ -245,7 +269,7 @@ function accountTransport(refuse: {
     currentUser: async () => {
       calls.push('current-user');
       if (refuse.call === 'current-user') throw refuse.failure;
-      return { userId: ADA.userId, username: 'ada' } as never;
+      return { userId: ADA_ID, username: 'ada' } as never;
     },
   };
   return { api, calls };

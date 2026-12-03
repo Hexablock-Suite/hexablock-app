@@ -20,7 +20,6 @@ import { SquareGeometry } from '../../src/domain/engine/geometry/square-geometry
 import type { GameProgress } from '../../src/domain/progress/game-progress';
 import { LevelId } from '../../src/domain/progress/level-id';
 import { LevelStatus } from '../../src/domain/progress/level-status';
-import { ProgressRecord } from '../../src/domain/progress/progress-model';
 import { ElapsedTime } from '../../src/domain/shared/elapsed-time';
 import { GameId } from '../../src/domain/shared/game-id';
 import { Moves } from '../../src/domain/shared/moves';
@@ -104,11 +103,11 @@ async function finishGameOf(
     syncProgress,
   );
   const saved = async () => valueOf(await new LoadProgress(progress).execute({ gameId }));
-  const statusOf = async (levelId: string) => {
+  const levelOf = async (levelId: string) => {
     const list = valueOf(await listLevels.execute({ gameId, figure: TopologyId.square }));
-    return list.levels.find((summary) => delivered(summary.levelId) === levelId)?.status;
+    return list.levels.find((summary) => delivered(summary.levelId) === levelId);
   };
-  return { finishGame, store, sessions, gateway, saved, statusOf };
+  return { finishGame, store, sessions, gateway, saved, levelOf };
 }
 
 // The end of a game: a level game gives its level id, its moves and its time,
@@ -146,13 +145,14 @@ const codeOf = (result: Result<void>) => (result.ok ? undefined : result.error.c
 
 describe('FinishGame and the save (SAV-03, SAV-04)', () => {
   it('should_save_the_level_result_when_the_level_is_won', async () => {
-    const { finishGame, saved, statusOf } = await finishGameOf(FIT);
+    const { finishGame, levelOf } = await finishGameOf(FIT);
 
     const finished = valueOf(await finishGame.execute(won('fit-square-01')));
 
     expect(finished.failure).toBeUndefined();
-    expect((await saved())?.starsOf(LevelId.of('fit-square-01'))).toBeDefined();
-    expect((await statusOf('fit-square-01'))?.equals(LevelStatus.completed)).toBe(true);
+    const level = await levelOf('fit-square-01');
+    expect(level?.stars).toBeDefined();
+    expect(level?.status.equals(LevelStatus.completed)).toBe(true);
   });
 
   it('should_save_nothing_when_the_level_is_lost', async () => {
@@ -170,12 +170,7 @@ describe('FinishGame and the save (SAV-03, SAV-04)', () => {
     valueOf(await finishGame.execute(ending(Outcome.gameOver, 130)));
     valueOf(await finishGame.execute(ending(Outcome.victory, 240)));
 
-    const progress = await saved();
-    expect(progress).toBeDefined();
-    const highScore = progress === undefined ? undefined : contentOf(progress).highScore;
-    expect(highScore?.equals(ProgressRecord.of({ gameId: LINES, score: Score.of(240) }))).toBe(
-      true,
-    );
+    expect((await saved())?.highScore?.equals(Score.of(240))).toBe(true);
   });
 });
 
@@ -201,12 +196,12 @@ describe('FinishGame and the next step of the player (RES-01, RES-02)', () => {
 
   // A failed save keeps the won level open, so the next level stays locked.
   it('should_answer_no_next_level_when_the_next_one_is_locked', async () => {
-    const { finishGame, store, statusOf } = await finishGameOf(FIT);
+    const { finishGame, store, levelOf } = await finishGameOf(FIT);
     store.failing = true;
 
     const finished = valueOf(await finishGame.execute(won('fit-square-01')));
 
-    expect((await statusOf('fit-square-02'))?.equals(LevelStatus.locked)).toBe(true);
+    expect((await levelOf('fit-square-02'))?.status.equals(LevelStatus.locked)).toBe(true);
     expect(choiceOf(finished)).toBeUndefined();
     expect(finished.failure?.code).toBe('save-failed');
   });
