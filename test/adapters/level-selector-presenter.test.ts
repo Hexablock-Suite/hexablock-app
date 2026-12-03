@@ -45,10 +45,20 @@ class AnsweringUseCase implements UseCase<ListLevelsRequest, LevelList> {
 // Four levels: a completed level with two stars, a completed level with zero stars,
 // an open level and a locked level.
 const FOUR: LevelSummary[] = [
-  { levelId: LevelId.of('fit-01'), status: LevelStatus.completed, stars: Stars.of(2) },
-  { levelId: LevelId.of('fit-02'), status: LevelStatus.completed, stars: Stars.of(0) },
-  { levelId: LevelId.of('fit-03'), status: LevelStatus.open },
-  { levelId: LevelId.of('fit-04'), status: LevelStatus.locked },
+  {
+    levelId: LevelId.of('fit-01'),
+    status: LevelStatus.completed,
+    offersLeaderboard: true,
+    stars: Stars.of(2),
+  },
+  {
+    levelId: LevelId.of('fit-02'),
+    status: LevelStatus.completed,
+    offersLeaderboard: true,
+    stars: Stars.of(0),
+  },
+  { levelId: LevelId.of('fit-03'), status: LevelStatus.open, offersLeaderboard: false },
+  { levelId: LevelId.of('fit-04'), status: LevelStatus.locked, offersLeaderboard: false },
 ];
 
 // The answer of `ListLevels` with the levels `levels` and the unavailable levels `unavailable`.

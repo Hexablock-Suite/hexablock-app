@@ -1,10 +1,5 @@
 // Architecture gate. Inner layers never know outer layers.
-// Paths match "src/<layer>/" at any depth, so the wrong examples in
-// test/fixtures/arch/<case>/src/ follow the same rules as src/.
 const layer = (name) => `(?:^|/)src/${name}/`;
-// The root of a cruised tree: the repository, or one fixture tree of test/fixtures/arch/.
-// No quantifier wraps the group, so the "unsafe regular expression" check of dependency-cruiser passes.
-const root = '(?:^|^test/fixtures/arch/[^/]+/)';
 const framework =
   '(?:^|/)node_modules/(?:react|react-native|expo[^/]*|@expo/[^/]+)/|^(?:react|react-native|expo[^/]*|@expo/[^/]+)(?:/|$)';
 
@@ -165,12 +160,12 @@ module.exports = {
       severity: 'error',
       // Expo Router loads each file of app/ by its path, so the routes are the entry points.
       // app/ holds routes only, so a new route needs no edit here.
-      from: { path: `${root}app/` },
+      from: { path: '^app/' },
       to: {
-        path: `${root}(?:src|app)/`,
+        path: '^(?:src|app)/',
         pathNot: [
           // A route has no importer: the router loads it.
-          `${root}app/`,
+          '^app/',
           // The compiler loads an ambient declaration file through tsconfig, not through an import.
           '\\.d\\.ts$',
         ],

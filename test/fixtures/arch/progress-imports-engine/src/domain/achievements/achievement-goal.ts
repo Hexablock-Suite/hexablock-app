@@ -1,1 +1,0 @@
-export const goal = 'goal';

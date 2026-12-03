@@ -1,5 +1,10 @@
 import { AccountPresenter, type AccountViewModel } from '../../src/adapters/account-presenter';
 import { textCatalog, type TextKey } from '../../src/adapters/texts/text-catalog';
+import {
+  signedInWith,
+  type SignedIn,
+  type SignInSync,
+} from '../../src/application/account/signed-in';
 import type { Credentials } from '../../src/application/ports/credentials';
 import { FailureCode, Result, UseCaseError } from '../../src/application/result';
 import { Session } from '../../src/application/ports/session';
@@ -14,16 +19,20 @@ const SESSION = new Session('token-of-ada', '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5
 const es = textCatalog.es;
 
 // A use case that records each request and gives the answers of the test, one per call.
-class AnsweringUseCase implements UseCase<Credentials, Session> {
+// Since #518 a success also holds the pending sync of each game of `sync`.
+class AnsweringUseCase implements UseCase<Credentials, SignedIn> {
   readonly requests: Credentials[] = [];
 
-  constructor(private readonly answers: Result<Session>[]) {}
+  constructor(
+    private readonly answers: Result<Session>[],
+    private readonly sync?: SignInSync,
+  ) {}
 
-  execute(request: Credentials): Promise<Result<Session>> {
+  execute(request: Credentials): Promise<Result<SignedIn>> {
     this.requests.push(request);
     const answer = this.answers.shift();
     if (answer === undefined) throw new Error('The test gave no more answers.');
-    return Promise.resolve(answer);
+    return Promise.resolve(signedInWith(answer, this.sync));
   }
 }
 
@@ -146,8 +155,9 @@ describe('AccountPresenter', () => {
 });
 
 // #46 (APP-FR-13, D27): when the player signs in, the app uploads the progress made with no
-// account. The presenter asks `SyncProgress` for each registered game, and the use case merges the
-// anonymous progress into the account before it sends it.
+// account. Since #518 the answer of the sign-in holds the pending sync of each registered game, and
+// the presenter runs it. `SyncProgress` merges the anonymous progress into the account before it
+// sends it.
 describe('AccountPresenter and the sync after a sign-in', () => {
   const GAMES = [GameId.of('hexa-lines'), GameId.of('hexa-fit')];
 
@@ -166,10 +176,12 @@ describe('AccountPresenter and the sync after a sign-in', () => {
     register: Result<Session>[],
     sync: SyncingUseCase,
   ) {
-    return new AccountPresenter(new AnsweringUseCase(register), new AnsweringUseCase(login), es, {
-      syncProgress: sync,
-      gameIds: GAMES,
-    });
+    const signInSync = { syncProgress: sync, gameIds: GAMES };
+    return new AccountPresenter(
+      new AnsweringUseCase(register, signInSync),
+      new AnsweringUseCase(login, signInSync),
+      es,
+    );
   }
 
   it('should_sync_the_progress_of_each_game_when_the_sign_in_or_the_sign_up_succeeds', async () => {

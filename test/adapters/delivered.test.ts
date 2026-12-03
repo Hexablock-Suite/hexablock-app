@@ -9,6 +9,7 @@ import { MergeStateMapper } from '../../src/adapters/merge-state-mapper';
 import { ResultPresenter } from '../../src/adapters/result-presenter';
 import { SortStateMapper } from '../../src/adapters/sort-state-mapper';
 import { textCatalog } from '../../src/adapters/texts/text-catalog';
+import { FinishGame } from '../../src/application/game/finish-game';
 import type { LevelSummary } from '../../src/application/levels/level-summary';
 import type { MoveResult } from '../../src/application/game/move-result';
 import { Result } from '../../src/application/result';
@@ -74,16 +75,15 @@ function gamePresenterWith(response: MoveResult<string, string, number>) {
   );
 }
 
-// A result presenter of Fit on the square whose `ListLevels` answers `levels`.
+// A result presenter of Fit on the square whose `FinishGame` has a `ListLevels` that answers `levels`.
 // Its `SaveProgress` saves each result with success.
 function resultPresenterWith(levels: LevelSummary[] = []) {
   return new ResultPresenter(
-    FIT,
-    TopologyId.square,
-    {
-      saveProgressOf: async () => ({ execute: async () => Result.success(undefined) }),
-      listLevels: () => ({ execute: async () => Result.success({ levels, unavailable: [] }) }),
-    },
+    new FinishGame(
+      { gameId: FIT, figure: TopologyId.square, hasLevels: true },
+      async () => ({ execute: async () => Result.success(undefined) }),
+      { execute: async () => Result.success({ levels, unavailable: [] }) },
+    ),
     textCatalog.es,
   );
 }
@@ -148,8 +148,8 @@ describe('the presenters of layer 3', () => {
   it('should_throw_the_one_delivery_error_when_a_presenter_reads_a_value_that_delivers_nothing', async () => {
     const won = LevelId.of('fit-01');
     const silentNext: LevelSummary[] = [
-      { levelId: won, status: LevelStatus.completed },
-      { levelId: silent(), status: LevelStatus.open },
+      { levelId: won, status: LevelStatus.completed, offersLeaderboard: true },
+      { levelId: silent(), status: LevelStatus.open, offersLeaderboard: false },
     ];
     const lostLevel = { outcome: Outcome.gameOver, levelId: won, moves: Moves.of(3) };
     const wonLevel = { outcome: Outcome.victory, levelId: won, moves: Moves.of(3) };
@@ -165,11 +165,13 @@ describe('the presenters of layer 3', () => {
       resultPresenterWith(silentNext).onFinish(responseWith(Score.of(5), wonLevel)),
     ).rejects.toThrow(NOTHING);
     await expect(
-      levelSelectorWith([{ levelId: silent(), status: LevelStatus.open }]).onOpen(),
+      levelSelectorWith([
+        { levelId: silent(), status: LevelStatus.open, offersLeaderboard: false },
+      ]).onOpen(),
     ).rejects.toThrow(NOTHING);
     await expect(
       levelSelectorWith([
-        { levelId: won, status: LevelStatus.completed, stars: silent() },
+        { levelId: won, status: LevelStatus.completed, offersLeaderboard: true, stars: silent() },
       ]).onOpen(),
     ).rejects.toThrow(NOTHING);
     expect(() => new HomePresenter([], [silent()], textCatalog.es).home()).toThrow(NOTHING);

@@ -79,22 +79,25 @@
           uses LevelRepository and ProgressRepository, takes the game and the chosen figure and
           returns a LevelList (#307): one LevelSummary per level of the figure, each with a
           LevelStatus of layer 1, a closed set (completed, open, locked) whose ofEach() gives the
-          status of each level from GameProgress (#326). The leaderboard use cases of #47 and their
+          status of each level from GameProgress (#326), and offersLeaderboard, which ListLevels
+          sets only for a completed level (LEA-05, #576). The leaderboard use cases of #47 and their
           port LeaderboardGateway live in view 3.7. Apart from the summaries, the LevelList holds
           the LevelId of each unavailable level of the game, which LevelRepository names with
           unavailable(): a level that breaks a rule (#307). LevelRepository also finds the one level
           of a game that a start names by its id (#172). SaveProgress keeps the GameId of its game
           and returns no value; LoadProgress takes the GameId in its request, as ListLevels does
-          (#410), and answers the whole GameProgress. ProgressRepository gives the ProgressOwner,
-          the last signed-in user or the anonymous owner, with owner(), and loads and updates the
-          GameProgress of one game of that owner in one queue per key in layer 1: one object with
-          the high score and the best result of each level, which gives the stars of a level with
-          starsOf() and delivers its data to a repository of the edge with deliverTo().
-          AchievementCounterRepository loads and saves the AchievementCounters of one game in layer
-          1 (#363): its own object, apart from GameProgress, with a best count and a total, each an
-          AchievementCount. SyncProgress (#46) uses SessionStore, ProgressRepository,
+          (#410), and answers a ProgressSummary, a plain read record with the score of the high
+          score (#519). ProgressRepository gives the ProgressOwner, the last signed-in user or the
+          anonymous owner, with owner(), and loads and updates the GameProgress of one game of that
+          owner in one queue per key in layer 1: one object with the high score and the best result
+          of each level, which gives the stars of a level with starsOf() and the score of the high
+          score with bestScore(), and delivers its data to a repository of the edge with
+          deliverTo(). AchievementCounterRepository loads and saves the AchievementCounters of one
+          game in layer 1 (#363): its own object, apart from GameProgress, with a best count and a
+          total, each an AchievementCount. SyncProgress (#46) uses SessionStore, ProgressRepository,
           AnonymousProgress and ProgressGateway: the user of the session is the owner, it merges the
-          anonymous progress into that owner with mergeAnonymousInto(), sends the progress through
+          anonymous progress into that owner with mergeAnonymousInto(), sends withTimedResultsOnly()
+          of the progress, with only the level results that hold a time (#574), through
           ProgressGateway, which throws a SyncFailure for a known failure, and merges the answer
           through update().
         </desc>
@@ -815,7 +818,7 @@
           x="760"
           y="64"
           width="224"
-          height="104"
+          height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -852,6 +855,9 @@
         </text>
         <text x="776" y="160" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + stars: Stars [0..1]
+        </text>
+        <text x="776" y="176" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + offersLeaderboard: boolean
         </text>
         <!-- Class: LevelList (interface, value object: the response model of ListLevels, #307) -->
         <rect
@@ -1621,7 +1627,7 @@
         </text>
         <text
           x="632"
-          y="1412"
+          y="1410"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1630,7 +1636,7 @@
         </text>
         <text
           x="632"
-          y="1428"
+          y="1424"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1639,7 +1645,7 @@
         </text>
         <text
           x="632"
-          y="1444"
+          y="1438"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1648,7 +1654,16 @@
         </text>
         <text
           x="632"
-          y="1460"
+          y="1452"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + withTimedResultsOnly(): GameProgress
+        </text>
+        <text
+          x="632"
+          y="1466"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1657,7 +1672,7 @@
         </text>
         <text
           x="632"
-          y="1476"
+          y="1480"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1666,7 +1681,7 @@
         </text>
         <text
           x="632"
-          y="1492"
+          y="1494"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1684,7 +1699,7 @@
         </text>
         <text
           x="632"
-          y="1524"
+          y="1522"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"

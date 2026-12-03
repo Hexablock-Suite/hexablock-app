@@ -11,8 +11,7 @@ import type { LevelsApi } from '../../src/adapters/api/levels-api';
 import type { ProgressApi } from '../../src/adapters/api/progress-api';
 import fit01 from '../../src/adapters/levels/fit/fit-01.json';
 import { createApiClient } from '../../src/infrastructure/api/client';
-import { startFakeBackend, type FakeBackend, type FakeRoutes } from '../support/fake-backend';
-import { repoRoot, runNodeScript } from '../support/run-tool';
+import { repoRoot } from '../support/run-tool';
 
 const pactFile = path.join(repoRoot, 'pacts/hexablock-app-hexablock-api.json');
 
@@ -98,8 +97,7 @@ async function failureOf(call: Promise<unknown>): Promise<ApiFailure> {
   return thrown;
 }
 
-// Jest runs the tests of one file in order. The consumer tests write the pact file first.
-// The provider checks below then read it, so no other test file races the write.
+// The consumer tests write the pact file. `pnpm contract:verify` reads it in the job contract of CI.
 describe('client contract', () => {
   describe('consumer', () => {
     // Pact merges new interactions into an existing file and never drops old ones.
@@ -537,158 +535,6 @@ describe('client contract', () => {
       expect(
         written.interactions.map(({ description }: { description: string }) => description).sort(),
       ).toEqual([...DESCRIPTIONS].sort());
-    });
-  });
-
-  describe('provider check script (pnpm contract:verify)', () => {
-    // The token that the fake provider gives for the state `a signed-in account exists`.
-    const STATE_TOKEN = 'token-of-the-provider-state';
-    // The rows of the boards of the fake provider: the result of ada on the stored level.
-    const LEVEL_ROW = {
-      rank: 1,
-      userId: EXAMPLE_USER,
-      username: 'ada',
-      stars: 3,
-      moves: 10,
-      elapsedMs: 45000,
-    };
-    const BOARD_ROW = { ...LEVEL_ROW, levelsCompleted: 1 };
-    // The high score of ada in the state of #480.
-    const SCORE_ROW = { rank: 1, userId: EXAMPLE_USER, username: 'ada', highScore: 300 };
-    let backend: FakeBackend | undefined;
-
-    afterEach(async () => {
-      await backend?.close();
-      backend = undefined;
-    });
-
-    // A fake provider that honors every interaction of the pact (hexablock-api #151).
-    // It keeps the provider state that the verifier set up last before the current interaction,
-    // and it gives the token of the states `a signed-in account exists` and `several accounts have
-    // results on a stored level` and `several accounts have high scores in a game`. An interaction
-    // of #46 sets up two states, and the sync answers only the token of the state. The boards of
-    // #47 and #480 answer only that token too, and only the level of the state has a board. The
-    // stored levels follow the state: `a broken level is stored` gives the broken row of #485.
-    function fakeProvider(health: unknown = { status: 'ok' }): FakeRoutes {
-      let state = '';
-      return {
-        '/v1/_pact/provider-states': (request) => {
-          const change = JSON.parse(request.body || '{}') as { state?: string; action?: string };
-          state = change.action === 'setup' ? (change.state ?? '') : '';
-          const signedIn =
-            state === 'a signed-in account exists' ||
-            state === RESULTS_STATE ||
-            state === SCORES_STATE;
-          return { status: 200, body: signedIn ? { accessToken: STATE_TOKEN } : {} };
-        },
-        '/v1/health': { status: 200, body: health },
-        // A password shorter than 8 characters breaks the rule of `CredentialsDto`.
-        '/v1/auth/register': (request) =>
-          (JSON.parse(request.body) as { password: string }).password.length < 8
-            ? { status: 400, body: { statusCode: 400 } }
-            : state === 'an account exists'
-              ? { status: 409, body: { statusCode: 409 } }
-              : { status: 201, body: {} },
-        '/v1/auth/login': (request) =>
-          JSON.parse(request.body).password === ADA.password
-            ? { status: 200, body: { accessToken: 'token-of-the-sign-in' } }
-            : { status: 401, body: { statusCode: 401 } },
-        '/v1/auth/me': (request) =>
-          request.headers.authorization === `Bearer ${STATE_TOKEN}`
-            ? { status: 200, body: { userId: EXAMPLE_USER } }
-            : { status: 401, body: { statusCode: 401 } },
-        '/v1/progress': (request) =>
-          request.headers.authorization === `Bearer ${STATE_TOKEN}`
-            ? {
-                status: 200,
-                body: {
-                  ...(JSON.parse(request.body) as object),
-                  highScore: null,
-                  updatedAt: EXAMPLE_UPDATED_AT,
-                },
-              }
-            : { status: 401, body: { statusCode: 401 } },
-        '/v1/leaderboard/hexa-fit': (request) =>
-          request.headers.authorization === `Bearer ${STATE_TOKEN}`
-            ? { status: 200, body: { gameId: 'hexa-fit', highScores: [], standings: [BOARD_ROW] } }
-            : { status: 401, body: { statusCode: 401 } },
-        '/v1/leaderboard/hexa-lines': (request) =>
-          request.headers.authorization === `Bearer ${STATE_TOKEN}`
-            ? { status: 200, body: { ...SCORE_GAME, highScores: [SCORE_ROW], standings: [] } }
-            : { status: 401, body: { statusCode: 401 } },
-        '/v1/leaderboard/hexa-fit/levels/fit-01': (request) =>
-          request.headers.authorization === `Bearer ${STATE_TOKEN}`
-            ? { status: 200, body: { ...BOARD_LEVEL, entries: [LEVEL_ROW] } }
-            : { status: 401, body: { statusCode: 401 } },
-        // The stored level of the state `a level is stored`, or the broken row of the state
-        // `a broken level is stored`.
-        '/v1/levels': () =>
-          state === BROKEN_STATE
-            ? {
-                status: 200,
-                body: { levels: [], unavailable: [{ ...BROKEN_LEVEL, reason: EXAMPLE_REASON }] },
-              }
-            : { status: 200, body: { levels: [fit01] } },
-        [`/v1/leaderboard/hexa-fit/levels/${UNKNOWN_LEVEL}`]: (request) =>
-          request.headers.authorization === `Bearer ${STATE_TOKEN}`
-            ? { status: 404, body: { statusCode: 404 } }
-            : { status: 401, body: { statusCode: 401 } },
-      };
-    }
-
-    const contractVerify = (url: string) =>
-      runNodeScript('scripts/contract/verify-provider.mjs', [], { BACKEND_URL: url });
-
-    it('should_pass_contract_verify_when_backend_honors_the_pact', async () => {
-      backend = await startFakeBackend(fakeProvider());
-
-      const result = await contractVerify(backend.url);
-
-      expect(result.output).not.toContain('Pact verification failed');
-      expect(result.status).toBe(0);
-    });
-
-    // hexablock-api #151: the verifier sets up the provider state of each interaction through
-    // the state-change endpoint, and it sends the token that the state gives.
-    it('should_set_up_each_provider_state_and_send_its_token_when_contract_verify_runs', async () => {
-      backend = await startFakeBackend(fakeProvider());
-
-      const result = await contractVerify(backend.url);
-      const requests = backend.requests;
-      const setUp = requests
-        .filter(({ url }) => url === '/v1/_pact/provider-states')
-        .map(({ body }) => JSON.parse(body) as { state?: string; action?: string })
-        .filter(({ action }) => action === 'setup')
-        .map(({ state }) => state)
-        .filter((state) => state !== undefined && state !== '');
-      const me = requests.find(({ url }) => url === '/v1/auth/me');
-      const syncs = requests.filter(({ url }) => url === '/v1/progress');
-
-      expect(result.status).toBe(0);
-      expect(new Set(setUp)).toEqual(
-        new Set([
-          'no account exists',
-          'an account exists',
-          'a signed-in account exists',
-          'a level is stored',
-          RESULTS_STATE,
-          SCORES_STATE,
-          BROKEN_STATE,
-        ]),
-      );
-      expect(me?.headers.authorization).toBe(`Bearer ${STATE_TOKEN}`);
-      expect(new Set(syncs.map(({ headers }) => headers.authorization))).toEqual(
-        new Set([`Bearer ${STATE_TOKEN}`, `Bearer ${REFUSED_TOKEN}`]),
-      );
-    });
-
-    it('should_fail_contract_verify_when_backend_breaks_the_health_body', async () => {
-      backend = await startFakeBackend(fakeProvider({ status: 'down' }));
-
-      const result = await contractVerify(backend.url);
-
-      expect(result.status).not.toBe(0);
-      expect(result.output).toContain('a health check');
     });
   });
 });
