@@ -66,7 +66,7 @@
         backend
       </h1>
       <svg
-        viewBox="0 0 1568 1812"
+        viewBox="0 0 1568 1828"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seqsave-title seqsave-desc"
@@ -96,7 +96,8 @@
           /v1/progress to ProgressController of hexablock-api. The answer goes back as a
           GameProgress. SyncProgress calls update(), and its change merges the answer into the
           stored progress with mergeWith(); the repository saves it, and SyncProgress returns a
-          Result with no value. The pending sync answers a success or session-expired.
+          Result with no value. The pending sync answers a success or session-expired. A footnote
+          says that a game with no levels removes its saved game after a successful save (#529).
         </desc>
         <defs>
           <marker
@@ -2185,18 +2186,29 @@
           keeps every saved result. The answer of the sign-in of flow 5 also holds the pending sync
           of each registered game (decision 66, #518).
         </text>
+        <text
+          x="24"
+          y="1700"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A game with no levels: FinishGame saves through SavedGameScore.saveEnded(), which removes
+          the saved game of the ended game after a successful save; a failed save keeps it (SAV-08,
+          #529).
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1732"
+          y1="1748"
           x2="1544"
-          y2="1732"
+          y2="1748"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1750"
+          y="1766"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2206,16 +2218,16 @@
         </text>
         <line
           x1="24"
-          y1="1768"
+          y1="1784"
           x2="52"
-          y2="1768"
+          y2="1784"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqsave-call)"
         />
         <text
           x="60"
-          y="1771"
+          y="1787"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2224,9 +2236,9 @@
         </text>
         <line
           x1="224"
-          y1="1768"
+          y1="1784"
           x2="252"
-          y2="1768"
+          y2="1784"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
@@ -2234,7 +2246,7 @@
         />
         <text
           x="260"
-          y="1771"
+          y="1787"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2243,16 +2255,16 @@
         </text>
         <line
           x1="404"
-          y1="1768"
+          y1="1784"
           x2="432"
-          y2="1768"
+          y2="1784"
           stroke="#0f6f74"
           stroke-width="1.6"
           marker-end="url(#seqsave-http)"
         />
         <text
           x="440"
-          y="1771"
+          y="1787"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2261,16 +2273,16 @@
         </text>
         <line
           x1="678"
-          y1="1761"
+          y1="1777"
           x2="678"
-          y2="1775"
+          y2="1791"
           stroke="#0f6f74"
           stroke-width="1"
           stroke-dasharray="6,3"
         />
         <text
           x="700"
-          y="1771"
+          y="1787"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2279,16 +2291,16 @@
         </text>
         <line
           x1="818"
-          y1="1761"
+          y1="1777"
           x2="818"
-          y2="1775"
+          y2="1791"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="814"
-          y="1764"
+          y="1780"
           width="8"
           height="8"
           fill="#ffffff"
@@ -2297,7 +2309,7 @@
         />
         <text
           x="840"
-          y="1771"
+          y="1787"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2306,7 +2318,7 @@
         </text>
         <rect
           x="1004"
-          y="1762"
+          y="1778"
           width="28"
           height="12"
           fill="none"
@@ -2315,17 +2327,17 @@
         />
         <text
           x="1040"
-          y="1771"
+          y="1787"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Fragment · alt or opt with its guard
         </text>
-        <circle cx="1250" cy="1768" r="3" fill="#17212a" />
+        <circle cx="1250" cy="1784" r="3" fill="#17212a" />
         <text
           x="1262"
-          y="1771"
+          y="1787"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2334,7 +2346,7 @@
         </text>
         <rect
           x="24"
-          y="1784"
+          y="1800"
           width="28"
           height="12"
           rx="2"
@@ -2344,7 +2356,7 @@
         />
         <text
           x="60"
-          y="1793"
+          y="1809"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2353,7 +2365,7 @@
         </text>
         <rect
           x="224"
-          y="1784"
+          y="1800"
           width="28"
           height="12"
           rx="2"
@@ -2363,7 +2375,7 @@
         />
         <text
           x="260"
-          y="1793"
+          y="1809"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2372,7 +2384,7 @@
         </text>
         <rect
           x="404"
-          y="1784"
+          y="1800"
           width="28"
           height="12"
           rx="2"
@@ -2382,7 +2394,7 @@
         />
         <text
           x="440"
-          y="1793"
+          y="1809"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2391,7 +2403,7 @@
         </text>
         <rect
           x="664"
-          y="1784"
+          y="1800"
           width="28"
           height="12"
           rx="2"
@@ -2401,7 +2413,7 @@
         />
         <text
           x="700"
-          y="1793"
+          y="1809"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2410,7 +2422,7 @@
         </text>
         <rect
           x="804"
-          y="1784"
+          y="1800"
           width="28"
           height="12"
           rx="2"
@@ -2420,7 +2432,7 @@
         />
         <text
           x="840"
-          y="1793"
+          y="1809"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2429,7 +2441,7 @@
         </text>
         <text
           x="24"
-          y="1700"
+          y="1716"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"

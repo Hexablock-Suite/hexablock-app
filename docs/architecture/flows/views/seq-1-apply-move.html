@@ -63,7 +63,7 @@
       <p class="eyebrow">Use case flow · ApplyMove · sequence diagram</p>
       <h1>ApplyMove step by step: one move from the screen to the engine and back</h1>
       <svg
-        viewBox="0 0 1512 1592"
+        viewBox="0 0 1512 1624"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seqmove-title seqmove-desc"
@@ -79,7 +79,8 @@
           photo of the state, its occupied cells and its free spaces, asks the root canUndo(),
           canRedo(), offersUndo() and elapsedTime(), and returns a Result with a MoveResult.
           GamePresenter maps each space with StateMapper, builds GameViewModel and GameScreen
-          renders it.
+          renders it. A footnote says that a game with no levels writes the saved game through
+          SavedGameScore before ApplyMove answers (#529).
         </desc>
         <defs>
           <marker
@@ -1827,18 +1828,38 @@
           ApplyMove asks its ContinueOffer for the photo before and after the turn (#578). When the
           answer turns from false to true, MoveResult offers to continue.
         </text>
+        <text
+          x="24"
+          y="1496"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A game with no levels: after an accepted turn and before it answers, ApplyMove calls
+          after() on its SavedGameScore, which writes the pending score of the saved game.
+        </text>
+        <text
+          x="24"
+          y="1512"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A failed write keeps the answer a success, and MoveResult.saveFailure carries it. A
+          rejected move writes nothing (SAV-05, #529, view 3.2).
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1512"
+          y1="1544"
           x2="1488"
-          y2="1512"
+          y2="1544"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1530"
+          y="1562"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1848,16 +1869,16 @@
         </text>
         <line
           x1="24"
-          y1="1548"
+          y1="1580"
           x2="52"
-          y2="1548"
+          y2="1580"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
         <text
           x="60"
-          y="1551"
+          y="1583"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1866,9 +1887,9 @@
         </text>
         <line
           x1="224"
-          y1="1548"
+          y1="1580"
           x2="252"
-          y2="1548"
+          y2="1580"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
@@ -1876,7 +1897,7 @@
         />
         <text
           x="260"
-          y="1551"
+          y="1583"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1885,16 +1906,16 @@
         </text>
         <line
           x1="418"
-          y1="1541"
+          y1="1573"
           x2="418"
-          y2="1555"
+          y2="1587"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="414"
-          y="1544"
+          y="1576"
           width="8"
           height="8"
           fill="#ffffff"
@@ -1903,7 +1924,7 @@
         />
         <text
           x="440"
-          y="1551"
+          y="1583"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1912,7 +1933,7 @@
         </text>
         <rect
           x="604"
-          y="1542"
+          y="1574"
           width="28"
           height="12"
           rx="1"
@@ -1922,7 +1943,7 @@
         />
         <text
           x="640"
-          y="1551"
+          y="1583"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1931,7 +1952,7 @@
         </text>
         <rect
           x="24"
-          y="1564"
+          y="1596"
           width="28"
           height="12"
           rx="2"
@@ -1941,7 +1962,7 @@
         />
         <text
           x="60"
-          y="1573"
+          y="1605"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1950,7 +1971,7 @@
         </text>
         <rect
           x="224"
-          y="1564"
+          y="1596"
           width="28"
           height="12"
           rx="2"
@@ -1960,7 +1981,7 @@
         />
         <text
           x="260"
-          y="1573"
+          y="1605"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1969,7 +1990,7 @@
         </text>
         <rect
           x="404"
-          y="1564"
+          y="1596"
           width="28"
           height="12"
           rx="2"
@@ -1979,7 +2000,7 @@
         />
         <text
           x="440"
-          y="1573"
+          y="1605"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1988,7 +2009,7 @@
         </text>
         <rect
           x="604"
-          y="1564"
+          y="1596"
           width="28"
           height="12"
           rx="2"
@@ -1998,7 +2019,7 @@
         />
         <text
           x="640"
-          y="1573"
+          y="1605"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
