@@ -33,6 +33,7 @@ import { MemoryGameRepository, valueOf } from '../support/application/game-use-c
 import { ManualClock } from '../support/engine/manual-clock';
 import { CountingMatchIds } from '../support/engine/match-id';
 import { delivered } from '../support/engine/value-receiver';
+import type { LevelData } from '../support/contracts/level-repository-contract';
 import { fitLevelFile } from '../support/variants/hexa-fit/fit-level-file';
 
 // Issue #579, cases R8 and R9: the levels that the use cases read when the backend has levels.
@@ -131,4 +132,39 @@ describe('ListLevels with a backend refresh that fails', () => {
     expect([idsOf(before), idsOf(after)]).toEqual([['fit-16'], ['fit-16']]);
     expect(api.calls()).toBe(3);
   });
+});
+
+// Issue #496: the backend answer comes from outside the app. An answer with one level or one
+// unavailable id that breaks the common part of the level format counts as a failed refresh,
+// so the adapter keeps no part of it and `ListLevels` lists no backend level.
+describe('ListLevels with a backend answer that breaks the level format', () => {
+  const good = { ...fitLevelFile(), levelId: 'fit-16', order: 16 };
+  const { section: _section, ...noSection } = { ...fitLevelFile(), levelId: 'fit-17' };
+
+  it.each([
+    { levels: [good, noSection], unavailable: [] },
+    { levels: [good, { ...good, levelId: 'fit-17', order: 0 }], unavailable: [] },
+    { levels: [good, { ...good, levelId: 'fit-17', version: 0 }], unavailable: [] },
+    { levels: [good, { ...good, levelId: ' ' }], unavailable: [] },
+    {
+      levels: [good],
+      unavailable: [{ gameId: 'hexa-fit', levelId: ' ', reason: 'witness-not-exact' }],
+    },
+  ])(
+    'should_list_no_backend_level_when_the_answer_holds_a_level_that_breaks_the_format',
+    async ({ levels, unavailable }) => {
+      const backend = new ApiLevelRepository(
+        new AnsweringLevelsApi(levels as unknown as LevelData[], unavailable),
+      );
+      await backend.refresh();
+      const listLevels = new ListLevels(
+        backend,
+        new LocalProgressRepository(new InMemoryKeyValueStore()),
+      );
+
+      const listed = valueOf(await listLevels.execute(HEX));
+
+      expect(idsOf(listed)).toEqual([]);
+    },
+  );
 });
