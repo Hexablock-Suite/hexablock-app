@@ -945,6 +945,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The first Fit level holds the complete Fit example of that document, and since #167 the first Sort level holds its complete Sort example.
     Layer 3 may import the files, so `BundledLevelRepository` imports each one as a JSON module since #168 (decision 58).
     Since #172 a definition reaches the builder when a game starts: `LevelGameFactories` asks `LevelRepository.levelOf()` for the definition of the chosen level, and the `LevelVariant` of the game gives the level builder of the variant to `buildWith()` (decision 59).
+    Today the domain reads the section of the level file: `of()` keeps it as JSON text, `buildWith()` gives it to the builder, and `FitLevelBuilder` and `SortLevelBuilder` check its keys through `fieldsOf()` (#424).
+    By the layer rules, the format of a file does not live in layer 1.
+    The domain reads the section today, because the builders check the format next to the rules of a level, including the check of A5: the Fit builder checks the area and the witness when a level loads.
+    The target is a typed reader in layer 3, and #525 moves the read there, after the saved game stores a level copy (#531).
     Views 3.3, 5, Fit and Sort, and the map of Part 3.
 25. **Ports live only in layer 2.**
     A port is an interface that layer 2 owns and an outer layer implements, because a use case may depend only on ports of its own layer (§3.4).
@@ -2400,6 +2404,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     An owner that cannot be read gives the anonymous owner: the web build has no secure storage (decision 65).
     At sign-in, `keptSession()` merges the anonymous progress of each registered game into the new owner, locally and before any request.
     A device that signed in under #45 kept its progress in the anonymous space, so the first `load()` or `update()` of a user whose key is empty merges it into that key.
+    **The place of the adoption (#558).**
+    Today `LocalProgressRepository.load()` and `update()`, layer 3, adopt the anonymous progress: a user with no stored progress adopts it, and a user with stored progress adopts nothing (MRG-04 in section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md)).
+    By the layer rules, a business rule does not live in a repository of layer 3.
+    The repository adopts the anonymous progress for now, because the adoption runs inside the same order of writes as the progress of the user: its merge goes through the queues of the keys, as each `update()` does.
+    The target is an application service, and #565 moves the adoption there, after the fixes of #474 and #476.
     `KeyValueStore` and `SecretStore` gain `remove(key)`.
     **The adapters.**
     `ApiProgressGateway` in `src/adapters/api/` implements `ProgressGateway` over the transport interface `ProgressApi` (decision 22): `POST /v1/progress` with the token in the `Authorization` header.
@@ -2499,6 +2508,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The sort is stable, so a bundled level comes before a backend level of the same order.
     A backend level joins the chain of open levels (S3-12) and the goal of `fit-all`, which asks for every level of the game.
     Both follow the list that the adapter holds when the use case runs, and `test/application/backend-levels.test.ts` pins both.
+    **The place of the choice of a copy (#558).**
+    Today `CombinedLevelRepository.list()`, layer 3, picks the copy of a level: it keeps the bundled copy, unless a backend copy replaces it (LVL-12 in section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md)).
+    It also keeps the bundled levels when the backend fails or does not answer (LVL-13).
+    `LevelDefinition.replaces()`, layer 1, only compares two copies.
+    By the layer rules, a business rule does not live in a repository of layer 3.
+    The choice stays in the repository for now, because four consumers read the joined list through the `LevelRepository` port: `ListLevels`, `ListAchievements`, `StartGame` and `LevelGameFactories`.
+    A move into one use case would leave the other three out.
+    The target is a domain service, and #564 moves LVL-12 and LVL-13 there.
     **The unavailable levels (#307).**
     The answer names each stored level that breaks a rule in `unavailable` (hexablock-api#147).
     `LevelStatus` stays a closed set of three, so the port has `unavailable(gameId)`, and `ListLevels` returns `LevelList`: the summaries of the figure in `levels`, and apart from them the `LevelId` of each unavailable level of the game in `unavailable`.
@@ -2535,7 +2552,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The root builds a `FinishGame` for each game session through `decorate()` (#518). It saves through the decorated `SaveProgress` of the level, lists through the decorated `ListLevels` and builds its pending sync over the decorated `SyncProgress`, so each of these calls keeps its own chain.
     `SaveProgress` and `ListLevels` need no session (D27), so they get no `SessionAspect`.
     Why this order: the log sits outside the session check, so a call that the session rejects leaves one `failure` entry with the code `sign-in-required` and its duration.
-    This is the decision of the product owner of 2026-11-23, the row «Log each call, rejected calls included» of [REQUIREMENTS.md](../REQUIREMENTS.md) and APP-NFR-11.
+    This is the decision of the product owner of 2026-11-23, APP-NFR-11 and the row LOG-01 of [REQUIREMENTS.md](../REQUIREMENTS.md), which replaced the summary row «Log each call, rejected calls included» (#576).
     With the session check outside, a rejected call would never reach the log.
     `SessionAspect` wraps the use case itself, so it stops a call with no session before the use case and its backend run.
     It also sees the result of the use case first, so it clears a refused session before `LoggingAspect` writes the `session-expired` entry.
