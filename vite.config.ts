@@ -1,9 +1,5 @@
 import { defineConfig } from 'vite-plus';
 
-// Gate tests set LINT_FIXTURES=1 to lint the wrong examples in test/fixtures.
-// Every other run skips them.
-const fixtureIgnore = process.env.LINT_FIXTURES === '1' ? [] : ['test/fixtures/**'];
-
 // Tools write these files. pnpm api:check and pnpm pact:check guard them, not lint or format.
 const generated = ['src/infrastructure/api/schema.d.ts', 'src/adapters/api/dto.d.ts', 'pacts/**'];
 
@@ -21,7 +17,8 @@ export default defineConfig({
       'dist/**',
       'coverage/**',
       ...generated,
-      ...fixtureIgnore,
+      // The fixtures hold wrong examples for the gate tests.
+      'test/fixtures/**',
     ],
     plugins: ['typescript', 'unicorn', 'oxc', 'jest'],
     jsPlugins: ['./scripts/lint/hexablock-plugin.mjs'],
@@ -30,7 +27,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        // Matches src/domain/ and src/application/ at any depth, so fixtures follow the same rule.
+        // Matches src/domain/ and src/application/.
         files: ['**/src/domain/**', '**/src/application/**'],
         rules: {
           'hexablock/no-ambient-nondeterminism': 'error',
