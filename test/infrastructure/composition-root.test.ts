@@ -499,6 +499,7 @@ describe('CompositionRoot', () => {
 
   // Issue #384: a failed save of the counters reaches the logger of the root. The saved counters
   // of Hexa Sort have a version that the app does not read, so the save of a Sort goal fails.
+  // Issue #557: `LoggingAspect` of `CountMoveEvent` writes the entry.
   it('should_log_one_save_failed_entry_through_the_logger_of_the_root_when_a_counter_save_fails', async () => {
     const subscribe = jest.spyOn(GameEventBus.prototype, 'subscribe');
     try {
@@ -520,7 +521,7 @@ describe('CompositionRoot', () => {
         })),
       ).toEqual([
         {
-          useCase: 'AchievementCounterListener',
+          useCase: 'CountMoveEvent',
           outcome: 'failure',
           code: 'save-failed',
           message:
