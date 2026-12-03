@@ -85,11 +85,12 @@
           sends nothing. Otherwise the user of the session is the owner: SyncProgress calls
           mergeAnonymousInto() on the repository, which merges any anonymous progress with
           mergeWith(), saves it and forgets the anonymous key, and then loads the progress of the
-          owner. It calls sync() on ApiProgressGateway, which maps the progress with ApiDtoMapper
-          and calls syncProgress() on ApiClient, which sends POST /v1/progress to ProgressController
-          of hexablock-api. The answer goes back as a GameProgress. SyncProgress calls update(), and
-          its change merges the answer into the stored progress with mergeWith(); the repository
-          saves it, and SyncProgress returns a Result with no value.
+          owner. It calls sync() on ApiProgressGateway with withTimedResultsOnly() of the progress,
+          a new progress with only the level results that hold a time (#574). The gateway maps it
+          with ApiDtoMapper and calls syncProgress() on ApiClient, which sends POST /v1/progress to
+          ProgressController of hexablock-api. The answer goes back as a GameProgress. SyncProgress
+          calls update(), and its change merges the answer into the stored progress with
+          mergeWith(); the repository saves it, and SyncProgress returns a Result with no value.
         </desc>
         <defs>
           <marker
@@ -1598,7 +1599,7 @@
           stroke-width="1"
           marker-end="url(#seqsave-call)"
         />
-        <rect x="648.8" y="944" width="126.4" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="587.9" y="944" width="248.3" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="712"
           y="954"
@@ -1607,7 +1608,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          sync(session, progress)
+          sync(session, progress.withTimedResultsOnly())
         </text>
         <line
           x1="972"

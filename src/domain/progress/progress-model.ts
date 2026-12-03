@@ -175,6 +175,12 @@ export class ProgressRecord {
     return this.levelId !== undefined;
   }
 
+  // Tells if this record holds the time of its play.
+  // A high score holds none, and a level with no timer gives none (SYN-05, #574).
+  hasTime(): boolean {
+    return this.elapsedMs !== undefined;
+  }
+
   // Tells if this record has what each level result needs: a level id and stars.
   isLevelResult(): boolean {
     return this.hasLevelId() && this.stars !== undefined;
