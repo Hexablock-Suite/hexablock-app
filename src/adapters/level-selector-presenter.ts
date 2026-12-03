@@ -60,7 +60,7 @@ export interface LevelSelectorView {
 }
 
 // The catalog key of the text of each status. The table reads no rule of a status:
-// `ListLevels` gives the status of each level, and `LevelStatus.ofEach()` holds the rule.
+// `ListLevels` gives the status of each level, and `LevelStatus.ofFigure()` holds the rule.
 const STATUS_TEXTS: readonly (readonly [LevelStatus, TextKey])[] = [
   [LevelStatus.completed, 'levels.status.completed'],
   [LevelStatus.open, 'levels.status.open'],
