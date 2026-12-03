@@ -14,6 +14,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Added
 
+- Section 12 of `docs/REQUIREMENTS.md` has an «ID» column and one row for each clearing and score rule of Hexa Lines, LIN-09 to LIN-15, and `test/application/lines-business-rules.test.ts` tests them through `ApplyMove`, with one case for each hex axis ([#559](https://github.com/Hexablock-Suite/hexablock-app/issues/559)).
 - The README section «Running Tests» explains how the tests use doubles, with two kept example tests, and gives the steps and the observed results of the review demo: a refactor that changes no test and passes `pnpm test`, and a change of the points per line of Hexa Lines that fails named scoring tests ([#498](https://github.com/Hexablock-Suite/hexablock-app/issues/498)).
 - Replacement use case tests before the test deletion ([#579](https://github.com/Hexablock-Suite/hexablock-app/issues/579)): nine new files of `test/application/` hold the cases R1 to R11 (board sizes, Lines pieces, Fit moves and level checks, Merge tile values, star limits, backend level copies and refreshes, sign-in after sign-up, owner of the progress). Each case enters through a use case, and each one was seen failing with its rule broken.
 - The README shows a badge for the types of tests and one for the license, and one code fragment under each SOLID principle, copied from its linked file ([#552](https://github.com/Hexablock-Suite/hexablock-app/issues/552)).
