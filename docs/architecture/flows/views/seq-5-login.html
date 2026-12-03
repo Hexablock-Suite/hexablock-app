@@ -80,8 +80,10 @@
           writes it to SessionManager in layer 3 through the SessionStore port, so its user becomes
           the owner of the progress. Then it merges the progress played with no account into that
           user through the AnonymousProgress port, for each registered game (#46), and returns a
-          successful Result. On a rejected sign-in the backend answers 401, the gateway rejects with
-          an AccountFailure, and Login returns a failed Result with the code wrong-credentials.
+          successful Result with SignedIn, the session and the pending sync of each registered game,
+          which AccountPresenter runs after it shows the signed-in player (#518). On a rejected
+          sign-in the backend answers 401, the gateway rejects with an AccountFailure, and Login
+          returns a failed Result with the code wrong-credentials.
         </desc>
         <defs>
           <marker
@@ -1307,7 +1309,7 @@
           stroke-dasharray="4,3"
           marker-end="url(#seqlogin-reply)"
         />
-        <rect x="320" y="788" width="125.8" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="320" y="788" width="131.2" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="324"
           y="798"
@@ -1316,7 +1318,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
         >
-          Result.success(session)
+          Result.success(signedIn)
         </text>
         <!-- Reply: backend to client -->
         <line

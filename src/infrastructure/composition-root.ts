@@ -14,7 +14,7 @@ import { BundledLevelRepository } from '../adapters/bundled-level-repository';
 import { CombinedLevelRepository } from '../adapters/combined-level-repository';
 import { GameEventBus } from '../adapters/game-event-bus';
 import { GamePresenter } from '../adapters/game-presenter';
-import { HomePresenter, type SavedProgresses } from '../adapters/home-presenter';
+import { HomePresenter } from '../adapters/home-presenter';
 import { InMemoryGameRepository } from '../adapters/in-memory-game-repository';
 import type { KeyValueStore } from '../adapters/key-value-store';
 import { LocalAchievementCounterRepository } from '../adapters/local-achievement-counter-repository';
@@ -33,6 +33,7 @@ import type { GameEventPublisher } from '../application/ports/game-event-publish
 import { GetGlobalLeaderboard } from '../application/leaderboard/get-global-leaderboard';
 import { GetLevelLeaderboard } from '../application/leaderboard/get-level-leaderboard';
 import { LoadProgress, type LoadProgressRequest } from '../application/progress/load-progress';
+import type { ProgressSummary } from '../application/progress/progress-summary';
 import {
   ListAchievements,
   type AchievementSummary,
@@ -50,9 +51,14 @@ import type { ProgressRepository } from '../application/ports/progress-repositor
 import { RedoMove, type RedoMoveRequest } from '../application/game/redo-move';
 import { Register } from '../application/account/register';
 import { SaveProgress } from '../application/progress/save-progress';
-import type { Session } from '../application/ports/session';
 import type { SessionStore } from '../application/ports/session-store';
 import { SyncProgress, type SyncProgressRequest } from '../application/progress/sync-progress';
+import {
+  FinishGame,
+  type FinishedGame,
+  type FinishGameRequest,
+} from '../application/game/finish-game';
+import type { SignedIn, SignInSync } from '../application/account/signed-in';
 import { StartGame, type StartGameRequest } from '../application/game/start-game';
 import { UndoMove, type UndoMoveRequest } from '../application/game/undo-move';
 import type { UseCase } from '../application/use-case';
@@ -61,7 +67,6 @@ import type { BoardState } from '../domain/engine/board/board-state';
 import type { Clock } from '../domain/engine/turn/clock';
 import type { Cloneable } from '../domain/engine/cloneable';
 import type { GameId } from '../domain/shared/game-id';
-import type { GameProgress } from '../domain/progress/game-progress';
 import type { LevelId } from '../domain/progress/level-id';
 import type { GameResult } from '../domain/progress/progress-model';
 import { TopologyId } from '../domain/shared/topology-id';
@@ -110,9 +115,10 @@ export interface RootDrivers {
 }
 
 // The account use cases of the root (#45): `Register` and `Login` behind the `UseCase` port.
+// Each one answers the session and the pending sync of every game (#518).
 interface AccountUseCases {
-  readonly register: UseCase<Credentials, Session>;
-  readonly login: UseCase<Credentials, Session>;
+  readonly register: UseCase<Credentials, SignedIn>;
+  readonly login: UseCase<Credentials, SignedIn>;
 }
 
 // The composition root (layers.md, Q9, S3-06 in #151, issue #162). It is the only place
@@ -180,9 +186,11 @@ interface AccountUseCases {
 // registered game, so a sign-in merges the progress played with no account into the account.
 // With the transport, the secure storage and the local store, it builds `SyncProgress` once
 // through `decorate()` with a `SessionAspect` that clears a refused session, over the session manager, the local repository in its two roles and one
-// `ApiProgressGateway` with the same `ApiDtoMapper`. The `ResultPresenter` of each game session
-// syncs after each save, and the `AccountPresenter` syncs every registered game after a sign-in.
-// A root that lacks one of the three drivers syncs nothing.
+// `ApiProgressGateway` with the same `ApiDtoMapper`. It gives that one decorated use case, with its
+// `SessionAspect`, to `Register` and `Login` with the id of each registered game, and to the
+// `FinishGame` of each game session (#518). Each one hands back the pending sync, and the
+// presenter runs it after it shows the answer. A root that lacks one of the three drivers syncs
+// nothing.
 // The leaderboards (#47, APP-FR-14): with the transport and the secure storage, the root builds
 // one `ApiLeaderboardGateway` with the same `ApiDtoMapper`, and over it and the one
 // `SessionManager` it builds `GetGlobalLeaderboard` and `GetLevelLeaderboard` once, each through
@@ -202,7 +210,9 @@ export class CompositionRoot implements ScreenServices {
   private readonly achievements: UseCase<ListAchievementsRequest, AchievementSummary[]> | undefined;
   private readonly levelList: UseCase<ListLevelsRequest, LevelList> | undefined;
   private readonly texts: Texts = textCatalog[DEFAULT_LANGUAGE];
-  private readonly progressLoad: UseCase<LoadProgressRequest, GameProgress | undefined> | undefined;
+  private readonly progressLoad:
+    | UseCase<LoadProgressRequest, ProgressSummary | undefined>
+    | undefined;
   private readonly account: AccountUseCases | undefined;
   private readonly sync: UseCase<SyncProgressRequest, void> | undefined;
   private readonly leaderboards: LeaderboardBoards | undefined;
@@ -253,6 +263,14 @@ export class CompositionRoot implements ScreenServices {
         ? undefined
         : this.decorate(new LoadProgress(this.progress), 'LoadProgress');
     const mapper = new ApiDtoMapper();
+    this.sync =
+      drivers.api === undefined || sessions === undefined || local === undefined
+        ? undefined
+        : this.decorate(
+            new SyncProgress(sessions, local, local, new ApiProgressGateway(drivers.api, mapper)),
+            'SyncProgress',
+            [sessionAspect(sessions, 'optional')],
+          );
     this.account =
       drivers.api === undefined || sessions === undefined
         ? undefined
@@ -262,14 +280,9 @@ export class CompositionRoot implements ScreenServices {
             mapper,
             (useCase, name) => this.decorate(useCase, name),
             local === undefined ? undefined : { anonymous: local, gameIds: this.allGameIds() },
-          );
-    this.sync =
-      drivers.api === undefined || sessions === undefined || local === undefined
-        ? undefined
-        : this.decorate(
-            new SyncProgress(sessions, local, local, new ApiProgressGateway(drivers.api, mapper)),
-            'SyncProgress',
-            [sessionAspect(sessions, 'optional')],
+            this.sync === undefined
+              ? undefined
+              : { syncProgress: this.sync, gameIds: this.allGameIds() },
           );
     this.leaderboards =
       drivers.api === undefined || sessions === undefined
@@ -349,18 +362,25 @@ export class CompositionRoot implements ScreenServices {
   // names the game (#410), so each call gives the same use case for every game. A root with
   // no local store does not offer it, so it throws a RangeError, as for a board figure that
   // it does not offer.
-  loadProgress(): UseCase<LoadProgressRequest, GameProgress | undefined> {
+  loadProgress(): UseCase<LoadProgressRequest, ProgressSummary | undefined> {
     if (this.progressLoad === undefined) {
       throw new RangeError('The root has no local store, so it loads no progress.');
     }
     return this.progressLoad;
   }
 
-  // The presenter of the home screen and of the game selector map of the board figure `figure`,
-  // by default the hexagon (#169, #411). It holds the ids of the registry of that figure,
-  // the board figures of the root and the saved progress `saved` of the games, by default none.
-  homePresenter(figure: TopologyId = TopologyId.hex, saved: SavedProgresses = []): HomePresenter {
-    return new HomePresenter(this.registry(figure).gameIds(), this.figures(), this.texts, saved);
+  // A new presenter of the home screen and of the game selector map of the board figure
+  // `figure`, by default the hexagon (#169, #411). It holds the ids of the registry of that
+  // figure, the board figures of the root and the one `LoadProgress` of the root, which it calls
+  // when the map opens (#519). A root with no local store gives it no `LoadProgress`, so the
+  // home screen still opens and the map shows no record.
+  homePresenter(figure: TopologyId = TopologyId.hex): HomePresenter {
+    return new HomePresenter(
+      this.registry(figure).gameIds(),
+      this.figures(),
+      this.texts,
+      this.progressLoad,
+    );
   }
 
   // The ids of the registered games of the board figure `figure`, in the order of its registry.
@@ -399,27 +419,15 @@ export class CompositionRoot implements ScreenServices {
   // so two sessions of one game on one figure share its running game. It also takes the state
   // mapper and the move mapper (#405) of the registry entry. The session also holds the screen
   // parts of the registry entry. Its `ResultPresenter` hears the end of each game of the
-  // `GamePresenter` (#180): it saves the result with `saveProgressOf()` of the game and finds
-  // the next level with `listLevels()`. A root with no local store throws a RangeError for both,
-  // and the presenter shows the text of the failure. An id that the registry of the figure does
-  // not hold throws a RangeError.
+  // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). An id that the registry
+  // of the figure does not hold throws a RangeError.
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
     const { screen } = this.registry(figure).gameOf(gameId);
     const { startGame, applyMove, undoMove, redoMove, saveProgressOf } = this.gameUseCases(
       gameId,
       figure,
     );
-    const sync = this.sync;
-    const result = new ResultPresenter(
-      gameId,
-      figure,
-      {
-        saveProgressOf,
-        listLevels: () => this.listLevels(),
-        ...(sync === undefined ? {} : { syncProgress: () => sync }),
-      },
-      this.texts,
-    );
+    const result = new ResultPresenter(this.finishGame(gameId, figure, saveProgressOf), this.texts);
     return {
       presenter: new GamePresenter(
         startGame,
@@ -440,18 +448,12 @@ export class CompositionRoot implements ScreenServices {
   }
 
   // A new presenter of the account screen over `Register` and `Login` of the root (#45).
-  // With `SyncProgress`, it syncs the progress of every registered game after a sign-in (#46).
   // A root with no transport or no secure storage among its drivers throws a RangeError.
   accountPresenter(): AccountPresenter {
     if (this.account === undefined) {
       throw new RangeError('The root has no backend or no secure store, so it signs no player in.');
     }
-    return new AccountPresenter(
-      this.account.register,
-      this.account.login,
-      this.texts,
-      this.sync === undefined ? undefined : { syncProgress: this.sync, gameIds: this.allGameIds() },
-    );
+    return new AccountPresenter(this.account.register, this.account.login, this.texts);
   }
 
   // A new presenter of the leaderboard screen of the game `gameId` (#47): the board of the level
@@ -468,6 +470,30 @@ export class CompositionRoot implements ScreenServices {
       this.leaderboards,
       levelId === undefined ? { gameId } : { gameId, levelId },
       this.texts,
+    );
+  }
+
+  // `FinishGame` of the game `gameId` on the board figure `figure`, through `decorate()` (#518).
+  // It saves through `saveProgressOf` of the game, lists the levels through `listLevels()` and
+  // syncs through the one decorated `SyncProgress`. The registry entry says whether the game has
+  // levels. A root with no local store throws its RangeError from `saveProgressOf` and
+  // `listLevels()` at each call, so `FinishGame` answers `save-failed` and `list-failed`.
+  private finishGame(
+    gameId: GameId,
+    figure: TopologyId,
+    saveProgressOf: GameUseCases['saveProgressOf'],
+  ): UseCase<FinishGameRequest, FinishedGame> {
+    const listLevels: UseCase<ListLevelsRequest, LevelList> = {
+      execute: (request) => this.listLevels().execute(request),
+    };
+    return this.decorate(
+      new FinishGame(
+        { gameId, figure, hasLevels: this.hasLevels(figure, gameId) },
+        saveProgressOf,
+        listLevels,
+        this.sync,
+      ),
+      'FinishGame',
     );
   }
 
@@ -565,18 +591,20 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
 // `Register` and `Login` over one gateway of the transport `api` with `mapper` and the one session
 // store `session` of the root, each through `decorate` (#45). The two use cases share both, so the
 // app keeps one session. With `merge`, each sign-in merges the anonymous progress of every game
-// into the progress of the user (#46).
+// into the progress of the user (#46). With `sync`, each answer holds the pending sync of every
+// game (#518).
 function accountUseCases(
   api: AccountApi,
   session: SessionStore,
   mapper: ApiDtoMapper,
   decorate: Decorate,
   merge: AnonymousMerge | undefined,
+  sync: SignInSync | undefined,
 ): AccountUseCases {
   const accounts = new ApiAccountGateway(api, mapper);
   return {
-    register: decorate(new Register(accounts, session, merge), 'Register'),
-    login: decorate(new Login(accounts, session, merge), 'Login'),
+    register: decorate(new Register(accounts, session, merge, sync), 'Register'),
+    login: decorate(new Login(accounts, session, merge, sync), 'Login'),
   };
 }
 

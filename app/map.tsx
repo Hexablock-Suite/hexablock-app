@@ -11,10 +11,9 @@ import { column, palette, serif, space, type WorldTone } from '../src/infrastruc
 import {
   useFigureShapes,
   useGameLevels,
+  useGameSelector,
   useGameTones,
-  useHomePresenter,
   useRouteFigure,
-  useSavedProgresses,
   type RouteFigure,
 } from '../src/infrastructure/ui/use-home-presenter';
 import { LipButton, WoodSign } from '../src/infrastructure/ui/wood';
@@ -34,14 +33,14 @@ const STONE = 84;
 export default function GameSelectorScreen() {
   const figure = useRouteFigure();
   if (figure === undefined) return <Redirect href="/" />;
-  return <GameSelector figure={figure} />;
+  return <GameSelector key={figure.param} figure={figure} />;
 }
 
 // The map of the games of the board figure `figure`. It renders before the saved progress
-// arrives, and the hook of the map re-renders it with the records (#181).
+// arrives, and the hook of the map re-renders it with the records (#181, #519).
+// The route gives the map a new key for each figure, so a new figure gets a new presenter.
 function GameSelector({ figure }: { readonly figure: RouteFigure }) {
-  const saved = useSavedProgresses(figure.figure);
-  const view = useHomePresenter(figure.figure, saved).gameSelector();
+  const view = useGameSelector(figure.figure);
   const toneOf = useGameTones(figure.figure);
   const hasLevels = useGameLevels(figure.figure);
   const stone = useFigureShapes()(figure.param, STONE);

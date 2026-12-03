@@ -59,6 +59,13 @@ function rowsOf(result: Result<LevelList>): Row[] | string {
   return result.ok ? result.value.levels.map(rowOf) : result.error.code;
 }
 
+// Each level of a success with whether it offers its leaderboard (LEA-05), or the code of a failure.
+function offersOf(result: Result<LevelList>): [string, boolean][] | string {
+  return result.ok
+    ? result.value.levels.map((summary) => [delivered(summary.levelId), summary.offersLeaderboard])
+    : result.error.code;
+}
+
 // The text of each unavailable level of a success (#307), or the code of a failure.
 function unavailableOf(result: Result<LevelList>): string[] | string {
   return result.ok
@@ -133,6 +140,34 @@ describe('ListLevels', () => {
       { level: 'fit-02', status: 'open' },
       ...later.map((level) => ({ level, status: 'locked' })),
     ]);
+  });
+
+  // LEA-05 (#576): `ListLevels` decides which level offers its leaderboard (APP-FR-14, #47).
+  // Only the completed level offers it. The open level and the locked levels do not.
+  it('should_offer_the_leaderboard_only_for_the_completed_levels_when_the_levels_are_listed', async () => {
+    const { list, save } = fitUseCases();
+    const later = await laterFitIds();
+
+    await save.execute(fitPlay(4, 30_000));
+    const result = await list.execute(onHex);
+
+    expect(offersOf(result)).toEqual([
+      ['fit-01', true],
+      ['fit-02', false],
+      ...later.map((level) => [level, false]),
+    ]);
+  });
+
+  // LEA-05 (#576): a level won with zero stars is completed (D22), so it offers its leaderboard.
+  // Thirteen moves pass every move limit of `fit-01`.
+  it('should_offer_the_leaderboard_when_a_level_was_completed_with_0_stars', async () => {
+    const { list, save } = fitUseCases();
+
+    await save.execute(fitPlay(13, 1000));
+    const result = await list.execute(onHex);
+
+    expect(rowsOf(result)).toContainEqual({ level: 'fit-01', status: 'completed', stars: 0 });
+    expect(offersOf(result)).toContainEqual(['fit-01', true]);
   });
 
   // Done when of issue #168: Fit lists only the levels of the chosen figure (S3-08).

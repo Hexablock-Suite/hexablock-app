@@ -56,16 +56,14 @@ describe('CompositionRoot screens', () => {
     saved.recordScore(ProgressRecord.of({ gameId: LINES, score: Score.of(36) }));
     await saveIn(new LocalProgressRepository(store), saved);
     const services = servicesOver(store);
-    const loaded = await services.loadProgress().execute({ gameId: LINES });
+    const home = services.homePresenter(TopologyId.square);
     const levels = services.levelSelectorPresenter(FIT, TopologyId.hex);
     const achievements = services.achievementsPresenter();
     const session = services.gameSession(LINES, TopologyId.square);
 
+    await home.onOpen();
     await levels.onOpen();
     await achievements.onOpen();
-    const home = services.homePresenter(TopologyId.square, [
-      [LINES, loaded.ok ? loaded.value : undefined],
-    ]);
 
     expect(home).toBeInstanceOf(HomePresenter);
     expect(home.gameSelector().games[0]).toEqual({

@@ -74,16 +74,17 @@
         </title>
         <desc id="ucaccount-desc">
           Class diagram of layer 2 showing the use cases Register, Login and UpdateSettings, each
-          implementing the UseCase input port with its binding. Register and Login use the
-          AccountGateway and SessionStore output ports, UpdateSettings uses the SettingsStore output
-          port, and AccountGateway returns Session values and rejects with an AccountFailure that
-          carries a failure code. Session keeps its token and user id private: a use case asks
-          owner() for the ProgressOwner of the account, and an adapter of the edge receives both
-          with deliverTo() (#520). Register and Login also keep an optional AnonymousMerge, so a
-          sign-in merges the progress played with no account into its user (#46). SessionStore also
-          gives owner(), the user id of the last signed-in player, and clears the token:
-          SessionAspect of view 3.1 calls clear() when the backend refuses the token, and the owner
-          stays (#46, #481, decision 66).
+          implementing the UseCase input port with its binding. Register and Login answer SignedIn
+          (#518). Register and Login use the AccountGateway and SessionStore output ports,
+          UpdateSettings uses the SettingsStore output port, and AccountGateway returns Session
+          values and rejects with an AccountFailure that carries a failure code. Session keeps its
+          token and user id private: a use case asks owner() for the ProgressOwner of the account,
+          and an adapter of the edge receives both with deliverTo() (#520). Register and Login also
+          keep an optional AnonymousMerge, so a sign-in merges the progress played with no account
+          into its user (#46). They also keep an optional SignInSync, and their answer SignedIn
+          holds the pending sync of every game (#518). SessionStore also gives owner(), the user id
+          of the last signed-in player, and clears the token: SessionAspect of view 3.1 calls
+          clear() when the backend refuses the token, and the owner stays (#46, #481, decision 66).
         </desc>
         <defs>
           <marker
@@ -167,7 +168,7 @@
           x="48"
           y="64"
           width="576"
-          height="228"
+          height="244"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -190,7 +191,7 @@
           x="704"
           y="64"
           width="272"
-          height="228"
+          height="244"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -236,7 +237,7 @@
         <!-- Register keeps the SessionStore it receives as session: use with role and multiplicity (decision 23) -->
         <line
           x1="280"
-          y1="276"
+          y1="292"
           x2="280"
           y2="356"
           stroke="#5b6873"
@@ -246,7 +247,7 @@
         <!-- Login keeps the SessionStore it receives as session: use with role and multiplicity (decision 23) -->
         <line
           x1="432"
-          y1="276"
+          y1="292"
           x2="432"
           y2="356"
           stroke="#5b6873"
@@ -255,7 +256,7 @@
         />
         <!-- Register keeps the AccountGateway it receives as accounts: use with role and multiplicity (decision 23) -->
         <path
-          d="M112 276 V532 Q112 540 120 540 H152"
+          d="M112 292 V532 Q112 540 120 540 H152"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -263,7 +264,7 @@
         />
         <!-- Login keeps the AccountGateway it receives as accounts: use with role and multiplicity (decision 23) -->
         <path
-          d="M560 276 V516 Q560 524 552 524 H496"
+          d="M560 292 V516 Q560 524 552 524 H496"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -371,7 +372,7 @@
           x="64"
           y="120"
           width="240"
-          height="156"
+          height="172"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -420,12 +421,15 @@
         <text x="80" y="228" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - merge: AnonymousMerge [0..1]
         </text>
-        <line x1="64" y1="236" x2="304" y2="236" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="244" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - sync: SignInSync [0..1]
+        </text>
+        <line x1="64" y1="252" x2="304" y2="252" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: Credentials):
         </text>
-        <text x="96" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;Session&gt;&gt;
+        <text x="96" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;Result&lt;SignedIn&gt;&gt;
         </text>
 
         <!-- Class: Login (focal, use case) -->
@@ -433,7 +437,7 @@
           x="368"
           y="120"
           width="240"
-          height="156"
+          height="172"
           rx="6"
           fill="rgba(15,111,116,0.05)"
           stroke="#0f6f74"
@@ -484,12 +488,15 @@
         <text x="384" y="228" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - merge: AnonymousMerge [0..1]
         </text>
-        <line x1="368" y1="236" x2="608" y2="236" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="384" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="384" y="244" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - sync: SignInSync [0..1]
+        </text>
+        <line x1="368" y1="252" x2="608" y2="252" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <text x="384" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: Credentials):
         </text>
-        <text x="400" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;Session&gt;&gt;
+        <text x="400" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;Result&lt;SignedIn&gt;&gt;
         </text>
 
         <!-- Class: UpdateSettings (use case) -->
@@ -738,12 +745,12 @@
         <line x1="80" y1="120" x2="80" y2="104" stroke="#17212a" stroke-width="1" />
         <circle cx="80" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text x="91" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          UseCase‹Credentials, Session›
+          UseCase‹Credentials, SignedIn›
         </text>
         <line x1="384" y1="120" x2="384" y2="104" stroke="#17212a" stroke-width="1" />
         <circle cx="384" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text x="395" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          UseCase‹Credentials, Session›
+          UseCase‹Credentials, SignedIn›
         </text>
         <line x1="736" y1="120" x2="736" y2="104" stroke="#17212a" stroke-width="1" />
         <circle cx="736" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
@@ -847,7 +854,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           merges the progress played with no account into its user, locally and before any request
-          (decision 66).
+          (decision 66). Since #518 both answer SignedIn, with the pending sync of their SignInSync.
         </text>
         <!-- Legend -->
         <line x1="24" y1="812" x2="1016" y2="812" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />

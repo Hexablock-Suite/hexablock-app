@@ -58,15 +58,16 @@ function wonFit(stars: number, ...levelIds: string[]): GameProgress {
   return progress;
 }
 
-// What the device shows of the first two Fit levels of the hexagon: the stars that
-// `LoadProgress` gives for each, and the stars of each in the list of `ListLevels`.
+// What the device shows of Hexa Fit: whether `LoadProgress` reads a saved progress, and the
+// stars of the first two levels of the hexagon in the list of `ListLevels`. Since #519
+// `LoadProgress` answers a read record with the high score only, and a Fit progress has none.
 async function shown(on: ReturnType<typeof device>) {
   const loaded = valueOf(await on.loadProgress.execute({ gameId: FIT }));
   const listed = valueOf(await on.listLevels.execute({ gameId: FIT, figure: TopologyId.hex }));
   const starsIn = (stars: Stars | undefined) =>
     stars === undefined ? undefined : delivered(stars);
   return {
-    loaded: ['fit-01', 'fit-02'].map((id) => starsIn(loaded?.starsOf(LevelId.of(id)))),
+    loaded: loaded !== undefined,
     listed: listed.levels.slice(0, 2).map(({ stars }) => starsIn(stars)),
   };
 }
@@ -80,7 +81,7 @@ describe('the progress that a signed-in user sees', () => {
 
     const answer = await shown(on);
 
-    expect(answer).toEqual({ loaded: [3, undefined], listed: [3, undefined] });
+    expect(answer).toEqual({ loaded: true, listed: [3, undefined] });
   });
 
   // The key of the user holds progress before the anonymous space gets any, so no merge runs.
@@ -92,7 +93,7 @@ describe('the progress that a signed-in user sees', () => {
 
     const answer = await shown(on);
 
-    expect(answer).toEqual({ loaded: [1, undefined], listed: [1, undefined] });
+    expect(answer).toEqual({ loaded: true, listed: [1, undefined] });
   });
 
   it('should_show_only_its_own_progress_when_a_second_account_reads', async () => {
@@ -103,7 +104,7 @@ describe('the progress that a signed-in user sees', () => {
     await on.sessions.write(GRACE);
     const answer = await shown(on);
 
-    expect(answer).toEqual({ loaded: [undefined, undefined], listed: [undefined, undefined] });
+    expect(answer).toEqual({ loaded: false, listed: [undefined, undefined] });
   });
 
   // A refused token clears the session: the token goes, and the user stays the owner.
@@ -115,7 +116,7 @@ describe('the progress that a signed-in user sees', () => {
     await on.sessions.clear();
     const answer = await shown(on);
 
-    expect(answer).toEqual({ loaded: [2, undefined], listed: [2, undefined] });
+    expect(answer).toEqual({ loaded: true, listed: [2, undefined] });
     await expect(on.sessions.read()).resolves.toBeUndefined();
   });
 });

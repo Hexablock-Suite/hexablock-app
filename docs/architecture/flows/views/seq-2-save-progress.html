@@ -76,21 +76,25 @@
         </title>
         <desc id="seqsave-desc">
           Sequence diagram of one saved result and of the sync after it (#46, D27, decision 66).
-          ResultPresenter in layer 3 builds the GameResult and calls execute() on SaveProgress in
-          layer 2. SaveProgress asks LocalProgressRepository for the owner, which it reads from
-          SessionManager, then calls update() with the owner, the game id and a change. In the queue
-          of the key, the repository loads the progress, calls the change, which records the result
-          with IProgressModel, and saves it. ResultPresenter shows VictoryScreen, then calls
-          execute() on SyncProgress. SyncProgress reads the session. With no session it returns and
-          sends nothing. Otherwise the session gives its owner with owner() (#520): SyncProgress
-          calls mergeAnonymousInto() on the repository, which merges any anonymous progress with
-          mergeWith(), saves it and forgets the anonymous key, and then loads the progress of the
-          owner. It calls sync() on ApiProgressGateway with withTimedResultsOnly() of the progress,
-          a new progress with only the level results that hold a time (#574). The gateway maps it
-          with ApiDtoMapper and calls syncProgress() on ApiClient, which sends POST /v1/progress to
-          ProgressController of hexablock-api. The answer goes back as a GameProgress. SyncProgress
-          calls update(), and its change merges the answer into the stored progress with
-          mergeWith(); the repository saves it, and SyncProgress returns a Result with no value.
+          ResultPresenter in layer 3 makes two found calls (#518). The first one calls execute() on
+          FinishGame in layer 2 with the response of the move that ends the game. FinishGame builds
+          the GameResult and calls execute() on SaveProgress. SaveProgress asks
+          LocalProgressRepository for the owner, which it reads from SessionManager, then calls
+          update() with the owner, the game id and a change. In the queue of the key, the repository
+          loads the progress, calls the change, which records the result with IProgressModel, and
+          saves it. FinishGame answers FinishedGame with the pending sync. ResultPresenter shows
+          VictoryScreen, then runs the pending sync, which calls execute() on SyncProgress.
+          SyncProgress reads the session. With no session it returns and sends nothing. Otherwise
+          the session gives its owner with owner() (#520): SyncProgress calls mergeAnonymousInto()
+          on the repository, which merges any anonymous progress with mergeWith(), saves it and
+          forgets the anonymous key, and then loads the progress of the owner. It calls sync() on
+          ApiProgressGateway with withTimedResultsOnly() of the progress, a new progress with only
+          the level results that hold a time (#574). The gateway maps it with ApiDtoMapper and calls
+          syncProgress() on ApiClient, which sends POST /v1/progress to ProgressController of
+          hexablock-api. The answer goes back as a GameProgress. SyncProgress calls update(), and
+          its change merges the answer into the stored progress with mergeWith(); the repository
+          saves it, and SyncProgress returns a Result with no value. The pending sync answers a
+          success or session-expired.
         </desc>
         <defs>
           <marker
@@ -129,28 +133,28 @@
         </defs>
         <rect width="100%" height="100%" fill="#f3f5f6" />
         <!-- Lifeline headers: each names its object, its class and its layer -->
-        <!-- Lifeline: presenter : ResultPresenter -->
+        <!-- Lifeline: finishGame : FinishGame (#518); ResultPresenter makes the two found calls -->
         <rect
           x="10"
           y="24"
           width="124"
           height="64"
           rx="6"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#efe7f8"
+          stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
         <text
           x="72"
           y="38"
-          fill="#1d4ed8"
+          fill="#7e22ce"
           font-size="7"
           font-weight="500"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
-          LAYER 3
+          LAYER 2
         </text>
         <text
           x="72"
@@ -160,7 +164,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          presenter :
+          finishGame :
         </text>
         <text
           x="72"
@@ -171,7 +175,17 @@
           font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
-          ResultPresenter
+          FinishGame
+        </text>
+        <text
+          x="72"
+          y="80"
+          fill="#5b6873"
+          font-size="7.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          implements UseCase
         </text>
         <!-- Lifeline: saveProgress : SaveProgress -->
         <rect
@@ -831,7 +845,16 @@
           x="68"
           y="102"
           width="8"
-          height="1388"
+          height="424"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <rect
+          x="68"
+          y="548"
+          width="8"
+          height="942"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
@@ -1089,7 +1112,7 @@
           stroke-width="1"
           marker-end="url(#seqsave-call)"
         />
-        <rect x="10.0" y="102" width="161.0" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="10.0" y="102" width="150.4" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="14"
           y="112"
@@ -1098,7 +1121,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
         >
-          onFinish(response: MoveResult)
+          execute(request: MoveResult)
         </text>
         <path
           d="M76 146 H104 V160 H84"
@@ -1355,22 +1378,49 @@
         >
           Result&lt;void&gt;
         </text>
-        <path
-          d="M76 526 H104 V540 H84"
-          fill="none"
+        <!-- FinishGame answers FinishedGame to ResultPresenter, which shows VictoryScreen first (#518) -->
+        <line
+          x1="68"
+          y1="526"
+          x2="8"
+          y2="526"
+          stroke="#5b6873"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+          marker-end="url(#seqsave-reply)"
+        />
+        <rect x="10.0" y="512" width="198.6" height="13" rx="2" fill="#f3f5f6" />
+        <text
+          x="14"
+          y="522"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          FinishedGame · with the pending sync
+        </text>
+        <!-- ResultPresenter runs the pending sync after VictoryScreen shows: found call (#46, #518) -->
+        <circle cx="8" cy="548" r="3" fill="#17212a" />
+        <line
+          x1="8"
+          y1="548"
+          x2="68"
+          y2="548"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#seqsave-call)"
         />
-        <rect x="106" y="526" width="105.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="10.0" y="534" width="177.2" height="13" rx="2" fill="#f3f5f6" />
         <text
-          x="110"
-          y="536"
+          x="14"
+          y="544"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
         >
-          shows VictoryScreen
+          sync() · after VictoryScreen shows
         </text>
         <line
           x1="76"
@@ -1941,7 +1991,7 @@
           stroke-dasharray="4,3"
           marker-end="url(#seqsave-reply)"
         />
-        <rect x="10.0" y="1472" width="120.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="10.0" y="1472" width="214.8" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="14"
           y="1482"
@@ -1950,7 +2000,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
         >
-          Promise&lt;void&gt; resolves
+          Result&lt;void&gt; · success or session-expired
         </text>
         <!-- Footnote -->
         <text
@@ -1983,8 +2033,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           update() runs load, change and save in one queue per key, so a save during the request of
-          a sync loses nothing. After a save, ResultPresenter shows the result, then calls
-          SyncProgress: no screen waits for the network.
+          a sync loses nothing. After a save, FinishGame hands back the pending sync, and
+          ResultPresenter shows the result, then runs it: no screen waits for the network (#518).
         </text>
         <text
           x="24"
@@ -2016,8 +2066,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           No answer gives backend-unreachable, any other failure sync-failed, and the local progress
-          keeps every saved result. The sign-in of flow 5 also runs SyncProgress for each registered
-          game (decision 66).
+          keeps every saved result. The answer of the sign-in of flow 5 also holds the pending sync
+          of each registered game (decision 66, #518).
         </text>
         <!-- Legend -->
         <line
@@ -2164,7 +2214,7 @@
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Found call · from GamePresenter
+          Found call · from ResultPresenter
         </text>
         <rect
           x="24"

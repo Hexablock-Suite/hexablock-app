@@ -99,7 +99,6 @@
           "types": [
             "GeneratorState",
             "RandomSource",
-            "PieceDraw",
             "IRandomSeeded",
             "Mulberry32Random",
             "RandomDraw",
@@ -258,22 +257,30 @@
             "UndoMove",
             "RedoMove",
             "StartGameRequest",
-            "MoveResult"
+            "MoveResult",
+            "FinishGame",
+            "FinishGameRequest",
+            "FinishedGame",
+            "NextChoice",
+            "PlayedGame",
+            "SaveProgressOf"
           ]
         },
         {
           "group": "usecases|src/application/progress",
           "types": [
             "LoadProgressRequest",
+            "ProgressSummary",
             "SaveProgress",
             "SyncProgressRequest",
             "SyncProgress",
-            "LoadProgress"
+            "LoadProgress",
+            "PendingSync"
           ]
         },
         {
           "group": "usecases|src/application/account",
-          "types": ["Register", "Login"]
+          "types": ["Register", "Login", "SignInSync", "SignedIn"]
         },
         {
           "group": "usecases|src/application/leaderboard",
@@ -360,6 +367,7 @@
             "FitPayloadView",
             "HomeViewModel",
             "GameSelectorViewModel",
+            "GameSelectorView",
             "FigureChoice",
             "MergePayloadView",
             "AchievementsView",
@@ -381,7 +389,6 @@
             "FitIntent",
             "SortIntent",
             "MergeIntent",
-            "ResultUseCases",
             "ResultViewModel",
             "BundledLevelRepository",
             "LevelGameFactories",
@@ -409,8 +416,6 @@
             "GameEventBus",
             "LevelSelectorView",
             "LeaderboardBoards",
-            "SavedProgresses",
-            "SignInSync",
             "Delivers",
             "LeaderboardRequest",
             "LeaderboardPresenter",
@@ -659,7 +664,6 @@
           "group": "engine|src/domain/engine/random",
           "types": [
             "IRandomSeeded",
-            "PieceDraw",
             "RandomDraw",
             "IPieceSource",
             "FixedListPieceSource",
@@ -805,6 +809,7 @@
             "SyncProgressRequest",
             "LoadProgress",
             "LoadProgressRequest",
+            "ProgressSummary",
             "AnonymousProgress",
             "AchievementCounterRepository",
             "AnonymousMerge",
@@ -814,7 +819,12 @@
             "ListAchievements",
             "Achievement",
             "LeaderboardGateway",
-            "LevelLeaderboardRequest"
+            "LevelLeaderboardRequest",
+            "FinishGame",
+            "NextChoice",
+            "PlayedGame",
+            "SaveProgressOf",
+            "SignInSync"
           ]
         }
       ],
@@ -833,15 +843,11 @@
             "LeaderboardPresenter",
             "GameEventBus",
             "GameEventListener",
-            "AccountPresenter",
             "LevelSelectorPresenter",
             "ApiLeaderboardGateway",
-            "SavedProgresses",
             "MergeMoveMapper",
             "ResultPresenter",
             "SlideWay",
-            "SignInSync",
-            "ResultUseCases",
             "ApiLevelRepository",
             "CombinedLevelRepository",
             "Delivers",
@@ -956,7 +962,6 @@
             "BoardBuilder",
             "BoardState",
             "GeometryFactory",
-            "PieceDraw",
             "IScoringPolicy",
             "ILevelBuilder",
             "BoardSnapshot",
@@ -1111,7 +1116,13 @@
             "RedoMove",
             "UndoMove",
             "StartGame",
-            "StartGameRequest"
+            "StartGameRequest",
+            "FinishGame",
+            "FinishGameRequest",
+            "FinishedGame",
+            "NextChoice",
+            "PlayedGame",
+            "SaveProgressOf"
           ]
         },
         {
@@ -1120,13 +1131,15 @@
             "SyncProgressRequest",
             "SaveProgress",
             "LoadProgressRequest",
+            "ProgressSummary",
             "LoadProgress",
-            "SyncProgress"
+            "SyncProgress",
+            "PendingSync"
           ]
         },
         {
           "group": "usecases|src/application/account",
-          "types": ["Register", "Login"]
+          "types": ["Register", "Login", "SignInSync", "SignedIn"]
         },
         {
           "group": "usecases|src/application/leaderboard",
@@ -1206,9 +1219,7 @@
             "LeaderboardBoards",
             "LevelSelectorPresenter",
             "GameEndListener",
-            "SignInSync",
             "LeaderboardPresenter",
-            "ResultUseCases",
             "ApiProgressGateway",
             "ApiLevelRepository",
             "ApiLeaderboardGateway",
@@ -1267,8 +1278,7 @@
             "Moves",
             "Score",
             "Stars",
-            "AchievementCount",
-            "GameResult"
+            "AchievementCount"
           ]
         },
         {
@@ -1318,7 +1328,6 @@
             "Credentials",
             "AccountFailure",
             "ListLevelsRequest",
-            "SyncProgressRequest",
             "LevelList",
             "ProgressOwner",
             "FailureCode",
@@ -1326,15 +1335,20 @@
             "AnonymousProgress",
             "Leaderboard",
             "LeaderboardRow",
-            "SyncProgress",
             "AchievementCounterRepository",
             "LevelLeaderboardRequest",
             "LevelSummary",
+            "ProgressSummary",
             "SyncFailure",
             "LeaderboardGateway",
             "LeaderboardFailure",
             "ProgressGateway",
-            "LeaderboardRecord"
+            "LeaderboardRecord",
+            "FinishGameRequest",
+            "FinishedGame",
+            "NextChoice",
+            "PendingSync",
+            "SignedIn"
           ]
         }
       ],
@@ -1362,6 +1376,7 @@
             "FigureChoice",
             "GameEndListener",
             "GameSelectorViewModel",
+            "GameSelectorView",
             "HomeViewModel",
             "FitPayloadView",
             "GameView",
@@ -1384,7 +1399,6 @@
             "SortIntent",
             "MergeIntent",
             "LevelFile",
-            "ResultUseCases",
             "ResultViewModel",
             "ResultView",
             "AccountViewModel",
@@ -1407,14 +1421,12 @@
             "GameEventListener",
             "UnavailableSection",
             "LeaderboardPresenter",
-            "SavedProgresses",
             "LevelChoice",
             "LeaderboardView",
             "JsonObject",
             "LevelSelectorView",
             "Delivers",
             "LeaderboardBoards",
-            "SignInSync",
             "LeaderboardRequest",
             "GameEventBus",
             "LinesStateMapper",
@@ -1553,6 +1565,7 @@
             "GameEventPublisher",
             "Logger",
             "LoadProgressRequest",
+            "ProgressSummary",
             "ApplyMoveRequest",
             "UndoMoveRequest",
             "RedoMoveRequest",
@@ -1581,7 +1594,11 @@
             "UseCase",
             "MoveResult",
             "ListLevels",
-            "StartGame"
+            "StartGame",
+            "FinishGame",
+            "FinishGameRequest",
+            "FinishedGame",
+            "SignInSync"
           ]
         }
       ],
@@ -1629,7 +1646,6 @@
             "ApiProgressGateway",
             "AchievementsPresenter",
             "ScreenPoint",
-            "SavedProgresses",
             "LocalAchievementCounterRepository",
             "SortCellView",
             "LeaderboardRowView",
@@ -1642,6 +1658,7 @@
             "AchievementsViewModel",
             "GamePresenter",
             "GameSelectorViewModel",
+            "GameSelectorView",
             "LeaderboardViewModel",
             "LevelChoice",
             "LevelSelectorViewModel",
