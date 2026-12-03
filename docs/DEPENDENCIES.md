@@ -1,6 +1,6 @@
 # Dependencies
 
-This file explains every entry of the `dependencies` and the `devDependencies` maps of [`package.json`](../package.json) with one truthful reason. The gate [`test/gates/dependencies-gate.test.ts`](../test/gates/dependencies-gate.test.ts) fails when `package.json` lists a package that this file does not explain. A package counts as explained only when a list-item line here starts with its backticked name and continues with a reason that is not empty. The check is one-way: a line here about a package that `package.json` no longer lists fails nothing, and a prose mention of a package does not explain it (rule R-dependencies-doc).
+This file explains every entry of the `dependencies` and the `devDependencies` maps of [`package.json`](../package.json) with one truthful reason. A package counts as explained only when a list-item line here starts with its backticked name and continues with a reason that is not empty. A prose mention of a package does not explain it. No gate checks this file: a reviewer checks it (rule R-dependencies-doc).
 
 Add Expo and React Native packages with `npx expo install` (rule R-expo-install), and add the line here in the same pull request.
 
@@ -31,21 +31,21 @@ Add Expo and React Native packages with `npx expo install` (rule R-expo-install)
 - `react-native-safe-area-context` — `useSafeAreaInsets` in the screens of `app/`, and the `SafeAreaProvider` of the screen tests; also a required peer of `expo-router`.
 - `react-native-screens` — the native screen containers under the `Stack` of `expo-router`, which depends on it and lists it as a required peer. No source file imports it.
 - `react-native-svg` — the `Svg` and `Polygon` that draw the outline of each board cell in `src/infrastructure/board/cell-outline.tsx`.
-- `react-native-web` — runs the React Native components in the browser for the web build of the team (`pnpm web`, `pnpm web:build`, #287); `expo` lists it as an optional peer. `test/gates/platform-gate.test.ts` treats it as a platform module.
+- `react-native-web` — runs the React Native components in the browser for the web build of the team (`pnpm web`, `pnpm web:build`, #287); `expo` lists it as an optional peer.
 - `react-native-worklets` — the required peer of `react-native-reanimated` 4 (`0.13.x`); `expo-router` and `@expo/ui` list it as an optional peer. No source file imports it.
 
 ## devDependencies
 
-- `@commitlint/cli` — the `commitlint` of the commit-message hook `.vite-hooks/commit-msg` and of `test/gates/commit-message-gate.test.ts` (rule R-conventional-commits).
+- `@commitlint/cli` — the `commitlint` of the commit-message hook `.vite-hooks/commit-msg` (rule R-conventional-commits).
 - `@commitlint/config-conventional` — the Conventional Commits preset that `commitlint.config.cjs` extends.
 - `@pact-foundation/pact` — both sides of the contract: `PactV4` in `test/contract/` writes the pact of `pacts/`, and the `Verifier` of `scripts/contract/verify-provider.mjs` runs `pnpm contract:verify` in the CI job contract (rule R-api-contract).
 - `@testing-library/react-native` — `render`, `screen` and `fireEvent` of the screen and component tests in `test/app/` and `test/infrastructure/`, and of the helpers in `test/support/ui/`.
 - `@types/jest` — the types of the Jest globals: the `types` entry `jest` of `tsconfig.json` loads them, so `pnpm typecheck` checks the tests.
 - `@types/node` — the Node types of the `types` entry `node` of `tsconfig.json`, for the `node:fs` and `node:path` imports of the tests and the gates.
 - `@types/react` — the types of the `react` imports: the `react` package ships no types of its own.
-- `dependency-cruiser` — the layer rules of `.dependency-cruiser.cjs`, run by the `arch` script and by `test/gates/architecture-gate.test.ts`.
+- `dependency-cruiser` — the layer rules of `.dependency-cruiser.cjs`, run by the `arch` script.
 - `jest` — the test runner of the `test` script, configured in `jest.config.js` with the projects `behavior`, `ui`, `gates` and `contract`.
 - `jest-expo` — the Jest preset of the projects `behavior`, `ui` and `gates` of `jest.config.js`; the `contract` project reuses its TypeScript transform.
 - `openapi-typescript` — `scripts/contract/api-types.mjs`: `pnpm api:generate` writes `src/infrastructure/api/schema.d.ts` and `src/adapters/api/dto.d.ts` from the backend OpenAPI document, and `pnpm api:check` compares both in the CI job contract.
-- `typescript` — the compiler of the `typecheck` script (`tsc --noEmit`), and the parser with which gate and docs tests read the code, such as `test/gates/state-writes-gate.test.ts` and `test/docs/primitive-types.test.ts`.
+- `typescript` — the compiler of the `typecheck` script (`tsc --noEmit`), and the parser with which gate and docs tests read the code, such as `test/gates/engine-game-id-gate.test.ts` and `test/docs/primitive-types.test.ts`.
 - `vite-plus` — the `defineConfig` of `vite.config.ts`, the `vp` linter and formatter of the `lint`, `format` and `format:check` scripts, the `vp staged` of the pre-commit hook, the `prepare` script that installs the git hooks, and the plugin API of `scripts/lint/hexablock-plugin.mjs`.

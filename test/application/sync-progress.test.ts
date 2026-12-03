@@ -17,6 +17,7 @@ import { GameId } from '../../src/domain/shared/game-id';
 import { Moves } from '../../src/domain/shared/moves';
 import { Score } from '../../src/domain/shared/score';
 import { contentOf, sameContent } from '../support/engine/progress-content';
+import { userIdOf, userIdOfOwner } from '../support/application/session-parts';
 
 // Issue #46 (APP-FR-13, D27): `SyncProgress` sends the local progress of one game to the backend
 // through the `ProgressGateway` port and merges the answer into the local progress (DS-12).
@@ -36,6 +37,16 @@ const level = (id: string, stars: number, moves: number, ms: number) =>
     elapsedMs: ElapsedTime.ofMs(ms),
   });
 
+// A level result with no time, as a result saved before #46 can be (SYN-05).
+const untimedLevel = (id: string, stars: number, moves: number) =>
+  ProgressRecord.of({
+    gameId: FIT,
+    score: Score.of(0),
+    levelId: LevelId.of(id),
+    stars: Stars.of(stars),
+    moves: Moves.of(moves),
+  });
+
 function fitWith(...records: ProgressRecord[]): GameProgress {
   const progress = GameProgress.start(FIT);
   for (const record of records) progress.recordLevel(record);
@@ -50,7 +61,7 @@ class MemorySessions implements SessionStore {
     return Promise.resolve(this.session);
   }
   owner(): Promise<string | undefined> {
-    return Promise.resolve(this.session?.userId);
+    return Promise.resolve(this.session === undefined ? undefined : userIdOf(this.session));
   }
   write(session: Session): Promise<void> {
     this.session = session;
@@ -75,7 +86,7 @@ class TwoSpaces implements ProgressRepository, AnonymousProgress {
     return Promise.resolve(ProgressOwner.anonymous);
   }
   load(owner: ProgressOwner): Promise<GameProgress | undefined> {
-    this.owners.push(owner.userId);
+    this.owners.push(userIdOfOwner(owner));
     return Promise.resolve(this.own.get('fit'));
   }
   update(
@@ -83,7 +94,7 @@ class TwoSpaces implements ProgressRepository, AnonymousProgress {
     _gameId: GameId,
     change: (progress: GameProgress) => void,
   ): Promise<void> {
-    this.owners.push(owner.userId);
+    this.owners.push(userIdOfOwner(owner));
     const stored = this.own.get('fit');
     const progress = stored === undefined ? GameProgress.start(FIT) : fitCopy(stored);
     change(progress);
@@ -156,7 +167,7 @@ describe('SyncProgress', () => {
     expect(result).toEqual({ ok: true, value: undefined });
     expect(gateway.sent).toHaveLength(1);
     expect(gateway.sent[0]?.session).toBe(ADA);
-    expect(spaces.owners).toEqual([ADA.userId, ADA.userId]);
+    expect(spaces.owners).toEqual([userIdOf(ADA), userIdOf(ADA)]);
     expect(sameContent(gateway.sent[0]!.progress, fitWith(level('fit-01', 2, 12, 9000)))).toBe(
       true,
     );
@@ -164,6 +175,66 @@ describe('SyncProgress', () => {
     expect(kept.keeps(level('fit-01', 3, 10, 8000))).toBe(true);
     expect(kept.keeps(level('fit-02', 1, 40, 20000))).toBe(true);
     expect(contentOf(kept).levels).toHaveLength(2);
+  });
+
+  // SYN-02 (DS-4, DS-12): on equal stars, fewer moves win, and the moves come before the time.
+  // So the answer with more moves loses, though its time is shorter.
+  it('should_keep_the_local_level_result_when_the_answer_has_the_same_stars_and_more_moves', async () => {
+    const spaces = new TwoSpaces();
+    spaces.own.set('fit', fitWith(level('fit-01', 2, 12, 9000)));
+    const gateway = new FakeGateway(fitWith(level('fit-01', 2, 15, 5000)));
+
+    const result = await new SyncProgress(new MemorySessions(ADA), spaces, spaces, gateway).execute(
+      { gameId: FIT },
+    );
+
+    expect(result).toEqual({ ok: true, value: undefined });
+    expect(sameContent(spaces.own.get('fit')!, fitWith(level('fit-01', 2, 12, 9000)))).toBe(true);
+  });
+
+  // SYN-02 (DS-4, DS-12): on equal stars and equal moves, less time wins.
+  it('should_keep_the_local_level_result_when_the_answer_has_the_same_stars_and_moves_and_more_time', async () => {
+    const spaces = new TwoSpaces();
+    spaces.own.set('fit', fitWith(level('fit-01', 2, 12, 9000)));
+    const gateway = new FakeGateway(fitWith(level('fit-01', 2, 12, 12000)));
+
+    const result = await new SyncProgress(new MemorySessions(ADA), spaces, spaces, gateway).execute(
+      { gameId: FIT },
+    );
+
+    expect(result).toEqual({ ok: true, value: undefined });
+    expect(sameContent(spaces.own.get('fit')!, fitWith(level('fit-01', 2, 12, 9000)))).toBe(true);
+  });
+
+  // SYN-05 (D27, DS-5): the backend asks for the time of each level result.
+  // A level result with no time is not sent, and the rest of the progress still goes.
+  it('should_leave_a_level_result_with_no_time_out_of_the_sent_progress_when_the_progress_syncs', async () => {
+    const spaces = new TwoSpaces();
+    spaces.own.set('fit', fitWith(untimedLevel('fit-01', 2, 12), level('fit-02', 3, 8, 4000)));
+    const gateway = new FakeGateway();
+
+    const result = await new SyncProgress(new MemorySessions(ADA), spaces, spaces, gateway).execute(
+      { gameId: FIT },
+    );
+
+    expect(result).toEqual({ ok: true, value: undefined });
+    expect(gateway.sent).toHaveLength(1);
+    expect(sameContent(gateway.sent[0]!.progress, fitWith(level('fit-02', 3, 8, 4000)))).toBe(true);
+  });
+
+  // SYN-05: the result with no time stays in the stored progress after the merge of the answer.
+  it('should_keep_that_result_on_the_device_when_the_sync_succeeds', async () => {
+    const spaces = new TwoSpaces();
+    spaces.own.set('fit', fitWith(untimedLevel('fit-01', 2, 12), level('fit-02', 3, 8, 4000)));
+    const gateway = new FakeGateway(fitWith(level('fit-02', 3, 8, 4000)));
+
+    const result = await new SyncProgress(new MemorySessions(ADA), spaces, spaces, gateway).execute(
+      { gameId: FIT },
+    );
+
+    expect(result).toEqual({ ok: true, value: undefined });
+    const kept = fitWith(untimedLevel('fit-01', 2, 12), level('fit-02', 3, 8, 4000));
+    expect(sameContent(spaces.own.get('fit')!, kept)).toBe(true);
   });
 
   // D27: the progress played with no account merges into the first account that signs in.

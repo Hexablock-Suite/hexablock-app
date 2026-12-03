@@ -1,9 +1,10 @@
 import type { GameId } from '../../domain/shared/game-id';
-import { readBoard, type Leaderboard } from '../ports/leaderboard';
+import type { Leaderboard } from '../ports/leaderboard';
 import type { LeaderboardGateway } from '../ports/leaderboard-gateway';
 import type { Result } from '../result';
 import type { SessionStore } from '../ports/session-store';
 import type { UseCase } from '../use-case';
+import { readBoard } from './read-board';
 
 // The request of `GetGlobalLeaderboard`: the game of the board.
 export interface GlobalLeaderboardRequest {

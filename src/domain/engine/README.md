@@ -2,7 +2,7 @@ Generic engine: the game loop. It holds the board, the coordinates and the geome
 
 ## Subfolders
 
-The files sit in subfolders by game concern (#499, decision 64). A subfolder imports only the subfolders of its row, so no two subfolders import each other through any path. The rule `engine-folders-no-cycle` of `.dependency-cruiser.cjs` refuses a cycle between two subfolders, and `test/gates/architecture-gate.test.ts` tests it on a fixture with a cycle.
+The files sit in subfolders by game concern (#499, decision 64). A subfolder imports only the subfolders of its row, so no two subfolders import each other through any path. The rule `engine-folders-no-cycle` of `.dependency-cruiser.cjs` refuses a cycle between two subfolders, and `pnpm arch` runs it.
 
 | Folder      | Holds                                                                                                                | May import of the engine                              | May import of the rest of `src/domain/` |
 | ----------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------- |

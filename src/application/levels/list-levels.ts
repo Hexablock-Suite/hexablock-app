@@ -30,6 +30,8 @@ export interface ListLevelsRequest {
 // - Apart from the levels, the response holds the id of each unavailable level of the game
 //   that `LevelRepository.unavailable()` names (#307). Such a level has no figure, so every
 //   figure of the game names it, and it is in no chain of open levels.
+// - Only a completed level offers its leaderboard (LEA-05, APP-FR-14, #576). A level won
+//   with zero stars is completed, so it offers its leaderboard too.
 // No exception leaves `execute()`. A port that throws gives a `list-failed` failure.
 export class ListLevels implements UseCase<ListLevelsRequest, LevelList> {
   constructor(
@@ -56,6 +58,7 @@ export class ListLevels implements UseCase<ListLevelsRequest, LevelList> {
 
 // One summary per level, in the order of `statuses`, with the status that
 // `LevelStatus.ofFigure()` gives. The stars exist only for a level whose result the progress keeps.
+// Only a completed level offers its leaderboard (LEA-05).
 function summariesOf(
   statuses: readonly (readonly [LevelDefinition, LevelStatus])[],
   progress: GameProgress | undefined,
@@ -63,6 +66,8 @@ function summariesOf(
   return statuses.map(([level, status]) => {
     const levelId = level.levelId();
     const stars = progress?.starsOf(levelId);
-    return stars === undefined ? { levelId, status } : { levelId, status, stars };
+    const offersLeaderboard = status.equals(LevelStatus.completed);
+    const summary = { levelId, status, offersLeaderboard };
+    return stars === undefined ? summary : { ...summary, stars };
   });
 }

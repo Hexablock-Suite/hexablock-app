@@ -1,11 +1,17 @@
 /** @jest-environment node */
-import { HomePresenter } from '../../src/adapters/home-presenter';
+import { HomePresenter, type GameSelectorViewModel } from '../../src/adapters/home-presenter';
+import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import { textCatalog } from '../../src/adapters/texts/text-catalog';
+import { ProgressOwner } from '../../src/application/ports/progress-owner';
+import type { ProgressRepository } from '../../src/application/ports/progress-repository';
+import { LoadProgress } from '../../src/application/progress/load-progress';
 import { GameId } from '../../src/domain/shared/game-id';
 import { GameProgress } from '../../src/domain/progress/game-progress';
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { ProgressRecord } from '../../src/domain/progress/progress-model';
 import { Score } from '../../src/domain/shared/score';
+import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
+import { saveIn } from '../support/adapters/saved-progress';
 
 // Issue #169: `HomePresenter` gives the view models of the home screen and of the game
 // selector map. It takes the ids of the registered games, the board figures of the root
@@ -18,6 +24,15 @@ function gameIds(...ids: string[]): GameId[] {
 }
 
 const FOUR_GAMES = gameIds('hexa-lines', 'hexa-fit', 'hexa-sort', 'hexa-merge');
+const LINES = GameId.of('hexa-lines');
+const MERGE = GameId.of('hexa-merge');
+
+// A progress of `gameId` whose high score has `score` points.
+function highScoreProgress(gameId: GameId, score: number): GameProgress {
+  const progress = GameProgress.start(gameId);
+  progress.recordScore(ProgressRecord.of({ gameId, score: Score.of(score) }));
+  return progress;
+}
 
 // The three board figures of the root, in the order of the figure selector (#171).
 const THREE_FIGURES = [TopologyId.hex, TopologyId.square, TopologyId.triangle];
@@ -154,45 +169,84 @@ describe('HomePresenter', () => {
     );
   });
 
-  // Issue #181: the presenter receives the saved progress of each game from the hook of the
-  // map, and the choice of a game with a high score carries the composed record text.
-  it('should_add_the_record_text_to_a_choice_when_the_saved_progress_keeps_a_high_score', () => {
-    const LINES = GameId.of('hexa-lines');
-    const FIT = GameId.of('hexa-fit');
-    const progress = GameProgress.start(LINES);
-    progress.recordScore(ProgressRecord.of({ gameId: LINES, score: Score.of(36) }));
-    const saved: readonly (readonly [GameId, GameProgress | undefined])[] = [
-      [LINES, progress],
-      [FIT, undefined],
-    ];
+  // Issue #519: the presenter calls `LoadProgress` for each game when the map opens, and the
+  // choice of a game with a high score carries the composed record text. The view sees the map
+  // at once with no record, and again when the loads end. The test runs the real `LoadProgress`
+  // over the real `LocalProgressRepository` on a store in memory.
+  it('should_add_the_record_text_to_a_choice_when_the_map_opens_and_the_saved_progress_keeps_a_high_score', async () => {
+    const repository = new LocalProgressRepository(new InMemoryKeyValueStore());
+    await saveIn(repository, highScoreProgress(LINES, 36));
+    const presenter = new HomePresenter(
+      FOUR_GAMES,
+      THREE_FIGURES,
+      textCatalog.es,
+      new LoadProgress(repository),
+    );
+    const shown: GameSelectorViewModel[] = [];
+    presenter.attach({ show: (model) => shown.push(model) });
 
-    const games = new HomePresenter(FOUR_GAMES, THREE_FIGURES, textCatalog.es, saved).gameSelector()
-      .games;
+    await presenter.onOpen();
 
-    expect(games[0]).toEqual({
+    expect(shown.map(({ games }) => games[0]?.highScore)).toEqual([undefined, 'Récord 36']);
+    expect(shown[1]?.games[0]).toEqual({
       id: 'hexa-lines',
       name: 'Hexa Lines',
       place: 'Estación Línea',
       highScore: 'Récord 36',
     });
-    expect(games[1]).toEqual({ id: 'hexa-fit', name: 'Hexa Fit', place: 'La Colmena' });
+    expect(shown[1]?.games[1]).toEqual({ id: 'hexa-fit', name: 'Hexa Fit', place: 'La Colmena' });
   });
 
   // The record text composes the `map.highScore` text of each language with the score, so
   // both catalogs show it.
-  it('should_compose_the_record_text_of_each_language_when_the_presenter_reads_the_catalog', () => {
-    const LINES = GameId.of('hexa-lines');
-    const progress = GameProgress.start(LINES);
-    progress.recordScore(ProgressRecord.of({ gameId: LINES, score: Score.of(2048) }));
+  it('should_compose_the_record_text_of_each_language_when_the_presenter_reads_the_catalog', async () => {
+    const repository = new LocalProgressRepository(new InMemoryKeyValueStore());
+    await saveIn(repository, highScoreProgress(LINES, 2048));
+    const spanish = new HomePresenter(
+      FOUR_GAMES,
+      THREE_FIGURES,
+      textCatalog.es,
+      new LoadProgress(repository),
+    );
+    const english = new HomePresenter(
+      FOUR_GAMES,
+      THREE_FIGURES,
+      textCatalog.en,
+      new LoadProgress(repository),
+    );
 
-    const spanish = new HomePresenter(FOUR_GAMES, THREE_FIGURES, textCatalog.es, [
-      [LINES, progress],
-    ]).gameSelector().games[0];
-    const english = new HomePresenter(FOUR_GAMES, THREE_FIGURES, textCatalog.en, [
-      [LINES, progress],
-    ]).gameSelector().games[0];
+    await Promise.all([spanish.onOpen(), english.onOpen()]);
 
-    expect(spanish?.highScore).toBe('Récord 2048');
-    expect(english?.highScore).toBe('High score 2048');
+    expect(spanish.gameSelector().games[0]?.highScore).toBe('Récord 2048');
+    expect(english.gameSelector().games[0]?.highScore).toBe('High score 2048');
+  });
+
+  // Issue #519: a failed load of one game shows no record for that game and keeps the record of
+  // every other game. The `LoggingAspect` of the root logs the failure, so the presenter drops it.
+  it('should_show_no_record_text_for_a_game_when_the_load_of_its_progress_fails', async () => {
+    const merge = highScoreProgress(MERGE, 2048);
+    const repository: ProgressRepository = {
+      owner: () => Promise.resolve(ProgressOwner.anonymous),
+      load: (_owner, gameId) =>
+        gameId.equals(LINES)
+          ? Promise.reject(new Error('The store is gone.'))
+          : Promise.resolve(gameId.equals(MERGE) ? merge : undefined),
+      update: () => Promise.resolve(),
+    };
+    const presenter = new HomePresenter(
+      FOUR_GAMES,
+      THREE_FIGURES,
+      textCatalog.es,
+      new LoadProgress(repository),
+    );
+
+    await presenter.onOpen();
+
+    expect(presenter.gameSelector().games.map(({ highScore }) => highScore)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      'Récord 2048',
+    ]);
   });
 });
