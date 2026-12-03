@@ -771,7 +771,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     So a hook or a route asks for these pieces and for no other piece of the root: the root is no service locator (Seemann and van Deursen, ch. 5).
     The rule `only-provider-imports-root` of `.dependency-cruiser.cjs` keeps every other module of `src/` and `app/` from importing the root, and `pnpm arch` fails on such an import.
     The web export reads the ids of its pages from `gameRouteIds()` and `levelRouteIds()` of `src/infrastructure/route-ids.ts`, which list the entries of `registeredGames()` and build no root.
-    Since #581 a driver or an adapter runs no contract suite of its own: the tests of the use cases and of the root check it through its port. `GameEventBus` keeps the contract suite of `GameEventPublisher`, the same suite as the test fake.
+    Since #581 a driver or an adapter runs no contract suite of its own: the tests of the use cases and of the root check it through its port. `GameEventBus` keeps the contract suite of `GameEventPublisher`, the same suite as the test fake. `test/support/contracts/level-repository-contract.ts` keeps only the type `LevelData` of the level doubles.
 19. **`TimedRulesDecorator`.**
     It implements `IGameRules`, wraps an inner `IGameRules` and times the game with a `LevelTimer` that reads the time through `Clock` (rule R-domain-determinism).
     Each reading of `Clock.now()` is a `ClockReading`, and the timer keeps its start and its stop as two `ClockReading` values (#238).
