@@ -94,7 +94,8 @@
           1 (#363): its own object, apart from GameProgress, with a best count and a total, each an
           AchievementCount. SyncProgress (#46) uses SessionStore, ProgressRepository,
           AnonymousProgress and ProgressGateway: the user of the session is the owner, it merges the
-          anonymous progress into that owner with mergeAnonymousInto(), sends the progress through
+          anonymous progress into that owner with mergeAnonymousInto(), sends withTimedResultsOnly()
+          of the progress, with only the level results that hold a time (#574), through
           ProgressGateway, which throws a SyncFailure for a known failure, and merges the answer
           through update().
         </desc>
@@ -269,7 +270,7 @@
 
         <!-- LevelStatus.ofEach() reads the GameProgress it receives as progress: use with role and multiplicity -->
         <path
-          d="M760,1552 V1516"
+          d="M760,1552 V1532"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -395,10 +396,10 @@
           <tspan font-weight="600">*</tspan>
         </text>
 
-        <rect x="764" y="1527" width="70" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="764" y="1536" width="70" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="766"
-          y="1536"
+          y="1545"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1504,7 +1505,7 @@
           x="616"
           y="1276"
           width="336"
-          height="240"
+          height="256"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1594,7 +1595,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + keeps(record: ProgressRecord): boolean
+          + withTimedResultsOnly(): GameProgress
         </text>
         <text
           x="632"
@@ -1603,7 +1604,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + starsOf(levelId: LevelId): Stars [0..1]
+          + keeps(record: ProgressRecord): boolean
         </text>
         <text
           x="632"
@@ -1612,11 +1613,20 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + equals(other: GameProgress): boolean
+          + starsOf(levelId: LevelId): Stars [0..1]
         </text>
         <text
           x="632"
           y="1508"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + equals(other: GameProgress): boolean
+        </text>
+        <text
+          x="632"
+          y="1524"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
