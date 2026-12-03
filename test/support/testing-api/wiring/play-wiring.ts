@@ -7,7 +7,8 @@ import type { GameFactories } from '../../../../src/application/ports/game-facto
 import type { GameRepository } from '../../../../src/application/ports/game-repository';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
-import type { BoardState } from '../../../../src/domain/engine/board/board-state';
+import type { ContinueOffer } from '../../../../src/application/ports/continue-offer';
+import type { BoardState, SnapshotOf } from '../../../../src/domain/engine/board/board-state';
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import type { TopologyId } from '../../../../src/domain/shared/topology-id';
@@ -45,8 +46,12 @@ export function applyMoveOver<
   TCoord,
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
->(games: GameRepository<TCell, TCoord, TMove, TState>, events: GameEventPublisher) {
-  return new ApplyMove(games, events);
+>(
+  games: GameRepository<TCell, TCoord, TMove, TState>,
+  events: GameEventPublisher,
+  offer?: ContinueOffer<SnapshotOf<TState>>,
+) {
+  return new ApplyMove(games, events, offer);
 }
 
 export function undoMoveOver<

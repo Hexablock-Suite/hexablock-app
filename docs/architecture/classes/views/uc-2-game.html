@@ -64,7 +64,7 @@
       <h1>Playing a game: the game use cases</h1>
 
       <svg
-        viewBox="0 0 1040 1268"
+        viewBox="0 0 1040 1284"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucgame-title ucgame-desc"
@@ -76,11 +76,12 @@
           the GameRepository output port, which holds at most one GameEngine; StartGame asks its
           GameFactories output port for the GameFactory of the level of the request and asks that
           GameFactory for the started game, and ApplyMove plays the move on the GameEngine of layer
-          1 and delivers the events that the engine records to the GameEventPublisher port; its
-          MoveResult carries each failed delivery in failedDeliveries; each use case answers with a
-          plain MoveResult, and UndoMove and RedoMove ask the root offersUndo(), canUndo(), undo(),
-          canRedo() and redo(). StartGame also keeps the LevelRepository and ProgressRepository
-          ports, the GameId of its game and its figure, and it answers level-locked for a level that
+          1 and delivers the events that the engine records to the GameEventPublisher port; it asks
+          its ContinueOffer port whether the turn offers to continue (#578); its MoveResult carries
+          each failed delivery in failedDeliveries; each use case answers with a plain MoveResult,
+          and UndoMove and RedoMove ask the root offersUndo(), canUndo(), undo(), canRedo() and
+          redo(). StartGame also keeps the LevelRepository and ProgressRepository ports, the GameId
+          of its game and its figure, and it answers level-locked for a level that
           LevelStatus.ofFigure() gives as locked (#397, #524).
         </desc>
         <defs>
@@ -277,7 +278,7 @@
         />
         <!-- ApplyMove calls GameEngine.tryPlay(): use -->
         <path
-          d="M688 892 V996 Q688 1004 680 1004 H424"
+          d="M688 908 V996 Q688 1004 680 1004 H424"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -609,7 +610,7 @@
           x="632"
           y="752"
           width="328"
-          height="140"
+          height="156"
           rx="6"
           fill="rgba(15,111,116,0.05)"
           stroke="#0f6f74"
@@ -657,12 +658,91 @@
         <text x="648" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - events: GameEventPublisher
         </text>
-        <line x1="632" y1="852" x2="960" y2="852" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="648" y="868" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="648" y="860" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - offer: ContinueOffer&lt;SnapshotOf&lt;TState&gt;&gt;
+        </text>
+        <line x1="632" y1="868" x2="960" y2="868" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <text x="648" y="884" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: ApplyMoveRequest&lt;TMove&gt;):
         </text>
-        <text x="664" y="884" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="664" y="900" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;Result&lt;MoveResult&lt;TCell, TCoord&gt;&gt;&gt;
+        </text>
+
+        <!-- Class: ContinueOffer (interface, output port, #578) -->
+        <rect
+          x="372"
+          y="824"
+          width="196"
+          height="92"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="372" y1="872" x2="568" y2="872" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="470"
+          y="842"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface» «port»
+        </text>
+        <text
+          x="470"
+          y="860"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ContinueOffer
+        </text>
+        <text x="388" y="888" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + isDueIn(photo: TSnapshot):
+        </text>
+        <text x="404" y="904" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          boolean
+        </text>
+        <rect
+          x="506"
+          y="817"
+          width="70"
+          height="14"
+          rx="3"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="541"
+          y="827"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          TSnapshot
+        </text>
+        <!-- ApplyMove keeps the ContinueOffer it receives as offer: use with role and multiplicity (decision 23) -->
+        <line
+          x1="632"
+          y1="864"
+          x2="568"
+          y2="864"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucgame-open)"
+        />
+        <text x="583" y="858" fill="#17212a" font-size="8" font-family="'IBM Plex Mono', monospace">
+          offer
+          <tspan fill="#17212a" font-weight="600">1</tspan>
         </text>
 
         <!-- Class: GameRepository (interface, output port, repository) -->
@@ -1033,19 +1113,29 @@
           and LevelStatus.ofFigure() gives the levels of its figure with their status, as for
           ListLevels (#524).
         </text>
+        <text
+          x="24"
+          y="1152"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          ApplyMove asks its ContinueOffer for the photo before and after a turn (#578). The root
+          gives the one of Hexa Merge; with none, no turn offers.
+        </text>
 
         <!-- Legend -->
         <line
           x1="24"
-          y1="1160"
+          y1="1176"
           x2="1016"
-          y2="1160"
+          y2="1176"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1178"
+          y="1194"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1056,16 +1146,16 @@
 
         <line
           x1="24"
-          y1="1196"
+          y1="1212"
           x2="52"
-          y2="1196"
+          y2="1212"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ucgame-open)"
         />
         <text
           x="60"
-          y="1200"
+          y="1216"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1075,7 +1165,7 @@
 
         <rect
           x="24"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1085,7 +1175,7 @@
         />
         <text
           x="60"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1094,7 +1184,7 @@
         </text>
         <rect
           x="204"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1104,7 +1194,7 @@
         />
         <text
           x="240"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1113,7 +1203,7 @@
         </text>
         <rect
           x="384"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1124,7 +1214,7 @@
         />
         <text
           x="420"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1133,7 +1223,7 @@
         </text>
         <rect
           x="624"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1144,7 +1234,7 @@
         />
         <text
           x="660"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1153,7 +1243,7 @@
         </text>
         <rect
           x="820"
-          y="1216"
+          y="1232"
           width="28"
           height="12"
           rx="2"
@@ -1163,7 +1253,7 @@
         />
         <text
           x="856"
-          y="1225"
+          y="1241"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1171,11 +1261,11 @@
           Teal · focal class
         </text>
 
-        <line x1="24" y1="1242" x2="40" y2="1242" stroke="#17212a" stroke-width="1" />
-        <circle cx="45" cy="1242" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="24" y1="1258" x2="40" y2="1258" stroke="#17212a" stroke-width="1" />
+        <circle cx="45" cy="1258" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="60"
-          y="1245"
+          y="1261"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1184,7 +1274,7 @@
         </text>
         <rect
           x="384"
-          y="1236"
+          y="1252"
           width="28"
           height="12"
           rx="2"
@@ -1195,7 +1285,7 @@
         />
         <text
           x="420"
-          y="1245"
+          y="1261"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
