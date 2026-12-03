@@ -14,6 +14,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Added
 
+- Section 12 of `docs/REQUIREMENTS.md` has an «ID» column and one row for each clearing and score rule of Hexa Lines, LIN-09 to LIN-15, and `test/application/lines-business-rules.test.ts` tests them through `ApplyMove`, with one case for each hex axis ([#559](https://github.com/Hexablock-Suite/hexablock-app/issues/559)).
 - The README shows a badge for the types of tests and one for the license, and one code fragment under each SOLID principle, copied from its linked file ([#552](https://github.com/Hexablock-Suite/hexablock-app/issues/552)).
 - The `verify` job builds the Android bundle with `pnpm exec expo export --platform android` after `pnpm verify`, so an import that only Node has fails CI; a web build does not catch it. `docs/ROADMAP.md` records that Sprint 3 has no `v0.3.0` tag in either repository and that Sprint 4 closes with a late `v0.4.0` tag ([#515](https://github.com/Hexablock-Suite/hexablock-app/issues/515)).
 - The README shows one code fragment for each design pattern, checked against `src/` by a docs test, and a readable class diagram: one image of the whole model plus partial class views ([#534](https://github.com/Hexablock-Suite/hexablock-app/issues/534)).
