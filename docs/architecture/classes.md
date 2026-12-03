@@ -2004,6 +2004,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A game with no saved progress has no completed level.
     A port that throws gives the failure `list-failed`.
     `LevelSummary` in `src/application/levels/level-summary.ts` is the plain response model of the use case, in the form of `MoveResult` (decision 29): `levelId: LevelId`, `status: LevelStatus` and, only for a completed level, `stars: Stars`.
+    Since #576 it also holds `offersLeaderboard: boolean`, row LEA-05 of section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md): `ListLevels` sets it only for a completed level, also for a level won with zero stars, because the use case already knows the status of each level.
     It carries the value objects, and a presenter receives their values with `deliverTo()`.
     `LevelStatus` has a closed set of three instances, `completed`, `open` and `locked`, in the form of decision 45: a private constructor that refuses every call after the last instance, one frozen instance per value and `equals()` by identity.
     It has no `of()` and no `deliverTo()`, because no file names a status and no reader needs its text yet.
@@ -2208,6 +2209,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A `LevelChoice` holds the text of the `LevelId`, the name of the level from its place in the list, such as «Nivel 2», the text of its status, `completed`, `playable` and, only for a completed level, the stars as one text, such as «Estrellas 2».
     The presenter reads the `LevelStatus` that `ListLevels` gives and compares it with `equals()`, so it holds no copy of the rule of `LevelStatus.ofEach()` (decision 58).
     A completed level and an open level are playable, and a locked level is not.
+    A `LevelChoice` also holds `leaderboard`, the label of the button of the leaderboard of the level (#47), only when its `LevelSummary` offers that leaderboard.
+    Since #576 the presenter reads `offersLeaderboard` and checks no status for the leaderboard: `ListLevels` decides it (LEA-05, decision 58).
     The presenter is an adapter of the edge, so it reads the id and the stars with `deliverTo()` (rule R-no-delivery-call).
     A successful empty list gives the text of no levels, `levels.none`, in place of an empty list: a figure with no levels says so (S3-08).
     A failed `Result` never throws (decision 28): the presenter shows one error text for every failure, so it has no table of codes (decision 62).

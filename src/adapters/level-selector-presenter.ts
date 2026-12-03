@@ -23,7 +23,7 @@ export interface LevelChoice {
   // It exists only for a completed level.
   readonly stars?: string;
   // The label of the button that opens the leaderboard of the level (#47).
-  // It exists only for a completed level.
+  // It exists only for a level that `ListLevels` says offers its leaderboard (LEA-05).
   readonly leaderboard?: string;
 }
 
@@ -76,7 +76,9 @@ const STATUS_TEXTS: readonly (readonly [LevelStatus, TextKey])[] = [
 // A completed level and an open level start; a locked level does not. The presenter is an
 // adapter of the edge, so it receives the text of the level id and the number of the stars
 // with `valueOf()` of `delivered.ts` (rule R-no-delivery-call, issue #408).
-// A completed level also carries the label of the button of its leaderboard (#47).
+// A level that offers its leaderboard also carries the label of the button of that leaderboard
+// (#47). `ListLevels` decides which level offers it (LEA-05, #576), so the presenter reads
+// `offersLeaderboard` and checks no status for the leaderboard.
 // A figure with no level gives an empty list, and the screen shows the text of no levels.
 // Since #307 the presenter also shows each unavailable level of the game in its own section after
 // the levels. A choice of the section names its level by its id, because the level has no place in
@@ -158,7 +160,7 @@ export class LevelSelectorPresenter {
       completed: summary.status.equals(LevelStatus.completed),
       playable: !summary.status.equals(LevelStatus.locked),
     };
-    const board = choice.completed ? { leaderboard: this.texts['leaderboard.open'] } : {};
+    const board = summary.offersLeaderboard ? { leaderboard: this.texts['leaderboard.open'] } : {};
     return summary.stars === undefined
       ? { ...choice, ...board }
       : {

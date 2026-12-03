@@ -79,7 +79,8 @@
           uses LevelRepository and ProgressRepository, takes the game and the chosen figure and
           returns a LevelList (#307): one LevelSummary per level of the figure, each with a
           LevelStatus of layer 1, a closed set (completed, open, locked) whose ofEach() gives the
-          status of each level from GameProgress (#326). The leaderboard use cases of #47 and their
+          status of each level from GameProgress (#326), and offersLeaderboard, which ListLevels
+          sets only for a completed level (LEA-05, #576). The leaderboard use cases of #47 and their
           port LeaderboardGateway live in view 3.7. Apart from the summaries, the LevelList holds
           the LevelId of each unavailable level of the game, which LevelRepository names with
           unavailable(): a level that breaks a rule (#307). LevelRepository also finds the one level
@@ -757,7 +758,7 @@
           x="760"
           y="64"
           width="224"
-          height="104"
+          height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -794,6 +795,9 @@
         </text>
         <text x="776" y="160" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + stars: Stars [0..1]
+        </text>
+        <text x="776" y="176" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + offersLeaderboard: boolean
         </text>
         <!-- Class: LevelList (interface, value object: the response model of ListLevels, #307) -->
         <rect

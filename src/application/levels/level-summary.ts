@@ -8,10 +8,13 @@ import type { Stars } from '../../domain/progress/stars';
 // `stars` exists only for a completed level: the stars of the best result of the level,
 // which can be zero. A use case never opens a domain object: the presenter of layer 3
 // receives the text of the id and the number of the stars with `deliverTo()` (decision 29).
+// `offersLeaderboard` says whether the level offers its leaderboard (LEA-05, #576).
+// `ListLevels` decides it, so the presenter only shows the button.
 export interface LevelSummary {
   readonly levelId: LevelId;
   readonly status: LevelStatus;
   readonly stars?: Stars;
+  readonly offersLeaderboard: boolean;
 }
 
 // The plain response model of `ListLevels` (#307): one summary per level of the chosen figure,

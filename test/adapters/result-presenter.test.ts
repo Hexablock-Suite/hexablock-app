@@ -70,9 +70,14 @@ class SyncingUseCase implements UseCase<SyncProgressRequest, void> {
 
 // The levels of Fit on the square after a won `fit-01`: the next level is open.
 const AFTER_FIRST: LevelSummary[] = [
-  { levelId: LevelId.of('fit-01'), status: LevelStatus.completed, stars: Stars.of(3) },
-  { levelId: LevelId.of('fit-02'), status: LevelStatus.open },
-  { levelId: LevelId.of('fit-03'), status: LevelStatus.locked },
+  {
+    levelId: LevelId.of('fit-01'),
+    status: LevelStatus.completed,
+    offersLeaderboard: true,
+    stars: Stars.of(3),
+  },
+  { levelId: LevelId.of('fit-02'), status: LevelStatus.open, offersLeaderboard: false },
+  { levelId: LevelId.of('fit-03'), status: LevelStatus.locked, offersLeaderboard: false },
 ];
 
 // The final response of a game: a level game has a level id and a move count,
@@ -258,9 +263,9 @@ describe('ResultPresenter', () => {
   // `ListLevels` then finds the next level locked, so the screen offers no next level.
   it('should_show_the_text_of_a_failed_save_when_save_progress_fails', async () => {
     const locked: LevelSummary[] = [
-      { levelId: LevelId.of('fit-01'), status: LevelStatus.open },
-      { levelId: LevelId.of('fit-02'), status: LevelStatus.locked },
-      { levelId: LevelId.of('fit-03'), status: LevelStatus.locked },
+      { levelId: LevelId.of('fit-01'), status: LevelStatus.open, offersLeaderboard: false },
+      { levelId: LevelId.of('fit-02'), status: LevelStatus.locked, offersLeaderboard: false },
+      { levelId: LevelId.of('fit-03'), status: LevelStatus.locked, offersLeaderboard: false },
     ];
     const { presenter, shown } = presenterWith(FIT, {
       save: new SavingUseCase(
