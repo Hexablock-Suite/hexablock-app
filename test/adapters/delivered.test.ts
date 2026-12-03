@@ -148,8 +148,8 @@ describe('the presenters of layer 3', () => {
   it('should_throw_the_one_delivery_error_when_a_presenter_reads_a_value_that_delivers_nothing', async () => {
     const won = LevelId.of('fit-01');
     const silentNext: LevelSummary[] = [
-      { levelId: won, status: LevelStatus.completed },
-      { levelId: silent(), status: LevelStatus.open },
+      { levelId: won, status: LevelStatus.completed, offersLeaderboard: true },
+      { levelId: silent(), status: LevelStatus.open, offersLeaderboard: false },
     ];
     const lostLevel = { outcome: Outcome.gameOver, levelId: won, moves: Moves.of(3) };
     const wonLevel = { outcome: Outcome.victory, levelId: won, moves: Moves.of(3) };
@@ -165,11 +165,13 @@ describe('the presenters of layer 3', () => {
       resultPresenterWith(silentNext).onFinish(responseWith(Score.of(5), wonLevel)),
     ).rejects.toThrow(NOTHING);
     await expect(
-      levelSelectorWith([{ levelId: silent(), status: LevelStatus.open }]).onOpen(),
+      levelSelectorWith([
+        { levelId: silent(), status: LevelStatus.open, offersLeaderboard: false },
+      ]).onOpen(),
     ).rejects.toThrow(NOTHING);
     await expect(
       levelSelectorWith([
-        { levelId: won, status: LevelStatus.completed, stars: silent() },
+        { levelId: won, status: LevelStatus.completed, offersLeaderboard: true, stars: silent() },
       ]).onOpen(),
     ).rejects.toThrow(NOTHING);
     expect(() => new HomePresenter([], [silent()], textCatalog.es).home()).toThrow(NOTHING);
