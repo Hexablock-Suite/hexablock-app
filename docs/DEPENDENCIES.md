@@ -44,8 +44,8 @@ Add Expo and React Native packages with `npx expo install` (rule R-expo-install)
 - `@types/node` — the Node types of the `types` entry `node` of `tsconfig.json`, for the `node:fs` and `node:path` imports of the tests and the gates.
 - `@types/react` — the types of the `react` imports: the `react` package ships no types of its own.
 - `dependency-cruiser` — the layer rules of `.dependency-cruiser.cjs`, run by the `arch` script and by `test/gates/architecture-gate.test.ts`.
-- `jest` — the test runner of the `test` script, configured in `jest.config.js` with the projects `app` and `contract`.
-- `jest-expo` — the Jest preset of the `app` project of `jest.config.js`; the `contract` project reuses its TypeScript transform.
+- `jest` — the test runner of the `test` script, configured in `jest.config.js` with the projects `behavior`, `ui`, `gates` and `contract`.
+- `jest-expo` — the Jest preset of the projects `behavior`, `ui` and `gates` of `jest.config.js`; the `contract` project reuses its TypeScript transform.
 - `openapi-typescript` — `scripts/contract/api-types.mjs`: `pnpm api:generate` writes `src/infrastructure/api/schema.d.ts` and `src/adapters/api/dto.d.ts` from the backend OpenAPI document, and `pnpm api:check` compares both in the CI job contract.
 - `typescript` — the compiler of the `typecheck` script (`tsc --noEmit`), and the parser with which gate and docs tests read the code, such as `test/gates/state-writes-gate.test.ts` and `test/docs/primitive-types.test.ts`.
 - `vite-plus` — the `defineConfig` of `vite.config.ts`, the `vp` linter and formatter of the `lint`, `format` and `format:check` scripts, the `vp staged` of the pre-commit hook, the `prepare` script that installs the git hooks, and the plugin API of `scripts/lint/hexablock-plugin.mjs`.

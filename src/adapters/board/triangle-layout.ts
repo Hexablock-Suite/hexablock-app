@@ -29,6 +29,8 @@ const DOWN_CORNERS = [
 // moves 1.5 sizes down. The circle of an up triangle sits 2/3 of the height below its top corner.
 // The circle of a down triangle sits 1/3 of the height below its top side.
 // So the circles of two neighbors touch, and two neighbor triangles share one side.
+// Source: AI (Claude Code) wrote this layout arithmetic. The record names no outside source
+// (AI_USAGE.md, rows of 2026-11-16, #165, and of 2026-11-17, #296).
 export class TriangleLayout implements BoardLayout<TriangleCoord> {
   // `size` is the diameter of the circle inside a cell, in density-independent pixels.
   constructor(private readonly size: number) {}
