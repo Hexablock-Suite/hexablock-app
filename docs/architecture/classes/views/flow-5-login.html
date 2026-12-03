@@ -77,12 +77,13 @@
           input port, bound to Credentials and SignedIn; ApiAccountGateway keeps ApiDtoMapper and
           AccountApi and implements the AccountGateway port of layer 2; SessionManager keeps
           SecretStore and implements the SessionStore port of layer 2. In layer 2, Login implements
-          UseCase, takes Credentials and keeps the AccountGateway and SessionStore ports and an
-          optional AnonymousMerge; AccountGateway returns a Session. Login answers SignedIn, the
-          session and the pending sync of each game, and AccountPresenter runs that sync after it
-          shows the signed-in player (#518, view 3.4). SessionStore also gives owner(), the user of
-          the last sign-in, and clear() forgets the token and keeps that owner (#46). Login touches
-          no entity of layer 1. Every dependency between layers points down.
+          UseCase, takes Credentials and keeps the AccountGateway and SessionStore ports, an
+          optional AnonymousMerge and an optional SignInSync; AccountGateway returns a Session.
+          Login answers SignedIn, the session and the pending sync of each game, and
+          AccountPresenter runs that sync after it shows the signed-in player (#518, view 3.4).
+          SessionStore also gives owner(), the user of the last sign-in, and clear() forgets the
+          token and keeps that owner (#46). Login touches no entity of layer 1. Every dependency
+          between layers points down.
         </desc>
         <defs>
           <marker
@@ -279,7 +280,7 @@
         />
         <!-- Login takes Credentials: use -->
         <path
-          d="M500 892 V916"
+          d="M500 908 V932"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -294,10 +295,10 @@
           marker-end="url(#flowlogin-open)"
         />
         <!-- Arrow labels -->
-        <rect x="502" y="897" width="34.4" height="12" rx="2" fill="#efe7f8" />
+        <rect x="502" y="913" width="34.4" height="12" rx="2" fill="#efe7f8" />
         <text
           x="506"
-          y="906"
+          y="922"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -898,7 +899,7 @@
           x="380"
           y="736"
           width="240"
-          height="156"
+          height="172"
           rx="6"
           fill="rgba(15,111,116,0.05)"
           stroke="#0f6f74"
@@ -940,7 +941,7 @@
           APP-FR-12
         </text>
         <line x1="380" y1="796" x2="620" y2="796" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="380" y1="852" x2="620" y2="852" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <line x1="380" y1="868" x2="620" y2="868" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text x="396" y="812" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - accounts: AccountGateway
         </text>
@@ -950,10 +951,13 @@
         <text x="396" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - merge: AnonymousMerge [0..1]
         </text>
-        <text x="396" y="868" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="860" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - sync: SignInSync [0..1]
+        </text>
+        <text x="396" y="884" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: Credentials):
         </text>
-        <text x="412" y="884" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="412" y="900" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;Result&lt;SignedIn&gt;&gt;
         </text>
         <!-- Class: AccountGateway (interface, output port) -->
@@ -999,7 +1003,7 @@
         <!-- Reference box: Credentials, detailed in part 3 · map -->
         <rect
           x="440"
-          y="916"
+          y="932"
           width="120"
           height="40"
           rx="6"
@@ -1010,7 +1014,7 @@
         />
         <text
           x="500"
-          y="930"
+          y="946"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1022,7 +1026,7 @@
         </text>
         <text
           x="500"
-          y="947"
+          y="963"
           fill="#17212a"
           font-size="12"
           font-weight="600"
