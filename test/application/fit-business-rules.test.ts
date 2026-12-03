@@ -211,6 +211,30 @@ describe('FIT-06 a placed piece turns only when the turned piece fits', () => {
   });
 });
 
+describe('FIT-08 a rotation of no net turn is rejected and counts no move', () => {
+  it('should_answer_move_rejected_and_keep_the_move_count_when_a_rotation_turns_a_piece_by_zero_steps', async () => {
+    const { play, refuse } = await fit01();
+    await play(place(B, 0, 0, 0));
+
+    const code = await refuse(rotate(B, 0));
+    const next = await play(place(C, 0, 2, 0));
+
+    expect(code).toBe('move-rejected');
+    expect(shown(next).moves).toBe(2);
+  });
+
+  it('should_answer_move_rejected_and_keep_the_move_count_when_a_rotation_turns_a_piece_by_a_full_turn', async () => {
+    const { play, refuse } = await fit01();
+    await play(place(B, 0, 0, 0));
+
+    const code = await refuse(rotate(B, 6));
+    const next = await play(place(C, 0, 2, 0));
+
+    expect(code).toBe('move-rejected');
+    expect(shown(next).moves).toBe(2);
+  });
+});
+
 describe('FIT-09 removing a placed piece frees its cells and returns it to the tray', () => {
   it('should_free_the_cells_and_return_the_piece_to_the_tray_when_a_placed_piece_is_removed', async () => {
     const { play } = await fit01();
