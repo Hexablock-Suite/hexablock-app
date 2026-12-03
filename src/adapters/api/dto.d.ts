@@ -31,7 +31,7 @@ export interface components {
             error: string;
             /**
              * @description One sentence that a client can show or log. It never holds the query string.
-             * @example Cannot GET /levels/unknown
+             * @example Cannot GET /v1/levels/unknown
              */
             message: string;
             /**
@@ -43,7 +43,7 @@ export interface components {
             details: string[];
             /**
              * @description The request path, without the query string.
-             * @example /levels/unknown
+             * @example /v1/levels/unknown
              */
             path: string;
         };
