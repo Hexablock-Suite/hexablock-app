@@ -107,6 +107,9 @@ jobs:
           ref: ${{ env.API_REF != '' && env.API_REF || 'main' }}
           path: hexablock-api
           token: ${{ steps.api-token.outputs.token }}
+          # The self-hosted runners keep the work folder, so the token does
+          # not stay in .git/config after the checkout.
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:

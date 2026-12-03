@@ -96,7 +96,7 @@ describe('CI contract', () => {
       /^ {6}- name: create a token that reads hexablock-api\n {8}id: api-token\n {8}uses: actions\/create-github-app-token@v3\n {8}with:\n {10}client-id: \$\{\{ vars\.CI_READER_CLIENT_ID \}\}\n {10}private-key: \$\{\{ secrets\.CI_READER_PRIVATE_KEY \}\}\n {10}repositories: hexablock-api\n {10}permission-contents: read$/m,
     );
     expect(contractJob).toMatch(
-      /^ {10}path: hexablock-api\n {10}token: \$\{\{ steps\.api-token\.outputs\.token \}\}$/m,
+      /^ {10}path: hexablock-api\n {10}token: \$\{\{ steps\.api-token\.outputs\.token \}\}\n {10}persist-credentials: false$/m,
     );
   });
 
