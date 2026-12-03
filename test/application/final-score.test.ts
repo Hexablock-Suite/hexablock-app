@@ -1,82 +1,32 @@
 /** @jest-environment node */
-import { ApplyMove } from '../../src/application/game/apply-move';
-import { GameEngine } from '../../src/domain/engine/turn/game-engine';
-import { GameId } from '../../src/domain/shared/game-id';
-import { PlayingPhase } from '../../src/domain/engine/turn/game-phase';
-import { Score } from '../../src/domain/shared/score';
-import { errorOf, MemoryGameRepository } from '../support/application/game-use-cases';
-import { RecordingPublisher } from '../support/application/recording-publisher';
-import { fakeCell, type FakeCell } from '../support/engine/fake-cell';
-import {
-  emptyState,
-  FakeRules,
-  OnePointScoring,
-  type FakeMove,
-  type FakeState,
-} from '../support/engine/fake-game';
-import { square, type SquareCoord } from '../support/engine/square-topology';
-import { MATCH_ID } from '../support/engine/match-id';
-import { playMove } from '../support/engine/play-move';
+import { ScoreOverflowTestingApi } from '../support/testing-api/game/score-overflow-testing-api';
 
-// The score of the state is the largest safe integer, so one more point passes it.
-const FULL = Score.of(Number.MAX_SAFE_INTEGER);
+const MESSAGE = 'The sum of two scores cannot pass the largest safe integer.';
 
-// One cell and the largest score: the only move would end the game with a total
-// that is not a valid score.
-function overflowingGame() {
-  const games = new MemoryGameRepository<FakeCell, SquareCoord, FakeMove, FakeState>();
-  const publisher = new RecordingPublisher();
-  const engine = new GameEngine(
-    MATCH_ID,
-    GameId.of('fake-game'),
-    new FakeRules(),
-    new OnePointScoring(),
-  );
-  const state = emptyState(1);
-  state.addPoints(FULL);
-  engine.start(state);
-  games.replace(engine);
-  return { engine, publisher, applyMove: new ApplyMove(games, publisher) };
-}
-
-const MOVE: FakeMove = { at: square(0, 0), cell: fakeCell(1) };
+const overflowingGame = () =>
+  new ScoreOverflowTestingApi().givenAGameOneMoveFromAScorePastTheLargestSafeInteger();
 
 // Before issue #203 the total became `Infinity`, the turn stayed saved and the `GameEnded`
 // event threw. A `Score` checks its sum, so the turn now throws before the engine saves it.
 describe('a total score that passes the largest safe integer', () => {
   it('should_return_a_move_failed_error_when_the_points_of_the_turn_pass_the_largest_safe_integer', async () => {
-    const { applyMove } = overflowingGame();
+    const api = await overflowingGame().whenTheMoveIsApplied();
 
-    const error = errorOf(await applyMove.execute({ move: MOVE }));
-
-    expect([error.code, error.message]).toEqual([
-      'move-failed',
-      'The sum of two scores cannot pass the largest safe integer.',
-    ]);
+    api.thenItFailsWith('move-failed').thenTheFailureMessageIs(MESSAGE);
   });
 
   it('should_leave_the_turn_unsaved_when_the_points_of_the_turn_pass_the_largest_safe_integer', async () => {
-    const { engine, publisher, applyMove } = overflowingGame();
+    const api = await overflowingGame().whenTheMoveIsApplied();
 
-    await applyMove.execute({ move: MOVE });
-
-    const after = engine.snapshot();
-    expect(after.boardCopy().occupiedCells()).toEqual([]);
-    expect(after.scoreSoFar()).toEqual(FULL);
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
-    expect(publisher.events).toEqual([]);
+    api.thenTheGameIsAsBeforeTheTurn().thenNothingIsPublished();
   });
 
-  it('should_throw_a_range_error_and_keep_the_game_when_the_engine_plays_that_turn', () => {
-    const { engine } = overflowingGame();
+  it('should_throw_a_range_error_and_keep_the_game_when_the_engine_plays_that_turn', async () => {
+    const api = await overflowingGame().whenTheEnginePlaysTheMove();
 
-    expect(() => playMove(engine, MOVE)).toThrow(
-      new RangeError('The sum of two scores cannot pass the largest safe integer.'),
-    );
-
-    expect(engine.snapshot().scoreSoFar()).toEqual(FULL);
-    expect(engine.snapshot().boardCopy().occupiedCells()).toEqual([]);
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
-    expect(engine.takeEvents()).toEqual([]);
+    api
+      .thenTheEngineThrows(new RangeError(MESSAGE))
+      .thenTheGameIsAsBeforeTheTurn()
+      .thenTheEngineHoldsNoEvent();
   });
 });
