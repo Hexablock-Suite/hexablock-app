@@ -1,0 +1,108 @@
+import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
+import type { SignedIn } from '../../../../src/application/account/signed-in';
+import {
+  AccountFailure,
+  type AccountFailureCode,
+} from '../../../../src/application/ports/account-gateway';
+import type { Credentials } from '../../../../src/application/ports/credentials';
+import type { Session } from '../../../../src/application/ports/session';
+import type { GameId } from '../../../../src/domain/shared/game-id';
+import { AccountGatewayDouble } from '../../doubles/account-gateway-double';
+import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
+import { SessionStoreDouble } from '../../doubles/session-store-double';
+import { TestingApi } from '../testing-api';
+import { accountUseCasesOver, type AccountAction } from '../wiring/account-wiring';
+
+// The Testing API of `Login` and `Register` over doubles of the backend and of the session store
+// (issues #45 and #495). The merge of the progress runs the real `LocalProgressRepository`.
+export class AccountTestingApi extends TestingApi<SignedIn> {
+  private readonly backend = new AccountGatewayDouble();
+  private readonly sessions = new SessionStoreDouble();
+  private readonly store = new KeyValueStoreDouble();
+  private readonly progress = new LocalProgressRepository(this.store, this.sessions);
+  private mergedGames: readonly GameId[] | undefined;
+  private thrown: unknown;
+
+  constructor(private readonly action: AccountAction = 'Login') {
+    super();
+  }
+
+  givenTheBackendSignsIn(session: Session): this {
+    this.backend.signInAs(session);
+    return this;
+  }
+
+  givenTheBackendRefuses(code: AccountFailureCode): this {
+    return this.throwing(new AccountFailure(code, 'POST /v1/auth/login answered 401.'));
+  }
+
+  givenTheGatewayThrows(message: string): this {
+    return this.throwing(new Error(message));
+  }
+
+  givenASessionStoreThatCannotKeepASession(): this {
+    this.sessions.failWrites();
+    return this;
+  }
+
+  // The saved text of the progress of `gameId` that the player played with no account.
+  givenASavedProgressWithNoAccount(gameId: GameId, text: string): this {
+    return this.arrange(() => this.store.set(progressKeyOf(gameId), text));
+  }
+
+  // Each later write of the device storage rejects.
+  givenAFullDisk(): this {
+    return this.arrange(() => this.store.failWrites());
+  }
+
+  // At sign-in, the progress with no account of each game of `gameIds` merges into the account.
+  givenAMergeAtSignIn(...gameIds: GameId[]): this {
+    this.mergedGames = gameIds;
+    return this;
+  }
+
+  whenThePlayerAsks(credentials: Credentials): Promise<this> {
+    const merge =
+      this.mergedGames === undefined
+        ? undefined
+        : { anonymous: this.progress, gameIds: this.mergedGames };
+    const useCase = accountUseCasesOver(this.backend, this.sessions, merge)[this.action];
+    return this.act(() => useCase.execute(credentials));
+  }
+
+  thenItGivesTheSession(session: Session): this {
+    expect(this.value().session).toBe(session);
+    return this;
+  }
+
+  thenTheBackendCallsAre(...calls: string[]): this {
+    expect(this.backend.calls()).toEqual(calls);
+    return this;
+  }
+
+  thenTheWrittenSessionsAre(...sessions: Session[]): this {
+    expect(this.sessions.written()).toEqual(sessions);
+    return this;
+  }
+
+  thenTheCauseIsTheThrownValue(): this {
+    expect(this.error().cause).toBe(this.thrown);
+    return this;
+  }
+
+  thenTheSavedProgressOfTheAccountIs(session: Session, gameId: GameId, text: string): this {
+    expect(this.store.saved(progressKeyOf(gameId, session))).toBe(text);
+    return this;
+  }
+
+  thenTheSavedProgressWithNoAccountIs(gameId: GameId, text: string | undefined): this {
+    expect(this.store.saved(progressKeyOf(gameId))).toBe(text);
+    return this;
+  }
+
+  private throwing(thrown: unknown): this {
+    this.thrown = thrown;
+    this.backend.failWith(thrown);
+    return this;
+  }
+}

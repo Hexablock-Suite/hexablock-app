@@ -1,12 +1,12 @@
 /** @jest-environment node */
 import { GameEventBus } from '../../src/adapters/game-event-bus';
-import { ApplyMove } from '../../src/application/game/apply-move';
 import { PlacePiece } from '../../src/domain/variants/hexa-lines/place-piece';
 import { TrayPosition } from '../../src/domain/variants/hexa-lines/tray-position';
 import { RecordingListener } from '../support/adapters/recording-listener';
 import { MemoryGameRepository, valueOf } from '../support/application/game-use-cases';
 import { describeGameEventPublisherContract } from '../support/contracts/game-event-publisher-contract';
 import { square, squareTopology } from '../support/engine/square-topology';
+import { applyMoveOver } from '../support/testing-api/wiring/play-wiring';
 import { linesGame, linesState, piece } from '../support/variants/hexa-lines/lines-game';
 
 // Issue #362: `GameEventBus` implements the `GameEventPublisher` port (view 4.3, Observer).
@@ -38,7 +38,7 @@ describe('GameEventBus', () => {
     );
 
     const result = valueOf(
-      await new ApplyMove(games, bus).execute({
+      await applyMoveOver(games, bus).execute({
         move: new PlacePiece(TrayPosition.of(0), square(0, 0)),
       }),
     );

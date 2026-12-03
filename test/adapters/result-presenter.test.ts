@@ -1,7 +1,6 @@
 /** @jest-environment node */
 import { ResultPresenter, type ResultViewModel } from '../../src/adapters/result-presenter';
 import { textCatalog } from '../../src/adapters/texts/text-catalog';
-import { FinishGame } from '../../src/application/game/finish-game';
 import type { LevelList, LevelSummary } from '../../src/application/levels/level-summary';
 import type { ListLevelsRequest } from '../../src/application/levels/list-levels';
 import type { MoveResult } from '../../src/application/game/move-result';
@@ -18,6 +17,7 @@ import { GameId } from '../../src/domain/shared/game-id';
 import { Moves } from '../../src/domain/shared/moves';
 import { Score } from '../../src/domain/shared/score';
 import { TopologyId } from '../../src/domain/shared/topology-id';
+import { finishGameWith } from '../support/testing-api/wiring/finish-wiring';
 
 // Issue #180 (APP-FR-07, APP-FR-09): `ResultPresenter` ends a game on a result screen.
 // It saves the result through `SaveProgress` (flows.md, use case 2) and finds the next level
@@ -122,18 +122,18 @@ function presenterWith(
   const list = options.list ?? new ListingUseCase(Result.success(AFTER_FIRST));
   const asked: (LevelId | undefined)[] = [];
   const presenter = new ResultPresenter(
-    new FinishGame(
-      { gameId, figure: TopologyId.square, hasLevels: gameId.equals(FIT) },
-      async (levelId) => {
+    finishGameWith({
+      game: { gameId, figure: TopologyId.square, hasLevels: gameId.equals(FIT) },
+      saveProgressOf: async (levelId) => {
         asked.push(levelId);
         if (options.saveThrows === true) {
           throw new RangeError('The root has no local store, so it saves no progress.');
         }
         return save;
       },
-      list,
-      options.sync,
-    ),
+      listLevels: list,
+      syncProgress: options.sync,
+    }),
     options.texts ?? textCatalog.es,
   );
   const shown: (ResultViewModel | undefined)[] = [];

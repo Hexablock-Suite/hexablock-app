@@ -853,9 +853,11 @@ Test titles follow `should_<expected_result>_when_<condition>`. The linter rejec
 
 ### How the tests use doubles
 
+The use case tests of `test/application/` have three layers ([#495](https://github.com/Hexablock-Suite/hexablock-app/issues/495)). The test case reads Given / When / Then and names no double. A Testing API of `test/support/testing-api/` builds the use case, keeps its doubles in private fields, runs it and asserts; its `wiring/` folder holds the one place of `test/` that constructs each use case. An Object Mother of `test/support/mothers/` builds domain data and knows no double. The shared doubles are in `test/support/doubles/`, such as the one `SessionStore` double, and in the folders that the list below names.
+
 Statement §3.6 asks for mocks or stubs in place of the repositories, the network services and the random source with a fixed seed. The doubles live in `test/support/`, and each one replaces a boundary of the app:
 
-- **Repositories and key-value store.** `InMemoryKeyValueStore` (`test/support/adapters/in-memory-key-value-store.ts`) replaces the storage of the device, so the real local repositories run over it. `MemoryGameRepository` (`test/support/application/game-use-cases.ts`) keeps the running game. A use case test may also pass a stub of `ProgressRepository` with fixed answers.
+- **Repositories and key-value store.** `InMemoryKeyValueStore` (`test/support/adapters/in-memory-key-value-store.ts`) replaces the storage of the device, so the real local repositories run over it. `MemoryGameRepository` (`test/support/application/game-use-cases.ts`) keeps the running game. A Testing API may also hold a double of `ProgressRepository` with fixed answers.
 - **Backend transport.** `AnsweringLevelsApi`, `UnreachableLevelsApi` and `DeferredLevelsApi` (`test/support/adapters/levels-api-double.ts`) answer `GET /v1/levels` with no network. `fakeFetch()` (`test/support/fake-fetch.ts`) replaces `fetch` and answers the fixed routes that a test gives with the types of `test/support/fake-backend.ts`.
 - **Clock.** `ManualClock` (`test/support/engine/manual-clock.ts`) moves only when the test moves it.
 - **Random source.** `StepRandom` and `seededRandom(seed)` (`test/support/engine/step-random.ts`) give fixed draws, so a game starts the same way in every run.
@@ -866,7 +868,7 @@ The domain and the use cases stay real: no test mocks a module of `src/`. `jest.
 Two kept tests show the doubles:
 
 - **Stub of a repository and of the network.** `test/application/backend-levels.test.ts`, case `should_open_the_backend_level_only_when_the_level_before_it_is_won`. `AnsweringLevelsApi` answers the backend level `fit-16` with no network. The real `ApiLevelRepository`, `CombinedLevelRepository` and `LocalProgressRepository` run over it and over `InMemoryKeyValueStore`, and the real use case `ListLevels` opens the level after `fit-15` is won.
-- **Random source with a fixed seed.** `test/application/start-game-level.test.ts`, case `should_start_fit_level_2_and_sort_level_1_when_the_request_of_each_start_game_names_the_level`. The Sort factory takes `seededRandom(1)`, so the use case `StartGame` starts `sort-01` with the same board as a factory that the test builds from the level file with the same seed.
+- **Random source with a fixed seed.** `test/application/start-game-level.test.ts`, case `should_start_fit_level_2_and_sort_level_1_when_the_request_of_each_start_game_names_the_level`. The Sort factory takes `seededRandom(1)`, so the use case `StartGame` starts `sort-01` with the same board as a factory that its Testing API builds from the level file with the same seed.
 
 ### Review demo
 

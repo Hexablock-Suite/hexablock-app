@@ -2,14 +2,13 @@ import { ApiAccountGateway } from '../../src/adapters/api/api-account-gateway';
 import { ApiDtoMapper } from '../../src/adapters/api/api-dto-mapper';
 import { SessionManager } from '../../src/adapters/session-manager';
 import type { Credentials } from '../../src/application/ports/credentials';
-import { Login } from '../../src/application/account/login';
-import { Register } from '../../src/application/account/register';
 import { FailureCode } from '../../src/application/result';
 import { Session } from '../../src/application/ports/session';
 import { createApiClient } from '../../src/infrastructure/api/client';
 import { InMemorySecretStore } from '../support/adapters/in-memory-secret-store';
 import type { FakeRoutes } from '../support/fake-backend';
 import { fakeFetch, useFakeFetch, type FakeFetch } from '../support/fake-fetch';
+import { accountUseCasesOver } from '../support/testing-api/wiring/account-wiring';
 
 // The Done-when line of #45 (APP-FR-12): «After sign-in, a sync request carries the token».
 // The sync of #46 does not exist yet, so `GET /v1/auth/me` stands for it: the backend guards it
@@ -54,7 +53,9 @@ describe('sign-in against the backend', () => {
   it('should_send_the_token_of_the_sign_in_when_the_app_asks_the_backend_for_the_signed_in_account', async () => {
     const secrets = new InMemorySecretStore();
 
-    const result = await new Login(accounts(), new SessionManager(secrets)).execute(ADA);
+    const result = await accountUseCasesOver(accounts(), new SessionManager(secrets)).Login.execute(
+      ADA,
+    );
 
     expect(result.ok && result.value.session).toEqual(new Session(TOKEN, USER));
     expect(calls()).toEqual(['POST /v1/auth/login', 'GET /v1/auth/me']);
@@ -67,7 +68,10 @@ describe('sign-in against the backend', () => {
   it('should_sign_the_new_account_in_and_send_its_token_when_the_player_signs_up', async () => {
     const secrets = new InMemorySecretStore();
 
-    const result = await new Register(accounts(), new SessionManager(secrets)).execute(ADA);
+    const result = await accountUseCasesOver(
+      accounts(),
+      new SessionManager(secrets),
+    ).Register.execute(ADA);
 
     expect(result.ok).toBe(true);
     expect(calls()).toEqual(['POST /v1/auth/register', 'POST /v1/auth/login', 'GET /v1/auth/me']);
@@ -78,10 +82,12 @@ describe('sign-in against the backend', () => {
   it('should_keep_no_session_and_give_wrong_credentials_when_the_backend_refuses_the_password', async () => {
     const secrets = new InMemorySecretStore();
 
-    const result = await new Login(accounts(), new SessionManager(secrets)).execute({
-      username: 'ada',
-      password: 'wrong horse battery',
-    });
+    const result = await accountUseCasesOver(accounts(), new SessionManager(secrets)).Login.execute(
+      {
+        username: 'ada',
+        password: 'wrong horse battery',
+      },
+    );
 
     expect(result.ok ? undefined : result.error.code).toBe(FailureCode.wrongCredentials);
     expect(calls()).toEqual(['POST /v1/auth/login']);

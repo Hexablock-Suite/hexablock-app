@@ -1,0 +1,72 @@
+import fit01 from '../../../src/adapters/levels/fit/fit-01.json';
+import fit02 from '../../../src/adapters/levels/fit/fit-02.json';
+import fit03 from '../../../src/adapters/levels/fit/fit-03.json';
+import fitSquare01 from '../../../src/adapters/levels/fit/fit-square-01.json';
+import fitTriangle01 from '../../../src/adapters/levels/fit/fit-triangle-01.json';
+import sort01 from '../../../src/adapters/levels/sort/sort-01.json';
+import sort02 from '../../../src/adapters/levels/sort/sort-02.json';
+import type { GeometryFactory } from '../../../src/domain/engine/geometry/geometry-factory';
+import { HexGeometry } from '../../../src/domain/engine/geometry/hex-geometry';
+import { SquareGeometry } from '../../../src/domain/engine/geometry/square-geometry';
+import { TriangleGeometry } from '../../../src/domain/engine/geometry/triangle-geometry';
+import type { LevelDefinition } from '../../../src/domain/progress/level-definition';
+import { TopologyId } from '../../../src/domain/shared/topology-id';
+import { fitLevelFile, squareFitLevelFile } from '../variants/hexa-fit/fit-level-file';
+import { sortLevelFile } from '../variants/hexa-sort/sort-level-file';
+import { LevelMother } from './level-mother';
+
+// The data of one level file of the shared format.
+export type LevelFile = Parameters<typeof LevelDefinition.of>[0];
+
+// The figure of a Fit game: its geometry, its topology and the bundled level that the root
+// registers for it.
+export interface FitFigure {
+  readonly geometry: GeometryFactory<unknown>;
+  readonly topology: TopologyId;
+  readonly registered: LevelFile;
+}
+
+const HEX_FIGURE: FitFigure = {
+  geometry: new HexGeometry(),
+  topology: TopologyId.hex,
+  registered: fit01,
+};
+const SQUARE_FIGURE: FitFigure = {
+  geometry: new SquareGeometry(),
+  topology: TopologyId.square,
+  registered: fitSquare01,
+};
+const TRIANGLE_FIGURE: FitFigure = {
+  geometry: new TriangleGeometry(),
+  topology: TopologyId.triangle,
+  registered: fitTriangle01,
+};
+
+// Level files of Fit and Sort for the tests of a start (issue #495). The bundled files come as
+// they are. A changed file is a new copy.
+export const LevelFileMother = {
+  fit01: () => fit01,
+  fit02: () => fit02,
+  fit03: () => fit03,
+  fitSquare01: () => fitSquare01,
+  sort01: () => sort01,
+  sort02: () => sort02,
+  hexFigure: (): FitFigure => HEX_FIGURE,
+  squareFigure: (): FitFigure => SQUARE_FIGURE,
+  triangleFigure: (): FitFigure => TRIANGLE_FIGURE,
+  fit: () => fitLevelFile(),
+  squareFit: () => squareFitLevelFile(),
+  // One field of the section of `fitLevelFile()` set to `value`.
+  fitWith: (field: string, value: unknown): LevelFile =>
+    LevelMother.withSectionField(fitLevelFile(), field, value),
+  // `fitWith()` on the first bundled level of `figure`.
+  bundledFitWith: (figure: FitFigure, field: string, value: unknown): LevelFile =>
+    LevelMother.withSectionField(
+      figure.registered as LevelFile & { section: object },
+      field,
+      value,
+    ),
+  // One field of the section of `sortLevelFile()` set to `value`.
+  sortWith: (field: string, value: unknown): LevelFile =>
+    LevelMother.withSectionField(sortLevelFile(), field, value),
+};

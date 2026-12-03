@@ -58,6 +58,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Changed
 
+- The use case tests of `test/application/` read as Given / When / Then over a Testing API and an Object Mother in `test/support/`, with the doubles inside the Testing API and one construction site of each use case in `test/` ([#495](https://github.com/Hexablock-Suite/hexablock-app/issues/495)).
 - The domain service `ChooseLevelCopies` of `src/domain/progress/` owns the choice between a bundled copy and a backend copy of a level (LVL-12, LVL-13, DS-11): `CombinedLevelRepository` only reads the two sources, counts a failed backend as no level and asks the service ([#564](https://github.com/Hexablock-Suite/hexablock-app/issues/564), decisions 52 and 68).
 - The exit checks of `docs/ROADMAP.md` that copy a check of hexablock-api name the checks of today ([hexablock-api#337](https://github.com/Hexablock-Suite/hexablock-api/issues/337)): API-FR-02, API-FR-04, API-FR-05 and API-NFR-01, 02, 05, 07, 08, 11 and 13.
 - `Session` and `ProgressOwner` keep their fields private: a use case asks `Session.owner()`, and an adapter receives the values with `deliverTo()`. A piece source gives `nextPiece()` and `afterDraw()` in place of the pair `PieceDraw` of `take()`, and the private-field check also reads the classes of `src/application/` ([#520](https://github.com/Hexablock-Suite/hexablock-app/issues/520)).

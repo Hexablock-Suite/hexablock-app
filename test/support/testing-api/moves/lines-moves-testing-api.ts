@@ -1,0 +1,120 @@
+import type { Piece } from '../../../../src/domain/engine/board/piece';
+import type { Color } from '../../../../src/domain/engine/color';
+import type { Outcome } from '../../../../src/domain/engine/events/outcome';
+import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
+import { hex, type HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
+import type { GridTopology } from '../../../../src/domain/engine/geometry/grid-topology';
+import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
+import { CellNode } from '../../../../src/domain/engine/geometry/shape-node';
+import type { LineCount } from '../../../../src/domain/variants/hexa-lines/line-count';
+import {
+  LinesFactory,
+  LinesSettings,
+} from '../../../../src/domain/variants/hexa-lines/lines-factory';
+import { PlacePiece } from '../../../../src/domain/variants/hexa-lines/place-piece';
+import { TrayPosition } from '../../../../src/domain/variants/hexa-lines/tray-position';
+import { gameUseCases } from '../../application/game-use-cases';
+import { squareTopology, type SquareCoord } from '../../engine/square-topology';
+import { seededRandom } from '../../engine/step-random';
+import { LinesMoveMother } from '../../mothers/move-lines-mother';
+import { linesClearedDataOf } from '../../variants/hexa-lines/lines-cleared';
+import { linesFactory, linesGame, linesState, red } from '../../variants/hexa-lines/lines-game';
+import { type AppliesMoves, MovesTestingApi } from './moves-testing-api';
+
+// The cells and the tray of a chosen board.
+export interface LinesBoard<TCoord> {
+  readonly filled: readonly TCoord[];
+  readonly tray: Piece<Color, TCoord>[];
+}
+
+// The moves of a Hexa Lines game that starts from a chosen board, with the rules and the scoring
+// that `LinesFactory` gives a game (issue #495).
+export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
+  Color,
+  TCoord,
+  PlacePiece<TCoord>
+> {
+  private moves: AppliesMoves<Color, TCoord, PlacePiece<TCoord>> | undefined;
+
+  protected abstract topology(): GridTopology<TCoord>;
+
+  // Only the rules and the scoring of the factory play: the case chooses the board.
+  protected abstract factoryFor(size: number): LinesFactory<TCoord>;
+
+  protected applyMove(): AppliesMoves<Color, TCoord, PlacePiece<TCoord>> {
+    if (this.moves === undefined) throw new RangeError('No given method opened a game.');
+    return this.moves;
+  }
+
+  givenABoard(size: number, board: LinesBoard<TCoord>): this {
+    const factory = this.factoryFor(size);
+    const { games, applyMove } = gameUseCases(factory, this.eventPublisher());
+    const initial = linesState(this.topology(), size, board);
+    games.replace(linesGame(initial, factory.createScoring()).engine);
+    this.moves = applyMove;
+    return this;
+  }
+
+  // Places the piece at the tray position `position` with its origin on `at`.
+  givenAPlacedPiece(at: TCoord, position = 0): this {
+    return this.givenAPlayedMove(new PlacePiece(TrayPosition.of(position), at));
+  }
+
+  whenAPieceIsPlaced(at: TCoord, position = 0): Promise<this> {
+    return this.whenAMoveIsPlayed(new PlacePiece(TrayPosition.of(position), at));
+  }
+
+  // The event at `index` is a `LinesCleared` event of `lines` lines.
+  thenAnEventClearsLines(index: number, lines: LineCount): this {
+    expect(linesClearedDataOf<TCoord>(this.events()[index]).lines).toEqual(lines);
+    return this;
+  }
+}
+
+// What a placement on the hexagon shows: the lines and the cells of each `LinesCleared` event,
+// the occupied cells after the move and the outcome.
+export interface HexPlacement {
+  readonly cleared: { lines: LineCount; cells: string[] }[];
+  readonly occupied: string[];
+  readonly outcome: Outcome;
+}
+
+export class HexLinesMovesTestingApi extends LinesMovesTestingApi<HexCoord> {
+  private readonly hexTopology = new HexGeometry().createTopology();
+
+  protected topology(): GridTopology<HexCoord> {
+    return this.hexTopology;
+  }
+
+  protected factoryFor(size: number): LinesFactory<HexCoord> {
+    return new LinesFactory(
+      new HexGeometry(),
+      LinesSettings.of(RegionSize.of(size), [new CellNode(hex(0, 0))], [red]),
+      seededRandom(1),
+    );
+  }
+
+  thenThePlacementShows(expected: HexPlacement): this {
+    const result = this.value();
+    expect({
+      cleared: this.events().map((event) => {
+        const data = linesClearedDataOf<HexCoord>(event);
+        return { lines: data.lines, cells: LinesMoveMother.hexKeys(data.cells) };
+      }),
+      occupied: LinesMoveMother.hexKeys(result.cells.map(([c]) => c)),
+      outcome: result.outcome,
+    }).toEqual(expected);
+    return this;
+  }
+}
+
+// A game on a square board, with the factory of a 3 × 3 board.
+export class SquareLinesMovesTestingApi extends LinesMovesTestingApi<SquareCoord> {
+  protected topology(): GridTopology<SquareCoord> {
+    return squareTopology;
+  }
+
+  protected factoryFor(_size: number): LinesFactory<SquareCoord> {
+    return linesFactory();
+  }
+}

@@ -1,12 +1,9 @@
-import { ApplyMove } from '../../../src/application/game/apply-move';
 import type { GameEventPublisher } from '../../../src/application/ports/game-event-publisher';
 import type { GameFactories } from '../../../src/application/ports/game-factories';
 import type { GameRepository } from '../../../src/application/ports/game-repository';
 import type { LevelRepository } from '../../../src/application/ports/level-repository';
-import { RedoMove } from '../../../src/application/game/redo-move';
 import type { Result, UseCaseError } from '../../../src/application/result';
-import { StartGame } from '../../../src/application/game/start-game';
-import { UndoMove } from '../../../src/application/game/undo-move';
+import type { StartGame } from '../../../src/application/game/start-game';
 import type { BoardState } from '../../../src/domain/engine/board/board-state';
 import type { Cloneable } from '../../../src/domain/engine/cloneable';
 import type { GameEngine } from '../../../src/domain/engine/turn/game-engine';
@@ -18,6 +15,12 @@ import type { MatchIdGenerator } from '../../../src/domain/engine/factory/match-
 import type { IVariantFactory } from '../../../src/domain/engine/factory/variant-factory';
 import { CountingMatchIds } from '../engine/match-id';
 import { gameIdOf } from '../engine/variant-game';
+import {
+  applyMoveOver,
+  redoMoveOver,
+  startGameWith,
+  undoMoveOver,
+} from '../testing-api/wiring/play-wiring';
 import { RecordingPublisher } from './recording-publisher';
 
 // Helpers for the game use case tests. They exist only in test/.
@@ -86,7 +89,7 @@ export function startGameOver<
   games: GameRepository<TCell, TCoord, TMove, TState>,
   gameId: GameId,
 ): StartGame<TCell, TCoord, TMove, TState> {
-  return new StartGame(factories, games, noLevels, undefined, gameId, TopologyId.hex);
+  return startGameWith({ factories, games, levels: noLevels, gameId, figure: TopologyId.hex });
 }
 
 // The game use cases of one variant over one shared repository.
@@ -113,9 +116,9 @@ export function gameUseCases<
       games,
       gameIdOf(factory),
     ),
-    applyMove: new ApplyMove(games, events),
-    undoMove: new UndoMove(games),
-    redoMove: new RedoMove(games),
+    applyMove: applyMoveOver(games, events),
+    undoMove: undoMoveOver(games),
+    redoMove: redoMoveOver(games),
   };
 }
 
