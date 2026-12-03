@@ -200,21 +200,37 @@ describe('SyncProgress over ApiProgressGateway', () => {
     },
   );
 
-  // The message of `JSON.parse` can quote the kept text, and so the token. The answer and its
-  // cause hold no part of it, so the log of the use case never shows the token.
-  it('should_answer_sync_failed_with_no_part_of_the_kept_text_when_the_kept_session_is_not_json', async () => {
-    const device = await signedIn();
-    await device.secrets.set('session', '{"version":2,"userId":"ada","token":"token-of-ada"');
+  // A kept session that the manager cannot read gives no session, so the sync sends nothing.
+  // V8 quotes the start of a text that is not JSON in the message of its error, and so the token.
+  // The answer and its cause hold no part of the kept text, so the log of the use case never shows it.
+  it.each<[string, string]>([
+    ['a text that is not JSON', 'eyJSECRETtoken'],
+    ['another version', JSON.stringify({ version: 3, userId: 'ada', token: 'SECRETtoken' })],
+    ['no user id', JSON.stringify({ version: 2, token: 'SECRETtoken' })],
+    ['a blank user id', JSON.stringify({ version: 2, userId: ' ', token: 'SECRETtoken' })],
+    ['version 1 with no token', JSON.stringify({ version: 1, userId: 'ada' })],
+    ['a list', JSON.stringify([{ version: 2, userId: 'ada', token: 'SECRETtoken' }])],
+  ])(
+    'should_answer_sync_failed_and_send_nothing_when_the_kept_session_cannot_be_read',
+    async (_case, kept) => {
+      const device = await signedIn();
+      await device.secrets.set('session', kept);
+      const api = new ProgressTransport();
 
-    const error = errorOf(await syncOver(device, new ProgressTransport()).execute({ gameId: FIT }));
+      const error = errorOf(await syncOver(device, api).execute({ gameId: FIT }));
 
-    expect(error.code).toBe('sync-failed');
-    expect(`${error.message} ${String(error.cause)}`).not.toContain('token-of-ada');
-  });
+      expect(error.code).toBe('sync-failed');
+      expect(api.calls).toEqual([]);
+      expect(`${error.message} ${String(error.cause)}`).not.toContain('SECRET');
+    },
+  );
 });
 
 // An account transport that records each call. `refuse` names the call that fails and how.
-function accountTransport(refuse: { call: 'sign-up' | 'sign-in'; failure: ApiFailure }) {
+function accountTransport(refuse: {
+  call: 'sign-up' | 'sign-in' | 'current-user';
+  failure: ApiFailure;
+}) {
   const calls: string[] = [];
   const api: AccountApi = {
     signUp: async () => {
@@ -228,6 +244,7 @@ function accountTransport(refuse: { call: 'sign-up' | 'sign-in'; failure: ApiFai
     },
     currentUser: async () => {
       calls.push('current-user');
+      if (refuse.call === 'current-user') throw refuse.failure;
       return { userId: ADA.userId, username: 'ada' } as never;
     },
   };
@@ -235,13 +252,16 @@ function accountTransport(refuse: { call: 'sign-up' | 'sign-in'; failure: ApiFai
 }
 
 describe('Register and Login over ApiAccountGateway', () => {
-  // A refused sign-up signs no one in. The use case keeps no session.
-  it.each<['sign-up' | 'sign-in', number | undefined, string, string[]]>([
+  // A refused sign-up signs no one in. The use case keeps no session. The sign-in asks for the
+  // account of the token: a 401 there says nothing of the credentials, so it is no wrong password.
+  it.each<['sign-up' | 'sign-in' | 'current-user', number | undefined, string, string[]]>([
     ['sign-up', 409, 'username-taken', ['sign-up']],
     ['sign-up', 400, 'invalid-credentials', ['sign-up']],
     ['sign-up', undefined, 'backend-unreachable', ['sign-up']],
     ['sign-in', 401, 'wrong-credentials', ['sign-in']],
     ['sign-in', undefined, 'backend-unreachable', ['sign-in']],
+    ['current-user', 401, 'login-failed', ['sign-in', 'current-user']],
+    ['current-user', undefined, 'backend-unreachable', ['sign-in', 'current-user']],
   ])(
     'should_answer_the_code_of_the_refusal_and_keep_no_session_when_the_account_transport_refuses',
     async (call, status, code, calls) => {

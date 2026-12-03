@@ -34,6 +34,7 @@ import { ManualClock } from '../support/engine/manual-clock';
 import { CountingMatchIds } from '../support/engine/match-id';
 import { delivered } from '../support/engine/value-receiver';
 import { fitLevelFile } from '../support/variants/hexa-fit/fit-level-file';
+import { sortLevelFile } from '../support/variants/hexa-sort/sort-level-file';
 
 // Issue #579, cases R8 and R9: the levels that the use cases read when the backend has levels.
 // R8 (LVL-12): `ListLevels` and `StartGame` run over the real `CombinedLevelRepository`, which
@@ -130,5 +131,34 @@ describe('ListLevels with a backend refresh that fails', () => {
 
     expect([idsOf(before), idsOf(after)]).toEqual([['fit-16'], ['fit-16']]);
     expect(api.calls()).toBe(3);
+  });
+});
+
+describe('ListLevels over the backend levels of two games', () => {
+  // Issue #581: one answer of the backend holds the rows of every game. The list of a game
+  // gives only its own levels and its own unavailable levels.
+  it('should_list_only_the_levels_and_the_unavailable_levels_of_the_game_when_the_answer_holds_two_games', async () => {
+    const backend = new ApiLevelRepository(
+      new AnsweringLevelsApi(
+        [
+          { ...fitLevelFile(), levelId: 'fit-16', order: 16 },
+          { ...sortLevelFile(), levelId: 'sort-16', order: 16 },
+        ],
+        [
+          { gameId: 'hexa-fit', levelId: 'fit-17', reason: 'piece-area-mismatch' },
+          { gameId: 'hexa-sort', levelId: 'sort-17', reason: 'piece-area-mismatch' },
+        ],
+      ),
+    );
+    await backend.refresh();
+    const listLevels = new ListLevels(
+      backend,
+      new LocalProgressRepository(new InMemoryKeyValueStore()),
+    );
+
+    const list = valueOf(await listLevels.execute(HEX));
+
+    expect(idsOf(list)).toEqual(['fit-16']);
+    expect(list.unavailable.map((levelId) => delivered(levelId))).toEqual(['fit-17']);
   });
 });

@@ -1,4 +1,7 @@
 /** @jest-environment node */
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { BundledLevelRepository } from '../../src/adapters/bundled-level-repository';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import type { LevelRepository } from '../../src/application/ports/level-repository';
@@ -27,6 +30,7 @@ import { delivered } from '../support/engine/value-receiver';
 import { fitLevelFile, squareFitLevelFile } from '../support/variants/hexa-fit/fit-level-file';
 import { saveIn } from '../support/adapters/saved-progress';
 import { ProgressOwner } from '../../src/application/ports/progress-owner';
+import { repoRoot } from '../support/run-tool';
 
 // `ListLevels` lists the levels of a game on the chosen figure with their status and stars
 // (issue #168, APP-FR-02, S3-12 and S3-08 in #151). The tests run the real
@@ -289,5 +293,46 @@ describe('ListLevels', () => {
       ['list-failed', 'The store is gone.', error],
       ['list-failed', 'The store is gone.', error],
     ]);
+  });
+
+  // Issue #581: `BundledLevelRepository` imports each level file by hand. Every file of the level
+  // folders is a level that `ListLevels` lists for its game on its figure.
+  it('should_list_every_level_file_of_the_folders_when_each_game_is_listed_on_each_figure', async () => {
+    const listLevels = new ListLevels(
+      new BundledLevelRepository(),
+      new LocalProgressRepository(new InMemoryKeyValueStore()),
+    );
+    const figures = [
+      ['hex', TopologyId.hex],
+      ['square', TopologyId.square],
+      ['triangle', TopologyId.triangle],
+    ] as const;
+    const inFolders = ['fit', 'sort'].flatMap((folder) => {
+      const dir = path.join(repoRoot, 'src/adapters/levels', folder);
+      return readdirSync(dir)
+        .filter((name) => name.endsWith('.json'))
+        .map((name) => {
+          const level = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as {
+            gameId: string;
+            topology: string;
+            levelId: string;
+          };
+          return `${level.gameId} ${level.topology} ${level.levelId}`;
+        });
+    });
+
+    const listed: string[] = [];
+    for (const [game, gameId] of [
+      ['hexa-fit', FIT],
+      ['hexa-sort', SORT],
+    ] as const) {
+      for (const [topology, figure] of figures) {
+        const rows = rowsOf(await listLevels.execute({ gameId, figure }));
+        if (typeof rows === 'string') throw new Error(rows);
+        listed.push(...rows.map(({ level }) => `${game} ${topology} ${level}`));
+      }
+    }
+
+    expect(listed.sort()).toEqual(inFolders.sort());
   });
 });

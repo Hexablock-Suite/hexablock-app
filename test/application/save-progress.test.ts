@@ -197,6 +197,22 @@ describe('SaveProgress', () => {
     await expect(store.get('progress:hexa-lines')).resolves.toBe('{"version":2}');
   });
 
+  // Issue #581: a later app can save another version. The text has every part of version 1, so
+  // only the version tells it apart, and the use case keeps it.
+  it('should_give_a_save_failed_failure_and_keep_the_saved_text_when_the_saved_progress_has_another_version', async () => {
+    const store = new InMemoryKeyValueStore();
+    const saved = '{"version":2,"highScore":{"score":10},"levels":[]}';
+    await store.set('progress:hexa-lines', saved);
+
+    const result = await useCases(store).saveLines.execute(linesPlay(36));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('save-failed');
+    expect(result.error.cause).toBeInstanceOf(RangeError);
+    await expect(store.get('progress:hexa-lines')).resolves.toBe(saved);
+  });
+
   // Issue #581: a saved text that is not JSON is no progress either, so the use case keeps it.
   it('should_give_a_save_failed_failure_and_keep_the_saved_text_when_the_saved_progress_is_not_json', async () => {
     const store = new InMemoryKeyValueStore();
