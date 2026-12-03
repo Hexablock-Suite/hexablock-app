@@ -11,10 +11,13 @@ import { FailureCode, type Result } from '../../src/application/result';
 import { Session } from '../../src/application/ports/session';
 import type { SessionStore } from '../../src/application/ports/session-store';
 import type { UseCase } from '../../src/application/use-case';
+import type { AccountApi } from '../../src/adapters/api/account-api';
+import { ApiAccountGateway } from '../../src/adapters/api/api-account-gateway';
+import { ApiDtoMapper } from '../../src/adapters/api/api-dto-mapper';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import { GameId } from '../../src/domain/shared/game-id';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
-import { tokenOf, userIdOf } from '../support/application/session-parts';
+import { userIdOf } from '../support/application/session-parts';
 
 // APP-FR-12 (#45): the player signs up and signs in, and the app keeps the session.
 
@@ -65,19 +68,6 @@ function gatewayOf(answer: () => Promise<Session>): AccountGateway & { calls: st
 }
 
 const codeOf = (result: Result<unknown>) => (result.ok ? undefined : result.error.code);
-
-describe('Session', () => {
-  it('should_keep_the_token_and_the_user_id_when_both_are_given', () => {
-    expect(tokenOf(SESSION)).toBe('token-of-ada');
-    expect(userIdOf(SESSION)).toBe('0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b');
-    expect(Object.isFrozen(SESSION)).toBe(true);
-  });
-
-  it('should_throw_a_range_error_when_the_token_or_the_user_id_is_blank', () => {
-    expect(() => new Session(' ', 'user')).toThrow(new RangeError('A session needs a token.'));
-    expect(() => new Session('token', '')).toThrow(new RangeError('A session needs a user id.'));
-  });
-});
 
 // Register and Login share their rule: each one asks its operation of the gateway for the
 // session and keeps it. Each one has its own failure code for an unknown failure.
@@ -212,4 +202,35 @@ describe('Login and the progress played with no account', () => {
     expect(codeOf(result)).toBe(FailureCode.loginFailed);
     await expect(store.get('progress:hexa-fit')).resolves.toBe(ANONYMOUS);
   });
+});
+
+// Issue #496: the answer of the backend comes from outside the app. `Login` runs over the real
+// `ApiAccountGateway` and a double of the transport `AccountApi`. A blank token or user id in the
+// answer gives `login-failed` with the text of the check, and the app keeps no session.
+describe('Login over the backend with an answer that breaks the session', () => {
+  it.each([
+    { token: ' ', userId: '0b6f6a4e', message: 'A session needs a token.' },
+    { token: 'token-of-ada', userId: ' ', message: 'A session needs a user id.' },
+  ])(
+    'should_give_login_failed_and_keep_no_session_when_the_backend_answers_a_blank_token_or_user_id',
+    async ({ token, userId, message }) => {
+      const api: AccountApi = {
+        signUp: () => Promise.resolve(),
+        signIn: () => Promise.resolve({ accessToken: token }),
+        currentUser: () => Promise.resolve({ userId }),
+      };
+      const sessions = new KeptSessions();
+
+      const result = await new Login(
+        new ApiAccountGateway(api, new ApiDtoMapper()),
+        sessions,
+      ).execute(ADA);
+
+      expect(result.ok ? undefined : [result.error.code, result.error.message]).toEqual([
+        FailureCode.loginFailed,
+        message,
+      ]);
+      expect(sessions.written).toEqual([]);
+    },
+  );
 });

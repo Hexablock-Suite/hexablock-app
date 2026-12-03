@@ -1,4 +1,7 @@
 /** @jest-environment node */
+import { ApiDtoMapper } from '../../src/adapters/api/api-dto-mapper';
+import { ApiProgressGateway } from '../../src/adapters/api/api-progress-gateway';
+import type { ProgressApi } from '../../src/adapters/api/progress-api';
 import type { AnonymousProgress } from '../../src/application/ports/anonymous-progress';
 import type { ProgressGateway } from '../../src/application/ports/progress-gateway';
 import { SyncFailure } from '../../src/application/ports/progress-gateway';
@@ -363,4 +366,45 @@ describe('SyncProgress', () => {
     expect(spaces.anonymous.size).toBe(1);
     expect(gateway.sent).toHaveLength(0);
   });
+});
+
+// Issue #496: the answer of the backend comes from outside the app. `SyncProgress` runs over the
+// real `ApiProgressGateway` and a double of the transport `ProgressApi`. An answer whose game id
+// breaks the rule of `GameId` gives `sync-failed` with the text of the check, and the local
+// progress stays as it was.
+describe('SyncProgress with a backend answer that breaks the game id', () => {
+  it.each([
+    { gameId: ' ', message: 'A game id cannot be empty.' },
+    { gameId: 'Hexa Fit', message: 'The game id "Hexa Fit" is not a lowercase kebab-case slug.' },
+  ])(
+    'should_give_sync_failed_and_keep_the_local_progress_when_the_answer_names_a_broken_game_id',
+    async ({ gameId, message }) => {
+      const spaces = new TwoSpaces();
+      spaces.own.set('fit', fitWith(level('fit-01', 2, 12, 9000)));
+      const api: ProgressApi = {
+        syncProgress: () =>
+          Promise.resolve({
+            gameId,
+            highScore: null,
+            updatedAt: '2026-12-03T00:00:00Z',
+            results: [],
+          }),
+      };
+      const gateway = new ApiProgressGateway(api, new ApiDtoMapper());
+
+      const result = await new SyncProgress(
+        new MemorySessions(ADA),
+        spaces,
+        spaces,
+        gateway,
+      ).execute({ gameId: FIT });
+
+      expect(result.ok ? undefined : [result.error.code, result.error.message]).toEqual([
+        FailureCode.syncFailed,
+        message,
+      ]);
+      const kept = spaces.own.get('fit');
+      expect(kept && contentOf(kept)).toEqual(contentOf(fitWith(level('fit-01', 2, 12, 9000))));
+    },
+  );
 });

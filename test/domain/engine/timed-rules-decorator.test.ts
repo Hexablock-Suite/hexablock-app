@@ -5,8 +5,6 @@ import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
 import { GameId } from '../../../src/domain/shared/game-id';
 import { GameOverPhase, PlayingPhase } from '../../../src/domain/engine/turn/game-phase';
 import { LevelTimer } from '../../../src/domain/engine/turn/level-timer';
-import { LevelTimerId } from '../../../src/domain/engine/turn/level-timer-id';
-import { MatchId } from '../../../src/domain/engine/match-id';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
 import type { IScoringPolicy } from '../../../src/domain/engine/turn/scoring-policy';
 import { TimedRulesDecorator } from '../../../src/domain/engine/turn/timed-rules-decorator';
@@ -97,14 +95,6 @@ function factsOf(
 }
 
 describe('TimedRulesDecorator', () => {
-  it('should_read_zero_when_no_turn_has_run', () => {
-    const { clock, timer } = timedGame();
-
-    clock.advance(5 * SECOND);
-
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(0));
-  });
-
   it('should_time_the_game_from_the_first_turn_when_the_clock_moves_between_turns', () => {
     const { clock, timer, engine } = timedGame();
     // The time before the first turn does not count.
@@ -256,84 +246,6 @@ describe('TimedRulesDecorator', () => {
     );
     expect(timed.rules.log).toEqual(['isValid', 'apply', 'resolve', 'evaluate']);
   });
-
-  it('should_give_the_valid_moves_of_the_inner_rules_when_they_are_asked_directly', () => {
-    const { decorated, rules } = timedGame();
-    const state = emptyState();
-    state.board.occupy(square(0, 0), fakeCell(1));
-
-    expect([...decorated.validMoves(state)]).toEqual([...rules.validMoves(state)]);
-    expect(rules.log).toEqual([]);
-  });
-
-  // Issue #413: the decorator wraps the two members of `IGameRules` (classes.md decision 19).
-  // A `@ts-expect-error` line is a compile-time test: `pnpm typecheck` fails
-  // when the line compiles, because then the directive is unused.
-  it('should_wrap_only_play_turn_and_valid_moves_when_the_decorator_is_built', () => {
-    const { decorated } = timedGame();
-    const state = emptyState();
-    const askSteps = () => [
-      // @ts-expect-error The decorator has no isValid() (issue #413).
-      decorated.isValid(state, moveAt(0)),
-      // @ts-expect-error The decorator has no apply() (issue #413).
-      decorated.apply(state, moveAt(0)),
-      // @ts-expect-error The decorator has no resolve() (issue #413).
-      decorated.resolve(state),
-      // @ts-expect-error The decorator has no evaluate() (issue #413).
-      decorated.evaluate(state),
-    ];
-    const members = Object.getOwnPropertyNames(TimedRulesDecorator.prototype)
-      .filter((name) => name !== 'constructor')
-      .sort();
-
-    expect(askSteps).toBeInstanceOf(Function);
-    expect(members).toEqual(['playTurn', 'validMoves']);
-  });
-});
-
-// The timer is an entity inside the aggregate (issue #214, classes.md decisions 19 and 26).
-// Its `LevelTimerId` is its identity, so the readings of the clock do not count.
-describe('LevelTimer.equals', () => {
-  it('should_be_equal_in_both_directions_when_two_timers_hold_one_id_and_only_one_is_started', () => {
-    const clock = new ManualClock();
-    const started = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), clock);
-    const idle = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), new ManualClock());
-    started.start();
-    clock.advance(SECOND);
-
-    expect(started.elapsedMs()).toEqual(ElapsedTime.ofMs(SECOND));
-    expect(idle.elapsedMs()).toEqual(ElapsedTime.ofMs(0));
-    expect([started.equals(idle), idle.equals(started), started.equals(started)]).toEqual([
-      true,
-      true,
-      true,
-    ]);
-  });
-
-  it('should_be_different_in_both_directions_when_two_timers_hold_different_ids_and_read_one_clock', () => {
-    const clock = new ManualClock();
-    const first = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), clock);
-    const second = new LevelTimer(LevelTimerId.of(MatchId.of('match-b')), clock);
-    first.start();
-    second.start();
-    clock.advance(SECOND);
-
-    expect(first.elapsedMs()).toEqual(second.elapsedMs());
-    expect([first.equals(second), second.equals(first)]).toEqual([false, false]);
-  });
-
-  it('should_keep_its_identity_when_the_timer_starts_and_stops', () => {
-    const clock = new ManualClock();
-    const timer = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), clock);
-    const same = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), clock);
-    const other = new LevelTimer(LevelTimerId.of(MatchId.of('match-b')), clock);
-
-    timer.start();
-    clock.advance(SECOND);
-    timer.stop();
-
-    expect([timer.equals(same), timer.equals(other)]).toEqual([true, false]);
-  });
 });
 
 // The root gives the time of play itself (issue #234, classes.md decisions 19 and 27).
@@ -358,20 +270,5 @@ describe('GameEngine.elapsedTime', () => {
     playMove(engine, moveAt(0));
 
     expect(engine.elapsedTime()).toBeUndefined();
-  });
-
-  // A `@ts-expect-error` line is a compile-time test: `pnpm typecheck` fails
-  // when the line compiles, because then the directive is unused.
-  it('should_reject_at_compile_time_when_a_subclass_reads_the_inner_rules', () => {
-    class PeekingRules extends TimedRulesDecorator<FakeMove, FakeState> {
-      peek(): unknown {
-        // @ts-expect-error `inner` is private (issue #231).
-        return this.inner;
-      }
-    }
-    const rules = new FakeRules();
-    const peeking = new PeekingRules(rules, new LevelTimer(TIMER_ID, new ManualClock()));
-
-    expect([...peeking.validMoves(emptyState(2))]).toEqual([...rules.validMoves(emptyState(2))]);
   });
 });

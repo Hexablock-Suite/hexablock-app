@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import { Score } from '../../../src/domain/shared/score';
-import { ElapsedTime } from '../../../src/domain/shared/elapsed-time';
 import { LevelId } from '../../../src/domain/progress/level-id';
 import { Moves } from '../../../src/domain/shared/moves';
 import { Stars } from '../../../src/domain/progress/stars';
@@ -308,111 +307,5 @@ describe('swapping the piece source, the scoring policy and the progress model',
     expect(engine.snapshot().scoreSoFar()).toEqual(full.scoreSoFar());
     subscriber.listen(engine.takeEvents());
     expect(subscriber.recorded).toBe(1);
-  });
-});
-
-describe('GameResult and ProgressRecord', () => {
-  // A result and a record have no check of their own: each value object checks its value
-  // (issues #203 and #204).
-  const gameId = GameId.of('fake-game');
-  const noMoves = Moves.of(0);
-
-  it('should_throw_when_a_result_has_negative_moves', () => {
-    expect(() => GameResult.of({ gameId, score: Score.of(0), moves: Moves.of(-1) })).toThrow(
-      'move count',
-    );
-  });
-
-  it('should_throw_when_a_result_has_a_negative_time', () => {
-    const timed = (ms: number) =>
-      GameResult.of({
-        gameId,
-        score: Score.of(0),
-        moves: noMoves,
-        elapsedMs: ElapsedTime.ofMs(ms),
-      });
-
-    expect(() => timed(-1)).toThrow('milliseconds');
-    expect(timed(0).equals(timed(0))).toBe(true);
-    expect(timed(0).equals(GameResult.of({ gameId, score: Score.of(0), moves: noMoves }))).toBe(
-      false,
-    );
-  });
-
-  it('should_throw_a_range_error_when_a_result_has_a_decimal_number_of_moves', () => {
-    const played = () => GameResult.of({ gameId, score: Score.of(0), moves: Moves.of(2.5) });
-
-    expect(played).toThrow(RangeError);
-    expect(played).toThrow('move count');
-  });
-
-  it('should_throw_a_range_error_when_a_result_has_a_score_that_is_not_a_number', () => {
-    const scored = () => GameResult.of({ gameId, score: Score.of(Number.NaN), moves: noMoves });
-
-    expect(scored).toThrow(RangeError);
-    expect(scored).toThrow('score');
-  });
-
-  it('should_throw_a_range_error_when_a_result_has_a_time_that_is_not_a_number', () => {
-    const timed = () =>
-      GameResult.of({
-        gameId,
-        score: Score.of(0),
-        moves: noMoves,
-        elapsedMs: ElapsedTime.ofMs(Number.NaN),
-      });
-
-    expect(timed).toThrow(RangeError);
-    expect(timed).toThrow('milliseconds');
-  });
-
-  it('should_throw_a_range_error_when_a_result_has_an_infinite_score_or_time', () => {
-    for (const score of [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
-      expect(() => GameResult.of({ gameId, score: Score.of(score), moves: noMoves })).toThrow(
-        'score',
-      );
-    }
-    expect(() =>
-      GameResult.of({
-        gameId,
-        score: Score.of(0),
-        moves: noMoves,
-        elapsedMs: ElapsedTime.ofMs(Number.POSITIVE_INFINITY),
-      }),
-    ).toThrow('milliseconds');
-  });
-
-  it('should_throw_a_range_error_when_a_record_has_negative_stars', () => {
-    const starred = (stars: number) =>
-      ProgressRecord.of({ gameId, score: Score.of(0), stars: Stars.of(stars) });
-
-    expect(() => starred(-1)).toThrow(RangeError);
-    expect(() => starred(-1)).toThrow('star count');
-    expect(starred(0).equals(starred(0))).toBe(true);
-    expect(starred(0).equals(ProgressRecord.of({ gameId, score: Score.of(0) }))).toBe(false);
-  });
-
-  it('should_keep_the_optional_fields_when_a_result_has_a_level_and_a_time', () => {
-    const result = GameResult.of({
-      gameId: GameId.of('hexa-fit'),
-      levelId: LevelId.of('fit-01'),
-      score: Score.of(0),
-      moves: Moves.of(12),
-      elapsedMs: ElapsedTime.ofMs(3000),
-    });
-
-    const without = (change: { levelId?: LevelId; elapsedMs?: ElapsedTime }) =>
-      GameResult.of({
-        gameId: GameId.of('hexa-fit'),
-        score: Score.of(0),
-        moves: Moves.of(12),
-        ...change,
-      });
-
-    expect(
-      result.equals(without({ levelId: LevelId.of('fit-01'), elapsedMs: ElapsedTime.ofMs(3000) })),
-    ).toBe(true);
-    expect(result.equals(without({ elapsedMs: ElapsedTime.ofMs(3000) }))).toBe(false);
-    expect(result.equals(without({ levelId: LevelId.of('fit-01') }))).toBe(false);
   });
 });

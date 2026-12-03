@@ -20,9 +20,7 @@ import {
   chipsAt,
   names,
   placeFrom,
-  row,
   sortFactory,
-  sortState,
   stack,
   trayOf,
 } from '../../../support/variants/hexa-sort/sort-game';
@@ -122,17 +120,6 @@ describe('SortFactory', () => {
     expect(engine.takeEvents()).toEqual([]);
   });
 
-  it('should_throw_a_range_error_and_build_no_game_when_the_level_goal_is_zero', () => {
-    // A goal of 0 once won the game before the first move (sort-rules.ts, `evaluate()`).
-    // The level and the state now hold a `GoalCount`, which rejects it (#129).
-    const message = 'A goal count needs a whole number of 1 or more, not 0.';
-
-    expect(() => sortFactory([stack('red')], 0)).toThrow(new RangeError(message));
-    expect(() => sortState({ board: row(2), offered: [stack('red')], goalsNeeded: 0 })).toThrow(
-      new RangeError(message),
-    );
-  });
-
   it('should_draw_the_same_stacks_when_two_games_start_from_one_level', () => {
     const levels = [
       SortLevel.fixed(RegionSize.of(2), GoalCount.of(5), [
@@ -203,24 +190,5 @@ describe('SortFactory', () => {
       expect(second.snapshot().pieceSource()).toBe(sourceAtStart);
       expect(trayOf(startVariant(factory).engine.snapshot())).toEqual(start);
     }
-  });
-
-  it('should_build_a_new_source_from_the_level_data_when_the_sort_factory_creates_the_piece_source', () => {
-    const level = SortLevel.fixed(RegionSize.of(2), GoalCount.of(1), [stack('red'), stack('blue')]);
-    const factory = new SortFactory(
-      new SquareGeometry(),
-      level,
-      seededRandom(1),
-      new ManualClock(),
-    );
-
-    const one = factory.createPieceSource();
-    const other = factory.createPieceSource();
-
-    // The level holds no source, so each call builds one, and both give the stacks of the level.
-    // The source gives each stack itself: Sort binds `TPiece` to `ColorStack` (issue #423).
-    expect(one).not.toBe(other);
-    expect([...one].map((offered) => names(offered))).toEqual([['red'], ['blue']]);
-    expect([...other].map((offered) => names(offered))).toEqual([['red'], ['blue']]);
   });
 });

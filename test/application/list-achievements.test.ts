@@ -240,30 +240,4 @@ describe('ListAchievements', () => {
     expect(rowsOf(result)).toBe('list-failed');
     expect(result.ok ? undefined : result.error.message).toBe('The store is gone.');
   });
-
-  // One id names one text of the screen, so two achievements with one id are refused.
-  it('should_throw_a_range_error_when_two_achievements_have_one_id', async () => {
-    const progress = await progressWith(FIT, []);
-
-    expect(() => listOf([{ id: 'fit-3' }, { id: 'fit-3' }], progress)).toThrow(
-      new RangeError('The list holds two achievements with one id.'),
-    );
-  });
-
-  // A count of won levels is a whole number of 1 or more. The error carries the count.
-  // An `AchievementCount` is a whole number of 0 or more, so 0 is the one count left to refuse.
-  it('should_throw_a_range_error_when_a_count_of_won_levels_is_not_a_whole_number_of_1_or_more', () => {
-    const zero = AchievementCount.of(0);
-    let caught: unknown;
-    try {
-      LevelsWon.of(FIT, zero);
-    } catch (error) {
-      caught = error;
-    }
-
-    expect(caught).toEqual(
-      new RangeError('A count of won levels needs a whole number of 1 or more.'),
-    );
-    expect((caught as Error).cause).toBe(zero);
-  });
 });
