@@ -71,14 +71,15 @@
       >
         <title id="ovengine-title">HexaBlock generic engine map · UML class diagram</title>
         <desc id="ovengine-desc">
-          Overview map of the 81 layer 1 engine classes in 17 groups. Since issue 530 a group of
-          played actions holds PlayedAction, ActionReceiver, Playable, PlayReceiver, PlayedMove,
-          PlayedUndo and PlayedRedo. The game group holds GameEngine, the one entry of a game and a
-          Facade (§3.3), with the parts that it owns: BoardState, Board and LevelTimer. Each line
-          joins two classes: GameEngine keeps its IGameRules, its GamePhase, its optional
-          MoveHistory and its IScoringPolicy and records GameEvent objects, IVariantFactory creates
-          the IGameRules and GeometryFactory creates the piece shapes. No line touches a group
-          frame. Each group names the view that shows its members.
+          Overview map of the 83 layer 1 engine classes in 18 groups. Since #525 a group of the
+          section of a level holds ILevelSection and ILevelReader. Since issue 530 a group of played
+          actions holds PlayedAction, ActionReceiver, Playable, PlayReceiver, PlayedMove, PlayedUndo
+          and PlayedRedo. The game group holds GameEngine, the one entry of a game and a Facade
+          (§3.3), with the parts that it owns: BoardState, Board and LevelTimer. Each line joins two
+          classes: GameEngine keeps its IGameRules, its GamePhase, its optional MoveHistory and its
+          IScoringPolicy and records GameEvent objects, IVariantFactory creates the IGameRules and
+          GeometryFactory creates the piece shapes. No line touches a group frame. Each group names
+          the view that shows its members.
         </desc>
         <defs>
           <marker
@@ -181,6 +182,98 @@
         >
           SHARED VALUES
         </text>
+        <!-- Group: the section of a level (decision 24, #525) -->
+        <rect
+          x="752"
+          y="876"
+          width="232"
+          height="128"
+          rx="8"
+          fill="none"
+          stroke="rgba(91,104,115,0.55)"
+          stroke-width="1"
+          stroke-dasharray="4,4"
+        />
+        <text
+          x="764"
+          y="892"
+          fill="#5b6873"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.14em"
+        >
+          LEVEL SECTION · #525
+        </text>
+        <text
+          x="972"
+          y="892"
+          fill="#1d4ed8"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+          letter-spacing="0.14em"
+        >
+          VIEW 5
+        </text>
+        <!-- Chips: the section of a level -->
+        <g data-class="ILevelReader">
+          <rect
+            x="772"
+            y="904"
+            width="192"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="868"
+            y="916"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="868" y="929" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ILevelReader
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ILevelSection">
+          <rect
+            x="772"
+            y="954"
+            width="192"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="868"
+            y="966"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="868" y="979" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ILevelSection
+            </tspan>
+          </text>
+        </g>
         <!-- Group: builders -->
         <rect
           x="288"
