@@ -9,6 +9,7 @@ import { Session } from '../../src/application/ports/session';
 import { LevelId } from '../../src/domain/progress/level-id';
 import { GameId } from '../../src/domain/shared/game-id';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
+import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
 import { InMemorySecretStore } from '../support/adapters/in-memory-secret-store';
 import { RecordingLogger } from '../support/application/recording-logger';
 import { ManualClock } from '../support/engine/manual-clock';
@@ -103,5 +104,35 @@ describe('CompositionRoot session', () => {
     await expect(sessions.read()).resolves.toBeUndefined();
     await expect(sessions.owner()).resolves.toBe(ADA);
     expect(global.viewModel().signIn).toBe('Iniciar sesión');
+  });
+
+  // Issue #581: the root also wraps `SyncProgress` in `SessionAspect` (decision 69). A sign-in
+  // syncs each game, the backend refuses the token, and the aspect clears it. The owner and the
+  // saved progress stay.
+  it('should_clear_the_token_keep_the_owner_and_the_progress_when_the_backend_refuses_the_token_of_a_sync', async () => {
+    const logger = new RecordingLogger();
+    const store = new InMemoryKeyValueStore();
+    const saved =
+      '{"version":1,"levels":[{"score":0,"levelId":"fit-01","stars":3,"moves":3,"elapsedMs":9000}]}';
+    await store.set(`progress:${ADA}:hexa-fit`, saved);
+    const secrets = new InMemorySecretStore();
+    const root = new CompositionRoot({
+      clock: new ManualClock(),
+      logger,
+      store,
+      api: {
+        ...backendOf([], () => undefined),
+        syncProgress: () => Promise.reject(new ApiFailure(401, 'POST /v1/progress answered 401.')),
+      },
+      secrets,
+    });
+
+    await root.accountPresenter().onLogin({ username: 'ada', password: 'correct horse battery' });
+
+    const sessions = new SessionManager(secrets);
+    await expect(sessions.read()).resolves.toBeUndefined();
+    await expect(sessions.owner()).resolves.toBe(ADA);
+    expect(entriesOf(logger)).toContain('SyncProgress failure session-expired');
+    await expect(store.get(`progress:${ADA}:hexa-fit`)).resolves.toBe(saved);
   });
 });
