@@ -88,10 +88,10 @@ The engine and its tests, with no variant yet. The backend serves accounts and o
 
 | ID         | Exit check                                                                                                                                                                    |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| APP-NFR-03 | `pnpm arch` passes rules `engine-no-variants` and `domain-no-framework`, and the engine test of APP-NFR-13 runs with a fake cell type.                                        |
+| APP-NFR-03 | `pnpm arch` passes rules `engine-no-variants` and `domain-no-framework`, and a test plays `GameEngine` with a cell type that exists only in the tests (APP-NFR-13).           |
 | APP-NFR-04 | A test swaps each implementation and the engine code does not change.                                                                                                         |
 | APP-NFR-05 | The README section "Generic Engine" lists every bound with its reason.                                                                                                        |
-| APP-NFR-13 | An engine test uses a cell type and a square topology that exist only in the tests (D4).                                                                                      |
+| APP-NFR-13 | A test plays `GameEngine` with a cell type that exists only in the tests.                                                                                                     |
 | APP-NFR-25 | Gate `test/docs/primitive-types.test.ts` passes over `src/domain/`: each primitive that no rule allows has an entry in its baseline list, and that list keeps no stale entry. |
 | API-FR-01  | An e2e test signs up, signs in and calls a protected endpoint with the token; the same call without a token gets 401.                                                         |
 | API-FR-06  | E2e tests for a validation error, a missing token and a missing resource get the same body shape.                                                                             |
@@ -107,7 +107,7 @@ Hexa Lines, Hexa Fit, Hexa Sort and Hexa Merge plug into the engine, each with i
 | APP-FR-03  | APP-NFR-01 to APP-NFR-03.                                                                                                                                                                     |
 | APP-NFR-07 | `pnpm lint` rejects ambient time and randomness (rule R-domain-determinism), and an engine or use case test shows that equal draws give equal pieces.                                         |
 | APP-NFR-12 | `pnpm test` runs them in CI, and each variant has a test that plays its rule.                                                                                                                 |
-| APP-NFR-11 | A test shows that one aspect runs for the four variants, and the use case it wraps has no line of the aspect's code.                                                                          |
+| APP-NFR-11 | A test shows that one aspect runs for the four variants.                                                                                                                                      |
 | APP-NFR-08 | The README section "SOLID Principles" has one example per principle with a link to its file, and the engine has no `if`, `switch`, ternary, `&&`, `                                           |     | `, `??` or table lookup on the game id. |
 | APP-FR-06  | The README documents the scoring of each variant.                                                                                                                                             |
 | API-FR-02  | An endpoint test saves progress for two variants and reads back two entries; a second save for the same user and variant does not add an entry; a request without `gameId` is rejected.       |

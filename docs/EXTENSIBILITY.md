@@ -82,7 +82,7 @@ In the defense the jury proposes «un nuevo tamaño de tablero, una política de
 
 1. In the folder of the variant, `src/domain/variants/hexa-<name>/`, write a class that implements `IScoringPolicy<TState>`, or a bonus that extends the engine `ScoringDecorator`.
 2. Return it from `createScoring()` of the factory of the variant, for example `merge-factory.ts`. This line is a change of the same variant, not of the engine.
-3. Test the policy in its own suite in `test/domain/variants/hexa-<name>/`, and test the factory line in the factory suite.
+3. Test the new scoring through a use case: play a turn with `ApplyMove` and check the score.
 4. When the class bounds a type parameter, add a row to the README table «Variant bounds». `test/docs/generic-bounds.test.ts` fails on a bound in a variant folder with no row (APP-NFR-05).
 5. When the policy changes the points of the game, change the README section «Scoring» (APP-FR-06). Add the class to the `IScoringPolicy` row of the extension-points table of the [extensibility diagram](architecture/extensibility.md).
 

@@ -1539,7 +1539,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A cast still passes the compiler, so `line()` checks the class at runtime and throws a `RangeError`.
     Since #237 its message names no value, and the error carries the cast value as its `cause`.
     Before #207 a `switch` with a `never` branch checked the `Outcome` union at compile time.
-    A class has no such check: `phaseOf()` throws a `RangeError` for an outcome with no phase, with the cast value as its `cause` since #237, and a test asks every instance of the set for its phase.
+    A class has no such check: `phaseOf()` throws a `RangeError` for an outcome with no phase, with the cast value as its `cause` since #237.
     The gate `test/docs/primitive-types.test.ts` now counts a literal type as a primitive (APP-NFR-25).
     View 1 draws `Outcome`, view 6 draws `TopologyId`, the three axis classes and the three internal direction classes, the Merge view draws `SlideSense`, and views 2 and Merge write the bound `GridAxis` in the corner boxes.
     Views 1, 2, 6 and Merge.
@@ -1554,7 +1554,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Before #208 the first error came when the game started and the second when the factory created the piece source.
     `of()` copies the piece list and the list of star thresholds and freezes each copy, so a change to an array of the caller does not change the level, and the level never lets a list out that a caller can write.
     `FitState.start()` no longer checks the ids: `FitFactory` gives it only the pieces of a level.
-    A caller that gives `start()` a loose source with a repeated id gets a state that keeps the last piece of that id, and the test `should_keep_one_piece_of_an_id_when_a_piece_source_repeats_a_piece_id` in the Fit rules suite pins it.
+    A caller that gives `start()` a loose source with a repeated id gets a state that keeps the last piece of that id.
     Only tests call `start()` with a loose source.
     The level cannot check its figure, because only a topology finds a repeated coordinate (decision 44), so `Board` still refuses that figure when the game starts.
     `FitFactory` keeps the one check that needs its geometry, and it reads no field of the level: it asks `runsOn(geometry)`: the level asks the geometry `isOfFamily()`, because the geometry keeps its family private (#234), and the level builds the error with `wrongFamily(geometry)`.
@@ -1596,7 +1596,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     So two runs next to each other never join, and the last run is the top run that a transfer moves (D21).
     The draw reads every number from the random source, so one seed gives the same stacks (APP-NFR-07).
     Until #352 a draw gave a stack of one tile, and the complete Sort example of the shared level format of #167, `sort-01`, needed 38 draws or more to clear its 3 goals.
-    Now a recorded play of 13 moves wins it, so each of its stars (40, 30 and 20 moves) can be won (`test/domain/variants/hexa-sort/bundled-sort-levels.test.ts`).
+    Now a recorded play of 13 moves wins it, so each of its stars (40, 30 and 20 moves) can be won.
     A stack has no coordinate.
     Since #423 the source gives the stack itself, because the player names the cell of a placement (decision 6).
     `SortLevel` has no type parameter, because it holds no coordinate.
