@@ -52,7 +52,7 @@ import { LinesFactory, LinesSettings } from '../domain/variants/hexa-lines/lines
 import type { LinesView } from '../domain/variants/hexa-lines/lines-state';
 import type { PlacePiece } from '../domain/variants/hexa-lines/place-piece';
 import { MergeFactory, MergeSettings } from '../domain/variants/hexa-merge/merge-factory';
-import type { MergeView } from '../domain/variants/hexa-merge/merge-state';
+import type { MergeSnapshot, MergeView } from '../domain/variants/hexa-merge/merge-state';
 import { MergeTile } from '../domain/variants/hexa-merge/merge-tile';
 import type { Slide } from '../domain/variants/hexa-merge/slide';
 import type { ColorStack } from '../domain/variants/hexa-sort/color-stack';
@@ -95,6 +95,13 @@ const MERGE_BOARD = RegionSize.of(3);
 
 // The tile that a Merge player tries to make, as in 2048 (A3).
 const MERGE_TARGET = MergeTile.of(2048);
+
+// The offer to continue of Hexa Merge (A3, MER-13, #578): it is due while the game has made
+// the target tile. Only Merge has this offer (statement §1.4), so the generic engine has none.
+const MERGE_OFFER = {
+  isDueIn: (photo: Pick<MergeSnapshot<MergeTile, unknown, GridAxis>, 'hasReachedTarget'>) =>
+    photo.hasReachedTarget(),
+};
 
 // The colors of the Lines pieces and of the Sort stacks. The statement gives no list.
 const LINES_COLORS = [Color.of('red'), Color.of('blue'), Color.of('green'), Color.of('yellow')];
@@ -252,6 +259,8 @@ export function mergeOn<TCoord>(
     new MergeFactory(figure.geometry, MergeSettings.of(board, MERGE_TARGET), random),
     mergeScreen(figure, board),
     worldTone(3),
+    undefined,
+    MERGE_OFFER,
   );
 }
 

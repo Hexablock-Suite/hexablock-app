@@ -1,7 +1,8 @@
 import type { MoveMapper } from '../adapters/move-mapper';
 import type { StateMapper } from '../adapters/state-mapper';
+import type { ContinueOffer } from '../application/ports/continue-offer';
 import type { ViewOf } from '../application/game/move-result';
-import type { BoardState } from '../domain/engine/board/board-state';
+import type { BoardState, SnapshotOf } from '../domain/engine/board/board-state';
 import type { Cloneable } from '../domain/engine/cloneable';
 import type { GameId } from '../domain/shared/game-id';
 import type { LevelVariant } from '../domain/engine/factory/level-variant';
@@ -19,11 +20,13 @@ import type { WorldTone } from './ui/theme';
 // `use()` gets the id with its factory, so a caller never pairs them again (issue #234).
 // It also gets the `LevelVariant` of a game with levels, which builds the variant factory
 // of each level of the game with the same state type, or `undefined` (issue #172).
+// It gets the offer to continue of the game too, or `undefined` (MER-13, #578).
 export interface FactoryUse<TResult> {
   use<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
     gameId: GameId,
     factory: IVariantFactory<unknown, unknown, unknown, TState, unknown>,
     levels: LevelVariant<unknown, unknown, unknown, TState> | undefined,
+    offer: ContinueOffer<SnapshotOf<TState>> | undefined,
   ): TResult;
 }
 
@@ -77,6 +80,7 @@ export interface RegisteredGame {
 // its move mapper turns into the moves of that factory (#175, #405).
 // A game with levels also takes `levels`, the `LevelVariant` that builds the variant factory
 // of each level. Its type arguments are those of `factory`, so the two give one state type (#172).
+// A game that offers to continue also takes `offer`, which reads the photos of those states (#578).
 export function registered<
   TCell,
   TCoord,
@@ -92,6 +96,7 @@ export function registered<
   screen: ScreenParts<TCell, TCoord, ViewOf<TState>, TCellView, TPayloadView, TMove, TIntent>,
   tone: WorldTone,
   levels?: LevelVariant<TCell, TCoord, TMove, TState>,
+  offer?: ContinueOffer<SnapshotOf<TState>>,
 ): RegisteredGame {
   if (!factory.isFor(gameId)) {
     throw new RangeError('The factory does not build the game of this id.');
@@ -101,7 +106,7 @@ export function registered<
     screen,
     tone,
     hasLevels: levels !== undefined,
-    withFactory: <TResult>(use: FactoryUse<TResult>) => use.use(gameId, factory, levels),
+    withFactory: <TResult>(use: FactoryUse<TResult>) => use.use(gameId, factory, levels, offer),
   });
 }
 

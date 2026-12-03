@@ -39,12 +39,11 @@ function ignoreSpace(): void {}
 // (APP-FR-08, issue #179). It takes no press while no slide can go back. Merge never redoes,
 // so the controls show no redo button: the root answers `canRedo()` false for every Merge game
 // (classes.md decision 4).
-// When the payload says that a merge made the target tile, a prompt over the screen offers
-// to continue, as in 2048 (A3). The rules never answer a victory for Merge, so the prompt
-// reads the flag of the payload, not the outcome. The flag stays true while the game goes on,
-// so the prompt opens once: after the player continues, it stays closed. An undo of the slide
-// that made the target gives the flag back as false (#179). Then the screen forgets
-// the continue, so the prompt opens again when a later merge makes the target.
+// When the view model offers to continue, a prompt over the screen shows the offer, as in 2048
+// (A3). `ApplyMove` computes the offer (MER-13, #578). The controls keep only whether the player
+// closed the prompt of the current answer. An answer with no offer forgets that, so the next
+// offer opens the prompt again. While the prompt is open, no slide plays: a key of the web page
+// must not answer the offer for the player.
 export class MergeControls<TCoord> implements MoveControls<
   TCoord,
   MergeCellView,
@@ -67,17 +66,19 @@ function MergePlay<TCoord>({
   undo,
   board,
 }: MergeProps<TCoord> & { readonly ways: readonly ScreenWay[] }) {
-  const [continued, setContinued] = useState(false);
-  const reached = model.payload?.targetReached === true;
+  const [closed, setClosed] = useState(false);
+  const offered = model.offersToContinue === true;
+  const prompting = offered && !closed;
   const ring = ringOf(ways);
-  const slide = (way: ScreenWay) => play({ toward: way.compass });
+  const slide = (way: ScreenWay) => {
+    if (!prompting) play({ toward: way.compass });
+  };
   useSlideKeys(ways, slide);
 
-  // An undo can take the target tile back, and then the flag turns false.
-  // The screen forgets the continue, so the prompt opens when a merge makes the target again.
+  // An answer with no offer ends the offer that the player closed.
   useEffect(() => {
-    if (!reached) setContinued(false);
-  }, [reached]);
+    if (!offered) setClosed(false);
+  }, [offered]);
 
   return (
     <>
@@ -111,11 +112,7 @@ function MergePlay<TCoord>({
           onPress={undo}
         />
       )}
-      <TargetPrompt
-        visible={reached && !continued}
-        texts={texts}
-        onContinue={() => setContinued(true)}
-      />
+      <TargetPrompt visible={prompting} texts={texts} onContinue={() => setClosed(true)} />
     </>
   );
 }

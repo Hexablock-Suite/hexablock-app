@@ -250,7 +250,7 @@ Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), `SaveProgress` and `L
 
 ### View 3.2: playing a game
 
-![Playing a game: StartGame, ApplyMove, UndoMove and RedoMove over the GameRepository port and the engine; StartGame also keeps the GameFactories port, which gives the GameFactory of the chosen level, and the LevelRepository and ProgressRepository ports, which refuse a locked level; ApplyMove also keeps the GameEventPublisher port, and its MoveResult carries the failed deliveries](classes/views/uc-2-game.png)
+![Playing a game: StartGame, ApplyMove, UndoMove and RedoMove over the GameRepository port and the engine; StartGame also keeps the GameFactories port, which gives the GameFactory of the chosen level, and the LevelRepository and ProgressRepository ports, which refuse a locked level; ApplyMove also keeps the GameEventPublisher port, its ContinueOffer port, and its MoveResult carries the failed deliveries](classes/views/uc-2-game.png)
 
 `FinishGame` (#518) is also a game use case, and this view does not draw it. It keeps no `GameRepository`: it works over the `UseCase` ports of `SaveProgress`, `ListLevels` and `SyncProgress`, so [flow 2](#flow-2-save-progress) draws it with its members.
 
@@ -332,7 +332,7 @@ One use case can cross every layer. [flows.md](flows.md) follows one call throug
 
 ### Flow 1: apply a move
 
-![ApplyMove flow: GameScreen in layer 4; GamePresenter, StateMapper, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, ApplyMoveRequest, MoveResult and the GameRepository port in layer 2; GameEngine, IGameRules and Board in layer 1](classes/views/flow-1-apply-move.png)
+![ApplyMove flow: GameScreen in layer 4; GamePresenter, StateMapper, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, ApplyMoveRequest, MoveResult and the GameRepository and ContinueOffer ports in layer 2; GameEngine, IGameRules and Board in layer 1](classes/views/flow-1-apply-move.png)
 
 ### Flow 2: save progress
 
@@ -605,12 +605,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     So the hexagon has six slide buttons and the square four, and each button names its way with a compass text.
     The controls read only the compass name and the angle of each way, a `ScreenWay`.
     A press sends a `MergeIntent` with the compass name, and `MergeMoveMapper` keeps the `SlideWay` pairs and gives the `Slide` of that name (#405).
-    When the payload says that a merge made the target tile, a prompt offers to continue, as in 2048 (A3).
-    The rules never answer a victory for Merge, so the prompt reads the flag of the payload, not the outcome.
-    The flag stays true while the game goes on, so the prompt opens once.
+    When a slide makes the target tile, a prompt offers to continue, as in 2048 (A3).
+    The rules never answer a victory for Merge, so `ApplyMove` computes the offer, an application rule (MER-13, #578, decision 29).
+    The registered game of Merge gives its `ContinueOffer` over `MergeSnapshot.hasReachedTarget()` in `registered-games.ts`, and no other game has one.
+    The view model carries the offer of the answer, the prompt opens when it is there, and the controls keep only whether the player closed it.
+    While the prompt is open, the controls play no slide, so a key of the web page cannot answer the offer for the player.
     Since #179 an undo button below the ring takes back the last slide through `undo()`, and it takes no press while no slide can go back.
     The controls draw no redo button, because Merge never redoes (decision 4).
-    An undo of the slide that made the target gives the flag back as false, and the controls forget that the player continued: the game is again before its first target, so the prompt opens again when a merge makes the target again.
+    An undo of the slide that made the target gives the flag back as false, and `UndoMove` never offers: the game is again before its first target, so the same slide offers again with no stored value.
     `registeredGames()` gives the Merge parts with `mergeScreen(figure)`.
     Since #292 a swipe anywhere on the board plays a slide too, and on the web the arrow keys and the keys Q, E, Z and C play one.
     `nearestWay(ways, angle)` in `merge-slide-ways.ts` gives the way whose angle on the screen is nearest to an angle, the first of two equally near ways clockwise from the north, so each figure answers with its own ways and no code branches on the figure.
@@ -1160,6 +1162,12 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `moveResultOf()` only copies `view()`, and the state type sets `TView` through `ViewOf<TState>`, which reads the photo type `SnapshotOf<TState>`.
     So the use cases stay blind to the variant (rule `application-no-variants`), and `IVariantFactory` does not change.
     The `hasUndo` flag says whether the variant has undo at all, because a false `canUndo` cannot separate «no undo» from «undo used».
+    `MoveResult.offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
+    `ApplyMove` takes an optional `ContinueOffer<TSnapshot>` port with one query, `isDueIn(photo)`, and the default is never due.
+    It asks it for the photo before and after an accepted turn, and the answer offers when the query turns from false to true.
+    `StartGame`, `UndoMove` and `RedoMove` never offer.
+    Only Hexa Merge has this offer (statement §1.4), so the root gives it from the registry entry of Merge, and the generic engine names no variant (statement §3.1).
+    No file of `src/domain/` holds the offer: on paper the game only marks the target as reached (MER-12).
     `MoveResult.elapsedMs` exists only for a timed game: `moveResultOf()` copies `GameEngine.elapsedTime()` when it builds the response, so a timed variant gets it and the others have no such field (#157).
     `moveResultOf()` and `UndoMove` call only the root (#234): `moveResultOf()` asks `canUndo()`, `canRedo()` and `offersUndo()` for the three flags, and a variant has `hasUndo` when its factory gives a history.
     `MoveResult` keeps its fields and their values.

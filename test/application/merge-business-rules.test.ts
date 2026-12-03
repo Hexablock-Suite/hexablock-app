@@ -15,6 +15,8 @@ import { SeededMergeGameTestingApi } from '../support/testing-api/moves/merge-st
 // is the hexagon of radius 1 (7 cells). A chosen board gets no new tile, unless the case gives it
 // a seeded tile source. A rejected slide gives no state, so a case then plays one valid slide
 // and reads the board after it.
+// The cases of MER-13, the offer to continue, enter through `ApplyMove` and `UndoMove` of the
+// composition root, which wires the offer (issue #578).
 // The cases of MER-01 and MER-10 are in `merge-tile-values.test.ts` and
 // `start-game-board-size.test.ts` (issue #579). MER-09 has its case in `game-use-cases.test.ts`.
 
@@ -314,6 +316,45 @@ describe('MER-12 making the target tile marks the target as reached, and the gam
     api
       .thenTheTargetViewShows([[-2, 0, 2048]], true, Outcome.playing)
       .thenNoGameEndedEventIsPublished();
+  });
+});
+
+describe('MER-13 the app offers to continue when a slide reaches the target', () => {
+  // The game of the composition root, one slide before the registered target.
+  const oneSlideBeforeTheTarget = () =>
+    new MergeMovesTestingApi().givenTheGameOfTheRootThatStartsWith(
+      boardOf(
+        [
+          [0, 0, 1024],
+          [1, 0, 1024],
+        ],
+        3,
+      ),
+    );
+
+  it('should_offer_to_continue_when_a_slide_makes_the_target_for_the_first_time', async () => {
+    const api = await oneSlideBeforeTheTarget().whenAMoveIsPlayed(forward(HexAxis.q));
+
+    api.thenTheTilesAre([[2, 0, 2048]]).thenTheOffersToContinueAre([true]);
+  });
+
+  it('should_offer_nothing_when_a_later_slide_keeps_the_target', async () => {
+    const api = oneSlideBeforeTheTarget();
+
+    await api.whenAMoveIsPlayed(forward(HexAxis.q));
+    await api.whenAMoveIsPlayed(backward(HexAxis.q));
+
+    api.thenTheTilesAre([[-2, 0, 2048]]).thenTheOffersToContinueAre([true, false]);
+  });
+
+  it('should_offer_to_continue_again_when_the_slide_that_made_the_target_is_undone_and_played_again', async () => {
+    const api = oneSlideBeforeTheTarget();
+
+    await api.whenAMoveIsPlayed(forward(HexAxis.q));
+    await api.whenTheSlideIsUndone();
+    await api.whenAMoveIsPlayed(forward(HexAxis.q));
+
+    api.thenTheTilesAre([[2, 0, 2048]]).thenTheOffersToContinueAre([true, false, true]);
   });
 });
 
