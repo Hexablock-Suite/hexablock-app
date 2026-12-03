@@ -109,8 +109,9 @@ describe('ApiProgressGateway', () => {
     expect(api.calls[0]?.body).toEqual({ gameId: 'hexa-lines', score: 36 });
   });
 
-  // Sort saved its results with no time before #46. The backend asks for the time (DS-5),
-  // so such a result stays local and the rest of the progress still goes.
+  // Sort saved its results with no time before #46. The backend asks for the time (DS-5).
+  // Since #574 `SyncProgress` leaves such a result out (SYN-05), and the mapper still skips it,
+  // because each field of `LevelResultDto` is required. #583 can delete this case.
   it('should_leave_out_a_level_result_with_no_time_when_the_progress_syncs', async () => {
     const api = new FakeProgressApi();
 

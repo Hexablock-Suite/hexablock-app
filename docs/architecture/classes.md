@@ -259,7 +259,7 @@ LevelStatus in layer 1 gives the status of each level with ofEach() and reads Ga
 ProgressRepository gives the ProgressOwner with owner(), the last signed-in user or the anonymous owner, and loads and updates GameProgress of that owner in one queue per key, the one object of a game with the high score and the best result of each level, which gives the stars of a level;
 AchievementCounterRepository loads and saves AchievementCounters, the counters of the achievements of one game, saved apart from the progress, with a best count and a total, each an AchievementCount (#363);
 SyncProgress (#46) reads the session through SessionStore, merges the anonymous progress into the owner of the session through mergeAnonymousInto() of AnonymousProgress, loads the progress and merges the answer through load() and update() of ProgressRepository, and sends the progress through ProgressGateway, which throws a SyncFailure;
-GameProgress merges another progress of its game with mergeWith(); the footnote names the leaderboard use cases of view 3.7 (#47)](classes/views/uc-3-progress.png)
+GameProgress merges another progress of its game with mergeWith() and gives withTimedResultsOnly(), the progress that SyncProgress sends; the footnote names the leaderboard use cases of view 3.7 (#47)](classes/views/uc-3-progress.png)
 
 ### View 3.4: account and settings
 
@@ -334,7 +334,7 @@ One use case can cross every layer. [flows.md](flows.md) follows one call throug
 
 ### Flow 2: save progress
 
-![SaveProgress and SyncProgress flow: VictoryScreen and ApiClient, the driver, in layer 4; GamePresenter, ResultPresenter, LocalProgressRepository, ApiDtoMapper, the transport interface ProgressApi, ApiProgressGateway and SessionManager in layer 3; UseCase, SaveProgress, SyncProgress, which creates the ProgressOwner of the session, and the ProgressRepository, AnonymousProgress, ProgressGateway and SessionStore ports in layer 2, the progress ports with the owner, owner(), load(), update() and mergeAnonymousInto(), and SessionStore with owner(); LocalProgressRepository keeps one queue per key; IProgressModel, GameProgress with mergeWith(), GameResult and ProgressRecord in layer 1](classes/views/flow-2-save-progress.png)
+![SaveProgress and SyncProgress flow: VictoryScreen and ApiClient, the driver, in layer 4; GamePresenter, ResultPresenter, LocalProgressRepository, ApiDtoMapper, the transport interface ProgressApi, ApiProgressGateway and SessionManager in layer 3; UseCase, SaveProgress, SyncProgress, which creates the ProgressOwner of the session, and the ProgressRepository, AnonymousProgress, ProgressGateway and SessionStore ports in layer 2, the progress ports with the owner, owner(), load(), update() and mergeAnonymousInto(), and SessionStore with owner(); LocalProgressRepository keeps one queue per key; IProgressModel, GameProgress with mergeWith() and withTimedResultsOnly(), GameResult and ProgressRecord in layer 1](classes/views/flow-2-save-progress.png)
 
 Since #46 this view draws the path of D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325): `SaveProgress` saves to `LocalProgressRepository`, and `SyncProgress` takes the path to the backend after each save (decision 66, [flows.md](flows.md#use-case-2-save-progress)).
 
@@ -1410,6 +1410,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #46 a Sort game has a timer too, so a new Sort result keeps its time, and the time breaks a tie on equal stars and equal moves (DS-4).
     A tie keeps the stored record.
     `isForSameLevelAs(other)` tells whether two records are results of one level, and since #372 `isOfGame(gameId)` tells whether a record is of a game (decision 56).
+    Since #574 `hasTime()` tells whether a record holds the time of its play, and `GameProgress.withTimedResultsOnly()` asks it (SYN-05, decision 66).
     `ITimed.elapsedMs()` and `LevelTimer.elapsedMs()` return an `ElapsedTime`.
     `LevelTimer` still gives 0 for a clock that goes back, and it drops a fraction of a millisecond, because an `ElapsedTime` is a whole number.
     `LevelTimer` stayed a plain class here: it got an identity of its own in #214 (decision 50).
@@ -1922,6 +1923,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A saved entry that breaks one of these two rules makes the load fail, and the repository does not write over the saved text (decision 57).
     #46 kept this check on the game id: the owner is not a part of the progress, and it lives in the key of the repository (decision 66).
     `keeps(record)` tells whether the progress keeps a record as its high score or as the result of its level.
+    Since #574 `withTimedResultsOnly()` gives a new progress of the same game with the same high score and only the level results that hold a time, and `SyncProgress` sends it (decision 66).
+    It gives no record and no list, and the progress that it reads does not change.
     Since #168 `starsOf(levelId: LevelId): Stars | undefined` gives the stars of the best result of a level, or `undefined` when the progress keeps no result of it.
     It asks each level record with `ProgressRecord.starsOf(levelId)`, which gives the stars only for the level of the record, and `ListLevels` asks it (decision 58).
     `IProgressModel` is the Strategy that turns a result into progress: `record(result, progress)` records the `GameResult` in the `GameProgress` of its game and returns nothing, as `BaseGameRules.apply()` changes a state in place.
@@ -2333,7 +2336,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     With a session, the user of the session is the owner for the whole sync, even when the session changes during the request.
     It merges the anonymous progress into that owner through `AnonymousProgress` and loads the progress of the owner.
     A game with no local progress sends nothing.
-    It sends the progress through the gateway outside the queue of the repository.
+    It sends `withTimedResultsOnly()` of the progress through the gateway, outside the queue of the repository (#574, SYN-05).
+    That query gives a new progress of the same game with the same high score and only the level results that hold a time, because the backend asks for the time of each level result (DS-5).
+    It gives no record and no list, so every field of `GameProgress` stays private, and its name says what the progress gives, not who asks.
+    The stored progress does not change, so a level result with no time, which Sort saved before #46, stays on the device after the merge of the answer.
+    So the choice of what goes to the backend is an application rule in layer 2, with its enterprise part in layer 1.
     Then it merges the answer with `mergeWith()` through `update()`, into the progress that the repository holds at that moment.
     So a result saved during the request stays, and a better result of another device reaches this device.
     A failed sync never loses local progress: every step before a failure keeps its save, and the anonymous progress stays until the merged progress is saved.
@@ -2352,8 +2359,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ApiProgressGateway` in `src/adapters/api/` implements `ProgressGateway` over the transport interface `ProgressApi` (decision 22): `POST /v1/progress` with the token in the `Authorization` header.
     A 401 throws the `SyncFailure` of `session-expired`, and no answer the one of `backend-unreachable`.
     Any other failure goes on as it is, for example the 400 of a level that the backend does not hold.
-    `ApiDtoMapper.toSyncProgressDto()` sends the high score and each level result with its stars, moves and time.
-    A level result with no time, which Sort saved before #46, stays local, because the backend asks for the time (DS-5).
+    `ApiDtoMapper.toSyncProgressDto()` maps the high score and each level result with its stars, moves and time.
+    It decides nothing about the time: since #574 `SyncProgress` chooses the level results that go.
+    Each field of `LevelResultDto` is required, so the mapper skips a record with no moves or no time only to fit the DTO type.
     `toGameProgress()` builds the progress of the answer, and each level result of the answer has the score 0, because the backend keeps no score per level and no reader reads the score of a level result.
     `ApiClient.syncProgress(token, body)` implements `ProgressApi`.
     **The trigger (decided by odjaramillo on 2026-11-27 on #46).**
