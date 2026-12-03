@@ -55,19 +55,19 @@ These hold in every sprint, and each sprint's exit check includes them:
 - **APP-NFR-24 — Integrity.** _Check:_ no gate; the reviewer of each pull request checks the citations.
 - The gates that were green before sprint 0 stay green:
 
-| ID         | Exit check                                                                                                                                                                                                                                          |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| APP-NFR-14 | `pnpm lint` rejects other test titles (rule R-test-names).                                                                                                                                                                                          |
-| APP-NFR-17 | `pnpm pact:check` passes, and `pacts/` is committed.                                                                                                                                                                                                |
-| APP-NFR-18 | The `verify` job of `.github/workflows/` runs on every pull request.                                                                                                                                                                                |
-| APP-NFR-21 | The commit-msg hook (rule R-conventional-commits).                                                                                                                                                                                                  |
-| API-FR-05  | `pnpm openapi:export` writes `openapi/openapi.json`, and `test/health.e2e-spec.ts` fails when the committed file differs from the code (rule R-openapi-drift).                                                                                      |
-| API-NFR-01 | Gate `test/gates/test-name.gate.spec.ts` for the names (rule R-test-names), and two lint rules of `vite.config.ts` that `pnpm lint` runs, `vitest/expect-expect` and `typescript/no-floating-promises`. No gate checks that a test names no double. |
-| API-NFR-02 | Repository tests run on PGlite through `test/support/test-database.ts`, and gate `test/integration/in-memory-database.spec.ts` covers the harness (rule R-database-harness).                                                                        |
-| API-NFR-04 | The CI `contract` job runs `scripts/contract/verify-provider.js` against the client's pact (rule R-contract).                                                                                                                                       |
-| API-NFR-05 | The CI `verify` job runs on every pull request, and gate `test/gates/ci-contract.spec.ts` keeps it in step with `pnpm verify` (rule R-verify-parity).                                                                                               |
-| API-NFR-11 | Gate `test/gates/determinism.gate.spec.ts` (rule R-deterministic-core).                                                                                                                                                                             |
-| API-NFR-13 | `commitlint.config.cjs`, the commit-msg hook and gate `test/gates/commit-message.gate.spec.ts` (rule R-conventional-commits).                                                                                                                       |
+| ID         | Exit check                                                                                                                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| APP-NFR-14 | `pnpm lint` rejects other test titles (rule R-test-names).                                                                                                                                                                                                   |
+| APP-NFR-17 | `pnpm pact:check` passes, and `pacts/` is committed.                                                                                                                                                                                                         |
+| APP-NFR-18 | The `verify` job of `.github/workflows/` runs on every pull request.                                                                                                                                                                                         |
+| APP-NFR-21 | The commit-msg hook (rule R-conventional-commits).                                                                                                                                                                                                           |
+| API-FR-05  | `pnpm openapi:export` writes `openapi/openapi.json`, and `pnpm openapi:check` fails when the committed file differs from the code (rule R-openapi-drift).                                                                                                    |
+| API-NFR-01 | The lint rules `vitest/valid-title` for the names (rule R-test-names), `vitest/expect-expect` and `typescript/no-floating-promises`, which `pnpm lint` runs. No gate checks that a test names no double.                                                     |
+| API-NFR-02 | The tests of `test/integration/`, except the one case of `test/integration/app-module.spec.ts`, and the endpoint tests run on PGlite through `test/support/test-database.ts` (rule R-database-harness). No test shows a second session that waits on a lock. |
+| API-NFR-04 | The CI `contract` job runs `scripts/contract/verify-provider.js` against the client's pact (rule R-contract).                                                                                                                                                |
+| API-NFR-05 | The CI `verify` job runs `pnpm verify` on every pull request (`.github/workflows/ci.yml`, rule R-verify-parity).                                                                                                                                             |
+| API-NFR-11 | `pnpm lint` (rule R-deterministic-core).                                                                                                                                                                                                                     |
+| API-NFR-13 | `commitlint.config.cjs`, the commit-msg hook and the commitlint step of CI (rule R-conventional-commits).                                                                                                                                                    |
 
 ## Sprint 0 — Design week (2026-10-26 to 2026-11-01), tag `v0.0.0`
 
@@ -75,10 +75,10 @@ The design phase: the requirements and the architecture diagrams, with no code. 
 
 Sprint 0 is closed. The tag `v0.0.0` marks its last app commit, `4e3d9bb` of 2026-11-01.
 
-| ID         | Exit check                                                                                                                                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| APP-NFR-10 | `pnpm arch` passes, and [`architecture/layers.md`](architecture/layers.md) holds the layer diagram.                                                                                                                |
-| API-NFR-08 | `pnpm arch` and gate `test/gates/architecture.gate.spec.ts` (rules R-domain-pure, R-application-pure, R-persistence-no-nest, R-adapters-no-infrastructure); the layer diagram is in `docs/architecture/layers.md`. |
+| ID         | Exit check                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| APP-NFR-10 | `pnpm arch` passes, and [`architecture/layers.md`](architecture/layers.md) holds the layer diagram.                                                                |
+| API-NFR-08 | `pnpm arch` (rules R-domain-pure, R-application-pure, R-persistence-no-nest, R-adapters-no-infrastructure); the layer diagram is in `docs/architecture/layers.md`. |
 
 APP-NFR-19 and API-NFR-10 start here with the diagram sources. Sprint 4 finishes them.
 
@@ -100,20 +100,20 @@ The engine and its tests, with no variant yet. The backend serves accounts and o
 
 Hexa Lines, Hexa Fit, Hexa Sort and Hexa Merge plug into the engine, each with its rules tests. The generic use case and its aspect wrap all four. The backend stores progress per `gameId`. The team settles the scoring of each variant: D22 in `REQUIREMENTS.md` §10 settled it on 2026-11-06.
 
-| ID         | Exit check                                                                                                                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| APP-NFR-01 | The four variants use the same board class with a different cell type, and no variant has a board class of its own. Gate `test/gates/one-board-gate.test.ts`.                                 |
-| APP-NFR-02 | Each variant's rules class implements the contract, and the engine calls only the contract.                                                                                                   |
-| APP-FR-03  | APP-NFR-01 to APP-NFR-03.                                                                                                                                                                     |
-| APP-NFR-07 | `pnpm lint` rejects ambient time and randomness (rule R-domain-determinism), and an engine or use case test shows that equal draws give equal pieces.                                         |
-| APP-NFR-12 | `pnpm test` runs them in CI, and each variant has a test that plays its rule.                                                                                                                 |
-| APP-NFR-11 | A test shows that one aspect runs for the four variants.                                                                                                                                      |
-| APP-NFR-08 | The README section "SOLID Principles" has one example per principle with a link to its file, and the engine has no `if`, `switch`, ternary, `&&`, `                                           |     | `, `??` or table lookup on the game id. |
-| APP-FR-06  | The README documents the scoring of each variant.                                                                                                                                             |
-| API-FR-02  | An endpoint test saves progress for two variants and reads back two entries; a second save for the same user and variant does not add an entry; a request without `gameId` is rejected.       |
-| API-NFR-03 | The e2e suite has one save-and-load test per variant.                                                                                                                                         |
-| API-NFR-07 | Gate `test/gates/architecture.gate.spec.ts` keeps Nest out of `src/application` (rule R-application-pure), and a test shows the aspect runs while the use case it wraps has none of its code. |
-| API-NFR-06 | The README section "SOLID Principles" has one example per principle with a link to its file.                                                                                                  |
+| ID         | Exit check                                                                                                                                                                         |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| APP-NFR-01 | The four variants use the same board class with a different cell type, and no variant has a board class of its own. Gate `test/gates/one-board-gate.test.ts`.                      |
+| APP-NFR-02 | Each variant's rules class implements the contract, and the engine calls only the contract.                                                                                        |
+| APP-FR-03  | APP-NFR-01 to APP-NFR-03.                                                                                                                                                          |
+| APP-NFR-07 | `pnpm lint` rejects ambient time and randomness (rule R-domain-determinism), and an engine or use case test shows that equal draws give equal pieces.                              |
+| APP-NFR-12 | `pnpm test` runs them in CI, and each variant has a test that plays its rule.                                                                                                      |
+| APP-NFR-11 | A test shows that one aspect runs for the four variants.                                                                                                                           |
+| APP-NFR-08 | The README section "SOLID Principles" has one example per principle with a link to its file, and the engine has no `if`, `switch`, ternary, `&&`, `                                |     | `, `??` or table lookup on the game id. |
+| APP-FR-06  | The README documents the scoring of each variant.                                                                                                                                  |
+| API-FR-02  | An endpoint test saves and loads the progress of each variant; tests of `SyncProgress` hold one entry per user and variant. Endpoint tests hold the incoming bounds on each route. |
+| API-NFR-03 | The e2e suite has one save-and-load test per variant.                                                                                                                              |
+| API-NFR-07 | `pnpm arch` keeps Nest out of `src/application` (rule R-application-pure), and a test shows the aspect runs while the use case it wraps has none of its code.                      |
+| API-NFR-06 | The README section "SOLID Principles" has one example per principle with a link to its file.                                                                                       |
 
 ## Sprint 3 — Game flow and local progress (2026-11-16 to 2026-11-22), tag `v0.3.0`
 
@@ -132,7 +132,7 @@ The screens, from home to victory and defeat, in Spanish and English from the fi
 | APP-NFR-16 | A navigation test visits the six screens.                                                                                                               |
 | APP-FR-16  | Switching the figure changes only the `GeometryFactory` that the composition root passes to the variant factory, and no engine or variant file differs. |
 | API-FR-03  | An endpoint test filters by `gameId` and by level.                                                                                                      |
-| API-FR-04  | An endpoint test reads the levels of each `gameId`, and the update rejects a Fit level that fails A5.                                                   |
+| API-FR-04  | An endpoint test updates and reads the levels of Fit and Sort; the tests of `LevelValidators` and `UpdateLevels` reject a Fit level that fails A5.      |
 
 ## Sprint 4 — Backend sync and architecture documents (2026-11-23 to 2026-11-29), tag `v0.4.0`
 
