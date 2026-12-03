@@ -91,7 +91,9 @@
           MergeControls also play a slide with a swipe on the board and, on the web, with a key.
           Since #529 GamePresenter of a game with no levels also keeps the UseCase port of
           EndSavedGame as endSavedGame: after each successful start it calls it and runs the pending
-          sync of the left score.
+          sync of the left score. GamePresenter of a game with no levels keeps the
+          SavedGameUseCases, FindSavedGame, ContinueSavedGame and EndSavedGame, asks the player
+          about a saved game and answers with onContinue() or onNewGame() (issue 530).
         </desc>
         <defs>
           <marker
@@ -393,7 +395,7 @@
         <!-- GamePresenter keeps the UseCase input port it receives as applyMove: use with role and multiplicity, down from layer 3 to layer 2 -->
         <line
           x1="528"
-          y1="1076"
+          y1="1090"
           x2="528"
           y2="1332"
           stroke="#5b6873"
@@ -1061,7 +1063,7 @@
           x="336"
           y="876"
           width="424"
-          height="200"
+          height="214"
           rx="6"
           fill="rgba(15,111,116,0.05)"
           stroke="#0f6f74"
@@ -1092,11 +1094,11 @@
           - ended: GameEndListener [0..1]
         </text>
         <text x="352" y="980" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - endSavedGame: UseCase&lt;EndSavedGameRequest, EndedSavedGame&gt; [0..1]
+          - savedGame: SavedGameUseCases&lt;TCell, TCoord, TView&gt; [0..1]
         </text>
         <text
           x="352"
-          y="1004"
+          y="1018"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1105,7 +1107,16 @@
         </text>
         <text
           x="352"
-          y="1020"
+          y="1002"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + onOpen(levelId [0..1]), onContinue(), onNewGame()
+        </text>
+        <text
+          x="352"
+          y="1034"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1114,7 +1125,7 @@
         </text>
         <text
           x="352"
-          y="1036"
+          y="1050"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1123,7 +1134,7 @@
         </text>
         <text
           x="352"
-          y="1052"
+          y="1066"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1132,7 +1143,7 @@
         </text>
         <text
           x="352"
-          y="1068"
+          y="1082"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1143,7 +1154,7 @@
         <!-- GamePresenter keeps the GameEndListener it receives as ended: use with role and multiplicity (#180) -->
         <line
           x1="428"
-          y1="1076"
+          y1="1090"
           x2="428"
           y2="1112"
           stroke="#5b6873"
@@ -1329,30 +1340,24 @@
         >
           GameViewModel
         </text>
-        <text x="824" y="940" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="824" y="938" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + back: string
         </text>
-        <text x="824" y="956" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="824" y="953" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + board: string
         </text>
-        <text x="824" y="972" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="824" y="968" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + cells: [TCoord, TCellView][]
         </text>
-        <text x="824" y="988" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="824" y="983" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + scoreLabel: string
         </text>
-        <text
-          x="824"
-          y="1004"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="824" y="998" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + score: number
         </text>
         <text
           x="824"
-          y="1020"
+          y="1013"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1361,7 +1366,7 @@
         </text>
         <text
           x="824"
-          y="1036"
+          y="1028"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1370,7 +1375,7 @@
         </text>
         <text
           x="824"
-          y="1052"
+          y="1043"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1379,7 +1384,7 @@
         </text>
         <text
           x="824"
-          y="1068"
+          y="1058"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1388,7 +1393,7 @@
         </text>
         <text
           x="824"
-          y="1084"
+          y="1073"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1397,7 +1402,7 @@
         </text>
         <text
           x="824"
-          y="1100"
+          y="1088"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1406,12 +1411,21 @@
         </text>
         <text
           x="824"
-          y="1116"
+          y="1103"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + offersToContinue?: true
+        </text>
+        <text
+          x="824"
+          y="1118"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + question?: { title, … }
         </text>
 
         <!-- Class: StateMapper (interface of the Strategy: only «interface», decision 23) -->
@@ -1978,6 +1992,16 @@
         >
           BoardView receives only the cells of GameViewModel, and its five props are public and
           read-only. MergeControls show the offer to continue of GameViewModel (#578).
+        </text>
+        <text
+          x="24"
+          y="1588"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          onOpen() asks about a saved game, onContinue() and onNewGame() answer, and GameStage shows
+          the question of GameViewModel (#530).
         </text>
 
         <!-- Legend -->

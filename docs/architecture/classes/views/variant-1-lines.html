@@ -80,12 +80,13 @@
           implements, with its binding. LinesState is a part of GameEngine: its own GameStateId is
           its identity, it keeps the MatchId of its game, and it changes in place only through its
           business methods. LinesSettings is a value object that LinesFactory holds: the board size,
-          and the shapes and the colors that a draw picks from. LinesFactory also holds the
-          RandomSource of the root, and each match draws a new Seed from it. Streak, LineCount and
-          CellCount are the three counts of the last placement that LinesState keeps: value objects
-          that give their points as a Score. A PlacePiece names its tray piece with a TrayPosition
-          (issue 232). ComboFactor is the combo multiplier lines + streak - 1: Streak builds it from
-          the lines, and LineCount applies it to its line bonus (issue 427).
+          and the shapes and the colors that a draw picks from. The RandomDraw of each match picks
+          the seed of its piece source (issue 530). PlacePiece and TrayPosition deliver their values
+          to the move codec of layer 3. Streak, LineCount and CellCount are the three counts of the
+          last placement that LinesState keeps: value objects that give their points as a Score. A
+          PlacePiece names its tray piece with a TrayPosition (issue 232). ComboFactor is the combo
+          multiplier lines + streak - 1: Streak builds it from the lines, and LineCount applies it
+          to its line bonus (issue 427).
         </desc>
         <defs>
           <marker
@@ -432,7 +433,7 @@
           x="292"
           y="344"
           width="328"
-          height="256"
+          height="272"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -497,6 +498,9 @@
         </text>
         <text x="319" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           { key(c: TCoord): CoordKey }): boolean
+        </text>
+        <text x="308" y="608" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver: PlacePieceReceiver): void
         </text>
 
         <!-- Class: LinesState (a part of GameEngine) -->
@@ -730,9 +734,6 @@
         <line x1="664" y1="168" x2="888" y2="168" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="680" y="184" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - geometry: GeometryFactory&lt;TCoord&gt;
-        </text>
-        <text x="680" y="200" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - random: RandomSource
         </text>
 
         <!-- Class: ComboMultiplierDecorator (focal; a piece of the Decorator pattern: the frame names it, decision 23) -->
@@ -1379,7 +1380,7 @@
           x="712"
           y="760"
           width="292"
-          height="192"
+          height="224"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1439,6 +1440,12 @@
         </text>
         <text x="728" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + misfitAt(at: CoordKey): RangeError
+        </text>
+        <text x="739" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          ValueReceiver&lt;number&gt;): void
+        </text>
+        <text x="728" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver:
         </text>
 
         <!-- Streak builds ComboFactor, and LineCount builds and applies it: use (issue 427) -->
@@ -1561,7 +1568,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Not drawn: LinesCleared extends GameEvent (Observer, #361). Pieces come from
-          SeededPieceSource, with a new Seed in each match (#417). Progress: HighScoreProgress.
+          SeededPieceSource, with the Seed that the draw of each match picks (#530). Progress:
+          HighScoreProgress.
         </text>
         <text
           x="24"

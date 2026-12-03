@@ -95,7 +95,9 @@
           reader asks wasAccepted(), endsTheGame(), phaseAfter() and leadsTo(), and equals()
           compares accepted and outcome. Score is the value object of the score and of the points of
           a turn: IScoringPolicy returns one, BoardState adds it, and BoardSnapshot gives the score
-          with scoreSoFar().
+          with scoreSoFar(). GameEngine also keeps the draw that started the game and its accepted
+          actions: replay() plays saved actions on a new game, and deliverTo() gives both to the
+          repository that saves the game (issue 530).
         </desc>
         <defs>
           <marker
@@ -655,7 +657,7 @@
           x="380"
           y="216"
           width="300"
-          height="464"
+          height="474"
           rx="6"
           fill="rgba(15,111,116,0.05)"
           stroke="#0f6f74"
@@ -664,7 +666,7 @@
         <rect x="380" y="216" width="300" height="48" rx="6" fill="rgba(15,111,116,0.10)" />
         <rect x="380" y="256" width="300" height="8" fill="rgba(15,111,116,0.10)" />
         <line x1="380" y1="264" x2="680" y2="264" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="380" y1="432" x2="680" y2="432" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <line x1="380" y1="442" x2="680" y2="442" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text
           x="530"
           y="245"
@@ -676,30 +678,30 @@
         >
           GameEngine
         </text>
-        <text x="396" y="280" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="276" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - matchId: MatchId
         </text>
-        <text x="396" y="296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="290" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - gameId: GameId
         </text>
-        <text x="396" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="304" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - state: TState [0..1]
         </text>
-        <text x="396" y="328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="318" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - current: GamePhase
         </text>
-        <text x="396" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="332" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - rules: IGameRules&lt;TMove, TState&gt;
         </text>
-        <text x="396" y="360" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="346" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - scoring: IScoringPolicy&lt;TState&gt;
         </text>
-        <text x="396" y="376" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="360" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - recorded: GameEvent[]
         </text>
         <text
           x="396"
-          y="392"
+          y="374"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -708,57 +710,69 @@
         >
           - history: IUndoable&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
         </text>
-        <text x="396" y="408" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="388" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - timer: ITimed [0..1]
         </text>
-        <text x="396" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="402" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - levelId: LevelId [0..1]
         </text>
-        <text x="396" y="448" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="416" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - draw: RandomDraw [0..1]
+        </text>
+        <text x="396" y="430" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - actions: PlayedAction&lt;TMove&gt;[]
+        </text>
+        <text x="396" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + start(initial: TState): void
         </text>
-        <text x="396" y="464" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="466" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + tryPlay(move: TMove): Resolution
         </text>
         <text x="396" y="480" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + takeEvents(): readonly GameEvent[]
         </text>
-        <text x="396" y="496" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="494" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + pause(): void
         </text>
-        <text x="396" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="508" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + resume(): void
         </text>
-        <text x="396" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="522" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + snapshot(): SnapshotOf&lt;TState&gt;
         </text>
-        <text x="396" y="544" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="536" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + currentPhase(): GamePhase
         </text>
-        <text x="396" y="560" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="550" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + undo(): void
         </text>
-        <text x="396" y="576" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="564" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + redo(): void
         </text>
-        <text x="396" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="578" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canUndo(): boolean
         </text>
-        <text x="396" y="608" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canRedo(): boolean
         </text>
-        <text x="396" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="606" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + offersUndo(): boolean
         </text>
-        <text x="396" y="640" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + elapsedTime(): ElapsedTime | undefined
         </text>
-        <text x="396" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="634" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + levelOfMatch(): LevelId | undefined
+        </text>
+        <text x="396" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + replay(actions: PlayedAction&lt;TMove&gt;[]): void
+        </text>
+        <text x="396" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver: PlayReceiver&lt;TMove&gt;): void
         </text>
         <text
           x="396"
-          y="672"
+          y="676"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1637,7 +1651,8 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             GameEngine is the Facade of a game (§3.3): MatchId is its identity. start(), tryPlay(),
-            undo(), redo(), pause(), resume() and takeEvents() change a game (decision 26).
+            undo(), redo(), replay(), pause(), resume() and takeEvents() change a game (decision
+            26).
           </text>
           <text
             x="24"
@@ -1656,7 +1671,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            pause() needs a started game. resume() and takeEvents() run at any time.
+            pause() needs a started game. resume() and takeEvents() run at any time. replay() needs
+            a new game, and deliverTo() gives the draw and the actions (view 3, #530).
           </text>
           <text
             x="24"

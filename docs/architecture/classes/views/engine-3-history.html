@@ -64,7 +64,7 @@
       <h1>Undo and redo: Command and segregated capabilities</h1>
 
       <svg
-        viewBox="0 0 1040 1072"
+        viewBox="0 0 1040 1368"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="history-title history-desc"
@@ -85,7 +85,10 @@
           redo() the second. MoveHistory hands each undone command to its protected keepUndone(),
           which RedoableHistory overrides to keep the command for redo(). IUndoable declares the
           five members that GameEngine calls: record(), clear(), canUndo(), undo() and redoable(),
-          so the root depends on the interface, not on MoveHistory (decision 27).
+          so the root depends on the interface, not on MoveHistory (decision 27). Below, the played
+          actions of a game: PlayedMove, PlayedUndo and PlayedRedo implement PlayedAction, which
+          plays itself on a Playable game and delivers itself to an ActionReceiver of the edge
+          (issue 530).
         </desc>
         <defs>
           <marker
@@ -130,7 +133,7 @@
           x="24"
           y="24"
           width="992"
-          height="816"
+          height="1104"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -890,9 +893,260 @@
           TMove, TMemento
         </text>
 
+        <!-- The played actions of a game, in src/domain/engine/turn/ (#530). -->
+        <rect
+          x="56"
+          y="844"
+          width="936"
+          height="264"
+          rx="8"
+          fill="none"
+          stroke="rgba(91,104,115,0.55)"
+          stroke-width="1"
+          stroke-dasharray="4,4"
+        />
+        <text
+          x="68"
+          y="864"
+          fill="#5b6873"
+          font-size="8"
+          font-weight="600"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.18em"
+        >
+          COMMAND · REPLAY OF A GAME · #530
+        </text>
+        <rect
+          x="72"
+          y="880"
+          width="240"
+          height="108"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="192"
+          y="898"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="192"
+          y="916"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          Playable
+        </text>
+        <line x1="72" y1="928" x2="312" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="88" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + tryPlay(move: TMove): Resolution
+        </text>
+        <text x="88" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + undo(): void
+        </text>
+        <text x="88" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + redo(): void
+        </text>
+        <rect
+          x="344"
+          y="880"
+          width="336"
+          height="92"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="512"
+          y="898"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="512"
+          y="916"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          PlayedAction
+        </text>
+        <line x1="344" y1="928" x2="680" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="360" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + playOn(game: Playable&lt;TMove&gt;): void
+        </text>
+        <text x="360" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver: ActionReceiver&lt;TMove&gt;): void
+        </text>
+        <rect
+          x="720"
+          y="880"
+          width="256"
+          height="108"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="848"
+          y="898"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="848"
+          y="916"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ActionReceiver
+        </text>
+        <line x1="720" y1="928" x2="976" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="736" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + receiveMove(move: TMove): void
+        </text>
+        <text x="736" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + receiveUndo(): void
+        </text>
+        <text x="736" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + receiveRedo(): void
+        </text>
+        <rect
+          x="72"
+          y="1020"
+          width="240"
+          height="76"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="192"
+          y="1049"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          PlayedMove
+        </text>
+        <line x1="72" y1="1068" x2="312" y2="1068" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="88" y="1084" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - move: TMove
+        </text>
+        <rect
+          x="392"
+          y="1020"
+          width="240"
+          height="48"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="512"
+          y="1049"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          PlayedUndo
+        </text>
+        <rect
+          x="712"
+          y="1020"
+          width="240"
+          height="48"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="832"
+          y="1049"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          PlayedRedo
+        </text>
+        <path
+          d="M344 928 H312"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#history-open)"
+        />
+        <path
+          d="M680 928 H720"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#history-open)"
+        />
+        <path
+          d="M192 1020 V1006 H400 V968"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#history-triangle)"
+        />
+        <path
+          d="M512 1020 V968"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#history-triangle)"
+        />
+        <path
+          d="M832 1020 V1006 H624 V968"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#history-triangle)"
+        />
         <!-- The footnote sits below the zone, which grew by 180 for ClockReading (#238), by 32
              for the after photo and keepUndone() (#178) and by 64 for the pause (#428). -->
-        <g transform="translate(0 276)">
+        <g transform="translate(0 564)">
           <!-- Footnote: classes the budget leaves out -->
           <text
             x="24"
@@ -968,10 +1222,20 @@
             GameEngine pauses and resumes its timer through ITimed, and elapsedMs() leaves out every
             paused span: pausedAt and pausedFor (decision 19, #428).
           </text>
+          <text
+            x="24"
+            y="704"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            GameEngine is the Playable and keeps its accepted actions in order, so a new game of the
+            same draw can play them again (view 1, decision 61, #530).
+          </text>
         </g>
 
         <!-- The legend sits 64 lower than the footnote, which has four more lines (#238, #245, #178, #428). -->
-        <g transform="translate(0 340)">
+        <g transform="translate(0 636)">
           <!-- Legend -->
           <line
             x1="24"

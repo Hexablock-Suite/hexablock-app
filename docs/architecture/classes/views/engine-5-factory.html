@@ -79,21 +79,21 @@
           the rule of DS-11, the abstract GameEvent with GameEnded, the event that the root records
           when a game ends, with a note that GameEngine records it in the turn that ends a match,
           the Clock and RandomSource interfaces that layer 4 implements, with a note that
-          GameFactory uses neither and the composition root injects both into the variant factories
-          (a variant factory draws a new Seed of the RandomSource in each match), and the
-          MatchIdGenerator interface that gives the MatchId of each new match. Each reading of the
-          Clock is a ClockReading value object (view 3). The internal ids are local value objects
-          that keep the MatchId of their match: GameFactory builds the GameStateId of the first
-          state and the BoardId of its board from it, and FitFactory builds the LevelTimerId of the
-          timer of a timed game in createTimer(). GameFactory keeps the GameId of the game, an
-          IVariantFactory that answers isFor() for it and the MatchIdGenerator, wraps the rules of a
-          timed game in TimedRulesDecorator, gives the same timer to the root and creates the
-          started GameEngine. It also gives the progress model of its variant with
-          createProgressModel() (#523). GameEnded keeps the MatchId, the Outcome and the final
-          Score, a value object, GameEvent keeps the GameId, and the fields are private: a listener
-          asks isVictory() or receives the data through deliverTo(). ChooseLevelCopies, a service of
-          layer 1, uses LevelDefinition: it chooses the copy of each level from the bundled and the
-          backend copies by the rule of DS-11 (decision 68, #564).
+          GameFactory uses neither: the composition root injects the Clock into the variant
+          factories and the RandomSource into StartGame, which passes one draw of each new game to
+          GameFactory.createGame(draw), and the MatchIdGenerator interface that gives the MatchId of
+          each new match. Each reading of the Clock is a ClockReading value object (view 3). The
+          internal ids are local value objects that keep the MatchId of their match: GameFactory
+          builds the GameStateId of the first state and the BoardId of its board from it, and
+          FitFactory builds the LevelTimerId of the timer of a timed game in createTimer().
+          GameFactory keeps the GameId of the game, an IVariantFactory that answers isFor() for it
+          and the MatchIdGenerator, wraps the rules of a timed game in TimedRulesDecorator, gives
+          the same timer to the root and creates the started GameEngine. It also gives the progress
+          model of its variant with createProgressModel() (#523). GameEnded keeps the MatchId, the
+          Outcome and the final Score, a value object, GameEvent keeps the GameId, and the fields
+          are private: a listener asks isVictory() or receives the data through deliverTo().
+          ChooseLevelCopies, a service of layer 1, uses LevelDefinition: it chooses the copy of each
+          level from the bundled and the backend copies by the rule of DS-11 (decision 68, #564).
         </desc>
         <defs>
           <marker
@@ -494,7 +494,7 @@
           + createTimer(matchId: MatchId): LevelTimer [0..1]
         </text>
         <text x="72" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createPieceSource(): IPieceSource&lt;TPiece&gt; [0..1]
+          + createPieceSource(draw): IPieceSource&lt;TPiece&gt; [0..1]
         </text>
         <text x="72" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createScoring(): IScoringPolicy&lt;TState&gt;
@@ -509,7 +509,7 @@
           + createInitialState(matchId: MatchId, stateId: GameStateId,
         </text>
         <text x="88" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          boardId: BoardId): TState
+          boardId: BoardId, draw: RandomDraw): TState
         </text>
         <text x="72" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createHistory(): MoveHistory&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
@@ -1041,7 +1041,7 @@
           font-size="9"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          No line: GameFactory uses neither interface. The composition root injects both into
+          No line: GameFactory uses neither interface. The composition root injects the Clock into
         </text>
         <text
           x="522"
@@ -1050,7 +1050,7 @@
           font-size="9"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          the variant factories (Part 2). FitFactory and SortFactory give the Clock to their
+          FitFactory and SortFactory (Part 2), and the RandomSource into StartGame (view 3.2),
         </text>
         <text
           x="522"
@@ -1059,7 +1059,7 @@
           font-size="9"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          LevelTimer. LinesFactory, MergeFactory and SortFactory draw a new Seed in each match.
+          which passes one RandomDraw of each new game to createGame(draw). It picks the Seed.
         </text>
         <!-- Class: MatchIdGenerator (interface of the engine) -->
         <rect
@@ -1489,7 +1489,7 @@
         </text>
         <line x1="56" y1="1000" x2="456" y2="1000" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="72" y="1016" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createGame(): GameEngine&lt;TCell, TCoord, TMove, TState&gt;
+          + createGame(draw): GameEngine&lt;TCell, TCoord, TMove, TState&gt;
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
@@ -1632,8 +1632,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            LinesFactory, MergeFactory and SortFactory take the RandomSource of the root and draw a
-            new Seed in each match (decision 25, #417).
+            createGame(draw) gives the RandomDraw of a new game to the factory: a source seeded each
+            match picks its Seed from it (decision 25, #530).
           </text>
 
           <!-- Legend -->

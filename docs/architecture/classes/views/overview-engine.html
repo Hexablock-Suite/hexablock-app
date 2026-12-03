@@ -64,20 +64,21 @@
       <h1>The generic engine at a glance</h1>
 
       <svg
-        viewBox="0 0 1040 1565"
+        viewBox="0 0 1040 1709"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ovengine-title ovengine-desc"
       >
         <title id="ovengine-title">HexaBlock generic engine map · UML class diagram</title>
         <desc id="ovengine-desc">
-          Overview map of the 74 layer 1 engine classes in 16 groups. The game group holds
-          GameEngine, the one entry of a game and a Facade (§3.3), with the parts that it owns:
-          BoardState, Board and LevelTimer. Each line joins two classes: GameEngine keeps its
-          IGameRules, its GamePhase, its optional MoveHistory and its IScoringPolicy and records
-          GameEvent objects, IVariantFactory creates the IGameRules and GeometryFactory creates the
-          piece shapes. No line touches a group frame. Each group names the view that shows its
-          members.
+          Overview map of the 81 layer 1 engine classes in 17 groups. Since issue 530 a group of
+          played actions holds PlayedAction, ActionReceiver, Playable, PlayReceiver, PlayedMove,
+          PlayedUndo and PlayedRedo. The game group holds GameEngine, the one entry of a game and a
+          Facade (§3.3), with the parts that it owns: BoardState, Board and LevelTimer. Each line
+          joins two classes: GameEngine keeps its IGameRules, its GamePhase, its optional
+          MoveHistory and its IScoringPolicy and records GameEvent objects, IVariantFactory creates
+          the IGameRules and GeometryFactory creates the piece shapes. No line touches a group
+          frame. Each group names the view that shows its members.
         </desc>
         <defs>
           <marker
@@ -138,7 +139,7 @@
           x="24"
           y="24"
           width="992"
-          height="1432"
+          height="1576"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -2477,6 +2478,232 @@
             </tspan>
           </text>
         </g>
+        <!-- Group: played actions -->
+        <rect
+          x="56"
+          y="1448"
+          width="928"
+          height="128"
+          rx="8"
+          fill="none"
+          stroke="rgba(91,104,115,0.55)"
+          stroke-width="1"
+          stroke-dasharray="4,4"
+        />
+        <text
+          x="68"
+          y="1464"
+          fill="#5b6873"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.14em"
+        >
+          PLAYED ACTIONS · COMMAND · REPLAY OF A GAME · #530
+        </text>
+        <text
+          x="972"
+          y="1464"
+          fill="#1d4ed8"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+          letter-spacing="0.14em"
+        >
+          VIEWS 1, 3
+        </text>
+        <g data-class="PlayedAction">
+          <rect
+            x="76"
+            y="1476"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="156"
+            y="1488"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            interface
+          </text>
+          <text
+            x="156"
+            y="1501"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">PlayedAction</tspan>
+          </text>
+        </g>
+        <g data-class="ActionReceiver">
+          <rect
+            x="300"
+            y="1476"
+            width="212"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="406"
+            y="1488"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            interface
+          </text>
+          <text
+            x="406"
+            y="1501"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">ActionReceiver</tspan>
+          </text>
+        </g>
+        <g data-class="Playable">
+          <rect
+            x="536"
+            y="1476"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="616"
+            y="1488"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            interface
+          </text>
+          <text
+            x="616"
+            y="1501"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">Playable</tspan>
+          </text>
+        </g>
+        <g data-class="PlayReceiver">
+          <rect
+            x="720"
+            y="1476"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="800"
+            y="1488"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            interface
+          </text>
+          <text
+            x="800"
+            y="1501"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">PlayReceiver</tspan>
+          </text>
+        </g>
+        <g data-class="PlayedMove">
+          <rect
+            x="76"
+            y="1526"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="156"
+            y="1547"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">PlayedMove</tspan>
+          </text>
+        </g>
+        <g data-class="PlayedUndo">
+          <rect
+            x="300"
+            y="1526"
+            width="212"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="406"
+            y="1547"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">PlayedUndo</tspan>
+          </text>
+        </g>
+        <g data-class="PlayedRedo">
+          <rect
+            x="536"
+            y="1526"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="616"
+            y="1547"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">PlayedRedo</tspan>
+          </text>
+        </g>
         <!-- Group: geometry -->
         <rect
           x="56"
@@ -2657,15 +2884,15 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1488"
+          y1="1632"
           x2="1016"
-          y2="1488"
+          y2="1632"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1506"
+          y="1650"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2676,16 +2903,16 @@
 
         <line
           x1="24"
-          y1="1524"
+          y1="1668"
           x2="52"
-          y2="1524"
+          y2="1668"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ovengine-open)"
         />
         <text
           x="60"
-          y="1528"
+          y="1672"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2694,7 +2921,7 @@
         </text>
         <rect
           x="24"
-          y="1544"
+          y="1688"
           width="28"
           height="12"
           rx="2"
@@ -2704,7 +2931,7 @@
         />
         <text
           x="60"
-          y="1553"
+          y="1697"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2713,7 +2940,7 @@
         </text>
         <rect
           x="184"
-          y="1544"
+          y="1688"
           width="28"
           height="12"
           rx="2"
@@ -2724,7 +2951,7 @@
         />
         <text
           x="220"
-          y="1553"
+          y="1697"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2733,7 +2960,7 @@
         </text>
         <rect
           x="432"
-          y="1544"
+          y="1688"
           width="28"
           height="12"
           rx="2"
@@ -2743,7 +2970,7 @@
         />
         <text
           x="468"
-          y="1553"
+          y="1697"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2752,7 +2979,7 @@
         </text>
         <text
           x="632"
-          y="1553"
+          y="1697"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2770,7 +2997,7 @@
         </text>
         <rect
           x="824"
-          y="1544"
+          y="1688"
           width="28"
           height="12"
           rx="2"
@@ -2780,7 +3007,7 @@
         />
         <text
           x="860"
-          y="1553"
+          y="1697"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
