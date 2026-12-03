@@ -226,6 +226,8 @@ export class MergeState<
   // the slide for its lines and for the order of each line (classes.md decision 43).
   // D23 of `docs/REQUIREMENTS.md` fixes the packing. The team accepted it on 2026-11-16 (#57):
   // a slide reads each line from its leading edge, and a tile merges at most once per move.
+  // Source: issue #57 records this rule as the rule of 2048 that the question list cites.
+  // AI (Claude Code) wrote the code (AI_USAGE.md, row of 2026-11-06, #94).
   private planOf(slide: Slide<TAxis>): { cells: [TCoord, TCell][]; merged: TCell[] } | undefined {
     const { board } = this;
     if (!slide.isAlong(board.axes())) return undefined;

@@ -1,10 +1,10 @@
 import type { FakeRequest, FakeRoutes } from './fake-backend';
 
 // A `fetch` that answers each request from the routes of a fake backend, with no socket, and the
-// requests that it received, in the order of arrival. The `app` project of Jest runs the fetch of
-// Expo, which has no native module there, so a test of that project replaces the global `fetch`
-// with this one. A path with no route answers 404. `unreachable` rejects each request, as a
-// phone with no network does.
+// requests that it received, in the order of arrival. The projects `behavior`, `ui` and `gates`
+// of Jest run the fetch of Expo, which has no native module there, so a test of those projects
+// replaces the global `fetch` with this one. A path with no route answers 404. `unreachable`
+// rejects each request, as a phone with no network does.
 export type FakeFetch = {
   readonly requests: FakeRequest[];
   readonly fetch: (input: Request) => Promise<Response>;
