@@ -51,9 +51,9 @@ describe('CI contract', () => {
     const contractJob = read('.github/workflows/ci.yml').split(/^ {2}contract:\n/m)[1] ?? '';
     const verifier = read('scripts/contract/verify-provider.mjs');
 
-    expect(contractJob).toMatch(/^ {6}PROVIDER_URL: http:\/\/localhost:3001$/m);
+    expect(contractJob).toMatch(/^ {6}PROVIDER_URL: http:\/\/localhost:23001$/m);
     expect(contractJob).toContain(
-      'PORT=3001 nohup node --env-file=.env.example scripts/contract/start-provider.js',
+      'PORT=23001 nohup node --env-file=.env.example scripts/contract/start-provider.js',
     );
     expect(contractJob).toMatch(/curl --silent --fail "\$PROVIDER_URL\/v1\/health"/);
     expect(contractJob).toMatch(
@@ -72,7 +72,7 @@ describe('CI contract', () => {
 
     expect(contractJob).toMatch(/^ {4}services:\n {6}postgres:\n {8}image: postgres:/m);
     expect(contractJob).toMatch(
-      /^ {6}DATABASE_URL: postgres:\/\/hexablock:hexablock@localhost:5432\/hexablock$/m,
+      /^ {6}DATABASE_URL: postgres:\/\/hexablock:hexablock@localhost:25432\/hexablock$/m,
     );
     expect(contractJob).toMatch(/pnpm build\n {10}pnpm db:migrate\n/);
     expect(contractJob).toContain('LEVEL_EDITOR_IDS="$user_id"');
@@ -85,6 +85,33 @@ describe('CI contract', () => {
     );
     expect(scripts['levels:load']).toBe('node scripts/contract/bundled-levels.mjs load');
     expect(scripts['levels:check']).toBe('node scripts/contract/bundled-levels.mjs check');
+  });
+
+  // The repositories are private, so the default token of a job reads only its own repository.
+  // A GitHub App token with read access to contents checks out hexablock-api.
+  it('should_check_out_the_api_with_a_read_only_app_token_when_job_contract_runs', () => {
+    const contractJob = read('.github/workflows/ci.yml').split(/^ {2}contract:\n/m)[1] ?? '';
+
+    expect(contractJob).toMatch(
+      /^ {6}- name: create a token that reads hexablock-api\n {8}id: api-token\n {8}uses: actions\/create-github-app-token@v3\n {8}with:\n {10}client-id: \$\{\{ vars\.CI_READER_CLIENT_ID \}\}\n {10}private-key: \$\{\{ secrets\.CI_READER_PRIVATE_KEY \}\}\n {10}repositories: hexablock-api\n {10}permission-contents: read$/m,
+    );
+    expect(contractJob).toMatch(
+      /^ {10}path: hexablock-api\n {10}token: \$\{\{ steps\.api-token\.outputs\.token \}\}$/m,
+    );
+  });
+
+  // The homelab runners share one host network with jobs of other repositories.
+  // CI_RUNNER selects the runner, and the job ports are free on those hosts.
+  it('should_select_the_runner_from_ci_runner_and_use_free_host_ports_when_ci_workflow_runs', () => {
+    const workflow = read('.github/workflows/ci.yml');
+    const contractJob = workflow.split(/^ {2}contract:\n/m)[1] ?? '';
+
+    expect(workflow.match(/^ {4}runs-on: .*$/gm)).toEqual([
+      '    runs-on: ${{ fromJSON(vars.CI_RUNNER) }}',
+      '    runs-on: ${{ fromJSON(vars.CI_RUNNER) }}',
+    ]);
+    expect(contractJob).toMatch(/^ {10}- 25432:5432$/m);
+    expect(contractJob).toMatch(/^ {6}PORT: '23000'\n {6}BACKEND_URL: http:\/\/localhost:23000$/m);
   });
 
   it('should_reject_a_paired_api_revision_that_is_not_a_full_commit_sha_when_set', () => {
