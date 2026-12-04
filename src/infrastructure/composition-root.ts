@@ -74,9 +74,11 @@ import { ListLevels, type ListLevelsRequest } from '../application/levels/list-l
 import type { Logger } from '../application/aspects/logger';
 import { LoggingAspect } from '../application/aspects/logging-aspect';
 import { SessionAspect, type SessionNeed } from '../application/aspects/session-aspect';
+import { LoadAccount } from '../application/account/load-account';
 import { Login } from '../application/account/login';
 import type { MoveResult, ViewOf } from '../application/game/move-result';
 import type { ProgressRepository } from '../application/ports/progress-repository';
+import type { Session } from '../application/ports/session';
 import { RedoMove, type RedoMoveRequest } from '../application/game/redo-move';
 import { Register } from '../application/account/register';
 import { SaveProgress } from '../application/progress/save-progress';
@@ -87,6 +89,7 @@ import {
   type FinishedGame,
   type FinishGameRequest,
 } from '../application/game/finish-game';
+import { SignOut } from '../application/account/sign-out';
 import type { SignedIn, SignInSync } from '../application/account/signed-in';
 import { StartGame, type StartGameRequest } from '../application/game/start-game';
 import { Settings } from '../application/ports/settings';
@@ -161,11 +164,14 @@ export interface RootDrivers {
   readonly sounds?: SoundPlayer;
 }
 
-// The account use cases of the root (#45): `Register` and `Login` behind the `UseCase` port.
-// Each one answers the session and the pending sync of every game (#518).
+// The account use cases of the root (#45, #462) behind the `UseCase` port. `Register` and `Login`
+// answer the session and the pending sync of every game (#518). `LoadAccount` answers the kept
+// session, and `SignOut` forgets it.
 interface AccountUseCases {
   readonly register: UseCase<Credentials, SignedIn>;
   readonly login: UseCase<Credentials, SignedIn>;
+  readonly loadAccount: UseCase<void, Session | undefined>;
+  readonly signOut: UseCase<void, void>;
 }
 
 // The composition root (layers.md, Q9, S3-06 in #151, issue #162). It is the only place
@@ -235,8 +241,9 @@ interface AccountUseCases {
 // holds the root as `ScreenServices`, so a hook asks for no other piece of the root.
 // The account (#45, APP-FR-12): with the transport and the secure storage of its drivers, the root
 // builds one `ApiAccountGateway` with one `ApiDtoMapper` and one `SessionManager`, the single
-// scope of decision 18. Over them it builds `Register` and `Login` once, each through
-// `decorate()`, and `accountPresenter()` gives a new `AccountPresenter` over both.
+// scope of decision 18. Over them it builds `Register` and `Login` once, and over the session
+// manager `LoadAccount` and `SignOut` (#462), each through `decorate()`, and `accountPresenter()`
+// gives a new `AccountPresenter` over the four.
 // A root with no transport or no secure storage throws a `RangeError` from `accountPresenter()`.
 // The sync (#46, APP-FR-13, D27): the root gives the one `SessionManager` to the
 // `LocalProgressRepository`, so the key of the local progress carries the owner: the last
@@ -564,13 +571,14 @@ export class CompositionRoot implements ScreenServices {
     };
   }
 
-  // A new presenter of the account screen over `Register` and `Login` of the root (#45).
+  // A new presenter of the account screen over the account use cases of the root (#45, #462).
   // A root with no transport or no secure storage among its drivers throws a RangeError.
   accountPresenter(): AccountPresenter {
     if (this.account === undefined) {
       throw new RangeError('The root has no backend or no secure store, so it signs no player in.');
     }
-    return new AccountPresenter(this.account.register, this.account.login, this.texts);
+    const { register, login, loadAccount, signOut } = this.account;
+    return new AccountPresenter(register, login, loadAccount, signOut, this.texts);
   }
 
   // A new presenter of the leaderboard screen of the game `gameId` (#47): the board of the level
@@ -813,10 +821,10 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
 }
 
 // `Register` and `Login` over one gateway of the transport `api` with `mapper` and the one session
-// store `session` of the root, each through `decorate` (#45). The two use cases share both, so the
-// app keeps one session. With `merge`, each sign-in merges the anonymous progress of every game
-// into the progress of the user (#46). With `sync`, each answer holds the pending sync of every
-// game (#518).
+// store `session` of the root, and `LoadAccount` and `SignOut` over that store, each through
+// `decorate` (#45, #462). The four use cases share the store, so the app keeps one session. With
+// `merge`, each sign-in merges the anonymous progress of every game into the progress of the user
+// (#46). With `sync`, each answer holds the pending sync of every game (#518).
 function accountUseCases(
   api: AccountApi,
   session: SessionStore,
@@ -829,6 +837,8 @@ function accountUseCases(
   return {
     register: decorate(new Register(accounts, session, merge, sync), 'Register'),
     login: decorate(new Login(accounts, session, merge, sync), 'Login'),
+    loadAccount: decorate(new LoadAccount(session), 'LoadAccount'),
+    signOut: decorate(new SignOut(session), 'SignOut'),
   };
 }
 

@@ -132,6 +132,8 @@ export const en = {
   'account.sign-in': 'Sign in',
   'account.busy': 'Connecting to the server',
   'account.signed-in': 'Signed in as',
+  'account.signed-in.unnamed': 'Signed in',
+  'account.sign-out': 'Sign out',
   'account.error.username-taken': 'That username is taken. Choose another one.',
   'account.error.wrong-credentials': 'The username or the password is wrong.',
   'account.error.invalid-credentials':

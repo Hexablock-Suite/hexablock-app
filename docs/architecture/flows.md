@@ -82,11 +82,13 @@ Why this use case: it is the only path through the Command pattern and the capab
 
 Why this use case: it is the second path to the backend, and the only one that writes the session that `SyncProgress` reads (D27, #46). A successful sign-in makes its user the owner of the progress and merges the progress played with no account into that user locally, before any request; then the answer of `Login` holds the pending sync of each registered game, and `AccountPresenter` runs it after it shows the signed-in player (SYN-08, #518). `SaveProgress` and `ListLevels` need no session. It also shows a use case that touches no class of layer 1: the view has no layer 1 band. `SessionManager` is the single-scope adapter of decision 18.
 
+The account screen has two more use cases that stay on the device (#462). When the screen opens, `AccountPresenter` calls `LoadAccount`, which reads the kept session, and the screen shows the signed-in player with the username typed at sign-in. The sign-out button calls `SignOut`, which forgets the session and the owner of the progress through `SessionStore.signOut()` (OWN-03).
+
 The same endpoint is use case 2 of the API flows, in `hexablock-api/docs/architecture/flows.md`.
 
 ### Class view
 
-![Login class view: DeviceSecretStore, ApiClient, the drivers, and AccountScreen in layer 4; AccountPresenter, ApiAccountGateway, ApiDtoMapper, the transport interface AccountApi, SessionManager and the driver interface SecretStore in layer 3; UseCase, Login, which also keeps an optional AnonymousMerge (#46) and an optional SignInSync (#518), Credentials, Session and the SessionStore and AccountGateway ports in layer 2; SessionStore and SessionManager read, write and clear the session and give owner(), and SecretStore and DeviceSecretStore also remove a key](classes/views/flow-5-login.png)
+![Login class view: DeviceSecretStore, ApiClient, the drivers, and AccountScreen in layer 4; AccountPresenter, ApiAccountGateway, ApiDtoMapper, the transport interface AccountApi, SessionManager and the driver interface SecretStore in layer 3; UseCase, Login, which also keeps an optional AnonymousMerge (#46) and an optional SignInSync (#518), Credentials, Session and the SessionStore and AccountGateway ports in layer 2; SessionStore and SessionManager read, write, clear and sign out of the session and give owner(), AccountPresenter also keeps LoadAccount and SignOut behind UseCase (#462), and SecretStore and DeviceSecretStore also remove a key](classes/views/flow-5-login.png)
 
 ### Sequence diagram
 

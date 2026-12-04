@@ -9,16 +9,17 @@ import { column, palette, radius, serif, space } from '../src/infrastructure/ui/
 import { useAccount, type AccountForm } from '../src/infrastructure/ui/use-account';
 import { LipButton, WoodSign } from '../src/infrastructure/ui/wood';
 
-// The account screen, the MVP view of `AccountPresenter` (#45, APP-FR-12, flows.md use case 5).
-// The player types a username and a password, and signs up or signs in. While a request runs, the
-// screen shows the busy text and takes no second press. A success shows the signed-in text, and
-// a failure shows its text as an alert. The password field hides what the player types.
+// The account screen, the MVP view of `AccountPresenter` (#45, #462, APP-FR-12, flows.md use
+// case 5). A signed-in player sees the signed-in text and the sign-out button. Any other player
+// types a username and a password, and signs up or signs in. While a request runs, the screen
+// shows the busy text and takes no second press. A success shows the signed-in player, and a
+// failure shows its text as an alert. The password field hides what the player types.
 // When a request ends, with a success or a failure, the screen clears the password field. So the
 // typed password does not stay in the state of the screen.
 // The back button goes to the screen before, or home when the route opened first.
 // Every visible text comes from the text catalog through the presenter (APP-FR-11).
 export default function AccountScreen() {
-  const { model, signUp, signIn } = useAccount();
+  const { model, signUp, signIn, signOut } = useAccount();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const insets = useSafeAreaInsets();
@@ -46,52 +47,69 @@ export default function AccountScreen() {
             {model.title}
           </Text>
         </WoodSign>
-        <WoodSign style={styles.formSign}>
-          <View style={styles.form}>
-            <Text style={styles.label}>{model.username}</Text>
-            <TextInput
-              accessibilityLabel={model.username}
-              autoCapitalize="none"
-              autoComplete="username"
-              autoCorrect={false}
-              editable={!busy}
-              onChangeText={setUsername}
-              style={styles.field}
-              textContentType="username"
-              value={username}
-            />
-            <Text style={styles.label}>{model.password}</Text>
-            <TextInput
-              accessibilityLabel={model.password}
-              autoCapitalize="none"
-              autoComplete="password"
-              autoCorrect={false}
-              editable={!busy}
-              onChangeText={setPassword}
-              secureTextEntry
-              style={styles.field}
-              textContentType="password"
-              value={password}
-            />
-          </View>
-        </WoodSign>
-        <View style={styles.actions}>
-          <LipButton label={model.signIn} look="sun" disabled={busy} onPress={() => send(signIn)} />
-          <LipButton
-            label={model.signUp}
-            look="panel"
-            disabled={busy}
-            onPress={() => send(signUp)}
-          />
-        </View>
+        {model.signedIn === undefined ? (
+          <>
+            <WoodSign style={styles.formSign}>
+              <View style={styles.form}>
+                <Text style={styles.label}>{model.username}</Text>
+                <TextInput
+                  accessibilityLabel={model.username}
+                  autoCapitalize="none"
+                  autoComplete="username"
+                  autoCorrect={false}
+                  editable={!busy}
+                  onChangeText={setUsername}
+                  style={styles.field}
+                  textContentType="username"
+                  value={username}
+                />
+                <Text style={styles.label}>{model.password}</Text>
+                <TextInput
+                  accessibilityLabel={model.password}
+                  autoCapitalize="none"
+                  autoComplete="password"
+                  autoCorrect={false}
+                  editable={!busy}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                  style={styles.field}
+                  textContentType="password"
+                  value={password}
+                />
+              </View>
+            </WoodSign>
+            <View style={styles.actions}>
+              <LipButton
+                label={model.signIn}
+                look="sun"
+                disabled={busy}
+                onPress={() => send(signIn)}
+              />
+              <LipButton
+                label={model.signUp}
+                look="panel"
+                disabled={busy}
+                onPress={() => send(signUp)}
+              />
+            </View>
+          </>
+        ) : (
+          <>
+            <Text accessibilityLiveRegion="polite" style={styles.status}>
+              {model.signedIn.text}
+            </Text>
+            <View style={styles.actions}>
+              <LipButton
+                label={model.signedIn.signOut}
+                look="panel"
+                onPress={() => void signOut()}
+              />
+            </View>
+          </>
+        )}
         {model.busy === undefined ? null : (
           <Text accessibilityLiveRegion="polite" style={styles.status}>
             {model.busy}
-          </Text>
-        )}
-        {model.signedIn === undefined ? null : (
-          <Text accessibilityLiveRegion="polite" style={styles.status}>
-            {model.signedIn}
           </Text>
         )}
         {model.error === undefined ? null : (

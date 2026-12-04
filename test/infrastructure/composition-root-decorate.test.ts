@@ -151,8 +151,10 @@ describe('CompositionRoot decorate', () => {
     await root.listAchievements().execute({});
     await root.accountPresenter().onRegister(CREDENTIALS);
     await root.accountPresenter().onLogin(CREDENTIALS);
+    await root.accountPresenter().onOpen();
     await root.leaderboardPresenter(LINES).onOpen();
     await root.leaderboardPresenter(FIT, LevelId.of(fit01.levelId)).onOpen();
+    await root.accountPresenter().onSignOut();
 
     expect([...new Set(logger.entries.map((entry) => entry.useCase))]).toEqual([
       'StartGame',
@@ -166,8 +168,10 @@ describe('CompositionRoot decorate', () => {
       'Register',
       'SyncProgress',
       'Login',
+      'LoadAccount',
       'GetGlobalLeaderboard',
       'GetLevelLeaderboard',
+      'SignOut',
     ]);
   });
 
