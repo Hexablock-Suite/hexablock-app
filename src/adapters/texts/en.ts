@@ -135,7 +135,7 @@ export const en = {
   'account.error.username-taken': 'That username is taken. Choose another one.',
   'account.error.wrong-credentials': 'The username or the password is wrong.',
   'account.error.invalid-credentials':
-    'A username has 3 to 32 letters, digits, dots, hyphens or underscores, and a password has 8 to 128 characters.',
+    'The server did not accept that username or password. Try a username with only letters and digits, and a long password.',
   'account.error.backend-unreachable':
     'The server does not answer. Check the connection and try again.',
   'account.error.too-many-attempts': 'Too many attempts. Wait a minute and try again.',

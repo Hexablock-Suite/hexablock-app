@@ -136,7 +136,7 @@ export const es = {
   'account.error.username-taken': 'Ese nombre de usuario ya existe. Elige otro.',
   'account.error.wrong-credentials': 'El nombre de usuario o la contraseña no son correctos.',
   'account.error.invalid-credentials':
-    'El nombre de usuario lleva de 3 a 32 letras, dígitos, puntos, guiones o guiones bajos, y la contraseña de 8 a 128 caracteres.',
+    'El servidor no aceptó ese usuario o contraseña. Prueba un usuario solo con letras y números, y una contraseña larga.',
   'account.error.backend-unreachable':
     'El servidor no responde. Revisa la conexión e inténtalo otra vez.',
   'account.error.too-many-attempts': 'Demasiados intentos. Espera un minuto e inténtalo otra vez.',
