@@ -192,7 +192,7 @@
         <rect
           x="640"
           y="64"
-          width="352"
+          width="368"
           height="148"
           rx="8"
           fill="none"
@@ -308,9 +308,9 @@
         </text>
 
         <!-- Lollipops: engine interface and its binding -->
-        <line x1="56" y1="534" x2="56" y2="545" stroke="#17212a" stroke-width="1" />
-        <circle cx="56" cy="550" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="67" y="553" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="56" y1="562" x2="56" y2="573" stroke="#17212a" stroke-width="1" />
+        <circle cx="56" cy="578" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="67" y="581" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           BoardState‹Color, TCoord›
         </text>
         <line x1="316" y1="104" x2="316" y2="120" stroke="#17212a" stroke-width="1" />
@@ -375,7 +375,7 @@
         </text>
         <!-- LinesState keeps its Board as board: use with role and multiplicity (decisions 23 and 52) -->
         <path
-          d="M 44 534 L 44 640"
+          d="M 44 562 L 44 640"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -432,16 +432,16 @@
         <rect
           x="292"
           y="344"
-          width="328"
+          width="336"
           height="272"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="292" y1="392" x2="620" y2="392" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="292" y1="392" x2="628" y2="392" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="456"
+          x="460"
           y="362"
           fill="#5b6873"
           font-size="8"
@@ -452,7 +452,7 @@
           «value object»
         </text>
         <text
-          x="456"
+          x="460"
           y="380"
           fill="#17212a"
           font-size="12"
@@ -468,7 +468,7 @@
         <text x="308" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - at: TCoord
         </text>
-        <line x1="292" y1="432" x2="620" y2="432" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="292" y1="432" x2="628" y2="432" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="308" y="448" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + PlacePiece(position: TrayPosition, at: TCoord)
         </text>
@@ -508,7 +508,7 @@
           x="36"
           y="64"
           width="224"
-          height="470"
+          height="498"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -540,10 +540,10 @@
           - tray: Piece&lt;Color, TCoord&gt;[]
         </text>
         <text x="52" y="184" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - source:
+          - source: IPieceSource&lt;
         </text>
         <text x="60" y="198" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          IPieceSource&lt;Piece&lt;Color, TCoord&gt;&gt;
+          Piece&lt;Color, TCoord&gt;&gt;
         </text>
         <text x="52" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - streak: Streak
@@ -608,10 +608,10 @@
           TCoord&gt;&gt;): LinesState&lt;TCoord&gt;
         </text>
         <text x="52" y="346" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + canPlace(move: PlacePiece&lt;TCoord&gt;):
+          + canPlace(move:
         </text>
         <text x="60" y="360" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          boolean
+          PlacePiece&lt;TCoord&gt;): boolean
         </text>
         <text x="52" y="374" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + placePiece(move:
@@ -620,34 +620,40 @@
           PlacePiece&lt;TCoord&gt;): void
         </text>
         <text x="52" y="402" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + clearLines(lines: TCoord[][]): void
+          + clearLines(
         </text>
-        <text x="52" y="416" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + addPoints(points: Score): void
+        <text x="60" y="416" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          lines: TCoord[][]): void
         </text>
         <text x="52" y="430" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + belongsTo(match: MatchId): boolean
+          + addPoints(points: Score): void
         </text>
         <text x="52" y="444" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + equals(other: BoardState&lt;Color,
+          + belongsTo(match:
         </text>
         <text x="60" y="458" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          TCoord&gt;): boolean
+          MatchId): boolean
         </text>
         <text x="52" y="472" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + equals(other: BoardState&lt;Color,
+        </text>
+        <text x="60" y="486" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          TCoord&gt;): boolean
+        </text>
+        <text x="52" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + snapshot(): LinesSnapshot&lt;TCoord&gt;
         </text>
-        <text x="52" y="486" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="514" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + clone(): LinesState&lt;TCoord&gt;
         </text>
-        <text x="52" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - drawTray(): void
         </text>
 
-        <text x="52" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + restore(snapshot:
         </text>
-        <text x="60" y="514" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="60" y="542" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           LinesSnapshot&lt;TCoord&gt;): void
         </text>
 
@@ -818,7 +824,7 @@
         </text>
 
         <rect
-          x="584"
+          x="592"
           y="334"
           width="48"
           height="18"
@@ -829,7 +835,7 @@
           stroke-dasharray="4,3"
         />
         <text
-          x="608"
+          x="616"
           y="346"
           fill="#5b6873"
           font-size="8.5"
@@ -1057,7 +1063,7 @@
         <!-- The counts of the last placement and the tray position (issue 232) -->
         <!-- LinesState keeps its Streak as streak: use with role and multiplicity (decision 23) -->
         <polyline
-          points="222,534 222,760"
+          points="222,562 222,760"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1065,7 +1071,7 @@
         />
         <!-- LinesState keeps the LineCount of the last placement as linesCleared: use with role and multiplicity (decision 23) -->
         <polyline
-          points="236,534 236,640 374,640 374,760"
+          points="236,562 236,640 374,640 374,760"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1073,7 +1079,7 @@
         />
         <!-- LinesState keeps the CellCount of the last placement as cellsPlaced: use with role and multiplicity (decision 23) -->
         <polyline
-          points="250,534 250,624 592,624 592,760"
+          points="250,562 250,624 592,624 592,760"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1081,7 +1087,7 @@
         />
         <!-- PlacePiece keeps the TrayPosition of its tray piece as position: use with role and multiplicity (decision 23) -->
         <polyline
-          points="620,584 636,584 636,736 848,736 848,760"
+          points="628,584 636,584 636,736 848,736 848,760"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1321,16 +1327,16 @@
         <rect
           x="500"
           y="760"
-          width="192"
+          width="200"
           height="144"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="500" y1="808" x2="692" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="500" y1="808" x2="700" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="596"
+          x="600"
           y="778"
           fill="#5b6873"
           font-size="8"
@@ -1341,7 +1347,7 @@
           «value object»
         </text>
         <text
-          x="596"
+          x="600"
           y="796"
           fill="#17212a"
           font-size="12"
@@ -1354,7 +1360,7 @@
         <text x="516" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - value: number
         </text>
-        <line x1="500" y1="832" x2="692" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="500" y1="832" x2="700" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="516"
           y="848"
@@ -1379,16 +1385,16 @@
         <rect
           x="712"
           y="760"
-          width="292"
+          width="298"
           height="224"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="712" y1="808" x2="1004" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="808" x2="1010" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="858"
+          x="861"
           y="778"
           fill="#5b6873"
           font-size="8"
@@ -1399,7 +1405,7 @@
           «value object»
         </text>
         <text
-          x="858"
+          x="861"
           y="796"
           fill="#17212a"
           font-size="12"
@@ -1412,7 +1418,7 @@
         <text x="728" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - index: number
         </text>
-        <line x1="712" y1="832" x2="1004" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="832" x2="1010" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="728"
           y="848"

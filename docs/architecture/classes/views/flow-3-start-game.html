@@ -230,7 +230,7 @@
         />
         <!-- InMemoryGameRepository keeps zero or one running GameEngine as game: use with role and multiplicity, down from layer 3 to layer 1 -->
         <path
-          d="M980 260 H994 Q1002 260 1002 268 V1118 Q1002 1126 994 1126 H940"
+          d="M986 260 H994 Q1002 260 1002 268 V1118 Q1002 1126 994 1126 H940"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -238,7 +238,7 @@
         />
         <!-- StartGame implements UseCase: realization -->
         <path
-          d="M448 724 V628"
+          d="M448 724 V644"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -255,7 +255,7 @@
         />
         <!-- StartGame keeps the GameRepository it receives as games: use with role and multiplicity -->
         <path
-          d="M648 748 H692 Q700 748 700 740 V676"
+          d="M648 748 H692 Q700 748 700 740 V692"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -328,7 +328,7 @@
         />
         <!-- BoardBuilder keeps the GeometryFactory it receives as geometry: use with role and multiplicity (decision 23) -->
         <path
-          d="M560 1384 V1426"
+          d="M560 1400 V1426"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -481,10 +481,10 @@
           startGame
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="704" y="683" width="40.6" height="12" rx="2" fill="#efe7f8" />
+        <rect x="704" y="699" width="40.6" height="12" rx="2" fill="#efe7f8" />
         <text
           x="706"
-          y="692"
+          y="708"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -658,7 +658,7 @@
         <rect
           x="640"
           y="224"
-          width="340"
+          width="346"
           height="88"
           rx="6"
           fill="#ffffff"
@@ -666,7 +666,7 @@
           stroke-width="1"
         />
         <text
-          x="810"
+          x="813"
           y="254"
           fill="#17212a"
           font-size="12"
@@ -676,7 +676,7 @@
         >
           InMemoryGameRepository
         </text>
-        <line x1="640" y1="272" x2="980" y2="272" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="640" y1="272" x2="986" y2="272" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="656" y="288" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - game: GameEngine&lt;TCell, TCoord, TMove, TState&gt; [0..1]
         </text>
@@ -762,7 +762,7 @@
           x="236"
           y="556"
           width="336"
-          height="72"
+          height="88"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -792,14 +792,17 @@
         </text>
         <line x1="236" y1="604" x2="572" y2="604" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="252" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + execute(request: TRequest): Promise&lt;Result&lt;TResponse&gt;&gt;
+          + execute(request: TRequest):
+        </text>
+        <text x="260" y="636" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;Result&lt;TResponse&gt;&gt;
         </text>
         <!-- Class: GameRepository (interface, output port, repository) -->
         <rect
           x="584"
           y="556"
           width="384"
-          height="120"
+          height="136"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -829,15 +832,18 @@
         </text>
         <line x1="584" y1="604" x2="968" y2="604" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="600" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + current(): GameEngine&lt;TCell, TCoord, TMove, TState&gt; | undefined
+          + current(): GameEngine&lt;TCell, TCoord, TMove, TState&gt;
         </text>
-        <text x="600" y="636" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="608" y="636" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          | undefined
+        </text>
+        <text x="600" y="652" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + replace(game: GameEngine&lt;TCell, TCoord, TMove, TState&gt;,
         </text>
-        <text x="616" y="652" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="616" y="668" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           played: PlayedCopy): void
         </text>
-        <text x="600" y="668" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="600" y="684" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           extends PlayedCopies: flow 2
         </text>
 
@@ -846,7 +852,7 @@
           x="40"
           y="708"
           width="210"
-          height="264"
+          height="280"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -909,9 +915,12 @@
           + levelId?: LevelId
         </text>
         <text x="56" y="948" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + failedDeliveries?: UseCaseError[]
+          + failedDeliveries?:
         </text>
-        <text x="56" y="964" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="964" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          UseCaseError[]
+        </text>
+        <text x="56" y="980" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + offersToContinue?: true
         </text>
         <!-- Class: StartGame (focal, use case) -->
@@ -1107,7 +1116,7 @@
         <rect
           x="400"
           y="1072"
-          width="220"
+          width="236"
           height="88"
           rx="6"
           fill="#ffffff"
@@ -1115,7 +1124,7 @@
           stroke-width="1"
         />
         <text
-          x="510"
+          x="518"
           y="1102"
           fill="#17212a"
           font-size="12"
@@ -1125,7 +1134,7 @@
         >
           Board
         </text>
-        <line x1="400" y1="1120" x2="620" y2="1120" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="400" y1="1120" x2="636" y2="1120" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="416"
           y="1136"
@@ -1242,7 +1251,7 @@
           x="380"
           y="1256"
           width="360"
-          height="128"
+          height="144"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1297,11 +1306,20 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + withFigure(figure: ShapeNode&lt;TCoord&gt;): BoardBuilder&lt;TCoord&gt;
+          + withFigure(figure: ShapeNode&lt;TCoord&gt;):
+        </text>
+        <text
+          x="404"
+          y="1376"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          BoardBuilder&lt;TCoord&gt;
         </text>
         <text
           x="396"
-          y="1376"
+          y="1392"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1312,7 +1330,7 @@
         <rect
           x="440"
           y="1426"
-          width="260"
+          width="272"
           height="104"
           rx="6"
           fill="#ffffff"
@@ -1320,7 +1338,7 @@
           stroke-width="1"
         />
         <text
-          x="570"
+          x="576"
           y="1444"
           fill="#5b6873"
           font-size="8"
@@ -1331,7 +1349,7 @@
           «interface» «factory»
         </text>
         <text
-          x="570"
+          x="576"
           y="1462"
           fill="#17212a"
           font-size="12"
@@ -1341,7 +1359,7 @@
         >
           GeometryFactory
         </text>
-        <line x1="440" y1="1474" x2="700" y2="1474" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="440" y1="1474" x2="712" y2="1474" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="456"
           y="1490"
@@ -1374,7 +1392,7 @@
           x="752"
           y="1256"
           width="256"
-          height="128"
+          height="144"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1443,7 +1461,16 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          GameEngine&lt;TCell, TCoord, TMove, TState&gt;
+          GameEngine&lt;TCell, TCoord,
+        </text>
+        <text
+          x="784"
+          y="1376"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          TMove, TState&gt;
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
@@ -1499,7 +1526,7 @@
           TView, TCellView, TPayloadView
         </text>
         <rect
-          x="831.2"
+          x="837.2"
           y="214"
           width="160.8"
           height="18"
@@ -1510,7 +1537,7 @@
           stroke-dasharray="4,3"
         />
         <text
-          x="911.6"
+          x="917.6"
           y="226"
           fill="#5b6873"
           font-size="8.5"
@@ -1625,7 +1652,7 @@
           TCell, TCoord, TMove, TState
         </text>
         <rect
-          x="547.7"
+          x="563.7"
           y="1062"
           width="84.3"
           height="18"
@@ -1636,7 +1663,7 @@
           stroke-dasharray="4,3"
         />
         <text
-          x="589.85"
+          x="605.85"
           y="1074"
           fill="#5b6873"
           font-size="8.5"
@@ -1729,7 +1756,7 @@
           TCoord
         </text>
         <rect
-          x="663.4"
+          x="675.4"
           y="1416"
           width="48.6"
           height="18"
@@ -1740,7 +1767,7 @@
           stroke-dasharray="4,3"
         />
         <text
-          x="687.7"
+          x="699.7"
           y="1428"
           fill="#5b6873"
           font-size="8.5"
@@ -2068,7 +2095,7 @@
         </text>
         <text
           x="768"
-          y="1376"
+          y="1392"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
