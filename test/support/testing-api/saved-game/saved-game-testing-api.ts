@@ -65,7 +65,7 @@ export function savedGameTextOf(score: number): string {
 // The text of a saved game that the screen can offer to continue, with the pending score `score`
 // (#530). A new game replays none of it, so it holds no action.
 export function continuableSavedGameTextOf(score: number): string {
-  return `{"version":3,"pendingScore":${score},"draw":0.5,"actions":[],"score":${score},"occupiedSpaces":0}`;
+  return `{"version":4,"pendingScore":${score},"draw":0.5,"actions":[],"score":${score},"occupiedSpaces":0}`;
 }
 
 // A logger that keeps each entry and the line that `ConsoleLogger` writes for it.
