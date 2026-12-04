@@ -86,15 +86,15 @@
           KeyValueStore over AsyncStorage. ApiClient also implements LevelsApi, and getLevels()
           stops after LEVELS_TIMEOUT_MS. ApiLevelRepository in layer 3 holds LevelsApi and the last
           good answer of GET /v1/levels, answers from it at once and starts one refresh() at a time
-          (decision 68, #48). CombinedLevelRepository, a Composite, holds two parts of the
-          LevelRepository port, the bundled one and the backend one, and joins their levels; the
-          domain service ChooseLevelCopies of layer 1 applies the rule of DS-11 (#564).
-          CombinedLevelRepository, BundledLevelRepository and ApiLevelRepository implement
-          LevelRepository, whose unavailable() names the backend levels that break a rule (#307).
-          Below them, LocalGameRepository inherits from InMemoryGameRepository and implements the
-          SavedGame port, and LocalPendingScores implements PendingScores, both over KeyValueStore
-          (#529). LocalGameRepository also implements ContinuableSavedGame and keeps the MoveCodec
-          of its game (issue 530).
+          (decision 68, #48). CombinedLevelRepository holds two sources of the LevelRepository port,
+          the bundled one and the backend one, and joins their levels; the domain service
+          ChooseLevelCopies of layer 1 applies the rule of DS-11 (#564). CombinedLevelRepository,
+          BundledLevelRepository and ApiLevelRepository implement LevelRepository, whose
+          unavailable() names the backend levels that break a rule (#307). Below them,
+          LocalGameRepository inherits from InMemoryGameRepository and implements the SavedGame
+          port, and LocalPendingScores implements PendingScores, both over KeyValueStore (#529).
+          LocalGameRepository also implements ContinuableSavedGame and keeps the MoveCodec of its
+          game (issue 530).
         </desc>
         <defs>
           <marker
@@ -919,7 +919,7 @@
         <text x="400" y="690" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + save(counters: AchievementCounters): Promise&lt;void&gt;
         </text>
-        <!-- Pattern group: CombinedLevelRepository is a Composite over two parts of its own port (decision 68) -->
+        <!-- Frame: CombinedLevelRepository joins two sources of its own port (decision 68) -->
         <rect
           x="40"
           y="730"
@@ -940,10 +940,10 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          COMPOSITE · DECISION 68
+          DECISION 68
         </text>
 
-        <!-- Class: CombinedLevelRepository (a Composite of two LevelRepository parts, decision 68, #48, #307) -->
+        <!-- Class: CombinedLevelRepository (joins two LevelRepository sources, decision 68, #48, #307) -->
         <rect
           x="48"
           y="754"
