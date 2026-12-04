@@ -92,6 +92,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   protected readonly log = new Log();
   protected readonly clock = new ManualClock();
   private syncHangs = false;
+  private heldSyncs: ((reason: Error) => void)[] = [];
   private tokenRefused = false;
   private screen: GameSession | undefined;
   // The levels that the backend gives. A restart reads them again.
@@ -132,7 +133,9 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
       fetch: async (request) => {
         const answer = this.backend.fetch(request);
         if (this.syncHangs && request.url.endsWith('/v1/progress')) {
-          return new Promise<Response>(() => {});
+          return new Promise<Response>((_, reject) => {
+            this.heldSyncs.push(reject);
+          });
         }
         return answer;
       },
@@ -357,6 +360,14 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   async whenTheGameScreenOpens(): Promise<this> {
     await this.arranged();
     await this.openScreen();
+    return this;
+  }
+
+  // The network drops the sync with no answer. So the request ends, and the timer of its limit in
+  // the client does not stay open after the test.
+  async whenTheNetworkDropsTheHeldSync(): Promise<this> {
+    for (const drop of this.heldSyncs.splice(0)) drop(new TypeError('Network request failed'));
+    await settle();
     return this;
   }
 
