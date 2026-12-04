@@ -29,16 +29,18 @@ const FIT: LevelGame = {
   ],
 };
 
-// `sort-01` gives one star for 40 moves, two stars for 30 moves and three stars for 20 moves.
+// `sort-01` gives one star for 4 moves, two stars for 3 moves and three stars for 2 moves.
 // A Sort level has no timer, so a play has no time.
+// A won match of `sort-01` needs 2 moves. The best play counts 1 move, which `SaveProgress` stores
+// as it gets it, so a worse play keeps equal stars and more moves (DS-4).
 const SORT: LevelGame = {
   gameId: GameIdMother.sort(),
   levelIds: ['sort-01', 'sort-02'],
   modelOf: sortModelOf,
-  best: { moves: 36, stars: 1 },
+  best: { moves: 1, stars: 3 },
   worse: [
-    { moves: 39, stars: 1 },
-    { moves: 41, stars: 0 },
+    { moves: 2, stars: 3 },
+    { moves: 5, stars: 0 },
   ],
 };
 

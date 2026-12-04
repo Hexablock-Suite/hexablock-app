@@ -876,7 +876,7 @@ The domain and the use cases stay real: no test mocks a module of `src/`. `jest.
 Two kept tests show the doubles:
 
 - **Stub of a repository and of the network.** `test/application/backend-levels.test.ts`, case `should_open_the_backend_level_only_when_the_level_before_it_is_won`. `AnsweringLevelsApi` answers the backend level `fit-16` with no network. The real `ApiLevelRepository`, `CombinedLevelRepository` and `LocalProgressRepository` run over it and over `InMemoryKeyValueStore`, and the real use case `ListLevels` opens the level after `fit-15` is won.
-- **Random source with a fixed seed.** `test/application/start-game-level.test.ts`, case `should_start_fit_level_2_and_sort_level_1_when_the_request_of_each_start_game_names_the_level`. `StartGame` takes each draw from `seededRandom(1)`, and `sort-01` names its seed in the level file, so the use case starts `sort-01` with the same board as a factory that its Testing API builds from the level file.
+- **Random source with a fixed seed.** `test/application/start-game-level.test.ts`, case `should_start_lines_and_merge_when_the_request_names_no_level`. `StartGame` takes each draw from `seededRandom(1)`, and a Merge game places its first tiles from that draw, so the use case starts Merge with the same board as a factory that its Testing API starts with the same draw.
 
 ### Review demo
 
