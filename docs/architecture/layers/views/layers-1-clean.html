@@ -101,8 +101,10 @@
           RandomSource and MatchIdGenerator. The routes use the presenters, and CompositionRoot
           creates the adapters. The use cases and the presenters use the generic engine, and the
           four variants implement its contracts. Every arrow points inward, toward layer 1, or stays
-          inside one layer. A dashed border marks a planned part. The box of the aspect decorators
-          carries the stereotype «aspect» (#345).
+          inside one layer. Since #163 the use cases LoadSettings and UpdateSettings use
+          SettingsStore, and LocalSettingsStore of layer 3 implements it over KeyValueStore: its box
+          names both and draws no line. A dashed border marks a planned part. The box of the aspect
+          decorators carries the stereotype «aspect» (#345).
         </desc>
         <defs>
           <marker
@@ -1408,7 +1410,7 @@
         >
           LevelsApi · ApiLevelRepository
         </text>
-        <!-- Component: planned adapters -->
+        <!-- Component: LocalSettingsStore, the adapter of the settings (#163) -->
         <rect
           x="940"
           y="370"
@@ -1416,20 +1418,19 @@
           height="74"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#17212a"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="950"
           y="384"
-          fill="#7d8a94"
+          fill="#5b6873"
           font-size="7"
           font-weight="500"
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          PLANNED
+          SETTINGS · #163
         </text>
         <text
           x="950"
@@ -1439,17 +1440,26 @@
           font-weight="600"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Planned adapters
+          LocalSettingsStore
         </text>
         <line x1="940" y1="406" x2="1134" y2="406" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="950"
           y="422"
-          fill="#7d8a94"
+          fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          LocalSettingsStore: SettingsStore
+          implements SettingsStore
+        </text>
+        <text
+          x="950"
+          y="435"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          over KeyValueStore
         </text>
         <!-- Interface: KeyValueStore, a driver interface of layer 3 -->
         <rect
@@ -1967,7 +1977,15 @@
         >
           AchievementCounterRepository
         </text>
-        <!-- Port: the planned output port -->
+        <!-- Port: SettingsStore (#163), used by the use cases -->
+        <path
+          d="M504 672 L504 643"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#layers-open)"
+        />
+        <!-- Port: SettingsStore -->
         <rect
           x="455"
           y="619"
@@ -1975,25 +1993,24 @@
           height="24"
           rx="4"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#17212a"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="504"
           y="628"
-          fill="#7d8a94"
+          fill="#5b6873"
           font-size="7.5"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «port» planned
+          «port»
         </text>
         <text
           x="504"
           y="639"
-          fill="#7d8a94"
+          fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
@@ -2354,7 +2371,7 @@
           font-family="'IBM Plex Mono', monospace"
         >
           ListAchievements · CountMoveEvent · Register · Login · GetGlobalLeaderboard ·
-          GetLevelLeaderboard
+          GetLevelLeaderboard · LoadSettings · UpdateSettings
         </text>
         <text
           x="296"
@@ -2363,8 +2380,7 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          each one implements UseCase and returns a Result ·
-          <tspan fill="#7d8a94">planned: UpdateSettings</tspan>
+          each one implements UseCase and returns a Result
         </text>
         <!-- Component: request and response models -->
         <rect
