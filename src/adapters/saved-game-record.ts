@@ -32,8 +32,8 @@ import {
 // `saved-game:<figure>:<game id>` for the anonymous owner, and
 // `saved-game:<user id>:<figure>:<game id>` for a user. No part of a key of the progress starts
 // with `saved-game:`, so no sync and no merge ever reads a saved game (SAV-07).
-// The text of version 3 is
-// `{"version":3,"pendingScore":n,"draw":n,"actions":[...],"score":n,"occupiedSpaces":n}`,
+// The text of version 4 is
+// `{"version":4,"pendingScore":n,"draw":n,"actions":[...],"score":n,"occupiedSpaces":n}`,
 // with `"moves":n` for a game that counts its moves. Each action is `"undo"`, `"redo"` or
 // `{"move":data}`, with the data of the move codec of the game.
 // The record of a game with levels holds no `pendingScore`, because a level has no pending high
@@ -45,7 +45,7 @@ import {
 // of a move. So that change raises `VERSION`. The fixture record of each variant in
 // `test/fixtures/saved-games/` fails first.
 
-const VERSION = 3;
+const VERSION = 4;
 const INVALID = 'The saved game is not valid.';
 const OTHER_VERSION = 'The saved game has a version that this app cannot continue.';
 const UNDO = 'undo';

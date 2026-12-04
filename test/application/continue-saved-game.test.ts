@@ -122,7 +122,7 @@ const altered = (change: (record: RecordData) => Partial<RecordData>) => (record
 const BAD_RECORDS: readonly (readonly [string, (record: RecordData) => string, boolean])[] = [
   ['a text that is not JSON', () => 'not json', false],
   ['an older version', altered(() => ({ version: 2 })), true],
-  ['an unknown version', altered(() => ({ version: 4 })), true],
+  ['an unknown version', altered(() => ({ version: 5 })), true],
   ['a move that names no way', altered((r) => ({ actions: [...r.actions, { move: 'up' }] })), true],
   ['a refused action', altered((r) => ({ actions: [...r.actions, 'undo', 'undo'] })), true],
   ['another score', altered((r) => ({ score: r.score + 1 })), true],
