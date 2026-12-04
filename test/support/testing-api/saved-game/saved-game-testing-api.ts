@@ -520,7 +520,8 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   // The high score of each sync request that the backend received, in the order of arrival.
-  thenTheSentHighScoresAre(...scores: number[]): this {
+  // A request with no high score gives `undefined`.
+  thenTheSentHighScoresAre(...scores: (number | undefined)[]): this {
     const sent = requestsBesideLevels(this.backend)
       .filter(({ url }) => url === '/v1/progress')
       .map(({ body }) => (JSON.parse(body) as { score?: number }).score);
