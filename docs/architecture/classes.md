@@ -44,7 +44,8 @@ The five class views of the use case flows draw 12 to 24 classes, because a flow
 - A function component is code too (#392, option A). The generator reads `app/` and `src/`: the default export of each route of `app/`, such as `GameScreen`, and each exported function component of a `.tsx` file of `src/`, such as `BoardView`, is a code type of kind `component`. [`classes.config.json`](classes.config.json) places `app/` in layer 4, part `Adapters`, next to `src/infrastructure/`. A component box carries `«component»`, its name and its props as attributes. The generator follows a use into a top-level function of the same file, such as `wonCountOf()` for `LevelsWon` → `LevelStatus`.
 - A grey line marked `planned` between two solid boxes is a use or a realization that a view draws and that the generator does not see in the code.
   Each one has a reason.
-  `GameScreen` reaches `BoardView`, `GamePresenter`, `GameViewModel` and `MoveControls` through `GameStage` and `useGameSession()`, `AccountScreen` reaches `AccountPresenter` through `useAccount()`, and `AchievementsScreen` reaches `AchievementsPresenter` through `useAchievements()`: the generator follows no function or component of another file.
+  `GameScreen` reaches `BoardView`, `GameViewModel` and `MoveControls` through `GameStage` and `useGameSession()`, `AccountScreen` reaches `AccountPresenter` through `useAccount()`, and `AchievementsScreen` reaches `AchievementsPresenter` through `useAchievements()`: the generator takes none of these uses from a function or component of another file.
+  `GameScreen` → `GamePresenter` is a code line: the route file itself calls `session.presenter.onStart(level)`, and a call of an operation confirms a use line that a view draws.
   `ApplyMove`, `StartGame` and `UndoMove` read the cells and the free spaces through `moveResultOf()` of `move-result.ts`, another file, and that function reads a `ReadonlyBoard` from `BoardSnapshot.boardCopy()`, not a `Board`.
   View `engine-1-turn` draws no `IScoringPolicy` → `BoardSnapshot`: `score()` takes `SnapshotOf‹TState›`, a conditional type with `infer` that names no `BoardSnapshot`, and `IScoringPolicy‹TState›` does not bound `TState`, so the generator sees no such use.
   The view draws the code line `IScoringPolicy` → `SnapshotOf` instead, and each photo of a state is still a `BoardSnapshot` (decision 34).
@@ -566,6 +567,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 14. **State mappers, cell renderers and move controls.**
     `StateMapper<TCell, TView, TCellView, TPayloadView>` in layer 3, `src/adapters/state-mapper.ts`, turns the plain response into the data of the screen (decision 29, #170).
     `toView(cell)` gives the view of a space that a cell occupies, `freeView()` gives the view of a free space, and `toPayload(payload)` gives the view of the `payload`.
+    The optional `messageOf(events)` gives the key of the text of a move message from the events of the turn in `MoveResult.events`, or nothing: `LinesStateMapper` gives the combo of a placement of two lines or more (#189), and the other games leave it out.
     The mapper repeats no rule: each payload field is a value that the variant state already computed.
     The payload is a closed view, so `toPayload()` receives its data through `deliverTo(receiver)` (decision 7, #245).
     `GamePresenter` holds one mapper and builds `GameViewModel` (decision 55).
@@ -1267,6 +1269,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `moveResultOf()` only copies `view()`, and the state type sets `TView` through `ViewOf<TState>`, which reads the photo type `SnapshotOf<TState>`.
     So the use cases stay blind to the variant (rule `application-no-variants`), and `IVariantFactory` does not change.
     The `hasUndo` flag says whether the variant has undo at all, because a false `canUndo` cannot separate «no undo» from «undo used».
+    `MoveResult.events` exists only in the answer of an accepted `ApplyMove`: the events of that turn, in the order of the engine, the same events that the publisher got (#189).
+    `StartGame`, `UndoMove` and `RedoMove` carry none, and a rejected move is a failure, which carries no event.
+    No use case opens an event: the `StateMapper` of a game reads one with `deliverTo()`, as `LinesStateMapper` reads the count of a `LinesCleared` event for the combo message.
+    #293 reuses the field for the animations of a move.
     `MoveResult.offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
     `ApplyMove` takes an optional `ContinueOffer<TSnapshot>` port with one query, `isDueIn(photo)`, and the default is never due.
     It asks it for the photo before and after an accepted turn, and the answer offers when the query turns from false to true.

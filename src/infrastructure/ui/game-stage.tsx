@@ -75,6 +75,8 @@ export interface GameStageProps<TCellView> {
 // The stage shows each view model that the presenter gives:
 // `BoardView` with every space of the board, the score, the time of a timed game (#175)
 // and the outcome. The board takes the widest cell size that fits the content column.
+// The message of a move, such as the combo of Hexa Lines (#189), shows below the status sign
+// until the next answer. A screen reader reads it as it comes.
 // A failed use case shows its text below the board. It names no variant, so it serves every game.
 // A request to sign in of the view model (#529, SYN-07) shows its text and a button below the board,
 // as the result screens show it. The button calls `onSignIn`.
@@ -143,6 +145,11 @@ export function GameStage<TCellView>({
             </Text>
           </View>
         </WoodSign>
+        {view.message === undefined ? null : (
+          <Text accessibilityLiveRegion="polite" testID="play-message" style={styles.message}>
+            {view.message}
+          </Text>
+        )}
         {controls.render({
           model: view,
           texts,
@@ -312,6 +319,14 @@ const styles = StyleSheet.create({
     backgroundColor: palette.woodDark,
     borderRadius: radius.md,
     padding: FACE,
+  },
+  message: {
+    alignSelf: 'center',
+    color: palette.ribbonDeep,
+    fontFamily: serif,
+    fontSize: 24,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
   error: {
     alignSelf: 'stretch',
