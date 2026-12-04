@@ -21,13 +21,15 @@ const FIT_LEVELS = [
   [TopologyId.triangle, 'fit-triangle-01'],
 ] as const;
 
+// No bundled Sort level uses a seed (#553), so the hexagon plays a seeded level of the backend.
 const SORT_LEVELS = [
-  [TopologyId.hex, 'sort-01', 3],
+  [TopologyId.hex, 'sort-90', 3],
   [TopologyId.square, 'sort-square-01', 1],
   [TopologyId.triangle, 'sort-triangle-01', 1],
 ] as const;
 
 const SORT_IDS = LevelFileMother.bundledSortIds();
+const SEEDED = LevelFileMother.seededSort('sort-90');
 
 describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
   it.each(FIT_LEVELS)(
@@ -53,7 +55,9 @@ describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
   it.each(SORT_LEVELS)(
     'should_answer_the_same_state_when_a_fit_or_sort_level_is_continued_after_a_restart',
     async (figure, levelId, ahead) => {
-      const api = new SavedLevelTestingApi(GameIdMother.sort(), figure);
+      const api = new SavedLevelTestingApi(GameIdMother.sort(), figure)
+        .givenTheWonLevels(...SORT_IDS)
+        .givenTheBackendLevels(SEEDED);
       await api.whenTheLevelStarts(levelId);
       await api.whenAMoveIsPlayed();
       await api.whenAMoveIsPlayed();
@@ -117,13 +121,13 @@ describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
 const NEWER = LevelFileMother.fixedSort({
   levelId: 'sort-01',
   order: 1,
-  version: 2,
+  version: 3,
   stacks: [['red'], ['green'], ['blue'], ['red']],
 });
 const NEWEST = LevelFileMother.fixedSort({
   levelId: 'sort-01',
   order: 1,
-  version: 3,
+  version: 4,
   radius: 1,
   stacks: [['blue'], ['green'], ['red'], ['blue']],
 });

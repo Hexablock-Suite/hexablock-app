@@ -981,7 +981,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `equals()` compares the version, and `replaces(other)` compares two copies: a copy replaces another copy of the same level id only with a higher version.
     The domain service `ChooseLevelCopies` knows which copy the app bundles, so it keeps the bundled copy when no copy replaces it (decision 68, #564).
     The bundled level files live in `src/adapters/levels/<game>/`, one JSON file per level in the shared level format of hexablock-api `docs/level-format.md` (S3-02 in hexablock-api#76, confirmed on 2026-11-16).
-    The first Fit level holds the complete Fit example of that document, and since #167 the first Sort level holds its complete Sort example.
+    The first Fit level holds the complete Fit example of that document. The first Sort level held its complete Sort example from #167 until #553.
     Layer 3 may import the files, so `BundledLevelRepository` imports each one as a JSON module since #168 (decision 58).
     Since #172 a definition reaches the builder when a game starts. Since #523 `StartGame` lists the levels once and gives the chosen definition to `LevelGameFactories`, and the `LevelVariant` of the game gives the level builder and the section reader of the variant to `buildWith()` (decision 59).
     Since #525 the domain reads no part of the section of a level file. Until then `of()` kept it as JSON text, and the builders of layer 1 checked its keys.
@@ -998,7 +998,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A factory with a source seeded each match picks its `Seed` with `RandomDraw.pickSeed()`: `LinesFactory`, `MergeFactory`, and `SortFactory` for a level seeded each match.
     So the saved draw of a game gives the same pieces again (D23).
     So two matches of one game in one app session get other pieces, and a test that passes a source with fixed draws gets the same pieces in each match (APP-NFR-07).
-    A Sort level file names its seed, so its matches do not read the draw.
+    A Sort level file holds its seed or its fixed list of stacks, so its matches do not read the draw.
     #417 chose option A, in which each factory took the source.
     Its option B, a value that `StartGame` passes to `createInitialState()`, changes the signature of `IVariantFactory` in four factories.
     #530 took that change, because a saved game must keep the draw of its game.

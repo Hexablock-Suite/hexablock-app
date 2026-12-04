@@ -1,5 +1,4 @@
 /** @jest-environment node */
-import sort01 from '../../../../src/adapters/levels/sort/sort-01.json';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import { SortLevelBuilder } from '../../../../src/domain/variants/hexa-sort/sort-level-builder';
 import { seededDraw, StepRandom } from '../../../support/engine/step-random';
@@ -23,6 +22,7 @@ import {
   stack,
   trayOf,
 } from '../../../support/variants/hexa-sort/sort-game';
+import { sortLevelFile } from '../../../support/variants/hexa-sort/sort-level-file';
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
 import { playMove } from '../../../support/engine/play-move';
@@ -89,11 +89,11 @@ describe('SortFactory', () => {
     expect(stacksOfMatch(eachMatchFactory(), random.next())).toEqual(first);
   });
 
-  // A level file keeps its seed (A4): `sort-01` gives the same stacks in each match,
-  // whatever the draw of the match is.
+  // A level file keeps its seed (A4): the seeded level of the format document gives the same
+  // stacks in each match, whatever the draw of the match is.
   it('should_draw_the_same_stacks_in_each_match_when_the_level_file_holds_its_seed', () => {
     const geometry = new HexGeometry();
-    const level = levelDefinitionOf(sort01).buildWith(
+    const level = levelDefinitionOf(sortLevelFile()).buildWith(
       new SortLevelBuilder(geometry),
       new SortSectionReader(),
     );
