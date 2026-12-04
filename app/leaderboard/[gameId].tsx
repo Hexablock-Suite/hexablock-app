@@ -27,7 +27,9 @@ import { LipButton, WoodSign } from '../../src/infrastructure/ui/wood';
 // The screen shows the name of the game and one row per player, in the order and with the rank of
 // the backend: a full tie shows one rank twice. It shows a loading text until the answer, the text
 // of an empty board, and the text of a failure as an alert. With no session or a refused token,
-// the alert asks the player to sign in, and its button opens the account screen.
+// the alert asks the player to sign in, and its button opens the account screen. The screen reads
+// its board again each time it gains the focus, so it shows the rows when the player comes back
+// signed in (#478).
 // The back button goes to the screen before, or to the map of the figure when the route opened
 // first. Every visible text comes from the text catalog (APP-FR-11).
 // A text that names no figure goes home. An id that names no game of the figure goes back to the

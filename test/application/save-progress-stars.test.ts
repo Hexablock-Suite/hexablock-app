@@ -42,11 +42,11 @@ describe('SaveProgress of a won level', () => {
     api.thenTheStoredStarsAre(0);
   });
 
-  // The first star of `sort-01` needs 40 moves, the second 30.
+  // The first star of `sort-01` needs 4 moves, the second 3.
   it('should_give_the_star_when_a_sort_play_uses_exactly_the_move_limit', async () => {
     const api = await new SaveProgressStarsTestingApi()
       .givenTheSortLevel(sort01)
-      .whenTheWonPlayIsSaved({ levelId: 'sort-01', moves: 40 });
+      .whenTheWonPlayIsSaved({ levelId: 'sort-01', moves: 4 });
 
     api.thenTheStoredStarsAre(1);
   });
@@ -54,7 +54,7 @@ describe('SaveProgress of a won level', () => {
   it('should_not_give_the_star_when_a_sort_play_uses_1_move_over_the_limit', async () => {
     const api = await new SaveProgressStarsTestingApi()
       .givenTheSortLevel(sort01)
-      .whenTheWonPlayIsSaved({ levelId: 'sort-01', moves: 41 });
+      .whenTheWonPlayIsSaved({ levelId: 'sort-01', moves: 5 });
 
     api.thenTheStoredStarsAre(0);
   });
