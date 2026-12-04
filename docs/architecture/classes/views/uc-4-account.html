@@ -64,7 +64,7 @@
       <h1>Account and settings: session and settings ports</h1>
 
       <svg
-        viewBox="0 0 1040 920"
+        viewBox="0 0 1296 896"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucaccount-title ucaccount-desc"
@@ -73,18 +73,20 @@
           HexaBlock account and settings use cases · UML class diagram
         </title>
         <desc id="ucaccount-desc">
-          Class diagram of layer 2 showing the use cases Register, Login and UpdateSettings, each
-          implementing the UseCase input port with its binding. Register and Login answer SignedIn
-          (#518). Register and Login use the AccountGateway and SessionStore output ports,
-          UpdateSettings uses the SettingsStore output port, and AccountGateway returns Session
-          values and rejects with an AccountFailure that carries a failure code. Session keeps its
-          token and user id private: a use case asks owner() for the ProgressOwner of the account,
-          and an adapter of the edge receives both with deliverTo() (#520). Register and Login also
-          keep an optional AnonymousMerge, so a sign-in merges the progress played with no account
-          into its user (#46). They also keep an optional SignInSync, and their answer SignedIn
-          holds the pending sync of every game (#518). SessionStore also gives owner(), the user id
-          of the last signed-in player, and clears the token: SessionAspect of view 3.1 calls
-          clear() when the backend refuses the token, and the owner stays (#46, #481, decision 66).
+          Class diagram of layer 2 showing the use cases Register, Login, UpdateSettings and
+          LoadSettings, each implementing the UseCase input port with its binding. Register and
+          Login answer SignedIn (#518). Register and Login use the AccountGateway and SessionStore
+          output ports, UpdateSettings and LoadSettings use the SettingsStore output port, and
+          AccountGateway returns Session values and rejects with an AccountFailure that carries a
+          failure code. Session keeps its token and user id private: a use case asks owner() for the
+          ProgressOwner of the account, and an adapter of the edge receives both with deliverTo()
+          (#520). Register and Login also keep an optional AnonymousMerge, so a sign-in merges the
+          progress played with no account into its user (#46). They also keep an optional
+          SignInSync, and their answer SignedIn holds the pending sync of every game (#518).
+          SessionStore also gives owner(), the user id of the last signed-in player, and clears the
+          token: SessionAspect of view 3.1 calls clear() when the backend refuses the token, and the
+          owner stays (#46, #481, decision 66). LoadSettings answers Spanish and not muted when
+          nothing is saved or the store cannot be read (#163).
         </desc>
         <defs>
           <marker
@@ -144,7 +146,7 @@
         <rect
           x="24"
           y="24"
-          width="992"
+          width="1248"
           height="660"
           rx="8"
           fill="#efe7f8"
@@ -190,7 +192,7 @@
         <rect
           x="704"
           y="64"
-          width="272"
+          width="528"
           height="244"
           rx="8"
           fill="none"
@@ -213,7 +215,7 @@
         <rect
           x="136"
           y="324"
-          width="856"
+          width="1096"
           height="336"
           rx="8"
           fill="none"
@@ -291,6 +293,17 @@
           marker-end="url(#ucaccount-open)"
         />
 
+        <!-- LoadSettings keeps the SettingsStore it receives as settings: use with role and multiplicity (decision 23) -->
+        <line
+          x1="1096"
+          y1="244"
+          x2="1096"
+          y2="356"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucaccount-open)"
+        />
+
         <!-- Arrow labels -->
         <rect x="520" y="564" width="48" height="12" rx="2" fill="#efe7f8" />
         <text
@@ -357,6 +370,19 @@
         <rect x="844" y="339" width="52" height="12" rx="2" fill="#efe7f8" />
         <text
           x="846"
+          y="348"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          settings
+          <tspan font-weight="600">1</tspan>
+        </text>
+
+        <rect x="1100" y="339" width="52" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="1102"
           y="348"
           fill="#17212a"
           font-size="8"
@@ -532,9 +558,6 @@
           text-anchor="middle"
         >
           UpdateSettings
-          <tspan data-requirement="APP-FR-10" fill="#5b6873" font-size="8" font-weight="400">
-            «Sprint 4»
-          </tspan>
         </text>
         <text
           x="840"
@@ -555,6 +578,68 @@
           + execute(request: Settings):
         </text>
         <text x="752" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;Result&lt;Settings&gt;&gt;
+        </text>
+
+        <!-- Class: LoadSettings (use case) -->
+        <rect
+          x="976"
+          y="120"
+          width="240"
+          height="124"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="976" y1="180" x2="1216" y2="180" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="1096"
+          y="138"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «use case»
+        </text>
+        <text
+          x="1096"
+          y="156"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          LoadSettings
+        </text>
+        <text
+          x="1096"
+          y="170"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          APP-FR-10 · APP-FR-11
+        </text>
+        <text x="992" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - settings: SettingsStore
+        </text>
+        <line x1="976" y1="204" x2="1216" y2="204" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="992" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + execute():
+        </text>
+        <text
+          x="1008"
+          y="236"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           Promise&lt;Result&lt;Settings&gt;&gt;
         </text>
 
@@ -607,7 +692,7 @@
 
         <!-- Class: SettingsStore (interface, port) -->
         <rect
-          x="704"
+          x="832"
           y="356"
           width="272"
           height="88"
@@ -616,9 +701,9 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="704" y1="404" x2="976" y2="404" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="832" y1="404" x2="1104" y2="404" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="840"
+          x="968"
           y="374"
           fill="#5b6873"
           font-size="8"
@@ -629,7 +714,7 @@
           «interface» «port»
         </text>
         <text
-          x="840"
+          x="968"
           y="392"
           fill="#17212a"
           font-size="12"
@@ -638,14 +723,11 @@
           text-anchor="middle"
         >
           SettingsStore
-          <tspan data-requirement="APP-FR-10" fill="#5b6873" font-size="8" font-weight="400">
-            «Sprint 4»
-          </tspan>
         </text>
-        <text x="720" y="420" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + load(): Promise&lt;Settings&gt;
+        <text x="848" y="420" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + load(): Promise&lt;Settings | undefined&gt;
         </text>
-        <text x="720" y="436" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="848" y="436" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + save(settings: Settings): Promise&lt;void&gt;
         </text>
 
@@ -758,6 +840,18 @@
           UseCase‹Settings, Settings›
         </text>
 
+        <line x1="992" y1="120" x2="992" y2="104" stroke="#17212a" stroke-width="1" />
+        <circle cx="992" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text
+          x="1003"
+          y="102"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          UseCase‹void, Settings›
+        </text>
+
         <!-- Class: AccountFailure (error of the AccountGateway port, #45) -->
         <rect
           x="800"
@@ -814,7 +908,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           SyncProgress, GetGlobalLeaderboard and GetLevelLeaderboard read SessionStore for the token
-          (views 3 and 7). Settings holds the mute option and the language.
+          (views 3 and 7). Settings is a value object with the muted flag and the language.
         </text>
         <text
           x="24"
@@ -823,8 +917,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          SettingsStore is a proposal. Register, Login and their two ports exist since #45 (decision
-          65). AccountGateway rejects with an AccountFailure.
+          LoadSettings and UpdateSettings exist since #163, and Register, Login and their ports
+          since #45. AccountGateway rejects with an AccountFailure.
         </text>
         <text
           x="24"
@@ -857,7 +951,7 @@
           (decision 66). Since #518 both answer SignedIn, with the pending sync of their SignInSync.
         </text>
         <!-- Legend -->
-        <line x1="24" y1="812" x2="1016" y2="812" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />
+        <line x1="24" y1="812" x2="1272" y2="812" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />
         <text
           x="24"
           y="830"
@@ -956,26 +1050,6 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Lollipop · input port + binding
-        </text>
-        <!-- Legend: the «Sprint N» marker of a planned class or member -->
-        <text
-          x="24"
-          y="897"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          «Sprint N»
-        </text>
-        <text
-          x="92"
-          y="897"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
-          it serves
         </text>
       </svg>
     </div>

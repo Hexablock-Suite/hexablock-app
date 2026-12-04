@@ -17,6 +17,8 @@
 // The texts of the account screen live under `account.<part>`, and the text of each failure of
 // a sign-up or a sign-in under `account.error.<code>` (#45).
 // The texts of the leaderboard screen live under `leaderboard.<part>` (#47).
+// The name of each language lives under `language.<id>`, written in that language in both files,
+// so a player finds it in any language (#163).
 export const en = {
   'home.title': 'HexaBlock Suite',
   'home.brand': 'HexaBlock',
@@ -25,6 +27,9 @@ export const en = {
   'home.achievements': 'Achievements',
   'home.account': 'Account',
   'home.figure': 'Board figure',
+  'home.language': 'Language',
+  'language.es': 'Español',
+  'language.en': 'English',
   'figure.hex': 'Hexagon',
   'figure.square': 'Square',
   'figure.triangle': 'Triangle',

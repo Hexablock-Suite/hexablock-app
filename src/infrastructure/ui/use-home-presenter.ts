@@ -1,7 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import type { GameSelectorViewModel, HomePresenter } from '../../adapters/home-presenter';
+import type {
+  GameSelectorViewModel,
+  HomePresenter,
+  HomeViewModel,
+} from '../../adapters/home-presenter';
 import { GameId } from '../../domain/shared/game-id';
 import { TopologyId } from '../../domain/shared/topology-id';
 import type { CellShape } from '../../adapters/board/board-layout';
@@ -14,6 +18,26 @@ import type { WorldTone } from './theme';
 // of the figures from it. So a fifth variant adds one registry entry and the selector shows it.
 export function useHomePresenter(figure: TopologyId = TopologyId.hex): HomePresenter {
   return useScreenServices().homePresenter(figure);
+}
+
+// The home screen with its language control (#163): its view model and the choice of a language.
+// The hook keeps the `HomePresenter` in React state. After a choice it asks the root for a new
+// presenter, which holds the texts of the settings in use, so the home screen redraws.
+// The other screens create their presenter when they open.
+export function useHomeScreen(): {
+  readonly view: HomeViewModel;
+  readonly chooseLanguage: (id: string) => void;
+} {
+  const services = useScreenServices();
+  const [presenter, setPresenter] = useState(() => services.homePresenter(TopologyId.hex));
+  return {
+    view: presenter.home(),
+    chooseLanguage: (id) => {
+      void presenter
+        .onChooseLanguage(id)
+        .then(() => setPresenter(services.homePresenter(TopologyId.hex)));
+    },
+  };
 }
 
 // The view model of the game selector map of the board figure `figure` (#169, #181).

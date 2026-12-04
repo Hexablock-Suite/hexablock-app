@@ -71,7 +71,7 @@
       >
         <title id="mapuc-title">HexaBlock use cases map · UML class diagram</title>
         <desc id="mapuc-desc">
-          Overview map of the 97 layer 2 classes in 8 groups, FinishGame of #518 among the game use
+          Overview map of the 98 layer 2 classes in 8 groups, FinishGame of #518 among the game use
           cases, with the note that flow 2 draws it, and FinishGameRequest, FinishedGame,
           NextChoice, PlayedGame, PendingSync, SignInSync and SignedIn of #518 among the models,
           PlayedCopy of #523 among the models and its port PlayedCopies among the output ports,
@@ -99,7 +99,8 @@
           FindSavedGameRequest, FoundSavedGame, ContinueSavedGameRequest and SavedPlay among the
           models. Since issue 531 it names KeepSavedGame among the game use cases, and
           SavedLevelGame, SavedGameKeeper, KeptAnswer, KeepSavedGameRequest and KeptSavedGame among
-          the models.
+          the models. Since issue 163 it names LoadSettings among the account and settings use
+          cases.
         </desc>
         <defs>
           <marker
@@ -321,7 +322,7 @@
           x="660"
           y="382"
           width="208"
-          height="178"
+          height="228"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -528,7 +529,7 @@
         />
         <!-- UpdateSettings keeps the SettingsStore as settings: use with role and multiplicity (view 3.4) -->
         <path
-          d="M700 544 L700 868"
+          d="M700 594 L700 868"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -939,7 +940,7 @@
             </tspan>
           </text>
         </g>
-        <g data-class="UpdateSettings">
+        <g data-class="LoadSettings">
           <rect
             x="676"
             y="510"
@@ -950,18 +951,24 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text
-            x="764"
-            y="522"
-            fill="#5b6873"
-            font-size="7"
-            font-family="'IBM Plex Mono', monospace"
-            text-anchor="middle"
-            letter-spacing="0.08em"
-          >
-            <tspan data-requirement="APP-FR-10">«Sprint 4»</tspan>
+          <text x="764" y="531" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LoadSettings
+            </tspan>
           </text>
-          <text x="764" y="535" fill="#17212a" text-anchor="middle">
+        </g>
+        <g data-class="UpdateSettings">
+          <rect
+            x="676"
+            y="560"
+            width="176"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="764" y="581" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               UpdateSettings
             </tspan>
@@ -1156,8 +1163,7 @@
             text-anchor="middle"
             letter-spacing="0.08em"
           >
-            interface ·
-            <tspan data-requirement="APP-FR-10">«Sprint 4»</tspan>
+            interface
           </text>
           <text x="650" y="893" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
@@ -3702,25 +3708,6 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             Teal · focal class
-          </text>
-          <text
-            x="24"
-            y="1603"
-            fill="#17212a"
-            font-size="8.5"
-            font-family="'IBM Plex Mono', monospace"
-          >
-            «Sprint N»
-          </text>
-          <text
-            x="92"
-            y="1603"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
-            it serves
           </text>
         </g>
       </svg>

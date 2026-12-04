@@ -1,10 +1,11 @@
+import { LANGUAGES, type Settings } from '../application/ports/settings';
 import type { LoadProgressRequest } from '../application/progress/load-progress';
 import type { ProgressSummary } from '../application/progress/progress-summary';
 import type { UseCase } from '../application/use-case';
 import { GameId } from '../domain/shared/game-id';
 import type { TopologyId } from '../domain/shared/topology-id';
 import { valueOf } from './delivered';
-import type { TextKey, Texts } from './texts/text-catalog';
+import { languageOf, type TextKey, type Texts } from './texts/text-catalog';
 
 // One board figure of the figure selector (#171).
 export interface FigureChoice {
@@ -14,7 +15,22 @@ export interface FigureChoice {
   readonly name: string;
 }
 
-// The view model of the home screen (MVP, layers.md). It holds plain texts only.
+// One language of the language control (#163).
+export interface LanguageChoice {
+  // The text of the language, for example `en`. The screen gives it back on a choice.
+  readonly id: string;
+  readonly name: string;
+  // Whether the settings in use hold this language.
+  readonly chosen: boolean;
+}
+
+// What the language control needs (#163): the settings in use and `UpdateSettings`.
+export interface LanguageControl {
+  readonly settings: Settings;
+  readonly updateSettings: UseCase<Settings, Settings>;
+}
+
+// The view model of the home screen (MVP, layers.md). It holds plain texts and flags only.
 export interface HomeViewModel {
   // The name of the suite. The screen gives it to its logo as the accessible name.
   readonly title: string;
@@ -31,6 +47,10 @@ export interface HomeViewModel {
   readonly figure: string;
   // The board figures of the composition root, in its order. The first one is the default.
   readonly figures: readonly FigureChoice[];
+  // The label of the language control (#163).
+  readonly language: string;
+  // The languages of the app. A presenter with no language control gives none.
+  readonly languages: readonly LanguageChoice[];
 }
 
 // One game of the game selector map.
@@ -82,6 +102,9 @@ export interface GameSelectorView {
 // catalog. A failed `Result` never throws (decision 28): the game of a failed load shows no
 // record, because the `LoggingAspect` of the root already logged the failure.
 // A view attaches to see each new view model of the map. It sees the current one at once.
+// The home screen holds the language control (#163). `onChooseLanguage()` saves the choice
+// through `UpdateSettings`. The presenter keeps its texts: the composition root gives the texts
+// of the saved language to each presenter that it creates next.
 export class HomePresenter {
   // The read record of each game whose load succeeded, after `onOpen()`.
   private summaries: readonly (readonly [GameId, ProgressSummary])[] = [];
@@ -92,7 +115,20 @@ export class HomePresenter {
     private readonly figures: readonly TopologyId[],
     private readonly texts: Texts,
     private readonly loadProgress?: UseCase<LoadProgressRequest, ProgressSummary | undefined>,
+    private readonly languageControl?: LanguageControl,
   ) {}
+
+  // Saves the settings in use with the language `id` through `UpdateSettings`. The muted flag
+  // does not change. A failed save changes nothing, and the `LoggingAspect` of the root logs it.
+  // A presenter with no language control saves nothing.
+  // A text that names no language rejects with a RangeError.
+  async onChooseLanguage(id: string): Promise<void> {
+    const language = LANGUAGES.find((known) => known === id);
+    if (language === undefined) throw new RangeError('The app has no language with this id.');
+    const control = this.languageControl;
+    if (control === undefined) return;
+    await control.updateSettings.execute(control.settings.withLanguage(language));
+  }
 
   // The view sees the current view model of the map at once, and each later one.
   attach(view: GameSelectorView): void {
@@ -130,6 +166,8 @@ export class HomePresenter {
       account: this.texts['home.account'],
       figure: this.texts['home.figure'],
       figures: this.figures.map((figure) => this.figureChoiceOf(figure)),
+      language: this.texts['home.language'],
+      languages: this.languageChoices(),
     };
   }
 
@@ -146,6 +184,16 @@ export class HomePresenter {
   private figureChoiceOf(figure: TopologyId): FigureChoice {
     const id = valueOf(figure);
     return { id, name: this.text(`figure.${id}`) };
+  }
+
+  private languageChoices(): LanguageChoice[] {
+    if (this.languageControl === undefined) return [];
+    const current = languageOf(this.languageControl.settings);
+    return LANGUAGES.map((id) => ({
+      id,
+      name: this.text(`language.${id}`),
+      chosen: id === current,
+    }));
   }
 
   private choiceOf(gameId: GameId): GameChoice {

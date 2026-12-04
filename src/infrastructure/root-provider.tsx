@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { ConsoleLogger } from '../adapters/console-logger';
 import { apiBaseUrl } from './api/api-url';
@@ -16,6 +16,8 @@ import { ScreenServicesContext } from './ui/screen-services';
 // client of hexablock-api at the address of the build and the secure storage of the session (#45).
 // The context holds the root as `ScreenServices`, the closed interface of the screens (#411).
 // This module is the only importer of the root (rule `only-provider-imports-root`).
+// It loads the saved settings before the first render of a screen (#163): until then it renders
+// no route, so no presenter takes the texts of another language. `loadSettings()` never rejects.
 export function CompositionRootProvider({ children }: { readonly children: ReactNode }) {
   const [root] = useState(
     () =>
@@ -27,5 +29,10 @@ export function CompositionRootProvider({ children }: { readonly children: React
         secrets: new DeviceSecretStore(),
       }),
   );
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    void root.loadSettings().then(() => setLoaded(true));
+  }, [root]);
+  if (!loaded) return null;
   return <ScreenServicesContext value={root}>{children}</ScreenServicesContext>;
 }
