@@ -32,9 +32,10 @@ export interface LeaderboardViewModel {
   readonly title: string;
   // The label of the button that goes back.
   readonly back: string;
-  // The rows in the order of the backend. The list is empty until the first successful answer.
+  // The rows in the order of the backend. The list is empty while the board loads and after a
+  // failed answer.
   readonly rows: readonly LeaderboardRowView[];
-  // The loading text. It exists only before the first answer.
+  // The loading text. It exists only while the board waits for an answer.
   readonly loading?: string;
   // The text of a successful answer with no row. The screen shows it in place of the list.
   readonly empty?: string;
@@ -145,8 +146,12 @@ export class LeaderboardPresenter {
     return this.model;
   }
 
-  // Reads the board of the request.
+  // Reads the board of the request. The screen calls it each time it gains the focus (#478), so it
+  // first shows the loading state again, with no row and no text of the answer before.
   async onOpen(): Promise<void> {
+    const { title, back } = this.model;
+    this.model = { title, back, rows: [], loading: this.texts['leaderboard.loading'] };
+    this.view?.show(this.model);
     const { gameId, levelId } = this.request;
     this.present(
       levelId === undefined

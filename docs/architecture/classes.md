@@ -988,7 +988,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `equals()` compares the version, and `replaces(other)` compares two copies: a copy replaces another copy of the same level id only with a higher version.
     The domain service `ChooseLevelCopies` knows which copy the app bundles, so it keeps the bundled copy when no copy replaces it (decision 68, #564).
     The bundled level files live in `src/adapters/levels/<game>/`, one JSON file per level in the shared level format of hexablock-api `docs/level-format.md` (S3-02 in hexablock-api#76, confirmed on 2026-11-16).
-    The first Fit level holds the complete Fit example of that document, and since #167 the first Sort level holds its complete Sort example.
+    The first Fit level holds the complete Fit example of that document. The first Sort level held its complete Sort example from #167 until #553.
     Layer 3 may import the files, so `BundledLevelRepository` imports each one as a JSON module since #168 (decision 58).
     Since #172 a definition reaches the builder when a game starts. Since #523 `StartGame` lists the levels once and gives the chosen definition to `LevelGameFactories`, and the `LevelVariant` of the game gives the level builder and the section reader of the variant to `buildWith()` (decision 59).
     Since #525 the domain reads no part of the section of a level file. Until then `of()` kept it as JSON text, and the builders of layer 1 checked its keys.
@@ -1005,7 +1005,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A factory with a source seeded each match picks its `Seed` with `RandomDraw.pickSeed()`: `LinesFactory`, `MergeFactory`, and `SortFactory` for a level seeded each match.
     So the saved draw of a game gives the same pieces again (D23).
     So two matches of one game in one app session get other pieces, and a test that passes a source with fixed draws gets the same pieces in each match (APP-NFR-07).
-    A Sort level file names its seed, so its matches do not read the draw.
+    A Sort level file holds its seed or its fixed list of stacks, so its matches do not read the draw.
     #417 chose option A, in which each factory took the source.
     Its option B, a value that `StartGame` passes to `createInitialState()`, changes the signature of `IVariantFactory` in four factories.
     #530 took that change, because a saved game must keep the draw of its game.
@@ -1887,7 +1887,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The map attaches as the `GameSelectorView` of the presenter with `attach(view)`, sees the map at once and again when the loads end, and detaches with `detach()`.
     `useGameSelector(figure)` in `src/infrastructure/ui/use-home-presenter.ts` keeps the presenter that the root builds in React state, and no other state (#411).
     The route gives the map a new key for each figure, so a new figure gets a new presenter.
-    The game selector is a map screen on its own route after the home screen: `GameSelectorScreen` in `app/map.tsx` (S3-11 in #151, «Propuesta, pendiente del equipo»; #184 asks the professor whether it counts as a screen).
+    The game selector is a map screen on its own route after the home screen: `GameSelectorScreen` in `app/map.tsx` (S3-11 in #151, «Propuesta, pendiente del equipo»; C11 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md) asks the professor whether it counts as that screen, #184 and #632).
     The settings stay on the home screen: the language is there since #163, and the board figure since #171.
     `HomePresenter` also takes the `TopologyId` of each figure of `CompositionRoot.figures()`, and `HomeViewModel` gains the label `figure` and one `FigureChoice` for each figure, in the order of the root.
     A `FigureChoice` holds the text of the `TopologyId` as `id` and the name of the figure from the catalog key `figure.<id>`.
@@ -2603,6 +2603,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Its `Record<FailureCode, TextKey>` asks the player to sign in for `sign-in-required` and `session-expired`, and only then the view model has `signIn`.
     The texts live under `leaderboard.<part>` in the catalog.
     `useLeaderboard(gameId, levelId)` keeps the presenter for the life of the screen, and `CompositionRoot.leaderboardPresenter(gameId, levelId?)` builds it over the two use cases, which the root builds once through `decorate()` over the one `SessionManager` and one `ApiLeaderboardGateway` with the one `ApiDtoMapper`.
+    Since #478 the hook calls `onOpen()` each time the screen gains the focus, with `useFocusEffect` of Expo Router, and `onOpen()` shows the loading state before it asks for the board, so a player who comes back from the sign-in sees the rows.
+    `attach()` and `detach()` stay tied to the life of the screen.
     A root with no transport or no secure storage throws a `RangeError`.
     **The contract.**
     The pact holds `the global leaderboard of a game` and `the leaderboard of a level`, with the provider state `several accounts have results on a stored level` of hexablock-api#151, `a leaderboard with a refused token`, which answers 401, and `the leaderboard of a level that is not stored`, which answers 404.
