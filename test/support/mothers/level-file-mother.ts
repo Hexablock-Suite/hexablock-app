@@ -95,6 +95,12 @@ export const LevelFileMother = {
       stars: [{ maxMoves: 30 }, { maxMoves: 20 }, { maxMoves: 10 }],
     },
   }),
+  // The seeded level of `sortLevelFile()` as a Sort level of the backend after the bundled ones.
+  seededSort: (levelId: string): LevelFile & { gameId: string } => ({
+    ...sortLevelFile(),
+    levelId,
+    order: 11,
+  }),
   // The ids of the bundled Sort levels of the hexagon.
   bundledSortIds: (): string[] =>
     Array.from({ length: 10 }, (_, index) => `sort-${String(index + 1).padStart(2, '0')}`),

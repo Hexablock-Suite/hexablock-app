@@ -1,6 +1,7 @@
 // The complete Sort example of the shared level format (hexablock-api `docs/level-format.md`).
 // The format document names its examples as the fixtures of the level tests of both repositories.
-// The bundled level `sort-01` holds the same data. It exists only in test/.
+// The bundled level `sort-01` held the same data until #553. Now no bundled Sort level uses a
+// seed, so this file is the seeded level of the tests. It exists only in test/.
 // Each call gives a new object, so a test can break one part and keep the others.
 export function sortLevelFile() {
   return {
