@@ -9,6 +9,13 @@ import { LevelStatus } from '../../src/domain/progress/level-status';
 import { ProgressRecord } from '../../src/domain/progress/progress-model';
 import { Score } from '../../src/domain/shared/score';
 import { Stars } from '../../src/domain/progress/stars';
+import { Outcome } from '../../src/domain/engine/events/outcome';
+import { HexGeometry } from '../../src/domain/engine/geometry/hex-geometry';
+import { SquareGeometry } from '../../src/domain/engine/geometry/square-geometry';
+import { TriangleGeometry } from '../../src/domain/engine/geometry/triangle-geometry';
+import { Turns } from '../../src/domain/engine/geometry/turns';
+import { PlaceFitPiece } from '../../src/domain/variants/hexa-fit/fit-move';
+import { PieceId } from '../../src/domain/variants/hexa-fit/piece-id';
 import { SeededRandomSource } from '../../src/infrastructure/seeded-random-source';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
@@ -350,6 +357,32 @@ describe('CompositionRoot', () => {
         ['square', 3, 6, 9],
         ['triangle', 3, 6, 18],
       ]);
+    });
+
+    // Issue #582: a start with no level id starts the first Fit level of the figure, and that
+    // level can be won. The domino `a` covers the first two cells of the row, and the single
+    // cell `b` covers the third one. On the triangle an offset counts lattice cells, so the
+    // offset of the third cell is one step (#365).
+    it('should_win_the_first_fit_level_of_each_figure_when_its_two_pieces_cover_the_row', async () => {
+      const root = testRoot();
+      const outcomes: Outcome[][] = [];
+
+      for (const [figure, geometry, third] of [
+        [TopologyId.hex, new HexGeometry(), 2],
+        [TopologyId.square, new SquareGeometry(), 2],
+        [TopologyId.triangle, new TriangleGeometry(), 1],
+      ] as const) {
+        const { startGame, applyMove } = root.gameUseCases(GameId.of('hexa-fit'), figure);
+        valueOf(await startGame.execute({}));
+        const place = async (id: string, col: number) => {
+          const at: unknown = geometry.createCoord([col, 0]);
+          const move = new PlaceFitPiece(PieceId.of(id), Turns.of(0), at);
+          return valueOf(await applyMove.execute({ move })).outcome;
+        };
+        outcomes.push([await place('a', 0), await place('b', third)]);
+      }
+
+      expect(outcomes).toEqual([1, 2, 3].map(() => [Outcome.playing, Outcome.victory]));
     });
   });
 });

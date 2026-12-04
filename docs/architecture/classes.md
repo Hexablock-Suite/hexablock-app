@@ -709,10 +709,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `BoardView` and the renderers stay in layer 4.
     `cellSize(): number` gives the diameter of the largest circle inside a cell, and `centerOf(at: TCoord): ScreenPoint` gives the center of that circle.
     Since #296 `outlineOf(at: TCoord): readonly ScreenPoint[]` gives the corners of the cell around that center: six for the hexagon, which points up, four for the square, and three for the triangle, which points up or down as `TriangleCoord.isUp()` says.
-    Two neighbor outlines share one whole side, so the cells touch with no gap and no overlap. `test/infrastructure/board/board-view.test.tsx` checks the box of each cell on each figure.
+    Two neighbor outlines share one whole side, so the cells touch with no gap and no overlap. No test checks the box of a cell: the repository has no interface test (APP-NFR-16).
     `cellBoxOf(layout, at)` turns the outline into a `CellShape`: the box that holds the outline, the corners and the center of the circle in that box, and the diameter of the circle.
     `BoardView` and `fittedCellSize()` read the box, so the frame of the board holds every whole outline, and the renderers draw the corners with `react-native-svg`.
-    The touch box of a cell stays the square of the side `cellSize()` around its inner circle: it holds the center of its cell and no center of a neighbor, so a press never reaches a neighbor, while the box of a triangle outline covers half of each side neighbor (test `test/infrastructure/board/board-view.test.tsx`).
+    The touch box of a cell stays the square of the side `cellSize()` around its inner circle: it holds the center of its cell and no center of a neighbor, so a press never reaches a neighbor, while the box of a triangle outline covers half of each side neighbor.
     Until #296 the contract gave only the circle, and decision 17 said that a renderer that draws inside the circle fits every figure.
     That was true for the place of a cell but not for its look: every figure showed round cells, and the player saw no change of figure (APP-FR-16).
     So the layout of the figure now gives the outline, and `BoardView` and the renderers still hold no branch on the figure.
@@ -2218,7 +2218,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The store stays optional.
     A root with no store throws a `RangeError` there, as for a board figure that the root does not offer (#323).
     `CompositionRootProvider` passes `SystemClock`, `ConsoleLogger` and `DeviceKeyValueStore`.
-    So `jest.setup.js`, the setup file of the projects `behavior`, `ui` and `gates` of Jest, gives every test the official mock of AsyncStorage.
+    So `jest.setup.js`, the setup file of the projects `behavior` and `gates` of Jest, gives every test the official mock of AsyncStorage.
     Since #363 the counters that the four goals of the counters read are saved through `AchievementCounterRepository` (decision 57): the most lines at once and the highest tile as the best count of their game, and the Sort goals as the total of Hexa Sort.
     Since #364 the root gives its one `LocalAchievementCounterRepository` to `ListAchievements` too.
     View 3.6, views 4.3 and 4.4 and the maps of Parts 3 and 4.

@@ -121,15 +121,15 @@ The screens, from home to victory and defeat, in Spanish and English from the fi
 
 | ID         | Exit check                                                                                                                                              |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| APP-FR-01  | A UI test opens each of the four variants from the selector.                                                                                            |
-| APP-FR-02  | For Fit and Sort, the selector shows which levels are completed, which are open and which are locked.                                                   |
+| APP-FR-01  | The demo opens each of the four variants from the selector; no test covers the screen (APP-NFR-16).                                                     |
+| APP-FR-02  | The `ListLevels` tests show completed, open and locked levels.                                                                                          |
 | APP-FR-04  | The high score of Lines and of Merge is still there after the app restarts.                                                                             |
-| APP-FR-07  | A UI test reaches both screens and uses their buttons.                                                                                                  |
+| APP-FR-07  | The `FinishGame` tests give the next step; the demo shows both screens (APP-NFR-16).                                                                    |
 | APP-FR-08  | In Fit, undo and then redo give back the same board; in Merge, a second undo in a row changes nothing; Lines and Sort show no undo.                     |
 | APP-FR-09  | APP-NFR-15.                                                                                                                                             |
 | APP-NFR-15 | One integration test per variant saves progress and loads it back.                                                                                      |
 | APP-FR-11  | Every visible text has a Spanish and an English entry.                                                                                                  |
-| APP-NFR-16 | A navigation test visits the six screens.                                                                                                               |
+| APP-NFR-16 | None: no test covers this category (decision of 2026-12-03, APP-NFR-16).                                                                                |
 | APP-FR-16  | Switching the figure changes only the `GeometryFactory` that the composition root passes to the variant factory, and no engine or variant file differs. |
 | API-FR-03  | An endpoint test filters by `gameId` and by level.                                                                                                      |
 | API-FR-04  | An endpoint test updates and reads the levels of Fit and Sort; the tests of `LevelValidators` and `UpdateLevels` reject a Fit level that fails A5.      |
@@ -142,7 +142,7 @@ The app signs in, syncs progress, shows the leaderboards and takes levels from t
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | APP-FR-12  | After sign-in, a sync request carries the token.                                                                                                                                                                                                                                                          |
 | APP-FR-13  | Progress saved in the app appears in the backend entry for that user and `gameId`.                                                                                                                                                                                                                        |
-| APP-FR-14  | A UI test shows both leaderboards from a stubbed API.                                                                                                                                                                                                                                                     |
+| APP-FR-14  | The tests of `GetGlobalLeaderboard` and `GetLevelLeaderboard` read both boards from a stub gateway, and the contract tests check the HTTP calls.                                                                                                                                                          |
 | APP-FR-15  | With the network off, every bundled level opens.                                                                                                                                                                                                                                                          |
 | APP-FR-05  | A CI test counts the bundled level files and checks every Fit level against A5.                                                                                                                                                                                                                           |
 | APP-FR-10  | The mute option silences both the effects and the music.                                                                                                                                                                                                                                                  |

@@ -15,7 +15,6 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:behavior": "jest --selectProjects behavior",
-    "test:ui": "jest --selectProjects ui",
     "test:gates": "jest --selectProjects gates",
     "arch": "depcruise --config .dependency-cruiser.cjs --output-type err src app",
     "pact:check": "node scripts/contract/check-pact-drift.mjs",
