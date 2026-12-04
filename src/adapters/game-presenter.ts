@@ -111,6 +111,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'wrong-credentials': 'play.error',
   'invalid-credentials': 'play.error',
   'backend-unreachable': 'play.error',
+  'too-many-attempts': 'play.error',
   'register-failed': 'play.error',
   'login-failed': 'play.error',
   'sign-in-after-sign-up-failed': 'play.error',

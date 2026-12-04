@@ -128,6 +128,23 @@ describe('SyncProgress over ApiProgressGateway', () => {
 });
 
 describe('Register and Login over ApiAccountGateway', () => {
+  // Issue #521: both routes of the account are throttled. A 429 says that a later try can work.
+  it('should_answer_too_many_attempts_and_store_no_session_when_the_sign_in_gets_429', async () => {
+    const api = await new AccountBackendTestingApi()
+      .givenTheCallFails('sign-in', 429)
+      .whenThePlayerLogsIn();
+
+    api.thenItFailsWith('too-many-attempts').thenTheCallsAre('sign-in').thenNoSessionIsKept();
+  });
+
+  it('should_answer_too_many_attempts_and_store_no_session_when_the_sign_up_gets_429', async () => {
+    const api = await new AccountBackendTestingApi()
+      .givenTheCallFails('sign-up', 429)
+      .whenThePlayerSignsUp();
+
+    api.thenItFailsWith('too-many-attempts').thenTheCallsAre('sign-up').thenNoSessionIsKept();
+  });
+
   // A refused sign-up signs no one in. The use case keeps no session. The sign-in asks for the
   // account of the token: a 401 there says nothing of the credentials, so it is no wrong password.
   it.each<[AccountCall, number | undefined, FailureCode, AccountCall[]]>([

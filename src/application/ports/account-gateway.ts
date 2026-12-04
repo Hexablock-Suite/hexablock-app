@@ -5,11 +5,13 @@ import type { Session } from './session';
 // The failure codes of a sign-up or a sign-in that the backend gives, or that its silence gives.
 // `sign-in-after-sign-up-failed` names a sign-up that creates the account and a sign-in after it
 // that fails. Then the account exists, and the player signs in.
+// `too-many-attempts` names a request that the rate limit of the backend refuses.
 export type AccountFailureCode =
   | typeof FailureCode.usernameTaken
   | typeof FailureCode.wrongCredentials
   | typeof FailureCode.invalidCredentials
   | typeof FailureCode.backendUnreachable
+  | typeof FailureCode.tooManyAttempts
   | typeof FailureCode.signInAfterSignUpFailed;
 
 // The error that an `AccountGateway` throws for a known failure (APP-FR-12): the backend refuses

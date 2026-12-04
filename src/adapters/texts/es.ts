@@ -139,6 +139,7 @@ export const es = {
     'El nombre de usuario lleva de 3 a 32 letras, dígitos, puntos, guiones o guiones bajos, y la contraseña de 8 a 128 caracteres.',
   'account.error.backend-unreachable':
     'El servidor no responde. Revisa la conexión e inténtalo otra vez.',
+  'account.error.too-many-attempts': 'Demasiados intentos. Espera un minuto e inténtalo otra vez.',
   'account.error.sign-in-after-sign-up-failed':
     'Tu cuenta se creó, pero no se pudo iniciar sesión. Inicia sesión.',
   'account.error.session-expired': 'Tu sesión venció. Inicia sesión otra vez.',

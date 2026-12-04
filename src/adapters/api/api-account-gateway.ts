@@ -13,12 +13,17 @@ import { ApiFailure } from './api-failure';
 // The failure code of each status that the backend gives to a call (API-FR-01, hexablock-api
 // `AuthController`). A sign-up answers 409 for a taken username and 400 for a username or a
 // password that breaks its rule. A sign-in answers 401 for a wrong username or password.
+// Both routes answer 429 when one client sends too many requests in one minute (#521).
 type Refusals = ReadonlyMap<number, AccountFailureCode>;
 const SIGN_UP: Refusals = new Map([
   [409, FailureCode.usernameTaken],
   [400, FailureCode.invalidCredentials],
+  [429, FailureCode.tooManyAttempts],
 ]);
-const SIGN_IN: Refusals = new Map([[401, FailureCode.wrongCredentials]]);
+const SIGN_IN: Refusals = new Map([
+  [401, FailureCode.wrongCredentials],
+  [429, FailureCode.tooManyAttempts],
+]);
 // A 401 just after a sign-in is no answer about the credentials, so it names no code.
 const CURRENT_USER: Refusals = new Map();
 // The message of a failed sign-in after a sign-up. It is fixed, so it holds no part of a body.

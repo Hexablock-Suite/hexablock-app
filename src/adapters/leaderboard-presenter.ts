@@ -94,6 +94,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'wrong-credentials': 'leaderboard.error',
   'invalid-credentials': 'leaderboard.error',
   'backend-unreachable': 'leaderboard.unreachable',
+  'too-many-attempts': 'leaderboard.error',
   'register-failed': 'leaderboard.error',
   'login-failed': 'leaderboard.error',
   'sign-in-after-sign-up-failed': 'leaderboard.error',
