@@ -33,6 +33,8 @@ function historyGameOf<
     applyMove: (move: unknown): Answer => uses.applyMove.execute({ move: move as TMove }),
     undoMove: (): Answer => uses.undoMove.execute({}),
     redoMove: (): Answer => uses.redoMove.execute({}),
+    pauseGame: (): Promise<Result<void>> => uses.pauseGame.execute({}),
+    resumeGame: (): Promise<Result<void>> => uses.resumeGame.execute({}),
     running: () => uses.games.running(),
     firstMove: (): unknown => firstMoveOf(firstMoves, seededDraw(seed)),
   };
@@ -40,7 +42,8 @@ function historyGameOf<
 
 type HistoryGame = ReturnType<typeof historyGameOf>;
 
-// The base of the Testing APIs of the history of a game: `UndoMove` and `RedoMove` (issue #495).
+// The base of the Testing APIs of the history of a game: `UndoMove` and `RedoMove` (issue #495),
+// and of its pause: `PauseGame` and `ResumeGame` (#295).
 // A move of the Given part fails the test when the use case refuses it.
 export abstract class HistoryTestingApi extends TestingApi<Played> {
   private game: HistoryGame | undefined;
@@ -74,8 +77,9 @@ export abstract class HistoryTestingApi extends TestingApi<Played> {
     });
   }
 
+  // The player pauses the game through `PauseGame` (#295). A refused pause fails the test.
   givenTheGameIsPaused(): this {
-    return this.arrange(() => this.opened().running().pause());
+    return this.arrange(async () => valueOf(await this.opened().pauseGame()));
   }
 
   // Keeps the facts of the running game under `name`.

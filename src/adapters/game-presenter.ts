@@ -102,6 +102,8 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'undo-failed': 'play.error',
   'nothing-to-redo': 'play.error.nothing-to-redo',
   'redo-failed': 'play.error',
+  'pause-failed': 'play.error',
+  'resume-failed': 'play.error',
   'save-failed': 'play.error',
   'load-failed': 'play.error',
   'read-failed': 'play.error',

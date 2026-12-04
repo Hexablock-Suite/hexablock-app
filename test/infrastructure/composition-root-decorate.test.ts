@@ -139,12 +139,15 @@ describe('CompositionRoot decorate', () => {
       api: backendOf(),
       secrets: new InMemorySecretStore(),
     });
-    const { startGame, applyMove, undoMove, redoMove, saveProgress } = root.gameUseCases(FIT);
+    const { startGame, applyMove, undoMove, redoMove, pauseGame, resumeGame, saveProgress } =
+      root.gameUseCases(FIT);
 
     await startGame.execute({ levelId: LevelId.of(fit01.levelId) });
     await applyMove.execute({ move: undefined });
     await undoMove.execute({});
     await redoMove.execute({});
+    await pauseGame.execute({});
+    await resumeGame.execute({});
     await saveProgress().execute(wonFitLevel(fit01));
     await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex });
     await root.loadProgress().execute({ gameId: FIT });
@@ -161,6 +164,8 @@ describe('CompositionRoot decorate', () => {
       'ApplyMove',
       'UndoMove',
       'RedoMove',
+      'PauseGame',
+      'ResumeGame',
       'SaveProgress',
       'ListLevels',
       'LoadProgress',

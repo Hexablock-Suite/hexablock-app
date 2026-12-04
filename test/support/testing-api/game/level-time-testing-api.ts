@@ -75,6 +75,20 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
     return this.act(() => this.game!.undo());
   }
 
+  // The player pauses the game through `PauseGame` (#295). A refused pause fails the test.
+  async whenTheGameIsPaused(): Promise<this> {
+    await this.arranged();
+    valueOf(await this.game!.pause());
+    return this;
+  }
+
+  // The player resumes the game through `ResumeGame` (#295). A refused resume fails the test.
+  async whenTheGameIsResumed(): Promise<this> {
+    await this.arranged();
+    valueOf(await this.game!.resume());
+    return this;
+  }
+
   async whenTimePasses(ms: number): Promise<this> {
     await this.arranged();
     this.clock.advance(ms);

@@ -21,7 +21,9 @@ import { gameIdOf } from '../engine/variant-game';
 import { seededRandom } from '../engine/step-random';
 import {
   applyMoveOver,
+  pauseGameOver,
   redoMoveOver,
+  resumeGameOver,
   startGameWith,
   undoMoveOver,
 } from '../testing-api/wiring/play-wiring';
@@ -126,6 +128,8 @@ export function gameUseCases<
     applyMove: applyMoveOver(games, events),
     undoMove: undoMoveOver(games),
     redoMove: redoMoveOver(games),
+    pauseGame: pauseGameOver(games),
+    resumeGame: resumeGameOver(games),
   };
 }
 

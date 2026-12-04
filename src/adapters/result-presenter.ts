@@ -50,6 +50,8 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'undo-failed': 'result.error',
   'nothing-to-redo': 'result.error',
   'redo-failed': 'result.error',
+  'pause-failed': 'result.error',
+  'resume-failed': 'result.error',
   'save-failed': 'result.error.save',
   'load-failed': 'result.error',
   'read-failed': 'result.error',
