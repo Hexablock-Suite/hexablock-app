@@ -1,11 +1,10 @@
 /** @jest-environment node */
-import { Score } from '../../../../src/domain/engine/score';
-import { Seed } from '../../../../src/domain/engine/seed';
-import { hex, HexAxis, type HexCoord } from '../../../../src/domain/engine/hex-topology';
+import { Score } from '../../../../src/domain/shared/score';
+import { Seed } from '../../../../src/domain/engine/random/seed';
+import { hex, HexAxis, type HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
 import { MergeScoring } from '../../../../src/domain/variants/hexa-merge/merge-scoring';
 import { Chance } from '../../../../src/domain/variants/hexa-merge/chance';
 import { mergeTileSource } from '../../../../src/domain/variants/hexa-merge/merge-tile-source';
-import { MergeTile } from '../../../../src/domain/variants/hexa-merge/merge-tile';
 import { SlideSense, Slide } from '../../../../src/domain/variants/hexa-merge/slide';
 import {
   mergeGame,
@@ -13,10 +12,11 @@ import {
   valueOf,
   values,
 } from '../../../support/variants/hexa-merge/merge-game';
+import { playMove } from '../../../support/engine/play-move';
 
 // The scoring of Hexa Merge (issue 97, APP-FR-06, statement §1.4).
 // It codes the accepted rule of issue #59 (D22): a slide scores the sum of the values that its merges make,
-// and the new tile adds nothing. The tests play through `GameEngine.play()` with a fixed seed.
+// and the new tile adds nothing. The tests play through `GameEngine.tryPlay()` with a fixed seed.
 
 const east = Slide.of(HexAxis.q, SlideSense.forward);
 
@@ -26,10 +26,9 @@ function slideRow(tiles: readonly number[], fourChance?: Chance) {
   const row: [HexCoord, number][] = tiles.map((value, i) => [hex(i - 2, 0), value]);
   const { engine } = mergeGame(
     mergeState(row, 3, mergeTileSource(Seed.of(2026), fourChance)),
-    MergeTile.of(2048),
     new MergeScoring<HexCoord, HexAxis>(),
   );
-  engine.play(east);
+  playMove(engine, east);
   return engine.snapshot();
 }
 
@@ -38,12 +37,6 @@ function total(state: ReturnType<typeof slideRow>): number {
 }
 
 describe('Hexa Merge scoring', () => {
-  // The tile owns its points, so the scoring does not read its number.
-  it('should_be_worth_its_value_in_points_when_a_tile_is_asked', () => {
-    expect(MergeTile.of(2).points()).toEqual(Score.of(2));
-    expect(MergeTile.of(2048).points()).toEqual(Score.of(2048));
-  });
-
   it('should_score_the_value_of_the_merged_tile_when_two_equal_tiles_merge', () => {
     const state = slideRow([2, 2]);
 

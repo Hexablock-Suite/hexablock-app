@@ -1,0 +1,175 @@
+import { BundledLevelRepository } from '../../../../src/adapters/bundled-level-repository';
+import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
+import { SessionManager } from '../../../../src/adapters/session-manager';
+import type { FinishedGame, FinishGameRequest } from '../../../../src/application/game/finish-game';
+import type { LevelSummary } from '../../../../src/application/levels/level-summary';
+import { SyncFailure } from '../../../../src/application/ports/progress-gateway';
+import type { Session } from '../../../../src/application/ports/session';
+import type { ProgressSummary } from '../../../../src/application/progress/progress-summary';
+import type { FailureCode, Result } from '../../../../src/application/result';
+import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
+import type { LevelStatus } from '../../../../src/domain/progress/level-status';
+import type { GameId } from '../../../../src/domain/shared/game-id';
+import type { Score } from '../../../../src/domain/shared/score';
+import { TopologyId } from '../../../../src/domain/shared/topology-id';
+import { InMemorySecretStore } from '../../adapters/in-memory-secret-store';
+import { valueOf } from '../../application/game-use-cases';
+import { KeyValueStoreDouble } from '../../doubles/key-value-store-double';
+import { ProgressGatewayDouble } from '../../doubles/progress-gateway-double';
+import { ManualClock } from '../../engine/manual-clock';
+import { delivered } from '../../engine/value-receiver';
+import { GameIdMother } from '../../mothers/game-id-mother';
+import { linesFactory } from '../../variants/hexa-lines/lines-game';
+import { TestingApi } from '../testing-api';
+import { finishGameOver } from '../wiring/finish-wiring';
+import { fitLevels } from '../game/level-variants';
+
+// The text of the level id of the next level of `finished`, or the kind of its choice.
+function choiceOf(finished: FinishedGame): string | undefined {
+  const { choice } = finished;
+  if (choice?.kind === 'next-level') return delivered(choice.levelId);
+  return choice?.kind;
+}
+
+// The Testing API of `FinishGame` of one game on the square (issue #495). It runs the real use
+// cases over the real local repository on a store in memory, the bundled levels and the real
+// session manager on a secure store in memory. Hexa Fit has levels, and another game has none.
+export class FinishGameTestingApi extends TestingApi<FinishedGame> {
+  private readonly store = new KeyValueStoreDouble();
+  private readonly sessions = new SessionManager(new InMemorySecretStore());
+  private readonly backend = new ProgressGatewayDouble();
+  private readonly useCases: ReturnType<typeof finishGameOver>;
+  private syncAnswer: Result<void> | undefined;
+  private saved: ProgressSummary | undefined | 'not read' = 'not read';
+  private level: LevelSummary | undefined;
+
+  constructor(private readonly gameId: GameId) {
+    super();
+    const variant = fitLevels(new SquareGeometry(), new ManualClock());
+    this.useCases = finishGameOver({
+      game: { gameId, figure: TopologyId.square, hasLevels: gameId.equals(GameIdMother.fit()) },
+      levels: new BundledLevelRepository(),
+      progress: new LocalProgressRepository(this.store, this.sessions),
+      sessions: this.sessions,
+      gateway: this.backend,
+      levelModelOf: (definition) => variant.factoryOf(definition).createProgressModel(),
+      endlessModel: () => linesFactory().createProgressModel(),
+    });
+  }
+
+  givenASignedInPlayer(session: Session): this {
+    return this.arrange(() => this.sessions.write(session));
+  }
+
+  givenAFullDisk(): this {
+    this.store.failWrites();
+    return this;
+  }
+
+  givenTheBackendRefusesTheToken(): this {
+    this.backend.failWith(new SyncFailure('session-expired', 'POST /v1/progress answered 401.'));
+    return this;
+  }
+
+  // Each end of a game must give a success.
+  async whenTheGameEnds(request: FinishGameRequest): Promise<this> {
+    await this.act(() => this.useCases.finishGame.execute(request));
+    this.value();
+    return this;
+  }
+
+  async whenThePendingSyncRuns(): Promise<this> {
+    await this.arranged();
+    this.syncAnswer = await this.value().sync!();
+    return this;
+  }
+
+  async whenTheSavedProgressIsRead(): Promise<this> {
+    await this.arranged();
+    this.saved = valueOf(await this.useCases.loadProgress.execute({ gameId: this.gameId }));
+    return this;
+  }
+
+  // Reads the level `levelId` of the list of the levels of the square.
+  async whenTheLevelIsListed(levelId: string): Promise<this> {
+    await this.arranged();
+    const list = valueOf(
+      await this.useCases.listLevels.execute({ gameId: this.gameId, figure: TopologyId.square }),
+    );
+    this.level = list.levels.find((summary) => delivered(summary.levelId) === levelId);
+    return this;
+  }
+
+  thenThereIsNoFailure(): this {
+    expect(this.value().failure).toBeUndefined();
+    return this;
+  }
+
+  thenTheFailureOfTheEndIs(code: FailureCode): this {
+    expect(this.value().failure?.code).toBe(code);
+    return this;
+  }
+
+  thenTheNextChoiceIs(choice: string | undefined): this {
+    expect(choiceOf(this.value())).toBe(choice);
+    return this;
+  }
+
+  // The choice of every end of a game, in call order.
+  thenTheNextChoicesAre(...choices: string[]): this {
+    expect(this.results().map((result) => choiceOf(valueOf(result)))).toEqual(choices);
+    return this;
+  }
+
+  thenAPendingSyncIsHandedBack(): this {
+    expect(this.value().sync).toBeDefined();
+    return this;
+  }
+
+  thenNoPendingSyncIsHandedBack(): this {
+    expect(this.value().sync).toBeUndefined();
+    return this;
+  }
+
+  thenTheSyncSucceeds(): this {
+    expect(this.syncAnswer?.ok).toBe(true);
+    return this;
+  }
+
+  thenTheSyncFailsWith(code: FailureCode): this {
+    const answer = this.syncAnswer;
+    expect(answer === undefined || answer.ok ? undefined : answer.error.code).toBe(code);
+    return this;
+  }
+
+  thenNothingIsSent(): this {
+    expect(this.backend.sentGames()).toEqual([]);
+    return this;
+  }
+
+  thenTheSentGamesAre(...games: GameId[]): this {
+    expect(this.backend.sentGames()).toEqual(games);
+    return this;
+  }
+
+  thenNoProgressIsSaved(): this {
+    expect(this.saved).toBeUndefined();
+    return this;
+  }
+
+  thenTheSavedHighScoreIs(score: Score): this {
+    const saved = this.saved === 'not read' ? undefined : this.saved;
+    expect(saved?.highScore?.equals(score)).toBe(true);
+    return this;
+  }
+
+  thenTheListedLevelHasStars(): this {
+    expect(this.level?.stars).toBeDefined();
+    return this;
+  }
+
+  thenTheListedLevelIs(status: LevelStatus): this {
+    expect(this.level?.status.equals(status)).toBe(true);
+    return this;
+  }
+}

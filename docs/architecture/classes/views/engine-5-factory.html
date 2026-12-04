@@ -64,7 +64,7 @@
       <h1>Wiring a variant: Abstract Factory, Builder, Observer and injected interfaces</h1>
 
       <svg
-        viewBox="0 0 1040 1704"
+        viewBox="0 0 1040 1736"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="factory-title factory-desc"
@@ -73,20 +73,28 @@
         <desc id="factory-desc">
           Class diagram of layer 1 showing the IVariantFactory abstract factory that creates the
           rules, piece source, scoring, board, progress model, initial state and optional history of
-          a variant, LevelDefinition, the data of one level file with its level id and its order,
-          which directs the ILevelBuilder builder and tells the list of levels its figure and its
-          order, the abstract GameEvent with GameOver, the domain event that the root records when a
-          game ends, the Clock and RandomSource interfaces that layer 4 implements, and the
-          MatchIdGenerator interface that gives the MatchId of each new match. Each reading of the
-          Clock is a ClockReading value object (view 3). The internal ids are local value objects
-          that keep the MatchId of their match: GameFactory builds the GameStateId of the first
-          state and the BoardId of its board from it, and FitFactory builds the LevelTimerId of the
-          timer of a timed game in createTimer(). GameFactory keeps the GameId of the game, an
-          IVariantFactory that answers isFor() for it and the MatchIdGenerator, wraps the rules of a
-          timed game in TimedRulesDecorator, gives the same timer to the root and creates the
-          started GameEngine. GameOver keeps the MatchId, the Outcome and the final Score, a value
-          object, GameEvent keeps the GameId, and the fields are private: a listener asks
-          isVictory() or receives the data through deliverTo().
+          a variant, LevelDefinition, the data of one level file with its level id, its order and
+          its version, which directs the ILevelBuilder builder, keeps the section of the file as an
+          ILevelSection and gives it to the ILevelReader that layer 3 implements, tells the list of
+          levels its figure and its order, and tells with replaces() if one copy of a level replaces
+          another copy by the rule of DS-11, the abstract GameEvent with GameEnded, the event that
+          the root records when a game ends, with a note that GameEngine records it in the turn that
+          ends a match, the Clock and RandomSource interfaces that layer 4 implements, with a note
+          that GameFactory uses neither: the composition root injects the Clock into the variant
+          factories and the RandomSource into StartGame, which passes one draw of each new game to
+          GameFactory.createGame(draw), and the MatchIdGenerator interface that gives the MatchId of
+          each new match. Each reading of the Clock is a ClockReading value object (view 3). The
+          internal ids are local value objects that keep the MatchId of their match: GameFactory
+          builds the GameStateId of the first state and the BoardId of its board from it, and
+          FitFactory builds the LevelTimerId of the timer of a timed game in createTimer().
+          GameFactory keeps the GameId of the game, an IVariantFactory that answers isFor() for it
+          and the MatchIdGenerator, wraps the rules of a timed game in TimedRulesDecorator, gives
+          the same timer to the root and creates the started GameEngine. It also gives the progress
+          model of its variant with createProgressModel() (#523). GameEnded keeps the MatchId, the
+          Outcome and the final Score, a value object, GameEvent keeps the GameId, and the fields
+          are private: a listener asks isVictory() or receives the data through deliverTo().
+          ChooseLevelCopies, a service of layer 1, uses LevelDefinition: it chooses the copy of each
+          level from the bundled and the backend copies by the rule of DS-11 (decision 68, #564).
         </desc>
         <defs>
           <marker
@@ -146,7 +154,7 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.18em"
         >
-          LAYER 1 · ENTITIES · src/domain/engine/
+          LAYER 1 · ENTITIES · src/domain/engine/ · src/domain/shared/ · src/domain/progress/
         </text>
 
         <!-- Pattern groups -->
@@ -177,7 +185,7 @@
           x="496"
           y="64"
           width="496"
-          height="304"
+          height="312"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -200,7 +208,7 @@
           x="40"
           y="380"
           width="432"
-          height="444"
+          height="464"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -221,9 +229,9 @@
 
         <rect
           x="496"
-          y="380"
+          y="388"
           width="496"
-          height="116"
+          height="176"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -232,7 +240,7 @@
         />
         <text
           x="508"
-          y="396"
+          y="404"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -242,12 +250,12 @@
           TIME AND RANDOMNESS · APP-NFR-07
         </text>
 
-        <!-- Pattern group: the factory of the aggregate -->
+        <!-- Pattern group: the factory of the game -->
         <rect
           x="40"
           y="868"
           width="432"
-          height="164"
+          height="180"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -263,7 +271,7 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          FACTORY OF THE AGGREGATE · DECISION 40
+          FACTORY OF THE GAME · DECISION 40
         </text>
         <!-- Pattern group: the identity of a match -->
         <rect
@@ -288,7 +296,86 @@
         >
           IDENTITY · DECISIONS 7, 19, 25, 26, 30, 52
         </text>
+        <!-- Pattern group: the section of a level and its reader (decision 24, #525) -->
+        <rect
+          x="40"
+          y="1068"
+          width="376"
+          height="304"
+          rx="8"
+          fill="none"
+          stroke="rgba(91,104,115,0.55)"
+          stroke-width="1"
+          stroke-dasharray="4,4"
+        />
+        <text
+          x="60"
+          y="1084"
+          fill="#5b6873"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.14em"
+        >
+          SECTION OF A LEVEL · DECISION 24
+        </text>
         <!-- Relationships (drawn before boxes) -->
+        <!-- LevelDefinition keeps its section as an ILevelSection: use with role and multiplicity (#525) -->
+        <path
+          d="M 52 532 H 30 V 1276 H 96"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#factory-open)"
+        />
+        <text
+          x="92"
+          y="1272"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+        >
+          section
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <!-- LevelDefinition takes an ILevelReader in buildWith() and calls read(): use with a verb (#525) -->
+        <path
+          d="M 52 616 H 46 V 1148 H 96"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#factory-open)"
+        />
+        <text
+          x="72"
+          y="1144"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          READ()
+        </text>
+        <!-- ILevelReader takes the ILevelSection that it reads: use with a verb (#525) -->
+        <path
+          d="M 252 1196 V 1232"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#factory-open)"
+        />
+        <text
+          x="260"
+          y="1218"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          READS
+        </text>
         <!-- GameFactory keeps the IVariantFactory it receives as variant: use with role and multiplicity -->
         <line
           x1="440"
@@ -319,12 +406,12 @@
           stroke-width="1"
           marker-end="url(#factory-open)"
         />
-        <!-- GameOver extends GameEvent: generalization -->
+        <!-- GameEnded extends GameEvent: generalization -->
         <line
           x1="884"
-          y1="208"
+          y1="216"
           x2="884"
-          y2="188"
+          y2="196"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#factory-triangle)"
@@ -368,6 +455,79 @@
           GIVES
         </text>
 
+        <!-- GameEnded keeps the MatchId of its match: use with role and multiplicity (decision 23) -->
+        <path
+          d="M 976 340 L 996 340 L 996 880 L 940 880 L 940 896"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#factory-open)"
+        />
+        <rect x="947" y="863" width="47" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="992"
+          y="872"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="end"
+        >
+          matchId
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <!-- Note: the order of the build steps that buildWith() calls (decision 24, #527) -->
+        <line
+          x1="222"
+          y1="730"
+          x2="448"
+          y2="730"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="3,3"
+        />
+        <path
+          d="M448 678 H730 L740 688 V742 H448 Z"
+          fill="#fffdf4"
+          stroke="#7d8a94"
+          stroke-width="1"
+        />
+        <path d="M730 678 V688 H740" fill="none" stroke="#7d8a94" stroke-width="1" />
+        <text
+          x="458"
+          y="694"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Build order in buildWith():
+        </text>
+        <text
+          x="458"
+          y="708"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          1. withTopology() with the topology
+        </text>
+        <text
+          x="458"
+          y="722"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          2. reader.read(), which calls the step of each part
+        </text>
+        <text
+          x="458"
+          y="736"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          3. build(), which returns the level
+        </text>
         <!-- Class: IVariantFactory (interface of the Abstract Factory and DDD factory, focal: the frame names the pattern, decision 23) -->
         <rect
           x="56"
@@ -414,7 +574,7 @@
           + createTimer(matchId: MatchId): LevelTimer [0..1]
         </text>
         <text x="72" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createPieceSource(): IPieceSource&lt;TPiece&gt; [0..1]
+          + createPieceSource(draw): IPieceSource&lt;TPiece&gt; [0..1]
         </text>
         <text x="72" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createScoring(): IScoringPolicy&lt;TState&gt;
@@ -429,38 +589,73 @@
           + createInitialState(matchId: MatchId, stateId: GameStateId,
         </text>
         <text x="88" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          boardId: BoardId): TState
+          boardId: BoardId, draw: RandomDraw): TState
         </text>
         <text x="72" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createHistory(): MoveHistory&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
         </text>
 
-        <!-- Class: GameEvent (abstract, domain event) -->
+        <!-- Note: why the Observer frame has no line to GameFactory (#422). GameEngine creates GameEnded in the turn that ends a match. -->
+        <path
+          d="M512 92 H762 L772 102 V148 H512 Z"
+          fill="#fffdf4"
+          stroke="#7d8a94"
+          stroke-width="1"
+        />
+        <path d="M762 92 V102 H772" fill="none" stroke="#7d8a94" stroke-width="1" />
+        <text
+          x="522"
+          y="110"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          No line to GameFactory: GameEngine records
+        </text>
+        <text
+          x="522"
+          y="124"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          one GameEnded in the turn that ends a match
+        </text>
+        <text
+          x="522"
+          y="138"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          (view 1). GameEnded carries the final Score.
+        </text>
+        <!-- Class: GameEvent (abstract event) -->
         <rect
           x="792"
           y="92"
           width="184"
-          height="96"
+          height="104"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="792" y1="140" x2="976" y2="140" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="792" y1="132" x2="976" y2="132" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="884"
-          y="110"
+          y="107"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «abstract» «domain event»
+          «abstract»
         </text>
         <text
           x="884"
-          y="128"
+          y="123"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -470,18 +665,21 @@
         >
           GameEvent
         </text>
-        <text x="808" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="808" y="148" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - gameId: GameId
         </text>
-        <line x1="792" y1="164" x2="976" y2="164" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="808" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          # withGameId(deliver): void
+        <line x1="792" y1="156" x2="976" y2="156" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="808" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          # withGameId(deliver: (gameId:
+        </text>
+        <text x="819" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          GameId) =&gt; void): void
         </text>
 
-        <!-- Class: GameOver (domain event) -->
+        <!-- Class: GameEnded (event) -->
         <rect
           x="792"
-          y="208"
+          y="216"
           width="184"
           height="152"
           rx="6"
@@ -489,47 +687,36 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="792" y1="248" x2="976" y2="248" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="792" y1="256" x2="976" y2="256" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="884"
-          y="223"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «domain event»
-        </text>
-        <text
-          x="884"
-          y="239"
+          y="241"
           fill="#17212a"
           font-size="12"
           font-weight="600"
           font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
-          GameOver
+          GameEnded
         </text>
-        <text x="808" y="264" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="808" y="272" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - matchId: MatchId
         </text>
-        <text x="808" y="280" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="808" y="288" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - outcome: Outcome
         </text>
-        <text x="808" y="296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="808" y="304" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - finalScore: Score
         </text>
-        <line x1="792" y1="304" x2="976" y2="304" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="808" y="320" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="792" y1="312" x2="976" y2="312" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="808" y="328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isVictory(): boolean
         </text>
-        <text x="808" y="336" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="808" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="819" y="352" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GameOverReceiver): void
+        <text x="819" y="360" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          GameEndedReceiver): void
         </text>
 
         <!-- Class: Score (value object, decision 41) -->
@@ -595,20 +782,20 @@
         <text x="535" y="338" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ValueReceiver&lt;number&gt;): void
         </text>
-        <!-- GameOver keeps the final Score as finalScore: use with role and multiplicity (decision 23). The line runs near the top of GameOver, so its label fits above GameOver, under GameEvent. -->
+        <!-- GameEnded keeps the final Score as finalScore: use with role and multiplicity (decision 23). The line runs near the top of GameEnded, so its label fits above GameEnded, under GameEvent. -->
         <line
           x1="792"
-          y1="216"
+          y1="224"
           x2="740"
-          y2="216"
+          y2="224"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#factory-open)"
         />
-        <rect x="742" y="195" width="62" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="742" y="203" width="62" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="744"
-          y="204"
+          y="212"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -617,19 +804,19 @@
           finalScore
           <tspan font-weight="600">1</tspan>
         </text>
-        <!-- LevelDefinition gives the topology and the section to the ILevelBuilder in buildWith(): use with a verb -->
+        <!-- LevelDefinition gives the topology to the ILevelBuilder in buildWith(), and its reader gives it each part: use with a verb -->
         <line
           x1="220"
-          y1="664"
+          y1="712"
           x2="220"
-          y2="704"
+          y2="748"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#factory-open)"
         />
         <text
           x="228"
-          y="687"
+          y="725"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -637,12 +824,32 @@
         >
           BUILDWITH()
         </text>
-        <!-- Class: LevelDefinition (value object, director of the builder, decision 24) -->
+        <!-- ChooseLevelCopies chooses from the bundled and the backend LevelDefinition copies: use with a verb (decision 68, #564) -->
+        <path
+          d="M 760 748 V 620 H 412"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#factory-open)"
+        />
+        <rect x="578.5" y="614" width="43" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="600"
+          y="623"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          CHOOSES
+        </text>
+        <!-- Class: LevelDefinition (value object, director of the builder, decision 24). The version and replaces() compare two copies; ChooseLevelCopies applies DS-11 (decision 68, #48, #564). -->
         <rect
           x="52"
           y="408"
           width="360"
-          height="256"
+          height="304"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -678,15 +885,18 @@
           - order: number
         </text>
         <text x="68" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - topology: TopologyId
+          - version: number
         </text>
         <text x="68" y="520" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - section: string
+          - topology: TopologyId
         </text>
-        <line x1="52" y1="528" x2="412" y2="528" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="68" y="536" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - section: ILevelSection
+        </text>
+        <line x1="52" y1="544" x2="412" y2="544" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="68"
-          y="544"
+          y="560"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -696,47 +906,105 @@
         </text>
         <text
           x="79"
-          y="560"
+          y="576"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          topology: string; section: unknown }): LevelDefinition
+          version: number; topology: string;
         </text>
-        <text x="68" y="576" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + buildWith&lt;TLevel&gt;(builder: ILevelBuilder&lt;TLevel&gt;):
-        </text>
-        <text x="79" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          TLevel
+        <text
+          x="79"
+          y="592"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          section: ILevelSection }): LevelDefinition
         </text>
         <text x="68" y="608" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + levelId(): LevelId
+          + buildWith&lt;TLevel, TSteps&gt;(builder: ILevelBuilder&lt;TLevel&gt;
         </text>
-        <text x="68" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + isPlayedOn(figure: TopologyId): boolean
+        <text x="79" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          &amp; TSteps, reader: ILevelReader&lt;TSteps&gt;): TLevel
         </text>
         <text x="68" y="640" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + comesBefore(other: LevelDefinition): boolean
+          + levelId(): LevelId
         </text>
         <text x="68" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + equals(other: LevelDefinition): boolean
+          + isPlayedOn(figure: TopologyId): boolean
         </text>
-        <!-- Class: ILevelBuilder (interface of the Builder: only «interface», decision 23) -->
+        <text x="68" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + comesBefore(), replaces(), equals(): boolean
+        </text>
+        <text x="68" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver: ValueReceiver&lt;readonly [LevelId,
+        </text>
+        <text x="79" y="704" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          number, number, TopologyId, ILevelSection]&gt;): void
+        </text>
+
+        <!-- Class: ChooseLevelCopies (service of layer 1, decisions 52 and 68, #564). It chooses the copy of each level by the rule of DS-11. -->
         <rect
-          x="52"
-          y="704"
-          width="360"
-          height="104"
+          x="496"
+          y="748"
+          width="488"
+          height="108"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="52" y1="752" x2="412" y2="752" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="496" y1="796" x2="984" y2="796" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="740"
+          y="766"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «service»
+        </text>
+        <text
+          x="740"
+          y="784"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ChooseLevelCopies
+        </text>
+        <text x="512" y="812" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + choose(bundled: readonly LevelDefinition[], backend: readonly
+        </text>
+        <text x="523" y="828" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          LevelDefinition[], unavailableOnBackend: readonly LevelId[]):
+        </text>
+        <text x="523" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          { levels: LevelDefinition[]; unavailable: LevelId[] }
+        </text>
+
+        <!-- Class: ILevelBuilder (interface of the Builder: only «interface», decision 23) -->
+        <rect
+          x="52"
+          y="748"
+          width="360"
+          height="88"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="52" y1="796" x2="412" y2="796" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="232"
-          y="722"
+          y="766"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -747,7 +1015,7 @@
         </text>
         <text
           x="232"
-          y="740"
+          y="784"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -756,20 +1024,17 @@
         >
           ILevelBuilder
         </text>
-        <text x="68" y="768" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="68" y="812" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + withTopology(topology: TopologyId): ILevelBuilder&lt;TLevel&gt;
         </text>
-        <text x="68" y="784" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + withSection(section: unknown): ILevelBuilder&lt;TLevel&gt;
-        </text>
-        <text x="68" y="800" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="68" y="828" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + build(): TLevel
         </text>
 
         <!-- Class: Clock (interface of the engine) -->
         <rect
           x="512"
-          y="408"
+          y="416"
           width="200"
           height="72"
           rx="6"
@@ -777,10 +1042,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="512" y1="456" x2="712" y2="456" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="512" y1="464" x2="712" y2="464" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="612"
-          y="426"
+          y="434"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -791,7 +1056,7 @@
         </text>
         <text
           x="612"
-          y="444"
+          y="452"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -800,14 +1065,14 @@
         >
           Clock
         </text>
-        <text x="528" y="472" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="528" y="480" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + now(): ClockReading
         </text>
 
         <!-- Class: RandomSource (interface of the engine) -->
         <rect
           x="776"
-          y="408"
+          y="416"
           width="200"
           height="72"
           rx="6"
@@ -815,10 +1080,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="776" y1="456" x2="976" y2="456" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="776" y1="464" x2="976" y2="464" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="876"
-          y="426"
+          y="434"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -829,7 +1094,7 @@
         </text>
         <text
           x="876"
-          y="444"
+          y="452"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -838,10 +1103,45 @@
         >
           RandomSource
         </text>
-        <text x="792" y="472" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="792" y="480" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + next(): RandomDraw
         </text>
 
+        <!-- Note: why Clock and RandomSource stand with no line (#422). GameFactory uses neither, and the variant factories of Part 2 take them. -->
+        <path
+          d="M512 500 H966 L976 510 V556 H512 Z"
+          fill="#fffdf4"
+          stroke="#7d8a94"
+          stroke-width="1"
+        />
+        <path d="M966 500 V510 H976" fill="none" stroke="#7d8a94" stroke-width="1" />
+        <text
+          x="522"
+          y="518"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          No line: GameFactory uses neither interface. The composition root injects the Clock into
+        </text>
+        <text
+          x="522"
+          y="532"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          FitFactory and SortFactory (Part 2), and the RandomSource into StartGame (view 3.2),
+        </text>
+        <text
+          x="522"
+          y="546"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          which passes one RandomDraw of each new game to createGame(draw). It picks the Seed.
+        </text>
         <!-- Class: MatchIdGenerator (interface of the engine) -->
         <rect
           x="512"
@@ -917,7 +1217,14 @@
           - value: string
         </text>
         <line x1="776" y1="968" x2="976" y2="968" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="792" y="984" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="792"
+          y="984"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
           + of(value: string): MatchId
         </text>
         <text
@@ -931,7 +1238,7 @@
         </text>
         <!-- GameFactory builds the GameStateId of the first state from the MatchId: use with a verb -->
         <path
-          d="M 440 1024 V 1068 H 512"
+          d="M 440 1040 V 1068 H 512"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -951,7 +1258,7 @@
         </text>
         <!-- GameFactory builds the BoardId of its board from the MatchId: use with a verb -->
         <path
-          d="M 424 1024 V 1228 H 512"
+          d="M 424 1040 V 1228 H 512"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1041,6 +1348,7 @@
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
         >
           + of(matchId: MatchId):
         </text>
@@ -1050,6 +1358,7 @@
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
         >
           GameStateId
         </text>
@@ -1121,6 +1430,7 @@
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
         >
           + of(matchId: MatchId): BoardId
         </text>
@@ -1183,6 +1493,7 @@
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
         >
           + of(matchId: MatchId):
         </text>
@@ -1192,6 +1503,7 @@
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
         >
           LevelTimerId
         </text>
@@ -1213,12 +1525,12 @@
         >
           boolean
         </text>
-        <!-- Class: GameFactory (factory of the aggregate) -->
+        <!-- Class: GameFactory (factory of the game) -->
         <rect
           x="56"
           y="896"
           width="400"
-          height="128"
+          height="144"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1258,7 +1570,7 @@
         </text>
         <line x1="56" y1="1000" x2="456" y2="1000" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="72" y="1016" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createGame(): GameEngine&lt;TCell, TCoord, TMove, TState&gt;
+          + createGame(draw): GameEngine&lt;TCell, TCoord, TMove, TState&gt;
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
@@ -1305,7 +1617,7 @@
         </text>
         <rect
           x="376"
-          y="694"
+          y="738"
           width="48"
           height="18"
           rx="2"
@@ -1316,7 +1628,7 @@
         />
         <text
           x="400"
-          y="706"
+          y="750"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1325,7 +1637,151 @@
           TLevel
         </text>
 
-        <!-- The footnote and the legend sit below the zone, which grew by 640. It grew by 32 more for the delivery operation of Score (#228), by 32 more for the local ids (#236), by 248 more for LevelDefinition (#166), and by 80 more for the list of levels (#168). -->
+        <!-- Class: ILevelReader (interface of layer 1 that layer 3 implements, decision 24, #525) -->
+        <rect
+          x="96"
+          y="1100"
+          width="316"
+          height="96"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="96" y1="1148" x2="412" y2="1148" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="252"
+          y="1118"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="252"
+          y="1136"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ILevelReader
+        </text>
+        <text
+          x="112"
+          y="1164"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + read(section: ILevelSection,
+        </text>
+        <text
+          x="123"
+          y="1180"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          builder: TBuilder): void
+        </text>
+        <rect
+          x="348"
+          y="1090"
+          width="64"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="380"
+          y="1102"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          TBuilder
+        </text>
+        <!-- Class: ILevelSection (value object contract of layer 1, decision 24, #525) -->
+        <rect
+          x="96"
+          y="1232"
+          width="316"
+          height="104"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="96" y1="1280" x2="412" y2="1280" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="252"
+          y="1250"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="252"
+          y="1268"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ILevelSection
+        </text>
+        <text
+          x="112"
+          y="1296"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + equals(other: ILevelSection): boolean
+        </text>
+        <text
+          x="112"
+          y="1312"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + deliverTo(receiver:
+        </text>
+        <text
+          x="123"
+          y="1328"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          ValueReceiver&lt;unknown&gt;): void
+        </text>
+        <text
+          x="60"
+          y="1358"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          FitSectionReader and SortSectionReader of layer 3 implement ILevelReader.
+        </text>
+
+        <!-- The footnote and the legend sit below the zone, which grew by 640. It grew by 32 more for the delivery operation of Score (#228), by 32 more for the local ids (#236), by 248 more for LevelDefinition (#166), and by 80 more for the list of levels (#168). The footnote has two more lines for the binding of TPiece (#423) and the seed of each match (#417). -->
         <g transform="translate(0 1032)">
           <!-- Footnote: classes the budget leaves out -->
           <text
@@ -1379,23 +1835,44 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            An adapter reads each level file into a LevelDefinition. FitLevelBuilder and
-            SortLevelBuilder implement ILevelBuilder (Part 2), and build() returns the level
-            (decisions 15 and 24).
+            An adapter reads each level file into a LevelDefinition. A section reader of layer 3
+            gives each part to FitLevelBuilder or SortLevelBuilder (Part 2), and build() returns the
+            level (decisions 15 and 24).
+          </text>
+
+          <text
+            x="24"
+            y="580"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            TPiece is a Piece by default: SortFactory binds it to ColorStack, and MergeFactory binds
+            it to NewTile (decision 6, #423).
+          </text>
+          <text
+            x="24"
+            y="596"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            createGame(draw) gives the RandomDraw of a new game to the factory (decision 25, #530).
+            deliverTo() gives the parts of of() to the saved game (decision 59, #531).
           </text>
 
           <!-- Legend -->
           <line
             x1="24"
-            y1="584"
+            y1="616"
             x2="1016"
-            y2="584"
+            y2="616"
             stroke="rgba(23,33,42,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="602"
+            y="634"
             fill="#5b6873"
             font-size="8"
             font-family="'IBM Plex Mono', monospace"
@@ -1406,16 +1883,16 @@
 
           <line
             x1="24"
-            y1="620"
+            y1="652"
             x2="52"
-            y2="620"
+            y2="652"
             stroke="#17212a"
             stroke-width="1"
             marker-end="url(#factory-triangle)"
           />
           <text
             x="60"
-            y="624"
+            y="656"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1424,16 +1901,16 @@
           </text>
           <line
             x1="144"
-            y1="620"
+            y1="652"
             x2="172"
-            y2="620"
+            y2="652"
             stroke="#5b6873"
             stroke-width="1"
             marker-end="url(#factory-open)"
           />
           <text
             x="180"
-            y="624"
+            y="656"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1442,7 +1919,7 @@
           </text>
           <rect
             x="24"
-            y="640"
+            y="672"
             width="28"
             height="12"
             rx="2"
@@ -1452,7 +1929,7 @@
           />
           <text
             x="60"
-            y="649"
+            y="681"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1461,7 +1938,7 @@
           </text>
           <rect
             x="184"
-            y="640"
+            y="672"
             width="28"
             height="12"
             rx="2"
@@ -1472,7 +1949,7 @@
           />
           <text
             x="220"
-            y="649"
+            y="681"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1481,7 +1958,7 @@
           </text>
           <rect
             x="424"
-            y="640"
+            y="672"
             width="28"
             height="12"
             rx="2"
@@ -1492,7 +1969,7 @@
           />
           <text
             x="460"
-            y="649"
+            y="681"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1501,7 +1978,7 @@
           </text>
           <rect
             x="600"
-            y="640"
+            y="672"
             width="28"
             height="12"
             rx="2"
@@ -1511,7 +1988,7 @@
           />
           <text
             x="636"
-            y="649"
+            y="681"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1519,6 +1996,9 @@
             Teal · focal class
           </text>
         </g>
+        <text x="72" y="1032" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + createProgressModel(): IProgressModel
+        </text>
       </svg>
     </div>
   </body>

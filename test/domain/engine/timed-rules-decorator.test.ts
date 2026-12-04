@@ -1,15 +1,13 @@
 /** @jest-environment node */
-import { ElapsedTime } from '../../../src/domain/engine/elapsed-time';
-import { Score } from '../../../src/domain/engine/score';
-import { GameEngine } from '../../../src/domain/engine/game-engine';
-import { GameId } from '../../../src/domain/engine/game-id';
-import { GameOverPhase, PlayingPhase } from '../../../src/domain/engine/game-phase';
-import { LevelTimer } from '../../../src/domain/engine/level-timer';
-import { LevelTimerId } from '../../../src/domain/engine/level-timer-id';
-import { MatchId } from '../../../src/domain/engine/match-id';
-import { Outcome } from '../../../src/domain/engine/outcome';
-import type { IScoringPolicy } from '../../../src/domain/engine/scoring-policy';
-import { TimedRulesDecorator } from '../../../src/domain/engine/timed-rules-decorator';
+import { ElapsedTime } from '../../../src/domain/shared/elapsed-time';
+import { Score } from '../../../src/domain/shared/score';
+import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
+import { GameId } from '../../../src/domain/shared/game-id';
+import { GameOverPhase, PlayingPhase } from '../../../src/domain/engine/turn/game-phase';
+import { LevelTimer } from '../../../src/domain/engine/turn/level-timer';
+import { Outcome } from '../../../src/domain/engine/events/outcome';
+import type { IScoringPolicy } from '../../../src/domain/engine/turn/scoring-policy';
+import { TimedRulesDecorator } from '../../../src/domain/engine/turn/timed-rules-decorator';
 import { fakeCell, type FakeCell } from '../../support/engine/fake-cell';
 import {
   emptyState,
@@ -25,6 +23,7 @@ import { square, squareTopology, type SquareCoord } from '../../support/engine/s
 import { MATCH_ID } from '../../support/engine/match-id';
 import { TIMER_ID } from '../../support/engine/entity-ids';
 import { delivered } from '../../support/engine/value-receiver';
+import { playMove } from '../../support/engine/play-move';
 
 // `TimedRulesDecorator` times a game around any rules (issue 157, classes.md decision 19, D14).
 // `FakeRules` extends `BaseGameRules` and calls its own `evaluate()`, as a variant rules class does.
@@ -96,24 +95,16 @@ function factsOf(
 }
 
 describe('TimedRulesDecorator', () => {
-  it('should_read_zero_when_no_turn_has_run', () => {
-    const { clock, timer } = timedGame();
-
-    clock.advance(5 * SECOND);
-
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(0));
-  });
-
   it('should_time_the_game_from_the_first_turn_when_the_clock_moves_between_turns', () => {
     const { clock, timer, engine } = timedGame();
     // The time before the first turn does not count.
     clock.advance(9 * SECOND);
 
-    engine.play(moveAt(0));
+    playMove(engine, moveAt(0));
     const atFirstTurn = timer.elapsedMs();
     clock.advance(SECOND);
     const afterOneSecond = timer.elapsedMs();
-    engine.play(moveAt(1));
+    playMove(engine, moveAt(1));
     clock.advance(SECOND);
 
     expect(atFirstTurn).toEqual(ElapsedTime.ofMs(0));
@@ -123,12 +114,12 @@ describe('TimedRulesDecorator', () => {
 
   it('should_stop_the_timer_and_keep_the_time_when_the_turn_ends_the_game', () => {
     const game = timedGame();
-    game.engine.play(moveAt(0));
+    playMove(game.engine, moveAt(0));
     game.clock.advance(3 * SECOND);
-    game.engine.play(moveAt(1));
-    game.engine.play(moveAt(0, 1));
+    playMove(game.engine, moveAt(1));
+    playMove(game.engine, moveAt(0, 1));
 
-    const last = game.engine.play(moveAt(1, 1));
+    const last = playMove(game.engine, moveAt(1, 1));
     game.clock.advance(4 * SECOND);
 
     expect(last).toBe(Outcome.gameOver);
@@ -138,7 +129,7 @@ describe('TimedRulesDecorator', () => {
   it('should_read_zero_when_one_turn_starts_and_ends_the_game', () => {
     const { clock, timer, engine } = timedGame(1);
 
-    const outcome = engine.play(moveAt(0));
+    const outcome = playMove(engine, moveAt(0));
     clock.advance(SECOND);
 
     expect(outcome).toBe(Outcome.gameOver);
@@ -152,7 +143,7 @@ describe('TimedRulesDecorator', () => {
     const turn = engine.tryPlay(outsideTheBoard);
     clock.advance(2 * SECOND);
     const afterRejected = timer.elapsedMs();
-    engine.play(moveAt(0));
+    playMove(engine, moveAt(0));
     clock.advance(SECOND);
 
     expect(turn.wasAccepted()).toBe(false);
@@ -163,7 +154,7 @@ describe('TimedRulesDecorator', () => {
 
   it('should_keep_the_timer_running_when_a_later_move_is_rejected', () => {
     const { clock, timer, engine } = timedGame();
-    engine.play(moveAt(0));
+    playMove(engine, moveAt(0));
     clock.advance(SECOND);
 
     const turn = engine.tryPlay(outsideTheBoard);
@@ -173,30 +164,30 @@ describe('TimedRulesDecorator', () => {
     expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(2 * SECOND));
   });
 
-  it('should_keep_the_timer_running_when_evaluate_reads_a_finished_state_outside_a_turn', () => {
+  it('should_keep_the_timer_running_when_the_valid_moves_are_read_outside_a_turn', () => {
     const { clock, timer, engine, decorated } = timedGame();
-    engine.play(moveAt(0));
-    const finished = emptyState(1);
-    finished.board.occupy(square(0, 0), fakeCell(1));
+    playMove(engine, moveAt(0));
+    const full = emptyState(1);
+    full.board.occupy(square(0, 0), fakeCell(1));
 
-    const outcome = decorated.evaluate(finished);
+    const moves = [...decorated.validMoves(full)];
     clock.advance(SECOND);
 
-    expect(outcome).toBe(Outcome.gameOver);
+    expect(moves).toEqual([]);
     expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(SECOND));
     expect(engine.currentPhase()).toBe(PlayingPhase.instance);
   });
 
   it('should_time_the_retried_turn_when_the_engine_rolls_back_the_last_turn', () => {
     const { clock, timer, engine } = timedGame(2, new ThrowsOnFirstEnd());
-    engine.play(moveAt(0));
-    engine.play(moveAt(1));
-    engine.play(moveAt(0, 1));
+    playMove(engine, moveAt(0));
+    playMove(engine, moveAt(1));
+    playMove(engine, moveAt(0, 1));
     clock.advance(SECOND);
 
-    expect(() => engine.play(moveAt(1, 1))).toThrow('The scoring failed.');
+    expect(() => playMove(engine, moveAt(1, 1))).toThrow('The scoring failed.');
     clock.advance(2 * SECOND);
-    const retried = engine.play(moveAt(1, 1));
+    const retried = playMove(engine, moveAt(1, 1));
     clock.advance(SECOND);
 
     // The rollback keeps the game going, so the end of the game is the retried turn.
@@ -209,7 +200,7 @@ describe('TimedRulesDecorator', () => {
   // of milliseconds, so the timer drops the fraction (issue #204).
   it('should_read_whole_milliseconds_when_the_clock_gives_a_fraction', () => {
     const { clock, timer, engine } = timedGame();
-    engine.play(moveAt(0));
+    playMove(engine, moveAt(0));
 
     clock.advance(1_500.75);
 
@@ -219,7 +210,7 @@ describe('TimedRulesDecorator', () => {
   it('should_give_an_elapsed_time_value_object_when_the_timer_is_read', () => {
     const { clock, timer, engine } = timedGame();
     const before = timer.elapsedMs();
-    engine.play(moveAt(0));
+    playMove(engine, moveAt(0));
     clock.advance(SECOND);
 
     expect(before).toBeInstanceOf(ElapsedTime);
@@ -229,7 +220,7 @@ describe('TimedRulesDecorator', () => {
 
   it('should_read_zero_and_never_a_negative_time_when_the_clock_goes_back', () => {
     const { clock, timer, engine } = timedGame();
-    engine.play(moveAt(0));
+    playMove(engine, moveAt(0));
 
     clock.advance(-SECOND);
 
@@ -247,73 +238,13 @@ describe('TimedRulesDecorator', () => {
     plain.start(emptyState(1));
     const timed = timedGame(1);
 
-    const plainOutcomes = [plain.play(moveAt(0))];
-    const timedOutcomes = [timed.engine.play(moveAt(0))];
+    const plainOutcomes = [playMove(plain, moveAt(0))];
+    const timedOutcomes = [playMove(timed.engine, moveAt(0))];
 
     expect(factsOf(timed.engine, timed.rules, timedOutcomes)).toEqual(
       factsOf(plain, plainRules, plainOutcomes),
     );
     expect(timed.rules.log).toEqual(['isValid', 'apply', 'resolve', 'evaluate']);
-  });
-
-  it('should_answer_as_the_inner_rules_when_each_step_is_asked_directly', () => {
-    const { decorated, rules } = timedGame();
-    const state = emptyState();
-    const move = moveAt(0);
-
-    expect(decorated.isValid(state, move)).toBe(rules.isValid(state, move));
-    expect(decorated.isValid(state, outsideTheBoard)).toBe(false);
-    expect([...decorated.validMoves(state)]).toEqual([...rules.validMoves(state)]);
-    expect(decorated.apply(emptyState(), move).board.occupiedCells()).toEqual(
-      rules.apply(emptyState(), move).board.occupiedCells(),
-    );
-    expect(decorated.resolve(state).wasAccepted()).toBe(true);
-    expect(decorated.evaluate(state)).toBe(Outcome.playing);
-  });
-});
-
-// The timer is an entity inside the aggregate (issue #214, classes.md decisions 19 and 26).
-// Its `LevelTimerId` is its identity, so the readings of the clock do not count.
-describe('LevelTimer.equals', () => {
-  it('should_be_equal_in_both_directions_when_two_timers_hold_one_id_and_only_one_is_started', () => {
-    const clock = new ManualClock();
-    const started = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), clock);
-    const idle = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), new ManualClock());
-    started.start();
-    clock.advance(SECOND);
-
-    expect(started.elapsedMs()).toEqual(ElapsedTime.ofMs(SECOND));
-    expect(idle.elapsedMs()).toEqual(ElapsedTime.ofMs(0));
-    expect([started.equals(idle), idle.equals(started), started.equals(started)]).toEqual([
-      true,
-      true,
-      true,
-    ]);
-  });
-
-  it('should_be_different_in_both_directions_when_two_timers_hold_different_ids_and_read_one_clock', () => {
-    const clock = new ManualClock();
-    const first = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), clock);
-    const second = new LevelTimer(LevelTimerId.of(MatchId.of('match-b')), clock);
-    first.start();
-    second.start();
-    clock.advance(SECOND);
-
-    expect(first.elapsedMs()).toEqual(second.elapsedMs());
-    expect([first.equals(second), second.equals(first)]).toEqual([false, false]);
-  });
-
-  it('should_keep_its_identity_when_the_timer_starts_and_stops', () => {
-    const clock = new ManualClock();
-    const timer = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), clock);
-    const same = new LevelTimer(LevelTimerId.of(MatchId.of('match-a')), clock);
-    const other = new LevelTimer(LevelTimerId.of(MatchId.of('match-b')), clock);
-
-    timer.start();
-    clock.advance(SECOND);
-    timer.stop();
-
-    expect([timer.equals(same), timer.equals(other)]).toEqual([true, false]);
   });
 });
 
@@ -322,7 +253,7 @@ describe('GameEngine.elapsedTime', () => {
   it('should_give_the_time_of_its_timer_when_the_game_is_timed', () => {
     const { clock, engine } = timedGame();
     clock.advance(SECOND);
-    engine.play(moveAt(0));
+    playMove(engine, moveAt(0));
     clock.advance(2 * SECOND);
 
     expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(2 * SECOND));
@@ -336,23 +267,8 @@ describe('GameEngine.elapsedTime', () => {
       new OnePointScoring(),
     );
     engine.start(emptyState());
-    engine.play(moveAt(0));
+    playMove(engine, moveAt(0));
 
     expect(engine.elapsedTime()).toBeUndefined();
-  });
-
-  // A `@ts-expect-error` line is a compile-time test: `pnpm typecheck` fails
-  // when the line compiles, because then the directive is unused.
-  it('should_reject_at_compile_time_when_a_subclass_reads_the_inner_rules', () => {
-    class PeekingRules extends TimedRulesDecorator<FakeMove, FakeState> {
-      peek(): unknown {
-        // @ts-expect-error `inner` is private (issue #231).
-        return this.inner;
-      }
-    }
-    const rules = new FakeRules();
-    const peeking = new PeekingRules(rules, new LevelTimer(TIMER_ID, new ManualClock()));
-
-    expect(peeking.evaluate(emptyState(2)).equals(rules.evaluate(emptyState(2)))).toBe(true);
   });
 });

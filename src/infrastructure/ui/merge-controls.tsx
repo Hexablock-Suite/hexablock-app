@@ -2,23 +2,17 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
+import type { MergeIntent } from '../../adapters/merge-move-mapper';
+import type { ScreenWay } from '../../adapters/merge-slide-ways';
 import type { MergeCellView, MergePayloadView } from '../../adapters/merge-state-mapper';
 import type { Texts } from '../../adapters/texts/text-catalog';
-import type { GridAxis } from '../../domain/engine/grid-topology';
-import type { Slide } from '../../domain/variants/hexa-merge/slide';
-import type { SlideWay } from '../board/slide-ways';
 import { Hexagon, HexStone } from './hex-stone';
 import type { MoveControls, MoveControlsProps } from './move-controls';
 import { swipedWay, useSlideKeys } from './slide-input';
 import { lip, palette, radius, serif, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
-type MergeProps<TCoord> = MoveControlsProps<
-  TCoord,
-  MergeCellView,
-  MergePayloadView,
-  Slide<GridAxis>
->;
+type MergeProps<TCoord> = MoveControlsProps<TCoord, MergeCellView, MergePayloadView, MergeIntent>;
 
 // A slide button: a round face wide enough for a finger, over its lip.
 const BUTTON = 48;
@@ -34,7 +28,9 @@ function ignoreSpace(): void {}
 // of the composition root chooses them for Merge, with the slides of the board figure.
 // Below the board, one button for each slide sits on a ring around a wood hexagon, at the angle
 // of its way on the screen: six on the hexagon, four on the square. Each button names its way
-// and plays its `Slide` through `GamePresenter.onMove()`.
+// and sends a `MergeIntent` with the compass name of the way through `GamePresenter.onMove()`.
+// `MergeMoveMapper` of layer 3 gives the domain move of that way, so the controls name no class
+// of the variant (#405).
 // Since #292 a swipe anywhere on the board plays a slide too, and on the web the arrow keys
 // and the keys Q, E, Z and C play one. Each plays the way nearest to its own angle.
 // The swipe area holds the board only, so a press that starts on a slide button or on the undo
@@ -43,19 +39,18 @@ function ignoreSpace(): void {}
 // (APP-FR-08, issue #179). It takes no press while no slide can go back. Merge never redoes,
 // so the controls show no redo button: the root answers `canRedo()` false for every Merge game
 // (classes.md decision 4).
-// When the payload says that a merge made the target tile, a prompt over the screen offers
-// to continue, as in 2048 (A3). The rules never answer a victory for Merge, so the prompt
-// reads the flag of the payload, not the outcome. The flag stays true while the game goes on,
-// so the prompt opens once: after the player continues, it stays closed. An undo of the slide
-// that made the target gives the flag back as false (#179). Then the screen forgets
-// the continue, so the prompt opens again when a later merge makes the target.
+// When the view model offers to continue, a prompt over the screen shows the offer, as in 2048
+// (A3). `ApplyMove` computes the offer (MER-13, #578). The controls keep only whether the player
+// closed the prompt of the current answer. An answer with no offer forgets that, so the next
+// offer opens the prompt again. While the prompt is open, no slide plays: a key of the web page
+// must not answer the offer for the player.
 export class MergeControls<TCoord> implements MoveControls<
   TCoord,
   MergeCellView,
   MergePayloadView,
-  Slide<GridAxis>
+  MergeIntent
 > {
-  constructor(private readonly ways: readonly SlideWay[]) {}
+  constructor(private readonly ways: readonly ScreenWay[]) {}
 
   render(props: MergeProps<TCoord>): ReactNode {
     return <MergePlay ways={this.ways} {...props} />;
@@ -70,21 +65,24 @@ function MergePlay<TCoord>({
   play,
   undo,
   board,
-}: MergeProps<TCoord> & { readonly ways: readonly SlideWay[] }) {
-  const [continued, setContinued] = useState(false);
-  const reached = model.payload?.targetReached === true;
+}: MergeProps<TCoord> & { readonly ways: readonly ScreenWay[] }) {
+  const [closed, setClosed] = useState(false);
+  const offered = model.offersToContinue === true;
+  const prompting = offered && !closed;
   const ring = ringOf(ways);
-  useSlideKeys(ways, (way) => play(way.move));
+  const slide = (way: ScreenWay) => {
+    if (!prompting) play({ toward: way.compass });
+  };
+  useSlideKeys(ways, slide);
 
-  // An undo can take the target tile back, and then the flag turns false.
-  // The screen forgets the continue, so the prompt opens when a merge makes the target again.
+  // An answer with no offer ends the offer that the player closed.
   useEffect(() => {
-    if (!reached) setContinued(false);
-  }, [reached]);
+    if (!offered) setClosed(false);
+  }, [offered]);
 
   return (
     <>
-      <SwipeArea ways={ways} onSwipe={(way) => play(way.move)}>
+      <SwipeArea ways={ways} onSwipe={slide}>
         {board(ignoreSpace)}
       </SwipeArea>
       <View style={[styles.pad, { width: ring.width, height: ring.height }]}>
@@ -102,7 +100,7 @@ function MergePlay<TCoord>({
             angle={way.angle}
             left={left}
             top={top}
-            onPress={() => play(way.move)}
+            onPress={() => slide(way)}
           />
         ))}
       </View>
@@ -114,18 +112,14 @@ function MergePlay<TCoord>({
           onPress={undo}
         />
       )}
-      <TargetPrompt
-        visible={reached && !continued}
-        texts={texts}
-        onContinue={() => setContinued(true)}
-      />
+      <TargetPrompt visible={prompting} texts={texts} onContinue={() => setClosed(true)} />
     </>
   );
 }
 
 interface SwipeAreaProps {
-  readonly ways: readonly SlideWay[];
-  readonly onSwipe: (way: SlideWay) => void;
+  readonly ways: readonly ScreenWay[];
+  readonly onSwipe: (way: ScreenWay) => void;
   readonly children: ReactNode;
 }
 
@@ -158,7 +152,7 @@ interface Ring {
   readonly height: number;
   readonly hub: { readonly x: number; readonly y: number };
   readonly places: readonly {
-    readonly way: SlideWay;
+    readonly way: ScreenWay;
     readonly left: number;
     readonly top: number;
   }[];
@@ -170,7 +164,7 @@ interface Ring {
 // `Math.sin` and `Math.cos` in its own way, so the last bit of a result can differ between
 // the web server and the browser. A whole pixel hides that bit, so the style of the server HTML
 // matches the style of the client, and the screen hydrates with no warning.
-function ringOf(ways: readonly SlideWay[]): Ring {
+function ringOf(ways: readonly ScreenWay[]): Ring {
   const turns = ways.map((way) => way.angle).sort((a, b) => a - b);
   const steps = turns.map((angle, i) => (turns[i + 1] ?? turns[0] + 2 * Math.PI) - angle);
   const narrowest = Math.min(Math.PI, ...steps);
@@ -272,7 +266,12 @@ function TargetPrompt({ visible, texts, onContinue }: TargetPromptProps) {
 }
 
 const styles = StyleSheet.create({
+  // The swipe area takes the free height of the column, as the board area of the stage does
+  // in the other games (#490). The board area grows inside it and centers the board.
+  // Without the growth, the area has no height on the phone, and the board overflows
+  // onto the title, the score bar and the slide buttons.
   swipeArea: {
+    flex: 1,
     alignSelf: 'stretch',
   },
   pad: {

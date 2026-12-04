@@ -1,7 +1,12 @@
-import type { CoordKey } from '../../engine/coord-key';
-import type { ReadonlyBoard } from '../../engine/board';
-import type { Piece } from '../../engine/piece';
+import type { CoordKey } from '../../engine/geometry/coord-key';
+import type { ReadonlyBoard } from '../../engine/board/board';
+import type { Piece } from '../../engine/board/piece';
 import type { TrayPosition } from './tray-position';
+
+// The receiver of the parts of a `PlacePiece`. An adapter of the edge implements it.
+export interface PlacePieceReceiver<TCoord> {
+  receive(position: TrayPosition, at: TCoord): void;
+}
 
 // The Hexa Lines move: put the tray piece at `position` on the board.
 // It is a value object (classes.md decision 43): it never changes, its fields are private,
@@ -42,6 +47,12 @@ export class PlacePiece<TCoord> {
   // The error of a tray piece that does not fit at the offset of this move.
   misfit(topology: { key(c: TCoord): CoordKey }): RangeError {
     return this.position.misfitAt(topology.key(this.at));
+  }
+
+  // Gives the tray position and the offset of the move to `receiver`. It returns nothing.
+  // Only an adapter of the edge calls it, to save the move (#530, rule R-no-delivery-call).
+  deliverTo(receiver: PlacePieceReceiver<TCoord>): void {
+    receiver.receive(this.position, this.at);
   }
 
   // Two moves are equal when they have the same tray position and the same offset.

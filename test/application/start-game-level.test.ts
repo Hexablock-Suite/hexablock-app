@@ -1,175 +1,151 @@
 /** @jest-environment node */
-import { BundledLevelRepository } from '../../src/adapters/bundled-level-repository';
-import {
-  fitLevelVariant,
-  LevelGameFactories,
-  sortLevelVariant,
-  type LevelVariant,
-} from '../../src/adapters/level-game-factories';
-import fit01 from '../../src/adapters/levels/fit/fit-01.json';
-import fit02 from '../../src/adapters/levels/fit/fit-02.json';
-import fit03 from '../../src/adapters/levels/fit/fit-03.json';
-import sort01 from '../../src/adapters/levels/sort/sort-01.json';
-import sort02 from '../../src/adapters/levels/sort/sort-02.json';
-import type { MoveResult } from '../../src/application/move-result';
-import { StartGame } from '../../src/application/start-game';
-import type { BoardState } from '../../src/domain/engine/board-state';
-import type { Cloneable } from '../../src/domain/engine/cloneable';
-import { GameId } from '../../src/domain/engine/game-id';
-import { HexGeometry } from '../../src/domain/engine/hex-geometry';
-import { LevelDefinition } from '../../src/domain/engine/level-definition';
-import { LevelId } from '../../src/domain/engine/level-id';
-import type { IVariantFactory } from '../../src/domain/engine/variant-factory';
-import { FitFactory } from '../../src/domain/variants/hexa-fit/fit-factory';
-import { FitLevelBuilder } from '../../src/domain/variants/hexa-fit/fit-level-builder';
-import { SortFactory } from '../../src/domain/variants/hexa-sort/sort-factory';
-import { SortLevelBuilder } from '../../src/domain/variants/hexa-sort/sort-level-builder';
-import { errorOf, MemoryGameRepository, valueOf } from '../support/application/game-use-cases';
-import { ManualClock } from '../support/engine/manual-clock';
-import { CountingMatchIds } from '../support/engine/match-id';
-import { startVariant } from '../support/engine/variant-game';
-import { linesFactory } from '../support/variants/hexa-lines/lines-game';
-import { mergeFactory } from '../support/variants/hexa-merge/merge-game';
-import { viewData } from '../support/variants/view-data';
+import { LevelFileMother } from '../support/mothers/level-file-mother';
+import { LevelStartTestingApi } from '../support/testing-api/game/level-start-testing-api';
 
 // Issue #172 (S3-13 in #151, option D): `StartGameRequest` names the level, and `StartGame`
 // asks its `GameFactories` port for the factory of that level. The composition root builds
 // one `StartGame` for each game, so one `StartGame` starts every level of its game.
 // The tests run the real `LevelGameFactories` of layer 3 over the real `BundledLevelRepository`.
-// Each expected start comes from a factory that the test builds from the level file alone.
-
-const FIT = GameId.of('hexa-fit');
-const SORT = GameId.of('hexa-sort');
-const LINES = GameId.of('hexa-lines');
-const MERGE = GameId.of('hexa-merge');
-const geometry = new HexGeometry();
-const clock = new ManualClock();
-
-// The Fit factory and the Sort factory of one level file, built with the level builder.
-const fitFactoryOf = (file: typeof fit01) =>
-  new FitFactory(
-    geometry,
-    LevelDefinition.of(file).buildWith(new FitLevelBuilder(geometry)),
-    clock,
-  );
-const sortFactoryOf = (file: typeof sort01 | typeof sort02) =>
-  new SortFactory(geometry, LevelDefinition.of(file).buildWith(new SortLevelBuilder(geometry)));
-
-// One `StartGame` over one game repository, as the composition root builds it for one game.
-// `factory` is the registered factory, for a start with no level id.
-function startGameOf<
-  TCell,
-  TCoord,
-  TMove,
-  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
->(
-  gameId: GameId,
-  factory: IVariantFactory<TCell, TCoord, TMove, TState, unknown>,
-  levels?: LevelVariant<TCell, TCoord, TMove, TState>,
-) {
-  const games = new MemoryGameRepository<TCell, TCoord, TMove, TState>();
-  const factories = new LevelGameFactories(
-    gameId,
-    factory,
-    new CountingMatchIds(),
-    new BundledLevelRepository(),
-    levels,
-  );
-  return { games, startGame: new StartGame(factories, games) };
-}
-
-// The registered factory of each game with levels is a level that the tests do not start.
-const fitGame = () => startGameOf(FIT, fitFactoryOf(fit01), fitLevelVariant(geometry, clock));
-const sortGame = () => startGameOf(SORT, sortFactoryOf(sort02), sortLevelVariant(geometry));
-
-// The cells, the free spaces and the view data of a new game of `factory`.
-function startOf<
-  TCell,
-  TCoord,
-  TMove,
-  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
-  TPiece,
->(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
-  const photo = startVariant(factory).engine.snapshot();
-  return {
-    cells: photo.boardCopy().occupiedCells(),
-    freeSpaces: photo.boardCopy().freeSpaces(),
-    payload: viewData(photo.view()),
-  };
-}
-
-// The same three parts of the answer of `StartGame`.
-function partsOf<TCell, TCoord, TView>(result: MoveResult<TCell, TCoord, TView>) {
-  return { cells: result.cells, freeSpaces: result.freeSpaces, payload: viewData(result.payload) };
-}
+// Each expected start comes from a factory that the Testing API builds from the level file alone.
 
 describe('StartGame with a level id', () => {
   // Done when of issue #172. `fit-02` has seven cells, and the radius 2 of `sort-01` gives 19.
   it('should_start_fit_level_2_and_sort_level_1_when_the_request_of_each_start_game_names_the_level', async () => {
-    const fit = fitGame();
-    const sort = sortGame();
+    const fit = await new LevelStartTestingApi().givenAFitGame().whenTheLevelStarts('fit-02');
+    const sort = await new LevelStartTestingApi().givenASortGame().whenTheLevelStarts('sort-01');
 
-    const fitStarted = valueOf(await fit.startGame.execute({ levelId: LevelId.of('fit-02') }));
-    const sortStarted = valueOf(await sort.startGame.execute({ levelId: LevelId.of('sort-01') }));
-
-    expect(partsOf(fitStarted)).toEqual(startOf(fitFactoryOf(fit02)));
-    expect(partsOf(sortStarted)).toEqual(startOf(sortFactoryOf(sort01)));
-    expect([fitStarted.freeSpaces.length, sortStarted.freeSpaces.length]).toEqual([7, 19]);
+    fit
+      .thenTheStartsAreThoseOfTheFitLevels(LevelFileMother.fit02())
+      .thenTheStartOffersFreeSpaces(7);
+    sort
+      .thenTheStartIsThatOfTheSortLevel(LevelFileMother.sort01())
+      .thenTheStartOffersFreeSpaces(19);
   });
 
   // The root builds `StartGame` once per game, not once per level.
   it('should_start_each_level_and_keep_the_last_one_when_one_start_game_gets_two_level_ids', async () => {
-    const { games, startGame } = fitGame();
+    const api = await new LevelStartTestingApi()
+      .givenAFitGame()
+      .whenTheLevelsStart('fit-03', 'fit-02');
 
-    const third = valueOf(await startGame.execute({ levelId: LevelId.of('fit-03') }));
-    const second = valueOf(await startGame.execute({ levelId: LevelId.of('fit-02') }));
-
-    expect([partsOf(third), partsOf(second)]).toEqual([
-      startOf(fitFactoryOf(fit03)),
-      startOf(fitFactoryOf(fit02)),
-    ]);
-    expect(games.running().snapshot().boardCopy().freeSpaces()).toEqual(second.freeSpaces);
+    api
+      .thenTheStartsAreThoseOfTheFitLevels(LevelFileMother.fit03(), LevelFileMother.fit02())
+      .thenTheRunningGameHasTheFreeSpacesOfTheLastStart();
   });
 
   // Done when of issue #172: a game with no levels starts with no level id.
   it('should_start_lines_and_merge_when_the_request_names_no_level', async () => {
-    const lines = startGameOf(LINES, linesFactory());
-    const merge = startGameOf(MERGE, mergeFactory());
+    const lines = await new LevelStartTestingApi().givenALinesGame().whenAGameStartsWithNoLevel();
+    const merge = await new LevelStartTestingApi().givenAMergeGame().whenAGameStartsWithNoLevel();
 
-    const started = [
-      partsOf(valueOf(await lines.startGame.execute({}))),
-      partsOf(valueOf(await merge.startGame.execute({}))),
-    ];
-
-    expect(started).toEqual([startOf(linesFactory()), startOf(mergeFactory())]);
+    lines.thenTheStartIsANewLinesGame();
+    merge.thenTheStartIsANewMergeGame();
   });
 
   // A start with no level id keeps the behavior of the time before #172:
   // the game starts with the factory that the composition root registered.
   it('should_start_the_registered_factory_when_a_game_with_levels_gets_no_level_id', async () => {
-    const started = valueOf(await fitGame().startGame.execute({}));
+    const api = await new LevelStartTestingApi().givenAFitGame().whenAGameStartsWithNoLevel();
 
-    expect(partsOf(started)).toEqual(startOf(fitFactoryOf(fit01)));
+    api.thenTheStartsAreThoseOfTheFitLevels(LevelFileMother.fit01());
   });
 
   // The port rejects a level that the game does not have, and `StartGame` answers `start-failed`.
   // A failed start keeps the running game (classes.md decision 40).
   it('should_return_a_start_failed_failure_and_keep_the_running_game_when_the_game_has_no_level_with_the_id', async () => {
-    const { games, startGame } = fitGame();
-    valueOf(await startGame.execute({ levelId: LevelId.of('fit-02') }));
-    const running = games.running();
-    const lines = startGameOf(LINES, linesFactory());
+    const fit = await new LevelStartTestingApi().givenAFitGame().whenTheLevelStarts('fit-02');
+    fit.thenItSucceeds();
 
-    const errors = [
-      errorOf(await startGame.execute({ levelId: LevelId.of('fit-99') })),
-      errorOf(await lines.startGame.execute({ levelId: LevelId.of('fit-01') })),
+    await fit.whenTheLevelStarts('fit-99');
+    const lines = await new LevelStartTestingApi().givenALinesGame().whenTheLevelStarts('fit-01');
+
+    fit
+      .thenItFailsWith('start-failed')
+      .thenTheFailureMessageIs('The game has no level with this id.')
+      .thenTheRunningGameIsKept();
+    lines
+      .thenItFailsWith('start-failed')
+      .thenTheFailureMessageIs('The game has no level with this id.')
+      .thenNoGameRuns();
+  });
+});
+
+// Issue #397: a link can name any level, so `StartGame` checks that the level is open.
+// It asks `LevelStatus.ofFigure()` for the levels of its figure with their status, as
+// `ListLevels` does (issue #524). A locked level gives
+// a `level-locked` failure, and the repository keeps its old game.
+describe('StartGame with a locked level', () => {
+  // `fit-01` is won, so `fit-01` (completed) and `fit-02` (open) start, and `fit-03` is locked.
+  it('should_return_a_level_locked_failure_and_keep_the_running_game_when_the_request_names_a_locked_level', async () => {
+    const api = await new LevelStartTestingApi()
+      .givenAFitGameWithWonLevels('fit-01')
+      .whenTheLevelsStart('fit-01', 'fit-02');
+    api.thenTheStartsAnswer('started', 'started');
+
+    await api.whenTheLevelStarts('fit-03');
+
+    api
+      .thenItFailsWith('level-locked')
+      .thenTheFailureMessageIs('The level is locked.')
+      .thenTheRunningGameIsKept();
+  });
+
+  // A game with no saved progress, or a root with no progress repository, has no won level:
+  // only the first level is open (`LevelStatus.ofFigure()` with no progress).
+  it('should_start_only_the_first_level_when_the_game_has_no_saved_progress', async () => {
+    const empty = await new LevelStartTestingApi()
+      .givenAFitGameWithNoSavedProgress()
+      .whenTheLevelsStart('fit-01', 'fit-02', 'fit-15');
+    // The second game also gets an empty progress repository.
+    const second = await new LevelStartTestingApi()
+      .givenAFitGameWithNoSavedProgress()
+      .whenTheLevelsStart('fit-01', 'fit-02');
+
+    empty.thenTheStartsAnswer('started', 'level-locked', 'level-locked');
+    second.thenTheStartsAnswer('started', 'level-locked').thenAGameRuns();
+  });
+
+  // The repository gives the levels in no fixed order and with the levels of every figure.
+  // The check keeps the levels of its figure and orders them by their files, so the square level
+  // does not lock `fit-01`, and `fit-02` follows the won `fit-01`.
+  it('should_order_the_levels_of_its_figure_by_their_files_when_the_repository_gives_another_order', async () => {
+    const shuffled = [
+      LevelFileMother.fit03(),
+      LevelFileMother.fitSquare01(),
+      LevelFileMother.fit02(),
+      LevelFileMother.fit01(),
     ];
 
-    expect(errors.map((error) => [error.code, error.message])).toEqual([
-      ['start-failed', 'The game has no level with this id.'],
-      ['start-failed', 'The game has no level with this id.'],
-    ]);
-    expect(games.current() === running).toBe(true);
-    expect(lines.games.current()).toBeUndefined();
+    const fresh = await new LevelStartTestingApi()
+      .givenAFitGameWithNoSavedProgress()
+      .givenTheRepositoryGivesTheLevels(...shuffled)
+      .whenTheLevelsStart('fit-01', 'fit-02');
+    const won = await new LevelStartTestingApi()
+      .givenAFitGameWithWonLevels('fit-01')
+      .givenTheRepositoryGivesTheLevels(...shuffled)
+      .whenTheLevelsStart('fit-02', 'fit-03');
+
+    fresh.thenTheStartsAnswer('started', 'level-locked');
+    won.thenTheStartsAnswer('started', 'level-locked');
+  });
+
+  // A port that throws during the check gives `start-failed`, as a factory that throws does.
+  it('should_return_a_start_failed_failure_when_the_progress_repository_throws_during_the_check', async () => {
+    const api = await new LevelStartTestingApi()
+      .givenAFitGameWhoseProgressCannotBeRead()
+      .whenTheLevelStarts('fit-01');
+
+    api
+      .thenItFailsWith('start-failed')
+      .thenTheFailureMessageIs('The progress cannot be read.')
+      .thenNoGameRuns();
+  });
+
+  // A start with no level id reads no level and no progress: Lines, Merge and the first level
+  // of a game with levels start as before.
+  it('should_read_no_progress_when_the_request_names_no_level', async () => {
+    const api = await new LevelStartTestingApi().givenAFitGame().whenAGameStartsWithNoLevel();
+
+    api.thenTheStartsAreThoseOfTheFitLevels(LevelFileMother.fit01()).thenNoProgressWasRead();
   });
 });

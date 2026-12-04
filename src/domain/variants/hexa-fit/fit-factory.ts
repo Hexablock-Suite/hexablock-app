@@ -1,20 +1,20 @@
-import type { Board } from '../../engine/board';
-import type { BoardId } from '../../engine/board-id';
-import { BoardBuilder } from '../../engine/board-builder';
-import type { Clock } from '../../engine/clock';
-import { GameId } from '../../engine/game-id';
-import type { GameStateId } from '../../engine/game-state-id';
-import type { GeometryFactory } from '../../engine/geometry-factory';
-import { LevelProgress } from '../../engine/level-progress';
-import { LevelTimer } from '../../engine/level-timer';
-import { LevelTimerId } from '../../engine/level-timer-id';
+import type { Board } from '../../engine/board/board';
+import type { BoardId } from '../../engine/board/board-id';
+import { BoardBuilder } from '../../engine/board/board-builder';
+import type { Clock } from '../../engine/turn/clock';
+import { GameId } from '../../shared/game-id';
+import type { GameStateId } from '../../engine/board/game-state-id';
+import type { GeometryFactory } from '../../engine/geometry/geometry-factory';
+import { LevelProgress } from '../../progress/level-progress';
+import { LevelTimer } from '../../engine/turn/level-timer';
+import { LevelTimerId } from '../../engine/turn/level-timer-id';
 import type { MatchId } from '../../engine/match-id';
-import type { Piece } from '../../engine/piece';
-import { FixedListPieceSource } from '../../engine/piece-source';
-import { RedoableHistory } from '../../engine/redoable-history';
-import type { IGameRules } from '../../engine/rules';
-import type { IScoringPolicy } from '../../engine/scoring-policy';
-import type { IVariantFactory } from '../../engine/variant-factory';
+import type { Piece } from '../../engine/board/piece';
+import { FixedListPieceSource } from '../../engine/random/piece-source';
+import { RedoableHistory } from '../../engine/history/redoable-history';
+import type { IGameRules } from '../../engine/turn/rules';
+import type { IScoringPolicy } from '../../engine/turn/scoring-policy';
+import type { IVariantFactory } from '../../engine/factory/variant-factory';
 import type { FitLevel } from './fit-level';
 import type { FitMove } from './fit-move';
 import { FitRules } from './fit-rules';
@@ -56,7 +56,7 @@ export class FitFactory<TCoord> implements IVariantFactory<
   }
 
   // Fit stars use time (D14, classes.md decision 19). Each call gives a new timer,
-  // so two games share only the `Clock`. The timer is an entity (classes.md decision 26).
+  // so two games share only the `Clock`. The timer has identity (classes.md decision 26).
   // Its id is local (decision 52): the factory builds the `LevelTimerId` from the `MatchId`.
   createTimer(matchId: MatchId): LevelTimer {
     return new LevelTimer(LevelTimerId.of(matchId), this.clock);
@@ -89,8 +89,8 @@ export class FitFactory<TCoord> implements IVariantFactory<
   }
 
   // Hexa Fit keeps the best result of each level. The level counts the stars of a play
-  // by its moves and its time (D20, classes.md decision 36).
+  // by its moves and its time (D20, classes.md decision 36), so the model counts by both (#424).
   createProgressModel(): LevelProgress {
-    return new LevelProgress(this.level);
+    return LevelProgress.byMovesAndTime(this.level);
   }
 }

@@ -1,7 +1,8 @@
-import type { LevelRepository } from '../application/level-repository';
-import { GameId } from '../domain/engine/game-id';
-import { LevelDefinition } from '../domain/engine/level-definition';
-import type { LevelId } from '../domain/engine/level-id';
+import type { LevelRepository } from '../application/ports/level-repository';
+import { GameId } from '../domain/shared/game-id';
+import type { LevelDefinition } from '../domain/progress/level-definition';
+import type { LevelId } from '../domain/progress/level-id';
+import { levelDefinitionOf } from './level-file-section';
 import fit01 from './levels/fit/fit-01.json';
 import fit02 from './levels/fit/fit-02.json';
 import fit03 from './levels/fit/fit-03.json';
@@ -17,6 +18,12 @@ import fit12 from './levels/fit/fit-12.json';
 import fit13 from './levels/fit/fit-13.json';
 import fit14 from './levels/fit/fit-14.json';
 import fit15 from './levels/fit/fit-15.json';
+import fitSquare01 from './levels/fit/fit-square-01.json';
+import fitSquare02 from './levels/fit/fit-square-02.json';
+import fitSquare03 from './levels/fit/fit-square-03.json';
+import fitTriangle01 from './levels/fit/fit-triangle-01.json';
+import fitTriangle02 from './levels/fit/fit-triangle-02.json';
+import fitTriangle03 from './levels/fit/fit-triangle-03.json';
 import sort01 from './levels/sort/sort-01.json';
 import sort02 from './levels/sort/sort-02.json';
 import sort03 from './levels/sort/sort-03.json';
@@ -27,21 +34,29 @@ import sort07 from './levels/sort/sort-07.json';
 import sort08 from './levels/sort/sort-08.json';
 import sort09 from './levels/sort/sort-09.json';
 import sort10 from './levels/sort/sort-10.json';
+import sortSquare01 from './levels/sort/sort-square-01.json';
+import sortSquare02 from './levels/sort/sort-square-02.json';
+import sortSquare03 from './levels/sort/sort-square-03.json';
+import sortTriangle01 from './levels/sort/sort-triangle-01.json';
+import sortTriangle02 from './levels/sort/sort-triangle-02.json';
+import sortTriangle03 from './levels/sort/sort-triangle-03.json';
 
 // The part of a level file that this adapter reads: the common part of the shared level format
 // (hexablock-api `docs/level-format.md`, DS-6) and the section of the game.
-// The adapter reads no `version` yet: DS-11 compares a bundled copy with a copy of the API later.
+// The `version` tells a bundled copy from a copy of the backend (DS-11, #48).
 export interface LevelFile {
   readonly gameId: string;
   readonly levelId: string;
   readonly order: number;
+  readonly version: number;
   readonly topology: string;
   readonly section: unknown;
 }
 
 // Every level file that the app bundles. Metro and Jest load each JSON file as an object,
 // so the files need no file system on the device. A new level file adds one import here.
-// The test of this adapter reads the folders, so a file that this list misses fails it.
+// `test/infrastructure/result-progress.test.ts` reads the Fit folder, so a Fit file that this
+// list misses fails it.
 const BUNDLED: readonly LevelFile[] = [
   fit01,
   fit02,
@@ -58,6 +73,12 @@ const BUNDLED: readonly LevelFile[] = [
   fit13,
   fit14,
   fit15,
+  fitSquare01,
+  fitSquare02,
+  fitSquare03,
+  fitTriangle01,
+  fitTriangle02,
+  fitTriangle03,
   sort01,
   sort02,
   sort03,
@@ -68,6 +89,12 @@ const BUNDLED: readonly LevelFile[] = [
   sort08,
   sort09,
   sort10,
+  sortSquare01,
+  sortSquare02,
+  sortSquare03,
+  sortTriangle01,
+  sortTriangle02,
+  sortTriangle03,
 ];
 
 // Adapter of the `LevelRepository` port over the level files of the app
@@ -75,9 +102,10 @@ const BUNDLED: readonly LevelFile[] = [
 // so rule `adapters-imports-only-inner-layers` lets this adapter import them.
 // The bundled levels work offline (APP-FR-15).
 // It gives the levels of a game: the files whose `gameId` names that game.
-// `LevelDefinition.of()` checks the common part of each file, and `GameId.of()` checks
+// `levelDefinitionOf()` checks the common part of each file, and `GameId.of()` checks
 // the `gameId`. A file that one of them refuses makes `list()` throw.
 // It finds one level of a game by its level id among the same files (issue #172).
+// Every bundled file is a level that the app can give, so it names no unavailable level (#307).
 // A test can give other files to the constructor, for example a square level.
 export class BundledLevelRepository implements LevelRepository {
   constructor(private readonly files: readonly LevelFile[] = BUNDLED) {}
@@ -85,12 +113,17 @@ export class BundledLevelRepository implements LevelRepository {
   async list(gameId: GameId): Promise<LevelDefinition[]> {
     return this.files
       .filter((file) => GameId.of(file.gameId).equals(gameId))
-      .map((file) => LevelDefinition.of(file));
+      .map((file) => levelDefinitionOf(file));
   }
 
   // The level of the game whose level id is `levelId`, or `undefined` when the game has none.
   async levelOf(gameId: GameId, levelId: LevelId): Promise<LevelDefinition | undefined> {
     const levels = await this.list(gameId);
     return levels.find((level) => level.levelId().equals(levelId));
+  }
+
+  // No unavailable level: CI checks every bundled file (APP-FR-05).
+  async unavailable(_gameId: GameId): Promise<LevelId[]> {
+    return [];
   }
 }

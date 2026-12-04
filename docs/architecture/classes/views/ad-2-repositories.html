@@ -60,23 +60,41 @@
   </head>
   <body>
     <div class="frame">
-      <p class="eyebrow">Class diagram · Part 4 · View 2 of 4</p>
+      <p class="eyebrow">Class diagram · Part 4 · View 2 of 5</p>
       <h1>Repositories: Adapter over storage and HTTP</h1>
 
       <svg
-        viewBox="0 0 1040 744"
+        viewBox="0 0 1100 1872"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adrepos-title adrepos-desc"
       >
         <title id="adrepos-title">HexaBlock repositories · UML class diagram</title>
         <desc id="adrepos-desc">
-          Class diagram across layers 4, 3 and 2 showing ApiProgressRepository in layer 4, which
-          holds the ApiClient and the ApiDtoMapper and implements the ProgressRepository port of
-          layer 2 directly, and LocalProgressRepository in layer 3, which holds the KeyValueStore
-          driver interface of layer 3 and implements the same port with load() and save(): it keeps
-          the GameProgress of each game as plain JSON in the store. DeviceKeyValueStore implements
-          KeyValueStore over AsyncStorage.
+          Class diagram across layers 4, 3 and 2 showing ApiProgressGateway in layer 3, which holds
+          the ProgressApi transport interface and the ApiDtoMapper of layer 3 and implements the
+          ProgressGateway port of layer 2 (decisions 22 and 66, #46). ApiClient in layer 4, the
+          driver, implements ProgressApi. LocalProgressRepository in layer 3 holds the KeyValueStore
+          driver interface of layer 3, the SessionStore port and one queue per key, and implements
+          two ports: ProgressRepository with owner(), load() and update(), and AnonymousProgress
+          with mergeAnonymousInto(). It keeps the GameProgress of each game as plain JSON in the
+          store, under a key with the owner, the last signed-in user that SessionStore keeps, or
+          under the anonymous key for the anonymous owner (decision 66).
+          LocalAchievementCounterRepository in layer 3 holds the same KeyValueStore and implements
+          the AchievementCounterRepository port of layer 2: it keeps the AchievementCounters of each
+          game as plain JSON with a version under its own key (#363). DeviceKeyValueStore implements
+          KeyValueStore over AsyncStorage. ApiClient also implements LevelsApi, and getLevels()
+          stops after LEVELS_TIMEOUT_MS. ApiLevelRepository in layer 3 holds LevelsApi and the last
+          good answer of GET /v1/levels, answers from it at once and starts one refresh() at a time
+          (decision 68, #48). CombinedLevelRepository, a Composite, holds two parts of the
+          LevelRepository port, the bundled one and the backend one, and joins their levels; the
+          domain service ChooseLevelCopies of layer 1 applies the rule of DS-11 (#564).
+          CombinedLevelRepository, BundledLevelRepository and ApiLevelRepository implement
+          LevelRepository, whose unavailable() names the backend levels that break a rule (#307).
+          Below them, LocalGameRepository inherits from InMemoryGameRepository and implements the
+          SavedGame port, and LocalPendingScores implements PendingScores, both over KeyValueStore
+          (#529). LocalGameRepository also implements ContinuableSavedGame and keeps the MoveCodec
+          of its game (issue 530).
         </desc>
         <defs>
           <marker
@@ -113,14 +131,12 @@
             <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
           </marker>
         </defs>
-
         <rect width="100%" height="100%" fill="#f3f5f6" />
-        <!-- Layer zones: outer to inner, top to bottom -->
         <rect
           x="24"
           y="24"
-          width="992"
-          height="200"
+          width="1052"
+          height="218"
           rx="8"
           fill="#cfdcf3"
           stroke="rgba(30,58,138,0.50)"
@@ -139,9 +155,9 @@
         </text>
         <rect
           x="24"
-          y="232"
-          width="992"
-          height="200"
+          y="250"
+          width="1052"
+          height="758"
           rx="8"
           fill="#e2ebf8"
           stroke="rgba(29,78,216,0.40)"
@@ -149,7 +165,7 @@
         />
         <text
           x="40"
-          y="252"
+          y="270"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -160,9 +176,9 @@
         </text>
         <rect
           x="24"
-          y="440"
-          width="992"
-          height="100"
+          y="1016"
+          width="1052"
+          height="152"
           rx="8"
           fill="#efe7f8"
           stroke="rgba(126,34,206,0.40)"
@@ -170,7 +186,7 @@
         />
         <text
           x="40"
-          y="460"
+          y="1036"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -183,8 +199,8 @@
         <rect
           x="40"
           y="60"
-          width="968"
-          height="148"
+          width="1020"
+          height="178"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -200,13 +216,13 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          ADAPTER · §3.3 · §3.4 · DECISION 22
+          ADAPTER · §3.3 · DRIVERS
         </text>
         <rect
           x="40"
-          y="256"
-          width="348"
-          height="120"
+          y="282"
+          width="312"
+          height="144"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -215,7 +231,7 @@
         />
         <text
           x="52"
-          y="272"
+          y="298"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -225,10 +241,10 @@
           DRIVER INTERFACE · LAYER 3
         </text>
         <rect
-          x="432"
-          y="256"
-          width="360"
-          height="160"
+          x="368"
+          y="282"
+          width="692"
+          height="714"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -236,73 +252,183 @@
           stroke-dasharray="4,4"
         />
         <text
-          x="444"
-          y="272"
+          x="380"
+          y="298"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          ADAPTER · §3.3
+          ADAPTER · §3.3 · §3.4 · DECISION 22
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- DeviceKeyValueStore implements KeyValueStore: realization, down from layer 4 to layer 3 -->
-        <line
-          x1="336"
-          y1="184"
-          x2="336"
-          y2="284"
-          stroke="#17212a"
-          stroke-width="1"
-          stroke-dasharray="5,4"
-          marker-end="url(#adrepos-triangle)"
-        />
-        <!-- LocalProgressRepository keeps the KeyValueStore it receives as store: use with role and multiplicity (decision 23) -->
-        <line
-          x1="440"
-          y1="328"
-          x2="376"
-          y2="328"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#adrepos-open)"
-        />
-        <!-- ApiProgressRepository keeps the ApiDtoMapper it receives in an attribute: use -->
-        <line
-          x1="744"
-          y1="148"
-          x2="688"
-          y2="148"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#adrepos-open)"
-        />
-        <!-- LocalProgressRepository implements ProgressRepository: realization, down from layer 3 to layer 2 -->
-        <line
-          x1="600"
-          y1="404"
-          x2="600"
-          y2="476"
-          stroke="#17212a"
-          stroke-width="1"
-          stroke-dasharray="5,4"
-          marker-end="url(#adrepos-triangle)"
-        />
-        <!-- ApiProgressRepository implements ProgressRepository: realization, down from layer 4 to layer 2 -->
         <path
-          d="M864 180 V488 Q864 496 856 496 H760"
+          d="M300 192 V306"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#adrepos-triangle)"
         />
+        <!-- ApiClient implements ProgressApi: realization, down from layer 4 to layer 3 (decision 22) -->
+        <path
+          d="M902 226 V310"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <!-- LocalProgressRepository keeps the KeyValueStore it receives as store: use with role and multiplicity (decision 23) -->
+        <path
+          d="M384 346 H336"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
+        <!-- LocalAchievementCounterRepository keeps the KeyValueStore it receives as store: use with role and multiplicity (decision 23, #363) -->
+        <path
+          d="M384 630 H210 Q202 630 202 622 V410"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
+        <!-- ApiProgressGateway keeps the ProgressApi it receives as api: use with role and multiplicity -->
+        <path
+          d="M840 430 V394"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
+        <!-- ApiProgressGateway keeps the ApiDtoMapper it receives as mapper: use with role and multiplicity -->
+        <path
+          d="M940 554 V586"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
+        <!-- LocalProgressRepository implements ProgressRepository: realization, down from layer 3 to layer 2 -->
+        <path
+          d="M700 550 V1028 Q700 1036 692 1036 H620 Q612 1036 612 1044 V1084"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <!-- LocalProgressRepository implements AnonymousProgress, the second role of the one repository of the progress (#46, decision 66) -->
+        <path
+          d="M714 550 V1084"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <!-- LocalProgressRepository keeps the SessionStore it receives as sessions: the key carries the owner (#46, decision 66) -->
+        <path
+          d="M728 550 V1016 Q728 1024 736 1024 H876 Q884 1024 884 1032 V1084"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
+        <!-- ApiProgressGateway implements ProgressGateway: realization, down from layer 3 to layer 2 (#46, decision 66) -->
+        <path
+          d="M1044 492 H1048 Q1052 492 1052 496 V1084"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <!-- LocalAchievementCounterRepository implements AchievementCounterRepository: realization, down from layer 3 to layer 2 (#363) -->
+        <path
+          d="M438 698 V1084"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <!-- ApiClient implements LevelsApi: realization, down from layer 4 to layer 3 (decision 22, #48) -->
+        <path
+          d="M760 204 H748 V774 H772"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+
+        <!-- ApiLevelRepository keeps the LevelsApi it receives as api: use with role and multiplicity (#48) -->
+        <path
+          d="M860 838 V810"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
+
+        <!-- CombinedLevelRepository implements LevelRepository: realization, down from layer 3 to layer 2 (decision 68) -->
+        <path
+          d="M304 934 V1084"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+
+        <!-- CombinedLevelRepository keeps the bundled LevelRepository as bundled: use with role and multiplicity (decision 68) -->
+        <path
+          d="M284 934 V1084"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
+
+        <!-- CombinedLevelRepository keeps the backend LevelRepository as backend: use with role and multiplicity (decision 68) -->
+        <path
+          d="M324 934 V1084"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
+
+        <!-- BundledLevelRepository implements LevelRepository: realization, below the reference boxes of layer 2 (#307) -->
+        <path
+          d="M542 880 V1140 Q542 1148 534 1148 H244 Q236 1148 236 1140 V1124"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+
+        <!-- ApiLevelRepository implements LevelRepository: realization, below the reference boxes of layer 2 (decision 68) -->
+        <path
+          d="M938 984 V1148 Q938 1156 930 1156 H220 Q212 1156 212 1148 V1124"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+
         <!-- Role names and multiplicities at the part end -->
-        <rect x="392" y="312" width="38" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="340" y="331" width="40" height="12" rx="2" fill="#e2ebf8" />
         <text
-          x="394"
-          y="321"
+          x="342"
+          y="340"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -311,10 +437,34 @@
           store
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="690" y="131" width="43" height="12" rx="2" fill="#cfdcf3" />
+        <rect x="206" y="415" width="40" height="12" rx="2" fill="#e2ebf8" />
         <text
-          x="692"
-          y="140"
+          x="208"
+          y="424"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          store
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="844" y="407" width="30" height="12" rx="2" fill="#e2ebf8" />
+        <text
+          x="846"
+          y="416"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          api
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="944" y="565" width="45" height="12" rx="2" fill="#e2ebf8" />
+        <text
+          x="946"
+          y="574"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -323,22 +473,70 @@
           mapper
           <tspan font-weight="600">1</tspan>
         </text>
+        <rect x="811" y="1069" width="69" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="813"
+          y="1078"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          sessions
+          <tspan font-weight="600">0..1</tspan>
+        </text>
+        <rect x="864" y="818" width="30" height="12" rx="2" fill="#e2ebf8" />
+        <text
+          x="866"
+          y="827"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          api
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="230" y="1046" width="52" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="232"
+          y="1055"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          bundled
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="328" y="1062" width="52" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="330"
+          y="1071"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          backend
+          <tspan font-weight="600">1</tspan>
+        </text>
 
         <!-- Class: DeviceKeyValueStore (a driver; a piece of the Adapter pattern: the frame names it, decision 23) -->
         <rect
-          x="56"
-          y="92"
-          width="296"
-          height="88"
+          x="48"
+          y="88"
+          width="288"
+          height="104"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="56" y1="140" x2="352" y2="140" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="136" x2="336" y2="136" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="204"
-          y="121"
+          x="192"
+          y="117"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -347,112 +545,92 @@
         >
           DeviceKeyValueStore
         </text>
-        <text x="72" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="152" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + get(key: string): Promise&lt;string | undefined&gt;
         </text>
-        <text x="72" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="168" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + set(key: string, value: string): Promise&lt;void&gt;
         </text>
-        <!-- Class: ApiDtoMapper (DTO mapper) -->
+        <text x="64" y="184" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + remove(key: string): Promise&lt;void&gt;
+        </text>
+        <!-- Class: ApiClient (the driver of the transport interfaces of layer 3, decision 22) -->
         <rect
-          x="376"
-          y="92"
-          width="312"
+          x="760"
+          y="68"
+          width="284"
+          height="158"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="760" y1="124" x2="1044" y2="124" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="902"
+          y="86"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «driver»
+        </text>
+        <text
+          x="902"
+          y="104"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ApiClient
+        </text>
+        <text
+          x="902"
+          y="118"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          api/client.ts
+        </text>
+        <text x="776" y="140" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + getHealth(): Promise&lt;HealthDto&gt;
+        </text>
+        <text x="776" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + syncProgress(token: string,
+        </text>
+        <text x="792" y="168" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          body: SyncProgressDto): Promise&lt;ProgressDto&gt;
+        </text>
+        <text x="776" y="184" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + getLevels(): Promise&lt;LevelsDto&gt;
+        </text>
+        <text x="776" y="200" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+          getLevels() stops after LEVELS_TIMEOUT_MS
+        </text>
+        <text x="776" y="216" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+          account calls: flow 5
+        </text>
+        <!-- Class: KeyValueStore (interface of layer 3) -->
+        <rect
+          x="48"
+          y="306"
+          width="288"
           height="104"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="376" y1="140" x2="688" y2="140" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="354" x2="336" y2="354" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="532"
-          y="110"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «mapper»
-        </text>
-        <text
-          x="532"
-          y="128"
-          fill="#17212a"
-          font-size="12"
-          font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          ApiDtoMapper
-        </text>
-        <text x="392" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + toProgressDto(progress: GameProgress): ProgressDto
-        </text>
-        <text x="392" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + toProgress(dto: ProgressDto): GameProgress
-        </text>
-        <text x="392" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + toLevelDefinition(dto: LevelDto): LevelDefinition
-        </text>
-        <!-- Class: ApiProgressRepository (focal; a piece of the Adapter pattern: the frame names it, decision 23) -->
-        <rect
-          x="744"
-          y="92"
-          width="248"
-          height="88"
-          rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
-          stroke-width="1"
-        />
-        <rect x="744" y="92" width="248" height="48" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="744" y="132" width="248" height="8" fill="rgba(15,111,116,0.10)" />
-        <line x1="744" y1="140" x2="992" y2="140" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text
-          x="868"
-          y="110"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «repository»
-        </text>
-        <text
-          x="868"
-          y="128"
-          fill="#17212a"
-          font-size="12"
-          font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          ApiProgressRepository
-        </text>
-        <text x="760" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - client: ApiClient
-        </text>
-        <text x="760" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - mapper: ApiDtoMapper
-        </text>
-        <!-- Class: KeyValueStore (interface of layer 3) -->
-        <rect
-          x="56"
-          y="284"
-          width="320"
-          height="88"
-          rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <line x1="56" y1="332" x2="376" y2="332" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="216"
-          y="302"
+          x="192"
+          y="324"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -462,8 +640,8 @@
           «interface»
         </text>
         <text
-          x="216"
-          y="320"
+          x="192"
+          y="342"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -472,27 +650,171 @@
         >
           KeyValueStore
         </text>
-        <text x="72" y="348" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="370" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + get(key: string): Promise&lt;string | undefined&gt;
         </text>
-        <text x="72" y="364" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="386" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + set(key: string, value: string): Promise&lt;void&gt;
         </text>
-        <!-- Class: LocalProgressRepository (a piece of the Adapter pattern: the frame names it, decision 23) -->
+        <text x="64" y="402" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + remove(key: string): Promise&lt;void&gt;
+        </text>
+        <!-- Class: ProgressApi (transport interface of layer 3, decision 22, #46) -->
         <rect
-          x="440"
-          y="292"
-          width="340"
-          height="112"
+          x="760"
+          y="310"
+          width="284"
+          height="84"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="440" y1="340" x2="780" y2="340" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="760" y1="358" x2="1044" y2="358" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="610"
+          x="902"
+          y="328"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="902"
+          y="346"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ProgressApi
+        </text>
+        <text x="776" y="374" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + syncProgress(token: string,
+        </text>
+        <text x="792" y="386" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          body: SyncProgressDto): Promise&lt;ProgressDto&gt;
+        </text>
+        <!-- Class: ApiProgressGateway (focal; a piece of the Adapter pattern: the frame names it, decisions 22 and 66) -->
+        <rect
+          x="760"
+          y="430"
+          width="284"
+          height="124"
+          rx="6"
+          fill="rgba(15,111,116,0.05)"
+          stroke="#0f6f74"
+          stroke-width="1"
+        />
+        <rect x="760" y="430" width="284" height="48" rx="6" fill="rgba(15,111,116,0.10)" />
+        <rect x="760" y="470" width="284" height="8" fill="rgba(15,111,116,0.10)" />
+        <line
+          x1="760"
+          y1="478"
+          x2="1044"
+          y2="478"
+          stroke="rgba(15,111,116,0.40)"
+          stroke-width="1"
+        />
+        <line x1="760" y1="518" x2="1044" y2="518" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="902"
+          y="448"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «gateway»
+        </text>
+        <text
+          x="902"
+          y="466"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ApiProgressGateway
+        </text>
+        <text x="776" y="494" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - api: ProgressApi
+        </text>
+        <text x="776" y="510" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - mapper: ApiDtoMapper
+        </text>
+        <text x="776" y="534" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + sync(session: Session,
+        </text>
+        <text x="792" y="546" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          progress: GameProgress): Promise&lt;GameProgress&gt;
+        </text>
+        <!-- Class: ApiDtoMapper (DTO mapper) -->
+        <rect
+          x="760"
+          y="586"
+          width="284"
+          height="120"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="760" y1="634" x2="1044" y2="634" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="902"
+          y="604"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «mapper»
+        </text>
+        <text
+          x="902"
+          y="622"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ApiDtoMapper
+        </text>
+        <text x="776" y="650" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + toSyncProgressDto(progress: GameProgress):
+        </text>
+        <text x="792" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          SyncProgressDto
+        </text>
+        <text x="776" y="678" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + toGameProgress(dto: ProgressDto): GameProgress
+        </text>
+        <text x="776" y="698" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+          account mappings: flow 5
+        </text>
+        <!-- Class: LocalProgressRepository (a piece of the Adapter pattern: the frame names it, decision 23; two roles since #46, decision 66; the owner and the queue since its judgment-day round 1) -->
+        <rect
+          x="384"
           y="310"
+          width="352"
+          height="240"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="560"
+          y="328"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -502,8 +824,8 @@
           «repository»
         </text>
         <text
-          x="610"
-          y="328"
+          x="560"
+          y="346"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -512,21 +834,314 @@
         >
           LocalProgressRepository
         </text>
-        <text x="456" y="356" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="384" y1="358" x2="736" y2="358" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="400" y="374" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - store: KeyValueStore
         </text>
-        <line x1="440" y1="364" x2="780" y2="364" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="456" y="380" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + load(gameId: GameId): Promise&lt;GameProgress | undefined&gt;
+        <text x="400" y="390" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - sessions: SessionStore [0..1]
         </text>
-        <text x="456" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + save(progress: GameProgress): Promise&lt;void&gt;
+        <text x="400" y="406" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - queues: Map&lt;string, Promise&lt;void&gt;&gt;
         </text>
-        <!-- Reference box: ProgressRepository, detailed in view 3.3 -->
+        <line x1="384" y1="414" x2="736" y2="414" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="400" y="430" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + owner(): Promise&lt;ProgressOwner&gt;
+        </text>
+        <text x="400" y="446" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + load(owner: ProgressOwner, gameId: GameId):
+        </text>
+        <text x="416" y="462" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;GameProgress | undefined&gt;
+        </text>
+        <text x="400" y="478" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + update(owner: ProgressOwner, gameId: GameId,
+        </text>
+        <text x="416" y="494" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          change: (progress: GameProgress) =&gt; void):
+        </text>
+        <text x="416" y="510" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;void&gt;
+        </text>
+        <text x="400" y="526" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + mergeAnonymousInto(owner: ProgressOwner,
+        </text>
+        <text x="416" y="542" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          gameId: GameId): Promise&lt;void&gt;
+        </text>
+        <!-- Class: LocalAchievementCounterRepository (adapter of AchievementCounterRepository over KeyValueStore, #363; a piece of the Adapter pattern: the frame names it) -->
         <rect
-          x="560"
-          y="476"
-          width="200"
+          x="384"
+          y="574"
+          width="304"
+          height="124"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="384" y1="622" x2="688" y2="622" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="384" y1="646" x2="688" y2="646" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="536"
+          y="592"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «repository»
+        </text>
+        <text
+          x="536"
+          y="610"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          LocalAchievementCounterRepository
+        </text>
+        <text x="400" y="638" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - store: KeyValueStore
+        </text>
+        <text x="400" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + load(gameId: GameId):
+        </text>
+        <text x="416" y="674" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;AchievementCounters | undefined&gt;
+        </text>
+        <text x="400" y="690" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + save(counters: AchievementCounters): Promise&lt;void&gt;
+        </text>
+        <!-- Pattern group: CombinedLevelRepository is a Composite over two parts of its own port (decision 68) -->
+        <rect
+          x="40"
+          y="730"
+          width="316"
+          height="216"
+          rx="8"
+          fill="none"
+          stroke="rgba(91,104,115,0.55)"
+          stroke-width="1"
+          stroke-dasharray="4,4"
+        />
+        <text
+          x="52"
+          y="746"
+          fill="#5b6873"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.14em"
+        >
+          COMPOSITE · DECISION 68
+        </text>
+
+        <!-- Class: CombinedLevelRepository (a Composite of two LevelRepository parts, decision 68, #48, #307) -->
+        <rect
+          x="48"
+          y="754"
+          width="300"
+          height="180"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="48" y1="802" x2="348" y2="802" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="842" x2="348" y2="842" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="198"
+          y="772"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «repository»
+        </text>
+        <text
+          x="198"
+          y="790"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          CombinedLevelRepository
+        </text>
+        <text x="64" y="818" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - bundled: LevelRepository
+        </text>
+        <text x="64" y="834" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - backend: LevelRepository
+        </text>
+        <text x="64" y="858" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + list(gameId: GameId):
+        </text>
+        <text x="80" y="870" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;LevelDefinition[]&gt;
+        </text>
+        <text x="64" y="886" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + levelOf(gameId: GameId, levelId: LevelId):
+        </text>
+        <text x="80" y="898" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;LevelDefinition | undefined&gt;
+        </text>
+        <text x="64" y="914" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + unavailable(gameId: GameId):
+        </text>
+        <text x="80" y="926" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;LevelId[]&gt;
+        </text>
+
+        <!-- Class: BundledLevelRepository (the level files of the app; a piece of the Adapter pattern: the frame names it) -->
+        <rect
+          x="452"
+          y="754"
+          width="236"
+          height="126"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="452" y1="802" x2="688" y2="802" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="452" y1="826" x2="688" y2="826" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="570"
+          y="772"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «repository»
+        </text>
+        <text
+          x="570"
+          y="790"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          BundledLevelRepository
+        </text>
+        <text x="468" y="818" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - files: LevelFile[*]
+        </text>
+        <text x="468" y="842" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + unavailable(gameId: GameId):
+        </text>
+        <text x="484" y="854" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;LevelId[]&gt;
+        </text>
+        <text x="468" y="870" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+          list(), levelOf(): view 3.3
+        </text>
+
+        <!-- Class: LevelsApi (transport interface of layer 3, decision 22, #48) -->
+        <rect
+          x="772"
+          y="738"
+          width="272"
+          height="72"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="772" y1="786" x2="1044" y2="786" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="908"
+          y="756"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="908"
+          y="774"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          LevelsApi
+        </text>
+        <text x="788" y="802" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + getLevels(): Promise&lt;LevelsDto&gt;
+        </text>
+
+        <!-- Class: ApiLevelRepository (keeps the last good answer of GET /v1/levels, decision 68, #48; a piece of the Adapter pattern: the frame names it) -->
+        <rect
+          x="772"
+          y="838"
+          width="272"
+          height="146"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="772" y1="886" x2="1044" y2="886" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="772" y1="942" x2="1044" y2="942" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="908"
+          y="856"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «repository»
+        </text>
+        <text
+          x="908"
+          y="874"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ApiLevelRepository
+        </text>
+        <text x="788" y="902" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - api: LevelsApi
+        </text>
+        <text x="788" y="918" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - answer: ReadAnswer
+        </text>
+        <text x="788" y="934" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - inFlight: Promise&lt;void&gt; [0..1]
+        </text>
+        <text x="788" y="958" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + refresh(): Promise&lt;void&gt;
+        </text>
+        <text x="788" y="974" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+          list(), levelOf(), unavailable(): view 3.3
+        </text>
+
+        <!-- Reference box: LevelRepository, detailed in view 3.3 (#48, #307) -->
+        <rect
+          x="188"
+          y="1084"
+          width="144"
           height="40"
           rx="6"
           fill="#ffffff"
@@ -535,8 +1150,8 @@
           stroke-dasharray="4,3"
         />
         <text
-          x="660"
-          y="490"
+          x="260"
+          y="1098"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -547,8 +1162,79 @@
           VIEW 3.3
         </text>
         <text
-          x="660"
-          y="506"
+          x="260"
+          y="1114"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          LevelRepository
+        </text>
+
+        <!-- Reference box: AchievementCounterRepository, detailed in view 3.3 (#363) -->
+        <rect
+          x="340"
+          y="1084"
+          width="196"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="438"
+          y="1098"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          VIEW 3.3
+        </text>
+        <text
+          x="438"
+          y="1114"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          AchievementCounterRepository
+        </text>
+        <!-- Reference box: ProgressRepository, detailed in view 3.3 -->
+        <rect
+          x="548"
+          y="1084"
+          width="128"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="612"
+          y="1098"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          VIEW 3.3
+        </text>
+        <text
+          x="612"
+          y="1114"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -557,215 +1243,906 @@
         >
           ProgressRepository
         </text>
-        <!-- Footnote: classes the budget leaves out -->
-        <text
-          x="24"
-          y="564"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          The other HTTP repositories implement their layer 2 port directly too: ApiLevelRepository,
-          ApiLeaderboardGateway and ApiAccountGateway (decision 22).
-        </text>
-        <text
-          x="24"
-          y="580"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          In layer 3, BundledLevelRepository implements LevelRepository and LocalSettingsStore
-          implements SettingsStore. The DTO types come from schema.d.ts.
-        </text>
-        <text
-          x="24"
-          y="596"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          A level result goes to the backend as stars, moves and elapsedMs, the field names of
-          GameResult. No port names a transport type.
-        </text>
-        <text
-          x="24"
-          y="612"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          LocalProgressRepository saves the GameProgress of each game as plain JSON under the key
-          progress:&lt;game id&gt; and reads each value with deliverTo() (decision 57, #164).
-        </text>
-        <!-- Legend -->
-        <line x1="24" y1="632" x2="1016" y2="632" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />
-        <text
-          x="24"
-          y="650"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.18em"
-        >
-          LEGEND
-        </text>
-
-        <line
-          x1="24"
-          y1="668"
-          x2="52"
-          y2="668"
-          stroke="#17212a"
-          stroke-width="1"
-          stroke-dasharray="5,4"
-          marker-end="url(#adrepos-triangle)"
-        />
-        <text
-          x="60"
-          y="672"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Realization
-        </text>
-        <line
-          x1="144"
-          y1="668"
-          x2="172"
-          y2="668"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#adrepos-open)"
-        />
-        <text
-          x="180"
-          y="672"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Use · attribute, parameter, return, local or new
-        </text>
-
+        <!-- Reference box: AnonymousProgress, detailed in view 3.3 (#46) -->
         <rect
-          x="24"
-          y="688"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
-          stroke-width="1"
-        />
-        <text
-          x="60"
-          y="697"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · layer 4
-        </text>
-        <rect
-          x="184"
-          y="688"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
-          stroke-width="1"
-        />
-        <text
-          x="220"
-          y="697"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · layer 3
-        </text>
-        <rect
-          x="344"
-          y="688"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
-          stroke-width="1"
-        />
-        <text
-          x="380"
-          y="697"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · layer 2
-        </text>
-        <rect
-          x="504"
-          y="688"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(91,104,115,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
-        />
-        <text
-          x="540"
-          y="697"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Dashed frame · GoF pattern or principle
-        </text>
-        <rect
-          x="760"
-          y="688"
-          width="28"
-          height="12"
-          rx="2"
+          x="688"
+          y="1084"
+          width="136"
+          height="40"
+          rx="6"
           fill="#ffffff"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
-          x="796"
-          y="697"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
+          x="756"
+          y="1098"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
         >
-          Reference box · detailed in another view
+          VIEW 3.3
         </text>
-
+        <text
+          x="756"
+          y="1114"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          AnonymousProgress
+        </text>
+        <!-- Reference box: SessionStore, detailed in view 3.4 (#45, #46) -->
+        <rect
+          x="836"
+          y="1084"
+          width="96"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="884"
+          y="1098"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          VIEW 3.4
+        </text>
+        <text
+          x="884"
+          y="1114"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SessionStore
+        </text>
+        <!-- Reference box: ProgressGateway, detailed in view 3.3 (#46) -->
+        <rect
+          x="948"
+          y="1084"
+          width="120"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="1008"
+          y="1098"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          VIEW 3.3
+        </text>
+        <text
+          x="1008"
+          y="1114"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ProgressGateway
+        </text>
+        <!-- The adapters of the saved game of a game with no levels (#529) -->
         <rect
           x="24"
-          y="712"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
+          y="1176"
+          width="1052"
+          height="236"
+          rx="8"
+          fill="#e2ebf8"
+          stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
         <text
-          x="60"
-          y="721"
-          fill="#5b6873"
-          font-size="8.5"
+          x="40"
+          y="1196"
+          fill="#1d4ed8"
+          font-size="8"
+          font-weight="500"
+          letter-spacing="0.18em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          LAYER 3 · SAVED GAME · src/adapters/
+        </text>
+        <rect
+          x="24"
+          y="1432"
+          width="1052"
+          height="96"
+          rx="8"
+          fill="#efe7f8"
+          stroke="rgba(126,34,206,0.40)"
+          stroke-width="1"
+        />
+        <text
+          x="40"
+          y="1452"
+          fill="#7e22ce"
+          font-size="8"
+          font-weight="500"
+          letter-spacing="0.18em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          LAYER 2 · USE CASES · src/application/
+        </text>
+        <path
+          d="M280 1236 H40 Q32 1236 32 1228 V388 Q32 380 40 380 H48"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
+        <path
+          d="M880 1214 V1208 Q880 1204 876 1204 H260 Q256 1204 256 1208 V1236"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+        />
+        <text
+          transform="rotate(-90 29 800)"
+          x="29"
+          y="800"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          store
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <path
+          d="M280 1286 H220"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <path
+          d="M468 1404 V1460"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <path
+          d="M880 1340 V1460"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <rect
+          x="56"
+          y="1266"
+          width="164"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="138"
+          y="1280"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          FLOW 1
+        </text>
+        <text
+          x="138"
+          y="1297"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          text-anchor="middle"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Teal · focal class
+          InMemoryGameRepository
         </text>
+        <rect
+          x="398"
+          y="1460"
+          width="140"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="468"
+          y="1474"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          VIEW 3.2
+        </text>
+        <text
+          x="468"
+          y="1491"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          text-anchor="middle"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          SavedGame
+        </text>
+        <rect
+          x="810"
+          y="1460"
+          width="140"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="880"
+          y="1474"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          VIEW 3.3
+        </text>
+        <text
+          x="880"
+          y="1491"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          text-anchor="middle"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          PendingScores
+        </text>
+        <rect
+          x="280"
+          y="1214"
+          width="376"
+          height="190"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="468"
+          y="1232"
+          fill="#5b6873"
+          font-size="8"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          «repository»
+        </text>
+        <text
+          x="468"
+          y="1250"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          text-anchor="middle"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          LocalGameRepository
+        </text>
+        <line x1="280" y1="1260" x2="656" y2="1260" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="296"
+          y="1276"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - store: KeyValueStore
+        </text>
+        <text
+          x="296"
+          y="1292"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - figure: TopologyId
+        </text>
+        <text
+          x="296"
+          y="1308"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - gameId: GameId
+        </text>
+        <text
+          x="296"
+          y="1324"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - codec: MoveCodec&lt;TMove&gt;
+        </text>
+        <line x1="280" y1="1332" x2="656" y2="1332" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="296"
+          y="1348"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + inTurn&lt;T&gt;(work: (turn: SavedGameTurn) =&gt; Promise&lt;T&gt;):
+        </text>
+        <text
+          x="312"
+          y="1364"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          Promise&lt;T&gt;
+        </text>
+        <text
+          x="296"
+          y="1396"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + continueWith(owner, game, played): void
+        </text>
+        <text
+          x="296"
+          y="1380"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + savedPlayOf(owner): Promise&lt;SavedPlay | undefined&gt;
+        </text>
+        <rect
+          x="700"
+          y="1214"
+          width="360"
+          height="126"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="880"
+          y="1232"
+          fill="#5b6873"
+          font-size="8"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          «repository»
+        </text>
+        <text
+          x="880"
+          y="1250"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          text-anchor="middle"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          LocalPendingScores
+        </text>
+        <line
+          x1="700"
+          y1="1260"
+          x2="1060"
+          y2="1260"
+          stroke="rgba(23,33,42,0.22)"
+          stroke-width="1"
+        />
+        <text
+          x="716"
+          y="1276"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - store: KeyValueStore
+        </text>
+        <text
+          x="716"
+          y="1292"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - figures: readonly TopologyId[]
+        </text>
+        <line
+          x1="700"
+          y1="1300"
+          x2="1060"
+          y2="1300"
+          stroke="rgba(23,33,42,0.22)"
+          stroke-width="1"
+        />
+        <text
+          x="716"
+          y="1316"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + pendingScoresOf(owner: ProgressOwner,
+        </text>
+        <text
+          x="732"
+          y="1332"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          gameId: GameId): Promise&lt;readonly Score[]&gt;
+        </text>
+
+        <g transform="translate(0, 360)">
+          <!-- Footnote: classes the budget leaves out -->
+          <text
+            x="24"
+            y="1192"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            ApiProgressGateway implements ProgressGateway since #46: it sends POST /v1/progress
+            through ProgressApi, and a 401 throws the SyncFailure of session-expired (decision 66).
+          </text>
+          <text
+            x="24"
+            y="1208"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            The other HTTP adapters of layer 3 implement their layer 2 port: ApiAccountGateway (#45)
+            and ApiLeaderboardGateway (#47, view 3.7).
+          </text>
+          <text
+            x="24"
+            y="1224"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Each one keeps the transport interface of its resource, and ApiClient, the driver of
+            layer 4, implements each one. The DTO types come from dto.d.ts.
+          </text>
+          <text
+            x="24"
+            y="1240"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            ApiLevelRepository keeps the last good answer of GET /v1/levels in memory and answers
+            from it at once. refresh() sends one request at a time (#48, decision 68).
+          </text>
+          <text
+            x="24"
+            y="1256"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            CombinedLevelRepository joins the two sources, and ChooseLevelCopies of layer 1 keeps a
+            backend copy only with a higher version (DS-11, #564).
+          </text>
+          <text
+            x="24"
+            y="1272"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            A backend that fails counts as a backend with no level. unavailable() names each backend
+            level that breaks a rule and has no bundled copy (#307).
+          </text>
+          <text
+            x="24"
+            y="1288"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LocalSettingsStore implements SettingsStore of view 3.4 over KeyValueStore (#163). No
+            port names a transport type.
+          </text>
+          <text
+            x="24"
+            y="1304"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            A level result goes to the backend as stars, moves and elapsedMs, the field names of
+            GameResult. SyncProgress sends only the results with a time (DS-5, #574).
+          </text>
+          <text
+            x="24"
+            y="1320"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LocalProgressRepository saves the GameProgress of each game as plain JSON under
+            progress:&lt;user id&gt;:&lt;game id&gt; for the owner, the last signed-in user, and
+            under progress:&lt;game id&gt; for the anonymous owner.
+          </text>
+          <text
+            x="24"
+            y="1336"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            It reads each value with deliverTo() (decision 57, #164). update() runs in one queue per
+            key. As AnonymousProgress it merges progress:&lt;game id&gt; into the owner, then
+            forgets it (decision 66).
+          </text>
+          <text
+            x="24"
+            y="1352"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LocalAchievementCounterRepository saves the AchievementCounters of each game with a
+            version under achievement-counters:&lt;game id&gt;, so the saved progress keeps its
+            shape (#363).
+          </text>
+          <text
+            x="24"
+            y="1368"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LocalGameRepository extends InMemoryGameRepository and keeps one record per owner under
+            saved-game:&lt;figure&gt;:&lt;game id&gt; or saved-game:&lt;user
+            id&gt;:&lt;figure&gt;:&lt;game id&gt; (#529, decision 10).
+          </text>
+          <text
+            x="24"
+            y="1384"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            It implements SavedGame and ContinuableSavedGame, its MoveCodec turns each move into
+            data and back, and a level record holds its played copy (#530, #531).
+          </text>
+          <g transform="translate(0, 32)">
+            <!-- Legend -->
+            <line
+              x1="24"
+              y1="1368"
+              x2="1076"
+              y2="1368"
+              stroke="rgba(23,33,42,0.10)"
+              stroke-width="0.8"
+            />
+            <text
+              x="24"
+              y="1386"
+              fill="#5b6873"
+              font-size="8"
+              font-family="'IBM Plex Mono', monospace"
+              letter-spacing="0.18em"
+            >
+              LEGEND
+            </text>
+            <line
+              x1="24"
+              y1="1404"
+              x2="52"
+              y2="1404"
+              stroke="#17212a"
+              stroke-width="1"
+              stroke-dasharray="5,4"
+              marker-end="url(#adrepos-triangle)"
+            />
+            <text
+              x="60"
+              y="1408"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Realization
+            </text>
+            <line
+              x1="144"
+              y1="1404"
+              x2="172"
+              y2="1404"
+              stroke="#5b6873"
+              stroke-width="1"
+              marker-end="url(#adrepos-open)"
+            />
+            <text
+              x="180"
+              y="1408"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Use · attribute, parameter, return, local or new
+            </text>
+            <line
+              x1="430"
+              y1="1404"
+              x2="458"
+              y2="1404"
+              stroke="#17212a"
+              stroke-width="1"
+              marker-end="url(#adrepos-triangle)"
+            />
+            <text
+              x="466"
+              y="1408"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Inheritance
+            </text>
+            <rect
+              x="24"
+              y="1424"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#cfdcf3"
+              stroke="rgba(30,58,138,0.50)"
+              stroke-width="1"
+            />
+            <text
+              x="60"
+              y="1433"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Zone · layer 4
+            </text>
+            <rect
+              x="184"
+              y="1424"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#e2ebf8"
+              stroke="rgba(29,78,216,0.40)"
+              stroke-width="1"
+            />
+            <text
+              x="220"
+              y="1433"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Zone · layer 3
+            </text>
+            <rect
+              x="344"
+              y="1424"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#efe7f8"
+              stroke="rgba(126,34,206,0.40)"
+              stroke-width="1"
+            />
+            <text
+              x="380"
+              y="1433"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Zone · layer 2
+            </text>
+            <rect
+              x="504"
+              y="1424"
+              width="28"
+              height="12"
+              rx="2"
+              fill="none"
+              stroke="rgba(91,104,115,0.55)"
+              stroke-width="1"
+              stroke-dasharray="4,4"
+            />
+            <text
+              x="540"
+              y="1433"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Dashed frame · GoF pattern or principle
+            </text>
+            <rect
+              x="760"
+              y="1424"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#ffffff"
+              stroke="#7d8a94"
+              stroke-width="1"
+              stroke-dasharray="4,3"
+            />
+            <text
+              x="796"
+              y="1433"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Reference box · detailed in another view
+            </text>
+            <rect
+              x="24"
+              y="1448"
+              width="28"
+              height="12"
+              rx="2"
+              fill="rgba(15,111,116,0.10)"
+              stroke="#0f6f74"
+              stroke-width="1"
+            />
+            <text
+              x="60"
+              y="1457"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Teal · focal class
+            </text>
+          </g>
+        </g>
+        <rect
+          x="552"
+          y="1460"
+          width="168"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="636"
+          y="1474"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          VIEW 3.2
+        </text>
+        <text
+          x="636"
+          y="1491"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          text-anchor="middle"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          ContinuableSavedGame
+        </text>
+        <path
+          d="M620 1404 V1460"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adrepos-triangle)"
+        />
+        <rect
+          x="56"
+          y="1340"
+          width="164"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="138"
+          y="1354"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          VIEW 4.5
+        </text>
+        <text
+          x="138"
+          y="1371"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          text-anchor="middle"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          MoveCodec
+        </text>
+        <path
+          d="M280 1360 H220"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adrepos-open)"
+        />
       </svg>
     </div>
   </body>

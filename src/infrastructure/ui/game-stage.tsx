@@ -1,14 +1,16 @@
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { GamePresenter, GameViewModel } from '../../adapters/game-presenter';
 import type { Texts } from '../../adapters/texts/text-catalog';
-import { fittedCellSize } from '../board/board-fit';
-import type { BoardLayout } from '../board/board-layout';
+import type { LevelId } from '../../domain/progress/level-id';
+import { fittedCellSize } from '../../adapters/board/board-fit';
+import type { BoardLayout } from '../../adapters/board/board-layout';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
+import { ContinueQuestion } from './continue-question';
 import type { MoveControls } from './move-controls';
 import { Scenery } from './scenery';
 import { column, CONTENT_WIDTH, lip, palette, radius, serif, shadow, space } from './theme';
@@ -32,7 +34,15 @@ function boardWidthIn(width: number): number {
 export interface GameStageProps<TCellView> {
   // The name of the game, as the game selector shows it.
   readonly title: string;
-  readonly presenter: GamePresenter<unknown, unknown, unknown, unknown, TCellView, unknown>;
+  readonly presenter: GamePresenter<
+    unknown,
+    unknown,
+    unknown,
+    unknown,
+    TCellView,
+    unknown,
+    unknown
+  >;
   // The cell renderer, the move controls and the figure layout that the registry chooses
   // for the game.
   readonly renderer: CellRenderer<TCellView>;
@@ -42,17 +52,31 @@ export interface GameStageProps<TCellView> {
   readonly texts: Texts;
   // Goes back to the game selector map.
   readonly onBack: () => void;
+  // Opens the account screen, when the view model asks the player to sign in (#529).
+  readonly onSignIn: () => void;
+  // The level that the player chose on the level selector (#173). A game with no levels,
+  // or a route that names no level, starts with none.
+  readonly levelId?: LevelId;
 }
 
 // The stage of the game screen, the MVP view of `GamePresenter` (issue #170, S3-07 in #151,
 // a proposal that waits for the team). `GameScreen`, the game route, renders it with the session
 // of its game. It keeps the presenter, the cell renderer and the figure layout that it receives.
-// It starts the game when it opens, and it shows each view model that the presenter gives:
+// It opens the game of the presenter, with the level of `levelId` when the route names one (#173).
+// With a saved game, the view model holds a question, and `ContinueQuestion` shows it over the
+// stage. The player continues the saved game, starts a new one or goes back to the map (#530).
+// When the stage closes and when the app goes to the background, it calls
+// `GamePresenter.onKeep()`, which writes the saved game again with the time of that moment
+// (SAV-13, #531). Only layer 4 reads the app state of the platform.
+// The stage shows each view model that the presenter gives:
 // `BoardView` with every space of the board, the score, the time of a timed game (#175)
 // and the outcome. The board takes the widest cell size that fits the content column.
 // A failed use case shows its text below the board. It names no variant, so it serves every game.
+// A request to sign in of the view model (#529, SYN-07) shows its text and a button below the board,
+// as the result screens show it. The button calls `onSignIn`.
 // The move controls of the game lay out the board with their own parts (#175): the stage gives
-// them the view model, the board and `play()`, which calls `GamePresenter.onMove()`.
+// them the view model, the board and `play()`, which gives the intent of the controls
+// to `GamePresenter.onMove()` (#405).
 // It also gives them `undo()` and `redo()`, which call `GamePresenter.onUndo()` and `onRedo()`
 // (#178). So the undo path of the stage names no variant, and each game shows its own buttons.
 // Every visible text comes from the presenter or from the texts that the controls get,
@@ -65,8 +89,10 @@ export function GameStage<TCellView>({
   layoutOf,
   texts,
   onBack,
+  onSignIn,
+  levelId,
 }: GameStageProps<TCellView>) {
-  const view = useGameViewModel(presenter);
+  const view = useGameViewModel(presenter, levelId);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const coords = view.cells.map(([at]) => at);
@@ -110,10 +136,10 @@ export function GameStage<TCellView>({
           model: view,
           texts,
           layoutOf,
-          play: (move) => void presenter.onMove(move),
+          play: (intent) => void presenter.onMove(intent),
           undo: () => void presenter.onUndo(),
           redo: () => void presenter.onRedo(),
-          board: (onPressSpace) => (
+          board: (onPressSpace, target) => (
             <View style={styles.boardArea}>
               <View style={styles.frame}>
                 <View style={styles.face}>
@@ -123,6 +149,7 @@ export function GameStage<TCellView>({
                     renderer={renderer}
                     label={view.board}
                     onPressSpace={onPressSpace}
+                    ref={target}
                   />
                 </View>
               </View>
@@ -139,22 +166,49 @@ export function GameStage<TCellView>({
             <Text style={styles.errorText}>{view.error}</Text>
           </View>
         )}
+        {view.signIn === undefined ? null : (
+          <View style={styles.error}>
+            <Text accessibilityRole="alert" style={styles.errorText}>
+              {view.signIn.text}
+            </Text>
+            <LipButton label={view.signIn.label} look="panel" onPress={onSignIn} />
+          </View>
+        )}
       </View>
+      {view.question === undefined ? null : (
+        <ContinueQuestion
+          question={view.question}
+          back={view.back}
+          onContinue={() => void presenter.onContinue()}
+          onNewGame={() => void presenter.onNewGame()}
+          onLeave={onBack}
+        />
+      )}
     </View>
   );
 }
 
 // The view model that the presenter shows last. The screen attaches as the view of
-// the presenter and starts the game. It detaches when it closes.
+// the presenter and opens the game, at the level `levelId` when it has one.
+// It keeps the saved game when the app goes to the background. When it closes, it detaches and
+// keeps the saved game.
 function useGameViewModel<TCellView>(
-  presenter: GamePresenter<unknown, unknown, unknown, unknown, TCellView, unknown>,
+  presenter: GamePresenter<unknown, unknown, unknown, unknown, TCellView, unknown, unknown>,
+  levelId: LevelId | undefined,
 ): GameViewModel<unknown, TCellView, unknown> {
   const [model, setModel] = useState(() => presenter.viewModel());
   useEffect(() => {
     presenter.attach({ show: setModel });
-    void presenter.onStart();
-    return () => presenter.detach();
-  }, [presenter]);
+    void presenter.onOpen(levelId);
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'background') void presenter.onKeep();
+    });
+    return () => {
+      appState.remove();
+      presenter.detach();
+      void presenter.onKeep();
+    };
+  }, [presenter, levelId]);
   return model;
 }
 

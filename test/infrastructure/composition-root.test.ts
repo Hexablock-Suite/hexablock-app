@@ -1,23 +1,31 @@
 /** @jest-environment node */
-import { FitStateMapper } from '../../src/adapters/fit-state-mapper';
-import { MergeStateMapper } from '../../src/adapters/merge-state-mapper';
-import { SpaceStateMapper } from '../../src/adapters/space-state-mapper';
-import { GameId } from '../../src/domain/engine/game-id';
-import { TopologyId } from '../../src/domain/engine/geometry-factory';
-import { LevelId } from '../../src/domain/engine/level-id';
-import { FitCellRenderer } from '../../src/infrastructure/board/fit-cell-renderer';
-import { MergeCellRenderer } from '../../src/infrastructure/board/merge-cell-renderer';
-import { SpaceCellRenderer } from '../../src/infrastructure/board/space-cell-renderer';
+import type { Delivers } from '../../src/adapters/delivered';
+import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
+import { GameId } from '../../src/domain/shared/game-id';
+import { GameProgress } from '../../src/domain/progress/game-progress';
+import { TopologyId } from '../../src/domain/shared/topology-id';
+import { LevelId } from '../../src/domain/progress/level-id';
+import { LevelStatus } from '../../src/domain/progress/level-status';
+import { ProgressRecord } from '../../src/domain/progress/progress-model';
+import { Score } from '../../src/domain/shared/score';
+import { Stars } from '../../src/domain/progress/stars';
+import { Outcome } from '../../src/domain/engine/events/outcome';
+import { HexGeometry } from '../../src/domain/engine/geometry/hex-geometry';
+import { SquareGeometry } from '../../src/domain/engine/geometry/square-geometry';
+import { TriangleGeometry } from '../../src/domain/engine/geometry/triangle-geometry';
+import { Turns } from '../../src/domain/engine/geometry/turns';
+import { PlaceFitPiece } from '../../src/domain/variants/hexa-fit/fit-move';
+import { PieceId } from '../../src/domain/variants/hexa-fit/piece-id';
+import { SeededRandomSource } from '../../src/infrastructure/seeded-random-source';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
-import { FitControls } from '../../src/infrastructure/ui/fit-controls';
-import { MergeControls } from '../../src/infrastructure/ui/merge-controls';
-import { BoardOnlyControls } from '../../src/infrastructure/ui/move-controls';
+import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
 import { errorOf, valueOf } from '../support/application/game-use-cases';
 import { RecordingLogger } from '../support/application/recording-logger';
-import { BOARD_ID } from '../support/engine/entity-ids';
+import { delivered } from '../support/engine/value-receiver';
 import { ManualClock } from '../support/engine/manual-clock';
 import { firstMoveOf } from '../support/engine/variant-game';
 import { variantIdOf } from '../support/variants/variant-id';
+import { saveIn } from '../support/adapters/saved-progress';
 
 // Issue #162: the composition root wires the layers in one place. It builds the drivers and
 // the adapters, the game use cases of each registered game and the aspects around them.
@@ -29,44 +37,37 @@ function testRoot(logger = new RecordingLogger()): CompositionRoot {
   return new CompositionRoot({ clock: new ManualClock(), logger });
 }
 
-// The first valid move of a new game of the registered game `gameId` on the board figure
-// `figure`, by default the hexagon.
-function firstMoveIn(root: CompositionRoot, gameId: GameId, figure = TopologyId.hex): unknown {
+// The draws of the new games of a test root. Each root draws from a source that takes its seed
+// from the clock (issue #417), and each test root takes the same manual clock reading. So the
+// n-th start of a test root takes the n-th draw of this source.
+const drawsOfTestRoot = () => SeededRandomSource.fromClock(new ManualClock());
+
+// The first valid move of a new game of the draw `draw` of the registered game `gameId` on the
+// board figure `figure`, by default the hexagon.
+function firstMoveIn(
+  root: CompositionRoot,
+  gameId: GameId,
+  draw = drawsOfTestRoot().next(),
+  figure = TopologyId.hex,
+): unknown {
   return root
     .registry(figure)
     .gameOf(gameId)
-    .withFactory({ use: (_gameId, factory) => firstMoveOf(factory) });
+    .withFactory({ use: (_gameId, factory) => firstMoveOf(factory, draw) });
 }
 
 describe('CompositionRoot', () => {
-  it('should_register_the_four_variants_when_the_root_is_built', () => {
-    expect(testRoot().registry().gameIds().map(variantIdOf)).toEqual(FOUR_VARIANTS);
-  });
-
-  // Issue #234: the registry pairs each id with its factory in one place, and the root gives
-  // that id to `GameFactory`. A factory that does not build the game of its id fails here.
-  it('should_pair_each_registered_id_with_the_factory_of_that_game_when_the_root_is_built', () => {
-    const registry = testRoot().registry();
-
-    const pairs = registry.gameIds().map((id) =>
-      registry.gameOf(id).withFactory({
-        use: (gameId, factory) => gameId.equals(id) && factory.isFor(gameId),
-      }),
-    );
-
-    expect(pairs).toEqual([true, true, true, true]);
-  });
-
-  // The first move of a new game of the registered factory is valid in the game that
-  // `StartGame` opens: both start from the same factory with the same seed.
+  // The first move of a new game of the draw of a start is valid in the game that `StartGame` of
+  // the root opens with that draw.
   it('should_start_each_game_and_accept_one_move_when_the_use_cases_come_from_the_root', async () => {
     const root = testRoot();
+    const draws = drawsOfTestRoot();
     const played: string[] = [];
 
     for (const gameId of root.registry().gameIds()) {
       const { startGame, applyMove } = root.gameUseCases(gameId);
       valueOf(await startGame.execute({}));
-      const move = firstMoveIn(root, gameId);
+      const move = firstMoveIn(root, gameId, draws.next());
       valueOf(await applyMove.execute({ move }));
       played.push(variantIdOf(gameId));
     }
@@ -113,14 +114,6 @@ describe('CompositionRoot', () => {
     ]);
   });
 
-  it('should_give_the_same_use_cases_when_the_root_is_asked_twice_for_one_game', () => {
-    const root = testRoot();
-
-    expect(
-      root.gameUseCases(GameId.of('hexa-fit')) === root.gameUseCases(GameId.of('hexa-fit')),
-    ).toBe(true);
-  });
-
   it('should_answer_no_running_game_when_only_another_game_has_started', async () => {
     const root = testRoot();
     await root.gameUseCases(GameId.of('hexa-merge')).startGame.execute({});
@@ -131,30 +124,96 @@ describe('CompositionRoot', () => {
     expect(errorOf(result).code).toBe('no-running-game');
   });
 
-  // Issue #175: the registry gives Hexa Fit its own state mapper, cell renderer and move
-  // controls. Issue #177 gives Hexa Merge its own parts too. Lines and Sort keep the default
-  // parts until their own tasks (#174, #176).
-  it('should_give_hexa_fit_and_hexa_merge_their_mappers_renderers_and_controls_when_the_root_builds_the_registry', () => {
-    const registry = testRoot().registry();
-
-    const parts = registry.gameIds().map((id) => {
-      const { mapper, renderer, controls } = registry.gameOf(id).screen;
-      return [variantIdOf(id), mapper.constructor, renderer.constructor, controls.constructor];
+  // Issue #410: the request of `LoadProgress` names the game, so the root builds one
+  // `LoadProgress`, as it builds one `ListLevels`. Each call gives that one use case,
+  // and it reads the saved progress of every game.
+  it('should_give_one_load_progress_for_every_game_when_the_root_has_a_store', async () => {
+    const LINES = GameId.of('hexa-lines');
+    const store = new InMemoryKeyValueStore();
+    const root = new CompositionRoot({
+      clock: new ManualClock(),
+      logger: new RecordingLogger(),
+      store,
     });
+    const saved = GameProgress.start(LINES);
+    saved.recordScore(ProgressRecord.of({ gameId: LINES, score: Score.of(36) }));
+    await saveIn(new LocalProgressRepository(store), saved);
+    const load = root.loadProgress();
 
-    const defaults = [SpaceStateMapper, SpaceCellRenderer, BoardOnlyControls];
-    expect(parts).toEqual([
-      ['hexa-lines', ...defaults],
-      ['hexa-fit', FitStateMapper, FitCellRenderer, FitControls],
-      ['hexa-sort', ...defaults],
-      ['hexa-merge', MergeStateMapper, MergeCellRenderer, MergeControls],
-    ]);
+    const lines = await load.execute({ gameId: LINES });
+    const merge = await load.execute({ gameId: GameId.of('hexa-merge') });
+
+    expect(root.loadProgress() === load).toBe(true);
+    expect(valueOf(lines)).toStrictEqual({ highScore: Score.of(36) });
+    expect(merge.ok ? merge.value : 'failed').toBeUndefined();
   });
 
-  it('should_throw_a_range_error_when_the_game_is_not_registered', () => {
-    expect(() => testRoot().gameUseCases(GameId.of('hexa-fill'))).toThrow(
-      new RangeError('The registry holds no game with this id.'),
+  // The level selector and `LoadProgress` read one saved progress: a won level that the device
+  // keeps is completed in the list, and the next level opens (#323). `LoadProgress` reads the
+  // progress too, and a progress of levels only has no high score (#519).
+  it('should_list_the_saved_level_as_completed_when_the_root_has_a_store', async () => {
+    const FIT = GameId.of('hexa-fit');
+    const store = new InMemoryKeyValueStore();
+    const root = new CompositionRoot({
+      clock: new ManualClock(),
+      logger: new RecordingLogger(),
+      store,
+    });
+    const won = ProgressRecord.of({
+      gameId: FIT,
+      score: Score.of(0),
+      levelId: LevelId.of('fit-01'),
+      stars: Stars.of(2),
+    });
+    const saved = GameProgress.start(FIT);
+    saved.recordLevel(won);
+    await saveIn(new LocalProgressRepository(store), saved);
+
+    const listed = await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex });
+    const loaded = await root.loadProgress().execute({ gameId: FIT });
+
+    const summaries = listed.ok ? listed.value.levels : [];
+    expect(root.listLevels()).toBe(root.listLevels());
+    expect(summaries).toHaveLength(15);
+    expect(
+      summaries
+        .slice(0, 3)
+        .map(({ levelId, status, stars }) => [
+          delivered(levelId),
+          [LevelStatus.completed, LevelStatus.open, LevelStatus.locked].findIndex((each) =>
+            each.equals(status),
+          ),
+          stars === undefined ? undefined : delivered(stars),
+        ]),
+    ).toEqual([
+      ['fit-01', 0, 2],
+      ['fit-02', 1, undefined],
+      ['fit-03', 2, undefined],
+    ]);
+    expect(valueOf(loaded)).toStrictEqual({});
+  });
+
+  // Issue #581: the root takes the seed of its random source from the clock (#417), so an app
+  // that starts at another time draws other games. A twin root at the same time draws the same.
+  it('should_start_other_merge_tiles_when_the_app_starts_at_another_time', async () => {
+    const later = new ManualClock();
+    later.advance(1);
+    const tilesOf = async (root: CompositionRoot) => {
+      const start = valueOf(await root.gameUseCases(GameId.of('hexa-merge')).startGame.execute({}));
+      return start.cells.map(([at, tile]) => [
+        delivered(at as Delivers<unknown>),
+        delivered(tile as Delivers<unknown>),
+      ]);
+    };
+
+    const first = await tilesOf(testRoot());
+    const twin = await tilesOf(testRoot());
+    const other = await tilesOf(
+      new CompositionRoot({ clock: later, logger: new RecordingLogger() }),
     );
+
+    expect(twin).toEqual(first);
+    expect(other).not.toEqual(first);
   });
 
   // Issue #171: the player chooses the board figure on the home screen (APP-FR-16).
@@ -162,84 +221,9 @@ describe('CompositionRoot', () => {
   describe('board figures', () => {
     const FIGURES = [TopologyId.hex, TopologyId.square, TopologyId.triangle];
 
-    it('should_offer_the_hexagon_the_square_and_the_triangle_when_the_root_is_built', () => {
-      const figures = testRoot().figures();
-
-      expect(figures).toHaveLength(3);
-      expect(figures.every((figure, i) => figure.equals(FIGURES[i]))).toBe(true);
-    });
-
-    // Issue #297: the stones of the home screen and of the map take the shape of the figure.
-    // The root gives the outline of the origin cell of each figure that it offers, scaled
-    // so that the longer side of its box is the size that the screen asks for.
-    it('should_give_the_shape_of_the_origin_cell_when_a_screen_asks_for_an_offered_figure', () => {
-      const root = testRoot();
-
-      const shapes = root.figures().map((figure) => root.figureShape(figure, 60));
-
-      expect(shapes.map(({ corners }) => corners.length)).toEqual([6, 4, 3]);
-      for (const { width, height } of shapes) expect(Math.max(width, height)).toBeCloseTo(60);
-      // The triangle of the origin points up: one corner at the top.
-      expect(shapes[2]?.corners[0]?.y).toBeCloseTo(0);
-    });
-
-    it('should_give_the_registry_of_the_hexagon_when_the_caller_names_no_figure', () => {
-      const root = testRoot();
-
-      expect(root.registry() === root.registry(TopologyId.hex)).toBe(true);
-    });
-
-    // S3-08 in #151 («Propuesta, pendiente del equipo»): Fit offers only the levels whose
-    // `topology` names the chosen figure. The first content has one Fit level, on the hexagon.
-    it('should_offer_fit_only_on_the_hexagon_when_only_the_hexagon_has_a_fit_level', () => {
-      const root = testRoot();
-
-      expect(FIGURES.map((figure) => root.registry(figure).gameIds().map(variantIdOf))).toEqual([
-        FOUR_VARIANTS,
-        ['hexa-lines', 'hexa-sort', 'hexa-merge'],
-        ['hexa-lines', 'hexa-sort', 'hexa-merge'],
-      ]);
-    });
-
-    // Issue #298: each entry declares the world colors of its game, so a game has one color
-    // on every figure, and the four games have four colors.
-    it('should_give_each_game_one_color_on_every_figure_when_each_entry_declares_its_colors', () => {
-      const root = testRoot();
-      const hexagon = root.registry();
-
-      for (const figure of FIGURES) {
-        const registry = root.registry(figure);
-        for (const id of registry.gameIds()) {
-          expect(registry.gameOf(id).tone).toEqual(hexagon.gameOf(id).tone);
-        }
-      }
-      const tones = hexagon.gameIds().map((id) => hexagon.gameOf(id).tone.tone);
-      expect(new Set(tones).size).toBe(FOUR_VARIANTS.length);
-    });
-
-    // A board region of size 5 holds 61 hexagons, 25 squares or 50 triangles,
-    // and a region of size 3 holds 19 hexagons, 9 squares or 18 triangles.
-    it('should_build_each_board_on_the_geometry_of_the_figure_when_the_figure_is_chosen', () => {
-      const root = testRoot();
-
-      const spaces = FIGURES.map((figure) => {
-        const registry = root.registry(figure);
-        return registry.gameIds().map((id) =>
-          registry.gameOf(id).withFactory({
-            use: (_gameId, factory) => factory.createBoard(BOARD_ID).coordinates().length,
-          }),
-        );
-      });
-
-      expect(spaces).toEqual([
-        [61, 3, 19, 19],
-        [25, 9, 9],
-        [50, 18, 18],
-      ]);
-    });
-
     it('should_start_each_game_and_accept_one_move_when_the_game_runs_on_each_figure', async () => {
       const root = testRoot();
+      const draws = drawsOfTestRoot();
       const played: string[][] = [];
 
       for (const figure of FIGURES) {
@@ -247,17 +231,14 @@ describe('CompositionRoot', () => {
         for (const gameId of root.registry(figure).gameIds()) {
           const { startGame, applyMove } = root.gameUseCases(gameId, figure);
           valueOf(await startGame.execute({}));
-          valueOf(await applyMove.execute({ move: firstMoveIn(root, gameId, figure) }));
+          const move = firstMoveIn(root, gameId, draws.next(), figure);
+          valueOf(await applyMove.execute({ move }));
           ids.push(variantIdOf(gameId));
         }
         played.push(ids);
       }
 
-      expect(played).toEqual([
-        FOUR_VARIANTS,
-        ['hexa-lines', 'hexa-sort', 'hexa-merge'],
-        ['hexa-lines', 'hexa-sort', 'hexa-merge'],
-      ]);
+      expect(played).toEqual([FOUR_VARIANTS, FOUR_VARIANTS, FOUR_VARIANTS]);
     });
 
     it('should_answer_no_running_game_when_the_game_started_only_on_another_figure', async () => {
@@ -265,7 +246,7 @@ describe('CompositionRoot', () => {
       const lines = GameId.of('hexa-lines');
       await root.gameUseCases(lines, TopologyId.hex).startGame.execute({});
 
-      const move = firstMoveIn(root, lines, TopologyId.square);
+      const move = firstMoveIn(root, lines, undefined, TopologyId.square);
       const result = await root.gameUseCases(lines, TopologyId.square).applyMove.execute({ move });
 
       expect(
@@ -273,35 +254,55 @@ describe('CompositionRoot', () => {
       ).toBe(false);
       expect(errorOf(result).code).toBe('no-running-game');
     });
-
-    it('should_throw_a_range_error_when_the_game_is_not_registered_on_the_figure', () => {
-      expect(() => testRoot().gameUseCases(GameId.of('hexa-fit'), TopologyId.square)).toThrow(
-        new RangeError('The registry holds no game with this id.'),
-      );
-    });
-
-    // `TopologyId` has a closed set of three instances, and the root offers all three.
-    // Only a cast reaches the check.
-    it('should_throw_a_range_error_when_the_root_offers_no_figure_with_the_id', () => {
-      expect(() => testRoot().registry({} as TopologyId)).toThrow(
-        new RangeError('The root offers no board figure with this id.'),
-      );
-    });
   });
 
   // Issue #172 (S3-13 in #151, option D): the root builds one `StartGame` for each game,
   // and its `GameFactories` port gives the factory of a bundled level by its id.
   describe('levels', () => {
     // `fit-02` has seven cells. The Fit level of a start with no level id has three.
-    it('should_start_the_bundled_level_when_the_start_game_of_the_root_gets_its_level_id', async () => {
-      const { startGame } = testRoot().gameUseCases(GameId.of('hexa-fit'));
+    // Since #397 `StartGame` reads the saved progress of the one progress repository of the root,
+    // the repository of `ListLevels`: the device keeps a won `fit-01`, so `fit-02` is open
+    // and `fit-03` is locked.
+    it('should_start_the_open_bundled_level_and_refuse_the_locked_one_when_the_start_game_of_the_root_gets_their_level_ids', async () => {
+      const FIT = GameId.of('hexa-fit');
+      const store = new InMemoryKeyValueStore();
+      const root = new CompositionRoot({
+        clock: new ManualClock(),
+        logger: new RecordingLogger(),
+        store,
+      });
+      const saved = GameProgress.start(FIT);
+      saved.recordLevel(
+        ProgressRecord.of({
+          gameId: FIT,
+          score: Score.of(0),
+          levelId: LevelId.of('fit-01'),
+          stars: Stars.of(2),
+        }),
+      );
+      await saveIn(new LocalProgressRepository(store), saved);
+      const { startGame } = root.gameUseCases(FIT);
 
       const started = valueOf(await startGame.execute({ levelId: LevelId.of('fit-02') }));
+      const locked = errorOf(await startGame.execute({ levelId: LevelId.of('fit-03') }));
 
       expect(started.freeSpaces).toHaveLength(7);
+      expect([locked.code, locked.message]).toEqual(['level-locked', 'The level is locked.']);
     });
 
-    // Hexa Lines has no levels. Every bundled Sort level is hex, so the square refuses it (S3-08).
+    // Issue #397: a root with no store has no saved progress, so only the first level
+    // of the figure is open, as `LevelStatus.ofFigure()` gives it with no progress.
+    it('should_start_only_the_first_level_when_the_root_has_no_store', async () => {
+      const { startGame } = testRoot().gameUseCases(GameId.of('hexa-fit'));
+
+      const first = valueOf(await startGame.execute({ levelId: LevelId.of('fit-01') }));
+      const second = errorOf(await startGame.execute({ levelId: LevelId.of('fit-02') }));
+
+      expect(first.freeSpaces).toHaveLength(6);
+      expect(second.code).toBe('level-locked');
+    });
+
+    // Hexa Lines has no levels. `sort-01` is a hex level, so the square refuses it (S3-08).
     it('should_answer_start_failed_when_the_game_on_the_figure_has_no_level_with_the_id', async () => {
       const root = testRoot();
 
@@ -323,14 +324,65 @@ describe('CompositionRoot', () => {
         ['start-failed', 'A Sort level builder cannot build the board of another topology.'],
       ]);
     });
-  });
 
-  it('should_write_each_call_to_the_console_when_the_root_takes_no_driver', async () => {
-    const info = jest.spyOn(console, 'info').mockImplementation(() => undefined);
+    // Issue #354: the square and the triangle have their own Fit and Sort levels.
+    // A start with no level id starts the first Fit level of the figure: three cells in a row.
+    // A start with the id of the first bundled level of the figure starts that level:
+    // the Fit level `fit-<figure>-01` has six cells, and a Sort board of radius 2
+    // has 9 squares or 18 triangles.
+    it('should_start_the_first_fit_and_sort_levels_of_the_figure_when_the_square_or_the_triangle_is_chosen', async () => {
+      const root = testRoot();
+      const FIT = GameId.of('hexa-fit');
+      const SORT = GameId.of('hexa-sort');
+      const started: [string, number, number, number][] = [];
 
-    await new CompositionRoot().gameUseCases(GameId.of('hexa-lines')).startGame.execute({});
+      for (const [figure, name] of [
+        [TopologyId.square, 'square'],
+        [TopologyId.triangle, 'triangle'],
+      ] as const) {
+        const fit = root.gameUseCases(FIT, figure).startGame;
+        const sort = root.gameUseCases(SORT, figure).startGame;
+        const first = valueOf(await fit.execute({}));
+        const fitLevel = valueOf(await fit.execute({ levelId: LevelId.of(`fit-${name}-01`) }));
+        const sortLevel = valueOf(await sort.execute({ levelId: LevelId.of(`sort-${name}-01`) }));
+        started.push([
+          name,
+          first.freeSpaces.length,
+          fitLevel.freeSpaces.length,
+          sortLevel.freeSpaces.length,
+        ]);
+      }
 
-    expect(info).toHaveBeenCalledWith('StartGame: success');
-    info.mockRestore();
+      expect(started).toEqual([
+        ['square', 3, 6, 9],
+        ['triangle', 3, 6, 18],
+      ]);
+    });
+
+    // Issue #582: a start with no level id starts the first Fit level of the figure, and that
+    // level can be won. The domino `a` covers the first two cells of the row, and the single
+    // cell `b` covers the third one. On the triangle an offset counts lattice cells, so the
+    // offset of the third cell is one step (#365).
+    it('should_win_the_first_fit_level_of_each_figure_when_its_two_pieces_cover_the_row', async () => {
+      const root = testRoot();
+      const outcomes: Outcome[][] = [];
+
+      for (const [figure, geometry, third] of [
+        [TopologyId.hex, new HexGeometry(), 2],
+        [TopologyId.square, new SquareGeometry(), 2],
+        [TopologyId.triangle, new TriangleGeometry(), 1],
+      ] as const) {
+        const { startGame, applyMove } = root.gameUseCases(GameId.of('hexa-fit'), figure);
+        valueOf(await startGame.execute({}));
+        const place = async (id: string, col: number) => {
+          const at: unknown = geometry.createCoord([col, 0]);
+          const move = new PlaceFitPiece(PieceId.of(id), Turns.of(0), at);
+          return valueOf(await applyMove.execute({ move })).outcome;
+        };
+        outcomes.push([await place('a', 0), await place('b', third)]);
+      }
+
+      expect(outcomes).toEqual([1, 2, 3].map(() => [Outcome.playing, Outcome.victory]));
+    });
   });
 });

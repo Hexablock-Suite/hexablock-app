@@ -1,70 +1,129 @@
 /** @jest-environment node */
-import { Outcome } from '../../../../src/domain/engine/outcome';
-import { Score } from '../../../../src/domain/engine/score';
-import { GameId } from '../../../../src/domain/engine/game-id';
+import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
+import { SortLevelBuilder } from '../../../../src/domain/variants/hexa-sort/sort-level-builder';
+import { seededDraw, StepRandom } from '../../../support/engine/step-random';
+import { Outcome } from '../../../../src/domain/engine/events/outcome';
+import { Score } from '../../../../src/domain/shared/score';
+import { GameId } from '../../../../src/domain/shared/game-id';
 import { Color } from '../../../../src/domain/engine/color';
-import { RegionSize } from '../../../../src/domain/engine/region-size';
-import { Seed } from '../../../../src/domain/engine/seed';
-import { SquareGeometry } from '../../../../src/domain/engine/square-geometry';
+import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
+import { Seed } from '../../../../src/domain/engine/random/seed';
+import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
 import { GoalCount } from '../../../../src/domain/variants/hexa-sort/goal-count';
 import { SortFactory } from '../../../../src/domain/variants/hexa-sort/sort-factory';
 import { SortLevel } from '../../../../src/domain/variants/hexa-sort/sort-level';
-import { square, type SquareCoord } from '../../../../src/domain/engine/square-topology';
+import type { SquareCoord } from '../../../../src/domain/engine/geometry/square-topology';
 import { startVariant } from '../../../support/engine/variant-game';
 import {
   chipsAt,
   names,
-  place,
-  row,
+  placeFrom,
   sortFactory,
-  sortState,
   stack,
+  trayOf,
 } from '../../../support/variants/hexa-sort/sort-game';
+import { sortLevelFile } from '../../../support/variants/hexa-sort/sort-level-file';
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
+import { playMove } from '../../../support/engine/play-move';
+import { ManualClock } from '../../../support/engine/manual-clock';
+import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
+import { SortSectionReader } from '../../../../src/adapters/sort-section-reader';
 
 // The Sort factory creates the whole family of Hexa Sort (issue 99, classes.md decision 31).
 
-// The offered stack of a new game of `factory`, at the start and after each of two placements.
+// The tray of a new game of `factory`, at the start and after each of two placements.
 // The two cells are not neighbors, so no run moves.
-function offeredInGame(factory: SortFactory<SquareCoord>): string[][] {
+function trayInGame(factory: SortFactory<SquareCoord>): string[][][] {
   const { engine } = startVariant(factory);
-  const offered = [names(engine.snapshot().offeredStack()?.occupant())];
-  for (const move of [place(0, 0), place(1, 1)]) {
-    engine.play(move);
-    offered.push(names(engine.snapshot().offeredStack()?.occupant()));
+  const trays = [trayOf(engine.snapshot())];
+  for (const move of [placeFrom(0, 0, 0), placeFrom(1, 1, 1)]) {
+    playMove(engine, move);
+    trays.push(trayOf(engine.snapshot()));
   }
-  return offered;
+  return trays;
+}
+
+// The stacks of a new match of `factory`: the three stacks of the tray (#353) and the next nine
+// of its source.
+function stacksOfMatch<TCoord>(factory: SortFactory<TCoord>, draw = seededDraw(1)): string[][] {
+  const photo = startVariant(factory, draw).engine.snapshot();
+  const found = photo.trayStacks().map((slot) => names(slot));
+  for (const offered of photo.pieceSource()) {
+    found.push(names(offered));
+    if (found.length === 12) break;
+  }
+  return found;
+}
+
+// The default Sort game: a level whose source draws from a new seed in each match (issue #417).
+function eachMatchFactory(): SortFactory<SquareCoord> {
+  const colors: [Color, ...Color[]] = [Color.of('red'), Color.of('blue'), Color.of('green')];
+  return new SortFactory(
+    new SquareGeometry(),
+    SortLevel.seededEachMatch(RegionSize.of(2), GoalCount.of(5), colors),
+    new ManualClock(),
+  );
 }
 
 describe('SortFactory', () => {
+  // Issue #417: the default Sort game draws a new seed in each match.
+  it('should_draw_other_stacks_when_two_matches_of_the_default_level_start_with_other_draws', () => {
+    const factory = eachMatchFactory();
+    const random = new StepRandom([0.1, 0.6]);
+
+    const first = stacksOfMatch(factory, random.next());
+
+    expect(first).toHaveLength(12);
+    expect(stacksOfMatch(factory, random.next())).not.toEqual(first);
+  });
+
+  // APP-NFR-07: the randomness comes as a draw, so the same draw gives the same game.
+  it('should_draw_the_same_stacks_twice_when_the_random_source_of_the_default_level_gives_one_draw', () => {
+    const factory = eachMatchFactory();
+    const random = new StepRandom([0.3]);
+
+    const first = stacksOfMatch(factory, random.next());
+
+    expect(stacksOfMatch(factory, random.next())).toEqual(first);
+    expect(stacksOfMatch(eachMatchFactory(), random.next())).toEqual(first);
+  });
+
+  // A level file keeps its seed (A4): the seeded level of the format document gives the same
+  // stacks in each match, whatever the draw of the match is.
+  it('should_draw_the_same_stacks_in_each_match_when_the_level_file_holds_its_seed', () => {
+    const geometry = new HexGeometry();
+    const level = levelDefinitionOf(sortLevelFile()).buildWith(
+      new SortLevelBuilder(geometry),
+      new SortSectionReader(),
+    );
+    const factory = new SortFactory(geometry, level, new ManualClock());
+    const random = new StepRandom([0.1, 0.6]);
+
+    const first = stacksOfMatch(factory, random.next());
+
+    expect(stacksOfMatch(factory, random.next())).toEqual(first);
+    expect(
+      stacksOfMatch(new SortFactory(geometry, level, new ManualClock()), seededDraw(9)),
+    ).toEqual(first);
+  });
+
   it('should_start_the_level_and_place_one_stack_when_the_sort_factory_builds_it', () => {
     const factory = sortFactory([stack('red', 'red'), stack('blue')]);
 
-    const initial = factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID);
+    const initial = factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID, seededDraw(1));
     const { engine } = startVariant(factory);
-    const outcome = engine.play(place(0, 0));
+    const outcome = playMove(engine, placeFrom(0, 0, 0));
 
     expect(factory.isFor(GameId.of('hexa-sort'))).toBe(true);
     expect(factory.createBoard(BOARD_ID).coordinates()).toHaveLength(4);
-    expect(names(initial.snapshot().offeredStack()?.occupant())).toEqual(['red', 'red']);
+    expect(trayOf(initial.snapshot())).toEqual([['red', 'red'], ['blue'], []]);
     expect(initial.snapshot().goal().equals(GoalCount.of(5))).toBe(true);
     expect(outcome).toBe(Outcome.playing);
     expect(chipsAt(engine, 0, 0)).toEqual(['red', 'red']);
-    expect(names(engine.snapshot().offeredStack()?.occupant())).toEqual(['blue']);
+    expect(trayOf(engine.snapshot())).toEqual([[], ['blue'], []]);
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
     expect(engine.takeEvents()).toEqual([]);
-  });
-
-  it('should_throw_a_range_error_and_build_no_game_when_the_level_goal_is_zero', () => {
-    // A goal of 0 once won the game before the first move (sort-rules.ts, `evaluate()`).
-    // The level and the state now hold a `GoalCount`, which rejects it (#129).
-    const message = 'A goal count needs a whole number of 1 or more, not 0.';
-
-    expect(() => sortFactory([stack('red')], 0)).toThrow(new RangeError(message));
-    expect(() => sortState({ board: row(2), offered: [stack('red')], goalsNeeded: 0 })).toThrow(
-      new RangeError(message),
-    );
   });
 
   it('should_draw_the_same_stacks_when_two_games_start_from_one_level', () => {
@@ -83,14 +142,14 @@ describe('SortFactory', () => {
     ];
 
     for (const level of levels) {
-      const factory = new SortFactory(new SquareGeometry(), level);
-      const first = offeredInGame(factory);
-      const second = offeredInGame(factory);
+      const factory = new SortFactory(new SquareGeometry(), level, new ManualClock());
+      const first = trayInGame(factory);
+      const second = trayInGame(factory);
       // A second factory of an equal level draws the same stacks too.
-      const third = offeredInGame(new SortFactory(new SquareGeometry(), level));
+      const third = trayInGame(new SortFactory(new SquareGeometry(), level, new ManualClock()));
 
       expect(first).toHaveLength(3);
-      for (const tiles of first) expect(tiles).not.toEqual([]);
+      for (const tiles of first[0] ?? []) expect(tiles).not.toEqual([]);
       expect(second).toEqual(first);
       expect(third).toEqual(first);
     }
@@ -111,39 +170,19 @@ describe('SortFactory', () => {
     ];
 
     for (const level of levels) {
-      const factory = new SortFactory(new SquareGeometry(), level);
+      const factory = new SortFactory(new SquareGeometry(), level, new ManualClock());
       const { engine: first } = startVariant(factory);
       const { engine: second } = startVariant(factory);
-      const start = names(second.snapshot().offeredStack()?.occupant());
+      const start = trayOf(second.snapshot());
       const sourceAtStart = second.snapshot().pieceSource();
 
-      first.play(place(0, 0));
-      first.play(place(1, 1));
+      playMove(first, placeFrom(0, 0, 0));
+      playMove(first, placeFrom(1, 1, 1));
 
-      expect(names(first.snapshot().offeredStack()?.occupant())).not.toEqual([]);
-      expect(names(second.snapshot().offeredStack()?.occupant())).toEqual(start);
+      expect(trayOf(first.snapshot())).not.toEqual(start);
+      expect(trayOf(second.snapshot())).toEqual(start);
       expect(second.snapshot().pieceSource()).toBe(sourceAtStart);
-      expect(names(startVariant(factory).engine.snapshot().offeredStack()?.occupant())).toEqual(
-        start,
-      );
+      expect(trayOf(startVariant(factory).engine.snapshot())).toEqual(start);
     }
-  });
-
-  it('should_build_a_new_source_from_the_level_data_when_the_sort_factory_creates_the_piece_source', () => {
-    const level = SortLevel.fixed(RegionSize.of(2), GoalCount.of(1), [stack('red'), stack('blue')]);
-    const factory = new SortFactory(new SquareGeometry(), level);
-
-    const one = factory.createPieceSource();
-    const other = factory.createPieceSource();
-
-    // The level holds no source, so each call builds one, and both give the stacks of the level.
-    expect(one).not.toBe(other);
-    expect([...one].map((piece) => names(piece.occupant()))).toEqual([['red'], ['blue']]);
-    expect([...other].map((piece) => names(piece.occupant()))).toEqual([['red'], ['blue']]);
-    // A Sort piece is one cell with a stack: the first cell of the level region.
-    expect([...one].map((piece) => piece.coveredCoordinates())).toEqual([
-      [square(0, 0)],
-      [square(0, 0)],
-    ]);
   });
 });

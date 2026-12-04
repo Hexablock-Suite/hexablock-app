@@ -1,10 +1,9 @@
-import type { GridTopology } from '../../../src/domain/engine/grid-topology';
+import type { GridTopology } from '../../../src/domain/engine/geometry/grid-topology';
 import {
   TriangleTopology,
   type TriangleAxis,
   type TriangleCoord,
-  type TriangleDirection,
-} from '../../../src/domain/engine/triangle-topology';
+} from '../../../src/domain/engine/geometry/triangle-topology';
 import { withOwnMethods } from './own-methods';
 
 export {
@@ -12,9 +11,9 @@ export {
   triangle,
   TriangleAxis,
   type TriangleCoord,
-  TriangleDirection,
-} from '../../../src/domain/engine/triangle-topology';
+} from '../../../src/domain/engine/geometry/triangle-topology';
 
 // The real triangle topology (issue 160). The tests keep this name.
-export const triangleTopology: GridTopology<TriangleCoord, TriangleAxis, TriangleDirection> =
-  withOwnMethods(new TriangleTopology());
+export const triangleTopology: GridTopology<TriangleCoord, TriangleAxis> = withOwnMethods(
+  new TriangleTopology(),
+);

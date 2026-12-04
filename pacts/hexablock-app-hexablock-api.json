@@ -26,6 +26,1128 @@
         "status": 200
       },
       "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a leaderboard with a refused token",
+      "pending": false,
+      "request": {
+        "headers": {
+          "Authorization": [
+            "Bearer a-refused-token"
+          ]
+        },
+        "method": "GET",
+        "path": "/v1/leaderboard/hexa-fit"
+      },
+      "response": {
+        "status": 401
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a progress sync",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a signed-in account exists",
+          "params": {
+            "username": "ada"
+          }
+        },
+        {
+          "name": "a level is stored",
+          "params": {
+            "gameId": "hexa-fit",
+            "levelId": "fit-01"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "gameId": "hexa-fit",
+            "results": [
+              {
+                "elapsedMs": 45000,
+                "levelId": "fit-01",
+                "moves": 10,
+                "stars": 3
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "Bearer ${accessToken}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer a-token"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/v1/progress"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "gameId": "hexa-fit",
+            "highScore": null,
+            "results": [
+              {
+                "elapsedMs": 45000,
+                "levelId": "fit-01",
+                "moves": 10,
+                "stars": 3
+              }
+            ],
+            "updatedAt": "2026-11-27T10:00:00.000Z"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.results": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.results[*].elapsedMs": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.results[*].levelId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.results[*].moves": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.results[*].stars": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.updatedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a progress sync with a refused token",
+      "pending": false,
+      "request": {
+        "body": {
+          "content": {
+            "gameId": "hexa-fit",
+            "results": [
+              {
+                "elapsedMs": 45000,
+                "levelId": "fit-01",
+                "moves": 10,
+                "stars": 3
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer a-refused-token"
+          ],
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/progress"
+      },
+      "response": {
+        "status": 401
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a sign-in",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an account exists",
+          "params": {
+            "password": "correct horse battery",
+            "username": "ada"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "password": "correct horse battery",
+            "username": "ada"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/auth/login"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "accessToken": "a-token"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.accessToken": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a sign-in with a wrong password",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an account exists",
+          "params": {
+            "password": "correct horse battery",
+            "username": "ada"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "password": "wrong horse battery",
+            "username": "ada"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/auth/login"
+      },
+      "response": {
+        "status": 401
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a sign-up with a free username",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no account exists"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "password": "correct horse battery",
+            "username": "ada"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/auth/register"
+      },
+      "response": {
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a sign-up with a taken username",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "an account exists",
+          "params": {
+            "password": "correct horse battery",
+            "username": "ada"
+          }
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "password": "correct horse battery",
+            "username": "ada"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/auth/register"
+      },
+      "response": {
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a sign-up with an invalid body",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no account exists"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "password": "short",
+            "username": "ada"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/auth/register"
+      },
+      "response": {
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "the global leaderboard of a game",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "several accounts have results on a stored level",
+          "params": {
+            "gameId": "hexa-fit",
+            "levelId": "fit-01"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "Bearer ${accessToken}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer a-token"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/v1/leaderboard/hexa-fit"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "gameId": "hexa-fit",
+            "highScores": [],
+            "standings": [
+              {
+                "elapsedMs": 45000,
+                "levelsCompleted": 1,
+                "moves": 10,
+                "rank": 1,
+                "stars": 3,
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "username": "ada"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.standings": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.standings[*].elapsedMs": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.standings[*].levelsCompleted": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.standings[*].moves": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.standings[*].rank": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.standings[*].stars": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.standings[*].userId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            },
+            "$.standings[*].username": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "the high scores of the global leaderboard of a game",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "several accounts have high scores in a game",
+          "params": {
+            "gameId": "hexa-lines"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "Bearer ${accessToken}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer a-token"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/v1/leaderboard/hexa-lines"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "gameId": "hexa-lines",
+            "highScores": [
+              {
+                "highScore": 300,
+                "rank": 1,
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "username": "ada"
+              }
+            ],
+            "standings": []
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.highScores": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.highScores[*].highScore": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.highScores[*].rank": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.highScores[*].userId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            },
+            "$.highScores[*].username": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "the leaderboard of a level",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "several accounts have results on a stored level",
+          "params": {
+            "gameId": "hexa-fit",
+            "levelId": "fit-01"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "Bearer ${accessToken}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer a-token"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/v1/leaderboard/hexa-fit/levels/fit-01"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "entries": [
+              {
+                "elapsedMs": 45000,
+                "moves": 10,
+                "rank": 1,
+                "stars": 3,
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "username": "ada"
+              }
+            ],
+            "gameId": "hexa-fit",
+            "levelId": "fit-01"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.entries": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.entries[*].elapsedMs": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.entries[*].moves": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.entries[*].rank": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.entries[*].stars": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.entries[*].userId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            },
+            "$.entries[*].username": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "the leaderboard of a level that is not stored",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a signed-in account exists",
+          "params": {
+            "username": "ada"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "Bearer ${accessToken}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer a-token"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/v1/leaderboard/hexa-fit/levels/fit-99"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "the signed-in user",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a signed-in account exists",
+          "params": {
+            "username": "ada"
+          }
+        }
+      ],
+      "request": {
+        "generators": {
+          "header": {
+            "Authorization": {
+              "expression": "Bearer ${accessToken}",
+              "type": "ProviderState"
+            }
+          }
+        },
+        "headers": {
+          "Authorization": [
+            "Bearer a-token"
+          ]
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/v1/auth/me"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "userId": "00000000-0000-4000-8000-000000000001"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.userId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "the stored levels",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a level is stored",
+          "params": {
+            "gameId": "hexa-fit",
+            "levelId": "fit-01"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/v1/levels"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "levels": [
+              {
+                "gameId": "hexa-fit",
+                "levelId": "fit-01",
+                "order": 1,
+                "section": {
+                  "figure": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      1
+                    ]
+                  ],
+                  "pieces": [
+                    {
+                      "cells": [
+                        [
+                          0,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          0,
+                          1
+                        ]
+                      ],
+                      "id": "a"
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ],
+                      "id": "b"
+                    },
+                    {
+                      "cells": [
+                        [
+                          0,
+                          0
+                        ]
+                      ],
+                      "id": "c"
+                    }
+                  ],
+                  "stars": [
+                    {
+                      "maxElapsedMs": 120000,
+                      "maxMoves": 12
+                    },
+                    {
+                      "maxElapsedMs": 60000,
+                      "maxMoves": 8
+                    },
+                    {
+                      "maxElapsedMs": 30000,
+                      "maxMoves": 4
+                    }
+                  ],
+                  "witness": [
+                    {
+                      "at": [
+                        0,
+                        0
+                      ],
+                      "piece": "a",
+                      "rotation": 0
+                    },
+                    {
+                      "at": [
+                        2,
+                        0
+                      ],
+                      "piece": "b",
+                      "rotation": 1
+                    },
+                    {
+                      "at": [
+                        1,
+                        1
+                      ],
+                      "piece": "c",
+                      "rotation": 0
+                    }
+                  ]
+                },
+                "topology": "hex",
+                "version": 1
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.levels": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "the stored levels with an unavailable level",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a broken level is stored",
+          "params": {
+            "gameId": "hexa-fit",
+            "levelId": "fit-01"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/v1/levels"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "levels": [],
+            "unavailable": [
+              {
+                "gameId": "hexa-fit",
+                "levelId": "fit-01",
+                "reason": "invalid-figure"
+              }
+            ]
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.unavailable": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.unavailable[*].gameId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.unavailable[*].levelId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.unavailable[*].reason": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
     }
   ],
   "metadata": {

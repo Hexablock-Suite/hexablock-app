@@ -1,14 +1,17 @@
-import type { Board, ReadonlyBoard } from '../../engine/board';
-import { BoardSnapshot, checkOwnSnapshot, type BoardState } from '../../engine/board-state';
-import { CoordKeyMap } from '../../engine/coord-key-map';
-import type { GameStateId } from '../../engine/game-state-id';
-import type { GridAxis } from '../../engine/grid-topology';
+import type { Board, ReadonlyBoard } from '../../engine/board/board';
+import { BoardSnapshot, checkOwnSnapshot, type BoardState } from '../../engine/board/board-state';
+import { CoordKeyMap } from '../../engine/geometry/coord-key-map';
+import type { GameEvent } from '../../engine/events/game-events';
+import type { GameId } from '../../shared/game-id';
+import type { GameStateId } from '../../engine/board/game-state-id';
+import type { GridAxis } from '../../engine/geometry/grid-topology';
 import type { MatchId } from '../../engine/match-id';
-import { Score } from '../../engine/score';
-import type { IPieceSource } from '../../engine/piece-source';
+import { Score } from '../../shared/score';
+import type { IPieceSource } from '../../engine/random/piece-source';
 import type { IMergeable } from './mergeable';
 import type { NewTile } from './new-tile';
 import type { Slide } from './slide';
+import { TileMerged } from './tile-merged';
 
 // The receiver of the data of a `MergeView`. An adapter of the edge implements it,
 // for example the state mapper of the Merge screen. No code of `src/domain/` or
@@ -36,7 +39,8 @@ export class MergeView {
 // with the state, and a reader that draws from it changes nothing.
 // `view()` gives whether the target exists for the screen.
 // Every field is private (issue #245). The rules ask `boardCopy()`, the scoring asks
-// `mergedTiles()`, and `MergeState.restore()` asks every query. The photo keeps a frozen list
+// `mergedTiles()`, `GameEngine` asks `eventsOfLastMove()` (issue #361), and
+// `MergeState.restore()` asks every query. The photo keeps a frozen list
 // of the merged tiles, and it is frozen itself.
 export class MergeSnapshot<
   TCell extends IMergeable<TCell>,
@@ -75,13 +79,19 @@ export class MergeSnapshot<
     return this.tiles;
   }
 
+  // One `TileMerged` event for each tile that the last slide made, in the order of the merges
+  // (issue #361). A slide with no merge gives no event.
+  eventsOfLastMove(game: GameId, match: MatchId): readonly GameEvent[] {
+    return this.merged.map((tile) => new TileMerged(game, match, tile));
+  }
+
   view(): MergeView {
     return this.shown;
   }
 }
 
 // The state of one Hexa Merge game. It narrows `board` to the board of its topology.
-// It is an entity inside the `GameEngine` aggregate (classes.md decisions 7 and 26).
+// It is a part of `GameEngine` with its own identity (classes.md decisions 7 and 26).
 // Its identity is its own `GameStateId`, and `equals()` compares only that identity.
 // It also keeps the `MatchId` of its game, and `belongsTo()` reads it.
 // It changes only through its own methods. The state keeps its object, so `addNewTile()`,
@@ -90,7 +100,10 @@ export class MergeSnapshot<
 // A refused input throws a RangeError and leaves the whole state as it was.
 // `tiles` is the source of the new tiles. It lives in the state (classes.md decision 31),
 // and it is a value (classes.md decision 51): a draw replaces it with the next source.
-// So `clone()` shares it, and the rollback of `GameEngine.play()` covers each draw.
+// So `clone()` shares it, and the rollback of `GameEngine.tryPlay()` covers each draw.
+// `target` is the tile that the player tries to make. The state keeps it, as `SortState` keeps
+// its goal (issue #426): the state decides when the target is reached. The target never changes,
+// so `clone()` copies it, and `restore()` keeps it.
 // `targetReached` turns true when a merge makes the target tile, and it stays true:
 // the target is an event, not the end of the game (A3).
 // `merged` holds the tiles that the last move made, one per merge. The gain of the move
@@ -109,6 +122,7 @@ export class MergeState<
     private readonly matchId: MatchId,
     private readonly board: Board<TCell, TCoord, TAxis>,
     private tiles: IPieceSource<NewTile<TCell>>,
+    private readonly target: TCell,
     private targetReached = false,
     private merged: readonly TCell[] = [],
     private score: Score = Score.of(0),
@@ -121,10 +135,10 @@ export class MergeState<
   addNewTile(): void {
     const empty = this.board.coordinates().filter((c) => this.board.occupantAt(c) === undefined);
     if (empty.length === 0 || !this.tiles.hasNext()) return;
-    const [piece, rest] = this.tiles.take();
+    const piece = this.tiles.nextPiece();
     const [at, tile] = piece.appearsOn(empty);
     this.board.occupy(at, tile);
-    this.tiles = rest;
+    this.tiles = this.tiles.afterDraw();
   }
 
   // True when the slide changes at least one cell of the board.
@@ -136,15 +150,16 @@ export class MergeState<
   // The board vacates every tile, then takes the packed tiles line by line.
   // So `occupiedCells()` lists the tiles in the order of the packed lines.
   // `merged` takes the tiles that the merges of this slide make.
-  // A merge that makes `target` sets `targetReached`. The tile source and the score do not change.
+  // A merge that makes the target of the state sets `targetReached`. The tile source and the score
+  // do not change. The state compares a tile with the target by `equals()` of the bound (#524).
   // A slide that changes no cell, or a slide on an axis of another topology, throws a RangeError
   // before any change.
-  slide(slide: Slide<TAxis>, target: TCell): void {
+  slide(slide: Slide<TAxis>): void {
     const plan = this.planOf(slide);
     if (plan === undefined) throw new RangeError('The slide changes no cell of the board.');
     for (const [c] of this.board.occupiedCells()) this.board.vacate(c);
     for (const [c, cell] of plan.cells) this.board.occupy(c, cell);
-    this.targetReached ||= plan.merged.some((tile) => tile.canMergeWith(target));
+    this.targetReached ||= plan.merged.some((tile) => tile.equals(this.target));
     this.merged = plan.merged;
   }
 
@@ -197,6 +212,7 @@ export class MergeState<
       this.matchId,
       this.board.clone(),
       this.tiles,
+      this.target,
       this.targetReached,
       [...this.merged],
       this.score,
@@ -207,8 +223,10 @@ export class MergeState<
   // It returns `undefined` when the slide changes no cell. It checks the axis at runtime,
   // because a cast passes the compiler. The state reads no field of the slide: it asks
   // the slide for its lines and for the order of each line (classes.md decision 43).
-  // The proposal on issue #57, «Propuesta, pendiente del equipo», fixes the packing:
+  // D23 of `docs/REQUIREMENTS.md` fixes the packing. The team accepted it on 2026-11-16 (#57):
   // a slide reads each line from its leading edge, and a tile merges at most once per move.
+  // Source: issue #57 records this rule as the rule of 2048 that the question list cites.
+  // AI (Claude Code) wrote the code (AI_USAGE.md, row of 2026-11-06, #94).
   private planOf(slide: Slide<TAxis>): { cells: [TCoord, TCell][]; merged: TCell[] } | undefined {
     const { board } = this;
     if (!slide.isAlong(board.axes())) return undefined;
@@ -233,13 +251,13 @@ export class MergeState<
 }
 
 // Two cells are the same when both are empty, or when their tiles are equal.
-// The bound has no `equals`. `canMergeWith()` is true exactly for two equal tiles (§1.4).
+// It asks `equals()` of the bound, not `canMergeWith()` (issue #524).
 function isSameCell<TCell extends IMergeable<TCell>>(
   left: TCell | undefined,
   right: TCell | undefined,
 ): boolean {
   if (left === undefined || right === undefined) return left === right;
-  return left.canMergeWith(right);
+  return left.equals(right);
 }
 
 function tileAt<TCell, TCoord>(board: Board<TCell, TCoord>, c: TCoord): TCell[] {

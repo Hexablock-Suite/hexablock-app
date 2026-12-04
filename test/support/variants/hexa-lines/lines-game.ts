@@ -1,17 +1,20 @@
-import { Score } from '../../../../src/domain/engine/score';
-import { Board, type ReadonlyBoard } from '../../../../src/domain/engine/board';
-import { GameEngine } from '../../../../src/domain/engine/game-engine';
-import { GameId } from '../../../../src/domain/engine/game-id';
-import { GameStateId } from '../../../../src/domain/engine/game-state-id';
+import { Score } from '../../../../src/domain/shared/score';
+import { Board, type ReadonlyBoard } from '../../../../src/domain/engine/board/board';
+import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
+import { GameId } from '../../../../src/domain/shared/game-id';
+import { GameStateId } from '../../../../src/domain/engine/board/game-state-id';
 import type { MatchId } from '../../../../src/domain/engine/match-id';
-import type { GridTopology } from '../../../../src/domain/engine/grid-topology';
-import { Piece } from '../../../../src/domain/engine/piece';
-import { FixedListPieceSource } from '../../../../src/domain/engine/piece-source';
-import { RegionSize } from '../../../../src/domain/engine/region-size';
-import { Seed } from '../../../../src/domain/engine/seed';
-import type { IScoringPolicy } from '../../../../src/domain/engine/scoring-policy';
-import { CellNode, ShapeGroup, type ShapeNode } from '../../../../src/domain/engine/shape-node';
-import { SquareGeometry } from '../../../../src/domain/engine/square-geometry';
+import type { GridTopology } from '../../../../src/domain/engine/geometry/grid-topology';
+import { Piece } from '../../../../src/domain/engine/board/piece';
+import { FixedListPieceSource } from '../../../../src/domain/engine/random/piece-source';
+import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
+import type { IScoringPolicy } from '../../../../src/domain/engine/turn/scoring-policy';
+import {
+  CellNode,
+  ShapeGroup,
+  type ShapeNode,
+} from '../../../../src/domain/engine/geometry/shape-node';
+import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
 import { Color } from '../../../../src/domain/engine/color';
 import {
   LinesFactory,
@@ -108,16 +111,12 @@ export function filledKeys<TCoord>(photo: { boardCopy(): ReadonlyBoard<Color, TC
 
 // A Lines factory on a 3 × 3 square board. By default each piece is one red cell.
 export function linesFactory(
-  seed = 1,
   shapes: readonly [ShapeNode<SquareCoord>, ...ShapeNode<SquareCoord>[]] = [
     new CellNode(square(0, 0)),
   ],
   colors: readonly [Color, ...Color[]] = [red],
 ): LinesFactory<SquareCoord> {
-  return new LinesFactory(
-    new SquareGeometry(),
-    LinesSettings.of(RegionSize.of(3), Seed.of(seed), shapes, colors),
-  );
+  return new LinesFactory(new SquareGeometry(), LinesSettings.of(RegionSize.of(3), shapes, colors));
 }
 
 // A live state built again from a photo, so a test can ask the rules about the state that a game

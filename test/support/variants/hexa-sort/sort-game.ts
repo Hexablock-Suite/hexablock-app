@@ -1,32 +1,33 @@
-import { Score } from '../../../../src/domain/engine/score';
-import { Board } from '../../../../src/domain/engine/board';
-import { BoardShape } from '../../../../src/domain/engine/board-shape';
+import { Score } from '../../../../src/domain/shared/score';
+import { Board } from '../../../../src/domain/engine/board/board';
+import { BoardShape } from '../../../../src/domain/engine/geometry/board-shape';
 import { Color } from '../../../../src/domain/engine/color';
-import type { CoordKey } from '../../../../src/domain/engine/coord-key';
-import { GameEngine } from '../../../../src/domain/engine/game-engine';
-import { GameId } from '../../../../src/domain/engine/game-id';
-import { GameStateId } from '../../../../src/domain/engine/game-state-id';
+import type { CoordKey } from '../../../../src/domain/engine/geometry/coord-key';
+import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
+import { GameId } from '../../../../src/domain/shared/game-id';
+import { GameStateId } from '../../../../src/domain/engine/board/game-state-id';
 import type { MatchId } from '../../../../src/domain/engine/match-id';
-import { Piece } from '../../../../src/domain/engine/piece';
 import {
   FixedListPieceSource,
   type IPieceSource,
-} from '../../../../src/domain/engine/piece-source';
-import { RegionSize } from '../../../../src/domain/engine/region-size';
-import type { IScoringPolicy } from '../../../../src/domain/engine/scoring-policy';
-import { CellNode } from '../../../../src/domain/engine/shape-node';
-import { SquareGeometry } from '../../../../src/domain/engine/square-geometry';
+} from '../../../../src/domain/engine/random/piece-source';
+import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
+import type { IScoringPolicy } from '../../../../src/domain/engine/turn/scoring-policy';
+import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
 import { ColorStack } from '../../../../src/domain/variants/hexa-sort/color-stack';
 import { GoalCount } from '../../../../src/domain/variants/hexa-sort/goal-count';
 import { SortFactory } from '../../../../src/domain/variants/hexa-sort/sort-factory';
 import { SortLevel } from '../../../../src/domain/variants/hexa-sort/sort-level';
 import { SortRules } from '../../../../src/domain/variants/hexa-sort/sort-rules';
 import { PlaceStack } from '../../../../src/domain/variants/hexa-sort/place-stack';
+import { TraySlot } from '../../../../src/domain/variants/hexa-sort/tray-slot';
 import { SortState, type SortSnapshot } from '../../../../src/domain/variants/hexa-sort/sort-state';
 import { square, squareTopology, type SquareCoord } from '../../engine/square-topology';
 import { MATCH_ID } from '../../engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../engine/entity-ids';
 import { boardLike } from '../../engine/variant-game';
+import { ManualClock } from '../../engine/manual-clock';
+import type { Clock } from '../../../../src/domain/engine/turn/clock';
 
 // Hexa Sort test helpers. The board uses the square topology double (D4), so the tests
 // prove that the Sort rules ask the topology for the neighbors and assume no hexagon.
@@ -66,11 +67,6 @@ export function tiles(name: string, count: number): string[] {
   return Array.from({ length: count }, () => name);
 }
 
-// A Sort piece is one cell with a stack (classes.md decision 6).
-export function stackPiece(content: ColorStack): Piece<ColorStack, SquareCoord> {
-  return new Piece(new CellNode(square(0, 0)), content);
-}
-
 // A board of one row of `length` cells, (0, 0) to (length - 1, 0).
 // The board keeps `content` in the order of the list, so `board.occupiedCells()` keeps it too.
 export function row(
@@ -95,7 +91,7 @@ export class NoScoring implements IScoringPolicy<SortState<SquareCoord>> {
 export function sortState(values: {
   board: Board<ColorStack, SquareCoord>;
   offered?: readonly ColorStack[];
-  source?: IPieceSource<Piece<ColorStack, SquareCoord>>;
+  source?: IPieceSource<ColorStack>;
   goalsNeeded?: number;
   matchId?: MatchId;
   stateId?: GameStateId;
@@ -104,7 +100,7 @@ export function sortState(values: {
     stateId: values.stateId ?? STATE_ID,
     matchId: values.matchId ?? MATCH_ID,
     board: values.board,
-    source: values.source ?? new FixedListPieceSource((values.offered ?? []).map(stackPiece)),
+    source: values.source ?? new FixedListPieceSource(values.offered ?? []),
     goalsNeeded: GoalCount.of(values.goalsNeeded ?? 5),
   });
 }
@@ -124,8 +120,15 @@ export function sortGame(
   return engine;
 }
 
-export function place(col: number, row = 0): PlaceStack<SquareCoord> {
-  return PlaceStack.on(square(col, row));
+// The move that places the stack of the tray slot `slot` on the cell `(col, row)` (issue #353).
+export function placeFrom(slot: number, col: number, row = 0): PlaceStack<SquareCoord> {
+  return PlaceStack.on(TraySlot.of(slot), square(col, row));
+}
+
+// The color names of each slot of the tray of `photo`, from the first slot.
+// An empty slot gives `[]`.
+export function trayOf(photo: SortSnapshot<SquareCoord>): string[][] {
+  return photo.trayStacks().map((slot) => names(slot));
 }
 
 // The color names of the cell `(col, row)`, from the bottom to the top.
@@ -136,13 +139,16 @@ export function chipsAt(game: SortGame, col: number, row = 0): string[] {
 
 // A Sort factory on a 2 × 2 square board. The level offers `offered` from a fixed list.
 // The helper wraps `goalsNeeded` in a `GoalCount`, so 0 throws.
+// `clock` times each level (issue #46). A test that reads the time passes its own clock.
 export function sortFactory(
   offered: readonly ColorStack[] = [stack('red'), stack('blue')],
   goalsNeeded = 5,
+  clock: Clock = new ManualClock(),
 ): SortFactory<SquareCoord> {
   return new SortFactory(
     new SquareGeometry(),
     SortLevel.fixed(RegionSize.of(2), GoalCount.of(goalsNeeded), offered),
+    clock,
   );
 }
 

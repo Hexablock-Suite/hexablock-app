@@ -1,8 +1,8 @@
-import type { Clock } from '../domain/engine/clock';
-import { Mulberry32Random } from '../domain/engine/mulberry32-random';
-import type { RandomDraw } from '../domain/engine/random-draw';
-import type { RandomSource } from '../domain/engine/random-source';
-import { Seed } from '../domain/engine/seed';
+import type { Clock } from '../domain/engine/turn/clock';
+import { Mulberry32Random } from '../domain/engine/random/mulberry32-random';
+import type { RandomDraw } from '../domain/engine/random/random-draw';
+import type { RandomSource } from '../domain/engine/random/random-source';
+import { Seed } from '../domain/engine/random/seed';
 
 // The count of seeds: the unsigned 32-bit integers (classes.md decision 48).
 const SEEDS = 2 ** 32;
@@ -10,7 +10,8 @@ const SEEDS = 2 ** 32;
 // The random driver (issue #162). It implements the engine interface `RandomSource`
 // (classes.md decision 25). The same seed gives the same draws (APP-NFR-07).
 // It draws with the engine generator `Mulberry32Random`, so the app and the tests
-// share one generator. The composition root draws the seed of each game from it.
+// share one generator. `StartGame` takes the draw of each new game from it, and the draw picks
+// the seed of the match (#417, #530).
 export class SeededRandomSource implements RandomSource {
   private generator: RandomSource;
 

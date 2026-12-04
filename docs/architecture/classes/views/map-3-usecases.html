@@ -64,18 +64,43 @@
       <h1>The use cases at a glance</h1>
 
       <svg
-        viewBox="0 0 1040 1374"
+        viewBox="0 0 1040 2256"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="mapuc-title mapuc-desc"
       >
         <title id="mapuc-title">HexaBlock use cases map · UML class diagram</title>
         <desc id="mapuc-desc">
-          Overview map of the 46 layer 2 classes in 8 groups, with LevelDefinition of layer 1 as a
-          dashed chip. Each line joins two classes: UseCaseAspect implements UseCase and keeps the
-          inner one, StartGame, SaveProgress and Register each implement UseCase for their group,
-          and RedoMove, SyncLeaderboard and UpdateSettings keep an output port. No line touches a
-          group frame. Each group names the view that shows its members.
+          Overview map of the 98 layer 2 classes in 8 groups, FinishGame of #518 among the game use
+          cases, with the note that flow 2 draws it, and FinishGameRequest, FinishedGame,
+          NextChoice, PlayedGame, PendingSync, SignInSync and SignedIn of #518 among the models,
+          PlayedCopy of #523 among the models and its port PlayedCopies among the output ports,
+          LevelList of #307 and ProgressSummary of #519 among the models, GetGlobalLeaderboard and
+          GetLevelLeaderboard of #47 among the progress use cases with their port
+          LeaderboardGateway, their requests, Leaderboard, LeaderboardRow, LeaderboardRecord and
+          their error LeaderboardFailure among the models, AchievementCounterRepository of #363
+          among the output ports, SyncProgress of #46 among the progress use cases with its ports
+          AnonymousProgress and ProgressGateway, its request SyncProgressRequest and its error
+          SyncFailure, the owner ProgressOwner and the merge AnonymousMerge of #46 among the models
+          with LoadProgressRequest, UndoMoveRequest, RedoMoveRequest and FailureCode, the
+          achievements of #188 among them, CountMoveEvent of #557 among the achievements with its
+          request CountMoveEventRequest among the models, with LevelDefinition, LevelStatus,
+          AchievementGoal, LevelsWon, EveryLevelWon, BestCountReached and TotalCountReached of layer
+          1 as dashed chips (#326, #364). Each line joins two classes: UseCaseAspect implements
+          UseCase and decorates the one it wraps, StartGame, SaveProgress, LoadProgress and Register
+          each implement UseCase for their group, and RedoMove, GetLevelLeaderboard and
+          UpdateSettings keep an output port. No line touches a group frame. Each group names the
+          view that shows its members. Each aspect chip carries the stereotype aspect, and
+          UseCaseAspect carries abstract · aspect (#345). Since #529 the map also names EndSavedGame
+          among the game use cases, the ports SavedGame, SavedGameTurn and PendingScores among the
+          output ports, and SavedGameScore, SavedGameNotes, SavedEnd, EndSavedGameRequest and
+          EndedSavedGame among the models. Since issue 530 it names FindSavedGame and
+          ContinueSavedGame among the game use cases, the port ContinuableSavedGame, and
+          FindSavedGameRequest, FoundSavedGame, ContinueSavedGameRequest and SavedPlay among the
+          models. Since issue 531 it names KeepSavedGame among the game use cases, and
+          SavedLevelGame, SavedGameKeeper, KeptAnswer, KeepSavedGameRequest and KeptSavedGame among
+          the models. Since issue 163 it names LoadSettings among the account and settings use
+          cases.
         </desc>
         <defs>
           <marker
@@ -128,15 +153,13 @@
             />
           </marker>
         </defs>
-
         <rect width="100%" height="100%" fill="#f3f5f6" />
-
         <!-- Layer zone: layer 2, use cases -->
         <rect
           x="24"
           y="24"
           width="992"
-          height="1222"
+          height="1872"
           rx="8"
           fill="#efe7f8"
           stroke="rgba(126,34,206,0.40)"
@@ -153,7 +176,6 @@
         >
           LAYER 2 · USE CASES · src/application/
         </text>
-
         <!-- Groups: one dashed frame per package -->
         <!-- Group: aspects -->
         <rect
@@ -230,7 +252,7 @@
           x="172"
           y="382"
           width="232"
-          height="228"
+          height="428"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -265,7 +287,7 @@
           x="436"
           y="382"
           width="192"
-          height="178"
+          height="328"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -300,7 +322,7 @@
           x="660"
           y="382"
           width="208"
-          height="178"
+          height="228"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -333,9 +355,9 @@
         <!-- Group: output ports -->
         <rect
           x="148"
-          y="690"
+          y="840"
           width="744"
-          height="178"
+          height="278"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -344,7 +366,7 @@
         />
         <text
           x="160"
-          y="706"
+          y="856"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -355,7 +377,7 @@
         </text>
         <text
           x="880"
-          y="706"
+          y="856"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -368,9 +390,9 @@
         <!-- Group: request and response models -->
         <rect
           x="56"
-          y="892"
+          y="1142"
           width="928"
-          height="178"
+          height="578"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -379,7 +401,7 @@
         />
         <text
           x="68"
-          y="908"
+          y="1158"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -390,7 +412,7 @@
         </text>
         <text
           x="972"
-          y="908"
+          y="1158"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -400,11 +422,10 @@
         >
           VIEW 3.5
         </text>
-
         <!-- Group: achievements -->
         <rect
           x="56"
-          y="1094"
+          y="1744"
           width="928"
           height="128"
           rx="8"
@@ -415,7 +436,7 @@
         />
         <text
           x="68"
-          y="1110"
+          y="1760"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -426,7 +447,7 @@
         </text>
         <text
           x="972"
-          y="1110"
+          y="1760"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -436,28 +457,27 @@
         >
           VIEW 3.6
         </text>
-
         <!-- Dependencies between classes of two groups (drawn before chips). Each line starts on the class that holds, calls or implements and ends on the class it needs. No line touches a frame. -->
         <!-- UseCaseAspect implements UseCase: realization (view 3.1) -->
         <path
-          d="M504,126 L504,276"
+          d="M504 126 L504 276"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#mapuc-triangle)"
         />
-        <!-- UseCaseAspect keeps the inner UseCase it wraps as inner: use with role and multiplicity (view 3.1) -->
+        <!-- UseCaseAspect decorates the UseCase it wraps: hollow diamond at the decorator, decorate 1 at the wrapped type (decision 23, view 3.1) -->
         <path
-          d="M536,126 L536,276"
+          d="M536 126 L536 276"
           fill="none"
-          stroke="#5b6873"
+          stroke="#17212a"
           stroke-width="1"
-          marker-end="url(#mapuc-open)"
+          marker-start="url(#mapuc-diamond-hollow)"
         />
         <!-- StartGame implements UseCase: realization, one for the game use cases (view 3.2) -->
         <path
-          d="M320,410 L320,293 L428,293"
+          d="M320 410 L320 293 L428 293"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -466,7 +486,16 @@
         />
         <!-- SaveProgress implements UseCase: realization, one for the progress use cases (view 3.3) -->
         <path
-          d="M612,427 L644,427 L644,301 L612,301"
+          d="M612 427 L644 427 L644 301 L612 301"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#mapuc-triangle)"
+        />
+        <!-- LoadProgress implements UseCase: realization, one for the progress use cases (view 3.3) -->
+        <path
+          d="M612 477 L656 477 L656 293 L612 293"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -475,7 +504,7 @@
         />
         <!-- Register implements UseCase: realization, one for the account use cases (view 3.4) -->
         <path
-          d="M800,410 L800,285 L612,285"
+          d="M800 410 L800 285 L612 285"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -484,15 +513,15 @@
         />
         <!-- RedoMove keeps the GameRepository as games: use with role and multiplicity (view 3.2) -->
         <path
-          d="M340,594 L340,718"
+          d="M340 620 L340 868"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#mapuc-open)"
         />
-        <!-- SyncLeaderboard keeps the ProgressRepository as progress: use with role and multiplicity (view 3.3) -->
+        <!-- GetLevelLeaderboard keeps the LeaderboardGateway as gateway: use with role and multiplicity (view 3.7). It starts below the last progress use case since #47. -->
         <path
-          d="M500,544 L500,718"
+          d="M500 694 L500 868"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -500,17 +529,16 @@
         />
         <!-- UpdateSettings keeps the SettingsStore as settings: use with role and multiplicity (view 3.4) -->
         <path
-          d="M700,544 L700,718"
+          d="M700 594 L700 868"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#mapuc-open)"
         />
-
         <!-- Arrow labels: role and multiplicity at the target end -->
-        <rect x="542" y="226" width="40" height="12" rx="2" fill="#efe7f8" />
+        <rect x="542" y="226" width="56" height="12" rx="2" fill="#efe7f8" />
         <text
-          x="562"
+          x="570"
           y="235"
           fill="#7d8a94"
           font-size="8"
@@ -518,12 +546,12 @@
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          inner 1
+          decorate 1
         </text>
-        <rect x="346" y="646" width="40" height="12" rx="2" fill="#efe7f8" />
+        <rect x="346" y="696" width="40" height="12" rx="2" fill="#efe7f8" />
         <text
           x="366"
-          y="655"
+          y="705"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -532,22 +560,22 @@
         >
           games 1
         </text>
-        <rect x="506" y="646" width="56" height="12" rx="2" fill="#efe7f8" />
+        <rect x="506" y="843" width="56" height="12" rx="2" fill="#efe7f8" />
         <text
           x="534"
-          y="655"
+          y="852"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          progress 1
+          gateway 1
         </text>
-        <rect x="706" y="646" width="56" height="12" rx="2" fill="#efe7f8" />
+        <rect x="706" y="646" width="56" height="62" rx="2" fill="#efe7f8" />
         <text
           x="734"
-          y="655"
+          y="705"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -556,7 +584,6 @@
         >
           settings 1
         </text>
-
         <!-- Chips: aspects -->
         <g data-class="UseCaseAspect">
           <rect
@@ -578,7 +605,7 @@
             text-anchor="middle"
             letter-spacing="0.08em"
           >
-            abstract
+            abstract · aspect
           </text>
           <text x="520" y="117" fill="#17212a" text-anchor="middle">
             <tspan
@@ -593,23 +620,6 @@
         </g>
         <g data-class="LoggingAspect">
           <rect
-            x="232"
-            y="142"
-            width="124"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="294" y="163" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              LoggingAspect
-            </tspan>
-          </text>
-        </g>
-        <g data-class="TimingAspect">
-          <rect
             x="368"
             y="142"
             width="124"
@@ -619,13 +629,24 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="430" y="163" fill="#17212a" text-anchor="middle">
+          <text
+            x="430"
+            y="154"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            aspect
+          </text>
+          <text x="430" y="167" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              TimingAspect
+              LoggingAspect
             </tspan>
           </text>
         </g>
-        <g data-class="RetryAspect">
+        <g data-class="SessionAspect">
           <rect
             x="548"
             y="142"
@@ -636,26 +657,20 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="610" y="163" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              RetryAspect
-            </tspan>
+          <text
+            x="610"
+            y="154"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            aspect
           </text>
-        </g>
-        <g data-class="AuthorizationAspect">
-          <rect
-            x="684"
-            y="142"
-            width="124"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="746" y="163" fill="#17212a" text-anchor="middle">
+          <text x="610" y="167" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              AuthorizationAspect
+              SessionAspect
             </tspan>
           </text>
         </g>
@@ -709,7 +724,7 @@
         <g data-class="ApplyMove">
           <rect
             x="188"
-            y="460"
+            y="454"
             width="200"
             height="34"
             rx="4"
@@ -717,7 +732,7 @@
             stroke="#0f6f74"
             stroke-width="1"
           />
-          <text x="288" y="481" fill="#17212a" text-anchor="middle">
+          <text x="288" y="475" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               ApplyMove
             </tspan>
@@ -726,7 +741,7 @@
         <g data-class="UndoMove">
           <rect
             x="188"
-            y="510"
+            y="498"
             width="200"
             height="34"
             rx="4"
@@ -734,16 +749,45 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="288" y="531" fill="#17212a" text-anchor="middle">
+          <text x="288" y="519" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               UndoMove
+            </tspan>
+          </text>
+        </g>
+        <!-- FinishGame, the end of a game (#518). Flow 2 draws it. -->
+        <g data-class="FinishGame">
+          <rect
+            x="188"
+            y="542"
+            width="200"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="288"
+            y="554"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            flow 2
+          </text>
+          <text x="288" y="567" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              FinishGame
             </tspan>
           </text>
         </g>
         <g data-class="RedoMove">
           <rect
             x="188"
-            y="560"
+            y="586"
             width="200"
             height="34"
             rx="4"
@@ -751,7 +795,7 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="288" y="581" fill="#17212a" text-anchor="middle">
+          <text x="288" y="607" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               RedoMove
             </tspan>
@@ -775,7 +819,7 @@
             </tspan>
           </text>
         </g>
-        <g data-class="ListLevels">
+        <g data-class="LoadProgress">
           <rect
             x="452"
             y="460"
@@ -788,11 +832,11 @@
           />
           <text x="532" y="481" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ListLevels
+              LoadProgress
             </tspan>
           </text>
         </g>
-        <g data-class="SyncLeaderboard">
+        <g data-class="ListLevels">
           <rect
             x="452"
             y="510"
@@ -805,7 +849,59 @@
           />
           <text x="532" y="531" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              SyncLeaderboard
+              ListLevels
+            </tspan>
+          </text>
+        </g>
+        <g data-class="GetGlobalLeaderboard">
+          <rect
+            x="452"
+            y="610"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="532" y="631" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              GetGlobalLeaderboard
+            </tspan>
+          </text>
+        </g>
+        <g data-class="GetLevelLeaderboard">
+          <rect
+            x="452"
+            y="660"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="532" y="681" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              GetLevelLeaderboard
+            </tspan>
+          </text>
+        </g>
+        <!-- SyncProgress, the sync of the progress (#46, decision 66) -->
+        <g data-class="SyncProgress">
+          <rect
+            x="452"
+            y="560"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="532" y="581" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              SyncProgress
             </tspan>
           </text>
         </g>
@@ -844,7 +940,7 @@
             </tspan>
           </text>
         </g>
-        <g data-class="UpdateSettings">
+        <g data-class="LoadSettings">
           <rect
             x="676"
             y="510"
@@ -857,6 +953,23 @@
           />
           <text x="764" y="531" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LoadSettings
+            </tspan>
+          </text>
+        </g>
+        <g data-class="UpdateSettings">
+          <rect
+            x="676"
+            y="560"
+            width="176"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="764" y="581" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               UpdateSettings
             </tspan>
           </text>
@@ -865,7 +978,7 @@
         <g data-class="GameRepository">
           <rect
             x="164"
-            y="718"
+            y="868"
             width="244"
             height="34"
             rx="4"
@@ -875,7 +988,7 @@
           />
           <text
             x="286"
-            y="730"
+            y="880"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -884,16 +997,16 @@
           >
             interface
           </text>
-          <text x="286" y="743" fill="#17212a" text-anchor="middle">
+          <text x="286" y="893" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               GameRepository
             </tspan>
           </text>
         </g>
-        <g data-class="ProgressRepository">
+        <g data-class="LeaderboardGateway">
           <rect
             x="424"
-            y="718"
+            y="868"
             width="140"
             height="34"
             rx="4"
@@ -903,7 +1016,7 @@
           />
           <text
             x="494"
-            y="730"
+            y="880"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -912,16 +1025,16 @@
           >
             interface
           </text>
-          <text x="494" y="743" fill="#17212a" text-anchor="middle">
+          <text x="494" y="893" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ProgressRepository
+              LeaderboardGateway
             </tspan>
           </text>
         </g>
         <g data-class="LevelRepository">
           <rect
             x="580"
-            y="768"
+            y="918"
             width="140"
             height="34"
             rx="4"
@@ -931,7 +1044,7 @@
           />
           <text
             x="650"
-            y="780"
+            y="930"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -940,16 +1053,16 @@
           >
             interface
           </text>
-          <text x="650" y="793" fill="#17212a" text-anchor="middle">
+          <text x="650" y="943" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               LevelRepository
             </tspan>
           </text>
         </g>
-        <g data-class="LeaderboardGateway">
+        <g data-class="ProgressRepository">
           <rect
             x="736"
-            y="718"
+            y="868"
             width="140"
             height="34"
             rx="4"
@@ -959,7 +1072,7 @@
           />
           <text
             x="806"
-            y="730"
+            y="880"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -968,16 +1081,16 @@
           >
             interface
           </text>
-          <text x="806" y="743" fill="#17212a" text-anchor="middle">
+          <text x="806" y="893" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              LeaderboardGateway
+              ProgressRepository
             </tspan>
           </text>
         </g>
         <g data-class="AccountGateway">
           <rect
             x="164"
-            y="768"
+            y="918"
             width="244"
             height="34"
             rx="4"
@@ -987,7 +1100,7 @@
           />
           <text
             x="286"
-            y="780"
+            y="930"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -996,7 +1109,7 @@
           >
             interface
           </text>
-          <text x="286" y="793" fill="#17212a" text-anchor="middle">
+          <text x="286" y="943" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               AccountGateway
             </tspan>
@@ -1005,7 +1118,7 @@
         <g data-class="SessionStore">
           <rect
             x="424"
-            y="768"
+            y="918"
             width="140"
             height="34"
             rx="4"
@@ -1015,7 +1128,7 @@
           />
           <text
             x="494"
-            y="780"
+            y="930"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1024,7 +1137,7 @@
           >
             interface
           </text>
-          <text x="494" y="793" fill="#17212a" text-anchor="middle">
+          <text x="494" y="943" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               SessionStore
             </tspan>
@@ -1033,7 +1146,7 @@
         <g data-class="SettingsStore">
           <rect
             x="580"
-            y="718"
+            y="868"
             width="140"
             height="34"
             rx="4"
@@ -1043,7 +1156,7 @@
           />
           <text
             x="650"
-            y="730"
+            y="880"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1052,7 +1165,7 @@
           >
             interface
           </text>
-          <text x="650" y="743" fill="#17212a" text-anchor="middle">
+          <text x="650" y="893" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               SettingsStore
             </tspan>
@@ -1061,7 +1174,7 @@
         <g data-class="Logger">
           <rect
             x="736"
-            y="768"
+            y="918"
             width="140"
             height="34"
             rx="4"
@@ -1071,7 +1184,7 @@
           />
           <text
             x="806"
-            y="780"
+            y="930"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1080,7 +1193,7 @@
           >
             interface
           </text>
-          <text x="806" y="793" fill="#17212a" text-anchor="middle">
+          <text x="806" y="943" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               Logger
             </tspan>
@@ -1089,7 +1202,7 @@
         <g data-class="GameEventPublisher">
           <rect
             x="164"
-            y="818"
+            y="968"
             width="244"
             height="34"
             rx="4"
@@ -1099,7 +1212,7 @@
           />
           <text
             x="286"
-            y="830"
+            y="980"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1108,7 +1221,7 @@
           >
             interface
           </text>
-          <text x="286" y="843" fill="#17212a" text-anchor="middle">
+          <text x="286" y="993" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               GameEventPublisher
             </tspan>
@@ -1117,7 +1230,7 @@
         <g data-class="GameFactories">
           <rect
             x="424"
-            y="818"
+            y="968"
             width="140"
             height="34"
             rx="4"
@@ -1127,7 +1240,7 @@
           />
           <text
             x="494"
-            y="830"
+            y="980"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1136,9 +1249,151 @@
           >
             interface
           </text>
-          <text x="494" y="843" fill="#17212a" text-anchor="middle">
+          <text x="494" y="993" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               GameFactories
+            </tspan>
+          </text>
+        </g>
+        <g data-class="AchievementCounterRepository">
+          <rect
+            x="580"
+            y="968"
+            width="296"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="728"
+            y="980"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="728" y="993" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              AchievementCounterRepository
+            </tspan>
+          </text>
+        </g>
+        <!-- The two ports of the sync (#46, decision 66) -->
+        <g data-class="AnonymousProgress">
+          <rect
+            x="164"
+            y="1018"
+            width="244"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="286"
+            y="1030"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="286" y="1043" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              AnonymousProgress
+            </tspan>
+          </text>
+        </g>
+        <!-- The reading role of the repository of the running game (#523, decision 61) -->
+        <g data-class="PlayedCopies">
+          <rect
+            x="580"
+            y="1018"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="650"
+            y="1030"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="650" y="1043" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              PlayedCopies
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ProgressGateway">
+          <rect
+            x="424"
+            y="1018"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="494"
+            y="1030"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="494" y="1043" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ProgressGateway
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ContinueOffer">
+          <rect
+            x="736"
+            y="1018"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="806"
+            y="1030"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="806" y="1043" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ContinueOffer
             </tspan>
           </text>
         </g>
@@ -1146,7 +1401,7 @@
         <g data-class="StartGameRequest">
           <rect
             x="88"
-            y="920"
+            y="1170"
             width="160"
             height="34"
             rx="4"
@@ -1156,7 +1411,7 @@
           />
           <text
             x="168"
-            y="932"
+            y="1182"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1165,7 +1420,7 @@
           >
             value object
           </text>
-          <text x="168" y="945" fill="#17212a" text-anchor="middle">
+          <text x="168" y="1195" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               StartGameRequest
             </tspan>
@@ -1174,7 +1429,7 @@
         <g data-class="ApplyMoveRequest">
           <rect
             x="264"
-            y="920"
+            y="1170"
             width="160"
             height="34"
             rx="4"
@@ -1184,7 +1439,7 @@
           />
           <text
             x="344"
-            y="932"
+            y="1182"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1193,7 +1448,7 @@
           >
             value object
           </text>
-          <text x="344" y="945" fill="#17212a" text-anchor="middle">
+          <text x="344" y="1195" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               ApplyMoveRequest
             </tspan>
@@ -1202,7 +1457,7 @@
         <g data-class="MoveResult">
           <rect
             x="440"
-            y="920"
+            y="1170"
             width="160"
             height="34"
             rx="4"
@@ -1212,7 +1467,7 @@
           />
           <text
             x="520"
-            y="932"
+            y="1182"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1221,7 +1476,7 @@
           >
             value object
           </text>
-          <text x="520" y="945" fill="#17212a" text-anchor="middle">
+          <text x="520" y="1195" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               MoveResult
             </tspan>
@@ -1230,7 +1485,7 @@
         <g data-class="LevelSummary">
           <rect
             x="616"
-            y="920"
+            y="1170"
             width="160"
             height="34"
             rx="4"
@@ -1240,7 +1495,7 @@
           />
           <text
             x="696"
-            y="932"
+            y="1182"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1249,7 +1504,7 @@
           >
             value object
           </text>
-          <text x="696" y="945" fill="#17212a" text-anchor="middle">
+          <text x="696" y="1195" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               LevelSummary
             </tspan>
@@ -1259,7 +1514,7 @@
         <g data-class="LevelDefinition">
           <rect
             x="792"
-            y="920"
+            y="1170"
             width="160"
             height="34"
             rx="4"
@@ -1270,7 +1525,7 @@
           />
           <text
             x="872"
-            y="932"
+            y="1182"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1279,16 +1534,16 @@
           >
             engine · part 1 · view 5
           </text>
-          <text x="872" y="945" fill="#17212a" text-anchor="middle">
+          <text x="872" y="1195" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               LevelDefinition
             </tspan>
           </text>
         </g>
-        <g data-class="LeaderboardEntry">
+        <g data-class="Leaderboard">
           <rect
             x="88"
-            y="970"
+            y="1220"
             width="160"
             height="34"
             rx="4"
@@ -1298,7 +1553,7 @@
           />
           <text
             x="168"
-            y="982"
+            y="1232"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1307,16 +1562,16 @@
           >
             value object
           </text>
-          <text x="168" y="995" fill="#17212a" text-anchor="middle">
+          <text x="168" y="1245" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              LeaderboardEntry
+              Leaderboard
             </tspan>
           </text>
         </g>
         <g data-class="Credentials">
           <rect
             x="264"
-            y="970"
+            y="1220"
             width="160"
             height="34"
             rx="4"
@@ -1326,7 +1581,7 @@
           />
           <text
             x="344"
-            y="982"
+            y="1232"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1335,7 +1590,7 @@
           >
             value object
           </text>
-          <text x="344" y="995" fill="#17212a" text-anchor="middle">
+          <text x="344" y="1245" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               Credentials
             </tspan>
@@ -1344,7 +1599,7 @@
         <g data-class="Session">
           <rect
             x="440"
-            y="970"
+            y="1220"
             width="160"
             height="34"
             rx="4"
@@ -1354,7 +1609,7 @@
           />
           <text
             x="520"
-            y="982"
+            y="1232"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1363,7 +1618,7 @@
           >
             value object
           </text>
-          <text x="520" y="995" fill="#17212a" text-anchor="middle">
+          <text x="520" y="1245" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               Session
             </tspan>
@@ -1372,7 +1627,7 @@
         <g data-class="Settings">
           <rect
             x="616"
-            y="970"
+            y="1220"
             width="160"
             height="34"
             rx="4"
@@ -1382,7 +1637,7 @@
           />
           <text
             x="696"
-            y="982"
+            y="1232"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1391,17 +1646,16 @@
           >
             value object
           </text>
-          <text x="696" y="995" fill="#17212a" text-anchor="middle">
+          <text x="696" y="1245" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               Settings
             </tspan>
           </text>
         </g>
-
         <g data-class="ListLevelsRequest">
           <rect
             x="792"
-            y="970"
+            y="1220"
             width="160"
             height="34"
             rx="4"
@@ -1411,7 +1665,7 @@
           />
           <text
             x="872"
-            y="982"
+            y="1232"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1420,7 +1674,7 @@
           >
             value object
           </text>
-          <text x="872" y="995" fill="#17212a" text-anchor="middle">
+          <text x="872" y="1245" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               ListLevelsRequest
             </tspan>
@@ -1429,7 +1683,7 @@
         <g data-class="Result">
           <rect
             x="88"
-            y="1020"
+            y="1270"
             width="160"
             height="34"
             rx="4"
@@ -1439,7 +1693,7 @@
           />
           <text
             x="168"
-            y="1032"
+            y="1282"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1448,7 +1702,7 @@
           >
             value object
           </text>
-          <text x="168" y="1045" fill="#17212a" text-anchor="middle">
+          <text x="168" y="1295" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               Result
             </tspan>
@@ -1457,7 +1711,7 @@
         <g data-class="UseCaseError">
           <rect
             x="264"
-            y="1020"
+            y="1270"
             width="160"
             height="34"
             rx="4"
@@ -1467,7 +1721,7 @@
           />
           <text
             x="344"
-            y="1032"
+            y="1282"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1476,7 +1730,7 @@
           >
             value object
           </text>
-          <text x="344" y="1045" fill="#17212a" text-anchor="middle">
+          <text x="344" y="1295" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               UseCaseError
             </tspan>
@@ -1485,7 +1739,7 @@
         <g data-class="UseCaseLogEntry">
           <rect
             x="440"
-            y="1020"
+            y="1270"
             width="160"
             height="34"
             rx="4"
@@ -1495,7 +1749,7 @@
           />
           <text
             x="520"
-            y="1032"
+            y="1282"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1504,124 +1758,46 @@
           >
             value object
           </text>
-          <text x="520" y="1045" fill="#17212a" text-anchor="middle">
+          <text x="520" y="1295" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               UseCaseLogEntry
             </tspan>
           </text>
         </g>
+        <!-- LevelStatus lives in layer 1 since #326: a dashed chip -->
         <g data-class="LevelStatus">
           <rect
             x="616"
-            y="1020"
+            y="1270"
             width="160"
             height="34"
             rx="4"
             fill="#ffffff"
-            stroke="#17212a"
+            stroke="#5b6873"
             stroke-width="1"
+            stroke-dasharray="4,3"
           />
           <text
             x="696"
-            y="1032"
+            y="1282"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
             text-anchor="middle"
             letter-spacing="0.08em"
           >
-            value object
+            engine · view 3.3
           </text>
-          <text x="696" y="1045" fill="#17212a" text-anchor="middle">
+          <text x="696" y="1295" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               LevelStatus
             </tspan>
           </text>
         </g>
-        <!-- Chips: achievements -->
-        <g data-class="ListAchievements">
-          <rect
-            x="88"
-            y="1122"
-            width="160"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="168" y="1143" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ListAchievements
-            </tspan>
-          </text>
-        </g>
-        <g data-class="AchievementGoal">
-          <rect
-            x="264"
-            y="1122"
-            width="160"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text
-            x="344"
-            y="1134"
-            fill="#5b6873"
-            font-size="7"
-            font-family="'IBM Plex Mono', monospace"
-            text-anchor="middle"
-            letter-spacing="0.08em"
-          >
-            interface
-          </text>
-          <text x="344" y="1147" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              AchievementGoal
-            </tspan>
-          </text>
-        </g>
-        <g data-class="LevelsWon">
-          <rect
-            x="440"
-            y="1122"
-            width="160"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="520" y="1143" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              LevelsWon
-            </tspan>
-          </text>
-        </g>
-        <g data-class="EveryLevelWon">
-          <rect
-            x="616"
-            y="1122"
-            width="160"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="696" y="1143" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              EveryLevelWon
-            </tspan>
-          </text>
-        </g>
-        <g data-class="Achievement">
+        <g data-class="AccountFailure">
           <rect
             x="792"
-            y="1122"
+            y="1270"
             width="160"
             height="34"
             rx="4"
@@ -1631,25 +1807,26 @@
           />
           <text
             x="872"
-            y="1134"
+            y="1282"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
             text-anchor="middle"
             letter-spacing="0.08em"
           >
-            value object
+            error · view 3.4
           </text>
-          <text x="872" y="1147" fill="#17212a" text-anchor="middle">
+          <text x="872" y="1295" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              Achievement
+              AccountFailure
             </tspan>
           </text>
         </g>
-        <g data-class="ListAchievementsRequest">
+        <!-- The request and the error of the sync (#46) -->
+        <g data-class="SyncProgressRequest">
           <rect
             x="88"
-            y="1172"
+            y="1320"
             width="160"
             height="34"
             rx="4"
@@ -1659,7 +1836,7 @@
           />
           <text
             x="168"
-            y="1184"
+            y="1332"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1668,16 +1845,16 @@
           >
             value object
           </text>
-          <text x="168" y="1197" fill="#17212a" text-anchor="middle">
+          <text x="168" y="1345" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ListAchievementsRequest
+              SyncProgressRequest
             </tspan>
           </text>
         </g>
-        <g data-class="AchievementSummary">
+        <g data-class="SyncFailure">
           <rect
             x="264"
-            y="1172"
+            y="1320"
             width="160"
             height="34"
             rx="4"
@@ -1687,7 +1864,36 @@
           />
           <text
             x="344"
-            y="1184"
+            y="1332"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            error · view 3.3
+          </text>
+          <text x="344" y="1345" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              SyncFailure
+            </tspan>
+          </text>
+        </g>
+        <!-- The request of LoadProgress (#410), and the owner of the progress and the merge of a sign-in (#46) -->
+        <g data-class="LoadProgressRequest">
+          <rect
+            x="440"
+            y="1320"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="520"
+            y="1332"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1696,177 +1902,1814 @@
           >
             value object
           </text>
-          <text x="344" y="1197" fill="#17212a" text-anchor="middle">
+          <text x="520" y="1345" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LoadProgressRequest
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ProgressOwner">
+          <rect
+            x="616"
+            y="1320"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="696"
+            y="1332"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object · view 3.3
+          </text>
+          <text x="696" y="1345" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ProgressOwner
+            </tspan>
+          </text>
+        </g>
+        <g data-class="AnonymousMerge">
+          <rect
+            x="792"
+            y="1320"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="872"
+            y="1332"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="872" y="1345" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              AnonymousMerge
+            </tspan>
+          </text>
+        </g>
+        <!-- The requests of UndoMove and RedoMove, and the failure codes of UseCaseError -->
+        <g data-class="UndoMoveRequest">
+          <rect
+            x="88"
+            y="1370"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="168"
+            y="1382"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="168" y="1395" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              UndoMoveRequest
+            </tspan>
+          </text>
+        </g>
+        <g data-class="RedoMoveRequest">
+          <rect
+            x="264"
+            y="1370"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="344"
+            y="1382"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="344" y="1395" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              RedoMoveRequest
+            </tspan>
+          </text>
+        </g>
+        <g data-class="FailureCode">
+          <rect
+            x="440"
+            y="1370"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="520"
+            y="1382"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            enumeration
+          </text>
+          <text x="520" y="1395" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              FailureCode
+            </tspan>
+          </text>
+        </g>
+        <g data-class="GlobalLeaderboardRequest">
+          <rect
+            x="616"
+            y="1370"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="696"
+            y="1382"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="696" y="1395" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              GlobalLeaderboardRequest
+            </tspan>
+          </text>
+        </g>
+        <g data-class="LevelLeaderboardRequest">
+          <rect
+            x="792"
+            y="1370"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="872"
+            y="1382"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="872" y="1395" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LevelLeaderboardRequest
+            </tspan>
+          </text>
+        </g>
+        <g data-class="LeaderboardRow">
+          <rect
+            x="88"
+            y="1420"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="168"
+            y="1432"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="168" y="1445" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LeaderboardRow
+            </tspan>
+          </text>
+        </g>
+        <g data-class="LeaderboardRecord">
+          <rect
+            x="264"
+            y="1420"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="344"
+            y="1432"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            union
+          </text>
+          <text x="344" y="1445" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LeaderboardRecord
+            </tspan>
+          </text>
+        </g>
+        <g data-class="LeaderboardFailure">
+          <rect
+            x="440"
+            y="1420"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="520"
+            y="1432"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            error · view 3.7
+          </text>
+          <text x="520" y="1445" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LeaderboardFailure
+            </tspan>
+          </text>
+        </g>
+        <!-- LevelList, the response model of ListLevels (#307, decision 68) -->
+        <g data-class="LevelList">
+          <rect
+            x="616"
+            y="1420"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="696"
+            y="1432"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object · view 3.3
+          </text>
+          <text x="696" y="1445" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LevelList
+            </tspan>
+          </text>
+        </g>
+        <!-- The request, the answer and the parts of FinishGame, the pending sync and the sign-in answer (#518) -->
+        <g data-class="FinishGameRequest">
+          <rect
+            x="792"
+            y="1420"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="872"
+            y="1432"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="872" y="1445" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              FinishGameRequest
+            </tspan>
+          </text>
+        </g>
+        <g data-class="FinishedGame">
+          <rect
+            x="88"
+            y="1470"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="168"
+            y="1482"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="168" y="1495" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              FinishedGame
+            </tspan>
+          </text>
+        </g>
+        <g data-class="NextChoice">
+          <rect
+            x="264"
+            y="1470"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="344"
+            y="1482"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            union
+          </text>
+          <text x="344" y="1495" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              NextChoice
+            </tspan>
+          </text>
+        </g>
+        <g data-class="PlayedGame">
+          <rect
+            x="440"
+            y="1470"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="520"
+            y="1482"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="520" y="1495" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              PlayedGame
+            </tspan>
+          </text>
+        </g>
+        <g data-class="PlayedCopy">
+          <rect
+            x="616"
+            y="1470"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="696"
+            y="1482"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="696" y="1495" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              PlayedCopy
+            </tspan>
+          </text>
+        </g>
+        <g data-class="PendingSync">
+          <rect
+            x="792"
+            y="1470"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="872" y="1491" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              PendingSync
+            </tspan>
+          </text>
+        </g>
+        <g data-class="SignInSync">
+          <rect
+            x="88"
+            y="1520"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="168"
+            y="1532"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="168" y="1545" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              SignInSync
+            </tspan>
+          </text>
+        </g>
+        <g data-class="SignedIn">
+          <rect
+            x="264"
+            y="1520"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="344"
+            y="1532"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="344" y="1545" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              SignedIn
+            </tspan>
+          </text>
+        </g>
+        <!-- ProgressSummary, the response model of LoadProgress (#519) -->
+        <g data-class="ProgressSummary">
+          <rect
+            x="440"
+            y="1520"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="520"
+            y="1532"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object · view 3.3
+          </text>
+          <text x="520" y="1545" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ProgressSummary
+            </tspan>
+          </text>
+        </g>
+        <!-- CountMoveEventRequest, the request of CountMoveEvent (#557) -->
+        <g data-class="CountMoveEventRequest">
+          <rect
+            x="616"
+            y="1520"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="696"
+            y="1532"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="696" y="1545" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              CountMoveEventRequest
+            </tspan>
+          </text>
+        </g>
+        <!-- Chips: achievements -->
+        <g data-class="ListAchievements">
+          <rect
+            x="88"
+            y="1772"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="168" y="1793" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ListAchievements
+            </tspan>
+          </text>
+        </g>
+        <!-- AchievementGoal lives in layer 1 since #326: a dashed chip -->
+        <g data-class="AchievementGoal">
+          <rect
+            x="264"
+            y="1772"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="344"
+            y="1784"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            engine · view 3.6
+          </text>
+          <text x="344" y="1797" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              AchievementGoal
+            </tspan>
+          </text>
+        </g>
+        <!-- LevelsWon lives in layer 1 since #326: a dashed chip -->
+        <g data-class="LevelsWon">
+          <rect
+            x="440"
+            y="1772"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="520"
+            y="1784"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            engine · view 3.6
+          </text>
+          <text x="520" y="1797" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LevelsWon
+            </tspan>
+          </text>
+        </g>
+        <!-- EveryLevelWon lives in layer 1 since #326: a dashed chip -->
+        <g data-class="EveryLevelWon">
+          <rect
+            x="616"
+            y="1772"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="696"
+            y="1784"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            engine · view 3.6
+          </text>
+          <text x="696" y="1797" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              EveryLevelWon
+            </tspan>
+          </text>
+        </g>
+        <g data-class="Achievement">
+          <rect
+            x="792"
+            y="1772"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="872"
+            y="1784"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="872" y="1797" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              Achievement
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ListAchievementsRequest">
+          <rect
+            x="88"
+            y="1822"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="168"
+            y="1834"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="168" y="1847" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ListAchievementsRequest
+            </tspan>
+          </text>
+        </g>
+        <g data-class="AchievementSummary">
+          <rect
+            x="264"
+            y="1822"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="344"
+            y="1834"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            value object
+          </text>
+          <text x="344" y="1847" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               AchievementSummary
+            </tspan>
+          </text>
+        </g>
+        <!-- BestCountReached lives in layer 1 since #364: a dashed chip -->
+        <g data-class="BestCountReached">
+          <rect
+            x="440"
+            y="1822"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="520"
+            y="1834"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            engine · view 3.6
+          </text>
+          <text x="520" y="1847" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              BestCountReached
+            </tspan>
+          </text>
+        </g>
+        <!-- TotalCountReached lives in layer 1 since #364: a dashed chip -->
+        <g data-class="TotalCountReached">
+          <rect
+            x="616"
+            y="1822"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="696"
+            y="1834"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            engine · view 3.6
+          </text>
+          <text x="696" y="1847" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              TotalCountReached
+            </tspan>
+          </text>
+        </g>
+        <!-- CountMoveEvent, the use case that counts one event of a move (#557) -->
+        <g data-class="CountMoveEvent">
+          <rect
+            x="792"
+            y="1822"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="872" y="1843" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              CountMoveEvent
             </tspan>
           </text>
         </g>
         <!-- Footnote -->
         <text
           x="24"
-          y="1274"
+          y="1924"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Layer 3 implements every output port (Part 4). Use cases also use layer 1: the engine, the
-          variant factory, the progress model and LevelDefinition, the dashed chip (decision 24).
+          variant factory and the progress model.
         </text>
-
-        <!-- Legend -->
-        <line
-          x1="24"
-          y1="1298"
-          x2="1016"
-          y2="1298"
-          stroke="rgba(23,33,42,0.10)"
-          stroke-width="0.8"
-        />
         <text
           x="24"
-          y="1316"
+          y="1940"
           fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.18em"
-        >
-          LEGEND
-        </text>
-
-        <line
-          x1="24"
-          y1="1334"
-          x2="52"
-          y2="1334"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#mapuc-open)"
-        />
-        <text
-          x="60"
-          y="1338"
-          fill="#5b6873"
-          font-size="8.5"
+          font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Use · class to class: role and multiplicity, or a verb; no line touches a frame
+          The dashed chips live in layer 1: LevelDefinition (decision 24), and LevelStatus and the
+          goals of the achievements since #326 and #364 (decisions 58 and 60).
         </text>
-        <line
-          x1="384"
-          y1="1334"
-          x2="412"
-          y2="1334"
-          stroke="#17212a"
-          stroke-width="1"
-          stroke-dasharray="5,4"
-          marker-end="url(#mapuc-triangle)"
-        />
         <text
-          x="420"
-          y="1338"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Realization · class to the interface it implements
-        </text>
-
-        <rect
           x="24"
-          y="1354"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
-          stroke-width="1"
-        />
-        <text
-          x="60"
-          y="1363"
+          y="1956"
           fill="#5b6873"
-          font-size="8.5"
+          font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Zone · Clean layer
-        </text>
-        <rect
-          x="184"
-          y="1354"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(91,104,115,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
-        />
-        <text
-          x="220"
-          y="1363"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Dashed frame · group (pattern and source)
-        </text>
-        <rect
-          x="432"
-          y="1354"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <text
-          x="468"
-          y="1363"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Chip · one class, name only
+          SyncProgress, its ports AnonymousProgress and ProgressGateway, SyncProgressRequest,
+          SyncFailure, ProgressOwner and AnonymousMerge exist since #46 (decision 66).
         </text>
         <text
-          x="632"
-          y="1363"
+          x="24"
+          y="1972"
           fill="#5b6873"
-          font-size="8.5"
+          font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          <tspan
-            fill="#1d4ed8"
-            font-size="8"
-            font-weight="500"
-            font-family="'IBM Plex Mono', monospace"
-            letter-spacing="0.14em"
+          GetGlobalLeaderboard, GetLevelLeaderboard, their requests, LeaderboardGateway,
+          Leaderboard, LeaderboardRow, LeaderboardRecord and LeaderboardFailure exist since #47
+          (view 3.7, decision 67).
+        </text>
+        <text
+          x="24"
+          y="1988"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          LevelList, the response model of ListLevels with the unavailable levels of a game, exists
+          since #307 (view 3.3, decision 68).
+        </text>
+        <text
+          x="24"
+          y="2004"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Since #518: FinishGame, FinishGameRequest, FinishedGame, NextChoice, PlayedGame,
+          PendingSync, SignInSync and SignedIn (decisions 61 and 66).
+        </text>
+        <text
+          x="24"
+          y="2020"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Since #523: PlayedCopies and PlayedCopy, the copy of the level that the player plays, kept
+          with the running game (decisions 59 and 61).
+        </text>
+        <text
+          x="24"
+          y="2036"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          ContinueOffer, the offer to continue that ApplyMove asks, exists since #578 (view 3.2).
+        </text>
+        <!-- The legend sits 82 lower than before: the footnote has one more line since #326 and one more since #46, and the models group has one more row since #46. Since #47 the shifts of the progress group, of the models group and of the footnote move it again, and since #307 the footnote line of LevelList moves it 16 lower. Since #518 the two new rows of the models group and one more footnote line move it 116 lower. -->
+        <!-- The saved game of a game with no levels (#529) -->
+        <g data-class="EndSavedGame">
+          <rect
+            x="188"
+            y="630"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+
+          <text
+            x="258"
+            y="651"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
           >
-            VIEW n
-          </tspan>
-          · the view with its members
-        </text>
-        <rect
-          x="824"
-          y="1354"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
-          stroke-width="1"
-        />
+            <tspan font-size="11" font-weight="600">EndSavedGame</tspan>
+          </text>
+        </g>
+        <g data-class="SavedGame">
+          <rect
+            x="164"
+            y="1068"
+            width="244"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="286"
+            y="1080"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            interface
+          </text>
+          <text
+            x="286"
+            y="1093"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">SavedGame</tspan>
+          </text>
+        </g>
+        <g data-class="SavedGameTurn">
+          <rect
+            x="424"
+            y="1068"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="494"
+            y="1080"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            interface
+          </text>
+          <text
+            x="494"
+            y="1093"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">SavedGameTurn</tspan>
+          </text>
+        </g>
+        <g data-class="PendingScores">
+          <rect
+            x="580"
+            y="1068"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="650"
+            y="1080"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            interface
+          </text>
+          <text
+            x="650"
+            y="1093"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">PendingScores</tspan>
+          </text>
+        </g>
+        <g data-class="SavedGameScore">
+          <rect
+            x="792"
+            y="1520"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+
+          <text
+            x="872"
+            y="1541"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">SavedGameScore</tspan>
+          </text>
+        </g>
+        <g data-class="SavedGameNotes">
+          <rect
+            x="88"
+            y="1570"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="168"
+            y="1582"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="168"
+            y="1595"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">SavedGameNotes</tspan>
+          </text>
+        </g>
+        <g data-class="SavedEnd">
+          <rect
+            x="264"
+            y="1570"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="344"
+            y="1582"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="344"
+            y="1595"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">SavedEnd</tspan>
+          </text>
+        </g>
+        <g data-class="EndSavedGameRequest">
+          <rect
+            x="440"
+            y="1570"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="520"
+            y="1582"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="520"
+            y="1595"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">EndSavedGameRequest</tspan>
+          </text>
+        </g>
+        <g data-class="EndedSavedGame">
+          <rect
+            x="616"
+            y="1570"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="696"
+            y="1582"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="696"
+            y="1595"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">EndedSavedGame</tspan>
+          </text>
+        </g>
         <text
-          x="860"
-          y="1363"
+          x="24"
+          y="2052"
           fill="#5b6873"
-          font-size="8.5"
+          font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Teal · focal class
+          Since #529: EndSavedGame, SavedGameScore, SavedGameNotes, SavedEnd, EndSavedGameRequest,
+          EndedSavedGame
         </text>
+        <text
+          x="24"
+          y="2068"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          and the ports SavedGame, SavedGameTurn and PendingScores (decisions 10, 61 and 66).
+        </text>
+        <text
+          x="24"
+          y="2084"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Since #530: FindSavedGame, ContinueSavedGame, their requests, FoundSavedGame, SavedPlay
+        </text>
+        <text
+          x="24"
+          y="2100"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          and the port ContinuableSavedGame (decisions 10 and 61).
+        </text>
+        <text
+          x="24"
+          y="2116"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Since #531: KeepSavedGame, KeepSavedGameRequest, KeptSavedGame, KeptAnswer,
+          SavedGameKeeper
+        </text>
+        <text
+          x="24"
+          y="2132"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          and SavedLevelGame, the saved game of a game with levels (decision 61).
+        </text>
+        <g data-class="KeepSavedGame">
+          <rect
+            x="188"
+            y="762"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="258"
+            y="783"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">KeepSavedGame</tspan>
+          </text>
+        </g>
+        <g data-class="SavedLevelGame">
+          <rect
+            x="616"
+            y="1620"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="696"
+            y="1641"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">SavedLevelGame</tspan>
+          </text>
+        </g>
+        <g data-class="SavedGameKeeper">
+          <rect
+            x="792"
+            y="1620"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="872"
+            y="1632"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            interface
+          </text>
+          <text
+            x="872"
+            y="1645"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">SavedGameKeeper</tspan>
+          </text>
+        </g>
+        <g data-class="KeptAnswer">
+          <rect
+            x="88"
+            y="1670"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="168"
+            y="1682"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="168"
+            y="1695"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">KeptAnswer</tspan>
+          </text>
+        </g>
+        <g data-class="KeepSavedGameRequest">
+          <rect
+            x="264"
+            y="1670"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="344"
+            y="1682"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="344"
+            y="1695"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">KeepSavedGameRequest</tspan>
+          </text>
+        </g>
+        <g data-class="KeptSavedGame">
+          <rect
+            x="440"
+            y="1670"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="520"
+            y="1682"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="520"
+            y="1695"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">KeptSavedGame</tspan>
+          </text>
+        </g>
+        <g data-class="FindSavedGame">
+          <rect
+            x="188"
+            y="674"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="258"
+            y="695"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">FindSavedGame</tspan>
+          </text>
+        </g>
+        <g data-class="ContinueSavedGame">
+          <rect
+            x="188"
+            y="718"
+            width="140"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="258"
+            y="739"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">ContinueSavedGame</tspan>
+          </text>
+        </g>
+        <g data-class="ContinuableSavedGame">
+          <rect
+            x="728"
+            y="1068"
+            width="156"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="806"
+            y="1080"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            interface
+          </text>
+          <text
+            x="806"
+            y="1093"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">ContinuableSavedGame</tspan>
+          </text>
+        </g>
+        <g data-class="SavedPlay">
+          <rect
+            x="792"
+            y="1570"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="872"
+            y="1582"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="872"
+            y="1595"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">SavedPlay</tspan>
+          </text>
+        </g>
+        <g data-class="FindSavedGameRequest">
+          <rect
+            x="88"
+            y="1620"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="168"
+            y="1632"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="168"
+            y="1645"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">FindSavedGameRequest</tspan>
+          </text>
+        </g>
+        <g data-class="FoundSavedGame">
+          <rect
+            x="264"
+            y="1620"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="344"
+            y="1632"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="344"
+            y="1645"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">FoundSavedGame</tspan>
+          </text>
+        </g>
+        <g data-class="ContinueSavedGameRequest">
+          <rect
+            x="440"
+            y="1620"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="520"
+            y="1632"
+            fill="#5b6873"
+            font-size="7"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+            font-family="'IBM Plex Mono', monospace"
+          >
+            value object
+          </text>
+          <text
+            x="520"
+            y="1645"
+            fill="#17212a"
+            font-family="'IBM Plex Sans', sans-serif"
+            text-anchor="middle"
+          >
+            <tspan font-size="11" font-weight="600">ContinueSavedGameRequest</tspan>
+          </text>
+        </g>
+        <g transform="translate(0 642)">
+          <!-- Legend -->
+          <line
+            x1="24"
+            y1="1514"
+            x2="1016"
+            y2="1514"
+            stroke="rgba(23,33,42,0.10)"
+            stroke-width="0.8"
+          />
+          <text
+            x="24"
+            y="1532"
+            fill="#5b6873"
+            font-size="8"
+            font-family="'IBM Plex Mono', monospace"
+            letter-spacing="0.18em"
+          >
+            LEGEND
+          </text>
+          <line
+            x1="24"
+            y1="1550"
+            x2="52"
+            y2="1550"
+            stroke="#5b6873"
+            stroke-width="1"
+            marker-end="url(#mapuc-open)"
+          />
+          <text
+            x="60"
+            y="1554"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Use · class to class: role and multiplicity, or a verb; no line touches a frame
+          </text>
+          <line
+            x1="384"
+            y1="1550"
+            x2="412"
+            y2="1550"
+            stroke="#17212a"
+            stroke-width="1"
+            stroke-dasharray="5,4"
+            marker-end="url(#mapuc-triangle)"
+          />
+          <text
+            x="420"
+            y="1554"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Realization · class to the interface it implements
+          </text>
+          <line
+            x1="680"
+            y1="1550"
+            x2="708"
+            y2="1550"
+            stroke="#17212a"
+            stroke-width="1"
+            marker-start="url(#mapuc-diamond-hollow)"
+          />
+          <text
+            x="716"
+            y="1554"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Aggregation · decorator to the type it wraps
+          </text>
+          <rect
+            x="24"
+            y="1570"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#efe7f8"
+            stroke="rgba(126,34,206,0.40)"
+            stroke-width="1"
+          />
+          <text
+            x="60"
+            y="1579"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Zone · Clean layer
+          </text>
+          <rect
+            x="184"
+            y="1570"
+            width="28"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="rgba(91,104,115,0.55)"
+            stroke-width="1"
+            stroke-dasharray="4,4"
+          />
+          <text
+            x="220"
+            y="1579"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Dashed frame · group (pattern and source)
+          </text>
+          <rect
+            x="432"
+            y="1570"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="468"
+            y="1579"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Chip · one class, name only
+          </text>
+          <text
+            x="632"
+            y="1579"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            <tspan
+              fill="#1d4ed8"
+              font-size="8"
+              font-weight="500"
+              font-family="'IBM Plex Mono', monospace"
+              letter-spacing="0.14em"
+            >
+              VIEW n
+            </tspan>
+            · the view with its members
+          </text>
+          <rect
+            x="824"
+            y="1570"
+            width="28"
+            height="12"
+            rx="2"
+            fill="rgba(15,111,116,0.10)"
+            stroke="#0f6f74"
+            stroke-width="1"
+          />
+          <text
+            x="860"
+            y="1579"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Teal · focal class
+          </text>
+        </g>
       </svg>
     </div>
   </body>

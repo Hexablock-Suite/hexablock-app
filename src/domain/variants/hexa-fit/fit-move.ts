@@ -1,9 +1,19 @@
-import type { ReadonlyBoard } from '../../engine/board';
-import type { CoordKey } from '../../engine/coord-key';
-import type { Turns } from '../../engine/turns';
+import type { ReadonlyBoard } from '../../engine/board/board';
+import type { CoordKey } from '../../engine/geometry/coord-key';
+import { Turns } from '../../engine/geometry/turns';
 import type { FitSnapshot, FitState } from './fit-state';
 import type { PieceId } from './piece-id';
 import { Placement } from './placement';
+
+const NO_TURN = Turns.of(0);
+
+// The receiver of the parts of a Fit move. Each move calls the one method of its kind, so no
+// code asks for the class of a move (#531). An adapter of the edge implements it.
+export interface FitMoveReceiver<TCoord> {
+  receivePlace(piece: PieceId, rotation: Turns, at: TCoord): void;
+  receiveRemove(piece: PieceId): void;
+  receiveTurn(piece: PieceId, steps: Turns): void;
+}
 
 // The moves of Hexa Fit: place, remove or rotate a piece (REQUIREMENTS.md §1).
 // `FitMove` is a closed union of three classes.
@@ -17,6 +27,7 @@ import { Placement } from './placement';
 // Each class names its piece with a query that says what the move does with it:
 // `pieceToPlace()`, `pieceToRemove()` and `pieceToRotate()` (issue #234).
 // A rotation counts steps of the topology, never degrees (A5, D4).
+// `deliverTo()` gives the parts of a move to an adapter of the edge, which saves it (#531).
 
 // Puts a tray piece on the figure. The piece turns by `rotation` around its own origin,
 // and then moves by the offset `at`.
@@ -53,6 +64,12 @@ export class PlaceFitPiece<TCoord> {
     state.place(this.pieceId, this.placement(board));
   }
 
+  // Gives the piece, the rotation and the offset to `receiver`. It returns nothing.
+  // Only an adapter of the edge calls it (rule R-no-delivery-call).
+  deliverTo(receiver: FitMoveReceiver<TCoord>): void {
+    receiver.receivePlace(this.pieceId, this.rotation, this.at);
+  }
+
   // Two place moves are equal when they have the same piece, the same rotation count
   // and the same offset. The move compares the counts as the player gave them.
   // The topology compares the offsets, because `TCoord` has no bound (classes.md decision 16).
@@ -85,6 +102,12 @@ export class RemoveFitPiece {
     state.remove(this.pieceId);
   }
 
+  // Gives the piece to `receiver`. It returns nothing.
+  // Only an adapter of the edge calls it (rule R-no-delivery-call).
+  deliverTo<TCoord>(receiver: FitMoveReceiver<TCoord>): void {
+    receiver.receiveRemove(this.pieceId);
+  }
+
   // Two remove moves are equal when they name the same piece.
   equals(other: FitMove<unknown>): boolean {
     return isOfClassOf(this, other) && this.pieceId.equals(other.pieceId);
@@ -108,12 +131,17 @@ export class RotateFitPiece {
     return placement.turned(this.steps, topology);
   }
 
-  // True when the piece is on the figure and the turned piece fits on free figure cells
-  // or on its own cells.
+  // True when the piece is on the figure, the move turns it, and the turned piece fits
+  // on free figure cells or on its own cells. A rotation of zero steps or of a full turn
+  // changes nothing, so it is not a move and counts no move (FIT-08, #560).
   isValidOn<TCoord>(state: FitState<TCoord>, photo: FitSnapshot<TCoord>): boolean {
     const board = photo.boardCopy();
     const placement = state.placementOf(this.pieceId);
-    return placement !== undefined && fits(state, board, this.pieceId, this.turn(placement, board));
+    return (
+      placement !== undefined &&
+      !this.steps.normalized(board).equals(NO_TURN) &&
+      fits(state, board, this.pieceId, this.turn(placement, board))
+    );
   }
 
   // Removes the piece and places it again, turned. A piece off the figure throws a RangeError
@@ -126,6 +154,12 @@ export class RotateFitPiece {
     }
     state.remove(this.pieceId);
     state.place(this.pieceId, this.turn(placement, board));
+  }
+
+  // Gives the piece and the step count to `receiver`. It returns nothing.
+  // Only an adapter of the edge calls it (rule R-no-delivery-call).
+  deliverTo<TCoord>(receiver: FitMoveReceiver<TCoord>): void {
+    receiver.receiveTurn(this.pieceId, this.steps);
   }
 
   // Two rotate moves are equal when they have the same piece and the same step count.
@@ -141,8 +175,8 @@ export class RotateFitPiece {
 export type FitMove<TCoord> = PlaceFitPiece<TCoord> | RemoveFitPiece | RotateFitPiece;
 
 // True when `other` is an object of the class of `move`. A move compares its parts only
-// with a move of its own class, so two moves of two kinds are never equal.
-// The check names no move class, so a new kind of move uses it as it is.
+// with a move of its own class, so two moves of two classes are never equal.
+// The check names no move class, so a new move class uses it as it is.
 function isOfClassOf<TMove>(move: TMove, other: unknown): other is TMove {
   return (
     typeof other === 'object' &&

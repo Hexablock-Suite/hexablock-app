@@ -1,12 +1,19 @@
-import type { ApplyMoveRequest } from '../application/apply-move';
-import type { MoveResult } from '../application/move-result';
-import type { RedoMoveRequest } from '../application/redo-move';
-import type { Result, UseCaseError } from '../application/result';
-import type { StartGameRequest } from '../application/start-game';
-import type { UndoMoveRequest } from '../application/undo-move';
+import type { ApplyMoveRequest } from '../application/game/apply-move';
+import type { ContinueSavedGameRequest } from '../application/game/continue-saved-game';
+import type { EndedSavedGame, EndSavedGameRequest } from '../application/game/end-saved-game';
+import type { FindSavedGameRequest, FoundSavedGame } from '../application/game/find-saved-game';
+import type { KeepSavedGameRequest, KeptSavedGame } from '../application/game/keep-saved-game';
+import type { MoveResult } from '../application/game/move-result';
+import type { RedoMoveRequest } from '../application/game/redo-move';
+import type { PendingSync } from '../application/progress/pending-sync';
+import { FailureCode, type Result, type UseCaseError } from '../application/result';
+import type { StartGameRequest } from '../application/game/start-game';
+import type { UndoMoveRequest } from '../application/game/undo-move';
 import type { UseCase } from '../application/use-case';
-import type { LevelId } from '../domain/engine/level-id';
-import { Outcome } from '../domain/engine/outcome';
+import type { LevelId } from '../domain/progress/level-id';
+import { Outcome } from '../domain/engine/events/outcome';
+import { valueOf, type Delivers } from './delivered';
+import type { MoveMapper } from './move-mapper';
 import type { StateMapper } from './state-mapper';
 import type { TextKey, Texts } from './texts/text-catalog';
 
@@ -33,8 +40,22 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // which of them to show.
   readonly undo?: { readonly label: string; readonly enabled: boolean };
   readonly redo?: { readonly label: string; readonly enabled: boolean };
+  // It exists only when the answer offers to continue (MER-13, #578). A later success without
+  // an offer clears it. A failure keeps it, as it keeps the board.
+  readonly offersToContinue?: true;
+  // The question about a saved game, with the text of each answer (#530). It exists only while
+  // the screen waits for the answer of the player.
+  readonly question?: {
+    readonly title: string;
+    readonly continue: string;
+    readonly newGame: string;
+  };
   // The text of the last failure of a use case. A later success clears it.
   readonly error?: string;
+  // The request to sign in again, with its text and the label of its button (#529, SYN-07).
+  // It exists when the sync of a left score answers `session-expired`: the backend refused the
+  // token. It stays until the screen closes, because the session is gone until the player signs in.
+  readonly signIn?: { readonly text: string; readonly label: string };
   // The variant data for the screen. It exists after the first answer of `StartGame`.
   readonly payload?: TPayloadView;
 }
@@ -44,6 +65,20 @@ export interface GameView<TCoord, TCellView, TPayloadView> {
   show(model: GameViewModel<TCoord, TCellView, TPayloadView>): void;
 }
 
+// What hears the end of a game (#180): `ResultPresenter` calls `FinishGame` and shows its answer.
+// It gets the response of the move that ends the game.
+export interface GameEndListener {
+  onFinish(response: MoveResult<unknown, unknown>): Promise<void>;
+}
+
+// The use cases of the saved game of a game (#529 to #531).
+export interface SavedGameUseCases<TCell, TCoord, TView> {
+  readonly findSavedGame: UseCase<FindSavedGameRequest, FoundSavedGame>;
+  readonly continueSavedGame: UseCase<ContinueSavedGameRequest, MoveResult<TCell, TCoord, TView>>;
+  readonly endSavedGame: UseCase<EndSavedGameRequest, EndedSavedGame>;
+  readonly keepSavedGame: UseCase<KeepSavedGameRequest, KeptSavedGame>;
+}
+
 // The text of each outcome. The set of outcomes is closed (classes.md decision 45).
 const OUTCOME_TEXTS: readonly (readonly [Outcome, TextKey])[] = [
   [Outcome.playing, 'play.outcome.playing'],
@@ -51,31 +86,82 @@ const OUTCOME_TEXTS: readonly (readonly [Outcome, TextKey])[] = [
   [Outcome.gameOver, 'play.outcome.game-over'],
 ];
 
-// The failures with their own text. Every other failure shows the general text `play.error`.
+// The text of each failure code (issue #322, classes.md decision 62). The table is a `Record`
+// over the closed set of codes, so a new code with no text fails the type check.
+// Four failures have their own text. Every other failure shows the general text `play.error`.
 // A quick second tap on undo or redo can find no move left (#178): its text says so.
-const ERROR_TEXTS: readonly (readonly [string, TextKey])[] = [
-  ['move-rejected', 'play.error.move-rejected'],
-  ['nothing-to-undo', 'play.error.nothing-to-undo'],
-  ['nothing-to-redo', 'play.error.nothing-to-redo'],
-];
+// A link can name a locked level, and `StartGame` refuses it (#397): its text says why.
+const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
+  'start-failed': 'play.error',
+  'no-running-game': 'play.error',
+  'move-rejected': 'play.error.move-rejected',
+  'move-failed': 'play.error',
+  'publish-failed': 'play.error',
+  'no-undo': 'play.error',
+  'nothing-to-undo': 'play.error.nothing-to-undo',
+  'undo-failed': 'play.error',
+  'nothing-to-redo': 'play.error.nothing-to-redo',
+  'redo-failed': 'play.error',
+  'save-failed': 'play.error',
+  'load-failed': 'play.error',
+  'list-failed': 'play.error',
+  'level-locked': 'play.error.level-locked',
+  'username-taken': 'play.error',
+  'wrong-credentials': 'play.error',
+  'invalid-credentials': 'play.error',
+  'backend-unreachable': 'play.error',
+  'register-failed': 'play.error',
+  'login-failed': 'play.error',
+  'sign-in-after-sign-up-failed': 'play.error',
+  'session-expired': 'play.error',
+  'sync-failed': 'play.error',
+  'sign-in-required': 'play.error',
+  'level-has-no-board': 'play.error',
+  'leaderboard-failed': 'play.error',
+  'unexpected-failure': 'play.error',
+};
 
 // The presenter of the game screen (MVP, issue #170). It lives in layer 3 and imports no React.
 // It calls `StartGame`, `ApplyMove`, `UndoMove` and `RedoMove` (#178) through the `UseCase`
 // input port (decision 9), so it never sees a concrete use case. It reads only the plain `MoveResult` (decision 29): it never calls
 // a method of `Board` or of a photo (#234). The `StateMapper` of the game turns each occupied
 // cell, each free space and the payload into the data of the screen (decision 14).
+// The move controls send a plain intent, and the `MoveMapper` of the game turns it into
+// the domain move before `ApplyMove` (decision 14, #405).
 // So the presenter names no variant, and one presenter class serves every game.
 // A timed game shows the time of play of the response: the root reads it, so the screen
 // reads no clock (#175). A variant with undo shows the undo and the redo of the response:
 // the root answers `canUndo` and `canRedo`, so the presenter reads no history (#178).
 // A failed `Result` never throws (decision 28): the presenter keeps the last board and shows
-// the text of the failure. A rejected move and an undo or a redo that finds no move have their
-// own texts, and any other failure has one general text.
+// the text of the failure. A rejected move, an undo or a redo that finds no move and a locked
+// level (#397) have their own texts, and any other failure has one general text. The table of texts names every code.
 // Every text comes from the catalog of one language (APP-FR-11).
+// The move that ends a game also goes to the end listener, after the view sees it (#180).
+// The composition root gives `ResultPresenter` as the listener.
+// A game on a root with a local store has `savedGame` (#529 to #531). When the screen opens, the
+// presenter calls `FindSavedGame` with the level that the player opens. With a saved game of it,
+// the view model asks the player to continue it or to start a new game, and the presenter plays
+// nothing until the answer. `onContinue()` calls `ContinueSavedGame`. A saved game that cannot be
+// found or continued gives a new game of the opened level with no error text (SAV-11). After each
+// successful start of a new game, the presenter shows it and then calls `EndSavedGame`, which
+// ends the saved game that the new game replaces: it records the pending score of a game with no
+// levels (SAV-08), and it removes the record of the level that starts again (SAV-14).
+// `onKeep()` calls `KeepSavedGame` when the screen closes and when the app goes to the
+// background (SAV-13). It calls it only after this screen showed a game of its own, so a screen
+// that only asks the question writes nothing.
+// It runs the pending sync of that answer, and the pending sync of an action that saved a left
+// score, after the view sees the board, so no screen waits for the network.
+// A failure of these steps shows no text: the log keeps it. A sync that answers `session-expired`
+// adds the request to sign in, with the texts of the result screen (SYN-07). `SessionAspect`
+// has already cleared the refused token.
 // A view attaches to see each new view model. It sees the current one at once.
-export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView> {
+export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
   private view: GameView<TCoord, TCellView, TPayloadView> | undefined;
+  // The level that the screen opens, and whether the screen showed a game that it started or
+  // continued.
+  private openedLevel: LevelId | undefined;
+  private playing = false;
 
   constructor(
     private readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>,
@@ -83,7 +169,10 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView>
     private readonly undoMove: UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, TView>>,
     private readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>,
     private readonly mapper: StateMapper<TCell, TView, TCellView, TPayloadView>,
+    private readonly moves: MoveMapper<TIntent, TMove>,
     private readonly texts: Texts,
+    private readonly ended?: GameEndListener,
+    private readonly savedGame?: SavedGameUseCases<TCell, TCoord, TView>,
   ) {
     this.model = {
       ...this.labels(),
@@ -108,31 +197,118 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView>
     return this.model;
   }
 
+  // Opens the screen of the game at the level `levelId` (#530, #531). With a saved game of it, it
+  // asks the question. Else it starts a new game, as `onStart()` does with `levelId`.
+  async onOpen(levelId?: LevelId): Promise<void> {
+    this.openedLevel = levelId;
+    const found = await this.savedGame?.findSavedGame.execute(requestOf(levelId));
+    if (found?.ok && found.value.saved) this.ask();
+    else await this.onStart(levelId);
+  }
+
+  // The player answers the question with «continue». A saved game that cannot be continued
+  // gives a new game (SAV-11). With no open question, it does nothing.
+  async onContinue(): Promise<void> {
+    if (this.savedGame === undefined || !this.closeQuestion()) return;
+    const result = await this.savedGame.continueSavedGame.execute({});
+    if (!result.ok) return this.onStart(this.openedLevel);
+    this.playing = true;
+    this.present(result);
+  }
+
+  // The player answers the question with «new game». With no open question, it does nothing.
+  async onNewGame(): Promise<void> {
+    if (this.closeQuestion()) await this.onStart(this.openedLevel);
+  }
+
+  // The screen closes, or the app goes to the background (SAV-13). It writes the saved game of the
+  // game of this screen again, and then it runs the pending sync of that write.
+  async onKeep(): Promise<void> {
+    if (!this.playing) return;
+    const kept = await this.savedGame?.keepSavedGame.execute({});
+    if (kept?.ok) await this.sync(kept.value.sync);
+  }
+
   // Opens a new game through `StartGame`. `levelId` names the level that the player chose,
   // and a game with no levels starts with no level id (issue #172).
   // The presenter passes the id on and never reads it.
   async onStart(levelId?: LevelId): Promise<void> {
-    this.present(await this.startGame.execute(levelId === undefined ? {} : { levelId }));
+    const result = await this.startGame.execute(requestOf(levelId));
+    this.present(result);
+    if (!result.ok) return;
+    this.playing = true;
+    // The call comes right after the view, so it takes its turn before any move of the player.
+    const ended = await this.savedGame?.endSavedGame.execute({});
+    if (ended?.ok) await this.sync(ended.value.sync);
   }
 
-  // Plays one move through `ApplyMove`.
-  async onMove(move: TMove): Promise<void> {
-    this.present(await this.applyMove.execute({ move }));
+  // Plays the move of `intent` through `ApplyMove`. The move mapper builds the domain move (#405).
+  // A move that ends the game goes to the end listener too (#180). While the question is open,
+  // the presenter plays nothing, because a key of the web can send a move behind it (#530).
+  async onMove(intent: TIntent): Promise<void> {
+    if (this.model.question !== undefined) return;
+    const result = await this.applyMove.execute({ move: this.moves.toMove(intent) });
+    this.present(result);
+    if (!result.ok) return;
+    if (!result.value.outcome.equals(Outcome.playing)) await this.ended?.onFinish(result.value);
+    await this.sync(result.value.sync);
   }
 
   // Takes back the last move through `UndoMove` (#178).
   async onUndo(): Promise<void> {
-    this.present(await this.undoMove.execute({}));
+    if (this.model.question !== undefined) return;
+    await this.presentAndSync(await this.undoMove.execute({}));
   }
 
   // Plays the last undone move again through `RedoMove` (#178).
   async onRedo(): Promise<void> {
-    this.present(await this.redoMove.execute({}));
+    if (this.model.question !== undefined) return;
+    await this.presentAndSync(await this.redoMove.execute({}));
+  }
+
+  // Shows the question about the saved game over the board that has not started.
+  private ask(): void {
+    this.model = {
+      ...this.model,
+      question: {
+        title: this.texts['play.saved.question'],
+        continue: this.texts['play.saved.continue'],
+        newGame: this.texts['play.saved.new-game'],
+      },
+    };
+    this.view?.show(this.model);
+  }
+
+  // Takes the question away, so one answer counts. It tells whether a question was open.
+  private closeQuestion(): boolean {
+    if (this.model.question === undefined) return false;
+    const { question: _answered, ...model } = this.model;
+    this.model = model;
+    this.view?.show(this.model);
+    return true;
+  }
+
+  // Shows `result` and then runs the pending sync of a left score that the action saved (#529).
+  private async presentAndSync(result: Result<MoveResult<TCell, TCoord, TView>>): Promise<void> {
+    this.present(result);
+    if (result.ok) await this.sync(result.value.sync);
+  }
+
+  // Runs the pending sync of a left score (#529). A refused token adds the request to sign in.
+  private async sync(pending: PendingSync | undefined): Promise<void> {
+    const answer = await pending?.();
+    if (answer === undefined || answer.ok) return;
+    if (answer.error.code !== FailureCode.sessionExpired) return;
+    this.model = {
+      ...this.model,
+      signIn: { text: this.texts['result.session-expired'], label: this.texts['result.sign-in'] },
+    };
+    this.view?.show(this.model);
   }
 
   private present(result: Result<MoveResult<TCell, TCoord, TView>>): void {
     this.model = result.ok
-      ? this.modelOf(result.value)
+      ? { ...this.modelOf(result.value), ...this.signInOf(this.model) }
       : { ...this.model, error: this.errorText(result.error) };
     this.view?.show(this.model);
   }
@@ -144,7 +320,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView>
   ): GameViewModel<TCoord, TCellView, TPayloadView> {
     return {
       ...this.labels(),
-      score: numberOf(response.score),
+      score: valueOf(response.score),
       outcome: this.outcomeText(response.outcome),
       cells: [
         ...response.cells.map(([at, cell]) => [at, this.mapper.toView(cell)] as const),
@@ -155,7 +331,15 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView>
         ? {}
         : { time: { label: this.texts['play.time'], value: clockText(response.elapsedMs) } }),
       ...this.historyOf(response),
+      ...(response.offersToContinue === undefined ? {} : { offersToContinue: true }),
     };
+  }
+
+  // The request to sign in of `model`, which a later answer keeps.
+  private signInOf(
+    model: GameViewModel<TCoord, TCellView, TPayloadView>,
+  ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'signIn'> {
+    return model.signIn === undefined ? {} : { signIn: model.signIn };
   }
 
   // The undo and the redo of a variant with undo, and nothing for a variant with no undo.
@@ -188,28 +372,19 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView>
   }
 
   private errorText(error: UseCaseError): string {
-    const found = ERROR_TEXTS.find(([code]) => code === error.code);
-    return this.texts[found === undefined ? 'play.error' : found[1]];
+    return this.texts[ERROR_TEXTS[error.code]];
   }
 }
 
-// A value object of the engine that delivers one number, such as `Score` and `ElapsedTime`.
-type DeliversNumber = { deliverTo(receiver: { receive(value: number): void }): void };
-
-// The number of a score or of a time. The presenter is an adapter of the edge, so it receives
-// the value through `deliverTo()` (rule R-no-delivery-call).
-function numberOf(source: DeliversNumber): number {
-  let value = 0;
-  source.deliverTo({
-    receive: (delivered) => {
-      value = delivered;
-    },
-  });
-  return value;
+// The request that names the level `levelId`, or no level.
+function requestOf(levelId: LevelId | undefined): { readonly levelId?: LevelId } {
+  return levelId === undefined ? {} : { levelId };
 }
 
-// A time in milliseconds as whole minutes and seconds, such as `1:05`.
-function clockText(elapsed: DeliversNumber): string {
-  const seconds = Math.floor(numberOf(elapsed) / 1000);
+// A time in milliseconds as whole minutes and seconds, such as `1:05`. The presenter is an
+// adapter of the edge, so it receives the number with `valueOf()` (rule R-no-delivery-call).
+// `LeaderboardPresenter` shows the time of a board row with it too (#47).
+export function clockText(elapsed: Delivers<number>): string {
+  const seconds = Math.floor(valueOf(elapsed) / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }

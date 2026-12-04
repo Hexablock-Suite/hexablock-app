@@ -1,0 +1,109 @@
+import type { MoveResult } from '../../../../src/application/game/move-result';
+import type { Result } from '../../../../src/application/result';
+import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
+import type { ColorStack } from '../../../../src/domain/variants/hexa-sort/color-stack';
+import type { SortView } from '../../../../src/domain/variants/hexa-sort/sort-state';
+import { GameLevelRepositoryDouble } from '../../doubles/game-level-repository-double';
+import { ManualClock } from '../../engine/manual-clock';
+import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelFileMother, type FitFigure, type LevelFile } from '../../mothers/level-file-mother';
+import { LevelMother } from '../../mothers/level-mother';
+import { names } from '../../variants/hexa-sort/sort-game';
+import { sortViewData } from '../../variants/view-data';
+import { TestingApi } from '../testing-api';
+import { levelGameOver } from '../wiring/game-wiring';
+import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
+import { fitLevels, sortLevels } from './level-variants';
+
+type Started = MoveResult<unknown, unknown, unknown>;
+
+// The count of color runs of `stack`: a run is the top run of what stays when the runs above it
+// leave (D21).
+function runsOf(stack: ColorStack): number {
+  let runs = 0;
+  for (let rest = stack; !rest.isEmpty(); rest = rest.withoutTopRun()) runs += 1;
+  return runs;
+}
+
+// The Testing API of `StartGame` over a level repository double that holds one level file
+// (issues #496, #579 and #495). It runs the real `LevelGameFactories` and the real level builder
+// of the variant of the file.
+export class LevelFileStartTestingApi extends TestingApi<Started> {
+  private levelId = '';
+  private start: (() => Promise<Result<Started>>) | undefined;
+  private current: (() => unknown) | undefined;
+
+  // A `StartGame` of Hexa Fit on `figure` over a repository that holds the one level `file`.
+  givenAFitLevelFile(file: LevelFile, figure: FitFigure = LevelFileMother.hexFigure()): this {
+    const variant = fitLevels(figure.geometry, new ManualClock());
+    const { games, startGame } = levelGameOver({
+      gameId: GameIdMother.fit(),
+      registered: variant.factoryOf(levelDefinitionOf(figure.registered)),
+      levels: new GameLevelRepositoryDouble([file]),
+      levelVariant: variant,
+      topology: figure.topology,
+    });
+    this.levelId = file.levelId;
+    this.start = () => startGame.execute({ levelId: LevelMother.id(this.levelId) });
+    this.current = () => games.current();
+    return this;
+  }
+
+  // A `StartGame` of Hexa Sort on the hexagon over a repository that holds the one level `file`.
+  givenASortLevelFile(file: LevelFile): this {
+    const variant = sortLevels(new HexGeometry(), new ManualClock());
+    const { games, startGame } = levelGameOver({
+      gameId: GameIdMother.sort(),
+      registered: variant.factoryOf(levelDefinitionOf(LevelFileMother.sort01())),
+      levels: new GameLevelRepositoryDouble([file]),
+      levelVariant: variant,
+    });
+    this.levelId = file.levelId;
+    this.start = () => startGame.execute({ levelId: LevelMother.id(this.levelId) });
+    this.current = () => games.current();
+    return this;
+  }
+
+  whenTheLevelOfTheFileStarts(): Promise<this> {
+    return this.act(() => this.start!());
+  }
+
+  // The code and the text of the failed start, and whether a game runs after it.
+  thenTheStartFailsWithTheText(message: string): this {
+    const error = this.error();
+    expect({
+      code: error.code,
+      message: error.message,
+      running: this.current!() !== undefined,
+    }).toEqual({ code: 'start-failed', message, running: false });
+    return this;
+  }
+
+  thenTheTrayOffersThreeStacksOfAtMostRuns(most: number): this {
+    const runs = this.stacks().map(runsOf);
+    expect(runs).toHaveLength(3);
+    expect(Math.max(...runs)).toBeLessThanOrEqual(most);
+    return this;
+  }
+
+  thenTheTrayDiffersFromTheTrayOf(other: LevelFileStartTestingApi): this {
+    expect(this.trayColors()).not.toEqual(other.trayColors());
+    return this;
+  }
+
+  thenTheTrayHoldsEveryColor(colors: readonly string[]): this {
+    expect(new Set(this.trayColors().flat())).toEqual(new Set(colors));
+    return this;
+  }
+
+  private stacks(): ColorStack[] {
+    return sortViewData(this.value().payload as SortView).tray.flatMap((stack) =>
+      stack === undefined ? [] : [stack],
+    );
+  }
+
+  // The colors of each stack of the first tray, from the bottom tile up.
+  private trayColors(): string[][] {
+    return this.stacks().map((stack) => names(stack));
+  }
+}

@@ -4,14 +4,19 @@
     { "id": "engine", "title": "Engine", "layers": [1] },
     { "id": "variants", "title": "Variants", "layers": [1] },
     { "id": "usecases", "title": "Use cases", "layers": [2] },
-    { "id": "adapters", "title": "Adapters", "layers": [3, 4] }
+    { "id": "adapters", "title": "Adapters", "layers": [3] },
+    { "id": "infrastructure", "title": "Infrastructure", "layers": [4] }
   ],
   "folders": [
     { "path": "src/domain/engine/", "layer": 1, "part": "engine" },
+    { "path": "src/domain/shared/", "layer": 1, "part": "engine" },
+    { "path": "src/domain/progress/", "layer": 1, "part": "engine" },
+    { "path": "src/domain/achievements/", "layer": 1, "part": "engine" },
     { "path": "src/domain/variants/", "layer": 1, "part": "variants" },
     { "path": "src/application/", "layer": 2, "part": "usecases" },
     { "path": "src/adapters/", "layer": 3, "part": "adapters" },
-    { "path": "src/infrastructure/", "layer": 4, "part": "adapters" }
+    { "path": "src/infrastructure/", "layer": 4, "part": "infrastructure" },
+    { "path": "app/", "layer": 4, "part": "infrastructure" }
   ],
   "views": {
     "overview-engine": "engine",
@@ -30,7 +35,6 @@
     "Board->GridTopology": "Strategy",
     "GamePresenter->StateMapper": "Strategy",
     "ScoringDecorator->IScoringPolicy": "Decorator",
-    "ComboMultiplierDecorator->LinesScoring": "Decorator",
     "TimedRulesDecorator->IGameRules": "Decorator",
     "UseCaseAspect->UseCase": "Decorator",
     "GameEngine->MoveHistory": "Command",
@@ -42,8 +46,8 @@
     "BoardBuilder->GeometryFactory": "Abstract Factory",
     "LinesFactory->GeometryFactory": "Abstract Factory",
     "GameEngine->GamePhase": "State",
-    "GameEngine->BoardState": "Aggregate",
-    "GameEngine->LevelTimer": "Aggregate"
+    "GameEngine->BoardState": "Facade",
+    "GameEngine->ITimed": "Facade"
   },
   "stereotypeFor": {},
   "staleMembers": [
@@ -52,7 +56,6 @@
     { "type": "SortRules", "member": "pieces", "equivalent": ["SortState.source"] },
     { "type": "Slide", "member": "direction", "equivalent": ["Slide.axis", "Slide.toward"] },
     { "type": "SortLevel", "member": "board", "equivalent": ["SortLevel.size"] },
-    { "type": "SortLevel", "member": "goals", "equivalent": ["SortLevel.goalsNeeded"] },
-    { "type": "SortState", "member": "tray", "equivalent": ["SortState.offered"] }
+    { "type": "SortLevel", "member": "goals", "equivalent": ["SortLevel.goalsNeeded"] }
   ]
 }

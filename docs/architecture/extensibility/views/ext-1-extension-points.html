@@ -63,7 +63,7 @@
       <p class="eyebrow">Extensibility diagram · View 1 · Statement §4.3</p>
       <h1>The engine in the center and the interfaces a fifth variant implements</h1>
       <svg
-        viewBox="0 0 1040 1740"
+        viewBox="0 0 1040 1734"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ext-1-extension-points-title ext-1-extension-points-desc"
@@ -84,9 +84,8 @@
           IScoringPolicy, one line per kind for every variant. No line touches a frame or a package.
           GameEngine keeps its IGameRules as rules and its IScoringPolicy as scoring: two uses with
           the attribute name and its multiplicity. No box carries a role label of a pattern: a
-          footnote names the pattern of each extension point. «Sprint N» marks the planned classes
-          and members that the code does not have yet, with the docs/ROADMAP.md sprint of the
-          requirement that each one serves.
+          footnote names the pattern of each extension point. Since issue 530 createPieceSource()
+          and createInitialState() take the RandomDraw of the game, and a game adds one MoveCodec.
         </desc>
         <defs>
           <marker
@@ -446,7 +445,6 @@
           font-family="'IBM Plex Mono', monospace"
         >
           LinesCellRenderer
-          <tspan data-requirement="APP-FR-01" fill="#5b6873" font-size="8">«Sprint 3»</tspan>
         </text>
         <text
           x="60"
@@ -456,7 +454,6 @@
           font-family="'IBM Plex Mono', monospace"
         >
           SortCellRenderer
-          <tspan data-requirement="APP-FR-01" fill="#5b6873" font-size="8">«Sprint 3»</tspan>
         </text>
         <!-- Class: CellRenderer (interface; the footnote names its pattern, decision 23) -->
         <rect
@@ -594,7 +591,7 @@
           font-size="9.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          BoardOnlyControls: the default
+          LinesControls, SortControls
         </text>
         <!-- Class: MoveControls (interface; the footnote names its pattern, decision 23) -->
         <rect
@@ -630,9 +627,9 @@
           MoveControls
         </text>
         <rect
-          x="592"
+          x="584"
           y="144"
-          width="108"
+          width="116"
           height="30"
           rx="2"
           fill="#ffffff"
@@ -641,7 +638,7 @@
           stroke-dasharray="4,3"
         />
         <text
-          x="646.0"
+          x="642.0"
           y="156"
           fill="#5b6873"
           font-size="8.5"
@@ -651,14 +648,14 @@
           TCoord, TCellView,
         </text>
         <text
-          x="646.0"
+          x="642.0"
           y="168"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          TPayloadView, TMove
+          TPayloadView, TIntent
         </text>
         <!-- Declared extension, no class yet: FillControls -->
         <rect x="704" y="160" width="240" height="56" rx="6" fill="#cfdcf3" />
@@ -743,7 +740,6 @@
           font-family="'IBM Plex Mono', monospace"
         >
           LinesStateMapper
-          <tspan data-requirement="APP-FR-01" fill="#5b6873" font-size="8">«Sprint 3»</tspan>
         </text>
         <text
           x="60"
@@ -753,7 +749,6 @@
           font-family="'IBM Plex Mono', monospace"
         >
           SortStateMapper
-          <tspan data-requirement="APP-FR-01" fill="#5b6873" font-size="8">«Sprint 3»</tspan>
         </text>
         <!-- Class: StateMapper (interface; the footnote names its pattern, decision 23) -->
         <rect
@@ -950,8 +945,16 @@
         <text x="424" y="562" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           Resolution
         </text>
-        <text x="408" y="578" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + evaluate(state: TState): Outcome
+        <text
+          x="408"
+          y="578"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          textLength="232"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          + validMoves(state: TState): Iterable&lt;TMove&gt;
         </text>
         <rect
           x="572"
@@ -1077,7 +1080,7 @@
           + createRules(): IGameRules
         </text>
         <text x="80" y="712" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createPieceSource(): IPieceSource [0..1]
+          + createPieceSource(draw): IPieceSource [0..1]
         </text>
         <text x="80" y="728" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createScoring(): IScoringPolicy
@@ -1095,7 +1098,7 @@
           + createInitialState(matchId: MatchId, stateId:
         </text>
         <text x="88" y="808" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GameStateId, boardId: BoardId): TState
+          GameStateId, boardId: BoardId, draw): TState
         </text>
         <text x="80" y="824" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createHistory(): MoveHistory [0..1]
@@ -1165,10 +1168,10 @@
           - scoring: IScoringPolicy
         </text>
         <text x="408" y="730" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - history: MoveHistory [0..1]
+          - history: IUndoable [0..1]
         </text>
         <text x="408" y="746" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + play(move: TMove): Outcome
+          + tryPlay(move: TMove): Resolution
         </text>
         <text x="408" y="762" fill="#7d8a94" font-size="9" font-family="'IBM Plex Mono', monospace">
           knows no variant
@@ -1199,7 +1202,7 @@
           x="720"
           y="632"
           width="256"
-          height="136"
+          height="144"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1232,12 +1235,15 @@
           + hasNext(): boolean
         </text>
         <text x="736" y="714" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + take(): PieceDraw&lt;TPiece&gt;
+          + nextPiece(): TPiece
         </text>
-        <text x="736" y="730" fill="#7d8a94" font-size="9" font-family="'IBM Plex Mono', monospace">
-          SeededPieceSource or
+        <text x="736" y="730" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + afterDraw(): IPieceSource&lt;TPiece&gt;
         </text>
         <text x="736" y="746" fill="#7d8a94" font-size="9" font-family="'IBM Plex Mono', monospace">
+          SeededPieceSource or
+        </text>
+        <text x="736" y="762" fill="#7d8a94" font-size="9" font-family="'IBM Plex Mono', monospace">
           FixedListPieceSource
         </text>
         <rect
@@ -1300,10 +1306,10 @@
           + withTopology(topology: TopologyId): ILevelBuilder
         </text>
         <text x="80" y="930" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + withSection(section: unknown): ILevelBuilder
-        </text>
-        <text x="80" y="946" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           + build(): TLevel
+        </text>
+        <text x="80" y="946" fill="#7d8a94" font-size="9" font-family="'IBM Plex Mono', monospace">
+          each builder adds a step per part (#525)
         </text>
         <text x="80" y="962" fill="#7d8a94" font-size="9" font-family="'IBM Plex Mono', monospace">
           only variants with levels
@@ -1422,7 +1428,7 @@
           progress: GameProgress): void
         </text>
         <text x="696" y="946" fill="#7d8a94" font-size="9" font-family="'IBM Plex Mono', monospace">
-          HighScoreProgress; LevelProgress takes ILevelStars
+          HighScoreProgress; LevelProgress + star rule
         </text>
         <!-- Row 4: the optional capability interfaces -->
         <!-- Class: IUndoable (interface) -->
@@ -1693,7 +1699,7 @@
           font-size="9.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          LineCleared
+          LinesCleared
         </text>
         <text
           x="80"
@@ -1935,7 +1941,7 @@
           font-size="9.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          StackMerged
+          StackCleared
         </text>
         <rect
           x="620"
@@ -2039,15 +2045,6 @@
           font-family="'IBM Plex Mono', monospace"
         >
           TileMerged
-        </text>
-        <text
-          x="632"
-          y="1386"
-          fill="#17212a"
-          font-size="9.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          TargetReached
         </text>
         <rect x="804" y="1196" width="64" height="16" rx="2" fill="#f9f4dc" />
         <rect x="804" y="1210" width="168" height="198" rx="4" fill="#f9f4dc" />
@@ -2206,6 +2203,16 @@
         </text>
         <text
           x="24"
+          y="1604"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A game also adds one MoveCodec in layer 3 for its saved game, and a section reader when it
+          has levels (#525). Its factory takes each game from one RandomDraw (#530, #531).
+        </text>
+        <text
+          x="24"
           y="1476"
           fill="#5b6873"
           font-size="11"
@@ -2295,15 +2302,15 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1612"
+          y1="1628"
           x2="1016"
-          y2="1612"
+          y2="1628"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1630"
+          y="1646"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2313,9 +2320,9 @@
         </text>
         <line
           x1="24"
-          y1="1652"
+          y1="1668"
           x2="52"
-          y2="1652"
+          y2="1668"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -2323,7 +2330,7 @@
         />
         <text
           x="60"
-          y="1656"
+          y="1672"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2332,16 +2339,16 @@
         </text>
         <line
           x1="144"
-          y1="1652"
+          y1="1668"
           x2="172"
-          y2="1652"
+          y2="1668"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ext1-open)"
         />
         <text
           x="180"
-          y="1656"
+          y="1672"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2350,16 +2357,16 @@
         </text>
         <line
           x1="424"
-          y1="1652"
+          y1="1668"
           x2="452"
-          y2="1652"
+          y2="1668"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#ext1-triangle)"
         />
         <text
           x="460"
-          y="1656"
+          y="1672"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2368,7 +2375,7 @@
         </text>
         <rect
           x="520"
-          y="1690"
+          y="1706"
           width="12"
           height="5"
           rx="1"
@@ -2378,7 +2385,7 @@
         />
         <rect
           x="520"
-          y="1694"
+          y="1710"
           width="28"
           height="12"
           rx="2"
@@ -2388,7 +2395,7 @@
         />
         <text
           x="556"
-          y="1703"
+          y="1719"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2397,7 +2404,7 @@
         </text>
         <rect
           x="776"
-          y="1694"
+          y="1710"
           width="28"
           height="12"
           rx="2"
@@ -2407,7 +2414,7 @@
         />
         <text
           x="812"
-          y="1703"
+          y="1719"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2416,7 +2423,7 @@
         </text>
         <rect
           x="24"
-          y="1670"
+          y="1686"
           width="28"
           height="12"
           rx="2"
@@ -2426,7 +2433,7 @@
         />
         <text
           x="60"
-          y="1679"
+          y="1695"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2435,7 +2442,7 @@
         </text>
         <rect
           x="264"
-          y="1670"
+          y="1686"
           width="28"
           height="12"
           rx="2"
@@ -2445,7 +2452,7 @@
         />
         <text
           x="300"
-          y="1679"
+          y="1695"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2454,7 +2461,7 @@
         </text>
         <rect
           x="520"
-          y="1670"
+          y="1686"
           width="28"
           height="12"
           rx="2"
@@ -2464,7 +2471,7 @@
         />
         <text
           x="556"
-          y="1679"
+          y="1695"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2473,7 +2480,7 @@
         </text>
         <rect
           x="776"
-          y="1670"
+          y="1686"
           width="28"
           height="12"
           rx="2"
@@ -2484,7 +2491,7 @@
         />
         <text
           x="812"
-          y="1679"
+          y="1695"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2493,7 +2500,7 @@
         </text>
         <rect
           x="24"
-          y="1694"
+          y="1710"
           width="28"
           height="12"
           rx="2"
@@ -2504,7 +2511,7 @@
         />
         <text
           x="60"
-          y="1703"
+          y="1719"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2513,7 +2520,7 @@
         </text>
         <rect
           x="264"
-          y="1694"
+          y="1710"
           width="28"
           height="12"
           rx="2"
@@ -2524,31 +2531,12 @@
         />
         <text
           x="300"
-          y="1703"
+          y="1719"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Dashed box · declared, no class yet
-        </text>
-        <text
-          x="24"
-          y="1724"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          «Sprint N»
-        </text>
-        <text
-          x="92"
-          y="1724"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
-          it serves · a planned class carries it once, for its members and arrows
         </text>
       </svg>
     </div>

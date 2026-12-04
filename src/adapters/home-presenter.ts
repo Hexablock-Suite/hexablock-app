@@ -1,6 +1,11 @@
-import { GameId } from '../domain/engine/game-id';
-import type { TopologyId } from '../domain/engine/geometry-factory';
-import type { TextKey, Texts } from './texts/text-catalog';
+import { LANGUAGES, type Settings } from '../application/ports/settings';
+import type { LoadProgressRequest } from '../application/progress/load-progress';
+import type { ProgressSummary } from '../application/progress/progress-summary';
+import type { UseCase } from '../application/use-case';
+import { GameId } from '../domain/shared/game-id';
+import type { TopologyId } from '../domain/shared/topology-id';
+import { valueOf } from './delivered';
+import { languageOf, type TextKey, type Texts } from './texts/text-catalog';
 
 // One board figure of the figure selector (#171).
 export interface FigureChoice {
@@ -10,7 +15,22 @@ export interface FigureChoice {
   readonly name: string;
 }
 
-// The view model of the home screen (MVP, layers.md). It holds plain texts only.
+// One language of the language control (#163).
+export interface LanguageChoice {
+  // The text of the language, for example `en`. The screen gives it back on a choice.
+  readonly id: string;
+  readonly name: string;
+  // Whether the settings in use hold this language.
+  readonly chosen: boolean;
+}
+
+// What the language control needs (#163): the settings in use and `UpdateSettings`.
+export interface LanguageControl {
+  readonly settings: Settings;
+  readonly updateSettings: UseCase<Settings, Settings>;
+}
+
+// The view model of the home screen (MVP, layers.md). It holds plain texts and flags only.
 export interface HomeViewModel {
   // The name of the suite. The screen gives it to its logo as the accessible name.
   readonly title: string;
@@ -21,10 +41,16 @@ export interface HomeViewModel {
   readonly play: string;
   // The label of the button that opens the achievements screen (#188).
   readonly achievements: string;
+  // The label of the button that opens the account screen (#45).
+  readonly account: string;
   // The label of the figure selector.
   readonly figure: string;
   // The board figures of the composition root, in its order. The first one is the default.
   readonly figures: readonly FigureChoice[];
+  // The label of the language control (#163).
+  readonly language: string;
+  // The languages of the app. A presenter with no language control gives none.
+  readonly languages: readonly LanguageChoice[];
 }
 
 // One game of the game selector map.
@@ -34,6 +60,9 @@ export interface GameChoice {
   readonly name: string;
   // The place of the game on the map, for example «Estación Línea».
   readonly place: string;
+  // The saved high score of the game as one text, for example «Récord 36» (#181).
+  // It exists only when the saved progress of the game keeps a high score.
+  readonly highScore?: string;
 }
 
 // The view model of the game selector map.
@@ -41,6 +70,8 @@ export interface GameSelectorViewModel {
   readonly title: string;
   // The label of the button that goes back to the home screen.
   readonly back: string;
+  // The label of the button of each world that opens the global leaderboard of its game (#47).
+  readonly leaderboard: string;
   // The registered games, in the order of the registry.
   readonly games: readonly GameChoice[];
 }
@@ -48,22 +79,81 @@ export interface GameSelectorViewModel {
 // The key of the name of a game in the text catalog: `game.<id>.name`.
 const GAME_NAME = /^game\.([a-z0-9-]+)\.name$/;
 
+// The view of MVP: the game selector map, which shows each new view model (#519).
+export interface GameSelectorView {
+  show(model: GameSelectorViewModel): void;
+}
+
 // The presenter of the home screen and of the game selector map (MVP, issue #169).
 // It lives in layer 3 and imports no React. A route gives it the ids of the registered games,
-// the board figures of the composition root (#171) and the texts of one language,
-// so a test builds it without a screen.
+// the board figures of the composition root (#171), the texts of one language and, since #181,
+// the saved progress of each game, so a test builds it without a screen.
 // The selector lists the games in the order of the registry. So a fifth variant adds one entry
 // to the registry and its texts to the catalog, and this presenter does not change.
 // `GameId` keeps its text private. The presenter finds the texts of a game with `GameId.equals()`:
 // it compares the id of each game that the catalog names with the registered id.
 // `TopologyId` delivers its text to a receiver (issue #237). A presenter is an adapter of the
 // edge, so it takes that text as the id of a figure and finds its name under `figure.<id>`.
+// When the map opens, `onOpen()` calls `LoadProgress` through the `UseCase` input port
+// (decision 9) once for each registered game (#181, #519). It reads only the plain
+// `ProgressSummary` of each game. The choice of a game whose summary has a high score also
+// carries the record text: the presenter reads the `Score` through `deliverTo()`, the one exit
+// of a value (rule R-no-delivery-call), and composes it with the `map.highScore` text of the
+// catalog. A failed `Result` never throws (decision 28): the game of a failed load shows no
+// record, because the `LoggingAspect` of the root already logged the failure.
+// A view attaches to see each new view model of the map. It sees the current one at once.
+// The home screen holds the language control (#163). `onChooseLanguage()` saves the choice
+// through `UpdateSettings`. The presenter keeps its texts: the composition root gives the texts
+// of the saved language to each presenter that it creates next.
 export class HomePresenter {
+  // The read record of each game whose load succeeded, after `onOpen()`.
+  private summaries: readonly (readonly [GameId, ProgressSummary])[] = [];
+  private view: GameSelectorView | undefined;
+
   constructor(
     private readonly games: readonly GameId[],
     private readonly figures: readonly TopologyId[],
     private readonly texts: Texts,
+    private readonly loadProgress?: UseCase<LoadProgressRequest, ProgressSummary | undefined>,
+    private readonly languageControl?: LanguageControl,
   ) {}
+
+  // Saves the settings in use with the language `id` through `UpdateSettings`. The muted flag
+  // does not change. A failed save changes nothing, and the `LoggingAspect` of the root logs it.
+  // A presenter with no language control saves nothing.
+  // A text that names no language rejects with a RangeError.
+  async onChooseLanguage(id: string): Promise<void> {
+    const language = LANGUAGES.find((known) => known === id);
+    if (language === undefined) throw new RangeError('The app has no language with this id.');
+    const control = this.languageControl;
+    if (control === undefined) return;
+    await control.updateSettings.execute(control.settings.withLanguage(language));
+  }
+
+  // The view sees the current view model of the map at once, and each later one.
+  attach(view: GameSelectorView): void {
+    this.view = view;
+    view.show(this.gameSelector());
+  }
+
+  // The view sees no later view model.
+  detach(): void {
+    this.view = undefined;
+  }
+
+  // Reads the saved progress of each registered game through `LoadProgress`. The view then sees
+  // the map with the record of each game. A presenter with no `LoadProgress` reads nothing.
+  async onOpen(): Promise<void> {
+    const load = this.loadProgress;
+    if (load === undefined) return;
+    const answers = await Promise.all(
+      this.games.map(async (gameId) => [gameId, await load.execute({ gameId })] as const),
+    );
+    this.summaries = answers.flatMap(([gameId, result]) =>
+      result.ok && result.value !== undefined ? [[gameId, result.value] as const] : [],
+    );
+    this.view?.show(this.gameSelector());
+  }
 
   // A figure that the catalog does not name throws a RangeError.
   home(): HomeViewModel {
@@ -73,8 +163,11 @@ export class HomePresenter {
       suite: this.texts['home.suite'],
       play: this.texts['home.play'],
       achievements: this.texts['home.achievements'],
+      account: this.texts['home.account'],
       figure: this.texts['home.figure'],
       figures: this.figures.map((figure) => this.figureChoiceOf(figure)),
+      language: this.texts['home.language'],
+      languages: this.languageChoices(),
     };
   }
 
@@ -83,24 +176,42 @@ export class HomePresenter {
     return {
       title: this.texts['map.title'],
       back: this.texts['map.back'],
+      leaderboard: this.texts['leaderboard.open'],
       games: this.games.map((gameId) => this.choiceOf(gameId)),
     };
   }
 
   private figureChoiceOf(figure: TopologyId): FigureChoice {
-    let id = '';
-    figure.deliverTo({
-      receive: (text) => {
-        id = text;
-      },
-    });
+    const id = valueOf(figure);
     return { id, name: this.text(`figure.${id}`) };
+  }
+
+  private languageChoices(): LanguageChoice[] {
+    if (this.languageControl === undefined) return [];
+    const current = languageOf(this.languageControl.settings);
+    return LANGUAGES.map((id) => ({
+      id,
+      name: this.text(`language.${id}`),
+      chosen: id === current,
+    }));
   }
 
   private choiceOf(gameId: GameId): GameChoice {
     const id = this.namedIds().find((candidate) => GameId.of(candidate).equals(gameId));
     if (id === undefined) throw new RangeError('The text catalog names no game with this id.');
-    return { id, name: this.text(`game.${id}.name`), place: this.text(`game.${id}.place`) };
+    const choice = { id, name: this.text(`game.${id}.name`), place: this.text(`game.${id}.place`) };
+    const highScore = this.highScoreText(gameId);
+    return highScore === undefined ? choice : { ...choice, highScore };
+  }
+
+  // The record text of the saved progress of `gameId`, or `undefined` when the game has no
+  // read record or its record has no high score. The presenter is an adapter of the edge,
+  // so it receives the score with `valueOf()` of `delivered.ts`, which calls `deliverTo()`
+  // (rule R-no-delivery-call, issue #408).
+  private highScoreText(gameId: GameId): string | undefined {
+    const highScore = this.summaries.find(([game]) => game.equals(gameId))?.[1].highScore;
+    if (highScore === undefined) return undefined;
+    return `${this.text('map.highScore')} ${valueOf(highScore)}`;
   }
 
   // The id of each game that the catalog names, from its keys `game.<id>.name`.

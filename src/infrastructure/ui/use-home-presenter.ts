@@ -1,44 +1,60 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 
-import { HomePresenter } from '../../adapters/home-presenter';
-import { DEFAULT_LANGUAGE, textCatalog } from '../../adapters/texts/text-catalog';
-import { GameId } from '../../domain/engine/game-id';
-import { TopologyId } from '../../domain/engine/geometry-factory';
-import type { CellShape } from '../board/board-layout';
-import { CompositionRoot } from '../composition-root';
-import { useCompositionRoot } from '../composition-root-provider';
+import type {
+  GameSelectorViewModel,
+  HomePresenter,
+  HomeViewModel,
+} from '../../adapters/home-presenter';
+import { GameId } from '../../domain/shared/game-id';
+import { TopologyId } from '../../domain/shared/topology-id';
+import type { CellShape } from '../../adapters/board/board-layout';
+import { useScreenServices } from './screen-services';
 import type { WorldTone } from './theme';
 
-// The presenter of the home screen and of the game selector map (#169).
-// It takes the ids of the registered games from the game registry of the board figure `figure`,
-// by default the hexagon, and the board figures of the composition root (#171).
-// So a fifth variant adds one registry entry and the selector shows it.
-// The screens show the default language until the player can choose one (#163).
+// The presenter of the home screen (#169), from the composition root (#411). It holds the ids of
+// the registered games of the board figure `figure`, by default the hexagon, and the board
+// figures of the root (#171). The home screen and the routes read the names of the games and
+// of the figures from it. So a fifth variant adds one registry entry and the selector shows it.
 export function useHomePresenter(figure: TopologyId = TopologyId.hex): HomePresenter {
-  return homePresenterOf(useCompositionRoot(), figure);
+  return useScreenServices().homePresenter(figure);
 }
 
-// The ids of the games of every board figure, in the order of the figures and of the registry.
-// Each id comes once. The web export renders one page of the game route for each id (#287),
-// so a reload of a game screen in the browser finds its page. The export runs it in Node
-// at build time, outside the root layout, so it builds its own composition root.
-export function gameRouteIds(): string[] {
-  const root = new CompositionRoot();
-  const ids = root.figures().flatMap((figure) =>
-    homePresenterOf(root, figure)
-      .gameSelector()
-      .games.map(({ id }) => id),
-  );
-  return [...new Set(ids)];
+// The home screen with its language control (#163): its view model and the choice of a language.
+// The hook keeps the `HomePresenter` in React state. After a choice it asks the root for a new
+// presenter, which holds the texts of the settings in use, so the home screen redraws.
+// The other screens create their presenter when they open.
+export function useHomeScreen(): {
+  readonly view: HomeViewModel;
+  readonly chooseLanguage: (id: string) => void;
+} {
+  const services = useScreenServices();
+  const [presenter, setPresenter] = useState(() => services.homePresenter(TopologyId.hex));
+  return {
+    view: presenter.home(),
+    chooseLanguage: (id) => {
+      void presenter
+        .onChooseLanguage(id)
+        .then(() => setPresenter(services.homePresenter(TopologyId.hex)));
+    },
+  };
 }
 
-// The home presenter over the registry of the board figure `figure` of the root `root`.
-function homePresenterOf(root: CompositionRoot, figure: TopologyId): HomePresenter {
-  return new HomePresenter(
-    root.registry(figure).gameIds(),
-    root.figures(),
-    textCatalog[DEFAULT_LANGUAGE],
-  );
+// The view model of the game selector map of the board figure `figure` (#169, #181).
+// The hook keeps the `HomePresenter` that the root builds in React state for the life of the
+// screen, and no other state (#411, #519). The presenter reads the saved progress of each game
+// through the one `LoadProgress` of the root when the map opens. The screen renders before the
+// progress arrives and re-renders with the record of each game.
+export function useGameSelector(figure: TopologyId): GameSelectorViewModel {
+  const services = useScreenServices();
+  const [presenter] = useState(() => services.homePresenter(figure));
+  const [model, setModel] = useState(() => presenter.gameSelector());
+  useEffect(() => {
+    presenter.attach({ show: setModel });
+    void presenter.onOpen();
+    return () => presenter.detach();
+  }, [presenter]);
+  return model;
 }
 
 // The world colors of each game on the map of the board figure `figure` (#298), from the entry
@@ -46,8 +62,18 @@ function homePresenterOf(root: CompositionRoot, figure: TopologyId): HomePresent
 // The presenter takes its ids from the same registry, so each id has an entry.
 // An id that the registry does not hold throws a RangeError.
 export function useGameTones(figure: TopologyId): (gameId: string) => WorldTone {
-  const registry = useCompositionRoot().registry(figure);
-  return (gameId) => registry.gameOf(GameId.of(gameId)).tone;
+  const services = useScreenServices();
+  return (gameId) => services.gameTone(figure, GameId.of(gameId));
+}
+
+// Whether each game on the map of the board figure `figure` has levels (#173), from the entry
+// of the game in the registry of that figure. The map opens the level selector of a game with
+// levels, Fit and Sort, and the game route of a game with none, Lines and Merge. The map passes
+// the `id` of a `GameChoice`, so no screen branches on the game id.
+// An id that the registry does not hold throws a RangeError.
+export function useGameLevels(figure: TopologyId): (gameId: string) => boolean {
+  const services = useScreenServices();
+  return (gameId) => services.hasLevels(figure, GameId.of(gameId));
 }
 
 // The shape of a board figure for a stone or a glyph (#297), from the composition root.
@@ -55,8 +81,8 @@ export function useGameTones(figure: TopologyId): (gameId: string) => WorldTone 
 // and the size of the longer side of the shape. So no screen branches on the figure.
 // A text that names no figure of the root throws a RangeError.
 export function useFigureShapes(): (figure: string, size: number) => CellShape {
-  const root = useCompositionRoot();
-  return (figure, size) => root.figureShape(TopologyId.of(figure), size);
+  const services = useScreenServices();
+  return (figure, size) => services.figureShape(TopologyId.of(figure), size);
 }
 
 // The board figure of a route (#171): its `TopologyId`, and its text for the next route.

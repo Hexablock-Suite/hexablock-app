@@ -72,11 +72,11 @@
         <title id="board-title">HexaBlock board and pieces · UML class diagram</title>
         <desc id="board-desc">
           Class diagram of layer 1 showing Board, generic over the cell, the coordinate and the axis
-          class, keeping one BoardSpace entity for each written coordinate, using its BoardShape and
-          taking its geometry from the GridTopology strategy, the ShapeNode composite of CellNode
-          leaves and ShapeGroup children, and Piece using a ShapeNode as a prototype that clones
-          itself. Board is an entity: its BoardId is its identity, and equals() compares two boards
-          by it. Board, BoardShape and Piece keep their fields private: a reader asks an operation.
+          class, keeping one BoardSpace for each written coordinate, using its BoardShape and taking
+          its geometry from the GridTopology strategy, the ShapeNode composite of CellNode leaves
+          and ShapeGroup children, and Piece using a ShapeNode as its shape. Board has its own
+          identity, its BoardId, and equals() compares two boards by it. Board, BoardShape and Piece
+          keep their fields private: a reader asks an operation.
         </desc>
         <defs>
           <marker
@@ -187,29 +187,6 @@
         </text>
 
         <rect
-          x="560"
-          y="572"
-          width="406"
-          height="256"
-          rx="8"
-          fill="none"
-          stroke="rgba(91,104,115,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
-        />
-        <text
-          x="572"
-          y="588"
-          fill="#5b6873"
-          font-size="8"
-          font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.14em"
-        >
-          PROTOTYPE · §3.3 · D3
-        </text>
-
-        <rect
           x="72"
           y="836"
           width="916"
@@ -272,7 +249,7 @@
         <!-- Piece keeps the ShapeNode it receives as shape: use with role and multiplicity (decision 23) -->
         <line
           x1="600"
-          y1="816"
+          y1="800"
           x2="600"
           y2="864"
           stroke-width="1"
@@ -447,7 +424,7 @@
         >
           1
         </text>
-        <!-- Class: Board (focal, entity inside the state; Iterator and Prototype: the frame names them, decision 23) -->
+        <!-- Class: Board (focal, a part of the state; Iterator and Prototype: the frame names them, decision 23) -->
         <rect
           x="72"
           y="92"
@@ -464,18 +441,7 @@
         <line x1="72" y1="196" x2="448" y2="196" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text
           x="260"
-          y="110"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «entity»
-        </text>
-        <text
-          x="260"
-          y="128"
+          y="121"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -551,7 +517,7 @@
           + clone(): Board&lt;TCell, TCoord, TAxis&gt;
         </text>
         <text x="88" y="516" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + equals(other: Board&lt;TCell, TCoord, TAxis&gt;): boolean
+          + equals(other: ReadonlyBoard&lt;TCell, TCoord, TAxis&gt;): boolean
         </text>
 
         <!-- Class: GridTopology (interface of the Strategy: only «interface», decision 23) -->
@@ -559,7 +525,7 @@
           x="664"
           y="92"
           width="320"
-          height="256"
+          height="240"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -598,30 +564,27 @@
           + neighbors(c: TCoord): TCoord[]
         </text>
         <text x="680" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + directions(): TDirection[]
-        </text>
-        <text x="680" y="228" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + axes(): TAxis[]
         </text>
-        <text x="680" y="244" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="680" y="228" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + rotate(c: TCoord, turns: Turns): TCoord
         </text>
-        <text x="680" y="260" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="680" y="244" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + translate(c: TCoord, offset: TCoord): TCoord
         </text>
-        <text x="680" y="276" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="680" y="260" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + line(axis: TAxis, through: TCoord, contains:
         </text>
-        <text x="696" y="292" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="696" y="276" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           (c: TCoord) =&gt; boolean): Iterable&lt;TCoord&gt;
         </text>
-        <text x="680" y="308" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="680" y="292" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + ring(center: TCoord, radius: Radius):
         </text>
-        <text x="696" y="324" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="696" y="308" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Iterable&lt;TCoord&gt;
         </text>
-        <text x="680" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="680" y="324" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + region(size: RegionSize): BoardShape&lt;TCoord&gt;
         </text>
 
@@ -630,7 +593,7 @@
           x="72"
           y="572"
           width="360"
-          height="144"
+          height="128"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -677,38 +640,24 @@
           + coordinates(): TCoord[]
         </text>
         <text x="88" y="692" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + first(): TCoord
-        </text>
-        <text x="88" y="708" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + keys(topology: { key(c: TCoord): CoordKey }): CoordKey[]
         </text>
 
-        <!-- Class: BoardSpace (entity) -->
+        <!-- Class: BoardSpace -->
         <rect
           x="72"
-          y="720"
+          y="708"
           width="484"
-          height="112"
+          height="124"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="72" y1="756" x2="556" y2="756" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="72" y1="744" x2="556" y2="744" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="314"
-          y="734"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «entity»
-        </text>
-        <text
-          x="314"
-          y="750"
+          y="731"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -719,14 +668,23 @@
         </text>
         <text
           x="88"
+          y="756"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + free(at: TCoord, topology: { key(c: TCoord): CoordKey }):
+        </text>
+        <text
+          x="99"
           y="768"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          + free(at: TCoord, topology: { key(c: TCoord): CoordKey }): BoardSpace&lt;TCell,
-          TCoord&gt;
+          BoardSpace&lt;TCell, TCoord&gt;
         </text>
         <text x="88" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: BoardSpace&lt;TCell, TCoord&gt;): boolean
@@ -744,12 +702,12 @@
           + clone(): BoardSpace&lt;TCell, TCoord&gt;
         </text>
 
-        <!-- Class: Piece (value object; a piece of the Prototype pattern: the frame names it, decision 23) -->
+        <!-- Class: Piece (value object) -->
         <rect
           x="576"
           y="600"
           width="370"
-          height="216"
+          height="200"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -802,9 +760,6 @@
         </text>
         <text x="592" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + occupant(): TCell
-        </text>
-        <text x="592" y="804" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + clone(): Piece&lt;TCell, TCoord&gt;
         </text>
 
         <!-- Class: ShapeNode (interface of the Composite: only «interface», decision 23) -->
@@ -968,7 +923,7 @@
           x="820"
           y="68"
           width="176"
-          height="30"
+          height="18"
           rx="2"
           fill="#ffffff"
           stroke="#5b6873"
@@ -983,17 +938,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          TCoord, TAxis extends GridAxis,
-        </text>
-        <text
-          x="908"
-          y="91"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-        >
-          TDirection extends GridDirection
+          TCoord, TAxis extends GridAxis
         </text>
         <rect
           x="396"
@@ -1108,7 +1053,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Board, Piece and BoardState implement Cloneable&lt;T&gt;: clone() copies the state for the
+          Board and BoardState implement Cloneable&lt;T&gt;: clone() copies the state for the
           scoring policy and the rollback of a turn. The undo keeps a snapshot of the state (D3).
         </text>
         <text
@@ -1131,7 +1076,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           A ShapeGroup holds at least one child. Radius, RegionSize and Turns check a safe whole
-          number in of(). Each topology binds TAxis and TDirection to its own classes (view 6).
+          number in of(). Each topology binds TAxis to its own axis class (view 6).
         </text>
         <text
           x="24"

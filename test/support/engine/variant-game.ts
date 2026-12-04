@@ -1,19 +1,21 @@
-import { Board, type ReadonlyBoard } from '../../../src/domain/engine/board';
-import { BoardBuilder } from '../../../src/domain/engine/board-builder';
-import { BoardId } from '../../../src/domain/engine/board-id';
-import { BoardShape } from '../../../src/domain/engine/board-shape';
-import type { BoardState, SnapshotOf } from '../../../src/domain/engine/board-state';
+import { Board, type ReadonlyBoard } from '../../../src/domain/engine/board/board';
+import { BoardBuilder } from '../../../src/domain/engine/board/board-builder';
+import { BoardId } from '../../../src/domain/engine/board/board-id';
+import { BoardShape } from '../../../src/domain/engine/geometry/board-shape';
+import type { BoardState, SnapshotOf } from '../../../src/domain/engine/board/board-state';
 import type { Cloneable } from '../../../src/domain/engine/cloneable';
-import { GameFactory } from '../../../src/domain/engine/game-factory';
-import { GameId } from '../../../src/domain/engine/game-id';
-import type { GeometryFactory } from '../../../src/domain/engine/geometry-factory';
-import type { GridAxis, GridTopology } from '../../../src/domain/engine/grid-topology';
+import { GameFactory } from '../../../src/domain/engine/factory/game-factory';
+import { GameId } from '../../../src/domain/shared/game-id';
+import type { GeometryFactory } from '../../../src/domain/engine/geometry/geometry-factory';
+import type { GridAxis, GridTopology } from '../../../src/domain/engine/geometry/grid-topology';
 import type { MatchId } from '../../../src/domain/engine/match-id';
-import type { IGameRules } from '../../../src/domain/engine/rules';
-import { CellNode, ShapeGroup } from '../../../src/domain/engine/shape-node';
-import type { IVariantFactory } from '../../../src/domain/engine/variant-factory';
+import type { RandomDraw } from '../../../src/domain/engine/random/random-draw';
+import type { IGameRules } from '../../../src/domain/engine/turn/rules';
+import { CellNode, ShapeGroup } from '../../../src/domain/engine/geometry/shape-node';
+import type { IVariantFactory } from '../../../src/domain/engine/factory/variant-factory';
 import { MATCH_ID } from './match-id';
 import { BOARD_ID, STATE_ID } from './entity-ids';
+import { seededDraw } from './step-random';
 
 // The games that the tests know: the four variants and the fake game of the engine tests.
 const KNOWN_GAMES = ['hexa-lines', 'hexa-fit', 'hexa-sort', 'hexa-merge', 'fake-game'].map((id) =>
@@ -40,10 +42,13 @@ export function startVariant<
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
   TPiece,
->(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
+>(
+  factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
+  draw: RandomDraw = seededDraw(1),
+) {
   const engine = new GameFactory<TCell, TCoord, TMove, TState>(gameIdOf(factory), factory, {
     next: () => MATCH_ID,
-  }).createGame();
+  }).createGame(draw);
   return { engine, rules: factory.createRules() };
 }
 
@@ -84,6 +89,31 @@ export function firstValidMove<TMove, TState>(
   throw new RangeError('The state has no valid move.');
 }
 
+// Tells whether the rules accept `move` on `state` (issue #413). The steps of the rules
+// are protected, so the helper plays the whole turn through `playTurn()` on a copy.
+// So `state` stays as it was.
+export function accepts<TMove, TState extends Cloneable<TState>>(
+  rules: IGameRules<TMove, TState>,
+  state: TState,
+  move: TMove,
+): boolean {
+  return rules.playTurn(state.clone(), move).wasAccepted();
+}
+
+// Plays one accepted turn of the rules on `state` and gives back that state (issue #413).
+// The rules change the state in place, and a `Resolution` holds no state.
+// A rejected move throws a RangeError, so a test never reads a state that did not move.
+export function playedOn<TMove, TState>(
+  rules: IGameRules<TMove, TState>,
+  state: TState,
+  move: TMove,
+): TState {
+  if (!rules.playTurn(state, move).wasAccepted()) {
+    throw new RangeError('The rules rejected the move.');
+  }
+  return state;
+}
+
 // The first valid move of a new game of `factory`. A new game starts from the first state
 // that the factory creates, so the rules read a new first state with the same content.
 // The engine never gives its state away: `GameEngine.snapshot()` gives a photo (decision 34).
@@ -93,10 +123,13 @@ export function firstMoveOf<
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
   TPiece,
->(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>): TMove {
+>(
+  factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
+  draw: RandomDraw = seededDraw(1),
+): TMove {
   return firstValidMove(
     factory.createRules(),
-    factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID),
+    factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID, draw),
   );
 }
 
@@ -114,7 +147,7 @@ export function liveStateOf<
   factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
   photo: SnapshotOf<TState>,
 ): TState {
-  const state = factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID);
+  const state = factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID, seededDraw(1));
   state.restore(photo);
   return state;
 }

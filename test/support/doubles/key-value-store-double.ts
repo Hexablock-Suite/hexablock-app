@@ -1,0 +1,38 @@
+import type { Session } from '../../../src/application/ports/session';
+import type { GameId } from '../../../src/domain/shared/game-id';
+import { InMemoryKeyValueStore } from '../adapters/in-memory-key-value-store';
+import { userIdOf } from '../application/session-parts';
+import { delivered } from '../engine/value-receiver';
+
+// The key of the saved progress of `gameId`: of the account of `session`, or, with no session,
+// of the progress played with no account.
+export function progressKeyOf(gameId: GameId, session?: Session): string {
+  const account = session === undefined ? '' : `${userIdOf(session)}:`;
+  return `progress:${account}${delivered(gameId)}`;
+}
+
+// A double of the `KeyValueStore` (issue #495). It keeps values in memory. A Testing API reads a
+// saved value with no `await`, and it can make each write reject, as a full disk does.
+export class KeyValueStoreDouble extends InMemoryKeyValueStore {
+  private readonly mirror = new Map<string, string>();
+  private failure: Error | undefined;
+
+  failWrites(error: Error = new Error('The disk is full.')): void {
+    this.failure = error;
+  }
+
+  override async set(key: string, value: string): Promise<void> {
+    if (this.failure !== undefined) throw this.failure;
+    await super.set(key, value);
+    this.mirror.set(key, value);
+  }
+
+  override async remove(key: string): Promise<void> {
+    await super.remove(key);
+    this.mirror.delete(key);
+  }
+
+  saved(key: string): string | undefined {
+    return this.mirror.get(key);
+  }
+}

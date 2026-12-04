@@ -63,7 +63,7 @@
       <p class="eyebrow">Use case flow · UndoMove · sequence diagram</p>
       <h1>UndoMove step by step: one undo from the screen to the history and back</h1>
       <svg
-        viewBox="0 0 1240 1396"
+        viewBox="0 0 1240 1428"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="sequndo-title sequndo-desc"
@@ -79,7 +79,8 @@
           MoveHistory undoes the last MoveCommand, which gives its photo of the state back to
           GameEngine through restore(). UndoMove reads the photo, its occupied cells, its free
           spaces and the queries of the root, and returns a Result with a MoveResult. GamePresenter
-          maps it as in flow 1 and GameScreen renders the board.
+          maps it as in flow 1 and GameScreen renders the board. A footnote says that a game with a
+          saved game writes it again before UndoMove answers (#529, #531).
         </desc>
         <defs>
           <marker
@@ -919,13 +920,23 @@
         <rect x="331" y="162" width="120.7" height="13" rx="2" fill="#f3f5f6" />
         <text
           x="335"
+          y="161"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          execute(request:
+        </text>
+        <text
+          x="335"
           y="172"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
         >
-          execute(request: void)
+          UndoMoveRequest)
         </text>
         <!-- Message: undo to games -->
         <line
@@ -1588,18 +1599,37 @@
           Hexa Lines and Hexa Sort get no history: offersUndo() is false, and UndoMove returns
           Result.failure(error). No HTTP call runs.
         </text>
+        <text
+          x="24"
+          y="1302"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A saved game with an undo, Hexa Merge or Hexa Fit: UndoMove writes the saved game again
+          through SavedGameKeeper before it answers,
+        </text>
+        <text
+          x="24"
+          y="1318"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          and a failed write keeps the older record (SAV-05, #529, #531, view 3.2).
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1318"
+          y1="1350"
           x2="1216"
-          y2="1318"
+          y2="1350"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1336"
+          y="1368"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1609,16 +1639,16 @@
         </text>
         <line
           x1="24"
-          y1="1354"
+          y1="1386"
           x2="52"
-          y2="1354"
+          y2="1386"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#sequndo-call)"
         />
         <text
           x="60"
-          y="1357"
+          y="1389"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1627,9 +1657,9 @@
         </text>
         <line
           x1="245.0"
-          y1="1354"
+          y1="1386"
           x2="273.0"
-          y2="1354"
+          y2="1386"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="4,3"
@@ -1637,7 +1667,7 @@
         />
         <text
           x="281"
-          y="1357"
+          y="1389"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1646,16 +1676,16 @@
         </text>
         <line
           x1="447.1"
-          y1="1347"
+          y1="1379"
           x2="447.1"
-          y2="1361"
+          y2="1393"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="443.1"
-          y="1350"
+          y="1382"
           width="8"
           height="8"
           fill="#ffffff"
@@ -1664,7 +1694,7 @@
         />
         <text
           x="469.1"
-          y="1357"
+          y="1389"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1673,7 +1703,7 @@
         </text>
         <rect
           x="644.7"
-          y="1348"
+          y="1380"
           width="28"
           height="12"
           rx="1"
@@ -1683,7 +1713,7 @@
         />
         <text
           x="680.7"
-          y="1357"
+          y="1389"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1692,7 +1722,7 @@
         </text>
         <rect
           x="24"
-          y="1370"
+          y="1402"
           width="28"
           height="12"
           rx="2"
@@ -1702,7 +1732,7 @@
         />
         <text
           x="60"
-          y="1379"
+          y="1411"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1711,7 +1741,7 @@
         </text>
         <rect
           x="179.2"
-          y="1370"
+          y="1402"
           width="28"
           height="12"
           rx="2"
@@ -1721,7 +1751,7 @@
         />
         <text
           x="215.2"
-          y="1379"
+          y="1411"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1730,7 +1760,7 @@
         </text>
         <rect
           x="334.4"
-          y="1370"
+          y="1402"
           width="28"
           height="12"
           rx="2"
@@ -1740,7 +1770,7 @@
         />
         <text
           x="370.4"
-          y="1379"
+          y="1411"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1749,7 +1779,7 @@
         </text>
         <rect
           x="489.59999999999997"
-          y="1370"
+          y="1402"
           width="28"
           height="12"
           rx="2"
@@ -1759,7 +1789,7 @@
         />
         <text
           x="525.6"
-          y="1379"
+          y="1411"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"

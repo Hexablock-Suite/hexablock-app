@@ -1,127 +1,223 @@
+import { FitMoveCodec } from '../adapters/fit-move-codec';
+import { FitSectionReader } from '../adapters/fit-section-reader';
+import { FitMoveMapper, type FitIntent } from '../adapters/fit-move-mapper';
 import {
   FitStateMapper,
   type FitCellView,
   type FitPayloadView,
 } from '../adapters/fit-state-mapper';
-import { fitLevelVariant, sortLevelVariant } from '../adapters/level-game-factories';
+import { LinesMoveCodec } from '../adapters/lines-move-codec';
+import { LinesMoveMapper, type LinesIntent } from '../adapters/lines-move-mapper';
+import {
+  LinesStateMapper,
+  type LinesCellView,
+  type LinesPayloadView,
+} from '../adapters/lines-state-mapper';
+import { MergeMoveCodec } from '../adapters/merge-move-codec';
+import { MergeMoveMapper, type MergeIntent } from '../adapters/merge-move-mapper';
+import { slideWays, type SlideWay } from '../adapters/merge-slide-ways';
 import {
   MergeStateMapper,
   type MergeCellView,
   type MergePayloadView,
 } from '../adapters/merge-state-mapper';
-import { SpaceStateMapper, type SpaceView } from '../adapters/space-state-mapper';
-import { BoardShape } from '../domain/engine/board-shape';
-import type { Clock } from '../domain/engine/clock';
+import { SortMoveCodec } from '../adapters/sort-move-codec';
+import { SortSectionReader } from '../adapters/sort-section-reader';
+import { SortMoveMapper, type SortIntent } from '../adapters/sort-move-mapper';
+import {
+  SortStateMapper,
+  type SortCellView,
+  type SortPayloadView,
+} from '../adapters/sort-state-mapper';
+import { BoardShape } from '../domain/engine/geometry/board-shape';
+import type { Clock } from '../domain/engine/turn/clock';
 import { Color } from '../domain/engine/color';
-import { ElapsedTime } from '../domain/engine/elapsed-time';
-import { GameId } from '../domain/engine/game-id';
-import { TopologyId, type GeometryFactory } from '../domain/engine/geometry-factory';
-import type { GridAxis } from '../domain/engine/grid-topology';
-import { HexGeometry } from '../domain/engine/hex-geometry';
-import { hex, type HexCoord } from '../domain/engine/hex-topology';
-import { Moves } from '../domain/engine/moves';
-import { Piece } from '../domain/engine/piece';
-import type { RandomSource } from '../domain/engine/random-source';
-import { RegionSize } from '../domain/engine/region-size';
-import { Seed } from '../domain/engine/seed';
-import { CellNode, ShapeGroup } from '../domain/engine/shape-node';
-import { SquareGeometry } from '../domain/engine/square-geometry';
-import { TriangleGeometry } from '../domain/engine/triangle-geometry';
+import { ElapsedTime } from '../domain/shared/elapsed-time';
+import { GameId } from '../domain/shared/game-id';
+import type { GeometryFactory } from '../domain/engine/geometry/geometry-factory';
+import { TopologyId } from '../domain/shared/topology-id';
+import type { GridAxis } from '../domain/engine/geometry/grid-topology';
+import { HexGeometry } from '../domain/engine/geometry/hex-geometry';
+import { Moves } from '../domain/shared/moves';
+import { Piece } from '../domain/engine/board/piece';
+import { RegionSize } from '../domain/engine/geometry/region-size';
+import { CellNode, ShapeGroup } from '../domain/engine/geometry/shape-node';
+import { SquareGeometry } from '../domain/engine/geometry/square-geometry';
+import { TriangleGeometry } from '../domain/engine/geometry/triangle-geometry';
+import { triangle, type TriangleCoord } from '../domain/engine/geometry/triangle-topology';
+import type { Turns } from '../domain/engine/geometry/turns';
 import { FitFactory } from '../domain/variants/hexa-fit/fit-factory';
 import { FitLevel } from '../domain/variants/hexa-fit/fit-level';
+import { fitLevelVariant } from '../domain/variants/hexa-fit/fit-level-variant';
 import type { FitMove } from '../domain/variants/hexa-fit/fit-move';
 import type { FitView } from '../domain/variants/hexa-fit/fit-state';
 import { FitStarThreshold } from '../domain/variants/hexa-fit/fit-stars';
 import { PieceId } from '../domain/variants/hexa-fit/piece-id';
 import { LinesFactory, LinesSettings } from '../domain/variants/hexa-lines/lines-factory';
+import type { LinesView } from '../domain/variants/hexa-lines/lines-state';
+import type { PlacePiece } from '../domain/variants/hexa-lines/place-piece';
 import { MergeFactory, MergeSettings } from '../domain/variants/hexa-merge/merge-factory';
-import type { MergeView } from '../domain/variants/hexa-merge/merge-state';
+import type { MergeSnapshot, MergeView } from '../domain/variants/hexa-merge/merge-state';
 import { MergeTile } from '../domain/variants/hexa-merge/merge-tile';
 import type { Slide } from '../domain/variants/hexa-merge/slide';
+import type { ColorStack } from '../domain/variants/hexa-sort/color-stack';
 import { GoalCount } from '../domain/variants/hexa-sort/goal-count';
+import type { PlaceStack } from '../domain/variants/hexa-sort/place-stack';
 import { SortFactory } from '../domain/variants/hexa-sort/sort-factory';
 import { SortLevel } from '../domain/variants/hexa-sort/sort-level';
-import { cellBoxOf, type BoardLayout, type CellShape } from './board/board-layout';
+import { sortLevelVariant } from '../domain/variants/hexa-sort/sort-level-variant';
+import type { SortView } from '../domain/variants/hexa-sort/sort-state';
+import {
+  cellBoxOf,
+  valuesOf,
+  type BoardLayout,
+  type CellShape,
+} from '../adapters/board/board-layout';
 import { FitCellRenderer } from './board/fit-cell-renderer';
-import { HexLayout } from './board/hex-layout';
+import { HexLayout } from '../adapters/board/hex-layout';
+import { LinesCellRenderer } from './board/lines-cell-renderer';
 import { MergeCellRenderer } from './board/merge-cell-renderer';
-import { slideWays } from './board/slide-ways';
-import { SpaceCellRenderer } from './board/space-cell-renderer';
-import { SquareLayout } from './board/square-layout';
-import { TriangleLayout } from './board/triangle-layout';
+import { SortCellRenderer } from './board/sort-cell-renderer';
+import { SquareLayout } from '../adapters/board/square-layout';
+import { TriangleLayout } from '../adapters/board/triangle-layout';
 import { registered, type RegisteredGame, type ScreenParts } from './game-registry';
 import { FitControls } from './ui/fit-controls';
+import { LinesControls } from './ui/lines-controls';
 import { MergeControls } from './ui/merge-controls';
-import { BoardOnlyControls } from './ui/move-controls';
+import { SortControls } from './ui/sort-controls';
 import { worldTone } from './ui/theme';
-
-// The count of seeds: the unsigned 32-bit integers (classes.md decision 48).
-const SEEDS = 2 ** 32;
 
 // The hexagon of radius 4 of Hexa Lines (61 cells), and of radius 2 of Sort and Merge
 // (19 cells), as docs/REQUIREMENTS.md §1 gives them. A hex region of size n has radius n - 1.
 // The square and the triangle take the same region sizes: 25 squares or 50 triangles
 // for Lines, and 9 squares or 18 triangles for Sort and Merge (#171).
+// Each game has its own value, so a new board size of one game changes one line here
+// (the jury variation «a new board size» of APP-NFR-06, issue #369).
+// The Merge value goes to `MergeSettings` and to the slide controls of the Merge screen.
 const LINES_BOARD = RegionSize.of(5);
-const SMALL_BOARD = RegionSize.of(3);
+const SORT_BOARD = RegionSize.of(3);
+const MERGE_BOARD = RegionSize.of(3);
 
 // The tile that a Merge player tries to make, as in 2048 (A3).
 const MERGE_TARGET = MergeTile.of(2048);
+
+// The offer to continue of Hexa Merge (A3, MER-13, #578): it is due while the game has made
+// the target tile. Only Merge has this offer (statement §1.4), so the generic engine has none.
+const MERGE_OFFER = {
+  isDueIn: (photo: Pick<MergeSnapshot<MergeTile, unknown, GridAxis>, 'hasReachedTarget'>) =>
+    photo.hasReachedTarget(),
+};
 
 // The colors of the Lines pieces and of the Sort stacks. The statement gives no list.
 const LINES_COLORS = [Color.of('red'), Color.of('blue'), Color.of('green'), Color.of('yellow')];
 const SORT_COLORS = [Color.of('red'), Color.of('blue'), Color.of('green')];
 const SORT_GOALS = GoalCount.of(3);
+const SORT_PREVIEW_SIZE = 38;
 
 // One board figure that the player can choose (APP-FR-16, issue #171): the `TopologyId` of its
 // geometry family, its `GeometryFactory`, the screen layout of the figure for a cell size,
 // and the Fit level of the first content on the figure, if the figure has one.
+// A figure whose offsets do not count cells, as the triangle, also gives the step from a pressed
+// cell to the offset of a Lines move and of a Fit place move (#174, #365).
 // `boardFigure()` builds each one, so the geometry, the layout and the level name one coordinate type.
 export interface BoardFigure<TCoord> {
   readonly id: TopologyId;
   readonly geometry: GeometryFactory<TCoord>;
   readonly fitLevel?: FitLevel<TCoord>;
+  linesPlacementAt?(at: TCoord): TCoord;
+  fitPlacementAt?(at: TCoord, rotation: Turns): TCoord;
   layoutOf(size: number): BoardLayout<TCoord>;
 }
 
 // The board figures, in the order of the figure selector. The first one, the hexagon,
 // is the default figure. The composition root builds one registry for each figure.
 // The registry hides the coordinate type, as it hides the types of each variant.
-// The first content has one Fit level, on the hexagon. Every bundled Fit level is hex too,
-// so Fit offers no level on the square and on the triangle.
+// The first content has one Fit level on each figure (#354), so Fit has an entry on each map.
 export function boardFigures(): BoardFigure<unknown>[] {
+  const hexagon = new HexGeometry();
+  const square = new SquareGeometry();
+  const triangle = new TriangleGeometry();
   return [
-    boardFigure(TopologyId.hex, new HexGeometry(), (size) => new HexLayout(size), firstFitLevel()),
-    boardFigure(TopologyId.square, new SquareGeometry(), (size) => new SquareLayout(size)),
-    boardFigure(TopologyId.triangle, new TriangleGeometry(), (size) => new TriangleLayout(size)),
+    boardFigure(
+      TopologyId.hex,
+      hexagon,
+      (size) => new HexLayout(size),
+      firstFitLevel(TopologyId.hex, hexagon),
+    ),
+    boardFigure(
+      TopologyId.square,
+      square,
+      (size) => new SquareLayout(size),
+      firstFitLevel(TopologyId.square, square),
+    ),
+    {
+      ...boardFigure(
+        TopologyId.triangle,
+        triangle,
+        (size) => new TriangleLayout(size),
+        firstFitLevel(TopologyId.triangle, triangle),
+      ),
+      linesPlacementAt: triangleLinesPlacementAt,
+      fitPlacementAt: triangleFitPlacementAt,
+    },
   ];
 }
 
+// A tap picks a lattice cell, which holds the up triangle and the down triangle beside it.
+// Lines shapes have their origin on the up triangle. The domain move takes lattice steps.
+function triangleLinesPlacementAt(at: TriangleCoord): TriangleCoord {
+  return latticeCellOf(at);
+}
+
+// The topology of the triangle. It turns the origin of a Fit piece.
+const TRIANGLES = new TriangleGeometry().createTopology();
+
+// A press puts the origin of the chosen Fit piece, at its rotation step, on the pressed cell (#365).
+// A step of the triangle turns around the origin vertex, so the turned origin is another cell.
+// The offset of the move counts lattice cells: it is the lattice cell of the pressed cell
+// minus the lattice cell of the turned origin. When the pressed cell has the orientation of
+// the turned origin, the origin lands on it. Else the origin lands on the other triangle
+// of the same lattice cell, as a Lines shape does.
+function triangleFitPlacementAt(at: TriangleCoord, rotation: Turns): TriangleCoord {
+  const [col, row] = valuesOf(latticeCellOf(at));
+  const [originCol, originRow] = valuesOf(
+    latticeCellOf(TRIANGLES.rotate(triangle(0, 0), rotation)),
+  );
+  return triangle(col - originCol, row - originRow);
+}
+
+// The lattice cell of a triangle: the lattice cell (i, j) holds the up triangle (2i + j, j)
+// and the down triangle on its right.
+function latticeCellOf(at: TriangleCoord): TriangleCoord {
+  const [col, row] = valuesOf(at);
+  return triangle(Math.floor((col - row) / 2), row);
+}
+
 // The games of the registry of the board figure `figure`, in the order of the game selector.
-// The composition root calls the only module that names a variant factory: this one.
+// This module is the only one that names a variant factory. The composition root calls it,
+// and `route-ids.ts` calls it for the pages of the web export (#411).
 // Each entry names the `GameId` of its game next to its factory, and `registered()`
 // checks the pair with `isFor()` (issue #234).
 // Every variant factory takes the `GeometryFactory` of the figure, so the choice of the figure
 // changes only that argument, and no engine or variant file differs (APP-FR-16, #171).
-// Lines, Sort and Merge draw their seed from `random`, so each run of the app gets new pieces.
+// No factory draws a number: `StartGame` gives each new match its draw, which picks the seed of
+// Lines, Merge and the default Sort level, so each match of the app gets new pieces (issue #417,
+// #530). A Sort level file keeps its seed.
+// Each game also takes its move codec, which saves the moves of its saved game (#530, #531).
 // Fit takes the clock for its level timer (classes.md decision 19).
 // Fit offers only the levels whose `topology` names the figure (S3-08 in #151,
 // «Propuesta, pendiente del equipo»). A figure with no Fit level has no Fit entry.
 // Fit and Sort also take their `LevelVariant` on the geometry of the figure, so `StartGame`
-// starts a bundled level by its id (#172). The Fit level and the Sort level of each entry
+// starts a bundled level by its id (#172). Each level function lives in its variant folder (#407). The Fit level and the Sort level of each entry
 // are first content: a start with no level id starts them until the level selector (#173).
-// Each game shows its board with the default screen parts on the layout of the figure (#170).
-// Each «Play … on the game screen» task (#174 to #177) gives its game the state mapper,
-// the cell renderer and the move controls of its variant in place of `defaultScreen()`.
-// Fit has its own parts since #175: `fitScreen()`. Merge has its own parts since #177:
-// `mergeScreen()`.
+// Each variant chooses its state mapper, cell renderer and move controls (#174 to #177),
+// and its move mapper (#405).
 // Each entry declares the world colors of its game on the map (#298): orange for Lines,
 // green for Fit, pink for Sort and blue for Merge, the colors of the team prototype.
-// So a game keeps its color on the square and on the triangle, where Fit has no entry.
+// So a game keeps its color on every figure, whatever the place of its entry.
 export function registeredGames<TCoord>(
   figure: BoardFigure<TCoord>,
   clock: Clock,
-  random: RandomSource,
 ): RegisteredGame[] {
   const { geometry } = figure;
   return [
@@ -131,32 +227,49 @@ export function registeredGames<TCoord>(
         geometry,
         LinesSettings.of(
           LINES_BOARD,
-          seedFrom(random),
           nonEmpty(geometry.createPieceShapes()),
           nonEmpty(LINES_COLORS),
         ),
       ),
-      defaultScreen(figure),
+      linesScreen(figure),
       worldTone(0),
+      undefined,
+      undefined,
+      new LinesMoveCodec(geometry),
     ),
     ...fitOn(figure, clock),
     registered(
       GameId.of('hexa-sort'),
       new SortFactory(
         geometry,
-        SortLevel.seeded(SMALL_BOARD, SORT_GOALS, seedFrom(random), nonEmpty(SORT_COLORS)),
+        SortLevel.seededEachMatch(SORT_BOARD, SORT_GOALS, nonEmpty(SORT_COLORS)),
+        clock,
       ),
-      defaultScreen(figure),
+      sortScreen(figure),
       worldTone(2),
-      sortLevelVariant(geometry),
+      sortLevelVariant(geometry, clock, new SortSectionReader()),
+      undefined,
+      new SortMoveCodec(geometry),
     ),
-    registered(
-      GameId.of('hexa-merge'),
-      new MergeFactory(geometry, MergeSettings.of(SMALL_BOARD, seedFrom(random), MERGE_TARGET)),
-      mergeScreen(figure),
-      worldTone(3),
-    ),
+    mergeOn(figure, MERGE_BOARD),
   ];
+}
+
+// The Hexa Merge entry on the board figure `figure`, with a board region of size `board`
+// (issue #369). The one value `board` goes to `MergeSettings` and to the slide ways, so each way
+// on the screen follows the lines of the board. The move mapper and the move codec (#530) share
+// the ways.
+export function mergeOn<TCoord>(figure: BoardFigure<TCoord>, board: RegionSize): RegisteredGame {
+  const ways = slideWays(figure.geometry.createTopology(), board, figure.layoutOf(1));
+  return registered(
+    GameId.of('hexa-merge'),
+    new MergeFactory(figure.geometry, MergeSettings.of(board, MERGE_TARGET)),
+    mergeScreen(figure, ways),
+    worldTone(3),
+    undefined,
+    MERGE_OFFER,
+    new MergeMoveCodec(ways),
+  );
 }
 
 // The shape of the origin cell of the board figure `figure` (issue #297), from the outline that
@@ -189,28 +302,39 @@ function fitOn<TCoord>(figure: BoardFigure<TCoord>, clock: Clock): RegisteredGam
       new FitFactory(figure.geometry, fitLevel, clock),
       fitScreen(figure),
       worldTone(1),
-      fitLevelVariant(figure.geometry, clock),
+      fitLevelVariant(figure.geometry, clock, new FitSectionReader(figure.geometry)),
+      undefined,
+      new FitMoveCodec(figure.geometry),
     ),
   ];
 }
 
-// The default screen parts on the board figure `figure`: the mapper and the renderer that tell
-// a free space from an occupied one, the controls that show the board alone,
-// and the layout of the figure (D4, issue #165).
-function defaultScreen<TCoord>(
+// The screen parts of Hexa Lines (#174, S3-07 proposed). The move mapper takes the step
+// of the figure from a pressed space to the offset of the move (#405).
+function linesScreen<TCoord>(
   figure: BoardFigure<TCoord>,
-): ScreenParts<unknown, TCoord, unknown, SpaceView, undefined> {
+): ScreenParts<
+  Color,
+  TCoord,
+  LinesView<TCoord>,
+  LinesCellView,
+  LinesPayloadView<TCoord>,
+  PlacePiece<TCoord>,
+  LinesIntent<TCoord>
+> {
   return {
-    mapper: new SpaceStateMapper(),
-    renderer: new SpaceCellRenderer(),
-    controls: new BoardOnlyControls(),
+    mapper: new LinesStateMapper(),
+    renderer: new LinesCellRenderer(),
+    controls: new LinesControls(),
+    moves: new LinesMoveMapper(figure.linesPlacementAt),
     layoutOf: (size) => figure.layoutOf(size),
   };
 }
 
 // The screen parts of Hexa Fit on the board figure `figure` (issue #175): its state mapper
-// over the topology of the figure, its cell renderer, its move controls and the layout
-// of the figure.
+// over the topology of the figure, its cell renderer, its move controls, its move mapper with
+// the step of the figure from a pressed space to the offset of a place move (#365, #405)
+// and the layout of the figure.
 function fitScreen<TCoord>(
   figure: BoardFigure<TCoord>,
 ): ScreenParts<
@@ -219,57 +343,84 @@ function fitScreen<TCoord>(
   FitView<TCoord>,
   FitCellView,
   FitPayloadView<TCoord>,
-  FitMove<TCoord>
+  FitMove<TCoord>,
+  FitIntent<TCoord>
 > {
   return {
     mapper: new FitStateMapper(figure.geometry.createTopology()),
     renderer: new FitCellRenderer(),
     controls: new FitControls(),
+    moves: new FitMoveMapper(figure.fitPlacementAt),
+    layoutOf: (size) => figure.layoutOf(size),
+  };
+}
+
+// The screen parts of Hexa Sort (#176). The stacks of the tray use the outline of the origin cell (#353).
+function sortScreen<TCoord>(
+  figure: BoardFigure<TCoord>,
+): ScreenParts<
+  ColorStack,
+  TCoord,
+  SortView,
+  SortCellView,
+  SortPayloadView,
+  PlaceStack<TCoord>,
+  SortIntent<TCoord>
+> {
+  return {
+    mapper: new SortStateMapper(),
+    renderer: new SortCellRenderer(),
+    controls: new SortControls(originShape(figure, SORT_PREVIEW_SIZE)),
+    moves: new SortMoveMapper(),
     layoutOf: (size) => figure.layoutOf(size),
   };
 }
 
 // The screen parts of Hexa Merge on the board figure `figure` (#177): `MergeStateMapper`,
-// `MergeCellRenderer`, `MergeControls` with one slide for each axis and sense of the topology
-// of the figure, and the layout of the figure. The slides take the board region of the Merge
-// factory, so each way on the screen follows the lines of that board.
+// `MergeCellRenderer`, `MergeControls` with one way for each axis and sense of the topology
+// of the figure, `MergeMoveMapper` with the slide of each way (#405), and the layout
+// of the figure. `ways` are the slide ways of the board region of the Merge factory, so each way
+// on the screen follows the lines of that board. The controls read only the compass name
+// and the angle of each way.
 function mergeScreen<TCoord>(
   figure: BoardFigure<TCoord>,
-): ScreenParts<MergeTile, TCoord, MergeView, MergeCellView, MergePayloadView, Slide<GridAxis>> {
+  ways: readonly SlideWay[],
+): ScreenParts<
+  MergeTile,
+  TCoord,
+  MergeView,
+  MergeCellView,
+  MergePayloadView,
+  Slide<GridAxis>,
+  MergeIntent
+> {
   return {
     mapper: new MergeStateMapper(),
     renderer: new MergeCellRenderer(),
-    controls: new MergeControls(
-      slideWays(figure.geometry.createTopology(), SMALL_BOARD, figure.layoutOf(1)),
-    ),
+    controls: new MergeControls(ways),
+    moves: new MergeMoveMapper(ways),
     layoutOf: (size) => figure.layoutOf(size),
   };
 }
 
-// One seed from the next draw of `random`: a whole number of 0 to 4294967295.
-// The draw keeps its number private, so it delivers the number to this module of the edge
-// (rule R-no-delivery-call, issue #243).
-function seedFrom(random: RandomSource): Seed {
-  let seed: Seed | undefined;
-  random.next().deliverTo({
-    receive: (draw) => {
-      seed = Seed.of(Math.floor(draw * SEEDS));
-    },
-  });
-  if (seed === undefined) throw new Error('The draw delivered no number.');
-  return seed;
-}
-
-// A Fit level of three cells in a row and two pieces, a domino and a single cell.
+// The Fit level of the first content on the figure `topology` with the geometry `geometry`:
+// three cells in a row and two pieces, a domino and a single cell.
+// The cells (0, 0), (1, 0) and (2, 0) are a row on each figure (#354). On the triangle
+// they point up, down and up, and the domino and the single cell start on an up triangle.
 // It can be won: the domino covers the first two cells, and the single cell covers the third.
-// The fewest moves are 2, so the third star can be won.
+// On the triangle an offset counts lattice cells, so the offset (1, 0) moves
+// the single cell to the third cell. The fewest moves are 2, so the third star can be won.
 // A start with no level id starts this level. A start with a level id starts the bundled
 // level of that id (#172).
-function firstFitLevel(): FitLevel<HexCoord> {
+function firstFitLevel<TCoord>(
+  topology: TopologyId,
+  geometry: GeometryFactory<TCoord>,
+): FitLevel<TCoord> {
+  const at = (col: number, row: number) => geometry.createCoord([col, row]);
   return FitLevel.of(
-    TopologyId.hex,
-    BoardShape.of([hex(0, 0), hex(1, 0), hex(2, 0)]),
-    [fitPiece('a', [hex(0, 0), hex(1, 0)]), fitPiece('b', [hex(0, 0)])],
+    topology,
+    BoardShape.of([at(0, 0), at(1, 0), at(2, 0)]),
+    [fitPiece('a', [at(0, 0), at(1, 0)]), fitPiece('b', [at(0, 0)])],
     [fitStar(8, 120_000), fitStar(4, 60_000), fitStar(2, 30_000)],
   );
 }
@@ -283,7 +434,7 @@ function fitStar(maxMoves: number, maxElapsedMs: number): FitStarThreshold {
 }
 
 // A Fit piece with the id `id` over the cells `cells`, relative to the origin of the piece.
-function fitPiece(id: string, cells: readonly HexCoord[]): Piece<PieceId, HexCoord> {
+function fitPiece<TCoord>(id: string, cells: readonly TCoord[]): Piece<PieceId, TCoord> {
   return new Piece(new ShapeGroup(cells.map((c) => new CellNode(c))), PieceId.of(id));
 }
 

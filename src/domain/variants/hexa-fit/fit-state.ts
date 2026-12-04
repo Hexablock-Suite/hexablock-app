@@ -1,11 +1,11 @@
-import type { Board, ReadonlyBoard } from '../../engine/board';
-import { BoardSnapshot, checkOwnSnapshot, type BoardState } from '../../engine/board-state';
-import type { GameStateId } from '../../engine/game-state-id';
+import type { Board, ReadonlyBoard } from '../../engine/board/board';
+import { BoardSnapshot, checkOwnSnapshot, type BoardState } from '../../engine/board/board-state';
+import type { GameStateId } from '../../engine/board/game-state-id';
 import type { MatchId } from '../../engine/match-id';
-import { Moves } from '../../engine/moves';
-import { Score } from '../../engine/score';
-import type { Piece } from '../../engine/piece';
-import type { IPieceSource } from '../../engine/piece-source';
+import { Moves } from '../../shared/moves';
+import { Score } from '../../shared/score';
+import type { Piece } from '../../engine/board/piece';
+import type { IPieceSource } from '../../engine/random/piece-source';
 import type { PieceId } from './piece-id';
 import { PieceRegister } from './piece-register';
 import type { Placement } from './placement';
@@ -95,7 +95,7 @@ export class FitSnapshot<TCoord> extends BoardSnapshot<PieceId, TCoord> {
 // The register of the placements holds the id object of the level piece.
 // `moves` counts the accepted moves of the game for the stars (issue #60).
 // It is a `Moves` value object, which checks its own value (classes.md decision 42).
-// It is an entity inside the `GameEngine` aggregate (classes.md decisions 7 and 26).
+// It is a part of `GameEngine` with its own identity (classes.md decisions 7 and 26).
 // Its identity is its own `GameStateId`, and `equals()` compares only that identity.
 // It also keeps the `MatchId` of its game, and `belongsTo()` reads it.
 // The state keeps its object, so every business method changes it in place and returns nothing:
@@ -150,16 +150,27 @@ export class FitState<TCoord> implements BoardState<PieceId, TCoord> {
       .filter((id) => this.placements.has(id));
   }
 
-  // Puts the piece on the cells of `placement`. The rules check the move before.
-  // An unknown piece, or a cell outside the figure, throws a RangeError before any change.
+  // Puts a tray piece on the cells of `placement`.
+  // It refuses an unknown piece and a piece that is already on the figure.
+  // It also refuses a cell outside the figure and a cell that another piece holds.
+  // Each refusal throws a RangeError before any change.
   place(id: PieceId, placement: Placement<TCoord>): void {
     const piece = this.pieceOf(id);
+    if (this.placements.has(id)) {
+      throw new RangeError('The piece is already on the figure.', { cause: id });
+    }
     const cells = placement.cells(piece, this.board);
     for (const c of cells) {
       if (!this.board.contains(c)) {
         throw new RangeError('The coordinate is outside the board.', {
           cause: this.board.key(c),
         });
+      }
+    }
+    // The piece is off the figure, so another piece holds each occupied cell.
+    for (const c of cells) {
+      if (this.board.occupantAt(c) !== undefined) {
+        throw new RangeError('Another piece holds the cell.', { cause: this.board.key(c) });
       }
     }
     for (const c of cells) this.board.occupy(c, id);

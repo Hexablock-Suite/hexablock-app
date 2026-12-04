@@ -1,16 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { FitIntent } from '../../adapters/fit-move-mapper';
 import type { FitCellView, FitPayloadView, FitTrayPiece } from '../../adapters/fit-state-mapper';
-import { Turns } from '../../domain/engine/turns';
-import {
-  PlaceFitPiece,
-  RemoveFitPiece,
-  type FitMove,
-} from '../../domain/variants/hexa-fit/fit-move';
-import { PieceId } from '../../domain/variants/hexa-fit/piece-id';
-import { fittedCellSize } from '../board/board-fit';
-import { cellBoxOf, type BoardLayout } from '../board/board-layout';
+import { fittedCellSize } from '../../adapters/board/board-fit';
+import { cellBoxOf, type BoardLayout } from '../../adapters/board/board-layout';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { PieceStone } from '../board/fit-cell-renderer';
@@ -22,7 +16,7 @@ type FitProps<TCoord> = MoveControlsProps<
   TCoord,
   FitCellView,
   FitPayloadView<TCoord>,
-  FitMove<TCoord>
+  FitIntent<TCoord>
 >;
 
 // One action of the view model with its label and its state: the undo or the redo (#178).
@@ -68,14 +62,17 @@ const PREVIEW_RENDERER: CellRenderer<PreviewSpace> = {
 // The player picks a piece of the tray, turns it by the rotation step of the topology
 // and presses a free space: the origin of the piece goes there. A piece only turns, and it never
 // mirrors (C7). A press on a space of a placed piece takes that piece back to the tray.
-// Each press plays a `PlaceFitPiece` or a `RemoveFitPiece` through `GamePresenter.onMove()`.
+// Each press sends a `FitIntent` through `GamePresenter.onMove()`: the text id of the piece,
+// the rotation step as a number and the pressed space (#405). `FitMoveMapper` of layer 3
+// builds the `PlaceFitPiece` or the `RemoveFitPiece`, with the step of the board figure from
+// the pressed space to the offset of the move (#365).
 // The rules decide: a piece that does not fit gives the rejected move text of the presenter,
 // and it stays chosen.
 export class FitControls<TCoord> implements MoveControls<
   TCoord,
   FitCellView,
   FitPayloadView<TCoord>,
-  FitMove<TCoord>
+  FitIntent<TCoord>
 > {
   render(props: FitProps<TCoord>): ReactNode {
     return <FitPlay {...props} />;
@@ -96,9 +93,9 @@ function FitPlay<TCoord>({ model, texts, layoutOf, play, undo, redo, board }: Fi
 
   const onPressSpace = (at: TCoord, cell: FitCellView) => {
     if (cell.piece !== undefined) {
-      play(new RemoveFitPiece(PieceId.of(cell.piece)));
+      play({ kind: 'remove', piece: cell.piece });
     } else if (current !== undefined) {
-      play(new PlaceFitPiece(PieceId.of(current.piece), Turns.of(turn), at));
+      play({ kind: 'place', piece: current.piece, rotation: turn, at });
     }
   };
   const choose = (piece: string) =>

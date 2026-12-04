@@ -1,18 +1,18 @@
-import { Board } from '../../../src/domain/engine/board';
-import type { BoardId } from '../../../src/domain/engine/board-id';
-import { BoardSnapshot, type BoardState } from '../../../src/domain/engine/board-state';
-import { GameId } from '../../../src/domain/engine/game-id';
-import type { GameStateId } from '../../../src/domain/engine/game-state-id';
-import { HighScoreProgress } from '../../../src/domain/engine/high-score-progress';
+import { Board } from '../../../src/domain/engine/board/board';
+import type { BoardId } from '../../../src/domain/engine/board/board-id';
+import { BoardSnapshot, type BoardState } from '../../../src/domain/engine/board/board-state';
+import { GameId } from '../../../src/domain/shared/game-id';
+import type { GameStateId } from '../../../src/domain/engine/board/game-state-id';
+import { HighScoreProgress } from '../../../src/domain/progress/high-score-progress';
 import type { MatchId } from '../../../src/domain/engine/match-id';
-import { Outcome } from '../../../src/domain/engine/outcome';
-import type { IPieceSource } from '../../../src/domain/engine/piece-source';
-import { RegionSize } from '../../../src/domain/engine/region-size';
-import { Resolution } from '../../../src/domain/engine/resolution';
-import { BaseGameRules } from '../../../src/domain/engine/rules';
-import { Score } from '../../../src/domain/engine/score';
-import type { IScoringPolicy } from '../../../src/domain/engine/scoring-policy';
-import type { IVariantFactory } from '../../../src/domain/engine/variant-factory';
+import { Outcome } from '../../../src/domain/engine/events/outcome';
+import type { IPieceSource } from '../../../src/domain/engine/random/piece-source';
+import { RegionSize } from '../../../src/domain/engine/geometry/region-size';
+import { Resolution } from '../../../src/domain/engine/turn/resolution';
+import { BaseGameRules } from '../../../src/domain/engine/turn/rules';
+import { Score } from '../../../src/domain/shared/score';
+import type { IScoringPolicy } from '../../../src/domain/engine/turn/scoring-policy';
+import type { IVariantFactory } from '../../../src/domain/engine/factory/variant-factory';
 import type { FakeCell } from './fake-cell';
 import { MATCH_ID } from './match-id';
 import { squareTopology, type SquareAxis, type SquareCoord } from './square-topology';
@@ -144,8 +144,8 @@ export class SourceState implements BoardState<FakeCell, SquareCoord> {
 
   // Takes the next piece, and keeps the next source in place of the source.
   draw(): FakeCell {
-    const [piece, rest] = this.source.take();
-    this.source = rest;
+    const piece = this.source.nextPiece();
+    this.source = this.source.afterDraw();
     return piece;
   }
 
@@ -181,7 +181,7 @@ export function sourceState(source: IPieceSource<FakeCell>, size = 2): SourceSta
 // The move is the chosen cell. `apply()` puts the next piece of the state source on it.
 // A move is valid on an empty cell inside the board. The game ends when no valid move is left.
 export class SourceRules extends BaseGameRules<SquareCoord, SourceState> {
-  isValid(state: SourceState, at: SquareCoord): boolean {
+  protected isValid(state: SourceState, at: SquareCoord): boolean {
     return state.board.contains(at) && state.board.occupantAt(at) === undefined;
   }
 
@@ -189,16 +189,16 @@ export class SourceRules extends BaseGameRules<SquareCoord, SourceState> {
     for (const at of state.board.coordinates()) if (this.isValid(state, at)) yield at;
   }
 
-  apply(state: SourceState, at: SquareCoord): SourceState {
+  protected apply(state: SourceState, at: SquareCoord): SourceState {
     state.board.occupy(at, state.draw());
     return state;
   }
 
-  resolve(_state: SourceState): Resolution {
+  protected resolve(_state: SourceState): Resolution {
     return Resolution.resolved();
   }
 
-  evaluate(state: SourceState): Outcome {
+  protected evaluate(state: SourceState): Outcome {
     return this.noValidMove(state) ? Outcome.gameOver : Outcome.playing;
   }
 }
@@ -210,7 +210,7 @@ export class FakeRules extends BaseGameRules<FakeMove, FakeState> {
     super();
   }
 
-  isValid(state: FakeState, move: FakeMove): boolean {
+  protected isValid(state: FakeState, move: FakeMove): boolean {
     this.log.push('isValid');
     return state.board.contains(move.at) && state.board.occupantAt(move.at) === undefined;
   }
@@ -221,18 +221,18 @@ export class FakeRules extends BaseGameRules<FakeMove, FakeState> {
     }
   }
 
-  apply(state: FakeState, move: FakeMove): FakeState {
+  protected apply(state: FakeState, move: FakeMove): FakeState {
     this.log.push('apply');
     state.board.occupy(move.at, move.cell);
     return state;
   }
 
-  resolve(_state: FakeState): Resolution {
+  protected resolve(_state: FakeState): Resolution {
     this.log.push('resolve');
     return Resolution.resolved();
   }
 
-  evaluate(state: FakeState): Outcome {
+  protected evaluate(state: FakeState): Outcome {
     this.log.push('evaluate');
     return state.board.occupiedCells().length === state.board.coordinates().length
       ? Outcome.gameOver
