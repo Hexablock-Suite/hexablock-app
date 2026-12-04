@@ -28,6 +28,9 @@ export const es = {
   'home.account': 'Cuenta',
   'home.figure': 'Figura del tablero',
   'home.language': 'Idioma',
+  'home.sound': 'Sonido',
+  'sound.on': 'Activado',
+  'sound.muted': 'Silenciado',
   'language.es': 'Español',
   'language.en': 'English',
   'figure.hex': 'Hexágono',
@@ -163,4 +166,6 @@ export const es = {
   'achievement.sort-3': 'Gana 3 niveles de Hexa Sort',
   'achievement.fit-all': 'Gana todos los niveles de Hexa Fit',
   'achievement.sort-goals': 'Cumple 10 metas en Hexa Sort',
+  'play.saved.unread': 'No se pudo leer la partida guardada',
+  'play.saved.retry': 'Intentar otra vez',
 } as const;

@@ -71,9 +71,10 @@
       >
         <title id="mapad-title">HexaBlock adapters map · UML class diagram</title>
         <desc id="mapad-desc">
-          Overview map of the 95 classes of layers 4 and 3 in 16 groups. Since #525 the level file
-          group of layer 3 holds LevelFileSection, FitSectionReader and SortSectionReader. Since
-          #405 the move mappers group of layer 3 holds MoveMapper, LinesMoveMapper, FitMoveMapper,
+          Overview map of the 96 classes of layers 4 and 3 in 16 groups. Since #50 the sound group
+          holds AudioManager, SoundPlayer and DeviceSoundPlayer. Since #525 the level file group of
+          layer 3 holds LevelFileSection, FitSectionReader and SortSectionReader. Since #405 the
+          move mappers group of layer 3 holds MoveMapper, LinesMoveMapper, FitMoveMapper,
           SortMoveMapper and MergeMoveMapper. Since #48 the repositories group holds
           CombinedLevelRepository and the HTTP group holds LevelsApi, the transport interface of
           ApiLevelRepository; since #307 the view models group holds UnavailableSection. Since #47
@@ -217,7 +218,7 @@
           x="448"
           y="64"
           width="168"
-          height="128"
+          height="178"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -979,24 +980,13 @@
             stroke="#17212a"
             stroke-width="1"
           />
-          <text
-            x="532"
-            y="104"
-            fill="#5b6873"
-            font-size="7"
-            font-family="'IBM Plex Mono', monospace"
-            text-anchor="middle"
-            letter-spacing="0.08em"
-          >
-            <tspan data-requirement="APP-FR-10">«Sprint 4»</tspan>
-          </text>
-          <text x="532" y="117" fill="#17212a" text-anchor="middle">
+          <text x="532" y="113" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               AudioManager
             </tspan>
           </text>
         </g>
-        <g data-class="SoundLibrary">
+        <g data-class="SoundPlayer">
           <rect
             x="464"
             y="142"
@@ -1016,12 +1006,28 @@
             text-anchor="middle"
             letter-spacing="0.08em"
           >
-            external ·
-            <tspan data-requirement="APP-FR-10">«Sprint 4»</tspan>
+            interface
           </text>
           <text x="532" y="167" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              SoundLibrary
+              SoundPlayer
+            </tspan>
+          </text>
+        </g>
+        <g data-class="DeviceSoundPlayer">
+          <rect
+            x="464"
+            y="192"
+            width="136"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="532" y="213" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              DeviceSoundPlayer
             </tspan>
           </text>
         </g>
@@ -3249,25 +3255,6 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             Zone · layer 3, interface adapters
-          </text>
-          <text
-            x="472"
-            y="2040"
-            fill="#17212a"
-            font-size="8.5"
-            font-family="'IBM Plex Mono', monospace"
-          >
-            «Sprint N»
-          </text>
-          <text
-            x="540"
-            y="2040"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
-            it serves
           </text>
         </g>
       </svg>

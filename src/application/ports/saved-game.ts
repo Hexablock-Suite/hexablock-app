@@ -64,6 +64,11 @@ export interface SavedPlay<TMove> {
   readonly elapsedTime?: ElapsedTime;
 }
 
+// A record that was read and not yet understood. It gives the saved play, and throws when the
+// record is no record that this app can continue: no JSON, another version, or a part that names
+// no value. So a read that fails and a bad record stay apart (SAV-15, #620).
+export type ReadRecord<TMove> = () => SavedPlay<TMove>;
+
 // The role of the repository of the running game that continues a saved game (#530).
 // `FindSavedGame` and `ContinueSavedGame` need it.
 export interface ContinuableSavedGame<
@@ -72,10 +77,9 @@ export interface ContinuableSavedGame<
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
 > {
-  // The saved play of the record of `owner`, after every earlier turn ends, or `undefined` when
-  // no record exists. It rejects when the record cannot be read, and when it is no record that
-  // this app can continue: no JSON, another version, or a part that names no value.
-  savedPlayOf(owner: ProgressOwner): Promise<SavedPlay<TMove> | undefined>;
+  // The record of `owner`, after every earlier turn ends, or `undefined` when no record exists.
+  // It rejects only when the record cannot be read.
+  savedPlayOf(owner: ProgressOwner): Promise<ReadRecord<TMove> | undefined>;
   // Saves `game` as the running game with its played copy, in place of the old one, as the game
   // that continues the record of `owner`. So that record is its own record, and no step takes it
   // for the record of a left game.

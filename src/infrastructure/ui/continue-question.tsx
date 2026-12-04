@@ -7,6 +7,8 @@ import { LipButton, WoodSign } from './wood';
 
 // The question about a saved game (#530): a wood sign over a veil with the question, the button
 // that continues the saved game, the button that starts a new game and the way back to the map.
+// After a failed read of the saved game, the view model gives the texts of that case, and the
+// first button tries again (#620).
 // The way back and the back gesture of the system leave the question, and nothing changes.
 // Every text comes from the view model and from the label of the map button of the screen.
 export function ContinueQuestion({

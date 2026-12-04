@@ -7,12 +7,19 @@ export interface HeldWrite {
   release(): void;
 }
 
+// A read that the double holds. `release()` lets it end.
+export interface HeldRead {
+  release(): void;
+}
+
 // A double of the `KeyValueStore` for the saved game (#529). Besides the writes that fail as on a
-// full disk, it refuses the writes or the reads of the keys that start with a prefix, and it can
-// hold one write, as a slow disk does.
+// full disk, it refuses the writes or the reads of the keys that start with a prefix, or only the
+// next read of one, and it can hold one write or one read, as a slow disk does.
 export class SavedGameStoreDouble extends KeyValueStoreDouble {
   private refusedWrites: string | undefined;
   private refusedReads: string | undefined;
+  private refusedNextRead: string | undefined;
+  private heldRead: { prefix: string; released: Promise<void> } | undefined;
   private held: { prefix: string; wait: (value: string) => Promise<void> } | undefined;
   private readonly written: { key: string; value: string }[] = [];
 
@@ -26,6 +33,17 @@ export class SavedGameStoreDouble extends KeyValueStoreDouble {
 
   refuseReadsOf(prefix: string): void {
     this.refusedReads = prefix;
+  }
+
+  refuseNextReadOf(prefix: string): void {
+    this.refusedNextRead = prefix;
+  }
+
+  // Holds the next read of a key that starts with `prefix`.
+  holdNextReadOf(prefix: string): HeldRead {
+    let release: () => void = () => {};
+    this.heldRead = { prefix, released: new Promise<void>((resolve) => (release = resolve)) };
+    return { release };
   }
 
   // Holds the next write of a key that starts with `prefix`.
@@ -46,6 +64,15 @@ export class SavedGameStoreDouble extends KeyValueStoreDouble {
 
   override async get(key: string): Promise<string | undefined> {
     this.refuse(this.refusedReads, key);
+    if (this.refusedNextRead !== undefined && key.startsWith(this.refusedNextRead)) {
+      this.refusedNextRead = undefined;
+      throw new Error('The disk refuses.');
+    }
+    const held = this.heldRead;
+    if (held !== undefined && key.startsWith(held.prefix)) {
+      this.heldRead = undefined;
+      await held.released;
+    }
     return super.get(key);
   }
 

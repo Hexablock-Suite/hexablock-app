@@ -6,11 +6,13 @@ import { LoadSettings } from '../../src/application/settings/load-settings';
 import { UpdateSettings } from '../../src/application/settings/update-settings';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
 import { KeyValueStoreDouble } from '../support/doubles/key-value-store-double';
+import { SoundSwitchDouble } from '../support/doubles/sound-switch-double';
 
 // Issue #163: `UpdateSettings` saves the settings of the player, and `LoadSettings` reads them
-// (rules SET-01 to SET-03 of `docs/REQUIREMENTS.md`).
-// The store of the device is the boundary: the real `LocalSettingsStore` runs over a store
-// in memory.
+// (rules SET-01 to SET-03 of `docs/REQUIREMENTS.md`). Issue #50: both set the sound through the
+// `SoundSwitch` port (rule SET-04).
+// The store of the device is a boundary: the real `LocalSettingsStore` runs over a store
+// in memory. The sound switch is the other boundary, so a double replaces it.
 
 const SPANISH_NOT_MUTED = { language: 'es', muted: false };
 const ENGLISH_MUTED = new Settings('en', true);
@@ -29,8 +31,13 @@ function fieldsOf(result: Result<Settings>) {
 
 // The settings that a new `LoadSettings` over a new `LocalSettingsStore` on `values` reads,
 // as the app reads them after a restart.
-async function loadedFrom(values: InMemoryKeyValueStore) {
-  return fieldsOf(await new LoadSettings(new LocalSettingsStore(values)).execute());
+async function loadedFrom(values: InMemoryKeyValueStore, sound = new SoundSwitchDouble()) {
+  return fieldsOf(await new LoadSettings(new LocalSettingsStore(values), sound).execute());
+}
+
+// A new `UpdateSettings` over a new `LocalSettingsStore` on `values`.
+function updateOver(values: InMemoryKeyValueStore, sound = new SoundSwitchDouble()) {
+  return new UpdateSettings(new LocalSettingsStore(values), sound);
 }
 
 // A store that cannot be read.
@@ -44,14 +51,31 @@ describe('Settings', () => {
   it('should_load_english_when_a_new_store_reads_what_update_settings_saved', async () => {
     const values = new InMemoryKeyValueStore();
 
-    await new UpdateSettings(new LocalSettingsStore(values)).execute(ENGLISH_MUTED);
+    await updateOver(values).execute(ENGLISH_MUTED);
 
     expect(await loadedFrom(values)).toEqual({ language: 'en', muted: true });
   });
 
+  it('should_call_set_muted_with_true_when_update_settings_saves_the_mute', async () => {
+    const sound = new SoundSwitchDouble();
+
+    await updateOver(new InMemoryKeyValueStore(), sound).execute(Settings.initial.withMuted(true));
+
+    expect(sound.received()).toEqual([true]);
+  });
+
+  it('should_load_muted_when_a_new_store_reads_the_saved_settings', async () => {
+    const values = new InMemoryKeyValueStore();
+    await updateOver(values).execute(Settings.initial.withMuted(true));
+    const sound = new SoundSwitchDouble();
+
+    expect(await loadedFrom(values, sound)).toEqual({ language: 'es', muted: true });
+    expect(sound.received()).toEqual([true]);
+  });
+
   it('should_keep_the_muted_flag_when_the_language_changes', async () => {
     const values = new InMemoryKeyValueStore();
-    const updateSettings = new UpdateSettings(new LocalSettingsStore(values));
+    const updateSettings = updateOver(values);
 
     await updateSettings.execute(ENGLISH_MUTED.withLanguage('es'));
 
@@ -86,11 +110,14 @@ describe('Settings', () => {
     const values = new KeyValueStoreDouble();
     values.failWrites();
 
-    const result = await new UpdateSettings(new LocalSettingsStore(values)).execute(ENGLISH_MUTED);
+    const sound = new SoundSwitchDouble();
+
+    const result = await updateOver(values, sound).execute(ENGLISH_MUTED);
 
     expect(result).toMatchObject({
       ok: false,
       error: { code: 'save-failed', message: 'The disk is full.' },
     });
+    expect(sound.received()).toEqual([]);
   });
 });

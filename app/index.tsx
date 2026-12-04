@@ -8,6 +8,7 @@ import { FigureSelector } from '../src/infrastructure/ui/figure-selector';
 import { FigureStone } from '../src/infrastructure/ui/figure-stone';
 import { LanguageSelector } from '../src/infrastructure/ui/language-selector';
 import { Scenery } from '../src/infrastructure/ui/scenery';
+import { SoundToggle } from '../src/infrastructure/ui/sound-toggle';
 import {
   WORLD_TONE_COUNT,
   column,
@@ -28,8 +29,8 @@ const STONE = 58;
 // the game selector map on its own route (S3-11 in #151, a proposal that waits for the team).
 // A side button below the play button opens the achievements screen (#188), and another one
 // opens the account screen (#45).
-// The settings stay on this screen: the board figure (#171) and the language (#163).
-// A choice of a language saves it, and the screen redraws with its texts.
+// The settings stay on this screen: the board figure (#171), the language (#163) and the sound
+// (#50). A choice of a language or of the sound saves it, and the screen redraws.
 // The content scrolls on a short screen, so every button stays in reach (#163).
 // The player chooses the figure in the figure selector, and the hexagon, the first figure,
 // is chosen when the screen opens. The play button passes the text of the chosen figure
@@ -37,7 +38,7 @@ const STONE = 58;
 // The decorative stones take the shape of the chosen figure (#297, APP-FR-16).
 // Every visible text comes from the text catalog through the presenter (APP-FR-11).
 export default function HomeScreen() {
-  const { view, chooseLanguage } = useHomeScreen();
+  const { view, chooseLanguage, chooseSound } = useHomeScreen();
   const [figure, setFigure] = useState(view.figures[0]?.id ?? '');
   const stone = useFigureShapes()(figure, STONE);
   const insets = useSafeAreaInsets();
@@ -92,6 +93,7 @@ export default function HomeScreen() {
             languages={view.languages}
             onChoose={chooseLanguage}
           />
+          {view.sound && <SoundToggle control={view.sound} onChoose={chooseSound} />}
           <LipButton
             label={view.play}
             look="sun"
