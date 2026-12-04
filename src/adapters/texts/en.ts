@@ -165,4 +165,6 @@ export const en = {
   'achievement.sort-3': 'Win 3 Hexa Sort levels',
   'achievement.fit-all': 'Win every Hexa Fit level',
   'achievement.sort-goals': 'Complete 10 goals in Hexa Sort',
+  'play.saved.unread': 'The saved game could not be read',
+  'play.saved.retry': 'Try again',
 } as const;

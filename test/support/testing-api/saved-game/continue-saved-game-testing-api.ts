@@ -1,6 +1,9 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
+import { textCatalog } from '../../../../src/adapters/texts/text-catalog';
 import { FailureCode, type Result } from '../../../../src/application/result';
+import type { LevelId } from '../../../../src/domain/progress/level-id';
 import { delivered } from '../../engine/value-receiver';
+import { SessionMother } from '../../mothers/session-mother';
 import { savedGameKeyOf, SavedGameTestingApi } from './saved-game-testing-api';
 
 type Answer = Result<MoveResult<unknown, unknown>>;
@@ -29,6 +32,9 @@ export interface SavedGameFixture {
 // The key prefix of the counters of the achievements.
 const COUNTERS = 'achievement-counters:';
 
+// An input that the controls or a key of the web send to the open game screen.
+export type ScreenInput = 'move' | 'undo' | 'redo';
+
 // Lets every pending step of the app run.
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
@@ -42,7 +48,21 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   private readonly replayed: unknown[] = [];
   private counted = { writes: 0, texts: [] as (string | undefined)[] };
 
+  // --- Given
+
+  // A device with no secure storage, as the web build: no player can sign in on it.
+  givenADeviceWithNoSecureStorage(): this {
+    return this.arrange(() => this.secrets.haveNoStorage());
+  }
+
   // --- When
+
+  // The next read of the kept session fails, and the read after it works.
+  async whenTheNextReadOfTheSessionFails(): Promise<this> {
+    await this.arranged();
+    this.secrets.refuseNextRead();
+    return this;
+  }
 
   whenTheSavedGameIsLookedFor(): Promise<this> {
     return this.act(() => this.findSavedGame().execute({}));
@@ -136,7 +156,97 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this;
   }
 
+  // The next read of the saved game fails, and the read after it works.
+  async whenTheNextReadOfTheSavedGameFails(): Promise<this> {
+    await this.arranged();
+    this.store.refuseNextReadOf('saved-game:');
+    return this;
+  }
+
+  // Opens the game screen of `levelId` and sends `input` while it looks for the saved game.
+  async whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(
+    input: ScreenInput,
+    intent: unknown,
+    levelId?: LevelId,
+  ): Promise<this> {
+    await this.arranged();
+    const held = this.store.holdNextReadOf('saved-game:');
+    await this.openScreen(levelId);
+    const sent = this.send(input, intent);
+    await settle();
+    held.release();
+    await sent;
+    await settle();
+    return this;
+  }
+
+  // Answers «continue» on the open game screen and sends `input` while the saved game is read.
+  async whenAnInputArrivesWhileTheScreenContinuesTheSavedGame(
+    input: ScreenInput,
+    intent: unknown,
+  ): Promise<this> {
+    await this.arranged();
+    const held = this.store.holdNextReadOf('saved-game:');
+    const continued = this.opened().presenter.onContinue();
+    await settle();
+    const sent = this.send(input, intent);
+    await settle();
+    held.release();
+    await Promise.all([continued, sent]);
+    await settle();
+    return this;
+  }
+
+  // Sends `input` to the open game screen, with `intent` for a move.
+  async whenAnInputArrivesOnTheScreen(input: ScreenInput, intent: unknown): Promise<this> {
+    await this.arranged();
+    await this.send(input, intent);
+    await settle();
+    return this;
+  }
+
   // --- Then
+
+  // The screen says that it cannot read the saved game, and offers to try again.
+  thenTheScreenAsksAboutAnUnreadGame(): this {
+    const texts = textCatalog.es;
+    expect(this.opened().presenter.viewModel().question).toEqual({
+      title: texts['play.saved.unread'],
+      continue: texts['play.saved.retry'],
+      newGame: texts['play.saved.new-game'],
+    });
+    return this;
+  }
+
+  thenTheScreenAsksTheUsualQuestion(): this {
+    expect(this.opened().presenter.viewModel().question?.title).toBe(
+      textCatalog.es['play.saved.question'],
+    );
+    return this;
+  }
+
+  thenTheSavedGameTextIsNot(text: string | undefined): this {
+    expect(this.recordText()).toBeDefined();
+    expect(this.recordText()).not.toBe(text);
+    return this;
+  }
+
+  thenTheSavedGameTextOfAdaIs(text: string | undefined): this {
+    expect(this.recordTextOfAda()).toBe(text);
+    return this;
+  }
+
+  thenTheScreenShowsNoBoard(): this {
+    expect(this.opened().presenter.viewModel().cells).toEqual([]);
+    return this;
+  }
+
+  thenTheScreenShowsTheLockedLevel(): this {
+    expect(this.opened().presenter.viewModel().error).toBe(
+      textCatalog.es['play.error.level-locked'],
+    );
+    return this;
+  }
 
   thenASavedGameIsFound(found: boolean): this {
     expect(this.value()).toEqual({ saved: found });
@@ -175,10 +285,10 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this;
   }
 
-  thenTheLogKeepsTheFailureOf(useCase: string): this {
+  thenTheLogKeepsTheFailureOf(useCase: string, code: string = FailureCode.loadFailed): this {
     const entry = this.log.entries.filter((candidate) => candidate.useCase === useCase).at(-1);
     expect(entry?.outcome).toBe('failure');
-    expect(entry?.error?.code).toBe(FailureCode.loadFailed);
+    expect(entry?.error?.code).toBe(code);
     return this;
   }
 
@@ -208,7 +318,18 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this.store.saved(savedGameKeyOf(this.gameId, this.figure));
   }
 
+  recordTextOfAda(): string | undefined {
+    return this.store.saved(savedGameKeyOf(this.gameId, this.figure, SessionMother.adaId()));
+  }
+
   // --- Parts
+
+  private send(input: ScreenInput, intent: unknown): Promise<void> {
+    const { presenter } = this.opened();
+    if (input === 'undo') return presenter.onUndo();
+    if (input === 'redo') return presenter.onRedo();
+    return presenter.onMove(intent as never);
+  }
 
   private findSavedGame() {
     const { findSavedGame } = this.game();
