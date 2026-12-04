@@ -109,7 +109,7 @@ describe('SyncProgress over ApiProgressGateway', () => {
   // The answer and its cause hold no part of the kept text, so the log of the use case never shows it.
   it.each<[string, string]>([
     ['a text that is not JSON', 'eyJSECRETtoken'],
-    ['another version', JSON.stringify({ version: 3, userId: 'ada', token: 'SECRETtoken' })],
+    ['another version', JSON.stringify({ version: 4, userId: 'ada', token: 'SECRETtoken' })],
     ['no user id', JSON.stringify({ version: 2, token: 'SECRETtoken' })],
     ['a blank user id', JSON.stringify({ version: 2, userId: ' ', token: 'SECRETtoken' })],
     ['version 1 with no token', JSON.stringify({ version: 1, userId: 'ada' })],

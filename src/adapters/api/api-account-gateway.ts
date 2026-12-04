@@ -34,7 +34,8 @@ const SIGN_IN_AFTER_SIGN_UP = 'The sign-up created the account, but the sign-in 
 // through the transport interface `AccountApi`, which `ApiClient` of layer 4 implements.
 // `ApiDtoMapper` builds each body and the `Session`.
 // A sign-in sends the credentials, then asks `GET /v1/auth/me` for the account of the token: the
-// session keeps the user id for the local key of D27 (#46). That second request is the first
+// session keeps the user id for the local key of D27 (#46), and the username as the player typed
+// it (#462). That second request is the first
 // request that sends the token. A sign-up creates the account, then signs it in.
 // A known status throws the `AccountFailure` of its code, and a call with no answer throws the
 // `AccountFailure` of `backend-unreachable`. Any other failure goes on as it is, and the use case
@@ -62,7 +63,7 @@ export class ApiAccountGateway implements AccountGateway {
       SIGN_IN,
     );
     const user = await answerOf(() => this.api.currentUser(token.accessToken), CURRENT_USER);
-    return this.mapper.toSession(token, user);
+    return this.mapper.toSession(token, user, credentials.username);
   }
 }
 
