@@ -71,15 +71,18 @@
       >
         <title id="ovengine-title">HexaBlock generic engine map · UML class diagram</title>
         <desc id="ovengine-desc">
-          Overview map of the 83 layer 1 engine classes in 18 groups. Since #525 a group of the
+          Overview map of the 85 layer 1 engine classes in 18 groups. Since #525 a group of the
           section of a level holds ILevelSection and ILevelReader. Since issue 530 a group of played
           actions holds PlayedAction, ActionReceiver, Playable, PlayReceiver, PlayedMove, PlayedUndo
           and PlayedRedo. The game group holds GameEngine, the one entry of a game and a Facade
           (§3.3), with the parts that it owns: BoardState, Board and LevelTimer. Each line joins two
-          classes: GameEngine keeps its IGameRules, its GamePhase, its optional MoveHistory and its
+          classes: GameEngine keeps its IGameRules, its GamePhase, its optional IUndoable and its
           IScoringPolicy and records GameEvent objects, IVariantFactory creates the IGameRules and
           GeometryFactory creates the piece shapes. No line touches a group frame. Each group names
-          the view that shows its members.
+          the view that shows its members. The lifecycle group also draws the inheritance of the
+          phases: PlayingPhase and the abstract RefusingPhase implement GamePhase, ResolvingPhase,
+          PausedPhase and the abstract EndedPhase extend RefusingPhase, and GameOverPhase and
+          VictoryPhase extend EndedPhase.
         </desc>
         <defs>
           <marker
@@ -454,7 +457,7 @@
           x="712"
           y="174"
           width="272"
-          height="178"
+          height="264"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -768,15 +771,15 @@
         <!-- Dependencies between classes of two groups (drawn before chips). Each line starts on the class that holds or calls and ends on the class it needs. No line touches a frame. -->
         <!-- GameEngine keeps its GamePhase as current: use with role and multiplicity (view 1) -->
         <path
-          d="M820 520 L820 336"
+          d="M820 520 L820 422"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ovengine-open)"
         />
-        <!-- GameEngine keeps zero or one MoveHistory as history: use with role and multiplicity (view 1) -->
+        <!-- GameEngine keeps zero or one IUndoable as history: use with role and multiplicity (view 1, decision 27). The line passes right of the history and the level section frames. -->
         <path
-          d="M808 554 L808 704"
+          d="M808 554 L808 664 L998 664 L998 1018 L890 1018 L890 1056"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -823,11 +826,71 @@
           marker-end="url(#ovengine-open)"
         />
 
+        <!-- Lifecycle: the real inheritance of the phases (State, D2). A subclass sits above or beside its supertype. -->
+        <!-- VictoryPhase extends EndedPhase, with the arrowhead that GameOverPhase shares -->
+        <path
+          d="M778 236 L778 264"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#ovengine-triangle)"
+        />
+        <!-- GameOverPhase extends EndedPhase -->
+        <path
+          d="M918 236 L918 248 L778 248 L778 264"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#ovengine-triangle)"
+        />
+        <!-- EndedPhase extends RefusingPhase, with the arrowhead that ResolvingPhase shares -->
+        <path
+          d="M778 298 L778 326"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#ovengine-triangle)"
+        />
+        <!-- ResolvingPhase extends RefusingPhase -->
+        <path
+          d="M918 298 L918 310 L778 310 L778 326"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#ovengine-triangle)"
+        />
+        <!-- PausedPhase extends RefusingPhase -->
+        <path
+          d="M864 343 L832 343"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#ovengine-triangle)"
+        />
+        <!-- RefusingPhase implements GamePhase -->
+        <path
+          d="M778 360 L778 388"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#ovengine-triangle)"
+        />
+        <!-- PlayingPhase implements GamePhase -->
+        <path
+          d="M864 405 L832 405"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#ovengine-triangle)"
+        />
+
         <!-- Arrow labels: role and multiplicity for an attribute, a verb otherwise -->
-        <rect x="826" y="374" width="52" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="826" y="448" width="52" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="852"
-          y="383"
+          y="457"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1273,11 +1336,45 @@
           </text>
         </g>
         <!-- Chips: lifecycle -->
-        <g data-class="GamePhase">
+        <g data-class="VictoryPhase">
           <rect
-            x="728"
-            y="302"
-            width="112"
+            x="724"
+            y="202"
+            width="108"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="778" y="223" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              VictoryPhase
+            </tspan>
+          </text>
+        </g>
+        <g data-class="GameOverPhase">
+          <rect
+            x="864"
+            y="202"
+            width="108"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="918" y="223" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              GameOverPhase
+            </tspan>
+          </text>
+        </g>
+        <g data-class="EndedPhase">
+          <rect
+            x="724"
+            y="264"
+            width="108"
             height="34"
             rx="4"
             fill="#ffffff"
@@ -1285,8 +1382,108 @@
             stroke-width="1"
           />
           <text
-            x="784"
-            y="314"
+            x="778"
+            y="276"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            abstract
+          </text>
+          <text x="778" y="289" fill="#17212a" text-anchor="middle">
+            <tspan
+              font-family="'IBM Plex Sans', sans-serif"
+              font-size="11"
+              font-weight="600"
+              font-style="italic"
+            >
+              EndedPhase
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ResolvingPhase">
+          <rect
+            x="864"
+            y="264"
+            width="108"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="918" y="285" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              ResolvingPhase
+            </tspan>
+          </text>
+        </g>
+        <g data-class="RefusingPhase">
+          <rect
+            x="724"
+            y="326"
+            width="108"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="778"
+            y="338"
+            fill="#5b6873"
+            font-size="7"
+            font-family="'IBM Plex Mono', monospace"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            abstract
+          </text>
+          <text x="778" y="351" fill="#17212a" text-anchor="middle">
+            <tspan
+              font-family="'IBM Plex Sans', sans-serif"
+              font-size="11"
+              font-weight="600"
+              font-style="italic"
+            >
+              RefusingPhase
+            </tspan>
+          </text>
+        </g>
+        <g data-class="PausedPhase">
+          <rect
+            x="864"
+            y="326"
+            width="108"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="918" y="347" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              PausedPhase
+            </tspan>
+          </text>
+        </g>
+        <g data-class="GamePhase">
+          <rect
+            x="724"
+            y="388"
+            width="108"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text
+            x="778"
+            y="400"
             fill="#5b6873"
             font-size="7"
             font-family="'IBM Plex Mono', monospace"
@@ -1295,7 +1492,7 @@
           >
             interface
           </text>
-          <text x="784" y="327" fill="#17212a" text-anchor="middle">
+          <text x="778" y="413" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               GamePhase
             </tspan>
@@ -1303,89 +1500,22 @@
         </g>
         <g data-class="PlayingPhase">
           <rect
-            x="856"
-            y="202"
-            width="112"
+            x="864"
+            y="388"
+            width="108"
             height="34"
             rx="4"
             fill="#ffffff"
             stroke="#17212a"
             stroke-width="1"
           />
-          <text x="912" y="223" fill="#17212a" text-anchor="middle">
+          <text x="918" y="409" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               PlayingPhase
             </tspan>
           </text>
         </g>
-        <g data-class="ResolvingPhase">
-          <rect
-            x="728"
-            y="252"
-            width="112"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="784" y="273" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              ResolvingPhase
-            </tspan>
-          </text>
-        </g>
-        <g data-class="PausedPhase">
-          <rect
-            x="856"
-            y="252"
-            width="112"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="912" y="273" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              PausedPhase
-            </tspan>
-          </text>
-        </g>
-        <g data-class="GameOverPhase">
-          <rect
-            x="728"
-            y="202"
-            width="112"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="784" y="223" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              GameOverPhase
-            </tspan>
-          </text>
-        </g>
-        <g data-class="VictoryPhase">
-          <rect
-            x="856"
-            y="302"
-            width="112"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#17212a"
-            stroke-width="1"
-          />
-          <text x="912" y="323" fill="#17212a" text-anchor="middle">
-            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              VictoryPhase
-            </tspan>
-          </text>
-        </g>
+
         <!-- Chips: board -->
         <g data-class="GridTopology">
           <rect
@@ -2153,7 +2283,7 @@
         </g>
 
         <!-- Chips: capabilities -->
-        <g data-class="IUndoable">
+        <g data-class="IRedoable">
           <rect
             x="728"
             y="1056"
@@ -2177,11 +2307,11 @@
           </text>
           <text x="784" y="1081" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              IUndoable
+              IRedoable
             </tspan>
           </text>
         </g>
-        <g data-class="IRedoable">
+        <g data-class="IUndoable">
           <rect
             x="856"
             y="1056"
@@ -2205,7 +2335,7 @@
           </text>
           <text x="912" y="1081" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              IRedoable
+              IUndoable
             </tspan>
           </text>
         </g>
@@ -3011,6 +3141,43 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Use · class to class: role and multiplicity, or a verb; no line touches a frame
+        </text>
+        <line
+          x1="432"
+          y1="1668"
+          x2="460"
+          y2="1668"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#ovengine-triangle)"
+        />
+        <text
+          x="468"
+          y="1672"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Inheritance · subclass to superclass
+        </text>
+        <line
+          x1="632"
+          y1="1668"
+          x2="660"
+          y2="1668"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#ovengine-triangle)"
+        />
+        <text
+          x="668"
+          y="1672"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Realization · class to interface
         </text>
         <rect
           x="24"
