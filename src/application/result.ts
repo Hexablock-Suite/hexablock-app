@@ -23,6 +23,7 @@ export const FailureCode = Object.freeze({
   wrongCredentials: 'wrong-credentials',
   invalidCredentials: 'invalid-credentials',
   backendUnreachable: 'backend-unreachable',
+  tooManyAttempts: 'too-many-attempts',
   registerFailed: 'register-failed',
   loginFailed: 'login-failed',
   signInAfterSignUpFailed: 'sign-in-after-sign-up-failed',

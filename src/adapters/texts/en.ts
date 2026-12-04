@@ -138,6 +138,7 @@ export const en = {
     'A username has 3 to 32 letters, digits, dots, hyphens or underscores, and a password has 8 to 128 characters.',
   'account.error.backend-unreachable':
     'The server does not answer. Check the connection and try again.',
+  'account.error.too-many-attempts': 'Too many attempts. Wait a minute and try again.',
   'account.error.sign-in-after-sign-up-failed':
     'Your account was created, but the sign-in did not finish. Sign in.',
   'account.error.session-expired': 'Your session expired. Sign in again.',

@@ -30,7 +30,7 @@ export interface AccountView {
 
 // The text of each failure code (issue #322, classes.md decision 62). The table is a `Record`
 // over the closed set of codes, so a new code with no text fails the type check.
-// The five failures of the account have their own text. Every other failure shows the general
+// The six failures of the account have their own text. Every other failure shows the general
 // text `account.error`, `register-failed` and `login-failed` too.
 const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'start-failed': 'account.error',
@@ -52,6 +52,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'wrong-credentials': 'account.error.wrong-credentials',
   'invalid-credentials': 'account.error.invalid-credentials',
   'backend-unreachable': 'account.error.backend-unreachable',
+  'too-many-attempts': 'account.error.too-many-attempts',
   'register-failed': 'account.error',
   'login-failed': 'account.error',
   'sign-in-after-sign-up-failed': 'account.error.sign-in-after-sign-up-failed',

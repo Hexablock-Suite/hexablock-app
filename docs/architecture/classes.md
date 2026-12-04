@@ -2344,7 +2344,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The next level opens the game route with the id of that level, and a retry or a new game closes the result and starts the game again at the same level.
     Views 1 and 4 of the engine, view 3.5, view 4.1, the class views of flows 1 to 4 and the sequence diagram of flow 2 show the change: the level of the root and `levelOfMatch()`, the two new members of `MoveResult`, `GameEndListener` and `ResultPresenter`, which gives the last `MoveResult` to `FinishGame`. Since #518 view 4.1 and the class view and the sequence diagram of flow 2 draw `FinishGame`, which builds the `GameResult`. Since #523 views 4 and 5 of the engine, views 3.2, 3.3 and 4.4, the map of Part 3, the class views of flows 1 to 4 and the sequence diagrams of flows 2 and 3 show the played copy.
 62. **The failure codes are one closed list (#322).**
-    `FailureCode` in `src/application/result.ts` lists every code of a failed use case: `start-failed`, `no-running-game`, `move-rejected`, `move-failed`, `publish-failed`, `no-undo`, `nothing-to-undo`, `undo-failed`, `nothing-to-redo`, `redo-failed`, `save-failed`, `load-failed`, `read-failed` (#620), `list-failed`, `level-locked` (#397), the seven codes of the account of #45, `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `register-failed`, `login-failed` and `sign-in-after-sign-up-failed` (decision 65), the two codes of the sync of #46, `session-expired` and `sync-failed` (decision 66), the three codes of the leaderboards of #47, `sign-in-required`, `level-has-no-board` and `leaderboard-failed` (decision 67), and `unexpected-failure`.
+    `FailureCode` in `src/application/result.ts` lists every code of a failed use case: `start-failed`, `no-running-game`, `move-rejected`, `move-failed`, `publish-failed`, `no-undo`, `nothing-to-undo`, `undo-failed`, `nothing-to-redo`, `redo-failed`, `save-failed`, `load-failed`, `read-failed` (#620), `list-failed`, `level-locked` (#397), the seven codes of the account of #45, `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `register-failed`, `login-failed` and `sign-in-after-sign-up-failed` (decision 65), `too-many-attempts` of a throttled sign-up or sign-in (#521), the two codes of the sync of #46, `session-expired` and `sync-failed` (decision 66), the three codes of the leaderboards of #47, `sign-in-required`, `level-has-no-board` and `leaderboard-failed` (decision 67), and `unexpected-failure`.
     It is a frozen object of texts and a union type with the same name.
     A use case writes `FailureCode.noRunningGame`, never the text `'no-running-game'`.
     `UseCaseError.code` and `caughtError(code, thrown)` take a `FailureCode`, so a typo fails the type check.
@@ -2358,8 +2358,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `FailureCode` is not a class of decision 45: a `Record` needs a key of text, and the code leaves layer 2 as text in the log (decision 37).
     A use case passes a `FailureCode`, so `pnpm typecheck` refuses a misspelled code.
     Each table is a `Record<FailureCode, TextKey>`, so `pnpm typecheck` fails on a table without one code. #342 and #180 build on this list: #342 gives each failed delivery of `ApplyMove` the code `publish-failed` of this list, and `ResultPresenter` of #180 maps the codes with its own `Record`.
-    `AccountPresenter` of #45 maps them with a third `Record`: the four codes of a refused or silent backend and `sign-in-after-sign-up-failed` have their own texts, and every other code shows `account.error`.
-    `GamePresenter` and `ResultPresenter` give the seven codes of the account their general text.
+    `AccountPresenter` of #45 maps them with a third `Record`: the four codes of a refused or silent backend, `too-many-attempts` (#521) and `sign-in-after-sign-up-failed` have their own texts, and every other code shows `account.error`.
+    `GamePresenter` and `ResultPresenter` give the seven codes of the account and `too-many-attempts` their general text.
     `LeaderboardPresenter` of #47 maps them with a fourth `Record`: `sign-in-required` and `session-expired` ask the player to sign in, `level-has-no-board` and `backend-unreachable` have their own texts, and every other code shows `leaderboard.error`.
     The other three tables give the three codes of the leaderboards their general text.
     View 3.5.
@@ -2443,7 +2443,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Each use case asks its operation of the `AccountGateway` port for the session and writes it through the `SessionStore` port (decision 11).
     Both share one function, `keptSession()` of `src/application/account/kept-session.ts`, so their rule has one home.
     Since #517 it lives in the folder of its use cases, because `ports/` keeps the ports, their failures and their types, and no function of `ports/` calls a port.
-    A known failure of the gateway is an `AccountFailure` with its failure code: `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable` or `sign-in-after-sign-up-failed` (decision 62).
+    A known failure of the gateway is an `AccountFailure` with its failure code: `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `too-many-attempts` (#521) or `sign-in-after-sign-up-failed` (decision 62).
     Any other thrown value, from the gateway or from the store, gives `register-failed` or `login-failed`.
     A failure of the gateway writes no session.
     **The gateway.**
@@ -2455,7 +2455,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ApiDtoMapper` builds the body and the `Session`.
     `ApiClient` rejects a call that the backend does not answer with success with an `ApiFailure` that keeps the HTTP status, and a call with no answer with an `ApiFailure` with no status.
     The message names the call and the status, never a body, a header or a token.
-    The gateway maps 409 and 400 of the sign-up and 401 of the sign-in to their codes, and no status to `backend-unreachable`.
+    The gateway maps 409 and 400 of the sign-up and 401 of the sign-in to their codes, 429 of both, the rate limit of the backend, to `too-many-attempts` (#521), and no status to `backend-unreachable`.
     Any other failure goes on as it is.
     One exception: when the sign-up creates the account and the sign-in after it fails for any reason, the gateway throws `sign-in-after-sign-up-failed`.
     The account exists then, so the screen tells the player to sign in.
