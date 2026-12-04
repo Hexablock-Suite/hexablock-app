@@ -1,7 +1,9 @@
 import type { SignedIn } from '../application/account/signed-in';
 import type { Credentials } from '../application/ports/credentials';
+import type { Session } from '../application/ports/session';
 import type { FailureCode, Result } from '../application/result';
 import type { UseCase } from '../application/use-case';
+import { onlyValue } from './delivered';
 import type { TextKey, Texts } from './texts/text-catalog';
 
 // The view model of the account screen (MVP, issue #45, APP-FR-12). It is plain data.
@@ -17,10 +19,18 @@ export interface AccountViewModel {
   readonly signIn: string;
   // The text of a request that runs. The screen sends no second request while it shows it.
   readonly busy?: string;
-  // The text of a successful sign-up or sign-in, with the username of the form.
-  readonly signedIn?: string;
-  // The text of a failed sign-up or sign-in.
+  // The signed-in player. The screen shows it in place of the form.
+  readonly signedIn?: SignedInPlayerView;
+  // The text of a failed sign-up, sign-in or sign-out.
   readonly error?: string;
+}
+
+// What the account screen shows to a signed-in player (#462).
+export interface SignedInPlayerView {
+  // The signed-in text, with the username when the app knows it.
+  readonly text: string;
+  // The label of the button that signs out.
+  readonly signOut: string;
 }
 
 // The view of MVP: the screen that shows each new view model.
@@ -57,6 +67,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'login-failed': 'account.error',
   'sign-in-after-sign-up-failed': 'account.error.sign-in-after-sign-up-failed',
   'session-expired': 'account.error.session-expired',
+  'sign-out-failed': 'account.error',
   'sync-failed': 'account.error',
   'sign-in-required': 'account.error',
   'level-has-no-board': 'account.error',
@@ -64,13 +75,17 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'unexpected-failure': 'account.error',
 };
 
-// The presenter of the account screen (MVP, issue #45, APP-FR-12, flows.md use case 5).
-// It lives in layer 3 and imports no React. It calls `Register` and `Login` through the
-// `UseCase` input port (decision 9), so it never sees a concrete use case. It reads no field of
-// the `Session`: the token stays in the session store.
-// While a request runs, the view model holds the busy text. A success shows the signed-in text
+// The presenter of the account screen (MVP, issues #45 and #462, APP-FR-12, flows.md use case 5).
+// It lives in layer 3 and imports no React. It calls `Register`, `Login`, `LoadAccount` and
+// `SignOut` through the `UseCase` input port (decision 9), so it never sees a concrete use case and
+// calls no port. Of a `Session` it reads the username only: the token goes nowhere from here.
+// When the screen opens, `onOpen()` shows the signed-in player of a kept session. With no session,
+// or with one that cannot be read, the form stays.
+// While a request runs, the view model holds the busy text. A success shows the signed-in player
 // with the username of the form. A failed `Result` never throws (decision 28): the presenter
-// shows the text of its code. Every text comes from the catalog of one language (APP-FR-11).
+// shows the text of its code. A failed sign-out keeps the signed-in player. Every text comes from
+// the catalog of one language (APP-FR-11). The answer of an older action changes nothing after the
+// player starts a newer one.
 // After a successful sign-up or sign-in, it runs the pending sync of the answer (#46, #518):
 // `Register` and `Login` own the sync of each game and stop it at a refused token. A sync that
 // answers `session-expired` shows its text, because the backend refused the new token. Any other
@@ -79,10 +94,14 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 export class AccountPresenter {
   private model: AccountViewModel;
   private view: AccountView | undefined;
+  // The number of the last action that the player started.
+  private actions = 0;
 
   constructor(
     private readonly register: UseCase<Credentials, SignedIn>,
     private readonly login: UseCase<Credentials, SignedIn>,
+    private readonly loadAccount: UseCase<void, Session | undefined>,
+    private readonly signOut: UseCase<void, void>,
     private readonly texts: Texts,
   ) {
     this.model = this.form();
@@ -103,6 +122,25 @@ export class AccountPresenter {
     return this.model;
   }
 
+  // Reads the account state through `LoadAccount` when the screen opens.
+  async onOpen(): Promise<void> {
+    const action = this.actions;
+    const result = await this.loadAccount.execute();
+    if (action !== this.actions || !result.ok || result.value === undefined) return;
+    this.present(this.playerOf(usernameOf(result.value)));
+  }
+
+  // Signs the player out through `SignOut`.
+  async onSignOut(): Promise<void> {
+    const action = ++this.actions;
+    const shown = this.model;
+    const result = await this.signOut.execute();
+    if (action !== this.actions) return;
+    this.present(
+      result.ok ? this.form() : { ...shown, error: this.texts[ERROR_TEXTS[result.error.code]] },
+    );
+  }
+
   // Signs the player up with the credentials of the form, through `Register`.
   onRegister(credentials: Credentials): Promise<void> {
     return this.send(this.register, credentials);
@@ -117,18 +155,17 @@ export class AccountPresenter {
     useCase: UseCase<Credentials, SignedIn>,
     credentials: Credentials,
   ): Promise<void> {
+    const action = ++this.actions;
     this.present({ ...this.form(), busy: this.texts['account.busy'] });
     const result: Result<SignedIn> = await useCase.execute(credentials);
     if (!result.ok) {
       this.present({ ...this.form(), error: this.texts[ERROR_TEXTS[result.error.code]] });
       return;
     }
-    this.present({
-      ...this.form(),
-      signedIn: `${this.texts['account.signed-in']} ${credentials.username}`,
-    });
+    this.present(this.playerOf(credentials.username));
     const synced = await result.value.sync();
-    if (!synced.ok) {
+    // A sign-out during the sync leaves nothing to ask the player.
+    if (!synced.ok && action === this.actions) {
       this.present({ ...this.form(), error: this.texts[ERROR_TEXTS[synced.error.code]] });
     }
   }
@@ -145,8 +182,30 @@ export class AccountPresenter {
     };
   }
 
+  // The screen of the signed-in player `username`, or of a player with no known username.
+  private playerOf(username: string | undefined): AccountViewModel {
+    return {
+      ...this.form(),
+      signedIn: {
+        text:
+          username === undefined
+            ? this.texts['account.signed-in.unnamed']
+            : `${this.texts['account.signed-in']} ${username}`,
+        signOut: this.texts['account.sign-out'],
+      },
+    };
+  }
+
   private present(model: AccountViewModel): void {
     this.model = model;
     this.view?.show(model);
   }
+}
+
+// The username of `session`, or `undefined` when the app that kept it saved none. The session
+// gives its fields to this adapter of the edge with `deliverTo()` (rule R-no-delivery-call).
+function usernameOf(session: Session): string | undefined {
+  return onlyValue<string | undefined>((keep) =>
+    session.deliverTo({ receive: (_token, _userId, username) => keep(username) }),
+  );
 }

@@ -5,7 +5,7 @@ import { userIdOf } from '../application/session-parts';
 const LOCKED = 'The secure storage is locked.';
 
 // The one double of the `SessionStore` port (issue #495). It keeps the contract of the port:
-// `clear()` forgets the token and keeps the owner.
+// `clear()` forgets the token and keeps the owner, and `signOut()` forgets both.
 export class SessionStoreDouble implements SessionStore {
   private session: Session | undefined;
   private userId: string | undefined;
@@ -51,6 +51,12 @@ export class SessionStoreDouble implements SessionStore {
   clear(): Promise<void> {
     if (this.clearsFail) return Promise.reject(new Error(LOCKED));
     this.session = undefined;
+    return Promise.resolve();
+  }
+
+  signOut(): Promise<void> {
+    this.session = undefined;
+    this.userId = undefined;
     return Promise.resolve();
   }
 

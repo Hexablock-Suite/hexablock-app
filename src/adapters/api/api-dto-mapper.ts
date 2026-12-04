@@ -32,8 +32,8 @@ export class ApiDtoMapper {
 
   // The session of the token of a sign-in and of the account of that token.
   // A blank token or user id throws the `RangeError` of `Session`.
-  toSession(token: TokenDto, user: CurrentUserDto): Session {
-    return new Session(token.accessToken, user.userId);
+  toSession(token: TokenDto, user: CurrentUserDto, username: string): Session {
+    return new Session(token.accessToken, user.userId, username);
   }
 
   // The body of the sync of `progress` (#46, DS-5): the game, the high score when the progress

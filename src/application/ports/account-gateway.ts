@@ -31,7 +31,8 @@ export class AccountFailure extends Error {
 
 // Output port of the account (APP-FR-12, classes.md decision 11, view 3.4). `Register` and
 // `Login` call the backend through it. `ApiAccountGateway` of layer 3, `src/adapters/api/`,
-// implements it (decision 22). Each operation gives the session of the account.
+// implements it (decision 22). Each operation gives the session of the account, with the username
+// of the credentials (#462).
 // A known failure throws an `AccountFailure`.
 export interface AccountGateway {
   // Creates the account and signs it in. A failed sign-in after the sign-up throws the

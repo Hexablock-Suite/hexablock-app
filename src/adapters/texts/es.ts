@@ -133,6 +133,8 @@ export const es = {
   'account.sign-in': 'Iniciar sesión',
   'account.busy': 'Conectando con el servidor',
   'account.signed-in': 'Sesión iniciada como',
+  'account.signed-in.unnamed': 'Sesión iniciada',
+  'account.sign-out': 'Cerrar sesión',
   'account.error.username-taken': 'Ese nombre de usuario ya existe. Elige otro.',
   'account.error.wrong-credentials': 'El nombre de usuario o la contraseña no son correctos.',
   'account.error.invalid-credentials':
