@@ -549,10 +549,15 @@ export class CompositionRoot implements ScreenServices {
   }
 
   // A new presenter of the leaderboard screen of the game `gameId` (#47): the board of the level
-  // `levelId`, or the global board of the game with no level. It reads the boards through
+  // `levelId`, or the global board of the game with no level. `levelNumber` is the number of the
+  // level on the level selector, for the title (#482). It reads the boards through
   // `GetGlobalLeaderboard` and `GetLevelLeaderboard` of the root. A root with no transport or no
   // secure storage among its drivers throws a RangeError.
-  leaderboardPresenter(gameId: GameId, levelId?: LevelId): LeaderboardPresenter {
+  leaderboardPresenter(
+    gameId: GameId,
+    levelId?: LevelId,
+    levelNumber?: number,
+  ): LeaderboardPresenter {
     if (this.leaderboards === undefined) {
       throw new RangeError(
         'The root has no backend or no secure store, so it shows no leaderboard.',
@@ -560,7 +565,7 @@ export class CompositionRoot implements ScreenServices {
     }
     return new LeaderboardPresenter(
       this.leaderboards,
-      levelId === undefined ? { gameId } : { gameId, levelId },
+      levelId === undefined ? { gameId } : { gameId, levelId, levelNumber },
       this.texts,
     );
   }

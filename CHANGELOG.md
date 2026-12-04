@@ -139,6 +139,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Fixed
 
+- The title of the leaderboard of a level shows the number of the level on the level selector, such as «Clasificación del nivel 2», in place of the level id, such as `fit-01` ([#482](https://github.com/Hexablock-Suite/hexablock-app/issues/482), APP-FR-14). The selector passes the number that it shows in the route parameter `levelNumber`; with no valid number the title has no number.
 - The leaderboard screen reads its board again each time it gains the focus, so a player who signs in from its button and goes back sees the rows with no other action ([#478](https://github.com/Hexablock-Suite/hexablock-app/issues/478)). It shows the loading text while it reads.
 - The stars of a level are counted with the copy of the level that the player played: the running game keeps that copy, its `LevelDefinition` and its progress model, the save reads no level repository, and a start of a level reads the levels once, so a newer copy from the backend counts only from the next start ([#523](https://github.com/Hexablock-Suite/hexablock-app/issues/523), STA-06; decisions 59, 61 and 68).
 - The architecture pages, the class diagram, the extensibility guide, the description of the map of the use cases and the comments of four source files follow the code and the current requirements; no code changes ([#541](https://github.com/Hexablock-Suite/hexablock-app/issues/541)).
