@@ -70,6 +70,17 @@ describe('ListAchievements', () => {
     every.thenTheRowsAre(['fit-all', true], ['lines-all', false]);
   });
 
+  // With no level, the achievement of all levels is never reached (ACH-02). The app bundles no
+  // level of Hexa Lines, so «every bundled level won» saves no result.
+  it('should_keep_every_level_won_in_progress_when_the_game_has_no_level', async () => {
+    const api = await new ListAchievementsTestingApi()
+      .givenTheAchievements({ id: 'lines-all', goal: EveryLevelWon.of(LINES) })
+      .givenEveryBundledLevelWonInThreeMoves(LINES)
+      .whenTheAchievementsAreListed();
+
+    api.thenTheBundledLevelsCounted(0).thenTheRowsAre(['lines-all', false]);
+  });
+
   // An achievement with no goal waits for the game event that gives its data, so it stays
   // in progress. The list keeps the order of the achievements and their ids.
   it('should_keep_the_order_and_leave_an_achievement_with_no_goal_in_progress_when_listed', async () => {
