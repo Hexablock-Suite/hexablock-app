@@ -315,7 +315,7 @@
         />
         <!-- LocalProgressRepository implements ProgressRepository: realization, down from layer 3 to layer 2 -->
         <path
-          d="M700 550 V1028 Q700 1036 692 1036 H620 Q612 1036 612 1044 V1084"
+          d="M700 566 V1028 Q700 1036 692 1036 H620 Q612 1036 612 1044 V1084"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -324,7 +324,7 @@
         />
         <!-- LocalProgressRepository implements AnonymousProgress, the second role of the one repository of the progress (#46, decision 66) -->
         <path
-          d="M714 550 V1084"
+          d="M714 566 V1084"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -333,7 +333,7 @@
         />
         <!-- LocalProgressRepository keeps the SessionStore it receives as sessions: the key carries the owner (#46, decision 66) -->
         <path
-          d="M728 550 V1016 Q728 1024 736 1024 H876 Q884 1024 884 1032 V1084"
+          d="M728 566 V1016 Q728 1024 736 1024 H876 Q884 1024 884 1032 V1084"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -806,7 +806,7 @@
           x="384"
           y="310"
           width="352"
-          height="240"
+          height="256"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -849,24 +849,27 @@
           + owner(): Promise&lt;ProgressOwner&gt;
         </text>
         <text x="400" y="446" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + readableOwner(): Promise&lt;ProgressOwner&gt;
+        </text>
+        <text x="400" y="462" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + load(owner: ProgressOwner, gameId: GameId):
         </text>
-        <text x="416" y="462" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="478" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;GameProgress | undefined&gt;
         </text>
-        <text x="400" y="478" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="400" y="494" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + update(owner: ProgressOwner, gameId: GameId,
         </text>
-        <text x="416" y="494" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="510" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           change: (progress: GameProgress) =&gt; void):
         </text>
-        <text x="416" y="510" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="526" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;void&gt;
         </text>
-        <text x="400" y="526" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="400" y="542" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + mergeAnonymousInto(owner: ProgressOwner,
         </text>
-        <text x="416" y="542" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="558" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           gameId: GameId): Promise&lt;void&gt;
         </text>
         <!-- Class: LocalAchievementCounterRepository (adapter of AchievementCounterRepository over KeyValueStore, #363; a piece of the Adapter pattern: the frame names it) -->
@@ -1644,7 +1647,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + savedPlayOf(owner): Promise&lt;SavedPlay | undefined&gt;
+          + savedPlayOf(owner): Promise&lt;ReadRecord | undefined&gt;
         </text>
         <rect
           x="700"

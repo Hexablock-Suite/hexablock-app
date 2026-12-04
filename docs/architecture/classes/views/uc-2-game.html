@@ -91,7 +91,8 @@
           SavedGameKeeper as savedGame. StartGame also keeps the engine RandomSource and gives the
           draw of each new game to the factory. Below the layer 1 zone, FindSavedGame and
           ContinueSavedGame (#530, #531) keep the ContinuableSavedGame port, which returns a
-          SavedPlay, and KeepSavedGame keeps the GameRepository port and a SavedGameKeeper.
+          ReadRecord, a function that gives the SavedPlay (#620), and KeepSavedGame keeps the
+          GameRepository port and a SavedGameKeeper.
         </desc>
         <defs>
           <marker
@@ -1713,7 +1714,7 @@
             font-size="9"
             font-family="'IBM Plex Mono', monospace"
           >
-            Promise&lt;SavedPlay&lt;TMove&gt; | undefined&gt;
+            Promise&lt;ReadRecord&lt;TMove&gt; | undefined&gt;
           </text>
           <text
             x="80"
