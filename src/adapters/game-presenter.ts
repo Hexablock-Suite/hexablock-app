@@ -50,6 +50,9 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
     readonly continue: string;
     readonly newGame: string;
   };
+  // The text of the message of the last move, such as the combo of Hexa Lines (#189). The state
+  // mapper of the game chooses it from the events of the turn. A later answer without one clears it.
+  readonly message?: string;
   // The text of the last failure of a use case. A later success clears it.
   readonly error?: string;
   // The request to sign in again, with its text and the label of its button (#529, SYN-07).
@@ -356,8 +359,19 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
         ? {}
         : { time: { label: this.texts['play.time'], value: clockText(response.elapsedMs) } }),
       ...this.historyOf(response),
+      ...this.messageOf(response),
       ...(response.offersToContinue === undefined ? {} : { offersToContinue: true }),
     };
+  }
+
+  // The message of the move of `response`, which the state mapper chooses from the events of the
+  // turn (#189). Only the answer of `ApplyMove` carries events, and a game may have no message.
+  private messageOf(
+    response: MoveResult<TCell, TCoord, TView>,
+  ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'message'> {
+    const key =
+      response.events === undefined ? undefined : this.mapper.messageOf?.(response.events);
+    return key === undefined ? {} : { message: this.texts[key] };
   }
 
   // The request to sign in of `model`, which a later answer keeps.

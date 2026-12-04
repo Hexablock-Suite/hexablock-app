@@ -246,7 +246,9 @@ export class VariantRunsTestingApi extends TestingApi<unknown> {
         ...time,
         ...movesAt(0),
       });
-      expect({ ...run.played, payload: viewData(run.played.payload) }).toEqual({
+      // The events of the turn are no part of the saved state: they have their own cases (#189).
+      const { events: _events, ...played } = run.played;
+      expect({ ...played, payload: viewData(played.payload) }).toEqual({
         cells: run.after.boardCopy().occupiedCells(),
         freeSpaces: run.after.boardCopy().freeSpaces(),
         score: run.after.scoreSoFar(),

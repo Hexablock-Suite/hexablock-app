@@ -1,0 +1,43 @@
+/** @jest-environment node */
+import { Outcome } from '../../src/domain/engine/events/outcome';
+import { LineCount } from '../../src/domain/variants/hexa-lines/line-count';
+import { square } from '../support/engine/square-topology';
+import { LinesMoveMother } from '../support/mothers/move-lines-mother';
+import { SquareLinesMovesTestingApi } from '../support/testing-api/moves/lines-moves-testing-api';
+import { piece } from '../support/variants/hexa-lines/lines-game';
+
+// The events of the turn in the answer of `ApplyMove` (#189). The answer of an accepted move
+// carries the events of that turn, in order, so the presenter of a game can show a message of
+// the move, such as the combo of Hexa Lines. Each case plays through the real engine.
+
+const { one } = LinesMoveMother;
+
+// A piece of 2 × 2 cells. On a 3 × 3 board with the center filled, no place fits it.
+const square2 = () => piece(square(0, 0), square(1, 0), square(0, 1), square(1, 1));
+
+// A 3 × 3 board where a piece of one cell on (0, 0) fills the row 0 and only it. After the clear,
+// the center stays filled, so the piece of 2 × 2 cells of the tray fits nowhere: the game ends.
+const lastClear = () =>
+  new SquareLinesMovesTestingApi().givenABoard(3, {
+    filled: [square(1, 0), square(2, 0), square(1, 1)],
+    tray: [one(), square2()],
+  });
+
+describe('ApplyMove gives the events of the turn', () => {
+  it('should_give_the_events_of_the_turn_in_order_when_apply_move_accepts_a_lines_move', async () => {
+    const api = await lastClear().whenAPieceIsPlaced(square(0, 0));
+
+    api
+      .thenTheOutcomeIs(Outcome.gameOver)
+      .thenAnEventClearsLines(0, LineCount.of(1))
+      .thenAnEventSaysTheGameEnded(1, Outcome.gameOver)
+      .thenTheAnswerGivesThePublishedEvents(2);
+  });
+
+  it('should_give_no_events_when_apply_move_rejects_a_move', async () => {
+    // The filled cell (1, 0) is under the piece, so the rules reject the placement.
+    const api = await lastClear().whenAPieceIsPlaced(square(1, 0));
+
+    api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
+  });
+});

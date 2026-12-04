@@ -1,6 +1,7 @@
 import type { BoardSnapshot, BoardState, SnapshotOf } from '../../domain/engine/board/board-state';
 import type { Cloneable } from '../../domain/engine/cloneable';
 import type { ElapsedTime } from '../../domain/shared/elapsed-time';
+import type { GameEvent } from '../../domain/engine/events/game-events';
 import type { GameEngine } from '../../domain/engine/turn/game-engine';
 import type { LevelId } from '../../domain/progress/level-id';
 import type { Moves } from '../../domain/shared/moves';
@@ -44,6 +45,10 @@ export type ViewOf<TState> = SnapshotOf<TState> extends { view(): infer TView } 
 // no failed publication, so it has its own field, and `logEntryOf()` copies it into the log entry.
 // `sync` exists only when the action saved the score of a left game: it is the pending sync of
 // the game, which the presenter runs after it shows the answer (SAV-08).
+// `events` exists only in the answer of an accepted `ApplyMove`: the events of that turn, in the
+// order of the engine, the same events that the publisher got (#189, #293). `StartGame`,
+// `UndoMove` and `RedoMove` carry none. A use case opens no event: the state mapper of a game,
+// an adapter of the edge, reads one with `deliverTo()`, such as the combo of Hexa Lines.
 // `failedDeliveries` exists only when the publisher refused an event of the turn (issue #342).
 // It holds one `publish-failed` `UseCaseError` per refused event. The turn is saved all the same,
 // so the call is a success (decision 29). `logEntryOf()` copies the list into the log entry.
@@ -60,6 +65,7 @@ export interface MoveResult<TCell, TCoord, TView = unknown> {
   readonly moves?: Moves;
   readonly levelId?: LevelId;
   readonly offersToContinue?: true;
+  readonly events?: readonly GameEvent[];
   readonly failedDeliveries?: readonly UseCaseError[];
   readonly saveFailure?: UseCaseError;
   readonly sync?: PendingSync;

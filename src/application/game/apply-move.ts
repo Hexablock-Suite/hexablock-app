@@ -35,6 +35,8 @@ const NEVER_DUE: ContinueOffer<unknown> = { isDueIn: () => false };
 // A game with levels writes the record of the level in play, and a move that loses the level
 // removes it, because it leaves nothing to save (SAV-14). A failed write does not fail the move:
 // the success carries it as `saveFailure`, and the logging aspect copies it into the log entry.
+// The success also carries the events of the turn, in order, so a presenter can show a message
+// of the move (#189). A rejected move gives a failure, which carries no event.
 // It asks `offer` for the photo before and after the turn (MER-13, #578). When the answer turns
 // from false to true, the success offers to continue. A game with no offer never does.
 // An undo takes the state back, so the same move offers again with no stored value.
@@ -61,7 +63,8 @@ export class ApplyMove<
       }
       const wasDue = this.offer.isDueIn(engine.snapshot());
       const turn = engine.tryPlay(request.move);
-      const failedDeliveries = this.deliver(engine.takeEvents());
+      const events = Object.freeze([...engine.takeEvents()]);
+      const failedDeliveries = this.deliver(events);
       if (!turn.wasAccepted()) {
         return Result.failure(
           new UseCaseError(FailureCode.moveRejected, 'The rules rejected the move.'),
@@ -70,6 +73,7 @@ export class ApplyMove<
       const offers = !wasDue && this.offer.isDueIn(engine.snapshot());
       const result: MoveResult<TCell, TCoord, ViewOf<TState>> = {
         ...moveResultOf(engine, turn.leadsTo()),
+        events,
         ...(offers ? { offersToContinue: true } : {}),
         ...(failedDeliveries.length === 0
           ? {}
