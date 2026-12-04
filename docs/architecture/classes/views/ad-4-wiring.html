@@ -64,7 +64,7 @@
       <h1>Wiring: the drivers and the composition root</h1>
 
       <svg
-        viewBox="0 0 1100 2072"
+        viewBox="0 0 1100 2112"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adwiring-title adwiring-desc"
@@ -74,42 +74,42 @@
           Class diagram across layers 4, 3 and 2 showing CompositionRoot in layer 4, in
           src/infrastructure/composition-root.ts, creating each driver once: SeededRandomSource and
           SequentialMatchIds, which implement the RandomSource and MatchIdGenerator interfaces, and
-          the planned AudioManager. It creates ConsoleLogger of layer 3, the default adapter of the
-          Logger port (#437). It receives ApiClient, the transport that implements AccountApi,
-          ProgressApi, LeaderboardApi and LevelsApi. It reads each BoardFigure, the hexagon, the
-          square and the triangle, keeps one GameRegistry for each figure, which maps each GameId to
-          its registered game, keeps the one LevelRepository, which is a CombinedLevelRepository
-          over BundledLevelRepository and ApiLevelRepository with the transport and
-          BundledLevelRepository alone without it, and starts the first refresh() of the backend
-          levels (#48, decision 68), and creates GameEventBus, InMemoryGameRepository and
-          LevelGameFactories, which implements the GameFactories port, in layer 3, so single-scope
-          injection replaces a classic Singleton. With a store in its drivers it also creates one
-          LocalAchievementCounterRepository, which implements the AchievementCounterRepository port,
-          and builds CountMoveEvent over it once through decorate() for the counter listener of the
-          bus (#363, #557). With a store in its drivers it creates LocalProgressRepository once,
-          which implements ProgressRepository and AnonymousProgress, keeps it as progress for every
-          consumer of the saved progress, and builds ListAchievements, LoadProgress and ListLevels
-          over it once (#181, #188, #173, #410). It creates the one SessionManager and the one
-          ApiDtoMapper (#45), and gives Register and Login the LocalProgressRepository in its
-          anonymous role with the id of each game, so a sign-in merges the anonymous progress (#46).
-          With a store it also builds one SaveProgress per game and figure over the
-          LocalProgressRepository and the InMemoryGameRepository of that game, which keeps the
-          played copy (#523). For the sync (#46) it creates ApiProgressGateway over the transport
-          and that mapper, and builds SyncProgress once through decorate() over SessionManager,
-          LocalProgressRepository and the gateway. It gives SyncProgress to the FinishGame of each
-          game session, which the ResultPresenter of gameSession() keeps, and to Register and Login,
-          which the AccountPresenter of accountPresenter() keeps (#518). Each of these use cases
-          hands back the pending sync, and its presenter runs it. CompositionRoot implements
-          ScreenServices, the closed interface of the screens, and builds the presenter of each
-          screen (#411). For the leaderboards (#47) it creates ApiLeaderboardGateway over the
-          transport and the same mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once
-          through decorate() over SessionManager and that gateway, and gives both to each
-          LeaderboardPresenter of leaderboardPresenter(). Since #529 and issue 531 the root builds a
-          LocalGameRepository, an EndSavedGame and a SavedGameKeeper, SavedGameScore or
-          SavedLevelGame, for each game and figure, and a LocalPendingScores for LoadProgress. Since
-          issue 530 each StartGame takes the one SeededRandomSource, and the root builds
-          FindSavedGame, ContinueSavedGame and, since issue 531, KeepSavedGame for each game and
-          figure.
+          AudioManager over the native sound player of its drivers (#50). It creates ConsoleLogger
+          of layer 3, the default adapter of the Logger port (#437). It receives ApiClient, the
+          transport that implements AccountApi, ProgressApi, LeaderboardApi and LevelsApi. It reads
+          each BoardFigure, the hexagon, the square and the triangle, keeps one GameRegistry for
+          each figure, which maps each GameId to its registered game, keeps the one LevelRepository,
+          which is a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with
+          the transport and BundledLevelRepository alone without it, and starts the first refresh()
+          of the backend levels (#48, decision 68), and creates GameEventBus, InMemoryGameRepository
+          and LevelGameFactories, which implements the GameFactories port, in layer 3, so
+          single-scope injection replaces a classic Singleton. With a store in its drivers it also
+          creates one LocalAchievementCounterRepository, which implements the
+          AchievementCounterRepository port, and builds CountMoveEvent over it once through
+          decorate() for the counter listener of the bus (#363, #557). With a store in its drivers
+          it creates LocalProgressRepository once, which implements ProgressRepository and
+          AnonymousProgress, keeps it as progress for every consumer of the saved progress, and
+          builds ListAchievements, LoadProgress and ListLevels over it once (#181, #188, #173,
+          #410). It creates the one SessionManager and the one ApiDtoMapper (#45), and gives
+          Register and Login the LocalProgressRepository in its anonymous role with the id of each
+          game, so a sign-in merges the anonymous progress (#46). With a store it also builds one
+          SaveProgress per game and figure over the LocalProgressRepository and the
+          InMemoryGameRepository of that game, which keeps the played copy (#523). For the sync
+          (#46) it creates ApiProgressGateway over the transport and that mapper, and builds
+          SyncProgress once through decorate() over SessionManager, LocalProgressRepository and the
+          gateway. It gives SyncProgress to the FinishGame of each game session, which the
+          ResultPresenter of gameSession() keeps, and to Register and Login, which the
+          AccountPresenter of accountPresenter() keeps (#518). Each of these use cases hands back
+          the pending sync, and its presenter runs it. CompositionRoot implements ScreenServices,
+          the closed interface of the screens, and builds the presenter of each screen (#411). For
+          the leaderboards (#47) it creates ApiLeaderboardGateway over the transport and the same
+          mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over
+          SessionManager and that gateway, and gives both to each LeaderboardPresenter of
+          leaderboardPresenter(). Since #529 and issue 531 the root builds a LocalGameRepository, an
+          EndSavedGame and a SavedGameKeeper, SavedGameScore or SavedLevelGame, for each game and
+          figure, and a LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes
+          the one SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and,
+          since issue 531, KeepSavedGame for each game and figure.
         </desc>
         <defs>
           <marker
@@ -152,7 +152,7 @@
           x="24"
           y="894"
           width="1052"
-          height="520"
+          height="560"
           rx="8"
           fill="#e2ebf8"
           stroke="rgba(29,78,216,0.40)"
@@ -172,7 +172,7 @@
         <!-- Layer zone: layer 2, use cases (#46) -->
         <rect
           x="24"
-          y="1422"
+          y="1462"
           width="1052"
           height="108"
           rx="8"
@@ -182,7 +182,7 @@
         />
         <text
           x="40"
-          y="1442"
+          y="1482"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -196,7 +196,7 @@
           x="48"
           y="64"
           width="1004"
-          height="152"
+          height="172"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -237,7 +237,7 @@
           SINGLE SCOPE · §3.3 · Q9
         </text>
         <!-- Relationships (drawn before boxes). CompositionRoot creates each driver and adapter: a use «create». It keeps one GameRegistry for each board figure in an attribute: a use with the attribute name. It reads each BoardFigure in its constructor and receives the transport in its drivers: a use with a verb. -->
-        <!-- CompositionRoot creates the planned AudioManager: use «create» -->
+        <!-- CompositionRoot creates AudioManager: use «create» -->
         <path
           d="M272 344 H136 Q128 344 128 336 V160"
           fill="none"
@@ -247,7 +247,7 @@
         />
         <!-- CompositionRoot creates SeededRandomSource from the clock: use «create» -->
         <path
-          d="M272 296 H248 Q240 296 240 288 V200"
+          d="M272 296 H248 Q240 296 240 288 V232"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -363,7 +363,7 @@
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <!-- CompositionRoot creates the AccountPresenter in accountPresenter() over Register and Login, which take SyncProgress (#46, #518): use «create» -->
+        <!-- CompositionRoot creates the AccountPresenter in accountPresenter() over the four account use cases; Register and Login take SyncProgress (#46, #518, #462): use «create» -->
         <path
           d="M728 518 H992 Q1000 518 1000 526 V1210 Q1000 1218 992 1218 H380 Q372 1218 372 1226 V1274"
           fill="none"
@@ -389,7 +389,7 @@
         />
         <!-- CompositionRoot creates SyncProgress once through decorate(), over SessionManager, LocalProgressRepository and ApiProgressGateway: use «create», down from layer 4 to layer 2 (#46) -->
         <path
-          d="M728 502 H1012 Q1020 502 1020 510 V1222 Q1020 1230 1012 1230 H524 Q516 1230 516 1238 V1478 Q516 1486 508 1486 H432"
+          d="M728 502 H1012 Q1020 502 1020 510 V1222 Q1020 1230 1012 1230 H524 Q516 1230 516 1238 V1518 Q516 1526 508 1526 H432"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -418,10 +418,10 @@
         >
           «create»
         </text>
-        <rect x="189" y="222" width="46" height="12" rx="2" fill="#cfdcf3" />
+        <rect x="189" y="244" width="46" height="12" rx="2" fill="#cfdcf3" />
         <text
           x="191"
-          y="231"
+          y="253"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -586,10 +586,10 @@
         >
           «create»
         </text>
-        <rect x="436" y="1471" width="46" height="12" rx="2" fill="#efe7f8" />
+        <rect x="436" y="1511" width="46" height="12" rx="2" fill="#efe7f8" />
         <text
           x="438"
-          y="1480"
+          y="1520"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -635,7 +635,7 @@
           mapper
           <tspan font-weight="600">1</tspan>
         </text>
-        <!-- Class: AudioManager (audio facade, single scope, planned) -->
+        <!-- Class: AudioManager (audio facade, single scope, #50) -->
         <rect
           x="64"
           y="120"
@@ -643,24 +643,12 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#17212a"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
-          data-requirement="APP-FR-10"
           x="128"
-          y="135"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-        >
-          «Sprint 4»
-        </text>
-        <text
-          x="128"
-          y="151"
+          y="145"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -669,12 +657,13 @@
         >
           AudioManager
         </text>
+
         <!-- Class: SeededRandomSource (driver) -->
         <rect
           x="208"
           y="120"
           width="168"
-          height="80"
+          height="112"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -697,6 +686,27 @@
         </text>
         <text x="224" y="192" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - generator: RandomSource
+        </text>
+        <line x1="208" y1="200" x2="376" y2="200" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="224"
+          y="214"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + fromClock(clock: Clock):
+        </text>
+        <text
+          x="240"
+          y="225"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          SeededRandomSource
         </text>
         <!-- Class: SequentialMatchIds (driver, the one id generator) -->
         <rect
@@ -1232,7 +1242,7 @@
           x="792"
           y="1070"
           width="152"
-          height="64"
+          height="92"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1258,6 +1268,24 @@
           font-family="'IBM Plex Mono', monospace"
         >
           - secrets: SecretStore
+        </text>
+        <text
+          x="808"
+          y="1140"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - lastChange:
+        </text>
+        <text
+          x="824"
+          y="1154"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          Promise‹unknown›
         </text>
         <!-- Class: ResultPresenter (presenter of the result of a game, #180; runs the pending sync of FinishGame since #518) -->
         <rect
@@ -1296,7 +1324,7 @@
           x="272"
           y="1274"
           width="200"
-          height="112"
+          height="156"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1349,6 +1377,33 @@
           font-family="'IBM Plex Mono', monospace"
         >
           SignedIn›
+        </text>
+        <text
+          x="288"
+          y="1386"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - loadAccount: UseCase‹void,
+        </text>
+        <text
+          x="304"
+          y="1400"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          Session | undefined›
+        </text>
+        <text
+          x="288"
+          y="1414"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - signOut: UseCase‹void, void›
         </text>
         <!-- Class: ApiDtoMapper (the one mapper of the DTOs, #45, #46) -->
         <rect
@@ -1445,7 +1500,7 @@
         <!-- Reference box: SyncProgress, detailed in view 3.3 (#46) -->
         <rect
           x="256"
-          y="1466"
+          y="1506"
           width="176"
           height="40"
           rx="6"
@@ -1456,7 +1511,7 @@
         />
         <text
           x="344"
-          y="1480"
+          y="1520"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1468,7 +1523,7 @@
         </text>
         <text
           x="344"
-          y="1496"
+          y="1536"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1486,9 +1541,13 @@
         </text>
         <line x1="80" y1="120" x2="80" y2="104" stroke="#17212a" stroke-width="1" />
         <circle cx="80" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="91" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GameEventListener
+        <text x="91" y="95" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          GameEventListener,
         </text>
+        <text x="91" y="106" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          SoundSwitch
+        </text>
+
         <line x1="224" y1="120" x2="224" y2="104" stroke="#17212a" stroke-width="1" />
         <circle cx="224" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text x="235" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
@@ -1578,11 +1637,11 @@
         >
           ProgressRepository, AnonymousProgress
         </text>
-        <line x1="808" y1="1134" x2="808" y2="1150" stroke="#17212a" stroke-width="1" />
-        <circle cx="808" cy="1155" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="808" y1="1162" x2="808" y2="1178" stroke="#17212a" stroke-width="1" />
+        <circle cx="808" cy="1183" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="819"
-          y="1158"
+          y="1186"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1604,7 +1663,7 @@
         <!-- Footnote -->
         <text
           x="24"
-          y="1554"
+          y="1594"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1614,17 +1673,17 @@
         </text>
         <text
           x="24"
-          y="1570"
+          y="1610"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Not drawn: SystemClock, created the same way. AudioManager is planned. Only
-          registered-games.ts names a variant factory. Q9 can move the root.
+          Not drawn: SystemClock, and DeviceSoundPlayer, the drivers.sounds of AudioManager (#50).
+          Only registered-games.ts names a variant factory. Q9 can move the root.
         </text>
         <text
           x="24"
-          y="1586"
+          y="1626"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1634,17 +1693,17 @@
         </text>
         <text
           x="24"
-          y="1602"
+          y="1642"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          One GameEventBus goes to every ApplyMove, with AchievementCounterListener subscribed (view
-          4.3). InMemoryGameRepository keeps the root for layer 2 only (decision 29).
+          One GameEventBus goes to every ApplyMove, with AchievementCounterListener and AudioManager
+          (view 4.3). InMemoryGameRepository keeps the root for layer 2 only (decision 29).
         </text>
         <text
           x="24"
-          y="1634"
+          y="1674"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1655,7 +1714,7 @@
         </text>
         <text
           x="24"
-          y="1650"
+          y="1690"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1665,7 +1724,7 @@
         </text>
         <text
           x="24"
-          y="1666"
+          y="1706"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1675,7 +1734,7 @@
         </text>
         <text
           x="24"
-          y="1682"
+          y="1722"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1686,7 +1745,7 @@
         </text>
         <text
           x="24"
-          y="1698"
+          y="1738"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1696,7 +1755,7 @@
         </text>
         <text
           x="24"
-          y="1714"
+          y="1754"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1707,7 +1766,7 @@
         </text>
         <text
           x="24"
-          y="1730"
+          y="1770"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1718,7 +1777,7 @@
         </text>
         <text
           x="24"
-          y="1746"
+          y="1786"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1728,7 +1787,7 @@
         </text>
         <text
           x="24"
-          y="1762"
+          y="1802"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1738,17 +1797,18 @@
         </text>
         <text
           x="24"
-          y="1778"
+          y="1818"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
           With ApiClient, the transport, and the SecretStore that CompositionRootProvider passes,
-          the root builds SessionManager, Register and Login once (#45, decision 65).
+          the root builds SessionManager, Register, Login, LoadAccount and SignOut once (#45, #462,
+          decision 65).
         </text>
         <text
           x="24"
-          y="1794"
+          y="1834"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1759,7 +1819,7 @@
         </text>
         <text
           x="24"
-          y="1810"
+          y="1850"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1769,7 +1829,7 @@
         </text>
         <text
           x="24"
-          y="1826"
+          y="1866"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1779,7 +1839,7 @@
         </text>
         <text
           x="24"
-          y="1842"
+          y="1882"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1789,7 +1849,7 @@
         </text>
         <text
           x="24"
-          y="1858"
+          y="1898"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1799,7 +1859,7 @@
         </text>
         <text
           x="24"
-          y="1874"
+          y="1914"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1810,7 +1870,7 @@
         </text>
         <text
           x="24"
-          y="1890"
+          y="1930"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1820,7 +1880,7 @@
         </text>
         <text
           x="24"
-          y="1906"
+          y="1946"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1830,7 +1890,7 @@
         </text>
         <text
           x="24"
-          y="1922"
+          y="1962"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1840,7 +1900,7 @@
         </text>
         <text
           x="24"
-          y="1938"
+          y="1978"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1851,15 +1911,15 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1962"
+          y1="2002"
           x2="1076"
-          y2="1962"
+          y2="2002"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1980"
+          y="2020"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1869,16 +1929,16 @@
         </text>
         <line
           x1="24"
-          y1="1998"
+          y1="2038"
           x2="52"
-          y2="1998"
+          y2="2038"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
         <text
           x="60"
-          y="2002"
+          y="2042"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1887,7 +1947,7 @@
         </text>
         <rect
           x="24"
-          y="2018"
+          y="2058"
           width="28"
           height="12"
           rx="2"
@@ -1897,7 +1957,7 @@
         />
         <rect
           x="56"
-          y="2018"
+          y="2058"
           width="28"
           height="12"
           rx="2"
@@ -1907,7 +1967,7 @@
         />
         <rect
           x="88"
-          y="2018"
+          y="2058"
           width="28"
           height="12"
           rx="2"
@@ -1917,7 +1977,7 @@
         />
         <text
           x="124"
-          y="2027"
+          y="2067"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1926,7 +1986,7 @@
         </text>
         <rect
           x="248"
-          y="2018"
+          y="2058"
           width="28"
           height="12"
           rx="2"
@@ -1937,7 +1997,7 @@
         />
         <text
           x="284"
-          y="2027"
+          y="2067"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1946,7 +2006,7 @@
         </text>
         <rect
           x="472"
-          y="2018"
+          y="2058"
           width="28"
           height="12"
           rx="2"
@@ -1957,7 +2017,7 @@
         />
         <text
           x="508"
-          y="2027"
+          y="2067"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1966,7 +2026,7 @@
         </text>
         <rect
           x="648"
-          y="2018"
+          y="2058"
           width="28"
           height="12"
           rx="2"
@@ -1977,7 +2037,7 @@
         />
         <text
           x="684"
-          y="2027"
+          y="2067"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1986,7 +2046,7 @@
         </text>
         <rect
           x="872"
-          y="2018"
+          y="2058"
           width="28"
           height="12"
           rx="2"
@@ -1996,44 +2056,25 @@
         />
         <text
           x="908"
-          y="2027"
+          y="2067"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Teal · focal class
         </text>
-        <line x1="24" y1="2048" x2="40" y2="2048" stroke="#17212a" stroke-width="1" />
-        <circle cx="45" cy="2048" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="24" y1="2088" x2="40" y2="2088" stroke="#17212a" stroke-width="1" />
+        <circle cx="45" cy="2088" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="60"
-          y="2052"
+          y="2092"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Lollipop · interface or port it implements + binding
         </text>
-        <!-- Legend: the «Sprint N» marker of a planned class -->
-        <text
-          x="320"
-          y="2058"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          «Sprint N»
-        </text>
-        <text
-          x="388"
-          y="2058"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
-          it serves
-        </text>
+
         <text
           x="608"
           y="1022"
@@ -2045,7 +2086,7 @@
         </text>
         <text
           x="24"
-          y="1618"
+          y="1658"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"

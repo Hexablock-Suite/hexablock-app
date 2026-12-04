@@ -12,43 +12,41 @@ import type { paths } from './schema';
 // Each interface of `src/adapters/api/` covers one resource of hexablock-api.
 export type ApiClient = HealthApi & AccountApi & ProgressApi & LeaderboardApi & LevelsApi;
 
-// The longest wait for the answer of `GET /v1/levels`, in milliseconds (#48).
+// The longest wait for the whole answer of a request, in milliseconds (#465).
 // `fetch` of React Native can wait with no end, so the client stops the request after it.
+// The free web service of Render sleeps after 15 idle minutes and takes about one minute to start,
+// so a shorter limit fails the first request after that. The number is chosen, not measured:
+// #550 records the real time of the first request.
+const ANSWER_TIMEOUT_MS = 90_000;
+
+// The shorter limit of `GET /v1/levels`, in milliseconds (#48).
 // No screen waits for this request: `ApiLevelRepository` answers from its last good answer.
 export const LEVELS_TIMEOUT_MS = 5000;
 
 // HTTP client for hexablock-api. The types come from the backend OpenAPI document.
-// A call of `AccountApi`, `ProgressApi`, `LeaderboardApi` or `LevelsApi` that the backend does not
-// answer with success rejects with an `ApiFailure` with the status of the answer (#45, #46, #47,
-// #48). A call that gets no answer rejects with an `ApiFailure` with no status. The message of a
-// failure names the call, never a body or a token.
+// A call that the backend does not answer with success rejects with an `ApiFailure` with the status
+// of the answer (#45, #46, #47, #48, #465). A call that gets no whole answer in its limit rejects
+// with an `ApiFailure` with no status. The message of a failure names the call, never a body or a
+// token.
 export function createApiClient(baseUrl: string): ApiClient {
-  const client = createClient<paths>({ baseUrl });
+  // Every request goes through `answerOrFail`, so no call can wait with no end (#465).
+  const client = createClient<paths>({ baseUrl, fetch: answerOrFail(ANSWER_TIMEOUT_MS) });
 
   return {
     async getHealth() {
       const { data, response } = await client.GET('/v1/health');
-      if (data === undefined) {
-        throw new Error(`GET /v1/health failed with status ${response.status}`);
-      }
+      if (!response.ok || data === undefined) throw failureOf(response, 'GET /v1/health');
       return data;
     },
 
     // The backend answers 201 with no body, so the client reads the body as text.
     async signUp(body) {
-      const { response } = await client.POST('/v1/auth/register', {
-        body,
-        parseAs: 'text',
-        fetch: answerOrFail,
-      });
+      const { response } = await client.POST('/v1/auth/register', { body, parseAs: 'text' });
       if (!response.ok) throw failureOf(response, 'POST /v1/auth/register');
     },
 
     async signIn(body) {
-      const { data, response } = await client.POST('/v1/auth/login', {
-        body,
-        fetch: answerOrFail,
-      });
+      const { data, response } = await client.POST('/v1/auth/login', { body });
       if (!response.ok || data === undefined) throw failureOf(response, 'POST /v1/auth/login');
       return data;
     },
@@ -57,7 +55,6 @@ export function createApiClient(baseUrl: string): ApiClient {
     async currentUser(token) {
       const { data, response } = await client.GET('/v1/auth/me', {
         headers: { Authorization: `Bearer ${token}` },
-        fetch: answerOrFail,
       });
       if (!response.ok || data === undefined) throw failureOf(response, 'GET /v1/auth/me');
       return data;
@@ -68,7 +65,6 @@ export function createApiClient(baseUrl: string): ApiClient {
       const { data, response } = await client.POST('/v1/progress', {
         body,
         headers: { Authorization: `Bearer ${token}` },
-        fetch: answerOrFail,
       });
       if (!response.ok || data === undefined) throw failureOf(response, 'POST /v1/progress');
       return data;
@@ -80,7 +76,6 @@ export function createApiClient(baseUrl: string): ApiClient {
       const { data, response } = await client.GET('/v1/leaderboard/{gameId}', {
         params: { path: { gameId } },
         headers: { Authorization: `Bearer ${token}` },
-        fetch: answerOrFail,
       });
       if (!response.ok || data === undefined) {
         throw failureOf(response, 'GET /v1/leaderboard/{gameId}');
@@ -92,7 +87,6 @@ export function createApiClient(baseUrl: string): ApiClient {
       const { data, response } = await client.GET('/v1/leaderboard/{gameId}/levels/{levelId}', {
         params: { path: { gameId, levelId } },
         headers: { Authorization: `Bearer ${token}` },
-        fetch: answerOrFail,
       });
       if (!response.ok || data === undefined) {
         throw failureOf(response, 'GET /v1/leaderboard/{gameId}/levels/{levelId}');
@@ -101,36 +95,46 @@ export function createApiClient(baseUrl: string): ApiClient {
     },
 
     // The stored levels (#48, #307). The route has no guard, so the request sends no token.
-    // The client aborts the request after `LEVELS_TIMEOUT_MS`, and the call rejects as a call
-    // with no answer. The timer stops when the request ends.
+    // This request has the shorter limit `LEVELS_TIMEOUT_MS`.
     async getLevels() {
-      const abort = new AbortController();
-      const timer = setTimeout(() => abort.abort(), LEVELS_TIMEOUT_MS);
-      try {
-        const { data, response } = await client.GET('/v1/levels', {
-          signal: abort.signal,
-          fetch: answerOrFail,
-        });
-        if (!response.ok || data === undefined) throw failureOf(response, 'GET /v1/levels');
-        return data;
-      } finally {
-        clearTimeout(timer);
-      }
+      const { data, response } = await client.GET('/v1/levels', {
+        fetch: answerOrFail(LEVELS_TIMEOUT_MS),
+      });
+      if (!response.ok || data === undefined) throw failureOf(response, 'GET /v1/levels');
+      return data;
     },
   };
 }
 
-// Sends one request. A request that gets no answer rejects with an `ApiFailure` with no status.
-// The message names the method and the path of the request, never its body or its headers.
-async function answerOrFail(request: Request): Promise<Response> {
-  try {
-    return await fetch(request);
-  } catch {
-    throw new ApiFailure(
-      undefined,
-      `${request.method} ${new URL(request.url).pathname} got no answer.`,
-    );
-  }
+// Gives the `fetch` of one limit. It sends one request and reads its whole answer in `limitMs`.
+// After that time it stops the request. A request that gets no whole answer rejects with an
+// `ApiFailure` with no status. The message names the method and the path of the request, never its
+// body or its headers.
+function answerOrFail(limitMs: number): (request: Request) => Promise<Response> {
+  return async (request) => {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), limitMs);
+    try {
+      const response = await fetch(request, { signal: abort.signal });
+      // The server can send the headers and then stop, so the limit also covers the body.
+      const body = await response.text();
+      // On Android, the `fetch` of Expo can end the read of a stopped request with a part of the body.
+      if (abort.signal.aborted) throw new Error('The limit of the request passed.');
+      // A status such as 204 refuses an empty text as a body, so an empty body becomes `null`.
+      return new Response(body === '' ? null : body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+      });
+    } catch {
+      throw new ApiFailure(
+        undefined,
+        `${request.method} ${new URL(request.url).pathname} got no answer.`,
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  };
 }
 
 // The failure of the call `call` with the status of its answer.

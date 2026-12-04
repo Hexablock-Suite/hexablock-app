@@ -84,8 +84,7 @@
           private, and GeometryFactory answers it with isOfFamily(). The axis value objects of the
           three topologies are each a closed set of instances that implements GridAxis, and the
           internal direction classes stay private to their topology for neighbors(). BoardBuilder,
-          the builder that the class calls a DDD factory, holds a GeometryFactory and creates the
-          Board.
+          the Builder of D9, holds a GeometryFactory and creates the Board.
         </desc>
         <defs>
           <marker
@@ -189,7 +188,7 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          BUILDER · DDD FACTORY · §3.3 · D9
+          BUILDER · §3.3 · D9
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- HexGeometry implements GeometryFactory: realization with binding -->
@@ -546,7 +545,7 @@
           step
           <tspan font-weight="600">1</tspan>
         </text>
-        <!-- Class: GeometryFactory (interface of the Abstract Factory and DDD factory: the frame names the pattern, decision 23) -->
+        <!-- Class: GeometryFactory (interface of the Abstract Factory: the frame names the pattern, decision 23) -->
         <rect
           x="72"
           y="100"
@@ -592,7 +591,7 @@
         <text x="88" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createPieceShapes(): ShapeNode&lt;TCoord&gt;[]
         </text>
-        <!-- Class: HexGeometry (DDD factory; a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
+        <!-- Class: HexGeometry (a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
         <rect
           x="72"
           y="296"
@@ -625,7 +624,7 @@
         >
           HexGeometry
         </text>
-        <!-- Class: SquareGeometry (DDD factory; a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
+        <!-- Class: SquareGeometry (a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
         <rect
           x="224"
           y="296"
@@ -658,7 +657,7 @@
         >
           SquareGeometry
         </text>
-        <!-- Class: TriangleGeometry (DDD factory; a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
+        <!-- Class: TriangleGeometry (a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
         <rect
           x="376"
           y="296"
@@ -770,17 +769,17 @@
         <rect
           x="344"
           y="560"
-          width="264"
+          width="276"
           height="240"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="344" y1="608" x2="608" y2="608" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="344" y1="648" x2="608" y2="648" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="344" y1="608" x2="620" y2="608" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="344" y1="648" x2="620" y2="648" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="476"
+          x="482"
           y="578"
           fill="#5b6873"
           font-size="8"
@@ -791,7 +790,7 @@
           «value object»
         </text>
         <text
-          x="476"
+          x="482"
           y="596"
           fill="#17212a"
           font-size="12"
@@ -991,7 +990,7 @@
         >
           TriangleTopology
         </text>
-        <!-- Class: BoardBuilder (focal, DDD factory; a piece of the Builder pattern: the frame names it, decision 23) -->
+        <!-- Class: BoardBuilder (focal; a piece of the Builder pattern: the frame names it, decision 23) -->
         <rect
           x="584"
           y="100"
@@ -1212,16 +1211,16 @@
         <rect
           x="344"
           y="868"
-          width="264"
+          width="276"
           height="192"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="344" y1="916" x2="608" y2="916" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="344" y1="916" x2="620" y2="916" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="476"
+          x="482"
           y="886"
           fill="#5b6873"
           font-size="8"
@@ -1232,7 +1231,7 @@
           «value object»
         </text>
         <text
-          x="476"
+          x="482"
           y="904"
           fill="#17212a"
           font-size="12"
@@ -1258,7 +1257,7 @@
         >
           + col, row: SquareAxis
         </text>
-        <line x1="344" y1="972" x2="608" y2="972" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="344" y1="972" x2="620" y2="972" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="360" y="988" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: GridAxis): boolean
         </text>
@@ -1498,16 +1497,16 @@
         <rect
           x="344"
           y="1124"
-          width="264"
+          width="276"
           height="112"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="344" y1="1172" x2="608" y2="1172" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="344" y1="1172" x2="620" y2="1172" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="476"
+          x="482"
           y="1142"
           fill="#5b6873"
           font-size="8"
@@ -1518,7 +1517,7 @@
           «internal»
         </text>
         <text
-          x="476"
+          x="482"
           y="1160"
           fill="#17212a"
           font-size="12"
@@ -1547,7 +1546,7 @@
         >
           + north, east, south, west: SquareDirection
         </text>
-        <line x1="344" y1="1212" x2="608" y2="1212" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="344" y1="1212" x2="620" y2="1212" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="360"
           y="1228"

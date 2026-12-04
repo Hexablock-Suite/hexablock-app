@@ -1,15 +1,20 @@
 /** @jest-environment node */
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { GameIdMother } from '../support/mothers/game-id-mother';
-import { ContinueSavedGameTestingApi } from '../support/testing-api/saved-game/continue-saved-game-testing-api';
+import { LevelMother } from '../support/mothers/level-mother';
+import {
+  ContinueSavedGameTestingApi,
+  type ScreenInput,
+} from '../support/testing-api/saved-game/continue-saved-game-testing-api';
+import { SavedLevelTestingApi } from '../support/testing-api/saved-game/saved-level-testing-api';
 import {
   continuableSavedGameTextOf,
   SavedGameTestingApi,
   savedGameTextOf,
 } from '../support/testing-api/saved-game/saved-game-testing-api';
 
-// Issues #529 and #530: the saved game as the composition root wires it, through its use cases and
-// the presenter of a game session. A restart builds a new root over the same stores.
+// Issues #529, #530 and #620: the saved game as the composition root wires it, through its use
+// cases and the presenter of a game session. A restart builds a new root over the same stores.
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -64,6 +69,7 @@ describe('the game presenter and a left game', () => {
     await api.whenTheGameScreenOpens();
 
     api.thenTheScreenShowsABoard().thenAdaHasNoSavedGame();
+    await api.whenTheNetworkDropsTheHeldSync();
   });
 
   it('should_sync_when_a_later_move_of_the_screen_records_the_left_score', async () => {
@@ -109,5 +115,280 @@ describe('the game presenter and a left game', () => {
     await api.givenTheStoreAcceptsTheWritesAgain().whenTheScreenSlides();
 
     api.thenTheSentHighScoresAre(900).thenTheScreenAsksToSignIn();
+  });
+});
+
+// A saved game of each game with a board on the hexagon: how to put one in the store, and the
+// level that its screen opens.
+const SAVED_GAMES = [
+  ['hexa-lines', () => noLevels(GameIdMother.lines()), undefined],
+  ['hexa-merge', () => noLevels(GameIdMother.merge()), undefined],
+  ['hexa-fit', () => level(new SavedLevelTestingApi(GameIdMother.fit()), 'fit-01'), 'fit-01'],
+  ['hexa-sort', () => level(new SavedLevelTestingApi(GameIdMother.sort()), 'sort-01'), 'sort-01'],
+] as const;
+
+async function noLevels(gameId: ReturnType<typeof GameIdMother.merge>) {
+  const api = new ContinueSavedGameTestingApi(gameId);
+  await api.whenTheGameStarts();
+  await api.whenAMoveIsPlayed();
+  return api;
+}
+
+async function level(api: SavedLevelTestingApi, levelId: string) {
+  await api.whenTheLevelStarts(levelId);
+  await api.whenAMoveIsPlayed();
+  return api;
+}
+
+// A restarted app with a saved game, and its record.
+async function stopped(arrange: () => Promise<ContinueSavedGameTestingApi>) {
+  const api = await arrange();
+  const record = api.recordText();
+  await api.whenTheAppRestarts();
+  return { api, record };
+}
+
+function open(api: ContinueSavedGameTestingApi, levelId: string | undefined) {
+  return api instanceof SavedLevelTestingApi && levelId !== undefined
+    ? api.whenTheScreenOfTheLevelOpens(levelId)
+    : api.whenTheGameScreenOpens();
+}
+
+describe('a saved game that one read cannot get (SAV-15)', () => {
+  it.each(SAVED_GAMES)(
+    'should_keep_the_saved_game_when_the_read_fails_as_the_screen_opens',
+    async (_game, arrange, levelId) => {
+      const { api, record } = await stopped(arrange);
+      await api.whenTheNextReadOfTheSavedGameFails();
+
+      await open(api, levelId);
+
+      api
+        .thenTheSavedGameTextIs(record)
+        .thenTheScreenAsksAboutAnUnreadGame()
+        .thenTheScreenShowsNoBoard()
+        .thenTheLogKeepsTheFailureOf('FindSavedGame', 'read-failed');
+      await api.whenThePlayerContinuesOnTheScreen();
+      api.thenTheScreenAsksTheUsualQuestion().thenTheSavedGameTextIs(record);
+      await api.whenThePlayerContinuesOnTheScreen();
+      api.thenTheScreenAsksToContinue(false).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+      api.thenTheSavedGameTextIs(record);
+    },
+  );
+
+  it.each(SAVED_GAMES)(
+    'should_keep_the_saved_game_when_the_read_fails_as_the_player_continues',
+    async (_game, arrange, levelId) => {
+      const { api, record } = await stopped(arrange);
+      await open(api, levelId);
+      await api.whenTheNextReadOfTheSavedGameFails();
+
+      await api.whenThePlayerContinuesOnTheScreen();
+
+      api
+        .thenTheSavedGameTextIs(record)
+        .thenTheScreenAsksAboutAnUnreadGame()
+        .thenTheScreenShowsNoBoard()
+        .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed');
+      await api.whenThePlayerContinuesOnTheScreen();
+      api.thenTheScreenAsksToContinue(false).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+      api.thenTheSavedGameTextIs(record);
+    },
+  );
+
+  it('should_end_the_saved_game_when_the_player_chooses_a_new_game_after_a_failed_read', async () => {
+    const { api, record } = await stopped(() => noLevels(GameIdMother.lines()));
+    const { pendingScore } = JSON.parse(record!) as { pendingScore: number };
+    await api.whenTheNextReadOfTheSavedGameFails();
+    await api.whenTheGameScreenOpens();
+    api.thenTheScreenAsksAboutAnUnreadGame().thenTheSavedGameTextIs(record);
+
+    await api.whenThePlayerChoosesANewGameOnTheScreen();
+
+    api
+      .thenTheScreenAsksToContinue(false)
+      .thenTheScreenShowsABoard()
+      .thenTheStoredHighScoreIs(pendingScore)
+      .thenTheSavedGameTextIs(undefined);
+  });
+});
+
+// A saved game of a signed-in player: a game with no levels and a game with levels.
+const SAVED_GAMES_OF_ADA = [
+  ['hexa-merge', () => new ContinueSavedGameTestingApi(), undefined],
+  ['hexa-fit', () => new SavedLevelTestingApi(GameIdMother.fit()), 'fit-01'],
+] as const;
+
+// A restarted app with a saved game of Ada, and its record.
+async function stoppedAsAda(build: () => ContinueSavedGameTestingApi, levelId?: string) {
+  const api = build().givenASignedInPlayer();
+  if (api instanceof SavedLevelTestingApi && levelId !== undefined) {
+    await api.whenTheLevelStarts(levelId);
+  } else await api.whenTheGameStarts();
+  await api.whenAMoveIsPlayed();
+  const record = api.recordTextOfAda();
+  expect(record).toBeDefined();
+  await api.whenTheAppRestarts();
+  return { api, record };
+}
+
+describe('a session read that fails for a signed-in player (SAV-15)', () => {
+  it.each(SAVED_GAMES_OF_ADA)(
+    'should_keep_the_saved_game_of_the_player_when_the_session_read_fails_as_the_screen_opens',
+    async (_game, build, levelId) => {
+      const { api, record } = await stoppedAsAda(build, levelId);
+      await api.whenTheNextReadOfTheSessionFails();
+
+      await open(api, levelId);
+
+      api
+        .thenTheSavedGameTextOfAdaIs(record)
+        .thenTheScreenAsksAboutAnUnreadGame()
+        .thenTheLogKeepsTheFailureOf('FindSavedGame', 'read-failed');
+      await api.whenThePlayerContinuesOnTheScreen();
+      api.thenTheScreenAsksTheUsualQuestion().thenTheSavedGameTextOfAdaIs(record);
+    },
+  );
+
+  it.each(SAVED_GAMES_OF_ADA)(
+    'should_keep_the_saved_game_of_the_player_when_the_session_read_fails_as_the_player_continues',
+    async (_game, build, levelId) => {
+      const { api, record } = await stoppedAsAda(build, levelId);
+      await open(api, levelId);
+      await api.whenTheNextReadOfTheSessionFails();
+
+      await api.whenThePlayerContinuesOnTheScreen();
+
+      api
+        .thenTheSavedGameTextOfAdaIs(record)
+        .thenTheScreenAsksAboutAnUnreadGame()
+        .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed');
+      await api.whenThePlayerContinuesOnTheScreen();
+      api
+        .thenTheScreenShowsABoard()
+        .thenTheScreenShowsNoError()
+        .thenTheSavedGameTextOfAdaIs(record);
+    },
+  );
+
+  it('should_ask_the_usual_question_when_the_device_has_no_secure_storage', async () => {
+    const api = new ContinueSavedGameTestingApi().givenADeviceWithNoSecureStorage();
+    await api.whenTheGameStarts();
+    await api.whenAMoveIsPlayed();
+    await api.whenTheAppRestarts();
+
+    await api.whenTheGameScreenOpens();
+
+    api.thenTheScreenAsksTheUsualQuestion();
+    await api.whenThePlayerContinuesOnTheScreen();
+    api.thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+  });
+});
+
+// Kept session texts that the app cannot read: not JSON, a version that it does not read, and the
+// wrong shape.
+const UNREADABLE_SESSIONS = [
+  ['not JSON', 'not json'],
+  ['an unknown version', JSON.stringify({ version: 9, userId: 'ada' })],
+  ['the wrong shape', '[]'],
+] as const;
+
+describe('a kept session that the app cannot read (SAV-15)', () => {
+  it.each(UNREADABLE_SESSIONS)(
+    'should_continue_the_anonymous_saved_game_when_the_kept_session_cannot_be_parsed',
+    async (_kind, text) => {
+      const api = new ContinueSavedGameTestingApi().givenTheKeptSessionText(text);
+      await api.whenTheGameStarts();
+      await api.whenAMoveIsPlayed();
+      await api.whenTheAppRestarts();
+
+      await api.whenTheGameScreenOpens();
+
+      api.thenTheScreenAsksTheUsualQuestion();
+      await api.whenThePlayerContinuesOnTheScreen();
+      api.thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+    },
+  );
+
+  it.each(UNREADABLE_SESSIONS)(
+    'should_show_a_board_with_no_question_when_the_kept_session_cannot_be_parsed',
+    async (_kind, text) => {
+      const api = new ContinueSavedGameTestingApi().givenTheKeptSessionText(text);
+
+      await api.whenTheGameScreenOpens();
+
+      api.thenTheScreenAsksToContinue(false).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+    },
+  );
+});
+
+// Hexa Fit on a running level that the next screen finds saved: the record holds two placed
+// pieces and one of them undone, so the running game can move, undo and redo.
+async function fitWithAHistory() {
+  const api = new SavedLevelTestingApi();
+  await api.whenTheLevelStarts('fit-01');
+  await api.whenTheWitnessMoveIsPlayed(0);
+  await api.whenTheWitnessMoveIsPlayed(1);
+  await api.whenTheMoveIsUndone();
+  api.thenItSucceeds();
+  return { api, record: api.recordText() };
+}
+
+// The Fit intent that takes the first witness piece back.
+const REMOVE = { kind: 'remove', piece: 'a' } as const;
+
+const INPUTS: readonly ScreenInput[] = ['move', 'undo', 'redo'];
+
+describe('an input before the screen shows a game of its own (SAV-16)', () => {
+  it.each(INPUTS)(
+    'should_play_nothing_when_an_input_arrives_while_the_saved_game_is_looked_for',
+    async (input) => {
+      const { api, record } = await fitWithAHistory();
+
+      await api.whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(
+        input,
+        REMOVE,
+        LevelMother.id('fit-01'),
+      );
+
+      api
+        .thenTheSavedGameTextIs(record)
+        .thenTheScreenAsksToContinue(true)
+        .thenTheScreenShowsNoError();
+    },
+  );
+
+  it.each(INPUTS)(
+    'should_play_nothing_when_an_input_arrives_while_the_saved_game_is_continued',
+    async (input) => {
+      const { api, record } = await fitWithAHistory();
+      await api.whenTheScreenOfTheLevelOpens('fit-01');
+
+      await api.whenAnInputArrivesWhileTheScreenContinuesTheSavedGame(input, REMOVE);
+
+      api.thenTheSavedGameTextIs(record).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+    },
+  );
+
+  it.each(INPUTS)(
+    'should_play_the_input_when_the_screen_has_continued_the_saved_game',
+    async (input) => {
+      const { api, record } = await fitWithAHistory();
+      await api.whenTheScreenOfTheLevelOpens('fit-01');
+      await api.whenThePlayerContinuesOnTheScreen();
+
+      await api.whenAnInputArrivesOnTheScreen(input, REMOVE);
+
+      api.thenTheSavedGameTextIsNot(record).thenTheScreenShowsNoError();
+    },
+  );
+
+  it('should_play_nothing_when_a_move_arrives_on_a_screen_whose_start_is_refused', async () => {
+    const { api, record } = await fitWithAHistory();
+    await api.whenTheScreenOfTheLevelOpens('fit-02');
+
+    await api.whenAnInputArrivesOnTheScreen('move', REMOVE);
+
+    api.thenTheSavedGameTextIs(record).thenTheScreenShowsTheLockedLevel();
   });
 });

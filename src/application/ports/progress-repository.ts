@@ -13,6 +13,10 @@ export interface ProgressRepository {
   // The owner of the progress now: the last signed-in user, or the anonymous owner.
   // An owner that cannot be read gives the anonymous owner: the web build has no secure storage
   // (#45), and `SaveProgress` and `ListLevels` need no session (D27).
+  // `FindSavedGame` and `ContinueSavedGame` take another `owner()` from the composition root:
+  // `LocalProgressRepository.readableOwner()`. It rejects when the read of the secure storage
+  // fails, so they answer `read-failed` and keep the saved game (SAV-15, #620). A kept session
+  // that cannot be parsed gives the anonymous owner there too.
   owner(): Promise<ProgressOwner>;
   // Gives back the saved progress of the game of `owner`, or `undefined` when it has none.
   load(owner: ProgressOwner, gameId: GameId): Promise<GameProgress | undefined>;

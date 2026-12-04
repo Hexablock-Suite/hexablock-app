@@ -6,6 +6,10 @@ import type { SecretStore } from '../../../src/adapters/secret-store';
 export class InMemorySecretStore implements SecretStore {
   private readonly values = new Map<string, string>();
 
+  isAvailable(): Promise<boolean> {
+    return Promise.resolve(true);
+  }
+
   get(key: string): Promise<string | undefined> {
     return Promise.resolve(this.values.get(key));
   }

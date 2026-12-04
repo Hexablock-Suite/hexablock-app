@@ -76,26 +76,27 @@
         </title>
         <desc id="flowsave-desc">
           Cross-layer class diagram of the SaveProgress use case and of the SyncProgress use case
-          that runs after each save (#46, D27). In layer 4, VictoryScreen shows the view model of
-          ResultPresenter, and ApiClient, the driver, implements the ProgressApi transport interface
-          of layer 3 (decision 22). In layer 3, GamePresenter gives the last MoveResult to
-          ResultPresenter, which keeps the UseCase input port of FinishGame and runs the pending
-          sync that FinishGame hands back (#518). LocalProgressRepository keeps KeyValueStore,
-          SessionStore and one queue per key, and implements the ProgressRepository and
-          AnonymousProgress ports. ApiProgressGateway keeps ApiDtoMapper and ProgressApi and
-          implements the ProgressGateway port. SessionManager implements the SessionStore port. In
-          layer 2, FinishGame implements UseCase, builds the GameResult and keeps the UseCase input
-          ports of SaveProgress, ListLevels and SyncProgress. SaveProgress implements UseCase and
-          keeps ProgressRepository, the PlayedCopies port and the GameId of its game. It takes from
-          PlayedCopies the PlayedCopy of the level that GameResult names with levelOfPlay(), and
-          records the result with the IProgressModel of that copy (STA-06, #523). SyncProgress
-          implements UseCase and keeps SessionStore, ProgressRepository, AnonymousProgress and
-          ProgressGateway, and gets the ProgressOwner of the session with owner() (#520). The three
-          progress ports take that owner explicitly. In layer 1, IProgressModel records a GameResult
-          in the GameProgress, and SyncProgress merges a progress into it with mergeWith() and sends
-          its withTimedResultsOnly(), the progress with only the level results that hold a time
-          (#574). Every dependency between layers points down. With a saved game, FinishGame also
-          keeps a SavedGameKeeper as savedGame (#529, #531).
+          that runs after each save (#46, D27). In layer 4, VictoryScreen keeps only the
+          ResultViewModel that ResultPresenter builds, so no line joins the two boxes, and
+          ApiClient, the driver, implements the ProgressApi transport interface of layer 3 (decision
+          22). In layer 3, GamePresenter gives the last MoveResult to ResultPresenter, which keeps
+          the UseCase input port of FinishGame and runs the pending sync that FinishGame hands back
+          (#518). LocalProgressRepository keeps KeyValueStore, SessionStore and one queue per key,
+          and implements the ProgressRepository and AnonymousProgress ports. ApiProgressGateway
+          keeps ApiDtoMapper and ProgressApi and implements the ProgressGateway port. SessionManager
+          implements the SessionStore port. In layer 2, FinishGame implements UseCase, builds the
+          GameResult and keeps the UseCase input ports of SaveProgress, ListLevels and SyncProgress.
+          SaveProgress implements UseCase and keeps ProgressRepository, the PlayedCopies port and
+          the GameId of its game. It takes from PlayedCopies the PlayedCopy of the level that
+          GameResult names with levelOfPlay(), and records the result with the IProgressModel of
+          that copy (STA-06, #523). SyncProgress implements UseCase and keeps SessionStore,
+          ProgressRepository, AnonymousProgress and ProgressGateway, and gets the ProgressOwner of
+          the session with owner() (#520). The three progress ports take that owner explicitly. In
+          layer 1, IProgressModel records a GameResult in the GameProgress, and SyncProgress merges
+          a progress into it with mergeWith() and sends its withTimedResultsOnly(), the progress
+          with only the level results that hold a time (#574). Every dependency between layers
+          points down. With a saved game, FinishGame also keeps a SavedGameKeeper as savedGame
+          (#529, #531).
         </desc>
         <defs>
           <marker
@@ -179,7 +180,7 @@
         />
         <text
           x="40"
-          y="576"
+          y="570"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -211,14 +212,6 @@
           LAYER 1 · ENTITIES · src/domain/progress/
         </text>
         <!-- Relationships (drawn before boxes) -->
-        <!-- VictoryScreen shows the view model of ResultPresenter: use, down from layer 4 to layer 3 -->
-        <path
-          d="M316 144 V292"
-          fill="none"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#flowsave-open)"
-        />
         <!-- GamePresenter gives the response of the move that ends a game to ResultPresenter, its end listener (#180): use with role and multiplicity, inside layer 3 -->
         <path
           d="M120 254 V292"
@@ -230,6 +223,14 @@
         <!-- ResultPresenter keeps the UseCase input port of FinishGame as finishGame (#518): use with role and multiplicity, down from layer 3 to layer 2, along the left side of the zones -->
         <path
           d="M40 410 H32 V620 H60"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#flowsave-open)"
+        />
+        <!-- FinishGame keeps the UseCase ports of SaveProgress, ListLevels and SyncProgress: use with three roles and multiplicities, inside layer 2, with a hop over the realization of SaveProgress -->
+        <path
+          d="M160 742 H155 A5 5 0 0 0 145 742 H100 V672"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -370,14 +371,6 @@
           stroke-width="1"
           marker-end="url(#flowsave-open)"
         />
-        <!-- SaveProgress starts the GameProgress of its game when the game has none: use with a verb, down from layer 2 to layer 1 -->
-        <path
-          d="M330 952 V1200 H440 V1220"
-          fill="none"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#flowsave-open)"
-        />
         <!-- SyncProgress merges the anonymous progress and the answer of the backend into the GameProgress of the account: use with a verb, down from layer 2 to layer 1 -->
         <path
           d="M600 968 V1220"
@@ -411,6 +404,42 @@
           marker-end="url(#flowsave-open)"
         />
         <!-- Arrow labels, role names and multiplicities -->
+        <rect x="52" y="746" width="71" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="54"
+          y="755"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          saveProgress
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="52" y="759" width="62" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="54"
+          y="768"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          listLevels
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="52" y="772" width="86" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="54"
+          y="781"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          syncProgress
+          <tspan font-weight="600">0..1</tspan>
+        </text>
         <rect x="432" y="742" width="66.6" height="12" rx="2" fill="#efe7f8" />
         <text
           x="434"
@@ -458,18 +487,6 @@
           letter-spacing="0.06em"
         >
           GETS
-        </text>
-        <rect x="279.0" y="275" width="35.0" height="12" rx="2" fill="#e2ebf8" />
-        <text
-          x="312"
-          y="284"
-          fill="#7d8a94"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="end"
-          letter-spacing="0.06em"
-        >
-          SHOWS
         </text>
         <rect x="122.0" y="275" width="57.0" height="12" rx="2" fill="#e2ebf8" />
         <text
@@ -554,18 +571,6 @@
           letter-spacing="0.06em"
         >
           RECORD()
-        </text>
-        <rect x="336.0" y="1187" width="40.4" height="12" rx="2" fill="#f9f4dc" />
-        <text
-          x="338"
-          y="1196"
-          fill="#7d8a94"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="start"
-          letter-spacing="0.06em"
-        >
-          STARTS
         </text>
         <rect x="602.0" y="1201" width="40.4" height="12" rx="2" fill="#f9f4dc" />
         <text
@@ -910,9 +915,9 @@
         </text>
         <!-- Class: ApiDtoMapper (DTO mapper) -->
         <rect
-          x="750"
+          x="742"
           y="204"
-          width="280"
+          width="288"
           height="120"
           rx="6"
           fill="#ffffff"
@@ -920,7 +925,7 @@
           stroke-width="1"
         />
         <text
-          x="890"
+          x="886"
           y="222"
           fill="#5b6873"
           font-size="8"
@@ -931,7 +936,7 @@
           «mapper»
         </text>
         <text
-          x="890"
+          x="886"
           y="240"
           fill="#17212a"
           font-size="12"
@@ -941,17 +946,17 @@
         >
           ApiDtoMapper
         </text>
-        <line x1="750" y1="252" x2="1030" y2="252" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="766" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="742" y1="252" x2="1030" y2="252" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="758" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + toSyncProgressDto(progress: GameProgress):
         </text>
-        <text x="782" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="774" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           SyncProgressDto
         </text>
-        <text x="766" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="758" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + toGameProgress(dto: ProgressDto): GameProgress
         </text>
-        <text x="766" y="316" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="758" y="316" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           other mappings: view 4.2
         </text>
         <!-- Class: ProgressApi (transport interface of layer 3, decision 22) -->
@@ -994,8 +999,10 @@
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
+          textLength="148"
+          lengthAdjust="spacingAndGlyphs"
         >
-          + syncProgress(token,
+          + syncProgress(token: string,
         </text>
         <text
           x="1078"
@@ -1504,7 +1511,7 @@
           x="780"
           y="932"
           width="270"
-          height="120"
+          height="136"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1562,6 +1569,15 @@
           font-family="'IBM Plex Mono', monospace"
         >
           + clear(): Promise&lt;void&gt;
+        </text>
+        <text
+          x="796"
+          y="1060"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + signOut(): Promise&lt;void&gt;
         </text>
         <!-- Class: IProgressModel (interface of a Strategy: only «interface», and the footnote names the pattern, decision 23) -->
         <rect

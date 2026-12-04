@@ -53,11 +53,16 @@ export interface ScreenServices {
   levelSelectorPresenter(gameId: GameId, figure: TopologyId): LevelSelectorPresenter;
   // A new session of the game `gameId` on the board figure `figure` (#170, #171).
   gameSession(gameId: GameId, figure: TopologyId): GameSession;
-  // A new presenter of the account screen, which signs the player up or in (#45).
+  // A new presenter of the account screen, which signs the player up, in or out (#45, #462).
   accountPresenter(): AccountPresenter;
   // A new presenter of the leaderboard screen of the game `gameId` (#47): the board of the level
-  // `levelId`, or the global board of the game with no level.
-  leaderboardPresenter(gameId: GameId, levelId?: LevelId): LeaderboardPresenter;
+  // `levelId`, or the global board of the game with no level. `levelNumber` is the number of the
+  // level on the level selector, for the title (#482).
+  leaderboardPresenter(
+    gameId: GameId,
+    levelId?: LevelId,
+    levelNumber?: number,
+  ): LeaderboardPresenter;
 }
 
 // The screen services of the app for the routes below the root layout.

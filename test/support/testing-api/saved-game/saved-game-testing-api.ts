@@ -25,11 +25,11 @@ import {
   CompositionRoot,
   type GameUseCases,
 } from '../../../../src/infrastructure/composition-root';
-import { InMemorySecretStore } from '../../adapters/in-memory-secret-store';
 import { saveIn } from '../../adapters/saved-progress';
 import { valueOf } from '../../application/game-use-cases';
 import { RecordingLogger } from '../../application/recording-logger';
 import { SavedGameStoreDouble, type HeldWrite } from '../../doubles/saved-game-store-double';
+import { SecretStoreDouble } from '../../doubles/secret-store-double';
 import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { fakeFetch, requestsBesideLevels, useFakeFetch } from '../../fake-fetch';
@@ -88,10 +88,11 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 // the same stores. It drives Hexa Merge on the hexagon unless a test chooses another game.
 export class SavedGameTestingApi extends TestingApi<unknown> {
   protected readonly store = new SavedGameStoreDouble();
-  protected readonly secrets = new InMemorySecretStore();
+  protected readonly secrets = new SecretStoreDouble();
   protected readonly log = new Log();
   protected readonly clock = new ManualClock();
   private syncHangs = false;
+  private heldSyncs: ((reason: Error) => void)[] = [];
   private tokenRefused = false;
   private screen: GameSession | undefined;
   // The levels that the backend gives. A restart reads them again.
@@ -132,7 +133,9 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
       fetch: async (request) => {
         const answer = this.backend.fetch(request);
         if (this.syncHangs && request.url.endsWith('/v1/progress')) {
-          return new Promise<Response>(() => {});
+          return new Promise<Response>((_, reject) => {
+            this.heldSyncs.push(reject);
+          });
         }
         return answer;
       },
@@ -360,6 +363,14 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
+  // The network drops the sync with no answer. So the request ends, and the timer of its limit in
+  // the client does not stay open after the test.
+  async whenTheNetworkDropsTheHeldSync(): Promise<this> {
+    for (const drop of this.heldSyncs.splice(0)) drop(new TypeError('Network request failed'));
+    await settle();
+    return this;
+  }
+
   // Slides each way of the Merge screen until one is accepted.
   async whenTheScreenSlides(): Promise<this> {
     await this.arranged();
@@ -520,7 +531,8 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   // The high score of each sync request that the backend received, in the order of arrival.
-  thenTheSentHighScoresAre(...scores: number[]): this {
+  // A request with no high score gives `undefined`.
+  thenTheSentHighScoresAre(...scores: (number | undefined)[]): this {
     const sent = requestsBesideLevels(this.backend)
       .filter(({ url }) => url === '/v1/progress')
       .map(({ body }) => (JSON.parse(body) as { score?: number }).score);

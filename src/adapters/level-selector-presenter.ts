@@ -13,6 +13,9 @@ export interface LevelChoice {
   readonly id: string;
   // The name of the level from its place in the list, for example «Nivel 2».
   readonly name: string;
+  // The number that `name` shows. The screen opens the leaderboard of the level with it (#482).
+  // A level of the unavailable section has no place in the list, so it has no number.
+  readonly levelNumber?: number;
   // The text of the status of the level, for example «Bloqueado».
   readonly status: string;
   // Whether the level is completed. The screen draws a completed level in its own color.
@@ -153,9 +156,11 @@ export class LevelSelectorPresenter {
 
   // The choice of the level `summary` at the place `at` of the list.
   private choiceOf(summary: LevelSummary, at: number): LevelChoice {
+    const levelNumber = at + 1;
     const choice = {
       id: valueOf(summary.levelId),
-      name: `${this.texts['levels.level']} ${at + 1}`,
+      name: `${this.texts['levels.level']} ${levelNumber}`,
+      levelNumber,
       status: this.texts[statusKeyOf(summary.status)],
       completed: summary.status.equals(LevelStatus.completed),
       playable: !summary.status.equals(LevelStatus.locked),

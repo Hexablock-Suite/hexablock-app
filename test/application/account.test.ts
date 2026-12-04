@@ -33,6 +33,7 @@ describe.each<{ name: AccountAction; call: string; failed: FailureCode }>([
     FailureCode.wrongCredentials,
     FailureCode.invalidCredentials,
     FailureCode.backendUnreachable,
+    FailureCode.tooManyAttempts,
   ])(
     'should_give_the_code_of_the_failure_and_keep_no_session_when_the_gateway_throws_an_account_failure',
     async (code) => {

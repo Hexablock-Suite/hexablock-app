@@ -1,3 +1,4 @@
+import { GameProgress } from '../../domain/progress/game-progress';
 import type { GameId } from '../../domain/shared/game-id';
 import type { AnonymousProgress } from '../ports/anonymous-progress';
 import { SyncFailure, type ProgressGateway } from '../ports/progress-gateway';
@@ -22,7 +23,8 @@ export interface SyncProgressRequest {
 //    after it saves the merged progress. A sign-in already merged it, so this step only repeats a
 //    merge that failed.
 // 2. Sends the progress of the owner through the `ProgressGateway` port with the session.
-//    A game with no local progress sends nothing. The backend asks for the time of each level
+//    A game with no local progress sends an empty progress, so a new device gets the progress
+//    that the backend holds (SYN-03, #468). The backend asks for the time of each level
 //    result (DS-5), so the use case sends `withTimedResultsOnly()` of the progress: a level
 //    result with no time is not sent, and it stays on the device (SYN-05, #574). The request
 //    runs outside the queue of the repository, so a save of the game can run while it waits.
@@ -49,8 +51,8 @@ export class SyncProgress implements UseCase<SyncProgressRequest, void> {
       if (session === undefined) return Result.success(undefined);
       const owner = session.owner();
       await this.anonymous.mergeAnonymousInto(owner, request.gameId);
-      const progress = await this.progress.load(owner, request.gameId);
-      if (progress === undefined) return Result.success(undefined);
+      const progress =
+        (await this.progress.load(owner, request.gameId)) ?? GameProgress.start(request.gameId);
       const answer = await this.gateway.sync(session, progress.withTimedResultsOnly());
       await this.progress.update(owner, request.gameId, (stored) => stored.mergeWith(answer));
       return Result.success(undefined);

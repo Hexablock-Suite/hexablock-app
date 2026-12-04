@@ -23,8 +23,9 @@ export interface FoundSavedGame {
 // builds no game and changes nothing, so a player who leaves the question loses nothing, and a
 // player who only looks at another level keeps the saved one (SAV-14).
 // A saved level answers `saved` only for its own level.
-// A record that cannot be read, or that this app cannot continue, gives `load-failed`. The screen
-// then starts a new game, and the logging aspect keeps the failure (SAV-11).
+// A record that this app cannot continue gives `load-failed`. The screen then starts a new game
+// (SAV-11). An owner or a record that cannot be read gives `read-failed`. The screen then starts
+// no game, so the record stays (SAV-15, #620). The logging aspect keeps each failure.
 // No exception leaves `execute()` (decision 28).
 export class FindSavedGame<
   TCell,
@@ -38,8 +39,14 @@ export class FindSavedGame<
   ) {}
 
   async execute(request: FindSavedGameRequest): Promise<Result<FoundSavedGame>> {
+    let record;
     try {
-      const play = await this.savedGame.savedPlayOf(await this.progress.owner());
+      record = await this.savedGame.savedPlayOf(await this.progress.owner());
+    } catch (thrown) {
+      return Result.failure(caughtError(FailureCode.readFailed, thrown));
+    }
+    try {
+      const play = record?.();
       return Result.success({
         saved: play !== undefined && isOfLevel(play.level, request.levelId),
       });

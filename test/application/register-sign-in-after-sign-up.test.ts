@@ -19,4 +19,16 @@ describe('Register when the sign-in after the sign-up fails', () => {
       .thenTheCallsAre('sign-up', 'sign-in')
       .thenNoSessionIsKept();
   });
+
+  // Issue #521: a throttled sign-in after the sign-up is no throttled sign-up. The account exists.
+  it('should_answer_sign_in_after_sign_up_failed_when_the_sign_in_after_the_sign_up_gets_429', async () => {
+    const api = await new AccountBackendTestingApi()
+      .givenTheCallFails('sign-in', 429)
+      .whenThePlayerSignsUp();
+
+    api
+      .thenItFailsWith(FailureCode.signInAfterSignUpFailed)
+      .thenTheCallsAre('sign-up', 'sign-in')
+      .thenNoSessionIsKept();
+  });
 });

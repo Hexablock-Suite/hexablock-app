@@ -15,8 +15,10 @@
             "BaseGameRules",
             "GameOverPhase",
             "ResolvingPhase",
+            "RefusingPhase",
             "LevelTimerId",
             "PausedPhase",
+            "EndedPhase",
             "ITimed",
             "GamePhase",
             "Resolution",
@@ -369,7 +371,11 @@
             "LeaderboardRow",
             "LeaderboardFailure",
             "LeaderboardGateway",
-            "LeaderboardRecord"
+            "LeaderboardRecord",
+            "SettingsStore",
+            "Settings",
+            "SettingsReceiver",
+            "SoundSwitch"
           ]
         },
         {
@@ -381,8 +387,8 @@
           "types": ["Result", "UseCase", "UseCaseError", "FailureCode"]
         },
         {
-          "group": "usecases|planned",
-          "types": ["UpdateSettings", "SettingsStore", "Settings"]
+          "group": "usecases|src/application/settings",
+          "types": ["LoadSettings", "UpdateSettings"]
         }
       ],
       "3": [
@@ -476,12 +482,9 @@
             "CombinedLevelRepository",
             "SortStateMapper",
             "ConsoleLogger",
-            "LogSink"
+            "LogSink",
+            "LocalSettingsStore"
           ]
-        },
-        {
-          "group": "adapters|planned",
-          "types": ["LocalSettingsStore"]
         },
         {
           "group": "adapters|src/adapters/texts",
@@ -589,8 +592,8 @@
           ]
         },
         {
-          "group": "infrastructure|planned",
-          "types": ["AudioManager", "SoundLibrary"]
+          "group": "infrastructure|src/infrastructure/sound",
+          "types": ["AudioManager", "SoundPlayer", "DeviceSoundPlayer", "SoundFiles", "SoundEffect"]
         },
         {
           "group": "infrastructure|app",
@@ -631,11 +634,13 @@
             "IScoringPolicy",
             "LevelTimerId",
             "ResolvingPhase",
+            "RefusingPhase",
             "IGameRules",
             "GameOverPhase",
             "Resolution",
             "PlayingPhase",
             "PausedPhase",
+            "EndedPhase",
             "ITimed",
             "GamePhase",
             "VictoryPhase",
@@ -1177,8 +1182,8 @@
       ],
       "2": [
         {
-          "group": "usecases|planned",
-          "types": ["UpdateSettings", "SettingsStore", "Settings"]
+          "group": "usecases|src/application/settings",
+          "types": ["LoadSettings", "UpdateSettings"]
         },
         {
           "group": "usecases|src/application/game",
@@ -1289,7 +1294,11 @@
             "Leaderboard",
             "LeaderboardRow",
             "LeaderboardGateway",
-            "LeaderboardRecord"
+            "LeaderboardRecord",
+            "SettingsStore",
+            "Settings",
+            "SettingsReceiver",
+            "SoundSwitch"
           ]
         },
         {
@@ -1458,10 +1467,6 @@
       ],
       "3": [
         {
-          "group": "adapters|planned",
-          "types": ["LocalSettingsStore"]
-        },
-        {
           "group": "adapters|src/adapters",
           "types": [
             "AchievementSection",
@@ -1551,7 +1556,8 @@
             "CombinedLevelRepository",
             "AchievementCounterListener",
             "ConsoleLogger",
-            "LogSink"
+            "LogSink",
+            "LocalSettingsStore"
           ]
         },
         {
@@ -1844,8 +1850,8 @@
           ]
         },
         {
-          "group": "infrastructure|planned",
-          "types": ["SoundLibrary", "AudioManager"]
+          "group": "infrastructure|src/infrastructure/sound",
+          "types": ["AudioManager", "SoundPlayer", "DeviceSoundPlayer", "SoundFiles", "SoundEffect"]
         },
         {
           "group": "infrastructure|src/infrastructure/board",

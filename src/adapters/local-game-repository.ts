@@ -2,6 +2,7 @@ import type { PlayedCopy } from '../application/ports/game-repository';
 import type { ProgressOwner } from '../application/ports/progress-owner';
 import type {
   ContinuableSavedGame,
+  ReadRecord,
   SavedGame,
   SavedGameTurn,
   SavedPlay,
@@ -64,10 +65,10 @@ export class LocalGameRepository<
     return this.queued(() => work(turn));
   }
 
-  savedPlayOf(owner: ProgressOwner): Promise<SavedPlay<TMove> | undefined> {
+  savedPlayOf(owner: ProgressOwner): Promise<ReadRecord<TMove> | undefined> {
     return this.queued(async () => {
       const text = await this.store.get(this.keyOf(owner));
-      return text === undefined ? undefined : savedPlayIn(text, this.codec);
+      return text === undefined ? undefined : () => savedPlayIn(text, this.codec);
     });
   }
 

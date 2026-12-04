@@ -75,10 +75,11 @@
           GameEventPublisher port of layer 2 and holding many GameEventListener objects,
           AchievementCounterListener, the first listener, which gives each event of a move that
           counts to the use case CountMoveEvent of layer 2 through the UseCase port (#557; each
-          event that counts records its own count through CountsForAchievements, #406), and, as
-          planned realizations, GamePresenter and AudioManager, the audio facade of layer 4,
-          implementing GameEventListener, AudioManager playing through an external SoundLibrary, and
-          GameEventPublisher publishing GameEvent of layer 1.
+          event that counts records its own count through CountsForAchievements, #406), and
+          AudioManager, the audio facade of layer 4, implementing GameEventListener and the
+          SoundSwitch port of layer 2, and playing through the SoundPlayer interface of layer 4,
+          which DeviceSoundPlayer implements with expo-audio (#50). GamePresenter is a planned
+          listener, and GameEventPublisher publishes GameEvent of layer 1.
         </desc>
         <defs>
           <marker
@@ -213,8 +214,8 @@
         <rect
           x="304"
           y="64"
-          width="532"
-          height="172"
+          width="560"
+          height="176"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -257,16 +258,35 @@
         </text>
 
         <!-- Relationships (drawn before boxes) -->
-        <!-- AudioManager plays with SoundLibrary: use -->
-        <line
-          x1="560"
-          y1="128"
-          x2="640"
-          y2="128"
+        <!-- AudioManager plays through SoundPlayer: use -->
+        <path
+          d="M560 128 H640"
+          fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adevents-open)"
         />
+
+        <!-- DeviceSoundPlayer implements SoundPlayer: realization -->
+        <path
+          d="M744 192 V168"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adevents-triangle)"
+        />
+
+        <!-- AudioManager implements SoundSwitch: realization, down from layer 4 to layer 2, left of every box -->
+        <path
+          d="M320 120 H32 V664 H64"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adevents-triangle)"
+        />
+
         <!-- AudioManager implements GameEventListener: realization, down from layer 4 to layer 3 -->
         <line
           x1="440"
@@ -382,11 +402,11 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="320" y1="140" x2="560" y2="140" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="320" y1="164" x2="560" y2="164" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="320" y1="132" x2="560" y2="132" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="320" y1="180" x2="560" y2="180" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="440"
-          y="121"
+          y="117"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -394,62 +414,134 @@
           text-anchor="middle"
         >
           AudioManager
-          <tspan data-requirement="APP-FR-10" fill="#5b6873" font-size="8" font-weight="400">
-            «Sprint 4»
-          </tspan>
         </text>
-        <text x="336" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="150" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - player: SoundPlayer
+        </text>
+        <text x="336" y="168" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - muted: boolean
         </text>
-        <text x="336" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + onEvent(event: GameEvent): void
-        </text>
         <text x="336" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + playMusic(): void
-        </text>
-        <text x="336" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + setMuted(muted: boolean): void
         </text>
+        <text x="336" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + onEvent(event: GameEvent): void
+        </text>
 
-        <!-- Class: SoundLibrary (external) -->
+        <!-- Class: SoundPlayer (interface, the driver of the native player) -->
         <rect
           x="640"
-          y="92"
-          width="180"
-          height="72"
+          y="88"
+          width="208"
+          height="80"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="640" y1="140" x2="820" y2="140" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="640" y1="126" x2="848" y2="126" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="730"
-          y="110"
+          x="744"
+          y="102"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «external»
+          «interface»
         </text>
         <text
-          x="730"
-          y="128"
+          x="744"
+          y="119"
           fill="#17212a"
           font-size="12"
           font-weight="600"
           font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
-          SoundLibrary
-          <tspan data-requirement="APP-FR-10" fill="#5b6873" font-size="8" font-weight="400">
-            «Sprint 4»
-          </tspan>
+          SoundPlayer
         </text>
-        <text x="656" y="156" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          library to choose
+        <text x="652" y="138" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + play(effect: SoundEffect): void
+        </text>
+        <text x="652" y="150" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + playMusic(): void
+        </text>
+        <text x="652" y="162" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + silence(): void
+        </text>
+
+        <!-- Class: DeviceSoundPlayer (driver over expo-audio) -->
+        <rect
+          x="640"
+          y="192"
+          width="208"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="744"
+          y="210"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          DeviceSoundPlayer
+        </text>
+        <text
+          x="744"
+          y="224"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          plays with expo-audio
+        </text>
+
+        <!-- Class: SoundSwitch (interface, output port of layer 2, #50) -->
+        <rect
+          x="64"
+          y="636"
+          width="220"
+          height="60"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="64" y1="672" x2="284" y2="672" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="174"
+          y="650"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface» «port»
+        </text>
+        <text
+          x="174"
+          y="666"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SoundSwitch
+        </text>
+        <text x="76" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + setMuted(muted: boolean): void
         </text>
 
         <!-- Class: GameEventListener (interface) -->
@@ -720,7 +812,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           The engine records its events, and ApplyMove delivers them to the port after each turn
-          (#233). Today only AchievementCounterListener listens, and it drops GameEnded.
+          (#233). AchievementCounterListener, which drops GameEnded, and AudioManager listen.
         </text>
         <text
           x="24"
@@ -729,8 +821,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          AudioManager is planned: the audio facade will hide the sound library and honour mute
-          (APP-FR-10), and the root will create it once (decision 18).
+          AudioManager, the audio facade, starts muted and plays one effect per event and the music
+          (APP-FR-10, #50). The root creates it once (decision 18). No audio file is bundled yet.
         </text>
         <text
           x="24"
@@ -739,8 +831,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          The root builds one GameEventBus, subscribes AchievementCounterListener to it and gives it
-          to every ApplyMove (#362). A listener that throws does not stop the others.
+          The root builds one GameEventBus, subscribes AchievementCounterListener and AudioManager
+          to it and gives it to every ApplyMove (#362). A listener that throws does not stop the
+          others.
         </text>
         <text
           x="24"

@@ -90,14 +90,16 @@
           returns and sends nothing. Otherwise the session gives its owner with owner() (#520):
           SyncProgress calls mergeAnonymousInto() on the repository, which merges any anonymous
           progress with mergeWith(), saves it and forgets the anonymous key, and then loads the
-          progress of the owner. It calls sync() on ApiProgressGateway with withTimedResultsOnly()
-          of the progress, a new progress with only the level results that hold a time (#574). The
-          gateway maps it with ApiDtoMapper and calls syncProgress() on ApiClient, which sends POST
-          /v1/progress to ProgressController of hexablock-api. The answer goes back as a
-          GameProgress. SyncProgress calls update(), and its change merges the answer into the
-          stored progress with mergeWith(); the repository saves it, and SyncProgress returns a
-          Result with no value. The pending sync answers a success or session-expired. A footnote
-          says that a game with a saved game removes it after a successful save (#529, #531).
+          progress of the owner. A game with no local progress gets an empty one from
+          GameProgress.start() (SYN-03, #468). It calls sync() on ApiProgressGateway with
+          withTimedResultsOnly() of the progress, a new progress with only the level results that
+          hold a time (#574). The gateway maps it with ApiDtoMapper and calls syncProgress() on
+          ApiClient, which sends POST /v1/progress to ProgressController of hexablock-api. The
+          answer goes back as a GameProgress. SyncProgress calls update(), and its change merges the
+          answer into the stored progress with mergeWith(); the repository saves it, and
+          SyncProgress returns a Result with no value. The pending sync answers a success or
+          session-expired. A footnote says that a game with a saved game removes it after a
+          successful save (#529, #531).
         </desc>
         <defs>
           <marker
@@ -2447,6 +2449,16 @@
         >
           SaveProgress takes the played copy of the level before its first await, so a start of a
           new game during a save changes nothing (STA-06, #523).
+        </text>
+        <text
+          x="24"
+          y="1732"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A game with no local progress sends an empty progress, GameProgress.start(gameId), and
+          keeps the answer of the backend, so a new device gets that progress (SYN-03, #468).
         </text>
       </svg>
     </div>

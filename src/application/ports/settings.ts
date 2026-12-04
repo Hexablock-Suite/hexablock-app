@@ -1,3 +1,5 @@
+import type { SoundSwitch } from './sound-switch';
+
 // A language of the texts of the app (APP-FR-11).
 export type Language = 'es' | 'en';
 
@@ -23,6 +25,16 @@ export class Settings {
   // These settings with the language `language`. The muted flag does not change.
   withLanguage(language: Language): Settings {
     return new Settings(language, this.muted);
+  }
+
+  // These settings with the muted flag `muted`. The language does not change.
+  withMuted(muted: boolean): Settings {
+    return new Settings(this.language, muted);
+  }
+
+  // Mutes the sound of `sound`, or lets it play, as the muted flag says.
+  applyTo(sound: SoundSwitch): void {
+    sound.setMuted(this.muted);
   }
 
   // Gives the language and the muted flag to an adapter of the edge. No code of `src/domain/` or

@@ -28,7 +28,8 @@ export interface LeaderboardRowView {
 // The view model of the leaderboard screen (MVP, layers.md, issue #47). It is plain data that the
 // presenter builds again after the answer of the board.
 export interface LeaderboardViewModel {
-  // The title of the board: the global board, or the board of the level with the level id.
+  // The title of the board: the global board, or the board of a level with the number of the
+  // level on the level selector.
   readonly title: string;
   // The label of the button that goes back.
   readonly back: string;
@@ -58,9 +59,11 @@ export interface LeaderboardBoards {
 }
 
 // The board of the screen: the game, and the level when the screen shows the board of a level.
+// `levelNumber` is the number of that level on the level selector (#482). Only the title reads it.
 export interface LeaderboardRequest {
   readonly gameId: GameId;
   readonly levelId?: LevelId;
+  readonly levelNumber?: number;
 }
 
 // The longest name that a row shows. A longer name shows its first 15 characters and «…».
@@ -84,16 +87,19 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'redo-failed': 'leaderboard.error',
   'save-failed': 'leaderboard.error',
   'load-failed': 'leaderboard.error',
+  'read-failed': 'leaderboard.error',
   'list-failed': 'leaderboard.error',
   'level-locked': 'leaderboard.error',
   'username-taken': 'leaderboard.error',
   'wrong-credentials': 'leaderboard.error',
   'invalid-credentials': 'leaderboard.error',
   'backend-unreachable': 'leaderboard.unreachable',
+  'too-many-attempts': 'leaderboard.error',
   'register-failed': 'leaderboard.error',
   'login-failed': 'leaderboard.error',
   'sign-in-after-sign-up-failed': 'leaderboard.error',
   'session-expired': 'leaderboard.sign-in-needed',
+  'sign-out-failed': 'leaderboard.error',
   'sync-failed': 'leaderboard.error',
   'sign-in-required': 'leaderboard.sign-in-needed',
   'level-has-no-board': 'leaderboard.no-board',
@@ -112,6 +118,8 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // or the stars, the moves and the time, with the number of levels of a standing.
 // A failed `Result` never throws (decision 28): the presenter shows the text of the failure.
 // No session and a refused token also give the label of the button that opens the account screen.
+// The title of a level board names the level by the number that the level selector shows, and
+// never by its id (#482). With no positive whole number, the title is the catalog text alone.
 // A view attaches to see each new view model. It sees the current one at once.
 export class LeaderboardPresenter {
   private model: LeaderboardViewModel;
@@ -123,7 +131,7 @@ export class LeaderboardPresenter {
     private readonly texts: Texts,
   ) {
     this.model = {
-      title: this.titleOf(request.levelId),
+      title: this.titleOf(request),
       back: texts['leaderboard.back'],
       rows: [],
       loading: texts['leaderboard.loading'],
@@ -180,10 +188,10 @@ export class LeaderboardPresenter {
       : { error: this.texts[key] };
   }
 
-  private titleOf(levelId: LevelId | undefined): string {
-    return levelId === undefined
-      ? this.texts['leaderboard.title']
-      : `${this.texts['leaderboard.level']} ${valueOf(levelId)}`;
+  private titleOf({ levelId, levelNumber }: LeaderboardRequest): string {
+    if (levelId === undefined) return this.texts['leaderboard.title'];
+    const text = this.texts['leaderboard.level'];
+    return isLevelNumber(levelNumber) ? `${text} ${levelNumber}` : text;
   }
 
   private rowOf(row: LeaderboardRow): LeaderboardRowView {
@@ -216,6 +224,11 @@ export class LeaderboardPresenter {
         ].join(' · ');
     }
   }
+}
+
+// Whether `value` can number a level: a positive whole number.
+function isLevelNumber(value: number | undefined): value is number {
+  return value !== undefined && Number.isSafeInteger(value) && value > 0;
 }
 
 // `username` cut to `NAME_LENGTH` characters: a longer name keeps its first characters and «…».

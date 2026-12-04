@@ -129,10 +129,39 @@ describe('SyncProgress', () => {
       .thenTheProgressPlayedWithNoAccountIsForgotten();
   });
 
-  it('should_send_nothing_when_the_game_has_no_local_progress', async () => {
+  // SYN-03 (#468): with a session and no local progress, a sync sends an empty progress.
+  // The empty answer leaves an empty local record.
+  it('should_send_an_empty_progress_when_the_game_has_no_local_progress', async () => {
     const api = await signedIn().whenTheProgressSyncs();
 
-    api.thenItSucceedsWith(undefined).thenNothingIsSent().thenTheAccountHasNoProgress();
+    api
+      .thenItSucceedsWith(undefined)
+      .thenOneProgressIsSent()
+      .thenItIsSentWithTheSession(ADA)
+      .thenTheSentProgressIs(fit())
+      .thenTheProgressOfTheAccountIs(fit());
+  });
+
+  // SYN-03: a new device gets the progress that the backend holds.
+  it('should_keep_the_backend_progress_when_the_device_has_no_local_progress', async () => {
+    const held = () => fit(fitLevel('fit-01', 3, 10, 8000), fitLevel('fit-02', 1, 40, 20000));
+
+    const api = await signedIn().givenTheBackendKeeps(held()).whenTheProgressSyncs();
+
+    api.thenItSucceedsWith(undefined).thenTheProgressOfTheAccountIs(held());
+  });
+
+  // SYN-02 (DS-12): each side holds the better result of one level, and both better ones stay.
+  it('should_keep_the_best_result_when_both_sides_hold_a_level', async () => {
+    const here = fitLevel('fit-01', 3, 10, 8000);
+    const there = fitLevel('fit-02', 3, 8, 4000);
+
+    const api = await signedIn()
+      .givenTheProgressOfTheAccount(fit(here, fitLevel('fit-02', 1, 40, 20000)))
+      .givenTheBackendKeeps(fit(fitLevel('fit-01', 2, 12, 9000), there))
+      .whenTheProgressSyncs();
+
+    api.thenItSucceedsWith(undefined).thenTheProgressOfTheAccountIs(fit(here, there));
   });
 
   // The token lives 24 hours and has no refresh. A 401 gives `session-expired`, and the screen asks

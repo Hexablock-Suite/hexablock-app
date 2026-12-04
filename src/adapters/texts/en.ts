@@ -28,6 +28,9 @@ export const en = {
   'home.account': 'Account',
   'home.figure': 'Board figure',
   'home.language': 'Language',
+  'home.sound': 'Sound',
+  'sound.on': 'On',
+  'sound.muted': 'Muted',
   'language.es': 'Español',
   'language.en': 'English',
   'figure.hex': 'Hexagon',
@@ -129,12 +132,15 @@ export const en = {
   'account.sign-in': 'Sign in',
   'account.busy': 'Connecting to the server',
   'account.signed-in': 'Signed in as',
+  'account.signed-in.unnamed': 'Signed in',
+  'account.sign-out': 'Sign out',
   'account.error.username-taken': 'That username is taken. Choose another one.',
   'account.error.wrong-credentials': 'The username or the password is wrong.',
   'account.error.invalid-credentials':
-    'A username has 3 to 32 letters, digits, dots, hyphens or underscores, and a password has 8 to 128 characters.',
+    'The server did not accept that username or password. Try a username with only letters and digits, and a long password.',
   'account.error.backend-unreachable':
     'The server does not answer. Check the connection and try again.',
+  'account.error.too-many-attempts': 'Too many attempts. Wait a minute and try again.',
   'account.error.sign-in-after-sign-up-failed':
     'Your account was created, but the sign-in did not finish. Sign in.',
   'account.error.session-expired': 'Your session expired. Sign in again.',
@@ -162,4 +168,6 @@ export const en = {
   'achievement.sort-3': 'Win 3 Hexa Sort levels',
   'achievement.fit-all': 'Win every Hexa Fit level',
   'achievement.sort-goals': 'Complete 10 goals in Hexa Sort',
+  'play.saved.unread': 'The saved game could not be read',
+  'play.saved.retry': 'Try again',
 } as const;

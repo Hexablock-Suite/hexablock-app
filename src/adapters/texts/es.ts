@@ -28,6 +28,9 @@ export const es = {
   'home.account': 'Cuenta',
   'home.figure': 'Figura del tablero',
   'home.language': 'Idioma',
+  'home.sound': 'Sonido',
+  'sound.on': 'Activado',
+  'sound.muted': 'Silenciado',
   'language.es': 'Español',
   'language.en': 'English',
   'figure.hex': 'Hexágono',
@@ -130,12 +133,15 @@ export const es = {
   'account.sign-in': 'Iniciar sesión',
   'account.busy': 'Conectando con el servidor',
   'account.signed-in': 'Sesión iniciada como',
+  'account.signed-in.unnamed': 'Sesión iniciada',
+  'account.sign-out': 'Cerrar sesión',
   'account.error.username-taken': 'Ese nombre de usuario ya existe. Elige otro.',
   'account.error.wrong-credentials': 'El nombre de usuario o la contraseña no son correctos.',
   'account.error.invalid-credentials':
-    'El nombre de usuario lleva de 3 a 32 letras, dígitos, puntos, guiones o guiones bajos, y la contraseña de 8 a 128 caracteres.',
+    'El servidor no aceptó ese usuario o contraseña. Prueba un usuario solo con letras y números, y una contraseña larga.',
   'account.error.backend-unreachable':
     'El servidor no responde. Revisa la conexión e inténtalo otra vez.',
+  'account.error.too-many-attempts': 'Demasiados intentos. Espera un minuto e inténtalo otra vez.',
   'account.error.sign-in-after-sign-up-failed':
     'Tu cuenta se creó, pero no se pudo iniciar sesión. Inicia sesión.',
   'account.error.session-expired': 'Tu sesión venció. Inicia sesión otra vez.',
@@ -163,4 +169,6 @@ export const es = {
   'achievement.sort-3': 'Gana 3 niveles de Hexa Sort',
   'achievement.fit-all': 'Gana todos los niveles de Hexa Fit',
   'achievement.sort-goals': 'Cumple 10 metas en Hexa Sort',
+  'play.saved.unread': 'No se pudo leer la partida guardada',
+  'play.saved.retry': 'Intentar otra vez',
 } as const;

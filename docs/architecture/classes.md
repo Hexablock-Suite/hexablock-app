@@ -18,18 +18,18 @@ Seven classes is a target, not a limit: a view that needs more boxes to show one
 | Hexa Sort (`variant-3-sort`)                                     | 15      | The whole family of Sort, with its cell `ColorStack`, its move `PlaceStack` with the `TraySlot` that the move names (#353), its level, its builder, `GoalCount`, `ClearedStacks`, `SortPlay` and `SortStarThreshold` (decision 42), `TileCount` (decision 54) and `GoalRun` (#524).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Hexa Merge (`variant-4-merge`)                                   | 12      | The whole family of Merge, with the bound `IMergeable`, the move `Slide` and its `SlideSense`, and three value objects: `MergeSettings`, `Chance` and `NewTile` (decision 48), and the engine `RandomDraw` that `NewTile` and `Chance` take (decisions 48 and 54).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Hexa Lines (`variant-1-lines`)                                   | 14      | The whole family of Lines, with the engine `ScoringDecorator`, the move `PlacePiece` and the value object `LinesSettings` (decision 48). The three counts of a placement and the `TrayPosition` of a move stand in one row below them (decision 54). The reference box of `Board` ends the use `board 1` of `LinesState`. `ComboFactor`, the combo multiplier of `Streak` and `LineCount`, stands with them (#427).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| View 3.4, account and settings (`uc-4-account`)                  | 9       | `Register`, `Login`, `UpdateSettings` and `LoadSettings` (#163) stand with their three ports, `AccountGateway`, `SessionStore` and `SettingsStore`, and with `Session` and `AccountFailure`, the value and the error of `AccountGateway` (#45).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| View 3.4, account and settings (`uc-4-account`)                  | 12      | `Register`, `Login`, `LoadAccount`, `SignOut` (#462), `UpdateSettings` and `LoadSettings` (#163) stand with their ports `AccountGateway`, `SessionStore`, `SettingsStore` and `SoundSwitch` (#50), and with `Session` and `AccountFailure`, the value and the error of `AccountGateway` (#45).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | View 3.2, playing a game (`uc-2-game`)                           | 21      | The four engine use cases share the `GameRepository` port, and `StartGame` also keeps the `GameFactories` port that gives the factory of the chosen level (#172) and the level and progress ports that refuse a locked level (#397). Since #529 the saved game of a game with no levels stands above them: `SavedGame`, `SavedGameTurn`, `SavedGameScore`, `SavedGameNotes` and `EndSavedGame`. Since #530 `FindSavedGame`, `ContinueSavedGame`, their port `ContinuableSavedGame` and its `SavedPlay` stand below them. Since #531 `SavedGameKeeper`, its `SavedLevelGame` and `KeepSavedGame` join them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | View 3.3, progress and levels (`uc-3-progress`)                  | 20      | The use cases and their ports stand above `GameProgress`, the object of one game that `ProgressRepository` loads and saves (S3-04): the high score and the best result of each level (#156). `LoadProgress` builds the `ProgressSummary` of the game (#181, #519). `ListLevels` returns a `LevelList` (#307): a `LevelSummary` with its `LevelStatus` for each level, which lives in layer 1 since #326 (#168), and apart the ids that `LevelRepository.unavailable()` names. `AchievementCounterRepository` loads and saves `AchievementCounters`, a unit of its own, with its two `AchievementCount` values (#363). `SaveProgress` also takes the port `PlayedCopies` with its value `PlayedCopy`, the copy of the level that the player plays (#523). `SyncProgress` joins with its ports `AnonymousProgress` and `ProgressGateway`, the `SyncFailure` that the gateway throws and the reference box of `SessionStore` (#46), and `ProgressOwner`, the owner that the progress ports take (decision 66). `LoadProgress` also keeps `PendingScores` (#529).                                                                 |
-| View 4.4, wiring (`ad-4-wiring`)                                 | 19      | The root creates each driver once: three drivers of today and the two planned single-scope managers, and it receives `ApiClient`. It keeps `GameRegistry` and `BoardFigure`, creates the five adapters of layer 3, keeps one `LocalProgressRepository`, and gives one `LocalAchievementCounterRepository` to `CountMoveEvent`, which the counter listener calls (decision 18, #172, #188, #323, #363, #557). For the sync it creates `ApiDtoMapper` and `ApiProgressGateway`, builds `SyncProgress` through `decorate()` and gives it to `FinishGame`, `Register` and `Login` (#46, #518). With the transport, its one `LevelRepository` is a `CombinedLevelRepository` over the bundled levels and the backend levels (#48).                                                                                                                                                                                                                                                                                                                                                                                                 |
-| View 4.2, repositories (`ad-2-repositories`)                     | 25      | The two local repositories share the `KeyValueStore` driver interface and its driver, and each one implements its own port: `ProgressRepository` and `AchievementCounterRepository` (#164, #363). `LocalProgressRepository` also implements `AnonymousProgress`, keeps `SessionStore` for the owner of the progress and keeps one queue per key. `ApiProgressGateway`, its mapper and its transport interface `ProgressApi` stand in layer 3 and implement `ProgressGateway`, and `ApiClient`, their driver, in layer 4 (decisions 22 and 66). `CombinedLevelRepository`, a Composite, joins `BundledLevelRepository` and `ApiLevelRepository`, which reads `GET /v1/levels` through `LevelsApi`. The three implement `LevelRepository`, and `ApiClient` implements `LevelsApi` (#48, #307, decision 68). The reference boxes of the six ports stand in layer 2. Since #529 `LocalGameRepository` and `LocalPendingScores` stand below them, with the reference boxes of `InMemoryGameRepository`, `SavedGame` and `PendingScores`. Since #530 the reference boxes of `ContinuableSavedGame` and `MoveCodec` stand with them. |
+| View 4.4, wiring (`ad-4-wiring`)                                 | 19      | The root creates each driver once, `AudioManager` among them (#50), and it receives `ApiClient`. It keeps `GameRegistry` and `BoardFigure`, creates the five adapters of layer 3, keeps one `LocalProgressRepository`, and gives one `LocalAchievementCounterRepository` to `CountMoveEvent`, which the counter listener calls (decision 18, #172, #188, #323, #363, #557). For the sync it creates `ApiDtoMapper` and `ApiProgressGateway`, builds `SyncProgress` through `decorate()` and gives it to `FinishGame`, `Register` and `Login` (#46, #518). With the transport, its one `LevelRepository` is a `CombinedLevelRepository` over the bundled levels and the backend levels (#48).                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| View 4.2, repositories (`ad-2-repositories`)                     | 25      | The two local repositories share the `KeyValueStore` driver interface and its driver, and each one implements its own port: `ProgressRepository` and `AchievementCounterRepository` (#164, #363). `LocalProgressRepository` also implements `AnonymousProgress`, keeps `SessionStore` for the owner of the progress and keeps one queue per key. `ApiProgressGateway`, its mapper and its transport interface `ProgressApi` stand in layer 3 and implement `ProgressGateway`, and `ApiClient`, their driver, in layer 4 (decisions 22 and 66). `CombinedLevelRepository` joins both sources, `BundledLevelRepository` and `ApiLevelRepository`, which reads `GET /v1/levels` through `LevelsApi`. The three implement `LevelRepository`, and `ApiClient` implements `LevelsApi` (#48, #307, decision 68). The reference boxes of the six ports stand in layer 2. Since #529 `LocalGameRepository` and `LocalPendingScores` stand below them, with the reference boxes of `InMemoryGameRepository`, `SavedGame` and `PendingScores`. Since #530 the reference boxes of `ContinuableSavedGame` and `MoveCodec` stand with them. |
 | View 3, undo and redo (`engine-3-history`)                       | 14      | The Command history with its redo (#178), the three capability interfaces of §3.2 that the history and the timer implement, and `LevelTimer` with the `ClockReading` of its start and its stop (#238). Since #530 a second Command frame holds the replay of a game: `PlayedAction`, its three actions `PlayedMove`, `PlayedUndo` and `PlayedRedo`, and their interfaces `ActionReceiver` and `Playable`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | View 6, geometry and board (`engine-6-geometry`)                 | 19      | The three geometry families stand with their coordinates and their topologies (#422), `TopologyId`, the axis classes of the three topologies (decision 45) and their internal direction classes (decision 16), next to `BoardBuilder` and the reference box of `Board`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | View 7, the rules template (`engine-7-rules`)                    | 8       | The rules contract with its template and its decorator and the `Resolution` of a turn take four boxes. The reference boxes of `GameEngine`, `LinesRules`, `FitRules` and `LevelTimer` show who calls, extends and times the rules (#21).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | View 3.6, achievements (`uc-6-achievements`)                     | 20      | The achievements cross four layers: the screen, its presenter with two view models, the `UseCase` port, `ListAchievements` with its summary and its `Achievement` values, `CountMoveEvent`, which loads and saves the counters of one event of a move (#557), the three repository ports, and in layer 1 the goal interface with four goals, the `LevelStatus` that two of them count with, and the reference boxes of `GameProgress` and `AchievementCounters` (#188, #326, #364).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | View 3.7, leaderboards (`uc-7-leaderboard`)                      | 8       | One input port per board (hexablock-api#218) gives two use cases over one gateway port and the reference box of `SessionStore`. The port throws its own error, and its answer takes three boxes: the board, its row and the union of the three records of a row (#47, decision 67).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | View 4.1, presenting a game (`ad-1-presenter`)                   | 18      | One game screen joins the board with its cell renderer and the three figure layouts (#165), the move controls of each game (#175, #177), and the presenter with its view model and the state mappers (#170). `GameEndListener` and `ResultPresenter` take the response of the move that ends a game (#180), and the reference box of `UseCase` stands for the input port of view 3.1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| View 4.3, game events and sound (`ad-3-events`)                  | 8       | The Observer frame holds the bus, the listener interface and `AchievementCounterListener`, the first listener (#362), next to the publisher port, the event and the audio Facade with its sound library and the presenter.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| View 4.3, game events and sound (`ad-3-events`)                  | 10      | The Observer frame holds the bus, the listener interface and `AchievementCounterListener`, the first listener (#362), next to the publisher port, the event, the audio Facade with `SoundSwitch`, `SoundPlayer` and `DeviceSoundPlayer` (#50), and the presenter.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | View 4.5, move mappers (`ad-5-moves`)                            | 22      | The interface `MoveMapper` stands with its four mappers, one per variant, and the reference box of `GamePresenter`, which keeps the mapper of its game. The reference boxes of the four moves of layer 1 show what each mapper builds (#405). Since #530 the `MoveCodec` strategy of the saved game stands below them, with `LinesMoveCodec` and `MergeMoveCodec`. Since #531 `FitMoveCodec` and `SortMoveCodec` join them. Since #525 `LevelFileSection` and the two section readers stand at the bottom, with the reference boxes of the two layer 1 contracts and of the two level builders (decision 24).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 The five class views of the use case flows draw 12 to 24 classes, because a flow crosses the four layers. [flows.md](flows.md) holds them and sets no target.
@@ -44,13 +44,19 @@ The five class views of the use case flows draw 12 to 24 classes, because a flow
 - A function component is code too (#392, option A). The generator reads `app/` and `src/`: the default export of each route of `app/`, such as `GameScreen`, and each exported function component of a `.tsx` file of `src/`, such as `BoardView`, is a code type of kind `component`. [`classes.config.json`](classes.config.json) places `app/` in layer 4, part `Adapters`, next to `src/infrastructure/`. A component box carries `«component»`, its name and its props as attributes. The generator follows a use into a top-level function of the same file, such as `wonCountOf()` for `LevelsWon` → `LevelStatus`.
 - A grey line marked `planned` between two solid boxes is a use or a realization that a view draws and that the generator does not see in the code.
   Each one has a reason.
-  `GameScreen` reaches `BoardView`, `GamePresenter`, `GameViewModel` and `MoveControls` through `GameStage` and `useGameSession()`, and `AchievementsScreen` reaches `AchievementsPresenter` through `useAchievements()`: the generator follows no function or component of another file.
+  `GameScreen` reaches `BoardView`, `GameViewModel` and `MoveControls` through `GameStage` and `useGameSession()`, `AccountScreen` reaches `AccountPresenter` through `useAccount()`, and `AchievementsScreen` reaches `AchievementsPresenter` through `useAchievements()`: the generator takes none of these uses from a function or component of another file.
+  `GameScreen` → `GamePresenter` is a code line: the route file itself calls `session.presenter.onStart(level)`, and a call of an operation confirms a use line that a view draws.
   `ApplyMove`, `StartGame` and `UndoMove` read the cells and the free spaces through `moveResultOf()` of `move-result.ts`, another file, and that function reads a `ReadonlyBoard` from `BoardSnapshot.boardCopy()`, not a `Board`.
   View `engine-1-turn` draws no `IScoringPolicy` → `BoardSnapshot`: `score()` takes `SnapshotOf‹TState›`, a conditional type with `infer` that names no `BoardSnapshot`, and `IScoringPolicy‹TState›` does not bound `TState`, so the generator sees no such use.
   The view draws the code line `IScoringPolicy` → `SnapshotOf` instead, and each photo of a state is still a `BoardSnapshot` (decision 34).
   `LinesRules`, `FitRules`, `SortRules` and `MergeRules` → `IGameRules` are indirect: each rules class extends `BaseGameRules`, which implements `IGameRules`.
   `CompositionRoot` → `ConsoleLogger` «create» is in the default value of a constructor parameter, which the generator does not read.
+  `CompositionRoot` → `ApiClient` `drivers.api`: the root types `drivers.api` with the transport interfaces `AccountApi`, `ProgressApi`, `LeaderboardApi` and `LevelsApi`, and in the app `CompositionRootProvider` passes an `ApiClient`.
+  `GamePresenter` → `ResultPresenter` and `ResultPresenter` → `GameEndListener`: `GamePresenter` keeps its listener as a `GameEndListener`, and the composition root gives it the `ResultPresenter` of the session. `ResultPresenter` has no `implements` clause, because TypeScript matches a type by its shape.
+  `LeaderboardGateway` → `LeaderboardFailure` `THROWS`: the contract of the port says in a comment that a known failure throws this error. A TypeScript signature names no thrown type.
   `GamePresenter` → `GameEventListener` is design of view `ad-3-events` that the code does not have yet.
+  A reason is text that no gate reads, so a change of one of these relations checks its reason in the same pull request.
+- `classes.drawio` draws no use line from a class to an interface that the class also implements: one pair of classes gets the line of the realization only. So seven attributes of four classes have no line there, and the box of each class shows them: `saveProgress`, `listLevels` and `syncProgress` of `FinishGame` (`UseCase`), `bundled` and `backend` of `CombinedLevelRepository` (`LevelRepository`), `children` of `ShapeGroup` (`ShapeNode`) and `generator` of `SeededRandomSource` (`RandomSource`). The views `flow-2-save-progress`, `ad-2-repositories` and `engine-2-board` draw the lines of the first three classes. View `ad-4-wiring` has no box of `RandomSource`, so it draws none for the fourth. A decorator keeps its line: an aggregation stays next to a realization, so the wrapped `inner` of `UseCaseAspect` and of `TimedRulesDecorator` keeps its hollow diamond `decorate 1`.
 - `members not designed yet` marks a planned class that no view details.
 - A box with no operation says why. `«dataType»` marks a class in the code with no operation: it only carries data. No class of the app needs it today, so no legend lists it. An interface with no operation carries `«interface»`, next to the stereotypes of its views, such as `«value object»`, and never `«dataType»` on top. A union of literals, such as `Language`, carries `«enumeration»` and one literal per line. A type alias, such as `FitMove` or `ApiClient`, carries no kind word: its box shows its name and the aliased type or its members. **The change of 2026-11-24:** until that day the generator put `«dataType»` on every type in the code with no operation, interfaces included, and printed `«union»` and `«type»` as stereotypes. The views `variant-2-fit`, `flow-2-save-progress` and `flow-5-login` drew `«type»` on `FitMove` and `ApiClient` until then.
 - A line of structure (extends, implements, composition) is thick. A `use` line is thin and light, and it lives in the draw.io layer `use lines`. Hide that layer in Edit > Layers to read the structure alone.
@@ -80,6 +86,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
   A dashed box, such as the declared `CachingAspect` of view 4 of [extensibility.md](extensibility.md), shows its eyebrow and its name only, as every dashed box does.
 - The dashed box at the top right of a class holds its type parameters. This is the UML template notation that §4.1 asks for. A class declares there every parameter that its members name, for example `TCoord`. A bound on a parameter goes in the same box, for example `TState extends BoardState‹TCell, TCoord› & Cloneable‹TState›` on `GameEngine`. No line draws a bound, because a bound is not a parameter, a return value or a local variable.
 - Every operation shows the type of each parameter and its return type. One operation has the same signature in every view. Every use case box shows `execute()` with the request and response types of its `UseCase` binding. In the class of 2026-11-02 the professor said that a class with no operations, or with operations that leave out their parameters, is wrong.
+- A box of a view shows no operation at all only in these cases (#544). The class has no public operation in the code, such as a data type or a function component. Or a box of the same class in another view shows its operations, as `ResultPresenter` in view 4.4. Or each operation comes from an interface or a base class of the class, and a view shows it in the box of that type, as `ConsoleLogger` gets `log()` from `Logger`. A dashed reference box and a chip of a map show a name only. A box that shows operations can show only the operations of its view, so some operations are in no view, such as `translationOffset()` of the topologies or `attach()` and `detach()` of `ResultPresenter`. [`classes.drawio`](classes.drawio) shows the operations of every class of the code.
 - The teal class is the focal class of the view.
 - An italic class name or operation is abstract.
 - An underlined operation is static, for example `Score.of()`.
@@ -164,12 +171,12 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
 
 ### Map of the engine
 
-![Map of the generic engine: the 83 classes by name in eighteen groups, each group with the view that shows its members; the game group holds GameEngine, the Facade of a game, with its parts BoardState, Board and LevelTimer; BoardSnapshot sits in the turn group, and ReadonlyBoard and Cloneable sit in the board group; class-to-class uses join GameEngine to IGameRules, GamePhase, MoveHistory, IScoringPolicy and GameEvent, which it records, IVariantFactory to IGameRules, and GeometryFactory to ShapeNode; PlayedAction, ActionReceiver, Playable, PlayReceiver, PlayedMove, PlayedUndo and PlayedRedo of #530 stand in their own group, and ILevelReader and ILevelSection of #525 in the group of the section of a level](classes/views/overview-engine.png)
+![Map of the generic engine: the 85 classes by name in eighteen groups, each group with the view that shows its members; the game group holds GameEngine, the Facade of a game, with its parts BoardState, Board and LevelTimer; BoardSnapshot sits in the turn group, and ReadonlyBoard and Cloneable sit in the board group; class-to-class uses join GameEngine to IGameRules, GamePhase, IUndoable, IScoringPolicy and GameEvent, which it records, IVariantFactory to IGameRules, and GeometryFactory to ShapeNode; the lifecycle group draws the inheritance of the phases: PlayingPhase and the abstract RefusingPhase implement GamePhase, ResolvingPhase, PausedPhase and the abstract EndedPhase extend RefusingPhase, and GameOverPhase and VictoryPhase extend EndedPhase; PlayedAction, ActionReceiver, Playable, PlayReceiver, PlayedMove, PlayedUndo and PlayedRedo of #530 stand in their own group, and ILevelReader and ILevelSection of #525 in the group of the section of a level](classes/views/overview-engine.png)
 
 ### View 1: the turn
 
 ![The turn: GameEngine joins its parts BoardState and the timer, an ITimed, with a filled diamond, and ITimed is a reference box; BoardState declares no board member, because each variant state keeps its Board;
-GameEngine, the Facade of a game, runs each turn through IGameRules, whose playTurn() is the template method of BaseGameRules, and scores with IScoringPolicy, the two interfaces of the Strategy frame; GamePhase stands in the State frame, MoveHistory in the Command frame and GameEvent in the Observer frame;
+GameEngine, the Facade of a game, runs each turn through IGameRules, whose playTurn() is the template method of BaseGameRules, and scores with IScoringPolicy, the two interfaces of the Strategy frame; GamePhase stands in the State frame, IUndoable in the Command frame and GameEvent in the Observer frame;
 it records the GameEvent objects of its turns, and ApplyMove takes them with takeEvents(); each turn returns a Resolution, a value object that carries an Outcome, the value object with the closed set playing, victory and gameOver;
 BoardState creates BoardSnapshot, the immutable photo of the Memento pattern that the scoring reads and the undo keeps, and IScoringPolicy reads the photos through the type alias SnapshotOf; Score is the value object of the score and of the points of a turn; GameEngine goOnFrom() takes the time of a saved game and isInProgress() tells if a player can continue it (#531)](classes/views/engine-1-turn.png)
 
@@ -219,7 +226,7 @@ BoardState creates BoardSnapshot, the immutable photo of the Memento pattern tha
 
 ### Hexa Merge
 
-![Hexa Merge: MergeRules with the bounded generic TCell extends IMergeable](classes/views/variant-4-merge.png)
+![Hexa Merge: MergeRules with the bounded generic TCell extends IMergeable; MergeFactory keeps its MergeSettings](classes/views/variant-4-merge.png)
 
 | Variant    | `TCell`                              | `TMove`                                    | `TState`                | Undo                        | Piece source                           | Progress                   |
 | ---------- | ------------------------------------ | ------------------------------------------ | ----------------------- | --------------------------- | -------------------------------------- | -------------------------- |
@@ -237,7 +244,7 @@ The variant classes stay generic over `TCoord`, like the engine, so a variant ru
 ### Map of the use cases
 
 ![Map of the use cases:
-the 98 classes of layer 2 in eight groups, LoadSettings of #163 among the account and settings use cases, KeepSavedGame of #531 among the game use cases and SavedLevelGame, SavedGameKeeper, KeptAnswer, KeepSavedGameRequest and KeptSavedGame among the models, FindSavedGame and ContinueSavedGame of #530 among the game use cases with the port ContinuableSavedGame and FindSavedGameRequest, FoundSavedGame, ContinueSavedGameRequest and SavedPlay among the models, EndSavedGame of #529 among the game use cases, the ports SavedGame, SavedGameTurn and PendingScores among the output ports and SavedGameScore, SavedGameNotes, SavedEnd, EndSavedGameRequest and EndedSavedGame among the models, FinishGame of #518 among the game use cases and FinishGameRequest, FinishedGame, NextChoice, PlayedGame, PendingSync, SignInSync and SignedIn of #518 among the models, PlayedCopy of #523 among the models and its port PlayedCopies among the output ports, LevelList of #307 and ProgressSummary of #519 among the models, CountMoveEvent of #557 among the achievements with CountMoveEventRequest among the models, AchievementCounterRepository of #363 among the output ports, AccountFailure of #45 among the models, SyncProgress of #46 among the progress use cases with its ports AnonymousProgress and ProgressGateway among the output ports and SyncProgressRequest, SyncFailure, ProgressOwner and AnonymousMerge among the models with LoadProgressRequest, UndoMoveRequest, RedoMoveRequest and FailureCode, the achievements of #188 among them, with LevelDefinition, LevelStatus, AchievementGoal, LevelsWon, EveryLevelWon, BestCountReached and TotalCountReached of layer 1 as dashed chips, each group with the view that shows its members;
+the 101 classes of layer 2 in eight groups, SoundSwitch of #50 among the output ports, LoadSettings of #163 and LoadAccount and SignOut of #462 among the account and settings use cases, KeepSavedGame of #531 among the game use cases and SavedLevelGame, SavedGameKeeper, KeptAnswer, KeepSavedGameRequest and KeptSavedGame among the models, FindSavedGame and ContinueSavedGame of #530 among the game use cases with the port ContinuableSavedGame and FindSavedGameRequest, FoundSavedGame, ContinueSavedGameRequest and SavedPlay among the models, EndSavedGame of #529 among the game use cases, the ports SavedGame, SavedGameTurn and PendingScores among the output ports and SavedGameScore, SavedGameNotes, SavedEnd, EndSavedGameRequest and EndedSavedGame among the models, FinishGame of #518 among the game use cases and FinishGameRequest, FinishedGame, NextChoice, PlayedGame, PendingSync, SignInSync and SignedIn of #518 among the models, PlayedCopy of #523 among the models and its port PlayedCopies among the output ports, LevelList of #307 and ProgressSummary of #519 among the models, CountMoveEvent of #557 among the achievements with CountMoveEventRequest among the models, AchievementCounterRepository of #363 among the output ports, AccountFailure of #45 among the models, SyncProgress of #46 among the progress use cases with its ports AnonymousProgress and ProgressGateway among the output ports and SyncProgressRequest, SyncFailure, ProgressOwner and AnonymousMerge among the models with LoadProgressRequest, UndoMoveRequest, RedoMoveRequest and FailureCode, the achievements of #188 among them, with LevelDefinition, LevelStatus, AchievementGoal, LevelsWon, EveryLevelWon, BestCountReached and TotalCountReached of layer 1 as dashed chips, each group with the view that shows its members;
 GetGlobalLeaderboard and GetLevelLeaderboard of #47 among the progress use cases with their port LeaderboardGateway, and their requests, Leaderboard, LeaderboardRow, LeaderboardRecord and LeaderboardFailure among the models;
 the aspect chips carry aspect, and UseCaseAspect carries abstract · aspect (#345);
 UseCaseAspect, StartGame, SaveProgress, LoadProgress and Register implement UseCase, and RedoMove, GetLevelLeaderboard and UpdateSettings keep an output port](classes/views/map-3-usecases.png)
@@ -265,7 +272,7 @@ GameProgress merges another progress of its game with mergeWith() and gives with
 
 ### View 3.4: account and settings
 
-![Account and settings: Register, Login, UpdateSettings and LoadSettings over the AccountGateway, SessionStore and SettingsStore ports; Register and Login also keep an optional AnonymousMerge, so a sign-in merges the progress played with no account into its user (#46); they answer SignedIn and keep an optional SignInSync for its pending sync (#518); AccountGateway returns a Session and rejects with an AccountFailure; SessionStore reads, writes and clears the session and gives owner(), the user of the last sign-in, and SessionAspect of view 3.1 clears the token when the backend refuses it, which keeps the owner (#46, #481)](classes/views/uc-4-account.png)
+![Account and settings: Register, Login, LoadAccount, SignOut, UpdateSettings and LoadSettings over the AccountGateway, SessionStore and SettingsStore ports; LoadAccount answers the kept Session, which holds an optional username, and SignOut signs the player out through signOut() (#462); Register and Login also keep an optional AnonymousMerge, so a sign-in merges the progress played with no account into its user (#46); they answer SignedIn and keep an optional SignInSync for its pending sync (#518); AccountGateway returns a Session and rejects with an AccountFailure; SessionStore reads, writes and clears the session and gives owner(), the user of the last sign-in, and SessionAspect of view 3.1 clears the token when the backend refuses it, which keeps the owner (#46, #481)](classes/views/uc-4-account.png)
 
 ### View 3.5: results and response models
 
@@ -285,11 +292,11 @@ Decision 67 gives the reasons. `ApiLeaderboardGateway` of layer 3 implements the
 
 ## Part 4: adapters, presenters and drivers
 
-Layer 3, `src/adapters/`, and layer 4, `src/infrastructure/` and `app/`. Layer 3 imports only layers 1 and 2 and its own code (rule `adapters-imports-only-inner-layers`). Layer 4 has no dependency rule yet ([layers.md](layers.md)). Every class that implements a port of layer 2 lives in layer 3, and layer 4 keeps only the frameworks and the glue code: the routes and the components, the drivers, the configuration and the composition root ([the rule of layers 3 and 4](layers.md#the-rule-of-layers-3-and-4)). The HTTP repositories and gateways and their DTO mapper live in layer 3, `src/adapters/api/`, and implement the ports of layer 2 over the transport interfaces of that folder. `ApiClient` in layer 4 is their driver (decision 22).
+Layer 3, `src/adapters/`, and layer 4, `src/infrastructure/` and `app/`. Layer 3 imports only layers 1 and 2 and its own code (rule `adapters-imports-only-inner-layers`). Layer 4 has no dependency rule yet ([layers.md](layers.md)). Every class that implements an output port of layer 2 lives in layer 3, `AudioManager` excepted, and layer 4 keeps only the frameworks and the glue code: the routes and the components, the drivers, the configuration and the composition root. [The rule of layers 3 and 4](layers.md#the-rule-of-layers-3-and-4) names each part of layer 4 that implements a port. The HTTP repositories and gateways and their DTO mapper live in layer 3, `src/adapters/api/`, and implement the ports of layer 2 over the transport interfaces of that folder. `ApiClient` in layer 4 is their driver (decision 22).
 
 ### Map of the adapters, presenters and drivers
 
-![Map of layers 3 and 4: routes, the board with its figure layouts, drivers with SequentialMatchIds and DeviceSecretStore, sound, the HTTP client ApiClient, the driver, and the composition root with GameRegistry and ScreenServices in layer 4;
+![Map of layers 3 and 4: routes, the board with its figure layouts, drivers with SequentialMatchIds and DeviceSecretStore, sound with AudioManager, SoundPlayer and DeviceSoundPlayer (#50), the HTTP client ApiClient, the driver, and the composition root with GameRegistry and ScreenServices in layer 4;
 presenters, view models, state mappers, events with GameEventBus and AchievementCounterListener, the local repositories with LevelGameFactories and SessionManager (#45), the driver interfaces KeyValueStore and SecretStore, and the HTTP repositories with ApiProgressGateway (#46), ApiLeaderboardGateway (#47), ApiDtoMapper, ApiFailure and the transport interfaces HealthApi, ProgressApi, AccountApi, LeaderboardApi and LevelsApi in layer 3 (#404);
 CombinedLevelRepository (#48) stands with the local repositories, ApiLevelRepository and LevelsApi (#48) with the HTTP repositories, and UnavailableSection (#307) with the view models; LeaderboardScreen, LeaderboardPresenter and LeaderboardViewModel of #47 stand with the routes, the presenters and the view models;
 class-to-class lines join GameScreen to BoardView and GamePresenter, CompositionRoot to InMemoryGameRepository, GamePresenter to StateMapper, DeviceKeyValueStore and LocalProgressRepository to KeyValueStore, and DeviceSecretStore to SecretStore; LocalAchievementCounterRepository of #363 stands with the local repositories;
@@ -298,28 +305,28 @@ MoveMapper and the four move mappers of #405 stand in their own group of layer 3
 
 ### View 4.1: presenting a game
 
-![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game and since #531 writes it again, GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3](classes/views/ad-1-presenter.png)
+![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game and since #531 writes it again, GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3, where ResultPresenter keeps the UseCase port of FinishGame](classes/views/ad-1-presenter.png)
 
 ### View 4.2: repositories
 
 ![Repositories: LocalProgressRepository in layer 3 implements the ProgressRepository and AnonymousProgress ports of layer 2 over KeyValueStore with owner(), load(), update() and mergeAnonymousInto(), keeps SessionStore for the owner of the key and keeps one queue per key;
 ApiProgressGateway in layer 3 implements the ProgressGateway port over the transport interface ProgressApi with ApiDtoMapper, and ApiClient in layer 4, the driver, implements ProgressApi (#46); LocalAchievementCounterRepository in layer 3 keeps the same KeyValueStore and implements the AchievementCounterRepository port (#363);
-CombinedLevelRepository in layer 3, a Composite, keeps two parts of the LevelRepository port, the bundled one and the backend one, and with BundledLevelRepository and ApiLevelRepository it implements LevelRepository and its unavailable() (#307);
+CombinedLevelRepository in layer 3, one repository that joins two sources of the LevelRepository port, the bundled one and the backend one, and with BundledLevelRepository and ApiLevelRepository it implements LevelRepository and its unavailable() (#307);
 ApiLevelRepository keeps the last good answer of GET /v1/levels and starts one refresh() at a time over the transport interface LevelsApi, which ApiClient implements (#48, decision 68); below them, LocalGameRepository inherits from InMemoryGameRepository and implements SavedGame, and LocalPendingScores implements PendingScores, both over KeyValueStore (#529); LocalGameRepository also implements ContinuableSavedGame and keeps a MoveCodec (#530), and a level record holds its played copy (#531)](classes/views/ad-2-repositories.png)
 
 Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), only `LocalProgressRepository` implements the `ProgressRepository` port, and the progress reaches the backend through the gateway port of `SyncProgress`. Since #46 `ApiProgressGateway` implements that port, `ProgressGateway`, and `LocalProgressRepository` also implements `AnonymousProgress` (decision 66). Flow 2 and this view draw both.
 
 ### View 4.3: game events and sound
 
-![Game events and sound: in the Observer frame, GameEventBus implements the GameEventPublisher port of layer 2, which publishes the GameEvent of layer 1, and keeps its GameEventListener objects as listeners 0..*; AchievementCounterListener, the first listener, gives each event of a move that counts to the use case CountMoveEvent through the UseCase port (#362, #557); the realizations of the presenter and AudioManager are planned, and the planned AudioManager, the audio facade, stands with SoundLibrary in the Facade frame](classes/views/ad-3-events.png)
+![Game events and sound: in the Observer frame, GameEventBus implements the GameEventPublisher port of layer 2, which publishes the GameEvent of layer 1, and keeps its GameEventListener objects as listeners 0..*; AchievementCounterListener, the first listener, gives each event of a move that counts to the use case CountMoveEvent through the UseCase port (#362, #557); AudioManager, the audio facade of layer 4, implements GameEventListener and the SoundSwitch port of layer 2 and plays through SoundPlayer, which DeviceSoundPlayer implements, in the Facade frame (#50); the realization of the presenter is planned](classes/views/ad-3-events.png)
 
 ### View 4.4: wiring
 
 ![Wiring:
 CompositionRoot in src/infrastructure/composition-root.ts creates SeededRandomSource and SequentialMatchIds once, receives ApiClient, the transport that implements AccountApi, ProgressApi, LeaderboardApi and LevelsApi, keeps GameRegistry and the LevelRepository, a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with the transport (#48), and creates the one GameEventBus, ConsoleLogger, InMemoryGameRepository, which keeps the played copy of its running game (#523), LevelGameFactories and LocalProgressRepository in layer 3, keeps that LocalProgressRepository as progress, and gives ListAchievements, whose goals live in layer 1, and loadProgress(), the one LoadProgress of every game (#181, #410), and listLevels(), the one ListLevels of the level selector, which returns a LevelList (#173, #307); it implements ScreenServices, the closed interface of the screens (#411); over the same store it creates one LocalAchievementCounterRepository and gives it to CountMoveEvent, which the counter listener of the bus calls (#363, #557), and to ListAchievements (#364);
-it creates the one SessionManager in layer 3 for Register and Login (#45) and gives it to LocalProgressRepository, which implements ProgressRepository and AnonymousProgress and keeps one queue per key, and with the store it gives Register and Login that repository in its anonymous role and the id of each game, so a sign-in merges the anonymous progress (#46);
+it creates the one SessionManager in layer 3 for Register, Login, LoadAccount and SignOut (#45, #462) and gives it to LocalProgressRepository, which implements ProgressRepository and AnonymousProgress and keeps one queue per key, and with the store it gives Register and Login that repository in its anonymous role and the id of each game, so a sign-in merges the anonymous progress (#46);
 it creates the one ApiDtoMapper and ApiProgressGateway over ApiClient as ProgressApi, builds SyncProgress once through decorate() over SessionManager, LocalProgressRepository and that gateway, and gives it to the FinishGame of each game session and to Register and Login (#46, #518);
-for the leaderboards it creates ApiLeaderboardGateway over ApiClient as LeaderboardApi with the same mapper and builds GetGlobalLeaderboard and GetLevelLeaderboard through decorate() for the LeaderboardPresenter of leaderboardPresenter() (#47); the planned AudioManager gets a single scope the same way; a footnote says that the root builds the saved game of each game and figure (#529, #531), and another that each StartGame takes the one SeededRandomSource and that the root gives each game its MoveCodec, FindSavedGame, ContinueSavedGame and KeepSavedGame (#530, #531)](classes/views/ad-4-wiring.png)
+for the leaderboards it creates ApiLeaderboardGateway over ApiClient as LeaderboardApi with the same mapper and builds GetGlobalLeaderboard and GetLevelLeaderboard through decorate() for the LeaderboardPresenter of leaderboardPresenter() (#47); AudioManager, which the root creates over the native player of its drivers, has a single scope the same way (#50); a footnote says that the root builds the saved game of each game and figure (#529, #531), and another that each StartGame takes the one SeededRandomSource and that the root gives each game its MoveCodec, FindSavedGame, ContinueSavedGame and KeepSavedGame (#530, #531)](classes/views/ad-4-wiring.png)
 
 ### View 4.5: move mappers
 
@@ -331,7 +338,7 @@ One use case can cross every layer. [flows.md](flows.md) follows one call throug
 
 ### Flow 1: apply a move
 
-![ApplyMove flow: GameScreen in layer 4; GamePresenter, StateMapper, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, which keeps SavedGameKeeper for a saved game (#529, #531), ApplyMoveRequest, MoveResult and the GameRepository and ContinueOffer ports in layer 2; GameEngine, IGameRules and Board in layer 1](classes/views/flow-1-apply-move.png)
+![ApplyMove flow: GameScreen in layer 4; GamePresenter, which keeps its StateMapper, its MoveMapper and the GameView that attaches, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, which keeps SavedGameKeeper for a saved game (#529, #531), ApplyMoveRequest, MoveResult and the GameRepository and ContinueOffer ports in layer 2; GameEngine, IGameRules and Board in layer 1](classes/views/flow-1-apply-move.png)
 
 ### Flow 2: save progress
 
@@ -349,11 +356,11 @@ Since #46 this view draws the path of D27 in [REQUIREMENTS.md](../REQUIREMENTS.m
 
 ### Flow 5: sign in
 
-![Login flow: DeviceSecretStore, ApiClient, the drivers, and AccountScreen in layer 4; AccountPresenter, ApiAccountGateway, ApiDtoMapper, the transport interface AccountApi, SessionManager and the driver interface SecretStore in layer 3; UseCase, Login, which also keeps an optional AnonymousMerge (#46) and an optional SignInSync (#518), Credentials, Session and the SessionStore and AccountGateway ports in layer 2; SessionStore and SessionManager read, write and clear the session and give owner(), and SecretStore and DeviceSecretStore also remove a key](classes/views/flow-5-login.png)
+![Login flow: DeviceSecretStore, ApiClient, the drivers, and AccountScreen in layer 4; AccountPresenter, ApiAccountGateway, ApiDtoMapper, the transport interface AccountApi, SessionManager and the driver interface SecretStore in layer 3; UseCase, Login, which also keeps an optional AnonymousMerge (#46) and an optional SignInSync (#518), Credentials, Session and the SessionStore and AccountGateway ports in layer 2; SessionStore and SessionManager read, write, clear and sign out of the session and give owner(), AccountPresenter also keeps LoadAccount and SignOut behind UseCase (#462), and SecretStore and DeviceSecretStore also remove a key](classes/views/flow-5-login.png)
 
 ## Patterns
 
-The fourteen patterns of §3.3 all appear, and all fourteen stay after the team audit of 2026-10-30 (D14). Twelve live in layer 1, Facade included through `GameEngine` (decision 26); Adapter and Singleton live in layers 3 and 4, and so does the planned `AudioManager` (#50), the other Facade. D7 asks for a written reason for each one, so the Reason column names the requirement behind it. A view names each pattern in the title of a frame or in a note, and no box carries the role of its class in the pattern (decision 23). In the Views column, a plain number is a view of part 1, and `3.1` is view 1 of part 3.
+The fourteen patterns of §3.3 all appear, and all fourteen stay after the team audit of 2026-10-30 (D14). Twelve live in layer 1, Facade included through `GameEngine` (decision 26); Adapter and Singleton live in layers 3 and 4, and so does `AudioManager` (#50), the other Facade. D7 asks for a written reason for each one, so the Reason column names the requirement behind it. A view names each pattern in the title of a frame or in a note, and no box carries the role of its class in the pattern (decision 23). In the Views column, a plain number is a view of part 1, and `3.1` is view 1 of part 3.
 
 | Pattern          | Classes                                                                                                                                                                                                                                                  | Reason                                                                                                                                                                                                                                                                                                         | Views                              |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
@@ -367,10 +374,10 @@ The fourteen patterns of §3.3 all appear, and all fourteen stay after the team 
 | Iterator         | `Board.line()`, `ring()` and `neighborhood()`; `IPieceSource`; `IGameRules.validMoves()`                                                                                                                                                                 | Traversal by axis, ring and neighbors (§3.1, §3.3); no code of `src/` calls `ring()` today. The piece sequence, finite or endless (decisions 32 and 51). The lazy list of valid moves (§3.1, decision 33).                                                                                                     | 2, 4, 7                            |
 | Decorator        | `ScoringDecorator`, `ComboMultiplierDecorator`; `TimedRulesDecorator`; `UseCaseAspect` and its two aspects                                                                                                                                               | The Lines combo and streak multiplier (§1.1), scoring row of §8. Fit stars use time (§1.2, D14). The aspects of §3.5 (A2).                                                                                                                                                                                     | 4, 7, Lines, 3.1                   |
 | Builder          | `ILevelBuilder`, `FitLevelBuilder`, `SortLevelBuilder`; `BoardBuilder`, the builder of the board                                                                                                                                                         | Levels of parts from configuration files, built step by step (§3.3, §5.1.5), the Fit check of A5. Two construction paths for the board (D9).                                                                                                                                                                   | 5, 6, Fit, Sort                    |
-| Observer         | `GameEventPublisher`, a port of layer 2, and the `GameEvent` classes; `GameEventBus` in layer 3                                                                                                                                                          | The parts that react to a game stay apart from the engine (§3.3). Today the one production listener is `AchievementCounterListener`, which drops `GameEnded`; the score comes from `IScoringPolicy`, the screens read `MoveResult`, and no audio exists (#50). `GameEventBus` is not a Mediator (decision 35). | 1, 5, 4.3                          |
+| Observer         | `GameEventPublisher`, a port of layer 2, and the `GameEvent` classes; `GameEventBus` in layer 3                                                                                                                                                          | The parts that react to a game stay apart from the engine (§3.3). Its production listeners are `AchievementCounterListener`, which drops `GameEnded`, and `AudioManager`, too (#50); the score comes from `IScoringPolicy`, and the screens read `MoveResult`. `GameEventBus` is not a Mediator (decision 35). | 1, 5, 4.3                          |
 | Adapter          | `LocalProgressRepository` and the other local repositories in layer 3; `ApiProgressGateway` and the other HTTP adapters in layer 3; `DeviceKeyValueStore`, `ApiClient` and the other drivers                                                             | A new database or backend means a new adapter, and the use cases do not change (§3.3, §3.4).                                                                                                                                                                                                                   | 4.2, 4.4                           |
-| Facade           | `GameEngine`, the one entry of a game; `AudioManager` (planned, #50)                                                                                                                                                                                     | Code outside a game changes it only through `start()`, `tryPlay()`, `undo()`, `redo()`, `pause()`, `resume()` and `takeEvents()` (§3.3, decision 26). The planned `AudioManager` puts sound effects and music behind one interface, with mute (§3.3, §5.1.10).                                                 | 1, 4.3                             |
-| Singleton        | `SessionManager`, created once by `CompositionRoot`; the planned `AudioManager` (#50) the same way                                                                                                                                                       | §3.3 allows single-scope dependency injection in place of a classic Singleton. One instance for the whole app (D12, Q9).                                                                                                                                                                                       | 4.3, 4.4                           |
+| Facade           | `GameEngine`, the one entry of a game; `AudioManager` (#50)                                                                                                                                                                                              | Code outside a game changes it only through `start()`, `tryPlay()`, `undo()`, `redo()`, `replay()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` (§3.3, decision 26). `AudioManager` puts sound effects and music behind one interface, with one mute (§3.3, §5.1.10).                               | 1, 4.3                             |
+| Singleton        | `SessionManager`, created once by `CompositionRoot`; `AudioManager` (#50) the same way                                                                                                                                                                   | §3.3 allows single-scope dependency injection in place of a classic Singleton. One instance for the whole app (D12, Q9).                                                                                                                                                                                       | 4.3, 4.4                           |
 
 Two patterns outside the fourteen are named on purpose. Memento lives inside the Command row and adds no row (decision 34). Visitor is discarded: D3 allows it only inside the shape Composite, and no class implements it (decision 35).
 
@@ -518,6 +525,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The saved game (#529, #531) adds no search by `MatchId`: the player knows no `MatchId`, the search uses the owner of the progress, and each repository means one game and board figure.
     So the repository gets a second role, the port `SavedGame` (decision 61), in the shape of `AnonymousProgress` (decision 66).
     `LocalGameRepository` in `src/adapters/local-game-repository.ts` extends `InMemoryGameRepository` and implements `SavedGame` over `KeyValueStore`, so each use case sees only the role that it needs (ISP).
+    Why it extends that class (#631): it keeps the running game as the parent does, overrides no member and only adds the roles of the saved game, so it stands wherever its parent stands (LSP).
+    The alternative holds an `InMemoryGameRepository` and passes `current()`, `replace()` and `playedCopyOf()` on to it, three members that add nothing; the cost of the choice is that a change of the parent reaches the child.
     A requirement for more than one running game adds a search by `MatchId` to this repository, not a new port.
     Until #529 this decision said that a saved game that goes on adds that search.
     Since #530 a saved game goes on and still adds no search: `LocalGameRepository` also implements `ContinuableSavedGame`, which `FindSavedGame` and `ContinueSavedGame` take, and `continueWith()` keeps the continued game through `replace()`.
@@ -543,7 +552,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The root gives the texts of the language in use to each presenter and each game session that it creates.
     The language control of the home screen belongs to `HomePresenter`, and only the home screen redraws on a choice: its hook asks the root for a new presenter.
     So `ScreenServices` gains no operation.
-    The muted flag has no reader yet: the sound of APP-FR-10 will read it (#50).
+    Since #50 `LoadSettings` and `UpdateSettings` also take the `SoundSwitch` port of `src/application/ports/sound-switch.ts`, and `Settings.applyTo()` sets it from the muted flag.
+    `LoadSettings` sets it on each read, so the stored value is in use before any sound plays, and `UpdateSettings` sets it only after a successful save.
+    `SoundSwitch.setMuted()` never throws.
+    `HomePresenter` also saves the choice of the sound control, with `onChooseSound()`.
 13. **Singleton in the composition root.**
     Replaced by decision 18 on 2026-10-30.
     This draft gave `CompositionRoot` a static `instance()`, the classic form of §3.3.
@@ -749,9 +761,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Team decision D11.
     View 6 and view 3 of [extensibility.md](extensibility.md).
 18. **Single scope, not a static Singleton.** §3.3 names «Singleton (o inyección de dependencias con alcance único)», with `AudioManager` and `SessionManager` as its examples.
-    `CompositionRoot` creates `SessionManager` once and injects it, and it will create the planned `AudioManager` (#50) the same way.
+    `CompositionRoot` creates `SessionManager` once and injects it, and it creates `AudioManager` the same way (#50).
     No class has a static `instance()`, so a test can pass its own.
-    The planned `AudioManager` was `AudioFacade`, and it stays the audio Facade of the design.
+    `AudioManager` was `AudioFacade`, and it stays the audio Facade of the design.
     `SessionManager` was `SecureSessionStore`, and it implements `SessionStore`.
     Team decision D12.
     Views 4.3 and 4.4.
@@ -788,8 +800,12 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #173 the map opens the level selector of Fit and Sort, which starts a bundled level by its id, and a game route with no level id still starts that first content (decision 63).
     Since #168 `ListLevels` gives an empty list when no level matches the figure, a proposal that the team confirms with S3-08 (decision 58).
     Since #417 the root draws no seed when it builds a registry: each match draws its own seed, in the order of the matches of the app session.
-    `AudioManager` is planned, and the root will create it the same way.
-    Since #45 the root builds one `SessionManager` in layer 3 over the `SecretStore` of its drivers, and gives it to `Register` and `Login` (decision 65).
+    With the native player of its drivers, `RootDrivers.sounds`, the root also builds one `AudioManager` of layer 4, subscribes it to the bus and gives it to `LoadSettings` and `UpdateSettings` as their `SoundSwitch` (#50).
+    `AudioManager` starts muted, so nothing plays before the stored settings arrive.
+    It plays one effect for each `LinesCleared`, `TileMerged`, `StackCleared` and `GameEnded`, with one for a victory and one for a defeat, and the music in a loop; it adds no domain event.
+    It plays through the `SoundPlayer` interface, which `DeviceSoundPlayer` implements with `expo-audio`. The app bundles no audio file yet, so it plays no sound ([ASSETS.md](../ASSETS.md)).
+    A root with no player takes a `SoundSwitch` that does nothing, and it subscribes no sound listener.
+    Since #45 the root builds one `SessionManager` in layer 3 over the `SecretStore` of its drivers, and gives it to `Register` and `Login` (decision 65), and since #462 to `LoadAccount` and `SignOut`.
     `RootDrivers` takes the transport `api` and the secure storage `secrets` for them: the app gets `ApiClient` and `DeviceSecretStore`.
     **The saved progress (#181).**
     With the local store of its drivers, the root builds one `LocalProgressRepository` and keeps it as `progress` for every consumer of the saved progress (#323).
@@ -910,7 +926,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Layer 3 owns one transport interface per resource of the backend, such as `HealthApi` and `AccountApi` (#45), and its methods take and give DTO types.
     A call that fails rejects with `ApiFailure` of layer 3, which keeps the HTTP status and no type of the HTTP library.
     `ApiClient` of layer 4 is the driver: `createApiClient()` implements each transport interface with `openapi-fetch`.
-    The reason: statement §3.4 and the rule of layers 3 and 4 put repository implementations and DTO mappers in layer 3, and since option C of hexablock-api#212 every class that implements a port of layer 2 lives in layer 3.
+    The reason: statement §3.4 and the rule of layers 3 and 4 put repository implementations and DTO mappers in layer 3, and since option C of hexablock-api#212 a repository or a gateway that implements a port of layer 2 lives in layer 3.
     A transport interface is not a port: layer 2 never sees it, so it ties no use case to HTTP, and a change of HTTP library rewrites `client.ts` only.
     The cost: one transport interface per resource to keep, and two generated files.
     Option B, closed on 2026-10-30, put these classes in layer 4 next to the client, the one exception of the rule.
@@ -936,6 +952,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A pattern stays visible through the title of its frame.
     The interface of a pattern carries only `«interface»`, and a concrete piece of a pattern carries no role label, as in the professor's drawings of the class of 2026-11-14 (design decision of 2026-11-15).
     A use case that keeps a port of its own layer is a use too.
+    **Why a port kept in an attribute is a use, not a diamond (#631).**
+    A filled diamond says that the part lives only inside its whole.
+    A port does not: the composition root builds the adapter and gives it to the class that keeps it, and one adapter serves several classes, as the one `LocalProgressRepository` serves `ListLevels` and `LoadProgress`.
+    The attribute name and its multiplicity at the arrow end already say that the class keeps it.
+    **Why some names of layer 1 carry a pattern word (#631).**
+    In `ScoringDecorator` and `TimedRulesDecorator` the word says that the class wraps another object of its own contract, `IScoringPolicy` or `IGameRules`, so it is no whole policy and no rules of one variant.
+    `MoveCommand` keeps a move with the photos that undo and redo it, and the word keeps it apart from the move value of a variant, such as `PlacePiece`.
+    The rule against role labels stays: it is about a stereotype on a box, not about the name of a class.
     Views 1, 3 and 7 and the map of Part 1 follow this rule since #21, and every other class view and the four views of [extensibility.md](extensibility.md) follow it since #52.
     **The change of 2026-11-24: a decorator gets a hollow diamond.**
     In the class of 2026-11-23 the professor drew `<aspect> Autorizador` and `<aspect> Logging` joined to `CommandService<TCommand>` by a hollow diamond on the side of the aspect, with the label `decorate` and the multiplicity `1`, while each aspect also realizes that interface.
@@ -990,6 +1014,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Views 3.3, 4.5, 5, Fit and Sort, and the maps of Parts 1, 3 and 4.
 25. **Ports live only in layer 2.**
     A port is an interface that layer 2 owns and an outer layer implements, because a use case may depend only on ports of its own layer (§3.4).
+    **Why `ports/` also holds concrete classes (#631).**
+    `Session`, `ProgressOwner` and `Settings` are values that cross a port, and `AccountFailure`, `SyncFailure` and `LeaderboardFailure` are the failures that a port throws, so each one is part of the contract of its port.
+    The use case that calls the port and the adapter that implements it both need the type, and the dependency rule lets both import layer 2.
+    They stay out of layer 1, because a session, a setting and a refused request exist only because the app runs.
     `Clock`, `RandomSource` and `MatchIdGenerator` stay in the engine: the engine takes time, randomness and the id of a new match by injection (rule R-domain-determinism), and it may not import layer 2.
     So they are engine interfaces, not ports.
     Each `next()` of `RandomSource` gives a `RandomDraw`, never a number (decision 48, #243).
@@ -1071,11 +1099,12 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `tryPlay(move)` runs on a started game in the playing phase.
     `undo()` runs in the playing phase, when the history keeps a move.
     `redo()` runs in the playing phase, when the history can redo and keeps an undone move.
+    `replay(actions)` runs on a game with no accepted action, as said above (#530).
     `pause()` runs on a started game: it pauses a playing game, and an ended game keeps its phase.
     `resume()` runs at any time: it puts a paused game back in the playing phase, and any other game keeps its phase.
     `goOnFrom(time)` runs on a started game: the timer of a timed game goes on from `time` (decision 19, #531).
     `takeEvents()` runs at any time: it gives the recorded events and empties the list.
-    Its invariant: only a turn, an undo and a redo are limited to the playing phase, so they change a game only while `currentPhase().canPlay()` is true; `start()`, `pause()`, `resume()` and `takeEvents()` follow the rules above, and no public method outside these seven changes a game.
+    Its invariant: only a turn, an undo and a redo are limited to the playing phase, so they change a game only while `currentPhase().canPlay()` is true; `replay()` plays its actions through those three, `start()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` follow the rules above, and no public method outside these nine changes a game.
     **One entry for a turn (#415, option A, decided on 2026-11-27).**
     `tryPlay(move): Resolution` is the only entry of a turn: `ApplyMove` calls it, and the `Resolution` says whether the rules accepted the move.
     Until #415 the root also had `play(move): Outcome`, which returned `tryPlay(move).leadsTo()`.
@@ -1096,6 +1125,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The root takes no publisher (#233).
     When it saves a turn that ends the game, it records one `GameEnded` event in a private list and tells nobody.
     `takeEvents(): readonly GameEvent[]` gives the recorded events in their order and empties the list, so a caller never gets an event twice.
+    **Why the root records the events and `ApplyMove` publishes them (#631).**
+    `GameEventPublisher` is a port of layer 2, so the root cannot call it (dependency rule, decision 25).
+    An interface of layer 1 was possible, as `Clock` is, but then the root would call the listeners from its own turn, layer 1 would have to handle their failures, and `replay()` would need a way to stay silent when a saved game goes on (SAV-10).
+    With the list, the root saves the turn and calls nobody, `replay()` drops its events, and `ApplyMove` handles a failed delivery (decision 29).
     `GameEnded` extends the abstract `GameEvent`.
     **The name of the end event (#421, option A).**
     `GameEnded` reports the end of a game, a victory or a defeat, and a listener asks `isVictory()` to know which.
@@ -1130,7 +1163,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 
     **Why this root and this boundary.**
     The class of 2026-11-14 asks the design to justify the root and the boundary of each group that changes as one unit, and `GameRepository` saves the whole root, so the boundary says what «whole» spans.
-    `GameEngine` is the root because it is the only object that guards the invariant of a game (decision 26): `start()`, `tryPlay()`, `undo()`, `redo()`, `pause()`, `resume()` and `takeEvents()` are its only methods that change it, and the root checks the phase before a turn, an undo and a redo.
+    `GameEngine` is the root because it is the only object that guards the invariant of a game (decision 26): `start()`, `tryPlay()`, `undo()`, `redo()`, `replay()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` are its only methods that change it, and the root checks the phase before a turn, an undo and a redo.
     Its `MatchId` is the identity of the whole game in the system (decision 52).
     The state with its board and, in a timed game, the `LevelTimer` are inside the boundary, with the `GamePhase` and the optional history.
     They change together: one accepted turn changes the board, the score and the phase as one unit, and the turn that ends a timed game also stops the timer (decisions 19 and 21).
@@ -1169,7 +1202,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     An empty or blank `code` throws `RangeError("A use case error needs a code.")`, because the presenter picks its message by the code (G117.6).
     `caughtError(code, thrown)` builds the error of a caught exception and keeps the thrown value as its `cause`, so the log still shows a programming error.
     It never throws: a thrown value whose text `String()` cannot build, such as `Object.create(null)`, gets the fixed message «The thrown value has no text.» and stays the `cause` (issue #138).
-    The presenter shows the message through `GameViewModel.error`.
+    The presenter picks the text of the screen by the code (decision 62).
     Since issue #132 no aspect breaks this promise: `UseCaseAspect.execute()` turns every exception, from the inner use case or from the aspect's own work, into a failed `Result` with the code `unexpected-failure` (G118.1, G118.2).
     A failure of the log after the inner call does not rewrite the result (#343).
     The use case already did its work, so `LoggingAspect` returns the `Result` of the inner use case, a success or a failure, with no added field.
@@ -1180,6 +1213,24 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A failed `Result` of the inner use case passes through unchanged.
     Decision 62 lists the failure codes.
     `publish-failed` is the one code that never fails a call: it travels inside a success, in `MoveResult.failedDeliveries` (decision 29).
+    **Why the domain throws `RangeError` and has no error class of its own (#631, proposal).**
+    Every `throw new` of `src/domain/` throws a `RangeError`, for a value that an object refuses or for an operation that breaks a rule.
+    No use case asks which refusal of the domain it caught, so an error class of the domain would have no reader.
+    `RangeError` is a class of the language, so layer 1 gives layer 2 no further type to know.
+    Where a thrown value stops a step, the use case turns it into the failure code of that step and keeps the value as the `cause` (decision 62).
+    A known failure of a gateway port carries its own code, and the use case takes that code (decisions 65, 66 and 67).
+    A value that no `catch` of the use case takes reaches `UseCaseAspect`, which answers `unexpected-failure` with the same `cause`.
+    So a `GameResult` that `FinishGame` cannot build ends there.
+    Some steps drop the thrown value on purpose: `LoadSettings` answers `Settings.initial` (SET-01), `LoadProgress` adds no pending score when the saved games cannot be read (decision 57), `SessionAspect` lets a call with an unreadable session pass and ignores a failed clear (SES-02, decision 69), the pending sync passes over a sync that throws, with no request to sign in (decision 66), and `LoggingAspect` drops a failure of the log.
+    **What this choice cannot tell apart.**
+    The code names the step that failed, not the reason.
+    In `StartGame` a level id that the list does not hold and a port or a factory that throws both give `start-failed`, so the screen shows one text for them.
+    Only the kept `cause`, and the message that `caughtError()` copies from it, tell them apart.
+    `ConsoleLogger` writes the code and the message, never the `cause` or its class.
+    A `RangeError` also says nothing about its origin: layer 3 throws it for a saved text of an unknown version, and the language throws it for a stack that overflows.
+    `LocalProgressRepository.readableOwner()` reads a `RangeError` or a `SyntaxError` of the session read as a kept session that cannot be parsed, so another `RangeError` of that read counts as one too.
+    The rejected option: an error class of the domain, translated by each use case.
+    It changes every file of `src/domain/` that throws, so it is a task of its own if the team wants it.
     Views 3.1, 3.5 and 4.1.
 29. **A plain response model.**
     Layer 2 never returns the mutable `Board` or the engine to layer 3.
@@ -1220,6 +1271,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #245 only the inside of `moveResultOf()` changed: it asks the photo `boardCopy()` and `scoreSoFar()`, and every field and value of the answer stays the same. #170 adds `freeSpaces`, which `moveResultOf()` takes from the same `boardCopy()`.
     `StateMapper` turns each occupied cell and each free space into a cell view and the payload into a payload view (decision 14).
     The game use cases declare `TCoord` in their template box, as `GameEngine` does (decision 16).
+    **Why two presenters branch on a `kind` (#631).**
+    `LeaderboardRecord` (decision 67) and the `NextChoice` of `FinishedGame` (decision 61) are unions of plain data in layer 2, and each kind has other fields.
+    A presenter turns them into texts and buttons, and the text catalog lives in layer 3, so a method of the record that builds its text would make layer 2 import layer 3 (dependency rule).
+    A class for each kind with a receiver would remove the `switch`, at the price of more types for data that one presenter reads.
+    The cost (OCP): a new kind changes the presenter.
+    `LeaderboardPresenter.recordText()` returns a text from a `switch` with no `default`, so `pnpm typecheck` fails until the new kind has its case.
+    `ResultPresenter.choiceOf()` has a `default` for an answer with no choice, so a new kind of `NextChoice` passes the type check and shows no button.
     Views 3.2, 3.5, 4.1 and 4.4.
 30. **An open `GameId` (proposal).**
     `GameId` is a value object over a validated string, not a closed list of the four games.
@@ -1793,6 +1851,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 52. **The rules of the game boundary and of a service of layer 1.**
     They come from the classes of 2026-11-13 and 2026-11-14, and the team took them on 2026-11-15.
     Since #501 they use the words of the game, not the words of Domain-Driven Design, and «value object» stays (option C of #497): each rule stays, and only its words changed.
+    Since #631 each rule gives its reason in design terms: a SOLID principle, the Facade of statement §3.3 or the dependency rule (proposal).
+    #631 drops no rule and relaxes none, so rule R-game-boundary of `AGENTS.md` keeps its text.
     A boundary is a group of objects that code outside reaches only through one object, its root.
     The rules hold for every boundary of the app: the game of decision 26, the progress of decision 56, the counters of the achievements of decision 57 and any later one.
     Where the code of today does not follow a rule yet, the rule names the issue that changes the code.
@@ -1801,29 +1861,43 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       A boundary is a group of objects with identity and value objects that changes as one unit.
       It is not a collection.
       After each operation on the boundary, all its invariants hold, and the boundary is also the limit of one transaction.
+      Reason (SRP, Facade): one object, the root, guards the invariants, so each invariant has one place that checks it.
     - **Only the root is reachable.**
       Code outside the boundary talks only to the root, and the root is the Facade of its parts (statement §3.3).
-      `GameEngine` is the root and the Facade of a game: code outside changes a game only through `start()`, `tryPlay()`, `undo()`, `redo()`, `pause()`, `resume()` and `takeEvents()` (decision 26 says when each one runs).
+      `GameEngine` is the root and the Facade of a game: code outside changes a game only through `start()`, `tryPlay()`, `undo()`, `redo()`, `replay()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` (decision 26 says when each one runs).
       No public method returns a part with identity or another boundary: data leaves the boundary as summary data, never as a part.
+      Reason (Facade, §3.3): a caller that reaches a part can change it with no check of the root.
+      The check of the phase before a turn, an undo and a redo (decision 26) holds only while the root is the one way in.
     - **Global identity only in the root.**
       The root has identity, and its identity is unique in the whole system: the `MatchId` of the game.
       A part with identity has a local identity: its id has a meaning only inside its boundary.
       So `GameFactory` builds the `GameStateId` and the `BoardId` from the `MatchId`, and a timed variant factory builds the `LevelTimerId` from it (decisions 7, 26, 40 and 50).
+      Reason (Facade): an id of a part that means something in the whole system lets code outside name that part and keep a reference past the root.
+      With local ids, `GameFactory` is also the only class of layer 1 that takes a `MatchIdGenerator`.
     - **Objects with identity and value objects.**
       An object with identity compares with `equals()` by its id only, whatever its other fields hold.
       A value object has no identity: it compares with `equals()` by all its attributes, and it never changes, so each operation returns a new value object.
       This is the rule of the class of 2026-11-09, and the code follows it.
+      Reason (Facade): a value object never changes, so the root can hand it out, and no holder can change the inside of the boundary through it.
+      An object with identity changes in place, so only its id still says which one it is: a state takes back a photo only when `isPhotoOf()` matches its `GameStateId` (decision 7).
     - **One repository per boundary.**
       Each boundary has its repository in the design, also when its implementation keeps the data in memory.
       The repository saves and gives back the whole root, and no part has a repository.
       The repository of the running game is `GameRepository` (decision 10).
+      Reason (Facade, dependency rule): a repository of a part would be a second way in, past the root.
+      The port belongs to layer 2, so a use case does not depend on where the root stays: `InMemoryGameRepository` and `LocalGameRepository` fit the same `GameRepository` port (DIP).
     - **One boundary per transaction.**
       One transaction changes one boundary.
       Another boundary takes the change later, so the design accepts eventual consistency between two boundaries.
       An operation that must change two boundaries at once shows a boundary in the wrong place.
+      Reason (SRP): each root guards its own invariants and its repository saves only that root, so one save of two boundaries would need an owner of both sets of invariants.
+      Where one step writes two of them, the order makes a failed second write lose nothing: `SavedGameScore` saves a left score in the progress before it removes the saved game, and `LocalProgressRepository.mergeAnonymousInto()` saves the merged progress before it removes the anonymous one.
+      A change that travels by an event has no such order: when the save of the counters fails, the move stays and that count is lost (ACH-10).
     - **References by identity.**
       A boundary refers to another boundary only by the system id of its root, never by the object and never by a business key that can change.
       A boundary can keep a local view with only the data that it needs from another boundary.
+      Reason (Facade, SRP): a kept object of another boundary is a way into it past its root, and it ties the load and the save of that boundary to the keeper.
+      With an id, each boundary loads and saves alone.
       `GameId` is not such a reference: it names a variant of the catalogue (decision 30), and the catalogue is not a boundary.
       If the catalogue becomes a boundary, a reference to it uses a system id.
       `GameProgress` is the root of a boundary whose identity is the `GameId` of its game, and its `equals()` compares only that id.
@@ -1833,15 +1907,20 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       A boundary never asks another boundary.
       It tells its changes through a game event: it only emits the event, to nobody in particular, and each listener reacts (Observer).
       `GameEngine` records its `GameEnded` event and tells nobody, and `ApplyMove` takes the event after the turn and delivers it to the publisher port (decisions 25, 26 and 29).
+      Reason (dependency rule, OCP, Observer of §3.3): the root names no other boundary and no listener, and a new reaction is a new listener that changes no root.
     - **Small and cohesive.**
       A value object is never a root.
       Two concepts of the business never share one boundary.
       Cohesion decides the size of a boundary, not a count of classes.
       An object with identity becomes a boundary of its own only with a written reason.
+      Reason (SRP): two concepts change for different reasons and at different moments, as one match and the progress of the player do (decision 26).
+      A value object is never a root, because a repository saves a root and finds it again by its identity.
+      A new boundary costs a repository and a save that can fail alone, so it needs its reason in writing.
       The game holds the parts of one match, and the history and the timer are optional parts that the variant factory gives (decision 3).
     - **The boundary in the diagram.**
       The class diagram shows the game boundary.
       The form of the line does not matter.
+      Reason (Facade, §3.3): the Facade is a pattern of the delivery, so the diagram shows which class is the one way into the game.
       View 1 shows it with the filled diamonds of `GameEngine` (decision 23), and the text of view 1 names `GameEngine` the Facade of a game.
       No box carries the role label of the Facade, by the rule on role labels (decision 23).
       Until #501, view 1 and the map of Part 1 drew a dark dashed frame around the game, and #501 removed that frame (option C of #497).
@@ -1863,6 +1942,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       Its name and its method are verbs of the business, never a `Helper` or a `Manager`.
       It can work with another service of layer 1.
       It replaces no object with identity: the rules of each boundary stay inside the boundary.
+      Reason (SRP, dependency rule): a rule that a root can guard stays with the data that it guards.
+      One public method with a verb of the business gives a service one job that its name says, and a `Manager` or a `Helper` says none.
+      A service keeps no state, so it holds no invariant that a root should hold.
+      The repository ports belong to layer 2, so layer 1 cannot call them, and a service takes loaded objects of the domain.
       A use case is a service of layer 2, not a service of layer 1.
       A Strategy that the root holds is a piece of the game, not a service of layer 1 (decision 26).
       Since #564 layer 1 has one such service: `ChooseLevelCopies` in `src/domain/progress/` chooses the copy of each level (decision 68).
@@ -2290,6 +2373,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It now keeps the pending score of the game in progress in a saved game on the device, apart from `GameProgress`: `UndoMove` lowers it, and no stored high score ever goes down.
     There is one record per owner, game and board figure. Its key is `saved-game:<figure>:<game id>` for the anonymous owner and `saved-game:<user id>:<figure>:<game id>` for a user. Its text is `{ "version": 3, "pendingScore": n, "draw": d, "actions": [...], "score": n, "occupiedSpaces": n, "moves": n, "level": {...}, "elapsedMs": n }` since #531, where each of `pendingScore`, `moves`, `level` and `elapsedMs` exists only when the game has it. A later version keeps `pendingScore` for a game with no levels; version 1 held only the pending score.
     The port `SavedGame` in `src/application/ports/saved-game.ts` runs each step in a turn, one after the other. A call takes its place at once, so the writes of a record keep the order of the actions, and a turn is about the game that runs at the call.
+    Why the port gives out this queue (#631): one step of the saved game reads the record, decides and writes, and for a game with no levels it saves a left score through `SaveProgress` between the read and the removal.
+    `SaveProgress` is a use case of layer 2, so the adapter cannot run that step alone (dependency rule): the use case runs the step, and the port lends it the turn, so no other turn of the same repository comes between.
+    The costs: the port shows how the writes are ordered, and the work of a turn must not call `inTurn()` or `savedPlayOf()` of the same repository, because each one waits for the running turn, so neither would end.
     `SavedGameScore` in `src/application/game/saved-game-score.ts` is the application service that holds the steps (SAV-05 and SAV-08). Since #531 it implements `SavedGameKeeper` in `src/application/game/saved-game-keeper.ts`, as `SavedLevelGame` does for a game with levels, so no use case asks which kind of game runs.
     After each accepted action, `ApplyMove`, `UndoMove` and `RedoMove` write the saved game before they answer. A rejected action writes nothing, and the move that ends a game writes nothing.
     A failed write does not fail the action: `MoveResult.saveFailure` carries a `save-failed` error, and the logging aspect copies it into the log entry (decision 37). The screen shows no new text. A known limit: after a failed write of an undo, the record keeps the higher score.
@@ -2308,6 +2394,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     When a screen opens what has a saved game, a game with no levels on its figure or the saved level, `GamePresenter` asks `FindSavedGame` and asks the player to continue or to start a new game (#531). Leaving the question changes nothing. This question replaces the step of #529 that ended a left game at once.
     `ContinueSavedGame` builds the game of the saved draw with the factory of the saved level copy, when the record has one, replays the actions, compares the check values and keeps the game with `continueWith()`. It publishes no event, so a replay counts nothing for the achievements.
     A record that cannot be continued, such as a text that is not JSON, an unknown or older version, a level copy that the builder refuses, a refused action or a check value that differs, starts a new game with no error screen. The log keeps the failure, and the score rule of #529 applies to its `pendingScore`.
+    A failed read is not such a record (#620, SAV-15). `savedPlayOf()` of `ContinuableSavedGame` rejects only when the record cannot be read, and it gives a `ReadRecord`: a step that gives the saved play, or throws for a record that this app cannot continue. So `FindSavedGame` and `ContinueSavedGame` give `read-failed` for a rejected owner or record read, and `load-failed` for a bad record.
+    On `read-failed`, `GamePresenter` starts no game, because a new game ends the record (SAV-08, SAV-14). It asks the player to try again or to start a new game. After a failed search, «try again» searches again; after a failed continue, it continues again.
+    The owner of the saved game can fail too. `LocalProgressRepository.owner()` answers the anonymous owner when the session cannot be read, and every other caller keeps that. The root gives `FindSavedGame` and `ContinueSavedGame` `readableOwner()` instead, which rejects when the read of the secure storage fails, because the next read can work. A kept session that cannot be parsed gives the anonymous owner there too, as before #620, because no later read can parse it. `SecretStore.isAvailable()` keeps a device with no secure storage, such as the web build, with no owner and no failure.
+    The presenter plays no move, undo or redo before its screen shows a game that it started or continued (SAV-16), because until then the repository can still hold the game of another screen. Rejected: a new game after a failed read, and an error text with no way to start a new game when the read keeps failing.
     The record does not keep the chosen tray piece or an open prompt. A saved game never goes to the server.
     A known limit: the achievement counters are saved apart, so a move whose record was not written can count twice.
     **Continue a saved level (#531, proposal).**
@@ -2333,7 +2423,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The next level opens the game route with the id of that level, and a retry or a new game closes the result and starts the game again at the same level.
     Views 1 and 4 of the engine, view 3.5, view 4.1, the class views of flows 1 to 4 and the sequence diagram of flow 2 show the change: the level of the root and `levelOfMatch()`, the two new members of `MoveResult`, `GameEndListener` and `ResultPresenter`, which gives the last `MoveResult` to `FinishGame`. Since #518 view 4.1 and the class view and the sequence diagram of flow 2 draw `FinishGame`, which builds the `GameResult`. Since #523 views 4 and 5 of the engine, views 3.2, 3.3 and 4.4, the map of Part 3, the class views of flows 1 to 4 and the sequence diagrams of flows 2 and 3 show the played copy.
 62. **The failure codes are one closed list (#322).**
-    `FailureCode` in `src/application/result.ts` lists every code of a failed use case: `start-failed`, `no-running-game`, `move-rejected`, `move-failed`, `publish-failed`, `no-undo`, `nothing-to-undo`, `undo-failed`, `nothing-to-redo`, `redo-failed`, `save-failed`, `load-failed`, `list-failed`, `level-locked` (#397), the seven codes of the account of #45, `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `register-failed`, `login-failed` and `sign-in-after-sign-up-failed` (decision 65), the two codes of the sync of #46, `session-expired` and `sync-failed` (decision 66), the three codes of the leaderboards of #47, `sign-in-required`, `level-has-no-board` and `leaderboard-failed` (decision 67), and `unexpected-failure`.
+    `FailureCode` in `src/application/result.ts` lists every code of a failed use case: `start-failed`, `no-running-game`, `move-rejected`, `move-failed`, `publish-failed`, `no-undo`, `nothing-to-undo`, `undo-failed`, `nothing-to-redo`, `redo-failed`, `save-failed`, `load-failed`, `read-failed` (#620), `list-failed`, `level-locked` (#397), the seven codes of the account of #45, `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `register-failed`, `login-failed` and `sign-in-after-sign-up-failed` (decision 65), `too-many-attempts` of a throttled sign-up or sign-in (#521), `sign-out-failed` of the sign-out (#462), the two codes of the sync of #46, `session-expired` and `sync-failed` (decision 66), the three codes of the leaderboards of #47, `sign-in-required`, `level-has-no-board` and `leaderboard-failed` (decision 67), and `unexpected-failure`.
     It is a frozen object of texts and a union type with the same name.
     A use case writes `FailureCode.noRunningGame`, never the text `'no-running-game'`.
     `UseCaseError.code` and `caughtError(code, thrown)` take a `FailureCode`, so a typo fails the type check.
@@ -2347,8 +2437,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `FailureCode` is not a class of decision 45: a `Record` needs a key of text, and the code leaves layer 2 as text in the log (decision 37).
     A use case passes a `FailureCode`, so `pnpm typecheck` refuses a misspelled code.
     Each table is a `Record<FailureCode, TextKey>`, so `pnpm typecheck` fails on a table without one code. #342 and #180 build on this list: #342 gives each failed delivery of `ApplyMove` the code `publish-failed` of this list, and `ResultPresenter` of #180 maps the codes with its own `Record`.
-    `AccountPresenter` of #45 maps them with a third `Record`: the four codes of a refused or silent backend and `sign-in-after-sign-up-failed` have their own texts, and every other code shows `account.error`.
-    `GamePresenter` and `ResultPresenter` give the seven codes of the account their general text.
+    `AccountPresenter` of #45 maps them with a third `Record`: the four codes of a refused or silent backend, `too-many-attempts` (#521) and `sign-in-after-sign-up-failed` have their own texts, and every other code shows `account.error`.
+    `GamePresenter` and `ResultPresenter` give the seven codes of the account, `too-many-attempts` and `sign-out-failed` their general text.
     `LeaderboardPresenter` of #47 maps them with a fourth `Record`: `sign-in-required` and `session-expired` ask the player to sign in, `level-has-no-board` and `backend-unreachable` have their own texts, and every other code shows `leaderboard.error`.
     The other three tables give the three codes of the leaderboards their general text.
     View 3.5.
@@ -2359,6 +2449,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It gives each `LevelSelectorViewModel` to its view with `attach(view)`, `detach()`, `viewModel()` and `onOpen()`.
     The view model holds the title, the label of the back button, one `LevelChoice` per level in the order of the list, and an optional loading text, text of no levels and error text.
     A `LevelChoice` holds the text of the `LevelId`, the name of the level from its place in the list, such as «Nivel 2», the text of its status, `completed`, `playable` and, only for a completed level, the stars as one text, such as «Estrellas 2».
+    Since #482 a `LevelChoice` of the list also holds `levelNumber`, the number that its name shows, and the screen opens the leaderboard of the level with it.
     The presenter reads the `LevelStatus` that `ListLevels` gives and compares it with `equals()`, so it holds no copy of the rule of `LevelStatus.ofFigure()` (decision 58, #524).
     A completed level and an open level are playable, and a locked level is not.
     A `LevelChoice` also holds `leaderboard`, the label of the button of the leaderboard of the level (#47), only when its `LevelSummary` offers that leaderboard.
@@ -2421,17 +2512,21 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Rule R-domain-folders in `AGENTS.md`.
 65. **Sign-up, sign-in and the session (#45, APP-FR-12).**
     The player signs up and signs in on the account screen, and the device keeps the session for the next requests.
+    Since #462 the screen shows the kept session when it opens, and the player signs out there.
     `Register` and `Login` in `src/application/account/` implement `UseCase<Credentials, SignedIn>` since #518: `SignedIn` holds the `Session` and the pending sync of every game (decision 66).
     `Credentials` is the plain request with the username and the password that the player types.
     The backend checks both values, so the use cases check nothing.
     `Session` is a value object of layer 2 with the bearer token and the user id of the account.
     A blank token or user id throws a `RangeError`.
-    Both fields are private (#520): a use case asks `owner()` for the `ProgressOwner` of the account, and an adapter of the edge receives the token and the user id with `deliverTo(receiver)` (rule R-no-delivery-call).
+    Since #462 it also keeps the optional username that the player typed at sign-in.
+    `ApiAccountGateway` gives it to the session from the `Credentials`, so the app reads the name with no request and the API does not change.
+    The API ignores letter case at sign-in, so the screen shows the typed spelling.
+    The fields are private (#520): a use case asks `owner()` for the `ProgressOwner` of the account, and an adapter of the edge receives the token, the user id and the username with `deliverTo(receiver)` (rule R-no-delivery-call).
     `SessionManager` writes both through it, and the function `tokenOf(session)` of `src/adapters/api/session-token.ts` gives the token to `ApiProgressGateway` and `ApiLeaderboardGateway`.
     Each use case asks its operation of the `AccountGateway` port for the session and writes it through the `SessionStore` port (decision 11).
     Both share one function, `keptSession()` of `src/application/account/kept-session.ts`, so their rule has one home.
     Since #517 it lives in the folder of its use cases, because `ports/` keeps the ports, their failures and their types, and no function of `ports/` calls a port.
-    A known failure of the gateway is an `AccountFailure` with its failure code: `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable` or `sign-in-after-sign-up-failed` (decision 62).
+    A known failure of the gateway is an `AccountFailure` with its failure code: `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `too-many-attempts` (#521) or `sign-in-after-sign-up-failed` (decision 62).
     Any other thrown value, from the gateway or from the store, gives `register-failed` or `login-failed`.
     A failure of the gateway writes no session.
     **The gateway.**
@@ -2441,9 +2536,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     That second request is the first request that sends the token, so it proves the check of APP-FR-12 before the sync of #46 exists.
     A sign-up sends `POST /v1/auth/register`, which answers 201 with no body, then signs the new account in.
     `ApiDtoMapper` builds the body and the `Session`.
-    `ApiClient` rejects a call that the backend does not answer with success with an `ApiFailure` that keeps the HTTP status, and a call with no answer with an `ApiFailure` with no status.
+    `ApiClient` rejects a call that the backend does not answer with success with an `ApiFailure` that keeps the HTTP status, and a call with no whole answer in its limit of 90 s with an `ApiFailure` with no status (#465).
     The message names the call and the status, never a body, a header or a token.
-    The gateway maps 409 and 400 of the sign-up and 401 of the sign-in to their codes, and no status to `backend-unreachable`.
+    The gateway maps 409 and 400 of the sign-up and 401 of the sign-in to their codes, 429 of both, the rate limit of the backend, to `too-many-attempts` (#521), and no status to `backend-unreachable`.
     Any other failure goes on as it is.
     One exception: when the sign-up creates the account and the sign-in after it fails for any reason, the gateway throws `sign-in-after-sign-up-failed`.
     The account exists then, so the screen tells the player to sign in.
@@ -2454,13 +2549,21 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `DeviceSecretStore` of layer 4 implements that interface with `expo-secure-store`: the Keychain of iOS and the Keystore of Android.
     So the token never goes to the plain storage of the progress, and the rule of layers 3 and 4 holds with no exception for the session (#437).
     `SessionStore` offers `read()` and `write()`, and since #46 `owner()` and `clear()`: the token of hexablock-api lives 24 hours and has no refresh, so the token is cleared when the backend refuses it (since #481 by `SessionAspect`, decision 69), and `owner()` keeps the user as the owner of the local progress (decision 66).
-    A sign-out is still planned.
+    Since #462 `signOut()` forgets the whole kept record (decision 66).
+    `write()`, `clear()` and `signOut()` of `SessionManager` change the record in turn, so a `clear()` that read the record never writes the owner back over a sign-out.
     The web build of the team has no native secure storage, so there the write of the session fails and the screen shows the general failure text.
     **The screen and the address.**
-    `AccountPresenter` in `src/adapters/account-presenter.ts` calls both use cases through the `UseCase` port and shows a busy text, the signed-in text with the username of the form, or the text of the failure code.
+    `AccountPresenter` in `src/adapters/account-presenter.ts` calls `Register`, `Login`, `LoadAccount` and `SignOut` through the `UseCase` port, so neither the screen nor the presenter calls a port.
+    `LoadAccount` answers the kept session, or `undefined` with no signed-in player, and a store that cannot be read gives `load-failed`.
+    When the screen opens, `onOpen()` shows the signed-in player of that session: «Signed in as» and the username, or «Signed in» for a session saved with no username.
+    With no session, or after `load-failed`, the screen shows the form.
+    A signed-in player sees the sign-out button in place of the form.
+    After a sign-up or a sign-in the presenter shows a busy text, then the signed-in text with the username of the form, or the text of the failure code.
+    A failed sign-out shows the general text and keeps the signed-in player.
     `app/account.tsx` is its view, and the home screen opens it.
     `apiBaseUrl()` of `src/infrastructure/api/api-url.ts` reads the address of hexablock-api from the build variable `EXPO_PUBLIC_API_URL`.
     With no value, the app uses `http://localhost:3000`.
+    A value that is not blank and is not an http or https URL throws a `RangeError` when the app starts (#465).
     **The contract.**
     The pact of `test/contract/` holds the sign-up, the taken username, the sign-up with an invalid body (400), the sign-in, the wrong password and the signed-in user, with the provider states of hexablock-api #151.
     The CI job `contract` verifies them against the provider composition of the API, which sets up each state.
@@ -2482,7 +2585,15 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Its user id is private (#520): a use case compares two owners with `equals()`, `Session.owner()` gives the owner of a session, and `LocalProgressRepository` receives the user id for its key with `deliverTo(receiver)`.
     `SessionStore` keeps the user id apart from the token: `owner()` gives it, `clear()` forgets the token only, and `write()` of another session changes the owner.
     So a 401 keeps the levels of the player open.
-    `SessionManager` writes the version 2 shape `{version, userId, token?}` and still reads the version 1 shape of #45.
+    Since #462 `SessionManager` writes the version 3 shape `{version, userId, token?, username?}` and still reads version 2, `{version, userId, token?}`, and version 1 of #45, both with no username.
+    **The sign-out (#462, OWN-03).**
+    `SignOut` in `src/application/account/sign-out.ts` calls `SessionStore.signOut()`, an operation of its own that forgets the whole record: the token and the owner.
+    `clear()` keeps its meaning: a refused token keeps the owner.
+    The reason: after a sign-out the next person on the device would otherwise play into the account that signed out, and that play would sync to it (D27).
+    So after a sign-out the device plays as anonymous.
+    `SignOut` touches no progress: the progress of the account stays under its user key and shows again at the next sign-in.
+    A store that refuses gives `sign-out-failed`, and the player stays signed in.
+    A known case stays: when the merge of the anonymous progress of a game failed before the sign-out, that anonymous progress can merge into the next account that signs in.
     `ProgressRepository` has `owner()`, `load(owner, gameId)` and `update(owner, gameId, change)`.
     A use case reads the owner once and passes it to each call, so one operation never uses two keys.
     `update()` runs load, change and save in one queue per key, so two changes of one progress never overlap.
@@ -2494,11 +2605,16 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A session that cannot be read gives `sync-failed` and writes nothing.
     With a session, the owner that `Session.owner()` gives is the owner for the whole sync, even when the session changes during the request.
     It merges the anonymous progress into that owner through `AnonymousProgress` and loads the progress of the owner.
-    A game with no local progress sends nothing.
+    A game with no local progress sends an empty progress, `GameProgress.start()`, and the use case merges the answer (SYN-03, #468).
+    So after a sign-in on a new device, the progress that the backend holds shows there, and one sync path serves both cases.
+    The API does not change: `SyncProgressDto` requires only `gameId`, and such a sync reads no level.
+    It has a known cost: the backend stores an empty progress row for that user and game, and the app keeps an empty local record.
+    That row enters no leaderboard, because its high score is null and it has no level result.
     It sends `withTimedResultsOnly()` of the progress through the gateway, outside the queue of the repository (#574, SYN-05).
     That query gives a new progress of the same game with the same high score and only the level results that hold a time, because the backend asks for the time of each level result (DS-5).
     It gives no record and no list, so every field of `GameProgress` stays private, and its name says what the progress gives, not who asks.
     The stored progress does not change, so a level result with no time, which Sort saved before #46, stays on the device after the merge of the answer.
+    It stays local also on every later sync: an invented time would corrupt the ranking, and an optional time would change the API (#468).
     So the choice of what goes to the backend is an application rule in layer 2, with its enterprise part in layer 1.
     Then it merges the answer with `mergeWith()` through `update()`, into the progress that the repository holds at that moment.
     So a result saved during the request stays, and a better result of another device reaches this device.
@@ -2586,7 +2702,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The view model holds the title, the label of the back button, one `LeaderboardRowView` per row (the rank as text, the username cut to 16 characters, and the record as one text, such as «3 estrellas · 12 movimientos · 0:45»), and an optional loading text, text of an empty board, error text and label of the sign-in button.
     Its `Record<FailureCode, TextKey>` asks the player to sign in for `sign-in-required` and `session-expired`, and only then the view model has `signIn`.
     The texts live under `leaderboard.<part>` in the catalog.
-    `useLeaderboard(gameId, levelId)` keeps the presenter for the life of the screen, and `CompositionRoot.leaderboardPresenter(gameId, levelId?)` builds it over the two use cases, which the root builds once through `decorate()` over the one `SessionManager` and one `ApiLeaderboardGateway` with the one `ApiDtoMapper`.
+    `useLeaderboard(gameId, levelId, levelNumber)` keeps the presenter for the life of the screen, and `CompositionRoot.leaderboardPresenter(gameId, levelId?, levelNumber?)` builds it over the two use cases, which the root builds once through `decorate()` over the one `SessionManager` and one `ApiLeaderboardGateway` with the one `ApiDtoMapper`.
+    Since #482 the title of the board of a level names the level by its number on the level selector: the selector passes the number that it shows in the route parameter `levelNumber`, so the player sees the number that they chose and no second list is read.
+    With no positive whole number the title is the catalog text alone, and it never shows the level id.
     Since #478 the hook calls `onOpen()` each time the screen gains the focus, with `useFocusEffect` of Expo Router, and `onOpen()` shows the loading state before it asks for the board, so a player who comes back from the sign-in sees the rows.
     `attach()` and `detach()` stay tied to the life of the screen.
     A root with no transport or no secure storage throws a `RangeError`.
@@ -2608,12 +2726,15 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A level of the answer is in the shared level format of a level file, so the adapter reads it with `levelDefinitionOf()`, as `BundledLevelRepository` reads a file, and `ApiDtoMapper` maps no level.
     The adapter compares the text of the `gameId` of each row, so a row of a game that the app does not know is no error.
     `ApiClient.getLevels()` of layer 4 implements `LevelsApi` with `answerOrFail`: an answer other than 200 rejects with an `ApiFailure` with its status, and no answer with an `ApiFailure` with no status.
-    It aborts the request after `LEVELS_TIMEOUT_MS`, 5 s, because `fetch` of React Native can wait with no end.
+    Its request stops after `LEVELS_TIMEOUT_MS`, 5 s, the shorter of the two limits of the client (#465), because `fetch` of React Native can wait with no end.
     That limit only frees the request: no screen waits for it.
     Option A kept that 5 s wait in `ListLevels`, `ListAchievements` and `StartGame`, and it broke D27.
     Option C raced one first request against a short timer, so the first screen still waited and the timer had no owner.
     **The join.**
-    `CombinedLevelRepository` in `src/adapters/combined-level-repository.ts` is a Composite over two repositories of the same port.
+    `CombinedLevelRepository` in `src/adapters/combined-level-repository.ts` is one repository that joins two sources of the same port.
+    It takes no pattern name (#546): its two repositories are fixed, `bundled` and `backend`, and it keeps no list of children.
+    Option rejected: to call it a Composite, because D20 of [REQUIREMENTS.md](../REQUIREMENTS.md) keeps Composite in the piece and figure shapes only (decision 36).
+    That name would weaken D20, and a class with no list of children is hard to defend as a Composite.
     The composition root gives it `BundledLevelRepository` and `ApiLevelRepository` when its drivers hold the transport `api`, and a root with no transport keeps `BundledLevelRepository` alone.
     The bundled levels always come, and a backend repository that rejects counts as a backend with no level, so `ListLevels`, `ListAchievements` and `StartGame` never fail with the network off.
     The repository compares no version and picks no copy: it reads the two sources and gives their copies to the domain service `ChooseLevelCopies` (see «The owner of the choice of a copy» below).
@@ -2668,7 +2789,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SyncProgress`: `LoggingAspect`, `SessionAspect` with `optional`, the use case.
     The need of `SyncProgress` is `optional`, because a sync with no session succeeds and sends nothing (D27).
     Each other use case: `LoggingAspect`, then the use case.
-    These are `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `EndSavedGame`, `FindSavedGame`, `ContinueSavedGame`, `KeepSavedGame`, `FinishGame`, `ListLevels`, `SaveProgress`, `LoadProgress`, `ListAchievements`, `CountMoveEvent`, `Register` and `Login`.
+    These are `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `EndSavedGame`, `FindSavedGame`, `ContinueSavedGame`, `KeepSavedGame`, `FinishGame`, `ListLevels`, `SaveProgress`, `LoadProgress`, `ListAchievements`, `CountMoveEvent`, `Register`, `Login`, `LoadAccount` and `SignOut`.
     The root builds a `FinishGame` for each game session through `decorate()` (#518). It saves through the decorated `SaveProgress` of its game and figure, lists through the decorated `ListLevels` and builds its pending sync over the decorated `SyncProgress`, so each of these calls keeps its own chain.
     `SaveProgress` and `ListLevels` need no session (D27), so they get no `SessionAspect`.
     Why this order: the log sits outside the session check, so a call that the session rejects leaves one `failure` entry with the code `sign-in-required` and its duration.
@@ -2696,6 +2817,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The reference is Robert Nystrom, _Game Programming Patterns_, in its web edition (<https://gameprogrammingpatterns.com/>).
     The app is a turn-based game: its state changes only when a move arrives through `GameEngine.tryPlay()`.
     So the app keeps the four layers of [layers.md](layers.md), and the choice adds no layer and no class.
+    Why the app cites the reference and adds nothing (#631): the citation that APP-NFR-10 accepts records the game side of a design that the code already has.
+    Command, State and Observer are patterns that statement §3.3 already asks for, so their classes exist, and the book gives them a reason in terms of games.
+    A new layer or class for the citation would have no work to do: no rule of the game needs work between two moves, and the timer of a level only reads the `Clock` (decision 19).
     The app uses three patterns of the book: Command (view 3), State (view 1) and Observer (views 1, 5 and 4.3).
     It has no Game Loop and no Update Method, because it has no game time apart from the moves and no animation.
     It has no Event Queue, because `ApplyMove` publishes the events of a turn in the same call (decision 29).

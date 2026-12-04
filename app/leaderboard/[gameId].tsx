@@ -23,7 +23,8 @@ import { LipButton, WoodSign } from '../../src/infrastructure/ui/wood';
 // decision 67). The map opens it from the button of each world with the id of the game: it shows
 // the global board of the game (S3-03). The level selector opens it from the button of a completed
 // level with the id of the level in the `levelId` parameter: it shows the board of that level
-// (DS-4). Both boards come from hexablock-api and need a signed-in player.
+// (DS-4). It also gives the number of the level on its list in the `levelNumber` parameter, and
+// the title names the level by that number (#482). Both boards come from hexablock-api and need a signed-in player.
 // The screen shows the name of the game and one row per player, in the order and with the rank of
 // the backend: a full tie shows one rank twice. It shows a loading text until the answer, the text
 // of an empty board, and the text of a failure as an alert. With no session or a refused token,
@@ -34,11 +35,16 @@ import { LipButton, WoodSign } from '../../src/infrastructure/ui/wood';
 // first. Every visible text comes from the text catalog (APP-FR-11).
 // A text that names no figure goes home. An id that names no game of the figure goes back to the
 // map of the figure. A blank level id names no level. A repeated parameter reaches the route as a
-// list, so the route reads the first value of `gameId` and of `levelId`.
+// list, so the route reads the first value of `gameId`, of `levelId` and of `levelNumber`.
 export default function LeaderboardScreen() {
-  const params = useLocalSearchParams<{ gameId: string | string[]; levelId?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    gameId: string | string[];
+    levelId?: string | string[];
+    levelNumber?: string | string[];
+  }>();
   const gameId = firstOf(params.gameId);
   const levelId = firstOf(params.levelId);
+  const levelNumber = numberOf(firstOf(params.levelNumber));
   const figure = useRouteFigure();
   const games = useHomePresenter(figure?.figure).gameSelector().games;
   if (figure === undefined) return <Redirect href="/" />;
@@ -48,10 +54,11 @@ export default function LeaderboardScreen() {
   }
   return (
     <Board
-      key={`${figure.param}/${game.id}/${levelId ?? ''}`}
+      key={`${figure.param}/${game.id}/${levelId ?? ''}/${levelNumber ?? ''}`}
       game={game}
       figure={figure}
       levelId={levelId}
+      levelNumber={levelNumber}
     />
   );
 }
@@ -59,6 +66,12 @@ export default function LeaderboardScreen() {
 // The first value of a route parameter. A repeated parameter arrives as a list.
 function firstOf(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+// The number that the text of a route parameter writes. The presenter checks that it can number
+// a level.
+function numberOf(text: string | undefined): number | undefined {
+  return text === undefined ? undefined : Number(text);
 }
 
 // The pages of this route that the web export renders, one for each registered game (#287).
@@ -72,15 +85,17 @@ function Board({
   game,
   figure,
   levelId,
+  levelNumber,
 }: {
   readonly game: GameChoice;
   readonly figure: RouteFigure;
   readonly levelId?: string;
+  readonly levelNumber?: number;
 }) {
   const [level] = useState(() =>
     levelId === undefined || levelId.trim() === '' ? undefined : LevelId.of(levelId),
   );
-  const view = useLeaderboard(GameId.of(game.id), level);
+  const view = useLeaderboard(GameId.of(game.id), level, levelNumber);
   const insets = useSafeAreaInsets();
   const goBack = () =>
     router.canGoBack()

@@ -4,7 +4,7 @@ import type { ProgressSummary } from '../application/progress/progress-summary';
 import type { UseCase } from '../application/use-case';
 import { GameId } from '../domain/shared/game-id';
 import type { TopologyId } from '../domain/shared/topology-id';
-import { valueOf } from './delivered';
+import { onlyValue, valueOf } from './delivered';
 import { languageOf, type TextKey, type Texts } from './texts/text-catalog';
 
 // One board figure of the figure selector (#171).
@@ -24,8 +24,16 @@ export interface LanguageChoice {
   readonly chosen: boolean;
 }
 
-// What the language control needs (#163): the settings in use and `UpdateSettings`.
-export interface LanguageControl {
+// The sound control of the settings (APP-FR-10, #50): one mute for the effects and the music.
+export interface SoundControlModel {
+  readonly label: string;
+  // The text of the state in use, for example «Silenciado».
+  readonly state: string;
+  readonly muted: boolean;
+}
+
+// What the controls of the settings need (#163, #50): the settings in use and `UpdateSettings`.
+export interface SettingsControl {
   readonly settings: Settings;
   readonly updateSettings: UseCase<Settings, Settings>;
 }
@@ -49,8 +57,10 @@ export interface HomeViewModel {
   readonly figures: readonly FigureChoice[];
   // The label of the language control (#163).
   readonly language: string;
-  // The languages of the app. A presenter with no language control gives none.
+  // The languages of the app. A presenter with no control of the settings gives none.
   readonly languages: readonly LanguageChoice[];
+  // The sound control. A presenter with no control of the settings gives none.
+  readonly sound?: SoundControlModel;
 }
 
 // One game of the game selector map.
@@ -102,9 +112,10 @@ export interface GameSelectorView {
 // catalog. A failed `Result` never throws (decision 28): the game of a failed load shows no
 // record, because the `LoggingAspect` of the root already logged the failure.
 // A view attaches to see each new view model of the map. It sees the current one at once.
-// The home screen holds the language control (#163). `onChooseLanguage()` saves the choice
-// through `UpdateSettings`. The presenter keeps its texts: the composition root gives the texts
-// of the saved language to each presenter that it creates next.
+// The home screen holds the controls of the settings: the language (#163) and the sound (#50).
+// `onChooseLanguage()` and `onChooseSound()` save the choice through `UpdateSettings`.
+// The presenter keeps its texts and its settings: the composition root gives the saved settings,
+// and the texts of their language, to each presenter that it creates next.
 export class HomePresenter {
   // The read record of each game whose load succeeded, after `onOpen()`.
   private summaries: readonly (readonly [GameId, ProgressSummary])[] = [];
@@ -115,19 +126,28 @@ export class HomePresenter {
     private readonly figures: readonly TopologyId[],
     private readonly texts: Texts,
     private readonly loadProgress?: UseCase<LoadProgressRequest, ProgressSummary | undefined>,
-    private readonly languageControl?: LanguageControl,
+    private readonly settingsControl?: SettingsControl,
   ) {}
 
   // Saves the settings in use with the language `id` through `UpdateSettings`. The muted flag
   // does not change. A failed save changes nothing, and the `LoggingAspect` of the root logs it.
-  // A presenter with no language control saves nothing.
+  // A presenter with no control of the settings saves nothing.
   // A text that names no language rejects with a RangeError.
   async onChooseLanguage(id: string): Promise<void> {
     const language = LANGUAGES.find((known) => known === id);
     if (language === undefined) throw new RangeError('The app has no language with this id.');
-    const control = this.languageControl;
+    const control = this.settingsControl;
     if (control === undefined) return;
     await control.updateSettings.execute(control.settings.withLanguage(language));
+  }
+
+  // Saves the settings in use with the muted flag `muted` through `UpdateSettings`, which also
+  // sets the sound. The language does not change. A failed save changes nothing.
+  // A presenter with no control of the settings saves nothing.
+  async onChooseSound(muted: boolean): Promise<void> {
+    const control = this.settingsControl;
+    if (control === undefined) return;
+    await control.updateSettings.execute(control.settings.withMuted(muted));
   }
 
   // The view sees the current view model of the map at once, and each later one.
@@ -168,6 +188,7 @@ export class HomePresenter {
       figures: this.figures.map((figure) => this.figureChoiceOf(figure)),
       language: this.texts['home.language'],
       languages: this.languageChoices(),
+      sound: this.soundControl(),
     };
   }
 
@@ -187,13 +208,23 @@ export class HomePresenter {
   }
 
   private languageChoices(): LanguageChoice[] {
-    if (this.languageControl === undefined) return [];
-    const current = languageOf(this.languageControl.settings);
+    if (this.settingsControl === undefined) return [];
+    const current = languageOf(this.settingsControl.settings);
     return LANGUAGES.map((id) => ({
       id,
       name: this.text(`language.${id}`),
       chosen: id === current,
     }));
+  }
+
+  private soundControl(): SoundControlModel | undefined {
+    if (this.settingsControl === undefined) return undefined;
+    const muted = mutedOf(this.settingsControl.settings);
+    return {
+      label: this.texts['home.sound'],
+      state: this.texts[muted ? 'sound.muted' : 'sound.on'],
+      muted,
+    };
   }
 
   private choiceOf(gameId: GameId): GameChoice {
@@ -229,6 +260,14 @@ export class HomePresenter {
     }
     return this.texts[key];
   }
+}
+
+// The muted flag of `settings`. A presenter is an adapter of the edge, so it receives the flag
+// with `deliverTo()` (rule R-no-delivery-call).
+function mutedOf(settings: Settings): boolean {
+  return onlyValue<boolean>((keep) =>
+    settings.deliverTo({ receive: (_language, muted) => keep(muted) }),
+  );
 }
 
 // Whether `texts` holds the key `key`. `Object.hasOwn` reads only the own keys.
