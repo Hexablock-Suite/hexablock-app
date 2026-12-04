@@ -793,7 +793,7 @@ The API client in `src/infrastructure/api/` uses types generated from the backen
 pnpm api:generate     # reads $BACKEND_URL/docs-json (default http://localhost:3000)
 ```
 
-The app signs up and signs in against the backend at the address of the build variable `EXPO_PUBLIC_API_URL` (#45). With no value it uses `http://localhost:3000`. Expo writes the value into the bundle when it builds the app, so a phone needs an address that it can reach, such as the address of the computer in the local network:
+The app signs up and signs in against the backend at the address of the build variable `EXPO_PUBLIC_API_URL` (#45). With no value it uses `http://localhost:3000`, and a value that is not an http or https URL makes the app fail when it starts, with an error that names the variable (#465). Expo writes the value into the bundle when it builds the app, so a phone needs an address that it can reach, such as the address of the computer in the local network:
 
 ```bash
 EXPO_PUBLIC_API_URL=http://192.168.1.20:3000 pnpm start

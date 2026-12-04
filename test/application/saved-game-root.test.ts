@@ -69,6 +69,7 @@ describe('the game presenter and a left game', () => {
     await api.whenTheGameScreenOpens();
 
     api.thenTheScreenShowsABoard().thenAdaHasNoSavedGame();
+    await api.whenTheNetworkDropsTheHeldSync();
   });
 
   it('should_sync_when_a_later_move_of_the_screen_records_the_left_score', async () => {

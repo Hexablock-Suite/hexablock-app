@@ -2457,7 +2457,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     That second request is the first request that sends the token, so it proves the check of APP-FR-12 before the sync of #46 exists.
     A sign-up sends `POST /v1/auth/register`, which answers 201 with no body, then signs the new account in.
     `ApiDtoMapper` builds the body and the `Session`.
-    `ApiClient` rejects a call that the backend does not answer with success with an `ApiFailure` that keeps the HTTP status, and a call with no answer with an `ApiFailure` with no status.
+    `ApiClient` rejects a call that the backend does not answer with success with an `ApiFailure` that keeps the HTTP status, and a call with no whole answer in its limit of 90 s with an `ApiFailure` with no status (#465).
     The message names the call and the status, never a body, a header or a token.
     The gateway maps 409 and 400 of the sign-up and 401 of the sign-in to their codes, 429 of both, the rate limit of the backend, to `too-many-attempts` (#521), and no status to `backend-unreachable`.
     Any other failure goes on as it is.
@@ -2484,6 +2484,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `app/account.tsx` is its view, and the home screen opens it.
     `apiBaseUrl()` of `src/infrastructure/api/api-url.ts` reads the address of hexablock-api from the build variable `EXPO_PUBLIC_API_URL`.
     With no value, the app uses `http://localhost:3000`.
+    A value that is not blank and is not an http or https URL throws a `RangeError` when the app starts (#465).
     **The contract.**
     The pact of `test/contract/` holds the sign-up, the taken username, the sign-up with an invalid body (400), the sign-in, the wrong password and the signed-in user, with the provider states of hexablock-api #151.
     The CI job `contract` verifies them against the provider composition of the API, which sets up each state.
@@ -2646,7 +2647,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A level of the answer is in the shared level format of a level file, so the adapter reads it with `levelDefinitionOf()`, as `BundledLevelRepository` reads a file, and `ApiDtoMapper` maps no level.
     The adapter compares the text of the `gameId` of each row, so a row of a game that the app does not know is no error.
     `ApiClient.getLevels()` of layer 4 implements `LevelsApi` with `answerOrFail`: an answer other than 200 rejects with an `ApiFailure` with its status, and no answer with an `ApiFailure` with no status.
-    It aborts the request after `LEVELS_TIMEOUT_MS`, 5 s, because `fetch` of React Native can wait with no end.
+    Its request stops after `LEVELS_TIMEOUT_MS`, 5 s, the shorter of the two limits of the client (#465), because `fetch` of React Native can wait with no end.
     That limit only frees the request: no screen waits for it.
     Option A kept that 5 s wait in `ListLevels`, `ListAchievements` and `StartGame`, and it broke D27.
     Option C raced one first request against a short timer, so the first screen still waited and the timer had no owner.
