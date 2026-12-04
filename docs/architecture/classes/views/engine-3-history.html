@@ -940,7 +940,7 @@
         <rect
           x="72"
           y="880"
-          width="240"
+          width="220"
           height="108"
           rx="6"
           fill="#ffffff"
@@ -948,7 +948,7 @@
           stroke-width="1"
         />
         <text
-          x="192"
+          x="182"
           y="898"
           fill="#5b6873"
           font-size="8"
@@ -959,7 +959,7 @@
           «interface»
         </text>
         <text
-          x="192"
+          x="182"
           y="916"
           fill="#17212a"
           font-size="12"
@@ -969,7 +969,7 @@
         >
           Playable
         </text>
-        <line x1="72" y1="928" x2="312" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="72" y1="928" x2="292" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="88" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + tryPlay(move: TMove): Resolution
         </text>
@@ -1019,9 +1019,9 @@
           + deliverTo(receiver: ActionReceiver&lt;TMove&gt;): void
         </text>
         <rect
-          x="720"
+          x="744"
           y="880"
-          width="256"
+          width="240"
           height="108"
           rx="6"
           fill="#ffffff"
@@ -1029,7 +1029,7 @@
           stroke-width="1"
         />
         <text
-          x="848"
+          x="864"
           y="898"
           fill="#5b6873"
           font-size="8"
@@ -1040,7 +1040,7 @@
           «interface»
         </text>
         <text
-          x="848"
+          x="864"
           y="916"
           fill="#17212a"
           font-size="12"
@@ -1050,14 +1050,14 @@
         >
           ActionReceiver
         </text>
-        <line x1="720" y1="928" x2="976" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="736" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="744" y1="928" x2="984" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="756" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + receiveMove(move: TMove): void
         </text>
-        <text x="736" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="756" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + receiveUndo(): void
         </text>
-        <text x="736" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="756" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + receiveRedo(): void
         </text>
         <rect
@@ -1128,19 +1128,43 @@
           PlayedRedo
         </text>
         <path
-          d="M344 928 H312"
+          d="M344 928 H292"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#history-open)"
         />
         <path
-          d="M680 928 H720"
+          d="M680 928 H744"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#history-open)"
         />
+        <rect x="294" y="914" width="48" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="318"
+          y="923"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          PLAYON()
+        </text>
+        <rect x="682" y="914" width="60" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="712"
+          y="923"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          DELIVERTO()
+        </text>
         <path
           d="M192 1020 V1006 H400 V968"
           fill="none"
