@@ -58,7 +58,8 @@ function literalParts(node: ts.Node): string[] {
 }
 
 // Lists each literal text of the JSX in one file, as `<file>:<line> <text>`. A child or a
-// prop of only white space, such as `{' '}`, shows no text. The TypeScript parser reads the
+// prop with no letter, such as `{' '}` or the slash of `{`${done} / ${needed}`}`, shows no
+// text: it reads the same in Spanish and in English. The TypeScript parser reads the
 // code, so a comment or a string outside the JSX children and the text props never counts.
 function literalTexts(source: string, fileName: string): string[] {
   const file = ts.createSourceFile(
@@ -70,7 +71,7 @@ function literalTexts(source: string, fileName: string): string[] {
   );
   const found: string[] = [];
   const visit = (node: ts.Node): void => {
-    if (literalParts(node).some((part) => part.trim() !== '')) {
+    if (literalParts(node).some((part) => /\p{L}/u.test(part))) {
       const text = node.getText(file);
       const start = node.getStart(file) + text.length - text.trimStart().length;
       const line = file.getLineAndCharacterOfPosition(start).line + 1;
@@ -108,7 +109,7 @@ describe('JSX literal text gate', () => {
     ]);
   });
 
-  it('should_report_nothing_when_the_fixture_shows_only_values_and_white_space', () => {
+  it('should_report_nothing_when_the_fixture_shows_only_values_white_space_and_symbols', () => {
     expect(fixtureTexts('clean.tsx')).toEqual([]);
   });
 
