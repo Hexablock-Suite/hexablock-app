@@ -49,7 +49,10 @@ export class SessionManager implements SessionStore {
     return (await this.kept())?.session;
   }
 
+  // A device with no secure storage keeps no session, so no player owns the progress there.
+  // On a device with one, a read that fails rejects, so a caller can tell it from no player.
   async owner(): Promise<string | undefined> {
+    if (!(await this.secrets.isAvailable())) return undefined;
     return (await this.kept())?.owner;
   }
 

@@ -63,6 +63,10 @@ class RecordingSecretStore implements SecretStore {
 
   constructor(private readonly events: string[]) {}
 
+  isAvailable(): Promise<boolean> {
+    return this.secrets.isAvailable();
+  }
+
   get(key: string): Promise<string | undefined> {
     this.events.push(`secret get ${key}`);
     return this.secrets.get(key);

@@ -8,8 +8,13 @@ import type { SecretStore } from '../adapters/secret-store';
 // `expo-secure-store` gives `null` for a key with no value. This driver gives `undefined`, as
 // the interface says. A key with a character other than a letter, a digit, `.`, `-` or `_` and
 // a failure of the storage reject the promise, and the caller handles it.
-// The web build of the team has no native secure storage, so there each call rejects.
+// The web build of the team has no native secure storage, so there each read and write rejects,
+// and `isAvailable()` answers false.
 export class DeviceSecretStore implements SecretStore {
+  isAvailable(): Promise<boolean> {
+    return SecureStore.isAvailableAsync();
+  }
+
   async get(key: string): Promise<string | undefined> {
     const value = await SecureStore.getItemAsync(key);
     return value ?? undefined;

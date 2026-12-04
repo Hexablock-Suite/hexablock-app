@@ -47,6 +47,8 @@ interface SavedProgress {
 // `owner()` reads the owner from `sessions`: the last signed-in user, kept apart from the token,
 // so a refused token keeps the owner. An owner that cannot be read, and a repository with no
 // `sessions`, give the anonymous owner. Every other call takes the owner that the use case read.
+// `readableOwner()` rejects instead when the owner cannot be read. The search and the continue of
+// a saved game read it, so a failed read never passes for the anonymous player (SAV-15, #620).
 // `update()` runs load, change and save in one queue per key, so two changes of one progress never
 // overlap and no change is lost (#46, judgment-day round 1).
 // It also implements `AnonymousProgress`, the second role of the one repository of the progress:
@@ -72,8 +74,11 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
   ) {}
 
   async owner(): Promise<ProgressOwner> {
-    const userId = await this.sessions?.owner().catch(() => undefined);
-    return userId === undefined ? ProgressOwner.anonymous : ProgressOwner.of(userId);
+    return ownerOf(await this.sessions?.owner().catch(() => undefined));
+  }
+
+  async readableOwner(): Promise<ProgressOwner> {
+    return ownerOf(await this.sessions?.owner());
   }
 
   async load(owner: ProgressOwner, gameId: GameId): Promise<GameProgress | undefined> {
@@ -142,6 +147,11 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
     if (text === undefined) return undefined;
     return progressOf(gameId, JSON.parse(text));
   }
+}
+
+// The owner of the user id `userId`, or the anonymous owner with none.
+function ownerOf(userId: string | undefined): ProgressOwner {
+  return userId === undefined ? ProgressOwner.anonymous : ProgressOwner.of(userId);
 }
 
 // The key of the progress of the game `gameId` of `owner`.

@@ -25,11 +25,11 @@ import {
   CompositionRoot,
   type GameUseCases,
 } from '../../../../src/infrastructure/composition-root';
-import { InMemorySecretStore } from '../../adapters/in-memory-secret-store';
 import { saveIn } from '../../adapters/saved-progress';
 import { valueOf } from '../../application/game-use-cases';
 import { RecordingLogger } from '../../application/recording-logger';
 import { SavedGameStoreDouble, type HeldWrite } from '../../doubles/saved-game-store-double';
+import { SecretStoreDouble } from '../../doubles/secret-store-double';
 import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { fakeFetch, requestsBesideLevels, useFakeFetch } from '../../fake-fetch';
@@ -88,7 +88,7 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 // the same stores. It drives Hexa Merge on the hexagon unless a test chooses another game.
 export class SavedGameTestingApi extends TestingApi<unknown> {
   protected readonly store = new SavedGameStoreDouble();
-  protected readonly secrets = new InMemorySecretStore();
+  protected readonly secrets = new SecretStoreDouble();
   protected readonly log = new Log();
   protected readonly clock = new ManualClock();
   private syncHangs = false;
