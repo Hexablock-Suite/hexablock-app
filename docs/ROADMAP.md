@@ -124,7 +124,7 @@ The screens, from home to victory and defeat, in Spanish and English from the fi
 | APP-FR-01  | The demo opens each of the four variants from the selector; no test covers the screen (APP-NFR-16).                                                     |
 | APP-FR-02  | The `ListLevels` tests show completed, open and locked levels.                                                                                          |
 | APP-FR-04  | The high score of Lines and of Merge is still there after the app restarts.                                                                             |
-| APP-FR-07  | The `FinishGame` and `ResultPresenter` tests give the next step; the demo shows both screens (APP-NFR-16).                                              |
+| APP-FR-07  | The `FinishGame` tests give the next step; the demo shows both screens (APP-NFR-16).                                                                    |
 | APP-FR-08  | In Fit, undo and then redo give back the same board; in Merge, a second undo in a row changes nothing; Lines and Sort show no undo.                     |
 | APP-FR-09  | APP-NFR-15.                                                                                                                                             |
 | APP-NFR-15 | One integration test per variant saves progress and loads it back.                                                                                      |
