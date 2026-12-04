@@ -109,7 +109,7 @@ The base is `main` at `3ca471d`. Each jury variation is one commit on its own br
 | New scoring policy | `odjaramillo/app-53-rehearsal-scoring-policy`, `4a433db` | In Hexa Merge, the slide that first makes the target tile scores a bonus of 1000 points.                               | New `src/domain/variants/hexa-merge/target-bonus-decorator.ts`, which extends the engine `ScoringDecorator`, with its test; one line of `createScoring()` in `merge-factory.ts`, with its test                        | 176 suites, 1803 tests |
 | New piece shape    | `odjaramillo/app-53-rehearsal-piece-shape`, `87c72ec`    | Hexa Lines on the hexagon draws one more shape, a hook of four cells.                                                  | `src/infrastructure/registered-games.ts` (the shape is data of the hexagon figure, added to the shapes of the geometry), new `test/infrastructure/registered-games.test.ts`                                           | 176 suites, 1800 tests |
 
-Test file names refer to the revision of the rehearsal.
+Test file names refer to the revision of the rehearsal. [#582](https://github.com/Hexablock-Suite/hexablock-app/issues/582) deleted `test/app/game-screen.test.tsx` later.
 
 The rehearsal showed these facts, and [#369](https://github.com/Hexablock-Suite/hexablock-app/issues/369) fixed the documents and the code:
 

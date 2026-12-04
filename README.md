@@ -9,7 +9,7 @@
 ## Project Title & Badges
 
 [![hexablock-app CI](https://img.shields.io/github/actions/workflow/status/Hexablock-Suite/hexablock-app/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=262830)](https://github.com/Hexablock-Suite/hexablock-app/actions/workflows/ci.yml)
-[![tests: unit, integration, UI, contract](https://img.shields.io/badge/tests-unit%20%7C%20integration%20%7C%20UI%20%7C%20contract-blue?style=flat-square&labelColor=262830)](#running-tests)
+[![tests: unit, integration, contract](https://img.shields.io/badge/tests-unit%20%7C%20integration%20%7C%20contract-blue?style=flat-square&labelColor=262830)](#running-tests)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square&labelColor=262830)](LICENSE)
 
 Mobile client: the four games on one generic engine.
@@ -814,7 +814,6 @@ Check the git hooks with `pnpm exec vp hooks status`. When a global `core.hooksP
 ```bash
 pnpm test             # Jest 30 with jest-expo: every project below
 pnpm test:behavior    # project behavior: domain, application, adapters, infrastructure
-pnpm test:ui          # project ui: screens, board and game controls
 pnpm test:gates       # project gates: the static checks and the document tests
 pnpm lint             # Oxlint through Vite+
 pnpm format:check     # Oxfmt through Vite+
@@ -824,16 +823,17 @@ pnpm pact:check       # fails when pnpm test rewrote a pact file that is not com
 pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; CI job verify
 ```
 
-`jest.config.js` splits the tests into four Jest projects by folder ([#493](https://github.com/Hexablock-Suite/hexablock-app/issues/493)). Each `test:*` script selects one project, and `pnpm test` runs all of them.
+`jest.config.js` splits the tests into three Jest projects by folder ([#493](https://github.com/Hexablock-Suite/hexablock-app/issues/493)). Each `test:*` script selects one project, and `pnpm test` runs all of them.
 
 | Project    | Folders                                                                                             | Files | Tests | Script               |
 | ---------- | --------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 90    | 794   | `pnpm test:behavior` |
-| `ui`       | `test/app/`, `test/infrastructure/ui/`, `test/infrastructure/board/`                                | 20    | 122   | `pnpm test:ui`       |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 91    | 831   | `pnpm test:behavior` |
 | `gates`    | `test/gates/`, `test/docs/`                                                                         | 9     | 91    | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 2     | 17    | none                 |
 
-The counts are from the tree of #530 with #529, #523, #578 and #437, with #581, #496, #564, #558, #557, #524, #520, #519, #576, #518, #517, #574 and #580, on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 1024 tests, one of them skipped. The three app projects hold 119 files and 1007 tests. #580 deleted the gate and document tests that no rule level asks for, #496 deleted the domain and application tests of inner parts, and #581 deleted the adapter, driver and presenter tests that no rule level asks for. Update the table when a change adds or deletes tests.
+The counts are from the tree of #582, on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 939 tests, one of them skipped. The two app projects hold 100 files and 922 tests. #580 deleted the gate and document tests that no rule level asks for, #496 deleted the domain and application tests of inner parts, #581 deleted the adapter, driver and presenter tests that no rule level asks for, and #582 deleted every interface test. Update the table when a change adds or deletes tests.
+
+The repository has no interface test: no test renders a screen or a component, and none walks the navigation. Statement §3.6 lists that category. The repository owner decided on 2026-12-03 that the class of 2026-11-27 (no interface tests) takes priority over it (APP-NFR-16).
 
 Contract tests ([Pact](https://docs.pact.io/)) run inside `pnpm test`. The consumer tests call the real API client against a Pact mock server and write `pacts/hexablock-app-hexablock-api.json`, which is committed. The backend CI verifies that file from this repository's `main`. The interactions of the account (#45) declare provider states, so `pnpm contract:verify` sets up each state through the state-change endpoint of hexablock-api #151. Only the provider composition of the API mounts that endpoint: start it in hexablock-api with `PORT=3001 node --env-file=.env.example scripts/contract/start-provider.js`. Against a running backend:
 
@@ -911,7 +911,7 @@ pnpm test         # fails
 git switch main && git branch -D demo/behavior
 ```
 
-Observed result: 13 tests fail in four suites. They are the scoring suites `lines-scoring.test.ts` (5) and `lines-factory.test.ts` (1) of `test/domain/variants/hexa-lines/`, two edge cases of `lines-rules.test.ts` that play with the real scoring, and the use case suite `test/application/lines-business-rules.test.ts` (5). Before #580, a document test of the README scoring section failed here too, and before #496 the inner suites `line-count.test.ts` and `streak.test.ts` failed as well. For example, `Hexa Lines scoring › should_add_ten_points_for_the_line_when_the_first_clearing_placement_clears_one_line` expects `Score` 11 (1 cell + 10 for the line) and receives 21. Under a heavy machine load, a contract or UI test can also pass its 5 s timeout; that failure is not a part of the demo.
+Observed result: 13 tests fail in four suites. They are the scoring suites `lines-scoring.test.ts` (5) and `lines-factory.test.ts` (1) of `test/domain/variants/hexa-lines/`, two edge cases of `lines-rules.test.ts` that play with the real scoring, and the use case suite `test/application/lines-business-rules.test.ts` (5). Before #580, a document test of the README scoring section failed here too, and before #496 the inner suites `line-count.test.ts` and `streak.test.ts` failed as well. For example, `Hexa Lines scoring › should_add_ten_points_for_the_line_when_the_first_clearing_placement_clears_one_line` expects `Score` 11 (1 cell + 10 for the line) and receives 21. Under a heavy machine load, a contract test can also pass its 5 s timeout; that failure is not a part of the demo.
 
 ## AI Usage Documentation
 

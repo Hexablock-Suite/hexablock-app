@@ -1,4 +1,4 @@
-// Setup of the projects `behavior`, `ui` and `gates` of Jest.
+// Setup of the projects `behavior` and `gates` of Jest.
 // It runs before each test file of those projects.
 // The device storage of the app is AsyncStorage. Its native module is missing under Jest,
 // and the package throws when a test imports it without a mock. The root layout gives the

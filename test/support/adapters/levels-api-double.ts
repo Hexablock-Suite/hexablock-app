@@ -136,8 +136,8 @@ export function backendWithLevels(
   };
 }
 
-// The `setImmediate` of the platform, kept when this module loads. `renderRouter()` of the router
-// testing library turns on the fake timers of Jest, which replace the global one.
+// The `setImmediate` of the platform, kept when this module loads. A test that turns on the fake
+// timers of Jest replaces the global one, and not this one.
 const realSetImmediate = globalThis.setImmediate;
 
 // Resolves after every pending promise callback has run: the refresh in the background of a

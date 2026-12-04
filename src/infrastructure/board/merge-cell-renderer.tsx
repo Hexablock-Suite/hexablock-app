@@ -20,7 +20,7 @@ const TILE_SCALE = 0.88;
 // A tile is a stone in the outline of the cell, in the tone of its value with its number,
 // and a lip below it. The layout of the figure gives the outline, so it fits every figure.
 // The number and the tone tell two values apart, not only the color.
-// The test ids of `SpaceCellRenderer` stay, so a test counts the spaces of every game alike.
+// The test ids of `SpaceCellRenderer` stay, so every game marks its spaces alike.
 // The board carries the accessible name, so the screen reader skips each space.
 export class MergeCellRenderer implements CellRenderer<MergeCellView> {
   private readonly spaces = new SpaceCellRenderer();
