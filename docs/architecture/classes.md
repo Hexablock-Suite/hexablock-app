@@ -285,7 +285,7 @@ Decision 67 gives the reasons. `ApiLeaderboardGateway` of layer 3 implements the
 
 ## Part 4: adapters, presenters and drivers
 
-Layer 3, `src/adapters/`, and layer 4, `src/infrastructure/` and `app/`. Layer 3 imports only layers 1 and 2 and its own code (rule `adapters-imports-only-inner-layers`). Layer 4 has no dependency rule yet ([layers.md](layers.md)). Every class that implements a port of layer 2 lives in layer 3, and layer 4 keeps only the frameworks and the glue code: the routes and the components, the drivers, the configuration and the composition root ([the rule of layers 3 and 4](layers.md#the-rule-of-layers-3-and-4)). The HTTP repositories and gateways and their DTO mapper live in layer 3, `src/adapters/api/`, and implement the ports of layer 2 over the transport interfaces of that folder. `ApiClient` in layer 4 is their driver (decision 22).
+Layer 3, `src/adapters/`, and layer 4, `src/infrastructure/` and `app/`. Layer 3 imports only layers 1 and 2 and its own code (rule `adapters-imports-only-inner-layers`). Layer 4 has no dependency rule yet ([layers.md](layers.md)). Every class that implements an output port of layer 2 lives in layer 3, `AudioManager` excepted, and layer 4 keeps only the frameworks and the glue code: the routes and the components, the drivers, the configuration and the composition root. [The rule of layers 3 and 4](layers.md#the-rule-of-layers-3-and-4) names each part of layer 4 that implements a port. The HTTP repositories and gateways and their DTO mapper live in layer 3, `src/adapters/api/`, and implement the ports of layer 2 over the transport interfaces of that folder. `ApiClient` in layer 4 is their driver (decision 22).
 
 ### Map of the adapters, presenters and drivers
 
@@ -369,7 +369,7 @@ The fourteen patterns of §3.3 all appear, and all fourteen stay after the team 
 | Builder          | `ILevelBuilder`, `FitLevelBuilder`, `SortLevelBuilder`; `BoardBuilder`, the builder of the board                                                                                                                                                         | Levels of parts from configuration files, built step by step (§3.3, §5.1.5), the Fit check of A5. Two construction paths for the board (D9).                                                                                                                                                                   | 5, 6, Fit, Sort                    |
 | Observer         | `GameEventPublisher`, a port of layer 2, and the `GameEvent` classes; `GameEventBus` in layer 3                                                                                                                                                          | The parts that react to a game stay apart from the engine (§3.3). Its production listeners are `AchievementCounterListener`, which drops `GameEnded`, and `AudioManager`, too (#50); the score comes from `IScoringPolicy`, and the screens read `MoveResult`. `GameEventBus` is not a Mediator (decision 35). | 1, 5, 4.3                          |
 | Adapter          | `LocalProgressRepository` and the other local repositories in layer 3; `ApiProgressGateway` and the other HTTP adapters in layer 3; `DeviceKeyValueStore`, `ApiClient` and the other drivers                                                             | A new database or backend means a new adapter, and the use cases do not change (§3.3, §3.4).                                                                                                                                                                                                                   | 4.2, 4.4                           |
-| Facade           | `GameEngine`, the one entry of a game; `AudioManager` (#50)                                                                                                                                                                                              | Code outside a game changes it only through `start()`, `tryPlay()`, `undo()`, `redo()`, `pause()`, `resume()` and `takeEvents()` (§3.3, decision 26). `AudioManager` puts sound effects and music behind one interface, with one mute (§3.3, §5.1.10).                                                         | 1, 4.3                             |
+| Facade           | `GameEngine`, the one entry of a game; `AudioManager` (#50)                                                                                                                                                                                              | Code outside a game changes it only through `start()`, `tryPlay()`, `undo()`, `redo()`, `replay()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` (§3.3, decision 26). `AudioManager` puts sound effects and music behind one interface, with one mute (§3.3, §5.1.10).                               | 1, 4.3                             |
 | Singleton        | `SessionManager`, created once by `CompositionRoot`; `AudioManager` (#50) the same way                                                                                                                                                                   | §3.3 allows single-scope dependency injection in place of a classic Singleton. One instance for the whole app (D12, Q9).                                                                                                                                                                                       | 4.3, 4.4                           |
 
 Two patterns outside the fourteen are named on purpose. Memento lives inside the Command row and adds no row (decision 34). Visitor is discarded: D3 allows it only inside the shape Composite, and no class implements it (decision 35).
@@ -917,7 +917,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Layer 3 owns one transport interface per resource of the backend, such as `HealthApi` and `AccountApi` (#45), and its methods take and give DTO types.
     A call that fails rejects with `ApiFailure` of layer 3, which keeps the HTTP status and no type of the HTTP library.
     `ApiClient` of layer 4 is the driver: `createApiClient()` implements each transport interface with `openapi-fetch`.
-    The reason: statement §3.4 and the rule of layers 3 and 4 put repository implementations and DTO mappers in layer 3, and since option C of hexablock-api#212 every class that implements a port of layer 2 lives in layer 3.
+    The reason: statement §3.4 and the rule of layers 3 and 4 put repository implementations and DTO mappers in layer 3, and since option C of hexablock-api#212 a repository or a gateway that implements a port of layer 2 lives in layer 3.
     A transport interface is not a port: layer 2 never sees it, so it ties no use case to HTTP, and a change of HTTP library rewrites `client.ts` only.
     The cost: one transport interface per resource to keep, and two generated files.
     Option B, closed on 2026-10-30, put these classes in layer 4 next to the client, the one exception of the rule.
@@ -1078,11 +1078,12 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `tryPlay(move)` runs on a started game in the playing phase.
     `undo()` runs in the playing phase, when the history keeps a move.
     `redo()` runs in the playing phase, when the history can redo and keeps an undone move.
+    `replay(actions)` runs on a game with no accepted action, as said above (#530).
     `pause()` runs on a started game: it pauses a playing game, and an ended game keeps its phase.
     `resume()` runs at any time: it puts a paused game back in the playing phase, and any other game keeps its phase.
     `goOnFrom(time)` runs on a started game: the timer of a timed game goes on from `time` (decision 19, #531).
     `takeEvents()` runs at any time: it gives the recorded events and empties the list.
-    Its invariant: only a turn, an undo and a redo are limited to the playing phase, so they change a game only while `currentPhase().canPlay()` is true; `start()`, `pause()`, `resume()` and `takeEvents()` follow the rules above, and no public method outside these seven changes a game.
+    Its invariant: only a turn, an undo and a redo are limited to the playing phase, so they change a game only while `currentPhase().canPlay()` is true; `replay()` plays its actions through those three, `start()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` follow the rules above, and no public method outside these nine changes a game.
     **One entry for a turn (#415, option A, decided on 2026-11-27).**
     `tryPlay(move): Resolution` is the only entry of a turn: `ApplyMove` calls it, and the `Resolution` says whether the rules accepted the move.
     Until #415 the root also had `play(move): Outcome`, which returned `tryPlay(move).leadsTo()`.
@@ -1137,7 +1138,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 
     **Why this root and this boundary.**
     The class of 2026-11-14 asks the design to justify the root and the boundary of each group that changes as one unit, and `GameRepository` saves the whole root, so the boundary says what «whole» spans.
-    `GameEngine` is the root because it is the only object that guards the invariant of a game (decision 26): `start()`, `tryPlay()`, `undo()`, `redo()`, `pause()`, `resume()` and `takeEvents()` are its only methods that change it, and the root checks the phase before a turn, an undo and a redo.
+    `GameEngine` is the root because it is the only object that guards the invariant of a game (decision 26): `start()`, `tryPlay()`, `undo()`, `redo()`, `replay()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` are its only methods that change it, and the root checks the phase before a turn, an undo and a redo.
     Its `MatchId` is the identity of the whole game in the system (decision 52).
     The state with its board and, in a timed game, the `LevelTimer` are inside the boundary, with the `GamePhase` and the optional history.
     They change together: one accepted turn changes the board, the score and the phase as one unit, and the turn that ends a timed game also stops the timer (decisions 19 and 21).
@@ -1810,7 +1811,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       After each operation on the boundary, all its invariants hold, and the boundary is also the limit of one transaction.
     - **Only the root is reachable.**
       Code outside the boundary talks only to the root, and the root is the Facade of its parts (statement §3.3).
-      `GameEngine` is the root and the Facade of a game: code outside changes a game only through `start()`, `tryPlay()`, `undo()`, `redo()`, `pause()`, `resume()` and `takeEvents()` (decision 26 says when each one runs).
+      `GameEngine` is the root and the Facade of a game: code outside changes a game only through `start()`, `tryPlay()`, `undo()`, `redo()`, `replay()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` (decision 26 says when each one runs).
       No public method returns a part with identity or another boundary: data leaves the boundary as summary data, never as a part.
     - **Global identity only in the root.**
       The root has identity, and its identity is unique in the whole system: the `MatchId` of the game.
