@@ -26,7 +26,7 @@ Add Expo and React Native packages with `npx expo install` (rule R-expo-install)
 - `react` — the UI library of every screen in `app/` and every component of `src/infrastructure/`, with hooks such as `useState` and `useEffect`.
 - `react-dom` — the DOM renderer that `react-native-web` needs for the web build of the team (`pnpm web`, `pnpm web:build`); `expo` lists it as an optional peer. No source file imports it.
 - `react-native` — the core components and APIs of the screens: `View`, `Text`, `Pressable`, `ScrollView`, `StyleSheet`, `useWindowDimensions`, and `Platform` in `src/infrastructure/ui/theme.ts`.
-- `react-native-gesture-handler` — the swipe of the Hexa Merge controls (`GestureDetector` and `usePanGesture` in `src/infrastructure/ui/merge-controls.tsx`) and the `GestureHandlerRootView` of `app/_layout.tsx`. `jest.setup.js` loads its official Jest setup.
+- `react-native-gesture-handler` — the swipe of the Hexa Merge controls (`GestureDetector` and `usePanGesture` in `src/infrastructure/ui/merge-controls.tsx`), the drag of the Hexa Lines pieces (the same two in `src/infrastructure/ui/piece-drag.tsx`) and the `GestureHandlerRootView` of `app/_layout.tsx`. `jest.setup.js` loads its official Jest setup.
 - `react-native-reanimated` — an optional peer of `expo-router`, and the gesture library loads it when it is installed. The Merge swipe sets `disableReanimated`, and `jest.setup.js` hides it under Jest. No source file imports it.
 - `react-native-safe-area-context` — `useSafeAreaInsets` in the screens of `app/`; also a required peer of `expo-router`.
 - `react-native-screens` — the native screen containers under the `Stack` of `expo-router`, which depends on it and lists it as a required peer. No source file imports it.

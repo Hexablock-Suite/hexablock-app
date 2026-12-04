@@ -64,7 +64,7 @@
       <h1>Presenting a game: presenter, view model, state mapper and board</h1>
 
       <svg
-        viewBox="0 0 1040 1741"
+        viewBox="0 0 1040 1757"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adpresenter-title adpresenter-desc"
@@ -889,23 +889,26 @@
         >
           src/infrastructure/board/board-view.tsx
         </text>
-        <text x="440" y="160" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="440" y="158" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + cells: [TCoord, TCellView][]
         </text>
-        <text x="440" y="176" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="440" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + layout: BoardLayout&lt;TCoord&gt;
         </text>
-        <text x="440" y="192" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="440" y="186" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + renderer: CellRenderer&lt;TCellView&gt;
         </text>
-        <text x="440" y="208" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="440" y="200" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + label: string
         </text>
-        <text x="440" y="224" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="440" y="214" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + onPressSpace?: (at: TCoord,
         </text>
-        <text x="451" y="240" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="451" y="228" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           cell: TCellView) =&gt; void
+        </text>
+        <text x="440" y="242" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + ref?: Ref&lt;BoardTarget&lt;TCoord&gt;&gt;
         </text>
         <!-- Class: CellRenderer (interface of the board Strategy, D3) -->
         <rect
@@ -1998,7 +2001,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          BoardView receives only the cells of GameViewModel, and its five props are public and
+          BoardView receives only the cells of GameViewModel, and its six props are public and
           read-only. MergeControls show the offer to continue of GameViewModel (#578).
         </text>
         <text
@@ -2012,18 +2015,29 @@
           again, and GameStage shows the question (#530, #531).
         </text>
 
+        <text
+          x="24"
+          y="1620"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          The ref of BoardView gives a BoardTarget, which finds the space under a point:
+          LinesControls drop a dragged piece on it (#291).
+        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1628"
+          y1="1644"
           x2="1016"
-          y2="1628"
+          y2="1644"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1646"
+          y="1662"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2034,9 +2048,9 @@
 
         <line
           x1="24"
-          y1="1664"
+          y1="1680"
           x2="52"
-          y2="1664"
+          y2="1680"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -2044,7 +2058,7 @@
         />
         <text
           x="60"
-          y="1668"
+          y="1684"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2053,16 +2067,16 @@
         </text>
         <line
           x1="144"
-          y1="1664"
+          y1="1680"
           x2="172"
-          y2="1664"
+          y2="1680"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
         <text
           x="180"
-          y="1668"
+          y="1684"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2072,7 +2086,7 @@
 
         <rect
           x="24"
-          y="1684"
+          y="1700"
           width="28"
           height="12"
           rx="2"
@@ -2082,7 +2096,7 @@
         />
         <text
           x="60"
-          y="1693"
+          y="1709"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2091,7 +2105,7 @@
         </text>
         <rect
           x="184"
-          y="1684"
+          y="1700"
           width="28"
           height="12"
           rx="2"
@@ -2101,7 +2115,7 @@
         />
         <text
           x="220"
-          y="1693"
+          y="1709"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2110,7 +2124,7 @@
         </text>
         <rect
           x="344"
-          y="1684"
+          y="1700"
           width="28"
           height="12"
           rx="2"
@@ -2120,7 +2134,7 @@
         />
         <text
           x="380"
-          y="1693"
+          y="1709"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2129,7 +2143,7 @@
         </text>
         <rect
           x="504"
-          y="1684"
+          y="1700"
           width="28"
           height="12"
           rx="2"
@@ -2140,7 +2154,7 @@
         />
         <text
           x="540"
-          y="1693"
+          y="1709"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2149,7 +2163,7 @@
         </text>
         <rect
           x="744"
-          y="1684"
+          y="1700"
           width="28"
           height="12"
           rx="2"
@@ -2160,7 +2174,7 @@
         />
         <text
           x="780"
-          y="1693"
+          y="1709"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2170,7 +2184,7 @@
 
         <rect
           x="24"
-          y="1708"
+          y="1724"
           width="28"
           height="12"
           rx="2"
@@ -2181,7 +2195,7 @@
         />
         <text
           x="60"
-          y="1718"
+          y="1734"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2190,7 +2204,7 @@
         </text>
         <rect
           x="280"
-          y="1708"
+          y="1724"
           width="28"
           height="12"
           rx="2"
@@ -2200,7 +2214,7 @@
         />
         <text
           x="316"
-          y="1718"
+          y="1734"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"

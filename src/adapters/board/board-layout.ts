@@ -64,6 +64,69 @@ export function cellBoxOf<TCoord>(layout: BoardLayout<TCoord>, at: TCoord): Cell
   };
 }
 
+// The frame of a board: the smallest rectangle that holds the outline of each cell of `coords`.
+// `origin` is its top left corner on the board. A board with no coordinate has an empty frame.
+export interface BoardFrame {
+  readonly origin: ScreenPoint;
+  readonly width: number;
+  readonly height: number;
+}
+
+// The frame of the board of `coords` in `layout`. It reads only the interface.
+export function frameOf<TCoord>(
+  layout: BoardLayout<TCoord>,
+  coords: readonly TCoord[],
+): BoardFrame {
+  const boxes = coords.map((at) => cellBoxOf(layout, at));
+  const left = Math.min(...boxes.map(({ origin }) => origin.x));
+  const top = Math.min(...boxes.map(({ origin }) => origin.y));
+  // With no cell, the minimum is Infinity and the maximum is -Infinity, so the frame is empty.
+  return {
+    origin: { x: left, y: top },
+    width: Math.max(
+      0,
+      Math.max(...boxes.map(({ origin, shape }) => origin.x + shape.width)) - left,
+    ),
+    height: Math.max(
+      0,
+      Math.max(...boxes.map(({ origin, shape }) => origin.y + shape.height)) - top,
+    ),
+  };
+}
+
+// The coordinate of `coords` under the point `at` of the board, or `undefined` when the point
+// is on no cell (issue #291). The nearest center gives the cell, because the side that two
+// neighbors share lies halfway between their centers on each figure. The point must also be
+// inside the outline of that cell, so a point outside the board gives no cell.
+export function coordAt<TCoord>(
+  layout: BoardLayout<TCoord>,
+  coords: readonly TCoord[],
+  at: ScreenPoint,
+): TCoord | undefined {
+  let nearest: { coord: TCoord; offset: ScreenPoint; distance: number } | undefined;
+  for (const coord of coords) {
+    const center = layout.centerOf(coord);
+    const offset = { x: at.x - center.x, y: at.y - center.y };
+    const distance = Math.hypot(offset.x, offset.y);
+    if (nearest === undefined || distance < nearest.distance) {
+      nearest = { coord, offset, distance };
+    }
+  }
+  if (nearest === undefined || !isInside(layout.outlineOf(nearest.coord), nearest.offset)) {
+    return undefined;
+  }
+  return nearest.coord;
+}
+
+// True when `point` is inside the convex polygon of `corners`, clockwise on the screen,
+// or on one of its sides. So the point is never on the left of a side.
+function isInside(corners: readonly ScreenPoint[], point: ScreenPoint): boolean {
+  return corners.every((from, index) => {
+    const to = corners[(index + 1) % corners.length];
+    return (to.x - from.x) * (point.y - from.y) - (to.y - from.y) * (point.x - from.x) >= 0;
+  });
+}
+
 // A coordinate that delivers its two values, as the three coordinates of the domain do.
 export interface DeliversValues {
   deliverTo(receiver: ValueReceiver<readonly [number, number]>): void;

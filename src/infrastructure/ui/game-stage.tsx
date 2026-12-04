@@ -139,7 +139,7 @@ export function GameStage<TCellView>({
           play: (intent) => void presenter.onMove(intent),
           undo: () => void presenter.onUndo(),
           redo: () => void presenter.onRedo(),
-          board: (onPressSpace) => (
+          board: (onPressSpace, target) => (
             <View style={styles.boardArea}>
               <View style={styles.frame}>
                 <View style={styles.face}>
@@ -149,6 +149,7 @@ export function GameStage<TCellView>({
                     renderer={renderer}
                     label={view.board}
                     onPressSpace={onPressSpace}
+                    ref={target}
                   />
                 </View>
               </View>
