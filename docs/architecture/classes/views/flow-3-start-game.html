@@ -635,18 +635,21 @@
           GamePresenter
         </text>
         <line x1="40" y1="272" x2="440" y2="272" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="40" y1="344" x2="440" y2="344" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="40" y1="328" x2="440" y2="328" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="56" y="288" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - startGame: UseCase&lt;StartGameRequest, MoveResult&lt;TCell, TCoord&gt;&gt;
         </text>
-        <text x="56" y="320" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          applyMove, mapper: flow 1
+        <text x="56" y="304" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+          applyMove, mapper, moves, view: flow 1
         </text>
-        <text x="56" y="336" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="320" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - savedGame: SavedGameUseCases [0..1]
         </text>
+        <text x="56" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + onOpen(levelId: LevelId [0..1]): Promise&lt;void&gt;
+        </text>
         <text x="56" y="360" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + onOpen(levelId [0..1]), onStart(levelId [0..1])
+          + onStart(levelId: LevelId [0..1]): Promise&lt;void&gt;
         </text>
         <text x="56" y="376" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + viewModel(): GameViewModel
@@ -1081,13 +1084,21 @@
           textLength="314"
           lengthAdjust="spacingAndGlyphs"
         >
-          + createHistory(): MoveHistory&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
+          + createHistory(): IUndoable&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
         </text>
         <text x="56" y="1200" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createInitialState(matchId: MatchId, stateId:
         </text>
-        <text x="64" y="1216" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GameStateId, boardId: BoardId, draw): TState
+        <text
+          textLength="306"
+          lengthAdjust="spacingAndGlyphs"
+          x="64"
+          y="1216"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          GameStateId, boardId: BoardId, draw: RandomDraw): TState
         </text>
         <text x="56" y="1232" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           isFor(), createBoard() and the others: view 5

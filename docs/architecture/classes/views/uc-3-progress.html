@@ -846,7 +846,7 @@
           x="64"
           y="1058"
           width="240"
-          height="86"
+          height="102"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -875,10 +875,21 @@
           PendingScores
         </text>
         <line x1="64" y1="1104" x2="304" y2="1104" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="1120" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + pendingScoresOf(owner, gameId):
+        <text
+          textLength="212"
+          lengthAdjust="spacingAndGlyphs"
+          x="80"
+          y="1120"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + pendingScoresOf(owner: ProgressOwner,
         </text>
         <text x="96" y="1136" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          gameId: GameId):
+        </text>
+        <text x="96" y="1152" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;readonly Score[]&gt;
         </text>
 
