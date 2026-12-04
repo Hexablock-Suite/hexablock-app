@@ -71,7 +71,7 @@
       >
         <title id="mapuc-title">HexaBlock use cases map · UML class diagram</title>
         <desc id="mapuc-desc">
-          Overview map of the 99 layer 2 classes in 8 groups, SoundSwitch of #50 among the output
+          Overview map of the 101 layer 2 classes in 8 groups, SoundSwitch of #50 among the output
           ports, FinishGame of #518 among the game use cases, with the note that flow 2 draws it,
           and FinishGameRequest, FinishedGame, NextChoice, PlayedGame, PendingSync, SignInSync and
           SignedIn of #518 among the models, PlayedCopy of #523 among the models and its port
@@ -100,7 +100,8 @@
           and SavedPlay among the models. Since issue 531 it names KeepSavedGame among the game use
           cases, and SavedLevelGame, SavedGameKeeper, KeptAnswer, KeepSavedGameRequest and
           KeptSavedGame among the models. Since issue 163 it names LoadSettings among the account
-          and settings use cases.
+          and settings use cases. Since #462 it names LoadAccount and SignOut among the account and
+          settings use cases.
         </desc>
         <defs>
           <marker
@@ -322,7 +323,7 @@
           x="660"
           y="382"
           width="208"
-          height="228"
+          height="328"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -529,7 +530,7 @@
         />
         <!-- UpdateSettings keeps the SettingsStore as settings: use with role and multiplicity (view 3.4) -->
         <path
-          d="M700 594 L700 868"
+          d="M700 694 L700 868"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -940,7 +941,7 @@
             </tspan>
           </text>
         </g>
-        <g data-class="LoadSettings">
+        <g data-class="LoadAccount">
           <rect
             x="676"
             y="510"
@@ -953,11 +954,11 @@
           />
           <text x="764" y="531" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
-              LoadSettings
+              LoadAccount
             </tspan>
           </text>
         </g>
-        <g data-class="UpdateSettings">
+        <g data-class="SignOut">
           <rect
             x="676"
             y="560"
@@ -969,6 +970,40 @@
             stroke-width="1"
           />
           <text x="764" y="581" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              SignOut
+            </tspan>
+          </text>
+        </g>
+        <g data-class="LoadSettings">
+          <rect
+            x="676"
+            y="610"
+            width="176"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="764" y="631" fill="#17212a" text-anchor="middle">
+            <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
+              LoadSettings
+            </tspan>
+          </text>
+        </g>
+        <g data-class="UpdateSettings">
+          <rect
+            x="676"
+            y="660"
+            width="176"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#17212a"
+            stroke-width="1"
+          />
+          <text x="764" y="681" fill="#17212a" text-anchor="middle">
             <tspan font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600">
               UpdateSettings
             </tspan>
@@ -2868,6 +2903,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           ContinueOffer, the offer to continue that ApplyMove asks, exists since #578 (view 3.2).
+          LoadAccount and SignOut since #462 (view 3.4).
         </text>
         <!-- The legend sits 82 lower than before: the footnote has one more line since #326 and one more since #46, and the models group has one more row since #46. Since #47 the shifts of the progress group, of the models group and of the footnote move it again, and since #307 the footnote line of LevelList moves it 16 lower. Since #518 the two new rows of the models group and one more footnote line move it 116 lower. -->
         <!-- The saved game of a game with no levels (#529) -->
