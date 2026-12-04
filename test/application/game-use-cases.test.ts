@@ -1,4 +1,6 @@
 /** @jest-environment node */
+import { GameEnded } from '../../src/domain/engine/events/game-events';
+import { MatchId } from '../../src/domain/engine/match-id';
 import { Outcome } from '../../src/domain/engine/events/outcome';
 import { VictoryPhase } from '../../src/domain/engine/turn/game-phase';
 import { hex } from '../../src/domain/engine/geometry/hex-topology';
@@ -25,6 +27,9 @@ import { stack } from '../support/variants/hexa-sort/sort-game';
 
 const session = () => new GameSessionTestingApi();
 const variantRuns = () => new VariantRunsTestingApi();
+
+// The id of the first match that the id generator of the variant runs gives.
+const FIRST_MATCH = MatchId.of('match-1');
 
 describe('StartGame and ApplyMove', () => {
   it('should_start_and_play_each_variant_through_the_same_path_when_the_use_cases_get_the_four_factories', async () => {
@@ -202,6 +207,7 @@ describe('StartGame and ApplyMove', () => {
       'canUndo',
       'cells',
       'elapsedMs',
+      'events',
       'freeSpaces',
       'hasUndo',
       'moves',
@@ -315,12 +321,14 @@ describe('the variant data of MoveResult', () => {
     const api = await variantRuns().whenEachVariantStartsAndPlaysOnce();
 
     // Since #180 Fit and Sort also carry their move count (D26), and since #46 Sort its time.
+    // Since #189 the answer of `ApplyMove` carries the events of the turn.
+    const played = [...fields, 'events'].sort();
     api
       .thenThePlayedAnswersHaveTheFields(
-        fields,
-        [...fields, 'elapsedMs', 'moves'].sort(),
-        [...fields, 'elapsedMs', 'moves'].sort(),
-        fields,
+        played,
+        [...played, 'elapsedMs', 'moves'].sort(),
+        [...played, 'elapsedMs', 'moves'].sort(),
+        played,
       )
       .thenTheLinesMoveAnswers({
         cells: [[square(0, 0), red]],
@@ -340,6 +348,7 @@ describe('the variant data of MoveResult', () => {
         canRedo: false,
         hasUndo: false,
         payload: { tray: [single, single] },
+        events: [],
       })
       .thenTheFitMoveAnswers({
         cells: [
@@ -355,6 +364,7 @@ describe('the variant data of MoveResult', () => {
         payload: { remaining: [], placed: [A], moves: Moves.of(1) },
         elapsedMs: ElapsedTime.ofMs(0),
         moves: Moves.of(1),
+        events: [new GameEnded(GameId.of('hexa-fit'), FIRST_MATCH, Outcome.victory, Score.of(0))],
       })
       .thenTheSortMoveAnswers({
         cells: [[square(0, 0), stack('red')]],
@@ -371,6 +381,7 @@ describe('the variant data of MoveResult', () => {
         },
         moves: Moves.of(1),
         elapsedMs: ElapsedTime.ofMs(0),
+        events: [],
       })
       .thenTheMergeMoveAnswers({
         cells: [
@@ -385,6 +396,7 @@ describe('the variant data of MoveResult', () => {
         canRedo: false,
         hasUndo: true,
         payload: { targetReached: false },
+        events: [],
       });
   });
 

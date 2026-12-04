@@ -50,8 +50,10 @@ export class RedoMoveTestingApi extends HistoryTestingApi {
     return this;
   }
 
+  // A redo carries no events (#189), so the events of the move are left out.
   thenTheAnswerIsThatOfTheLastMove(): this {
-    expect(this.value()).toEqual(this.appliedAnswers().at(-1));
+    const { events: _events, ...move } = this.appliedAnswers().at(-1)!;
+    expect(this.value()).toEqual(move);
     return this;
   }
 

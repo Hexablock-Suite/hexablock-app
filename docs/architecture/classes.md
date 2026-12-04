@@ -1258,6 +1258,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `moveResultOf()` only copies `view()`, and the state type sets `TView` through `ViewOf<TState>`, which reads the photo type `SnapshotOf<TState>`.
     So the use cases stay blind to the variant (rule `application-no-variants`), and `IVariantFactory` does not change.
     The `hasUndo` flag says whether the variant has undo at all, because a false `canUndo` cannot separate «no undo» from «undo used».
+    `MoveResult.events` exists only in the answer of an accepted `ApplyMove`: the events of that turn, in the order of the engine, the same events that the publisher got (#189).
+    `StartGame`, `UndoMove` and `RedoMove` carry none, and a rejected move is a failure, which carries no event.
+    No use case opens an event: the `StateMapper` of a game reads one with `deliverTo()`.
+    #293 reuses the field for the animations of a move.
     `MoveResult.offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
     `ApplyMove` takes an optional `ContinueOffer<TSnapshot>` port with one query, `isDueIn(photo)`, and the default is never due.
     It asks it for the photo before and after an accepted turn, and the answer offers when the query turns from false to true.

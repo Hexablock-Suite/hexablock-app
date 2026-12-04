@@ -90,6 +90,24 @@ export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
     return this;
   }
 
+  // The answer of the last `when...` call gives the events of its turn: the same events that
+  // the publisher got, in the same order (#189).
+  thenTheAnswerGivesThePublishedEvents(count: number): this {
+    const events = this.value().events;
+    expect(events).toHaveLength(count);
+    expect(events).toEqual(this.events().slice(-count));
+    events?.forEach((event, index) => expect(event).toBe(this.events().at(index - count)));
+    return this;
+  }
+
+  // The answer of the last `when...` call is a failure, so it gives no events (#189).
+  thenTheAnswerGivesNoEvents(): this {
+    const result = this.result();
+    expect(result.ok ? result.value.events : undefined).toBeUndefined();
+    expect(result).not.toHaveProperty('value');
+    return this;
+  }
+
   thenNoEventIsPublished(): this {
     expect(this.events()).toEqual([]);
     return this;
