@@ -196,7 +196,7 @@
           x="48"
           y="64"
           width="1004"
-          height="152"
+          height="172"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -247,7 +247,7 @@
         />
         <!-- CompositionRoot creates SeededRandomSource from the clock: use «create» -->
         <path
-          d="M272 296 H248 Q240 296 240 288 V200"
+          d="M272 296 H248 Q240 296 240 288 V232"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -418,10 +418,10 @@
         >
           «create»
         </text>
-        <rect x="189" y="222" width="46" height="12" rx="2" fill="#cfdcf3" />
+        <rect x="189" y="244" width="46" height="12" rx="2" fill="#cfdcf3" />
         <text
           x="191"
-          y="231"
+          y="253"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -663,7 +663,7 @@
           x="208"
           y="120"
           width="168"
-          height="80"
+          height="112"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -686,6 +686,27 @@
         </text>
         <text x="224" y="192" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - generator: RandomSource
+        </text>
+        <line x1="208" y1="200" x2="376" y2="200" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="224"
+          y="214"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + fromClock(clock: Clock):
+        </text>
+        <text
+          x="240"
+          y="225"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          SeededRandomSource
         </text>
         <!-- Class: SequentialMatchIds (driver, the one id generator) -->
         <rect

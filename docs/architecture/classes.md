@@ -85,6 +85,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
   A dashed box, such as the declared `CachingAspect` of view 4 of [extensibility.md](extensibility.md), shows its eyebrow and its name only, as every dashed box does.
 - The dashed box at the top right of a class holds its type parameters. This is the UML template notation that §4.1 asks for. A class declares there every parameter that its members name, for example `TCoord`. A bound on a parameter goes in the same box, for example `TState extends BoardState‹TCell, TCoord› & Cloneable‹TState›` on `GameEngine`. No line draws a bound, because a bound is not a parameter, a return value or a local variable.
 - Every operation shows the type of each parameter and its return type. One operation has the same signature in every view. Every use case box shows `execute()` with the request and response types of its `UseCase` binding. In the class of 2026-11-02 the professor said that a class with no operations, or with operations that leave out their parameters, is wrong.
+- A box of a view leaves out its operations only in these cases (#544). The class has no public operation in the code, such as a data type or a function component. Or a box of the same class in another view shows them, as `ResultPresenter` in view 4.4. Or each one comes from an interface or a base class of the class, and a view shows it in the box of that type, as `ConsoleLogger` gets `log()` from `Logger`. A dashed reference box and a chip of a map show a name only. [`classes.drawio`](classes.drawio) shows the operations of every class of the code.
 - The teal class is the focal class of the view.
 - An italic class name or operation is abstract.
 - An underlined operation is static, for example `Score.of()`.
@@ -224,7 +225,7 @@ BoardState creates BoardSnapshot, the immutable photo of the Memento pattern tha
 
 ### Hexa Merge
 
-![Hexa Merge: MergeRules with the bounded generic TCell extends IMergeable](classes/views/variant-4-merge.png)
+![Hexa Merge: MergeRules with the bounded generic TCell extends IMergeable; MergeFactory keeps its MergeSettings](classes/views/variant-4-merge.png)
 
 | Variant    | `TCell`                              | `TMove`                                    | `TState`                | Undo                        | Piece source                           | Progress                   |
 | ---------- | ------------------------------------ | ------------------------------------------ | ----------------------- | --------------------------- | -------------------------------------- | -------------------------- |
@@ -303,7 +304,7 @@ MoveMapper and the four move mappers of #405 stand in their own group of layer 3
 
 ### View 4.1: presenting a game
 
-![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game and since #531 writes it again, GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3](classes/views/ad-1-presenter.png)
+![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game and since #531 writes it again, GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3, where ResultPresenter keeps the UseCase port of FinishGame](classes/views/ad-1-presenter.png)
 
 ### View 4.2: repositories
 
