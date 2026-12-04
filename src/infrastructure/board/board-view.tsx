@@ -1,7 +1,24 @@
+import { useImperativeHandle, useRef, type ComponentRef, type Ref } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { cellBoxOf, type BoardLayout } from '../../adapters/board/board-layout';
+import {
+  cellBoxOf,
+  coordAt,
+  frameOf,
+  type BoardLayout,
+  type ScreenPoint,
+} from '../../adapters/board/board-layout';
 import type { CellRenderer } from './cell-renderer';
+
+// What a drag asks the board on the screen (issue #291).
+export interface BoardTarget<TCoord> {
+  // The diameter of the circle inside a cell of this board.
+  readonly cellSize: number;
+  // Gives to `found` the coordinate of the space under the point `point` of the window,
+  // or `undefined` when the point is on no space. The measure of the board gives the answer,
+  // so it can come after this call returns.
+  coordUnder(point: ScreenPoint, found: (at: TCoord | undefined) => void): void;
+}
 
 export interface BoardViewProps<TCellView, TCoord> {
   // One pair of a coordinate and a cell view for each space to draw: the `cells` of
@@ -16,6 +33,8 @@ export interface BoardViewProps<TCellView, TCoord> {
   // Takes a press on a space: the coordinate and the cell view of the space (#175).
   // The move controls of a variant give it. A board with no handler plays nothing.
   readonly onPressSpace?: (at: TCoord, cell: TCellView) => void;
+  // Gives the move controls the `BoardTarget` of this board, so a drag can drop on it (#291).
+  readonly ref?: Ref<BoardTarget<TCoord>>;
 }
 
 // The handler of a board with no move controls: a press plays nothing.
@@ -34,12 +53,14 @@ function ignoreSpace(): void {}
 // The center of each cell is unique, so it is also the React key of the box.
 // Each box takes a press and hands its coordinate and its cell view to `onPressSpace` (#175).
 // The board carries the accessible name, so the screen reader skips each box.
+// Its ref gives a `BoardTarget`, which finds the space under a point of the window (#291).
 export function BoardView<TCellView, TCoord>({
   cells,
   layout,
   renderer,
   label,
   onPressSpace = ignoreSpace,
+  ref,
 }: BoardViewProps<TCellView, TCoord>) {
   const size = layout.cellSize();
   const placed = cells.map(([at, cell]) => ({
@@ -48,19 +69,23 @@ export function BoardView<TCellView, TCoord>({
     center: layout.centerOf(at),
     ...cellBoxOf(layout, at),
   }));
-  const left = Math.min(...placed.map(({ origin }) => origin.x));
-  const top = Math.min(...placed.map(({ origin }) => origin.y));
-  // With no cell, the minimum is Infinity and the maximum is -Infinity, so the frame is empty.
-  const width = Math.max(
-    0,
-    Math.max(...placed.map(({ origin, shape }) => origin.x + shape.width)) - left,
-  );
-  const height = Math.max(
-    0,
-    Math.max(...placed.map(({ origin, shape }) => origin.y + shape.height)) - top,
-  );
+  const coords = cells.map(([at]) => at);
+  const {
+    origin: { x: left, y: top },
+    width,
+    height,
+  } = frameOf(layout, coords);
+  const board = useRef<ComponentRef<typeof View>>(null);
+  useImperativeHandle(ref, () => ({
+    cellSize: size,
+    coordUnder: (point, found) => {
+      board.current?.measureInWindow((x, y) => {
+        found(coordAt(layout, coords, { x: point.x - x + left, y: point.y - y + top }));
+      });
+    },
+  }));
   return (
-    <View accessibilityLabel={label} style={[styles.board, { width, height }]}>
+    <View ref={board} accessibilityLabel={label} style={[styles.board, { width, height }]}>
       {placed.map(({ at, cell, center, shape }) => (
         <Pressable
           key={`${center.x},${center.y}`}

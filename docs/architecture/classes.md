@@ -298,7 +298,7 @@ MoveMapper and the four move mappers of #405 stand in their own group of layer 3
 
 ### View 4.1: presenting a game
 
-![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game and since #531 writes it again, GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3](classes/views/ad-1-presenter.png)
+![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game and since #531 writes it again, GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3](classes/views/ad-1-presenter.png)
 
 ### View 4.2: repositories
 
@@ -570,7 +570,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #171 each game takes the layout of the board figure of its registry, `BoardFigure.layoutOf(size)`: `HexLayout` on the hexagon, `SquareLayout` on the square and `TriangleLayout` on the triangle (decision 18).
     `src/infrastructure/registered-games.ts` lists the four games, so a fifth variant adds one line there (step 10 of [EXTENSIBILITY.md](../EXTENSIBILITY.md)).
     Since #175 the `ScreenParts` of each entry also hold the move controls of the game, `MoveControls<TCoord, TCellView, TPayloadView, TIntent>` in layer 4, `src/infrastructure/ui/move-controls.ts`, a Strategy (D3) by the same proposal.
-    `render(props)` gets the last `GameViewModel`, the texts of the screen, the figure layout, `play(intent)`, which gives the intent of the controls to `GamePresenter.onMove()` (#405), `undo()` and `redo()`, which call `GamePresenter.onUndo()` and `onRedo()` (#178), and `board(onPressSpace)`, which draws `BoardView` in its wood frame.
+    `render(props)` gets the last `GameViewModel`, the texts of the screen, the figure layout, `play(intent)`, which gives the intent of the controls to `GamePresenter.onMove()` (#405), `undo()` and `redo()`, which call `GamePresenter.onUndo()` and `onRedo()` (#178), and `board(onPressSpace, target?)`, which draws `BoardView` in its wood frame.
     So `GameStage` names no variant, and the controls lay out the board with their own parts and keep their own state.
     **The move mappers (#405, option A of the issue, decided on 2026-11-26).**
     The controls build no domain move.
@@ -631,6 +631,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     This choice by `Platform.OS` is the one exception of rule R-platform-layer of `AGENTS.md` to an interface with one adapter per platform.
     The ring of slide buttons stays, so a screen reader can still play.
     `app/_layout.tsx` wraps the app in `GestureHandlerRootView`, which the gesture needs.
+    Since #291 the player can also drag a tray piece of Hexa Lines onto the board, and the press input stays.
+    `DragSource` in `src/infrastructure/ui/piece-drag.tsx` wraps each tray piece in a pan gesture that starts after 6 px, and `DragLayer` in the same file draws a copy of the piece, at the cell size of the board, which follows the pointer.
+    On a touch the copy floats 56 px above the finger, and the release counts at the copy.
+    The ref of `BoardView` gives a `BoardTarget`: the cell size of the board and `coordUnder(point, found)`, which measures the board in the window and asks `coordAt()` of `src/adapters/board/board-layout.ts` for the space under the point.
+    `coordAt()` takes the nearest center of the drawn spaces and checks that the point is inside the outline of that space, so it reads only `BoardLayout` and no code branches on the figure or the game.
+    A release on a space sends the `LinesIntent` of a press on that space, with the origin of the piece on the point, so `LinesMoveMapper` and the rules decide it as they decide a press.
+    A release anywhere else sends nothing.
+    The screen asks the rules nothing during the drag: the drag has no preview (the second part of #291).
 15. **Builder on the levels and on the board.**
     The statement puts Builder on the levels of Fit and Sort (§3.3), so `ILevelBuilder`, `FitLevelBuilder` and `SortLevelBuilder` stay.
     A builder builds an object made of parts, never a flat record, and each step returns the builder.

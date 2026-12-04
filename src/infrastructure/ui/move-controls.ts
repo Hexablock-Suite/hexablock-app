@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import type { GameViewModel } from '../../adapters/game-presenter';
 import type { Texts } from '../../adapters/texts/text-catalog';
 import type { BoardLayout } from '../../adapters/board/board-layout';
+import type { BoardTarget } from '../board/board-view';
 
 // What the game screen gives to the move controls of one game (issue #175).
 export interface MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent> {
@@ -21,7 +22,11 @@ export interface MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent> {
   // Plays the last undone move again through `GamePresenter.onRedo()` (#178).
   redo(): void;
   // Draws the board in its wood frame. The controls give it the handler of a press on a space.
-  board(onPressSpace: (at: TCoord, cell: TCellView) => void): ReactNode;
+  // Controls with a drag also give it a ref, which gets the `BoardTarget` of the board (#291).
+  board(
+    onPressSpace: (at: TCoord, cell: TCellView) => void,
+    target?: Ref<BoardTarget<TCoord>>,
+  ): ReactNode;
 }
 
 // Strategy (D3, classes.md decision 14, issue #175): the move controls of one game.
