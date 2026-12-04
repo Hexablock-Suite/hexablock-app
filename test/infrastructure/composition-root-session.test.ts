@@ -108,7 +108,8 @@ describe('CompositionRoot session', () => {
 
   // Issue #581: the root also wraps `SyncProgress` in `SessionAspect` (decision 69). A sign-in
   // syncs each game, the backend refuses the token, and the aspect clears it. The owner and the
-  // saved progress stay.
+  // saved progress stay. The backend refuses the sync of Hexa Fit, the game with saved progress,
+  // because a game with no local progress also syncs (SYN-03, #468).
   it('should_clear_the_token_keep_the_owner_and_the_progress_when_the_backend_refuses_the_token_of_a_sync', async () => {
     const logger = new RecordingLogger();
     const store = new InMemoryKeyValueStore();
@@ -116,13 +117,20 @@ describe('CompositionRoot session', () => {
       '{"version":1,"levels":[{"score":0,"levelId":"fit-01","stars":3,"moves":3,"elapsedMs":9000}]}';
     await store.set(`progress:${ADA}:hexa-fit`, saved);
     const secrets = new InMemorySecretStore();
+    const synced: string[] = [];
+    const backend = backendOf([], () => undefined);
     const root = new CompositionRoot({
       clock: new ManualClock(),
       logger,
       store,
       api: {
-        ...backendOf([], () => undefined),
-        syncProgress: () => Promise.reject(new ApiFailure(401, 'POST /v1/progress answered 401.')),
+        ...backend,
+        syncProgress: (token, body) => {
+          synced.push(body.gameId);
+          return body.gameId === 'hexa-fit'
+            ? Promise.reject(new ApiFailure(401, 'POST /v1/progress answered 401.'))
+            : backend.syncProgress(token, body);
+        },
       },
       secrets,
     });
@@ -132,6 +140,7 @@ describe('CompositionRoot session', () => {
     const sessions = new SessionManager(secrets);
     await expect(sessions.read()).resolves.toBeUndefined();
     await expect(sessions.owner()).resolves.toBe(ADA);
+    expect(synced).toEqual(['hexa-lines', 'hexa-fit']);
     expect(entriesOf(logger)).toContain('SyncProgress failure session-expired');
     await expect(store.get(`progress:${ADA}:hexa-fit`)).resolves.toBe(saved);
   });

@@ -2505,11 +2505,16 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A session that cannot be read gives `sync-failed` and writes nothing.
     With a session, the owner that `Session.owner()` gives is the owner for the whole sync, even when the session changes during the request.
     It merges the anonymous progress into that owner through `AnonymousProgress` and loads the progress of the owner.
-    A game with no local progress sends nothing.
+    A game with no local progress sends an empty progress, `GameProgress.start()`, and the use case merges the answer (SYN-03, #468).
+    So after a sign-in on a new device, the progress that the backend holds shows there, and one sync path serves both cases.
+    The API does not change: `SyncProgressDto` requires only `gameId`, and such a sync reads no level.
+    It has a known cost: the backend stores an empty progress row for that user and game, and the app keeps an empty local record.
+    That row enters no leaderboard, because its high score is null and it has no level result.
     It sends `withTimedResultsOnly()` of the progress through the gateway, outside the queue of the repository (#574, SYN-05).
     That query gives a new progress of the same game with the same high score and only the level results that hold a time, because the backend asks for the time of each level result (DS-5).
     It gives no record and no list, so every field of `GameProgress` stays private, and its name says what the progress gives, not who asks.
     The stored progress does not change, so a level result with no time, which Sort saved before #46, stays on the device after the merge of the answer.
+    It stays local also on every later sync: an invented time would corrupt the ranking, and an optional time would change the API (#468).
     So the choice of what goes to the backend is an application rule in layer 2, with its enterprise part in layer 1.
     Then it merges the answer with `mergeWith()` through `update()`, into the progress that the repository holds at that moment.
     So a result saved during the request stays, and a better result of another device reaches this device.

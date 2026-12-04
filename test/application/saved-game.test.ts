@@ -337,7 +337,9 @@ describe('SyncProgress sends no pending score (SAV-07)', () => {
   it('should_send_no_pending_score_when_a_sign_in_or_another_finished_game_syncs', async () => {
     const api = merge().givenAStoredHighScore(50).givenTheSavedGameText(savedGameTextOf(900));
     await api.whenThePlayerSignsIn();
-    api.thenTheSentHighScoresAre(50);
+    // The three games with no local progress send an empty progress (SYN-03, #468).
+    const signIn = [undefined, undefined, undefined, 50];
+    api.thenTheSentHighScoresAre(...signIn);
 
     await api
       .givenTheSavedGameTextOfAda(savedGameTextOf(800), TopologyId.square)
@@ -346,7 +348,7 @@ describe('SyncProgress sends no pending score (SAV-07)', () => {
     await api.whenTheGameEnds();
     await api.whenTheResultSyncSettles();
 
-    api.thenTheSentHighScoresAre(50, Math.max(50, api.scoreShown()));
+    api.thenTheSentHighScoresAre(...signIn, Math.max(50, api.scoreShown()));
   });
 
   it('should_save_nothing_of_the_loaded_score_when_the_progress_is_loaded_with_a_pending_score', async () => {
