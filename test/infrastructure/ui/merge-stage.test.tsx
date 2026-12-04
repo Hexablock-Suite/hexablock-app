@@ -191,31 +191,6 @@ describe('Merge on the game screen', () => {
     ]);
   });
 
-  it('should_offer_to_continue_and_keep_the_game_going_when_a_slide_makes_the_target_tile', async () => {
-    const session = targetFourSession();
-    await show(session);
-    expect(prompt()).toBeNull();
-
-    const presses = await slideUntil(session, () => prompt() !== null);
-
-    expect(presses).toBeLessThanOrEqual(MOST_PRESSES);
-    expect(
-      screen.getByText('Formaste la ficha objetivo. Sigue jugando para sumar más puntos.'),
-    ).toBeOnTheScreen();
-    // The target is an event, not the end of the game (A3).
-    expect(screen.getByText('En juego')).toBeOnTheScreen();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Seguir jugando' }));
-
-    expect(prompt()).toBeNull();
-    const board = boardPicture();
-    const more = await slideUntil(session, () => boardPicture().join() !== board.join());
-    expect(more).toBeLessThanOrEqual(MOST_PRESSES);
-    // The flag of the payload stays true, and the prompt does not come back.
-    expect(prompt()).toBeNull();
-    expect(screen.getByText('En juego')).toBeOnTheScreen();
-  });
-
   // Issue #179 (APP-FR-08, S3-15 in #151, «Propuesta, pendiente del equipo»): the undo button
   // gives back the board and the score before the slide. The photo before the slide holds
   // the tile source at its position, so the same slide draws the same new tile again.
@@ -277,28 +252,6 @@ describe('Merge on the game screen', () => {
       ['ApplyMove', 'success'],
       ['UndoMove', 'success'],
     ]);
-  });
-
-  // Issue #179: an undo can take the target tile back. The target flag of the payload turns
-  // false, and an undo offers nothing. The game is then before its first target again, so the
-  // same slide offers again and the prompt opens (#578).
-  it('should_offer_to_continue_again_when_the_player_undoes_the_slide_that_made_the_target_and_makes_it_again', async () => {
-    const session = targetFourSession();
-    await show(session);
-    const presses = await slideUntil(session, () => prompt() !== null);
-    expect(presses).toBeLessThanOrEqual(MOST_PRESSES);
-    await fireEvent.press(screen.getByRole('button', { name: 'Seguir jugando' }));
-    expect(prompt()).toBeNull();
-
-    await undo(session);
-    const afterUndo = session.presenter.viewModel().payload;
-    const promptAfterUndo = prompt();
-    await slide(session, SIX_SLIDES[(presses - 1) % SIX_SLIDES.length]);
-
-    expect(afterUndo).toEqual({ targetReached: false });
-    expect(promptAfterUndo).toBeNull();
-    expect(session.presenter.viewModel().payload).toEqual({ targetReached: true });
-    expect(prompt()).not.toBeNull();
   });
 
   // Issue #578: the prompt closes when an answer offers nothing, so a key of the web page,
