@@ -5,9 +5,9 @@ import type { LevelId } from '../domain/progress/level-id';
 import type { GameId } from '../domain/shared/game-id';
 
 // Adapter of the `LevelRepository` port that joins the bundled levels and the levels of the
-// backend (APP-FR-15, A6, DS-11, #48, classes.md decision 68). It is a Composite: it implements
-// the port over two repositories of the same port, and the composition root gives it
-// `BundledLevelRepository` and `ApiLevelRepository`.
+// backend (APP-FR-15, A6, DS-11, #48, classes.md decision 68). It is one repository that joins
+// two sources of the same port. The composition root gives it `BundledLevelRepository` and
+// `ApiLevelRepository`.
 // - The bundled levels always come. A failure of the bundled repository rejects the call.
 // - A failure of the backend repository counts as a backend with no level. So with the network
 //   off, every bundled level lists and opens, and no use case fails with `list-failed`.
