@@ -64,6 +64,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'login-failed': 'result.error',
   'sign-in-after-sign-up-failed': 'result.error',
   'session-expired': 'result.session-expired',
+  'sign-out-failed': 'result.error',
   'sync-failed': 'result.error',
   'sign-in-required': 'result.error',
   'level-has-no-board': 'result.error',

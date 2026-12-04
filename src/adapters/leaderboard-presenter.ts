@@ -99,6 +99,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'login-failed': 'leaderboard.error',
   'sign-in-after-sign-up-failed': 'leaderboard.error',
   'session-expired': 'leaderboard.sign-in-needed',
+  'sign-out-failed': 'leaderboard.error',
   'sync-failed': 'leaderboard.error',
   'sign-in-required': 'leaderboard.sign-in-needed',
   'level-has-no-board': 'leaderboard.no-board',

@@ -116,6 +116,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'login-failed': 'play.error',
   'sign-in-after-sign-up-failed': 'play.error',
   'session-expired': 'play.error',
+  'sign-out-failed': 'play.error',
   'sync-failed': 'play.error',
   'sign-in-required': 'play.error',
   'level-has-no-board': 'play.error',
