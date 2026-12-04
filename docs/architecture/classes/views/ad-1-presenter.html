@@ -615,7 +615,7 @@
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          TMove → FitMove
+          TIntent → FitIntent‹TCoord›
         </text>
         <rect x="70" y="1179" width="176" height="46" rx="2" fill="#e2ebf8" />
         <text
@@ -706,7 +706,7 @@
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          TMove → Slide
+          TIntent → MergeIntent
         </text>
         <rect x="58" y="1074" width="176" height="46" rx="2" fill="#e2ebf8" />
         <text
@@ -1114,16 +1114,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + onOpen(levelId [0..1]), onContinue(), onNewGame(), onKeep()
-        </text>
-        <text
-          x="352"
-          y="1034"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          + onMove(intent: TIntent): Promise&lt;void&gt;
+          + onOpen(levelId: LevelId [0..1]): Promise&lt;void&gt;
         </text>
         <text
           x="352"
@@ -1132,7 +1123,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + onUndo(): Promise&lt;void&gt;
+          + onMove(intent: TIntent): Promise&lt;void&gt;
         </text>
         <text
           x="352"
@@ -1141,7 +1132,16 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + onRedo(): Promise&lt;void&gt;
+          + onUndo(), onRedo(): Promise&lt;void&gt;
+        </text>
+        <text
+          x="352"
+          y="1034"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + onContinue(), onNewGame(), onKeep(): Promise&lt;void&gt;
         </text>
         <text
           x="352"

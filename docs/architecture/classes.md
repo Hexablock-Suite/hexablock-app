@@ -331,7 +331,7 @@ One use case can cross every layer. [flows.md](flows.md) follows one call throug
 
 ### Flow 1: apply a move
 
-![ApplyMove flow: GameScreen in layer 4; GamePresenter, StateMapper, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, which keeps SavedGameKeeper for a saved game (#529, #531), ApplyMoveRequest, MoveResult and the GameRepository and ContinueOffer ports in layer 2; GameEngine, IGameRules and Board in layer 1](classes/views/flow-1-apply-move.png)
+![ApplyMove flow: GameScreen in layer 4; GamePresenter, which keeps its StateMapper, its MoveMapper and the GameView that attaches, GameViewModel and InMemoryGameRepository in layer 3; UseCase, ApplyMove, which keeps SavedGameKeeper for a saved game (#529, #531), ApplyMoveRequest, MoveResult and the GameRepository and ContinueOffer ports in layer 2; GameEngine, IGameRules and Board in layer 1](classes/views/flow-1-apply-move.png)
 
 ### Flow 2: save progress
 

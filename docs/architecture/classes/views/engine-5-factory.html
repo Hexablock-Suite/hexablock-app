@@ -573,8 +573,16 @@
         <text x="72" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createTimer(matchId: MatchId): LevelTimer [0..1]
         </text>
-        <text x="72" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createPieceSource(draw): IPieceSource&lt;TPiece&gt; [0..1]
+        <text
+          textLength="374"
+          lengthAdjust="spacingAndGlyphs"
+          x="72"
+          y="204"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + createPieceSource(draw: RandomDraw): IPieceSource&lt;TPiece&gt; [0..1]
         </text>
         <text x="72" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createScoring(): IScoringPolicy&lt;TState&gt;
@@ -592,7 +600,7 @@
           boardId: BoardId, draw: RandomDraw): TState
         </text>
         <text x="72" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createHistory(): MoveHistory&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
+          + createHistory(): IUndoable&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
         </text>
 
         <!-- Note: why the Observer frame has no line to GameFactory (#422). GameEngine creates GameEnded in the turn that ends a match. -->
@@ -1570,7 +1578,7 @@
         </text>
         <line x1="56" y1="1000" x2="456" y2="1000" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="72" y="1016" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createGame(draw): GameEngine&lt;TCell, TCoord, TMove, TState&gt;
+          + createGame(draw: RandomDraw): GameEngine&lt;TCell, TCoord, TMove, TState&gt;
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
