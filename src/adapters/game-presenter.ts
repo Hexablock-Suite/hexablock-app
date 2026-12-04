@@ -4,7 +4,9 @@ import type { EndedSavedGame, EndSavedGameRequest } from '../application/game/en
 import type { FindSavedGameRequest, FoundSavedGame } from '../application/game/find-saved-game';
 import type { KeepSavedGameRequest, KeptSavedGame } from '../application/game/keep-saved-game';
 import type { MoveResult } from '../application/game/move-result';
+import type { PauseGameRequest } from '../application/game/pause-game';
 import type { RedoMoveRequest } from '../application/game/redo-move';
+import type { ResumeGameRequest } from '../application/game/resume-game';
 import type { PendingSync } from '../application/progress/pending-sync';
 import { FailureCode, type Result, type UseCaseError } from '../application/result';
 import type { StartGameRequest } from '../application/game/start-game';
@@ -40,6 +42,16 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // which of them to show.
   readonly undo?: { readonly label: string; readonly enabled: boolean };
   readonly redo?: { readonly label: string; readonly enabled: boolean };
+  // The label of the pause button (#295). It exists while a game of this screen is in play, on a
+  // presenter with the pause use cases.
+  readonly pause?: { readonly label: string };
+  // The pause sign with the text of each answer (#295). It exists while the game is paused.
+  // «Exit» takes the label of the map button, `back`.
+  readonly pauseSign?: {
+    readonly title: string;
+    readonly resume: string;
+    readonly restart: string;
+  };
   // It exists only when the answer offers to continue (MER-13, #578). A later success without
   // an offer clears it. A failure keeps it, as it keeps the board.
   readonly offersToContinue?: true;
@@ -82,6 +94,12 @@ export interface SavedGameUseCases<TCell, TCoord, TView> {
   readonly keepSavedGame: UseCase<KeepSavedGameRequest, KeptSavedGame>;
 }
 
+// The use cases of the pause sign (#295).
+export interface PauseUseCases {
+  readonly pauseGame: UseCase<PauseGameRequest, void>;
+  readonly resumeGame: UseCase<ResumeGameRequest, void>;
+}
+
 // The text of each outcome. The set of outcomes is closed (classes.md decision 45).
 const OUTCOME_TEXTS: readonly (readonly [Outcome, TextKey])[] = [
   [Outcome.playing, 'play.outcome.playing'],
@@ -105,6 +123,8 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'undo-failed': 'play.error',
   'nothing-to-redo': 'play.error.nothing-to-redo',
   'redo-failed': 'play.error',
+  'pause-failed': 'play.error',
+  'resume-failed': 'play.error',
   'save-failed': 'play.error',
   'load-failed': 'play.error',
   'read-failed': 'play.error',
@@ -164,6 +184,14 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // A failure of these steps shows no text: the log keeps it. A sync that answers `session-expired`
 // adds the request to sign in, with the texts of the result screen (SYN-07). `SessionAspect`
 // has already cleared the refused token.
+// A presenter with `pause` shows a pause button while a game of this screen is in play (#295).
+// `onPause()` calls `PauseGame`, and the view model then holds the pause sign. «Continue» calls
+// `ResumeGame` through `onResume()`. «Restart» calls `onRestart()`, which starts a new game of the
+// opened level as «new game» does, so `EndSavedGame` records the score of the saved game first.
+// «Exit» is the map button of the screen: the screen closes, and `onKeep()` keeps the saved game.
+// While the sign is open, the presenter plays no move, undo or redo, because a key of the web can
+// still send one. The engine refuses them too (GEN-09). A failed pause or resume shows the general
+// error text and keeps the sign as it was.
 // A view attaches to see each new view model. It sees the current one at once.
 export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
@@ -185,6 +213,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     private readonly texts: Texts,
     private readonly ended?: GameEndListener,
     private readonly savedGame?: SavedGameUseCases<TCell, TCoord, TView>,
+    private readonly pauseUseCases?: PauseUseCases,
   ) {
     this.model = {
       ...this.labels(),
@@ -266,7 +295,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // of its own, the presenter plays nothing: a key of the web can send a move while the saved game
   // is looked for, asked about or continued (SAV-16, #620).
   async onMove(intent: TIntent): Promise<void> {
-    if (!this.playing) return;
+    if (!this.canAct()) return;
     const result = await this.applyMove.execute({ move: this.moves.toMove(intent) });
     this.present(result);
     if (!result.ok) return;
@@ -276,14 +305,59 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
 
   // Takes back the last move through `UndoMove` (#178).
   async onUndo(): Promise<void> {
-    if (!this.playing) return;
+    if (!this.canAct()) return;
     await this.presentAndSync(await this.undoMove.execute({}));
   }
 
   // Plays the last undone move again through `RedoMove` (#178).
   async onRedo(): Promise<void> {
-    if (!this.playing) return;
+    if (!this.canAct()) return;
     await this.presentAndSync(await this.redoMove.execute({}));
+  }
+
+  // Pauses the game through `PauseGame` and opens the pause sign (#295). It does nothing with no
+  // game of this screen in play, with the sign already open, or with no pause use cases.
+  async onPause(): Promise<void> {
+    if (this.pauseUseCases === undefined || this.model.pause === undefined) return;
+    if (!this.canAct()) return;
+    const result = await this.pauseUseCases.pauseGame.execute({});
+    this.model = result.ok
+      ? {
+          ...this.model,
+          pauseSign: {
+            title: this.texts['play.paused.title'],
+            resume: this.texts['play.paused.resume'],
+            restart: this.texts['play.paused.restart'],
+          },
+        }
+      : { ...this.model, error: this.errorText(result.error) };
+    this.view?.show(this.model);
+  }
+
+  // «Continue» on the pause sign: `ResumeGame`, then the sign closes. With no open sign, it does
+  // nothing.
+  async onResume(): Promise<void> {
+    if (this.pauseUseCases === undefined || this.model.pauseSign === undefined) return;
+    const result = await this.pauseUseCases.resumeGame.execute({});
+    if (result.ok) {
+      const { pauseSign: _closed, ...model } = this.model;
+      this.model = model;
+    } else {
+      this.model = { ...this.model, error: this.errorText(result.error) };
+    }
+    this.view?.show(this.model);
+  }
+
+  // «Restart» on the pause sign: a new game of the opened level, as «new game» starts it. A new
+  // game is not paused, so its answer closes the sign. With no open sign, it does nothing.
+  async onRestart(): Promise<void> {
+    if (this.model.pauseSign === undefined) return;
+    await this.onStart(this.openedLevel);
+  }
+
+  // Whether the player can act on the board: a game of this screen is in play and not paused.
+  private canAct(): boolean {
+    return this.playing && this.model.pauseSign === undefined;
   }
 
   private askToContinue(): void {
@@ -359,6 +433,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
         ? {}
         : { time: { label: this.texts['play.time'], value: clockText(response.elapsedMs) } }),
       ...this.historyOf(response),
+      ...this.pauseOf(response),
       ...this.messageOf(response),
       ...(response.offersToContinue === undefined ? {} : { offersToContinue: true }),
     };
@@ -390,6 +465,14 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
       undo: { label: this.texts['play.undo'], enabled: response.canUndo },
       redo: { label: this.texts['play.redo'], enabled: response.canRedo },
     };
+  }
+
+  // The pause button while the game is in play, on a presenter with the pause use cases (#295).
+  private pauseOf(
+    response: MoveResult<TCell, TCoord, TView>,
+  ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'pause'> {
+    if (this.pauseUseCases === undefined || !response.outcome.equals(Outcome.playing)) return {};
+    return { pause: { label: this.texts['play.pause'] } };
   }
 
   private labels(): Pick<

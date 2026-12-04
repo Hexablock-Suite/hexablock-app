@@ -97,6 +97,8 @@ import type { SettingsStore } from '../application/ports/settings-store';
 import { LoadSettings } from '../application/settings/load-settings';
 import { UpdateSettings } from '../application/settings/update-settings';
 import { UndoMove, type UndoMoveRequest } from '../application/game/undo-move';
+import { PauseGame, type PauseGameRequest } from '../application/game/pause-game';
+import { ResumeGame, type ResumeGameRequest } from '../application/game/resume-game';
 import type { UseCase } from '../application/use-case';
 import { wrapInAspects } from '../application/aspects/use-case-aspect';
 import type { BoardState, SnapshotOf } from '../domain/engine/board/board-state';
@@ -123,6 +125,7 @@ import type { WorldTone } from './ui/theme';
 
 // The game use cases of one game. Each one is behind the `UseCase` input port (decision 9)
 // and inside its aspects, so a presenter never sees a concrete use case.
+// `pauseGame` and `resumeGame` pause and resume the running game for the pause sign (#295).
 // `TView` is the variant data of the response (decision 29).
 // `saveProgress()` gives the `SaveProgress` of the game. It records a result with the progress
 // model of the played copy of the running game (#180, #523). Each call gives the same use case.
@@ -136,6 +139,8 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
   readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>;
   readonly undoMove: UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, TView>>;
   readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>;
+  readonly pauseGame: UseCase<PauseGameRequest, void>;
+  readonly resumeGame: UseCase<ResumeGameRequest, void>;
   saveProgress(): UseCase<GameResult, void>;
   readonly savedGame?: SavedGameKeeper;
   readonly findSavedGame?: UseCase<FindSavedGameRequest, FoundSavedGame>;
@@ -193,7 +198,8 @@ interface AccountUseCases {
 // Each variant factory of a registry takes the `GeometryFactory` of its figure, so the choice
 // of the figure changes only that argument (APP-FR-16). The hexagon is the default figure.
 // The root builds one `StartGame` for each registered game, with one `ApplyMove`, one `UndoMove`
-// and one `RedoMove` (#178) over one `InMemoryGameRepository`. `StartGame` takes
+// and one `RedoMove` (#178), and one `PauseGame` and one `ResumeGame` (#295), over one
+// `InMemoryGameRepository`. `StartGame` takes
 // the `GameFactories` port, which `LevelGameFactories`
 // implements over the level repository and the level variant of the game. So one `StartGame`
 // starts every level of its game by the level id of the request (S3-13 in #151, option D, #172).
@@ -542,13 +548,14 @@ export class CompositionRoot implements ScreenServices {
   // (#170, #171, #411). Its `GamePresenter` takes the four game use cases of `gameUseCases()`,
   // so two sessions of one game on one figure share its running game. It also takes the state
   // mapper and the move mapper (#405) of the registry entry. The session also holds the screen
-  // parts of the registry entry. Its `ResultPresenter` hears the end of each game of the
+  // parts of the registry entry. The `GamePresenter` also takes `PauseGame` and `ResumeGame` of
+  // the game for the pause sign (#295). Its `ResultPresenter` hears the end of each game of the
   // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). An id that the registry
   // of the figure does not hold throws a RangeError.
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
     const { screen } = this.registry(figure).gameOf(gameId);
     const game = this.gameUseCases(gameId, figure);
-    const { startGame, applyMove, undoMove, redoMove } = game;
+    const { startGame, applyMove, undoMove, redoMove, pauseGame, resumeGame } = game;
     const savedGame = savedGameUseCasesOf(game);
     const result = new ResultPresenter(this.finishGame(gameId, figure, game), this.texts);
     return {
@@ -562,6 +569,7 @@ export class CompositionRoot implements ScreenServices {
         this.texts,
         result,
         savedGame,
+        { pauseGame, resumeGame },
       ),
       result,
       renderer: screen.renderer,
@@ -811,6 +819,8 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
     applyMove: decorate(new ApplyMove(games, events, offer, savedGame), 'ApplyMove'),
     undoMove: decorate(new UndoMove(games, savedGame), 'UndoMove'),
     redoMove: decorate(new RedoMove(games, savedGame), 'RedoMove'),
+    pauseGame: decorate(new PauseGame(games), 'PauseGame'),
+    resumeGame: decorate(new ResumeGame(games), 'ResumeGame'),
     saveProgress: () => {
       if (saveProgress === undefined) {
         throw new RangeError('The root has no local store, so it saves no progress.');

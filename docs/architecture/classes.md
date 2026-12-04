@@ -259,6 +259,8 @@ Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), `SaveProgress` and `L
 
 ![Playing a game: StartGame, ApplyMove, UndoMove and RedoMove over the GameRepository port and the engine; StartGame also keeps the GameFactories port, which gives the GameFactory of the chosen level, and the LevelRepository and ProgressRepository ports, which refuse a locked level; ApplyMove also keeps the GameEventPublisher port, its ContinueOffer port, and its MoveResult carries the failed deliveries; above them, SavedGameScore for a game with no levels (#529) and SavedLevelGame for a game with levels (#531) implement SavedGameKeeper and keep the SavedGame port, whose turns are SavedGameTurn, and answer SavedGameNotes; ApplyMove, UndoMove and RedoMove keep a SavedGameKeeper as savedGame, and the EndSavedGame use case ends through it a saved game that the player does not continue; StartGame also keeps the RandomSource of the engine; below, FindSavedGame and ContinueSavedGame keep the ContinuableSavedGame port, which returns a SavedPlay (#530), and KeepSavedGame writes the running game through its SavedGameKeeper (#531)](classes/views/uc-2-game.png)
 
+`PauseGame` and `ResumeGame` (#295) are also game use cases over the `GameRepository` port, and the image does not draw them yet: each one takes the running engine and calls `GameEngine.pause()` or `resume()`, and answers `void` (decision 19).
+
 `FinishGame` (#518) is also a game use case, and this view does not draw it. It keeps no `GameRepository`: it works over the `UseCase` ports of `SaveProgress`, `ListLevels` and `SyncProgress`, so [flow 2](#flow-2-save-progress) draws it with its members.
 
 ### View 3.3: progress and levels
@@ -306,6 +308,8 @@ MoveMapper and the four move mappers of #405 stand in their own group of layer 3
 ### View 4.1: presenting a game
 
 ![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game and since #531 writes it again, GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3, where ResultPresenter keeps the UseCase port of FinishGame](classes/views/ad-1-presenter.png)
+
+Since #295 `GamePresenter` also keeps `PauseUseCases`, the ports of `PauseGame` and `ResumeGame`, and `GameStage` renders `PauseSign` over the stage while the view model holds `pauseSign`. The image does not draw them yet, and decision 55 describes them.
 
 ### View 4.2: repositories
 
@@ -776,7 +780,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It also builds `SequentialMatchIds`, the one id generator of `MatchId` (decision 52).
     It builds one `GameEventBus`, subscribes `AchievementCounterListener` to it, and gives the bus to every `ApplyMove` (#233, #362).
     The listener takes `CountMoveEvent` through `decorate()`, as every other use case of the root (#557).
-    `gameUseCases(gameId, figure)` builds one `StartGame`, `ApplyMove`, `UndoMove` and `RedoMove` per game and figure over one `InMemoryGameRepository`, each through `decorate()`, and gives the same `GameUseCases` on each call for that game on that figure.
+    `gameUseCases(gameId, figure)` builds one `StartGame`, `ApplyMove`, `UndoMove` and `RedoMove`, and since #295 one `PauseGame` and one `ResumeGame`, per game and figure over one `InMemoryGameRepository`, each through `decorate()`, and gives the same `GameUseCases` on each call for that game on that figure.
     With a local store, each game and board figure gets a `LocalGameRepository`, one `SavedGameKeeper` and one `EndSavedGame` through `decorate()`, and its `ApplyMove`, `UndoMove`, `RedoMove`, `FinishGame` and `GamePresenter` take them (#529, #531, decision 61).
     The keeper is a `SavedLevelGame` for a game with levels and a `SavedGameScore` for a game with no levels.
     Since #530 the root also builds its `FindSavedGame` and `ContinueSavedGame`, and since #531 its `KeepSavedGame`, through `decorate()` for `GamePresenter`, and gives its `LocalGameRepository` the `MoveCodec` of the registry entry.
@@ -846,6 +850,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     That reason was about the rules, but the root holds the timer (decision 26), and the root is the only class that knows about a pause.
     The time of a Fit level counts for its stars (DS-6), so a clock that runs during a pause punishes the player for an interruption.
     And after any operation on the game, all its invariants hold (class of 2026-11-13), so the root tells its timer about a pause.
+    **`PauseGame` and `ResumeGame` reach the pause (#295).**
+    Until #295 no use case called `GameEngine.pause()` or `resume()`, so the two rules of the pause had no case through a use case.
+    `PauseGame` and `ResumeGame` of `src/application/game/` call only the root, as `UndoMove` does (decision 26), and the pause sign of the game screen calls them through `GamePresenter`, so no screen calls the engine.
+    The engine keeps both rules: a paused game accepts no move, undo or redo (GEN-09), and the paused time does not count in the time of a level (TIM-04).
+    Both answer no value, because the board and the score do not change, and each has one failure code of its own, `pause-failed` and `resume-failed` (decision 62).
     So option A1 won: `ITimed` declares `pause()` and `resume()` beside `elapsedMs()`, and `GameEngine.pause()` and `resume()` call them for a timed game.
     `LevelTimer` keeps the `ClockReading` of the pause in progress as `pausedAt` and the sum of the ended pauses as the `ElapsedTime` `pausedFor`, and `elapsedMs()` leaves both out with `ElapsedTime.plus()` and `minus()` (decision 42).
     It never changes `startedAt`.
@@ -2062,6 +2071,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     An undo or a redo that finds no move left, after a quick second tap, has its own text, so the screen does not show the general error.
     Since #175 `GameViewModel.time` holds the time of play of a timed game in minutes and seconds, such as `1:05`, with its label: the presenter reads `MoveResult.elapsedMs`, which `moveResultOf()` takes from `GameEngine.elapsedTime()` of the root, so the screen reads no clock and never sees the `LevelTimer`.
     An untimed game has no `time`.
+    Since #295 the presenter also keeps `PauseGame` and `ResumeGame` behind the `UseCase` port, in `PauseUseCases`: while a game of its screen is in play, the view model holds `pause`, the label of the pause button, and `onPause()` opens `pauseSign` after a successful `PauseGame`.
+    `onResume()` calls `ResumeGame` and closes the sign, `onRestart()` starts a new game of the opened level as «new game» does, and «exit» is the map button, so the screen keeps the saved game when it closes.
+    While the sign is open, `onMove()`, `onUndo()` and `onRedo()` do nothing, because a key of the web can still send a move; the engine refuses it too (GEN-09).
+    A failed pause or resume shows the general text and keeps the sign as it was.
     `GameStage` in `src/infrastructure/ui/game-stage.tsx` is the view.
     It keeps the presenter, the cell renderer, the move controls and the figure layout that it receives as props, starts the game when it opens, and shows `BoardView`, the score, the time of a timed game, the outcome and the move controls of the game with the scene, the wood signs and the buttons of the home screen.
     `fittedCellSize()` in `src/adapters/board/board-fit.ts` gives the widest cell, up to 48 points, at which the board fits the width of the screen: it reads only the layout, so it fits every figure.
@@ -2428,7 +2441,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The next level opens the game route with the id of that level, and a retry or a new game closes the result and starts the game again at the same level.
     Views 1 and 4 of the engine, view 3.5, view 4.1, the class views of flows 1 to 4 and the sequence diagram of flow 2 show the change: the level of the root and `levelOfMatch()`, the two new members of `MoveResult`, `GameEndListener` and `ResultPresenter`, which gives the last `MoveResult` to `FinishGame`. Since #518 view 4.1 and the class view and the sequence diagram of flow 2 draw `FinishGame`, which builds the `GameResult`. Since #523 views 4 and 5 of the engine, views 3.2, 3.3 and 4.4, the map of Part 3, the class views of flows 1 to 4 and the sequence diagrams of flows 2 and 3 show the played copy.
 62. **The failure codes are one closed list (#322).**
-    `FailureCode` in `src/application/result.ts` lists every code of a failed use case: `start-failed`, `no-running-game`, `move-rejected`, `move-failed`, `publish-failed`, `no-undo`, `nothing-to-undo`, `undo-failed`, `nothing-to-redo`, `redo-failed`, `save-failed`, `load-failed`, `read-failed` (#620), `list-failed`, `level-locked` (#397), the seven codes of the account of #45, `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `register-failed`, `login-failed` and `sign-in-after-sign-up-failed` (decision 65), `too-many-attempts` of a throttled sign-up or sign-in (#521), `sign-out-failed` of the sign-out (#462), the two codes of the sync of #46, `session-expired` and `sync-failed` (decision 66), the three codes of the leaderboards of #47, `sign-in-required`, `level-has-no-board` and `leaderboard-failed` (decision 67), and `unexpected-failure`.
+    `FailureCode` in `src/application/result.ts` lists every code of a failed use case: `start-failed`, `no-running-game`, `move-rejected`, `move-failed`, `publish-failed`, `no-undo`, `nothing-to-undo`, `undo-failed`, `nothing-to-redo`, `redo-failed`, `pause-failed`, `resume-failed`, `save-failed`, `load-failed`, `read-failed` (#620), `list-failed`, `level-locked` (#397), the seven codes of the account of #45, `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `register-failed`, `login-failed` and `sign-in-after-sign-up-failed` (decision 65), `too-many-attempts` of a throttled sign-up or sign-in (#521), `sign-out-failed` of the sign-out (#462), the two codes of the sync of #46, `session-expired` and `sync-failed` (decision 66), the three codes of the leaderboards of #47, `sign-in-required`, `level-has-no-board` and `leaderboard-failed` (decision 67), and `unexpected-failure`.
     It is a frozen object of texts and a union type with the same name.
     A use case writes `FailureCode.noRunningGame`, never the text `'no-running-game'`.
     `UseCaseError.code` and `caughtError(code, thrown)` take a `FailureCode`, so a typo fails the type check.
@@ -2794,7 +2807,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SyncProgress`: `LoggingAspect`, `SessionAspect` with `optional`, the use case.
     The need of `SyncProgress` is `optional`, because a sync with no session succeeds and sends nothing (D27).
     Each other use case: `LoggingAspect`, then the use case.
-    These are `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `EndSavedGame`, `FindSavedGame`, `ContinueSavedGame`, `KeepSavedGame`, `FinishGame`, `ListLevels`, `SaveProgress`, `LoadProgress`, `ListAchievements`, `CountMoveEvent`, `Register`, `Login`, `LoadAccount` and `SignOut`.
+    These are `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `PauseGame`, `ResumeGame`, `EndSavedGame`, `FindSavedGame`, `ContinueSavedGame`, `KeepSavedGame`, `FinishGame`, `ListLevels`, `SaveProgress`, `LoadProgress`, `ListAchievements`, `CountMoveEvent`, `Register`, `Login`, `LoadAccount` and `SignOut`.
     The root builds a `FinishGame` for each game session through `decorate()` (#518). It saves through the decorated `SaveProgress` of its game and figure, lists through the decorated `ListLevels` and builds its pending sync over the decorated `SyncProgress`, so each of these calls keeps its own chain.
     `SaveProgress` and `ListLevels` need no session (D27), so they get no `SessionAspect`.
     Why this order: the log sits outside the session check, so a call that the session rejects leaves one `failure` entry with the code `sign-in-required` and its duration.

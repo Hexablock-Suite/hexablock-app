@@ -1,5 +1,7 @@
 import { ApplyMove } from '../../../../src/application/game/apply-move';
+import { PauseGame } from '../../../../src/application/game/pause-game';
 import { RedoMove } from '../../../../src/application/game/redo-move';
+import { ResumeGame } from '../../../../src/application/game/resume-game';
 import type { SavedGameScore } from '../../../../src/application/game/saved-game-score';
 import { StartGame } from '../../../../src/application/game/start-game';
 import { UndoMove } from '../../../../src/application/game/undo-move';
@@ -16,8 +18,8 @@ import type { GameId } from '../../../../src/domain/shared/game-id';
 import { seededRandom } from '../../engine/step-random';
 import type { TopologyId } from '../../../../src/domain/shared/topology-id';
 
-// The one place of test/ that constructs `StartGame`, `ApplyMove`, `UndoMove` and `RedoMove`
-// (issue #495). `gameUseCases()` and `levelGameOver()` build their games through it. A new
+// The one place of test/ that constructs `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`,
+// `PauseGame` and `ResumeGame` (issues #495 and #295). `gameUseCases()` and `levelGameOver()` build their games through it. A new
 // constructor argument of one of these use cases changes this file only.
 
 export interface StartGameParts<
@@ -76,4 +78,22 @@ export function redoMoveOver<
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
 >(games: GameRepository<TCell, TCoord, TMove, TState>, savedScore?: SavedGameScore) {
   return new RedoMove(games, savedScore);
+}
+
+export function pauseGameOver<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+>(games: GameRepository<TCell, TCoord, TMove, TState>) {
+  return new PauseGame(games);
+}
+
+export function resumeGameOver<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+>(games: GameRepository<TCell, TCoord, TMove, TState>) {
+  return new ResumeGame(games);
 }

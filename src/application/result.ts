@@ -14,6 +14,8 @@ export const FailureCode = Object.freeze({
   undoFailed: 'undo-failed',
   nothingToRedo: 'nothing-to-redo',
   redoFailed: 'redo-failed',
+  pauseFailed: 'pause-failed',
+  resumeFailed: 'resume-failed',
   saveFailed: 'save-failed',
   loadFailed: 'load-failed',
   readFailed: 'read-failed',

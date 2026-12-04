@@ -47,6 +47,8 @@ export function gameHandle<
     start: (): Promise<Answer> => useCases.startGame.execute({}),
     play: (move: unknown): Promise<Answer> => useCases.applyMove.execute({ move: move as TMove }),
     undo: (): Promise<Answer> => useCases.undoMove.execute({}),
+    pause: (): Promise<Result<void>> => useCases.pauseGame.execute({}),
+    resume: (): Promise<Result<void>> => useCases.resumeGame.execute({}),
     firstMove: (): unknown => firstMoveOf(factory),
     current: (): unknown => games.current(),
     engine: () => games.running() as unknown as GameEngine<unknown, unknown, unknown, never>,
