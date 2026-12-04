@@ -213,7 +213,7 @@
         />
         <!-- DeviceSecretStore implements SecretStore: realization, down from layer 4 to layer 3 (#45) -->
         <path
-          d="M320 168 V232"
+          d="M320 184 V232"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -222,7 +222,7 @@
         />
         <!-- SessionManager keeps the SecretStore it receives as secrets: use with role and multiplicity, inside layer 3 -->
         <path
-          d="M180 380 V336"
+          d="M180 380 V352"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -345,10 +345,10 @@
           api
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="184" y="344" width="50.2" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="184" y="362" width="50.2" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="186"
-          y="353"
+          y="371"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -422,7 +422,7 @@
           x="40"
           y="56"
           width="300"
-          height="112"
+          height="128"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -470,12 +470,15 @@
         <text x="56" y="160" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + remove(key: string): Promise&lt;void&gt;
         </text>
+        <text x="56" y="176" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + isAvailable(): Promise&lt;boolean&gt;
+        </text>
         <!-- Class: SecretStore (driver interface of layer 3, #45) -->
         <rect
           x="40"
           y="232"
           width="300"
-          height="104"
+          height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -512,6 +515,9 @@
         </text>
         <text x="56" y="328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + remove(key: string): Promise&lt;void&gt;
+        </text>
+        <text x="56" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + isAvailable(): Promise&lt;boolean&gt;
         </text>
         <!-- Class: SessionManager (adapter of SessionStore, single scope, decision 18) -->
         <rect

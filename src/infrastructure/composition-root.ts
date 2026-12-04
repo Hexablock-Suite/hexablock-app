@@ -225,7 +225,8 @@ interface AccountUseCases {
 // no levels and a `SavedLevelGame` for a game with levels, and one `FindSavedGame`, one
 // `ContinueSavedGame`, one `EndSavedGame` and one `KeepSavedGame` through `decorate()`. It gives
 // the keeper to `ApplyMove`, `UndoMove`, `RedoMove` and `FinishGame`, and the four use cases to
-// `GamePresenter`.
+// `GamePresenter`. `FindSavedGame` and `ContinueSavedGame` read the owner with `readableOwner()`
+// of the repository of the progress, so a failed read of the session is a failed read (#620).
 // Every `StartGame` takes the one random source of the root and gives each new match its draw.
 // The root implements `ScreenServices`, the closed interface of the screens (#411). It builds
 // the presenter of each screen over its use cases: `HomePresenter`, `AchievementsPresenter`,
@@ -276,6 +277,8 @@ export class CompositionRoot implements ScreenServices {
   private readonly events: GameEventPublisher;
   private readonly levels: LevelRepository;
   private readonly progress: ProgressRepository | undefined;
+  // The owner of the repository of the progress that rejects when it cannot be read (SAV-15).
+  private readonly savedGameOwner: Pick<ProgressRepository, 'owner'> | undefined;
   private readonly store: KeyValueStore | undefined;
   private readonly wired = new Map<RegisteredGame, GameUseCases>();
   private readonly achievements: UseCase<ListAchievementsRequest, AchievementSummary[]> | undefined;
@@ -330,6 +333,7 @@ export class CompositionRoot implements ScreenServices {
         ? undefined
         : new LocalProgressRepository(drivers.store, sessions);
     this.progress = local;
+    this.savedGameOwner = local === undefined ? undefined : { owner: () => local.readableOwner() };
     this.store = drivers.store;
     this.achievements =
       this.progress === undefined || counters === undefined
@@ -430,9 +434,15 @@ export class CompositionRoot implements ScreenServices {
           this.events,
           (useCase, name) => this.decorate(useCase, name),
           offer,
-          this.store === undefined || codec === undefined
+          this.store === undefined || this.savedGameOwner === undefined || codec === undefined
             ? undefined
-            : { store: this.store, codec, hasLevels: game.hasLevels, syncProgress: this.sync },
+            : {
+                store: this.store,
+                codec,
+                hasLevels: game.hasLevels,
+                syncProgress: this.sync,
+                readableOwner: this.savedGameOwner,
+              },
         ),
     });
     this.wired.set(game, built);
@@ -700,8 +710,10 @@ interface LevelLock {
 }
 
 // The drivers of the saved game of a game (#529), with the move codec of the registered game
-// (#530) and whether the game has levels (#531).
+// (#530) and whether the game has levels (#531). `readableOwner` gives the owner to the search
+// and the continue of the saved game, and rejects when the read of the secure storage fails (#620).
 interface SavedGameDrivers {
+  readonly readableOwner: Pick<ProgressRepository, 'owner'>;
   readonly store: KeyValueStore;
   readonly codec: MoveCodec<unknown>;
   readonly hasLevels: boolean;
@@ -767,13 +779,13 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
       : new SavedGameScore(local, lock.progress, saveProgress, lock.gameId, saved?.syncProgress);
   }
   return {
-    ...(local === undefined || lock.progress === undefined || savedGame === undefined
+    ...(saved === undefined || local === undefined || savedGame === undefined
       ? {}
       : {
           savedGame,
-          findSavedGame: decorate(new FindSavedGame(local, lock.progress), 'FindSavedGame'),
+          findSavedGame: decorate(new FindSavedGame(local, saved.readableOwner), 'FindSavedGame'),
           continueSavedGame: decorate(
-            new ContinueSavedGame(local, factories, lock.progress),
+            new ContinueSavedGame(local, factories, saved.readableOwner),
             'ContinueSavedGame',
           ),
           endSavedGame: decorate(new EndSavedGame(savedGame), 'EndSavedGame'),

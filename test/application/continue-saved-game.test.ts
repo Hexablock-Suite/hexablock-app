@@ -1,4 +1,6 @@
 /** @jest-environment node */
+import { ContinueSavedGame } from '../../src/application/game/continue-saved-game';
+import { FindSavedGame } from '../../src/application/game/find-saved-game';
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import fitFixture from '../fixtures/saved-games/hexa-fit.json';
 import linesFixture from '../fixtures/saved-games/hexa-lines.json';
@@ -162,6 +164,51 @@ describe('a saved game that cannot be continued (SAV-11)', () => {
       api.thenTheScreenAsksToContinue(false).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
     },
   );
+});
+
+describe('a saved game that cannot be read (SAV-15)', () => {
+  it('should_fail_with_read_failed_when_the_store_refuses_the_search_for_a_saved_game', async () => {
+    const api = merge().givenAGameInProgress();
+    await api.whenTheNextReadOfTheSavedGameFails();
+
+    await api.whenTheSavedGameIsLookedFor();
+
+    api.thenItFailsWith('read-failed').thenTheLogKeepsTheFailureOf('FindSavedGame', 'read-failed');
+  });
+
+  it('should_fail_with_read_failed_when_the_store_refuses_the_read_of_the_game_to_continue', async () => {
+    const api = merge().givenAGameInProgress();
+    await api.whenTheNextReadOfTheSavedGameFails();
+
+    await api.whenTheSavedGameIsContinued();
+
+    api
+      .thenItFailsWith('read-failed')
+      .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed');
+  });
+
+  it('should_fail_with_read_failed_when_the_owner_cannot_be_read', async () => {
+    const savedGame = {
+      savedPlayOf: () => Promise.resolve(undefined),
+      continueWith: () => {},
+    };
+    const progress = { owner: () => Promise.reject(new Error('The keychain refuses the read.')) };
+    const factories = {
+      factoryFor: (): never => {
+        throw new Error('No factory builds a game with no owner.');
+      },
+    };
+
+    const answers = [
+      await new FindSavedGame(savedGame, progress).execute({}),
+      await new ContinueSavedGame(savedGame, factories, progress).execute({}),
+    ];
+
+    expect(answers.map((answer) => (answer.ok ? 'success' : answer.error.code))).toEqual([
+      'read-failed',
+      'read-failed',
+    ]);
+  });
 });
 
 describe('the question of the game screen', () => {

@@ -104,6 +104,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'redo-failed': 'play.error',
   'save-failed': 'play.error',
   'load-failed': 'play.error',
+  'read-failed': 'play.error',
   'list-failed': 'play.error',
   'level-locked': 'play.error.level-locked',
   'username-taken': 'play.error',
@@ -142,7 +143,11 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // presenter calls `FindSavedGame` with the level that the player opens. With a saved game of it,
 // the view model asks the player to continue it or to start a new game, and the presenter plays
 // nothing until the answer. `onContinue()` calls `ContinueSavedGame`. A saved game that cannot be
-// found or continued gives a new game of the opened level with no error text (SAV-11). After each
+// continued gives a new game of the opened level with no error text (SAV-11). A saved game that
+// cannot be read starts no game: the question says so and offers to try again or to start a new
+// game, so only the player replaces a record that no step read (SAV-15, #620). The screen plays
+// no move, undo or redo before it shows a game that it started or continued (SAV-16). Until
+// then the repository can still hold the game of another screen. After each
 // successful start of a new game, the presenter shows it and then calls `EndSavedGame`, which
 // ends the saved game that the new game replaces: it records the pending score of a game with no
 // levels (SAV-08), and it removes the record of the level that starts again (SAV-14).
@@ -162,6 +167,8 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // continued.
   private openedLevel: LevelId | undefined;
   private playing = false;
+  // Whether the search for the saved game could not read it, so «try again» searches once more.
+  private searchFailed = false;
 
   constructor(
     private readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>,
@@ -198,19 +205,26 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 
   // Opens the screen of the game at the level `levelId` (#530, #531). With a saved game of it, it
-  // asks the question. Else it starts a new game, as `onStart()` does with `levelId`.
+  // asks the question. A saved game that cannot be read asks to try again (SAV-15). Else it
+  // starts a new game, as `onStart()` does with `levelId`.
   async onOpen(levelId?: LevelId): Promise<void> {
     this.openedLevel = levelId;
     const found = await this.savedGame?.findSavedGame.execute(requestOf(levelId));
-    if (found?.ok && found.value.saved) this.ask();
+    this.searchFailed = found !== undefined && isUnread(found);
+    if (this.searchFailed) this.askAfterAFailedRead();
+    else if (found?.ok && found.value.saved) this.askToContinue();
     else await this.onStart(levelId);
   }
 
-  // The player answers the question with «continue». A saved game that cannot be continued
-  // gives a new game (SAV-11). With no open question, it does nothing.
+  // The player answers the question with «continue», or with «try again» after a failed read.
+  // After a failed search, it opens the screen again. A saved game that cannot be continued
+  // gives a new game (SAV-11), and one that cannot be read asks to try again (SAV-15).
+  // With no open question, it does nothing.
   async onContinue(): Promise<void> {
     if (this.savedGame === undefined || !this.closeQuestion()) return;
+    if (this.searchFailed) return this.onOpen(this.openedLevel);
     const result = await this.savedGame.continueSavedGame.execute({});
+    if (isUnread(result)) return this.askAfterAFailedRead();
     if (!result.ok) return this.onStart(this.openedLevel);
     this.playing = true;
     this.present(result);
@@ -243,10 +257,11 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 
   // Plays the move of `intent` through `ApplyMove`. The move mapper builds the domain move (#405).
-  // A move that ends the game goes to the end listener too (#180). While the question is open,
-  // the presenter plays nothing, because a key of the web can send a move behind it (#530).
+  // A move that ends the game goes to the end listener too (#180). Before the screen shows a game
+  // of its own, the presenter plays nothing: a key of the web can send a move while the saved game
+  // is looked for, asked about or continued (SAV-16, #620).
   async onMove(intent: TIntent): Promise<void> {
-    if (this.model.question !== undefined) return;
+    if (!this.playing) return;
     const result = await this.applyMove.execute({ move: this.moves.toMove(intent) });
     this.present(result);
     if (!result.ok) return;
@@ -256,23 +271,31 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
 
   // Takes back the last move through `UndoMove` (#178).
   async onUndo(): Promise<void> {
-    if (this.model.question !== undefined) return;
+    if (!this.playing) return;
     await this.presentAndSync(await this.undoMove.execute({}));
   }
 
   // Plays the last undone move again through `RedoMove` (#178).
   async onRedo(): Promise<void> {
-    if (this.model.question !== undefined) return;
+    if (!this.playing) return;
     await this.presentAndSync(await this.redoMove.execute({}));
   }
 
-  // Shows the question about the saved game over the board that has not started.
-  private ask(): void {
+  private askToContinue(): void {
+    this.ask('play.saved.question', 'play.saved.continue');
+  }
+
+  private askAfterAFailedRead(): void {
+    this.ask('play.saved.unread', 'play.saved.retry');
+  }
+
+  // Shows a question about the saved game over the board that has not started.
+  private ask(title: TextKey, answer: TextKey): void {
     this.model = {
       ...this.model,
       question: {
-        title: this.texts['play.saved.question'],
-        continue: this.texts['play.saved.continue'],
+        title: this.texts[title],
+        continue: this.texts[answer],
         newGame: this.texts['play.saved.new-game'],
       },
     };
@@ -374,6 +397,13 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   private errorText(error: UseCaseError): string {
     return this.texts[ERROR_TEXTS[error.code]];
   }
+}
+
+// Whether the saved game stays unknown after `result`. Only `load-failed` says that the record
+// was read and cannot be continued (SAV-11). After any other failure the record can be good, so
+// no step replaces it without the player (SAV-15).
+function isUnread(result: Result<unknown>): boolean {
+  return !result.ok && result.error.code !== FailureCode.loadFailed;
 }
 
 // The request that names the level `levelId`, or no level.

@@ -52,6 +52,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'redo-failed': 'result.error',
   'save-failed': 'result.error.save',
   'load-failed': 'result.error',
+  'read-failed': 'result.error',
   'list-failed': 'result.error',
   'level-locked': 'result.error',
   'username-taken': 'result.error',

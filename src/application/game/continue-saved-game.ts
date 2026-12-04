@@ -27,10 +27,12 @@ export type ContinueSavedGameRequest = Readonly<Record<string, never>>;
 // spaces and, when the game counts them, the moves. A changed rule or draw gives other values.
 // The record of a timed game holds a time, and the record of another game holds none.
 // A continued game never offers to continue past a target: only a new move offers it (MER-13).
-// A record that cannot be continued gives `load-failed`: no record, a record that cannot be read
-// or understood, a level copy that the builder refuses, an action that the game refuses, or a
+// A record that cannot be continued gives `load-failed`: no record, a record that cannot be
+// understood, a level copy that the builder refuses, an action that the game refuses, or a
 // check value that differs. The running game then stays as it was, and the screen starts a new
 // game (SAV-11). The record stays, so the score rule of #529 keeps its pending score (SAV-08).
+// An owner or a record that cannot be read gives `read-failed`. The screen then starts no game,
+// so the record stays as it is (SAV-15, #620).
 // No exception leaves `execute()` (decision 28).
 export class ContinueSavedGame<
   TCell,
@@ -47,10 +49,16 @@ export class ContinueSavedGame<
   async execute(
     _request: ContinueSavedGameRequest,
   ): Promise<Result<MoveResult<TCell, TCoord, ViewOf<TState>>>> {
+    let owner, record;
     try {
-      const owner = await this.progress.owner();
-      const play = await this.savedGame.savedPlayOf(owner);
-      if (play === undefined) throw new RangeError('No saved game waits.');
+      owner = await this.progress.owner();
+      record = await this.savedGame.savedPlayOf(owner);
+    } catch (thrown) {
+      return Result.failure(caughtError(FailureCode.readFailed, thrown));
+    }
+    try {
+      if (record === undefined) throw new RangeError('No saved game waits.');
+      const play = record();
       const { level, elapsedTime } = play;
       const factory = this.factories.factoryFor(level);
       const engine = factory.createGame(play.draw);
