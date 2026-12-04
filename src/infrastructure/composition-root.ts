@@ -23,13 +23,14 @@ import type { MoveCodec } from '../adapters/move-codec';
 import type { KeyValueStore } from '../adapters/key-value-store';
 import { LocalAchievementCounterRepository } from '../adapters/local-achievement-counter-repository';
 import { LocalProgressRepository } from '../adapters/local-progress-repository';
+import { LocalSettingsStore } from '../adapters/local-settings-store';
 import { LevelGameFactories } from '../adapters/level-game-factories';
 import { LeaderboardPresenter, type LeaderboardBoards } from '../adapters/leaderboard-presenter';
 import { LevelSelectorPresenter } from '../adapters/level-selector-presenter';
 import { ResultPresenter } from '../adapters/result-presenter';
 import type { SecretStore } from '../adapters/secret-store';
 import { SessionManager } from '../adapters/session-manager';
-import { DEFAULT_LANGUAGE, textCatalog, type Texts } from '../adapters/texts/text-catalog';
+import { languageOf, textCatalog, type Texts } from '../adapters/texts/text-catalog';
 import { CountMoveEvent } from '../application/achievements/count-move-event';
 import { ApplyMove, type ApplyMoveRequest } from '../application/game/apply-move';
 import type { AnonymousMerge } from '../application/ports/anonymous-progress';
@@ -88,6 +89,10 @@ import {
 } from '../application/game/finish-game';
 import type { SignedIn, SignInSync } from '../application/account/signed-in';
 import { StartGame, type StartGameRequest } from '../application/game/start-game';
+import { Settings } from '../application/ports/settings';
+import type { SettingsStore } from '../application/ports/settings-store';
+import { LoadSettings } from '../application/settings/load-settings';
+import { UpdateSettings } from '../application/settings/update-settings';
 import { UndoMove, type UndoMoveRequest } from '../application/game/undo-move';
 import type { UseCase } from '../application/use-case';
 import { wrapInAspects } from '../application/aspects/use-case-aspect';
@@ -242,7 +247,13 @@ interface AccountUseCases {
 // `SessionManager` it builds `GetGlobalLeaderboard` and `GetLevelLeaderboard` once, each through
 // `decorate()` with a `SessionAspect` that requires the session. `leaderboardPresenter()` gives a new `LeaderboardPresenter` over both. A root that
 // lacks one of the two drivers throws a `RangeError` from `leaderboardPresenter()`.
-// The screens show the default language until the player can choose one (#163).
+// The settings (#163, APP-FR-11): with a local store, the root builds one `LocalSettingsStore` over
+// it, and `LoadSettings` and `UpdateSettings` once, each through `decorate()`. `loadSettings()`
+// reads the saved settings, and the provider waits for it before the first screen. The root keeps
+// the settings in use: the saved ones, and then each change that `UpdateSettings` saves. It gives
+// the texts of their language to each presenter and to each game session that it creates.
+// `homePresenter()` also gives the language control. A root with no local store keeps
+// `Settings.initial` and gives no language control.
 export class CompositionRoot implements ScreenServices {
   private readonly games: ReadonlyMap<TopologyId, GameRegistry>;
   private readonly boards: ReadonlyMap<TopologyId, BoardFigure<unknown>>;
@@ -257,7 +268,8 @@ export class CompositionRoot implements ScreenServices {
   private readonly wired = new Map<RegisteredGame, GameUseCases>();
   private readonly achievements: UseCase<ListAchievementsRequest, AchievementSummary[]> | undefined;
   private readonly levelList: UseCase<ListLevelsRequest, LevelList> | undefined;
-  private readonly texts: Texts = textCatalog[DEFAULT_LANGUAGE];
+  private settings: Settings = Settings.initial;
+  private readonly settingsUseCases: SettingsUseCases | undefined;
   private readonly progressLoad:
     | UseCase<LoadProgressRequest, ProgressSummary | undefined>
     | undefined;
@@ -292,6 +304,10 @@ export class CompositionRoot implements ScreenServices {
       );
     }
     this.events = events;
+    this.settingsUseCases =
+      drivers.store === undefined
+        ? undefined
+        : this.settingsOver(new LocalSettingsStore(drivers.store));
     this.levels = levelRepositoryOf(drivers.api);
     const sessions =
       drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
@@ -350,6 +366,13 @@ export class CompositionRoot implements ScreenServices {
         : leaderboardUseCases(new ApiLeaderboardGateway(drivers.api, mapper), sessions, (u, n, a) =>
             this.decorate(u, n, a),
           );
+  }
+
+  // Reads the saved settings of the device through `LoadSettings` (#163). The provider calls it
+  // once, before the first screen. A root with no local store reads nothing.
+  async loadSettings(): Promise<void> {
+    const result = await this.settingsUseCases?.load.execute();
+    if (result?.ok) this.settings = result.value;
   }
 
   // The board figures that the player can choose, in the order of the figure selector (#171).
@@ -439,12 +462,16 @@ export class CompositionRoot implements ScreenServices {
   // figure, the board figures of the root and the one `LoadProgress` of the root, which it calls
   // when the map opens (#519). A root with no local store gives it no `LoadProgress`, so the
   // home screen still opens and the map shows no record.
+  // It also holds the settings in use and `UpdateSettings` for the language control (#163).
   homePresenter(figure: TopologyId = TopologyId.hex): HomePresenter {
     return new HomePresenter(
       this.registry(figure).gameIds(),
       this.figures(),
       this.texts,
       this.progressLoad,
+      this.settingsUseCases === undefined
+        ? undefined
+        : { settings: this.settings, updateSettings: this.settingsUseCases.update },
     );
   }
 
@@ -568,6 +595,27 @@ export class CompositionRoot implements ScreenServices {
     );
   }
 
+  // The texts of the language of the settings in use (#163).
+  private get texts(): Texts {
+    return textCatalog[languageOf(this.settings)];
+  }
+
+  // `LoadSettings` and `UpdateSettings` over `store`, each through `decorate()` (#163).
+  // A change that `UpdateSettings` saves is in use from then on.
+  private settingsOver(store: SettingsStore): SettingsUseCases {
+    const update = this.decorate(new UpdateSettings(store), 'UpdateSettings');
+    return {
+      load: this.decorate(new LoadSettings(store), 'LoadSettings'),
+      update: {
+        execute: async (request) => {
+          const result = await update.execute(request);
+          if (result.ok) this.settings = result.value;
+          return result;
+        },
+      },
+    };
+  }
+
   // The id of each registered game of every board figure, once each, in the order of the figures.
   // The progress of a game is one for every figure, so the sync takes each game once.
   private allGameIds(): GameId[] {
@@ -596,6 +644,12 @@ export class CompositionRoot implements ScreenServices {
       ...aspects,
     ]);
   }
+}
+
+// The use cases of the settings, each inside its aspects (#163).
+interface SettingsUseCases {
+  readonly load: UseCase<void, Settings>;
+  readonly update: UseCase<Settings, Settings>;
 }
 
 // Builds one aspect around the use case that it gets.

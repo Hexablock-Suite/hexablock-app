@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FigureSelector } from '../src/infrastructure/ui/figure-selector';
 import { FigureStone } from '../src/infrastructure/ui/figure-stone';
+import { LanguageSelector } from '../src/infrastructure/ui/language-selector';
 import { Scenery } from '../src/infrastructure/ui/scenery';
 import {
   WORLD_TONE_COUNT,
@@ -17,7 +18,7 @@ import {
   space,
   worldTone,
 } from '../src/infrastructure/ui/theme';
-import { useFigureShapes, useHomePresenter } from '../src/infrastructure/ui/use-home-presenter';
+import { useFigureShapes, useHomeScreen } from '../src/infrastructure/ui/use-home-presenter';
 import { LipButton } from '../src/infrastructure/ui/wood';
 
 // The longer side of one decorative stone.
@@ -27,74 +28,83 @@ const STONE = 58;
 // the game selector map on its own route (S3-11 in #151, a proposal that waits for the team).
 // A side button below the play button opens the achievements screen (#188), and another one
 // opens the account screen (#45).
-// The settings stay on this screen: the language (#163) joins the board figure (#171).
+// The settings stay on this screen: the board figure (#171) and the language (#163).
+// A choice of a language saves it, and the screen redraws with its texts.
+// The content scrolls on a short screen, so every button stays in reach (#163).
 // The player chooses the figure in the figure selector, and the hexagon, the first figure,
 // is chosen when the screen opens. The play button passes the text of the chosen figure
 // to the map, so the map lists the games of that figure.
 // The decorative stones take the shape of the chosen figure (#297, APP-FR-16).
 // Every visible text comes from the text catalog through the presenter (APP-FR-11).
 export default function HomeScreen() {
-  const view = useHomePresenter().home();
+  const { view, chooseLanguage } = useHomeScreen();
   const [figure, setFigure] = useState(view.figures[0]?.id ?? '');
   const stone = useFigureShapes()(figure, STONE);
   const insets = useSafeAreaInsets();
   return (
-    <View
-      style={[
-        styles.screen,
-        { paddingTop: insets.top + space.xxxl, paddingBottom: insets.bottom + space.xxxl },
-      ]}
-    >
+    <View style={styles.screen}>
       <StatusBar style="dark" />
       <Scenery />
-      <View
-        accessible
-        accessibilityRole="header"
-        accessibilityLabel={view.title}
-        style={styles.logo}
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + space.xxxl, paddingBottom: insets.bottom + space.xxxl },
+        ]}
       >
-        <View style={styles.plaque}>
-          <Text style={styles.brand} numberOfLines={1} adjustsFontSizeToFit>
-            {view.brand}
-          </Text>
-        </View>
-        <View style={styles.ribbon}>
-          <Text style={styles.suite}>{view.suite}</Text>
-        </View>
-      </View>
-      <View
-        style={styles.stones}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        {Array.from({ length: WORLD_TONE_COUNT }, (_, position) => (
-          <View
-            key={position}
-            style={[position > 0 && styles.nextStone, position % 2 === 1 && styles.raised]}
-          >
-            <FigureStone shape={stone} colors={worldTone(position)} />
+        <View
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={view.title}
+          style={styles.logo}
+        >
+          <View style={styles.plaque}>
+            <Text style={styles.brand} numberOfLines={1} adjustsFontSizeToFit>
+              {view.brand}
+            </Text>
           </View>
-        ))}
-      </View>
-      <View style={styles.controls}>
-        <FigureSelector
-          label={view.figure}
-          figures={view.figures}
-          chosen={figure}
-          onChoose={setFigure}
-        />
-        <LipButton
-          label={view.play}
-          look="sun"
-          onPress={() => router.push({ pathname: '/map', params: { figure } })}
-        />
-        <LipButton
-          label={view.achievements}
-          look="panel"
-          onPress={() => router.push('/achievements')}
-        />
-        <LipButton label={view.account} look="panel" onPress={() => router.push('/account')} />
-      </View>
+          <View style={styles.ribbon}>
+            <Text style={styles.suite}>{view.suite}</Text>
+          </View>
+        </View>
+        <View
+          style={styles.stones}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          {Array.from({ length: WORLD_TONE_COUNT }, (_, position) => (
+            <View
+              key={position}
+              style={[position > 0 && styles.nextStone, position % 2 === 1 && styles.raised]}
+            >
+              <FigureStone shape={stone} colors={worldTone(position)} />
+            </View>
+          ))}
+        </View>
+        <View style={styles.controls}>
+          <FigureSelector
+            label={view.figure}
+            figures={view.figures}
+            chosen={figure}
+            onChoose={setFigure}
+          />
+          <LanguageSelector
+            label={view.language}
+            languages={view.languages}
+            onChoose={chooseLanguage}
+          />
+          <LipButton
+            label={view.play}
+            look="sun"
+            onPress={() => router.push({ pathname: '/map', params: { figure } })}
+          />
+          <LipButton
+            label={view.achievements}
+            look="panel"
+            onPress={() => router.push('/achievements')}
+          />
+          <LipButton label={view.account} look="panel" onPress={() => router.push('/account')} />
+        </View>
+      </ScrollView>
     </View>
   );
 }
@@ -102,10 +112,15 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    backgroundColor: palette.sky,
+  },
+  // The content fills a tall screen, and it scrolls on a screen that is too short for it.
+  content: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: space.lg,
     paddingHorizontal: space.lg,
-    backgroundColor: palette.sky,
   },
   logo: {
     alignItems: 'center',
