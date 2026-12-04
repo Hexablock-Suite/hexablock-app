@@ -1,12 +1,9 @@
 import { FinishGame, type PlayedGame } from '../../../../src/application/game/finish-game';
-import type { LevelList } from '../../../../src/application/levels/level-summary';
-import type { ListLevelsRequest } from '../../../../src/application/levels/list-levels';
 import type { AnonymousProgress } from '../../../../src/application/ports/anonymous-progress';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import type { ProgressGateway } from '../../../../src/application/ports/progress-gateway';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
 import type { SessionStore } from '../../../../src/application/ports/session-store';
-import type { SyncProgressRequest } from '../../../../src/application/progress/sync-progress';
 import type { UseCase } from '../../../../src/application/use-case';
 import type { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import type { LevelId } from '../../../../src/domain/progress/level-id';
@@ -19,19 +16,6 @@ import {
 } from './progress-wiring';
 
 // The one place of test/ that constructs `FinishGame` (issue #495).
-
-// The collaborators of `FinishGame`.
-export interface FinishGameCollaborators {
-  readonly game: PlayedGame;
-  readonly saveProgress: UseCase<GameResult, void>;
-  readonly listLevels: UseCase<ListLevelsRequest, LevelList>;
-  readonly syncProgress?: UseCase<SyncProgressRequest, void>;
-}
-
-export function finishGameWith(parts: FinishGameCollaborators): FinishGame {
-  const { game, saveProgress, listLevels, syncProgress } = parts;
-  return new FinishGame(game, saveProgress, listLevels, syncProgress);
-}
 
 export interface FinishGameParts {
   readonly game: PlayedGame;
@@ -57,16 +41,15 @@ export function finishGameOver(parts: FinishGameParts) {
     if (definition === undefined) throw new RangeError('The game has no level with this id.');
     return parts.levelModelOf(definition);
   };
-  const finishGame = finishGameWith({
+  const saveProgress: UseCase<GameResult, void> = {
+    execute: async (result) =>
+      saveProgressOver(progress, await modelOf(result.levelOfPlay()), game.gameId).execute(result),
+  };
+  const finishGame = new FinishGame(
     game,
-    saveProgress: {
-      execute: async (result) =>
-        saveProgressOver(progress, await modelOf(result.levelOfPlay()), game.gameId).execute(
-          result,
-        ),
-    },
+    saveProgress,
     listLevels,
-    syncProgress: wrappedSyncProgressOver({ sessions, progress, gateway }),
-  });
+    wrappedSyncProgressOver({ sessions, progress, gateway }),
+  );
   return { finishGame, listLevels, loadProgress: loadProgressOver(progress) };
 }

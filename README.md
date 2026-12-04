@@ -827,11 +827,11 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; C
 
 | Project    | Folders                                                                                             | Files | Tests | Script               |
 | ---------- | --------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 91    | 831   | `pnpm test:behavior` |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 87    | 817   | `pnpm test:behavior` |
 | `gates`    | `test/gates/`, `test/docs/`                                                                         | 9     | 91    | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 2     | 17    | none                 |
 
-The counts are from the tree of #582, on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 939 tests, one of them skipped. The two app projects hold 100 files and 922 tests. #580 deleted the gate and document tests that no rule level asks for, #496 deleted the domain and application tests of inner parts, #581 deleted the adapter, driver and presenter tests that no rule level asks for, and #582 deleted every interface test. Update the table when a change adds or deletes tests.
+The counts are from the tree of #582 with #583, on 2026-12-03: each `test:*` script prints the count of its project, and `pnpm test` prints 925 tests, one of them skipped. The two app projects hold 96 files and 908 tests. #580 deleted the gate and document tests that no rule level asks for, #496 deleted the domain and application tests of inner parts, #581 deleted the adapter, driver and presenter tests that no rule level asks for, #582 deleted every interface test, and #583 deleted the retained tests of the rules that moved to a use case. Update the table when a change adds or deletes tests.
 
 The repository has no interface test: no test renders a screen or a component, and none walks the navigation. Statement §3.6 lists that category. The repository owner decided on 2026-12-03 that the class of 2026-11-27 (no interface tests) takes priority over it (APP-NFR-16).
 
