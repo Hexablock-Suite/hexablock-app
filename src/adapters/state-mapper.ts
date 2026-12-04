@@ -1,3 +1,6 @@
+import type { GameEvent } from '../domain/engine/events/game-events';
+import type { TextKey } from './texts/text-catalog';
+
 // Strategy (D3, classes.md decision 14, issue #170): turns the plain response of one game
 // into the data of its screen. `GamePresenter` holds one mapper and never names a variant.
 // The mapper repeats no rule: each value that it maps is a value that the state already computed.
@@ -13,4 +16,7 @@ export interface StateMapper<TCell, TView, TCellView, TPayloadView> {
   freeView(): TCellView;
   // The view of the variant payload of the response (#158).
   toPayload(payload: TView): TPayloadView;
+  // The key of the text of the message of a move, from the events of its turn, or `undefined`
+  // when the move has no message (#189). A game with no move message leaves the method out.
+  messageOf?(events: readonly GameEvent[]): TextKey | undefined;
 }

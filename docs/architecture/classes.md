@@ -562,6 +562,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 14. **State mappers, cell renderers and move controls.**
     `StateMapper<TCell, TView, TCellView, TPayloadView>` in layer 3, `src/adapters/state-mapper.ts`, turns the plain response into the data of the screen (decision 29, #170).
     `toView(cell)` gives the view of a space that a cell occupies, `freeView()` gives the view of a free space, and `toPayload(payload)` gives the view of the `payload`.
+    The optional `messageOf(events)` gives the key of the text of a move message from the events of the turn in `MoveResult.events`, or nothing: `LinesStateMapper` gives the combo of a placement of two lines or more (#189), and the other games leave it out.
     The mapper repeats no rule: each payload field is a value that the variant state already computed.
     The payload is a closed view, so `toPayload()` receives its data through `deliverTo(receiver)` (decision 7, #245).
     `GamePresenter` holds one mapper and builds `GameViewModel` (decision 55).
@@ -1260,7 +1261,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The `hasUndo` flag says whether the variant has undo at all, because a false `canUndo` cannot separate «no undo» from «undo used».
     `MoveResult.events` exists only in the answer of an accepted `ApplyMove`: the events of that turn, in the order of the engine, the same events that the publisher got (#189).
     `StartGame`, `UndoMove` and `RedoMove` carry none, and a rejected move is a failure, which carries no event.
-    No use case opens an event: the `StateMapper` of a game reads one with `deliverTo()`.
+    No use case opens an event: the `StateMapper` of a game reads one with `deliverTo()`, as `LinesStateMapper` reads the count of a `LinesCleared` event for the combo message.
     #293 reuses the field for the animations of a move.
     `MoveResult.offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
     `ApplyMove` takes an optional `ContinueOffer<TSnapshot>` port with one query, `isDueIn(photo)`, and the default is never due.
