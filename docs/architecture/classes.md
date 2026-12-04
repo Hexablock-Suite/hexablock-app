@@ -1880,7 +1880,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The map attaches as the `GameSelectorView` of the presenter with `attach(view)`, sees the map at once and again when the loads end, and detaches with `detach()`.
     `useGameSelector(figure)` in `src/infrastructure/ui/use-home-presenter.ts` keeps the presenter that the root builds in React state, and no other state (#411).
     The route gives the map a new key for each figure, so a new figure gets a new presenter.
-    The game selector is a map screen on its own route after the home screen: `GameSelectorScreen` in `app/map.tsx` (S3-11 in #151, «Propuesta, pendiente del equipo»; #184 asks the professor whether it counts as a screen).
+    The game selector is a map screen on its own route after the home screen: `GameSelectorScreen` in `app/map.tsx` (S3-11 in #151, «Propuesta, pendiente del equipo»; C11 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md) asks the professor whether it counts as that screen, #184 and #632).
     The settings stay on the home screen: the language is there since #163, and the board figure since #171.
     `HomePresenter` also takes the `TopologyId` of each figure of `CompositionRoot.figures()`, and `HomeViewModel` gains the label `figure` and one `FigureChoice` for each figure, in the order of the root.
     A `FigureChoice` holds the text of the `TopologyId` as `id` and the name of the figure from the catalog key `figure.<id>`.
