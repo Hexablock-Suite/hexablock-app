@@ -2370,6 +2370,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It gives each `LevelSelectorViewModel` to its view with `attach(view)`, `detach()`, `viewModel()` and `onOpen()`.
     The view model holds the title, the label of the back button, one `LevelChoice` per level in the order of the list, and an optional loading text, text of no levels and error text.
     A `LevelChoice` holds the text of the `LevelId`, the name of the level from its place in the list, such as «Nivel 2», the text of its status, `completed`, `playable` and, only for a completed level, the stars as one text, such as «Estrellas 2».
+    Since #482 a `LevelChoice` of the list also holds `levelNumber`, the number that its name shows, and the screen opens the leaderboard of the level with it.
     The presenter reads the `LevelStatus` that `ListLevels` gives and compares it with `equals()`, so it holds no copy of the rule of `LevelStatus.ofFigure()` (decision 58, #524).
     A completed level and an open level are playable, and a locked level is not.
     A `LevelChoice` also holds `leaderboard`, the label of the button of the leaderboard of the level (#47), only when its `LevelSummary` offers that leaderboard.
@@ -2602,7 +2603,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The view model holds the title, the label of the back button, one `LeaderboardRowView` per row (the rank as text, the username cut to 16 characters, and the record as one text, such as «3 estrellas · 12 movimientos · 0:45»), and an optional loading text, text of an empty board, error text and label of the sign-in button.
     Its `Record<FailureCode, TextKey>` asks the player to sign in for `sign-in-required` and `session-expired`, and only then the view model has `signIn`.
     The texts live under `leaderboard.<part>` in the catalog.
-    `useLeaderboard(gameId, levelId)` keeps the presenter for the life of the screen, and `CompositionRoot.leaderboardPresenter(gameId, levelId?)` builds it over the two use cases, which the root builds once through `decorate()` over the one `SessionManager` and one `ApiLeaderboardGateway` with the one `ApiDtoMapper`.
+    `useLeaderboard(gameId, levelId, levelNumber)` keeps the presenter for the life of the screen, and `CompositionRoot.leaderboardPresenter(gameId, levelId?, levelNumber?)` builds it over the two use cases, which the root builds once through `decorate()` over the one `SessionManager` and one `ApiLeaderboardGateway` with the one `ApiDtoMapper`.
+    Since #482 the title of the board of a level names the level by its number on the level selector: the selector passes the number that it shows in the route parameter `levelNumber`, so the player sees the number that they chose and no second list is read.
+    With no positive whole number the title is the catalog text alone, and it never shows the level id.
     Since #478 the hook calls `onOpen()` each time the screen gains the focus, with `useFocusEffect` of Expo Router, and `onOpen()` shows the loading state before it asks for the board, so a player who comes back from the sign-in sees the rows.
     `attach()` and `detach()` stay tied to the life of the screen.
     A root with no transport or no secure storage throws a `RangeError`.

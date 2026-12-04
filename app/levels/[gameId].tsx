@@ -40,7 +40,9 @@ const LOCKED_STONE: WorldTone = { tone: palette.trim, wash: palette.panel };
 // figure. It shows the name of the game and each level of the game on that figure as completed,
 // open or locked, with the stars of a completed level. A press on a level that is not locked
 // opens the game route with the id of the level, and a locked level does not start.
-// A completed level also shows a button that opens the leaderboard of that level (#47).
+// A completed level also shows a button that opens the leaderboard of that level (#47). The
+// route of that board gets the number that the row shows, so both screens name the level alike
+// (#482).
 // After the levels, a section with its own header lists each unavailable level of the game (#307):
 // the backend keeps the level, but the level breaks a rule. Its row names the level by its id,
 // says that it is not available and is disabled, as a locked row is. It has no leaderboard button.
@@ -136,7 +138,12 @@ function LevelSelector({
                 onBoard={() =>
                   router.push({
                     pathname: '/leaderboard/[gameId]',
-                    params: { gameId: game.id, figure: figure.param, levelId: level.id },
+                    params: {
+                      gameId: game.id,
+                      figure: figure.param,
+                      levelId: level.id,
+                      levelNumber: level.levelNumber,
+                    },
                   })
                 }
               />
