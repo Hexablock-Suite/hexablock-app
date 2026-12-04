@@ -284,6 +284,43 @@ describe('a session read that fails for a signed-in player (SAV-15)', () => {
   });
 });
 
+// Kept session texts that the app cannot read: not JSON, a version that it does not read, and the
+// wrong shape.
+const UNREADABLE_SESSIONS = [
+  ['not JSON', 'not json'],
+  ['an unknown version', JSON.stringify({ version: 9, userId: 'ada' })],
+  ['the wrong shape', '[]'],
+] as const;
+
+describe('a kept session that the app cannot read (SAV-15)', () => {
+  it.each(UNREADABLE_SESSIONS)(
+    'should_continue_the_anonymous_saved_game_when_the_kept_session_cannot_be_parsed',
+    async (_kind, text) => {
+      const api = new ContinueSavedGameTestingApi().givenTheKeptSessionText(text);
+      await api.whenTheGameStarts();
+      await api.whenAMoveIsPlayed();
+      await api.whenTheAppRestarts();
+
+      await api.whenTheGameScreenOpens();
+
+      api.thenTheScreenAsksTheUsualQuestion();
+      await api.whenThePlayerContinuesOnTheScreen();
+      api.thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+    },
+  );
+
+  it.each(UNREADABLE_SESSIONS)(
+    'should_show_a_board_with_no_question_when_the_kept_session_cannot_be_parsed',
+    async (_kind, text) => {
+      const api = new ContinueSavedGameTestingApi().givenTheKeptSessionText(text);
+
+      await api.whenTheGameScreenOpens();
+
+      api.thenTheScreenAsksToContinue(false).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+    },
+  );
+});
+
 // Hexa Fit on a running level that the next screen finds saved: the record holds two placed
 // pieces and one of them undone, so the running game can move, undo and redo.
 async function fitWithAHistory() {

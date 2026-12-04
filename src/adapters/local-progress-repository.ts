@@ -47,8 +47,11 @@ interface SavedProgress {
 // `owner()` reads the owner from `sessions`: the last signed-in user, kept apart from the token,
 // so a refused token keeps the owner. An owner that cannot be read, and a repository with no
 // `sessions`, give the anonymous owner. Every other call takes the owner that the use case read.
-// `readableOwner()` rejects instead when the owner cannot be read. The search and the continue of
-// a saved game read it, so a failed read never passes for the anonymous player (SAV-15, #620).
+// `readableOwner()` rejects instead when the read of the secure storage fails, because the next read
+// can work. The search and the continue of a saved game read it, so a failed read never passes for
+// the anonymous player (SAV-15, #620). A kept session that `SessionManager` cannot parse throws a
+// `SyntaxError` or a `RangeError`. No later read can parse it, so `readableOwner()` gives the
+// anonymous owner for it, as `owner()` does.
 // `update()` runs load, change and save in one queue per key, so two changes of one progress never
 // overlap and no change is lost (#46, judgment-day round 1).
 // It also implements `AnonymousProgress`, the second role of the one repository of the progress:
@@ -78,7 +81,7 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
   }
 
   async readableOwner(): Promise<ProgressOwner> {
-    return ownerOf(await this.sessions?.owner());
+    return ownerOf(await this.sessions?.owner().catch(unlessUnparsed));
   }
 
   async load(owner: ProgressOwner, gameId: GameId): Promise<GameProgress | undefined> {
@@ -152,6 +155,13 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
 // The owner of the user id `userId`, or the anonymous owner with none.
 function ownerOf(userId: string | undefined): ProgressOwner {
   return userId === undefined ? ProgressOwner.anonymous : ProgressOwner.of(userId);
+}
+
+// No owner for a kept session that cannot be parsed: a `SyntaxError` or a `RangeError` of
+// `SessionManager`. Any other failure, such as a failed read of the secure storage, rejects again.
+function unlessUnparsed(error: unknown): undefined {
+  if (error instanceof SyntaxError || error instanceof RangeError) return undefined;
+  throw error;
 }
 
 // The key of the progress of the game `gameId` of `owner`.

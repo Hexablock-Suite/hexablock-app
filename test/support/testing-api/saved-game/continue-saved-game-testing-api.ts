@@ -55,6 +55,11 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this.arrange(() => this.secrets.haveNoStorage());
   }
 
+  // The secure storage keeps `text` as the session: a text that the app cannot read as a session.
+  givenTheKeptSessionText(text: string): this {
+    return this.arrange(() => this.secrets.set('session', text));
+  }
+
   // --- When
 
   // The next read of the kept session fails, and the read after it works.

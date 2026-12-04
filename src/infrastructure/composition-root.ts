@@ -711,7 +711,7 @@ interface LevelLock {
 
 // The drivers of the saved game of a game (#529), with the move codec of the registered game
 // (#530) and whether the game has levels (#531). `readableOwner` gives the owner to the search
-// and the continue of the saved game, and rejects when it cannot be read (#620).
+// and the continue of the saved game, and rejects when the read of the secure storage fails (#620).
 interface SavedGameDrivers {
   readonly readableOwner: Pick<ProgressRepository, 'owner'>;
   readonly store: KeyValueStore;
