@@ -548,13 +548,14 @@ export class CompositionRoot implements ScreenServices {
   // (#170, #171, #411). Its `GamePresenter` takes the four game use cases of `gameUseCases()`,
   // so two sessions of one game on one figure share its running game. It also takes the state
   // mapper and the move mapper (#405) of the registry entry. The session also holds the screen
-  // parts of the registry entry. Its `ResultPresenter` hears the end of each game of the
+  // parts of the registry entry. The `GamePresenter` also takes `PauseGame` and `ResumeGame` of
+  // the game for the pause sign (#295). Its `ResultPresenter` hears the end of each game of the
   // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). An id that the registry
   // of the figure does not hold throws a RangeError.
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
     const { screen } = this.registry(figure).gameOf(gameId);
     const game = this.gameUseCases(gameId, figure);
-    const { startGame, applyMove, undoMove, redoMove } = game;
+    const { startGame, applyMove, undoMove, redoMove, pauseGame, resumeGame } = game;
     const savedGame = savedGameUseCasesOf(game);
     const result = new ResultPresenter(this.finishGame(gameId, figure, game), this.texts);
     return {
@@ -568,6 +569,7 @@ export class CompositionRoot implements ScreenServices {
         this.texts,
         result,
         savedGame,
+        { pauseGame, resumeGame },
       ),
       result,
       renderer: screen.renderer,

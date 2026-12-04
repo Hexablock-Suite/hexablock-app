@@ -12,6 +12,7 @@ import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { ContinueQuestion } from './continue-question';
 import type { MoveControls } from './move-controls';
+import { PauseSign } from './pause-sign';
 import { Scenery } from './scenery';
 import { column, CONTENT_WIDTH, lip, palette, radius, serif, shadow, space } from './theme';
 import { LipButton, WoodSign } from './wood';
@@ -65,6 +66,9 @@ export interface GameStageProps<TCellView> {
 // It opens the game of the presenter, with the level of `levelId` when the route names one (#173).
 // With a saved game, the view model holds a question, and `ContinueQuestion` shows it over the
 // stage. The player continues the saved game, starts a new one or goes back to the map (#530).
+// While a game is in play, a pause button sits next to the map button, and `PauseSign` shows the
+// pause sign of the view model over the stage: continue, restart and the way back to the map
+// (#295). The stage gives the answers to `onResume()`, `onRestart()` and `onBack`.
 // When the stage closes and when the app goes to the background, it calls
 // `GamePresenter.onKeep()`, which writes the saved game again with the time of that moment
 // (SAV-13, #531). Only layer 4 reads the app state of the platform.
@@ -109,6 +113,13 @@ export function GameStage<TCellView>({
       <View style={styles.column}>
         <View style={styles.top}>
           <LipButton label={view.back} look="panel" onPress={onBack} />
+          {view.pause === undefined ? null : (
+            <LipButton
+              label={view.pause.label}
+              look="panel"
+              onPress={() => void presenter.onPause()}
+            />
+          )}
         </View>
         <WoodSign style={styles.titleSign}>
           <Text accessibilityRole="header" style={styles.title}>
@@ -184,6 +195,15 @@ export function GameStage<TCellView>({
           onLeave={onBack}
         />
       )}
+      {view.pauseSign === undefined ? null : (
+        <PauseSign
+          sign={view.pauseSign}
+          back={view.back}
+          onResume={() => void presenter.onResume()}
+          onRestart={() => void presenter.onRestart()}
+          onLeave={onBack}
+        />
+      )}
     </View>
   );
 }
@@ -224,7 +244,10 @@ const styles = StyleSheet.create({
     ...column,
     flex: 1,
   },
+  // The map button on the left and the pause button on the right (#295).
   top: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
   titleSign: {

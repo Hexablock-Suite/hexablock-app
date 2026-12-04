@@ -308,6 +308,8 @@ MoveMapper and the four move mappers of #405 stand in their own group of layer 3
 
 ![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game and since #531 writes it again, GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3, where ResultPresenter keeps the UseCase port of FinishGame](classes/views/ad-1-presenter.png)
 
+Since #295 `GamePresenter` also keeps `PauseUseCases`, the ports of `PauseGame` and `ResumeGame`, and `GameStage` renders `PauseSign` over the stage while the view model holds `pauseSign`. The image does not draw them yet, and decision 55 describes them.
+
 ### View 4.2: repositories
 
 ![Repositories: LocalProgressRepository in layer 3 implements the ProgressRepository and AnonymousProgress ports of layer 2 over KeyValueStore with owner(), load(), update() and mergeAnonymousInto(), keeps SessionStore for the owner of the key and keeps one queue per key;
@@ -2063,6 +2065,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     An undo or a redo that finds no move left, after a quick second tap, has its own text, so the screen does not show the general error.
     Since #175 `GameViewModel.time` holds the time of play of a timed game in minutes and seconds, such as `1:05`, with its label: the presenter reads `MoveResult.elapsedMs`, which `moveResultOf()` takes from `GameEngine.elapsedTime()` of the root, so the screen reads no clock and never sees the `LevelTimer`.
     An untimed game has no `time`.
+    Since #295 the presenter also keeps `PauseGame` and `ResumeGame` behind the `UseCase` port, in `PauseUseCases`: while a game of its screen is in play, the view model holds `pause`, the label of the pause button, and `onPause()` opens `pauseSign` after a successful `PauseGame`.
+    `onResume()` calls `ResumeGame` and closes the sign, `onRestart()` starts a new game of the opened level as «new game» does, and «exit» is the map button, so the screen keeps the saved game when it closes.
+    While the sign is open, `onMove()`, `onUndo()` and `onRedo()` do nothing, because a key of the web can still send a move; the engine refuses it too (GEN-09).
+    A failed pause or resume shows the general text and keeps the sign as it was.
     `GameStage` in `src/infrastructure/ui/game-stage.tsx` is the view.
     It keeps the presenter, the cell renderer, the move controls and the figure layout that it receives as props, starts the game when it opens, and shows `BoardView`, the score, the time of a timed game, the outcome and the move controls of the game with the scene, the wood signs and the buttons of the home screen.
     `fittedCellSize()` in `src/adapters/board/board-fit.ts` gives the widest cell, up to 48 points, at which the board fits the width of the screen: it reads only the layout, so it fits every figure.
