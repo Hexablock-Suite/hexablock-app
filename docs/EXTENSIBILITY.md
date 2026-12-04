@@ -71,34 +71,62 @@ If Hexa Fill keeps levels on the backend, the backend adds a section for it in t
 
 ## The three jury variations
 
-In the defense the jury proposes «un nuevo tamaño de tablero, una política de puntuación distinta o una nueva forma de pieza» (§3.1). Each variation below names its real file. No variation edits a file of `src/domain/engine/`, of `src/application/` or of another variant (APP-NFR-06). A comment of an engine file is part of the engine too. View 2 of the [extensibility diagram](architecture/extensibility.md) draws the same places. A variation of Hexa Lines or Hexa Merge changes how a saved game replays, so it also raises the record version in [`src/adapters/saved-game-record.ts`](../src/adapters/saved-game-record.ts) and updates the fixture record of the variant in `test/fixtures/saved-games/` (#530).
+In the defense the jury proposes «un nuevo tamaño de tablero, una política de puntuación distinta o una nueva forma de pieza» (§3.1). Each variation below names its real file. No variation edits a file of `src/domain/engine/`, of `src/application/` or of another variant (APP-NFR-06). A comment of an engine file is part of the engine too. View 2 of the [extensibility diagram](architecture/extensibility.md) draws the same places. A variation of Hexa Lines or Hexa Merge changes how a saved game replays, so it also raises the record version (#530):
+
+1. Raise `VERSION` in [`src/adapters/saved-game-record.ts`](../src/adapters/saved-game-record.ts), and write the new number in its comment, in [`src/adapters/README.md`](../src/adapters/README.md) and in the saved game decision of the [class diagram](architecture/classes.md).
+2. One `VERSION` serves the four variants. So write the new number in the four fixture records of `test/fixtures/saved-games/`, in the case «an unknown version» of `test/application/continue-saved-game.test.ts` and in `continuableSavedGameTextOf()` of `test/support/testing-api/saved-game/saved-game-testing-api.ts`.
+3. When the fixture record of the changed variant does not replay, write its actions, its score, its count of occupied spaces and its board again. No script writes a fixture. The rehearsal of 2026-12-04 replayed the actions of the record through the use cases with the draw of the record, and put an accepted move in the place of each refused one.
 
 ### A new board size
 
 1. For Hexa Lines or Hexa Merge, change the constant of the game in [`src/infrastructure/registered-games.ts`](../src/infrastructure/registered-games.ts): `LINES_BOARD` or `MERGE_BOARD`. Each game has its own constant, so the change resizes one game only. The factory passes the size to `BoardBuilder.withRegion(size)`, and no factory file changes. For Hexa Merge, `mergeOn()` gives the one value to `MergeSettings.of()` and to the slide controls of the Merge screen, so the ways on the screen follow the lines of the new board (#369).
 2. For Hexa Sort, change `radius` in the level file of the level, in `src/adapters/levels/sort/`. `SortSectionReader` turns it into the `RegionSize` of the board. `SORT_BOARD` in `registered-games.ts` is the size of the seeded Sort level of the first content.
-3. Run `pnpm test`. Update the expected number of spaces in the `StartGame` test of the game. A region of size n holds 3n(n − 1) + 1 hexagons, n² squares or 2n² triangles.
-4. Change the board row of the comparison table in `docs/REQUIREMENTS.md` §1, for example «Hexagon, radius 2 (19 cells)» (rule R-requirements in `AGENTS.md`).
+3. Run `pnpm test`. Update the expected number of spaces in the `StartGame` test of the game, in `test/application/start-game-board-size.test.ts`. A region of size n holds 3n(n − 1) + 1 hexagons, n² squares or 2n² triangles. For Hexa Merge, also update the cases of MER-13 and MER-14 in `test/application/merge-business-rules.test.ts`, which build boards of the registered size, and give a longer time limit to the case of `test/application/saved-game.test.ts` that plays a whole Merge game to its end: a larger board passes the 5 seconds of Jest.
+4. Change the board row of the comparison table in `docs/REQUIREMENTS.md` §1, for example «Hexagon, radius 2 (19 cells)» (rule R-requirements in `AGENTS.md`). For Hexa Merge, also change the row MER-10 of §12.
 
 ### A new scoring policy
 
 1. In the folder of the variant, `src/domain/variants/hexa-<name>/`, write a class that implements `IScoringPolicy<TState>`, or a bonus that extends the engine `ScoringDecorator`.
 2. Return it from `createScoring()` of the factory of the variant, for example `merge-factory.ts`. This line is a change of the same variant, not of the engine.
-3. Test the new scoring through a use case: play a turn with `ApplyMove` and check the score.
+3. Test the new scoring through a use case: play a turn with `ApplyMove` and check the score. The test takes the scoring that the factory returns. For Hexa Merge, `givenTheGameOfTheRootThatStartsWith()` of `MergeMovesTestingApi` does it, and `givenABoard()` does not: it builds `MergeScoring` itself.
 4. When the class bounds a type parameter, add a row to the README table «Variant bounds». `test/docs/generic-bounds.test.ts` fails on a bound in a variant folder with no row (APP-NFR-05).
-5. When the policy changes the points of the game, change the README section «Scoring» (APP-FR-06). Add the class to the `IScoringPolicy` row of the extension-points table of the [extensibility diagram](architecture/extensibility.md).
+5. When the policy changes the points of the game, change the README section «Scoring» (APP-FR-06) and the score rows of the game in `docs/REQUIREMENTS.md` §12, for example MER-15 (rule R-requirements in `AGENTS.md`). Add the class to the `IScoringPolicy` row of the extension-points table of the [extensibility diagram](architecture/extensibility.md).
 
 ### A new piece shape
 
 A shape is data of one figure. It cannot be written once for every figure: the same pair of numbers names another cell on the triangle than on the hexagon.
 
 1. For Hexa Fit, add the piece to `pieces` in the level file, in `src/adapters/levels/fit/`, or to `firstFitLevel()` in `registered-games.ts` for the level of the first content. For a level file, `FitSectionReader` checks the format of the piece, and `FitLevelBuilder` checks the witness (A5).
-2. For Hexa Lines, add the shape as data of its board figure in [`src/infrastructure/registered-games.ts`](../src/infrastructure/registered-games.ts), and give `LinesSettings.of()` the shapes of the geometry followed by the shapes of the figure. The first shape of a figure also adds the optional list `linesShapes` to `BoardFigure` and fills it in `boardFigures()`, as the rehearsal branch `odjaramillo/app-53-rehearsal-piece-shape` does. The lists in `HexGeometry`, `SquareGeometry` and `TriangleGeometry` are the base set of each geometry family, and they do not change.
-3. Test through `StartGame` that the Lines pieces of that figure include the new shape.
+2. For Hexa Lines, add the shape as data of its board figure in [`src/infrastructure/registered-games.ts`](../src/infrastructure/registered-games.ts), and give `LinesSettings.of()` the shapes of the geometry followed by the shapes of the figure. The first shape of a figure also adds the optional list `linesShapes` to `BoardFigure` and fills it in `boardFigures()`, as the rehearsal branch `rehearsal/2026-12-04-piece-shape` does. The lists in `HexGeometry`, `SquareGeometry` and `TriangleGeometry` are the base set of each geometry family, and they do not change.
+3. Test through `StartGame` of the composition root that the Lines pieces of that figure include the new shape.
 
 ## Check
 
-Before the defense, a branch adds Hexa Fill with these steps. Its diff must touch no file under `src/domain/engine/`, `src/application/` or the four other variant folders (APP-NFR-06). The same check applies to the [three jury variations](#the-three-jury-variations): a new board size, a new scoring policy and a new piece shape.
+Before the defense, the team rehearses the [three jury variations](#the-three-jury-variations) of APP-NFR-06: a new board size, a new scoring policy and a new piece shape. Each one goes on its own branch. There `pnpm verify` passes, and the diff touches no file under `src/domain/engine/` or `src/application/` and no folder of another variant. The rehearsal adds no Hexa Fill: no branch follows the [steps of a fifth variant](#steps).
+
+### Rehearsal of 2026-12-04
+
+The base is `main` at `09be12e7`. Each jury variation is one commit on its own branch. The branches stay as evidence, and nobody merges them. For each branch, `git diff --name-only main...<branch> -- src/domain/engine src/application` prints nothing, and no folder of another variant changes.
+
+| Variation          | Branch and commit                                 | Change                                                                                                                                               | Files                                                                                                                                                                                                                                                                                                                                       | `pnpm verify`               |
+| ------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| New board size     | `rehearsal/2026-12-04-board-size`, `80627bb8`     | Hexa Merge goes from `RegionSize.of(3)` to `RegionSize.of(4)`: 19 to 37 hexagons, 9 to 16 squares, 18 to 32 triangles. The record version goes to 4. | `src/infrastructure/registered-games.ts`, `src/adapters/saved-game-record.ts`, `docs/REQUIREMENTS.md`, the tests `start-game-board-size`, `merge-business-rules`, `saved-game` and `continue-saved-game`, the four fixture records and `saved-game-testing-api.ts`                                                                          | 987 tests passed, 1 skipped |
+| New scoring policy | `rehearsal/2026-12-04-scoring-policy`, `cffd24e1` | In Hexa Merge, the slide that first makes the target tile scores a bonus of 1000 points. The record version goes to 4.                               | New `src/domain/variants/hexa-merge/target-bonus-decorator.ts`, one line of `merge-factory.ts`, `src/adapters/saved-game-record.ts`, `README.md`, `docs/REQUIREMENTS.md`, `docs/architecture/extensibility.md`, the new test `merge-target-bonus`, the test `continue-saved-game`, the four fixture records and `saved-game-testing-api.ts` | 990 tests passed, 1 skipped |
+| New piece shape    | `rehearsal/2026-12-04-piece-shape`, `cf501f2e`    | Hexa Lines on the hexagon draws one more shape, a hook of four cells. The record version goes to 4.                                                  | `src/infrastructure/registered-games.ts`, `src/adapters/saved-game-record.ts`, the new test `lines-hexagon-hook`, the test `continue-saved-game`, the four fixture records and `saved-game-testing-api.ts`                                                                                                                                  | 988 tests passed, 1 skipped |
+
+No commit of 2026-11-25 applied with `git cherry-pick` on this `main`, so each change was made by hand:
+
+- `759a8f5` (board size) conflicts in `registered-games.ts` and in `composition-root.test.ts`, and it edits `test/app/game-screen.test.tsx`, which [#582](https://github.com/Hexablock-Suite/hexablock-app/issues/582) deleted.
+- `4a433db` (scoring policy) conflicts in `merge-factory.test.ts`. Its new class also imports three files that moved: `score.ts`, `scoring-decorator.ts` and `grid-topology.ts`.
+- `87c72ec` (piece shape) conflicts in `registered-games.ts`: the imports, the board figures and the entry of Hexa Lines changed.
+
+These steps did not hold, and the section «The three jury variations» now says what the rehearsal needed:
+
+- The record version asks for more than one fixture, because one `VERSION` serves the four variants. On the board size branch one of the 12 actions of the Merge record was refused, and on the piece shape branch 8 of the 14 actions of the Lines record. The Merge record of the scoring branch never reaches the target, so only its version changed, and no test fails there when the version stays 3.
+- A new Merge board size also broke four cases of MER-13 and MER-14, and the case that plays a whole Merge game to its end ran longer than 5 seconds. The row MER-10 of §12 changed with the board row of §1.
+- A new scoring policy also changes the score row of §12, MER-15.
+
+To repeat the rehearsal before the defense, cherry-pick the commit of each branch on the `main` of that day. When a commit does not apply, make the same change by hand and record why. Then run `pnpm verify` and the `git diff --name-only` check above.
 
 ### Rehearsal of 2026-11-25
 
@@ -118,5 +146,3 @@ The rehearsal showed these facts, and [#369](https://github.com/Hexablock-Suite/
 - The comments of the three geometry files of the engine said «A new shape is one new line», and sent a developer to an engine file. They now name the file of a new Lines shape.
 - Sort and Merge shared one board constant, and the slide controls of Merge read it apart from `MergeSettings`. Each game now has its own constant, and `mergeOn()` gives the Merge value to both.
 - A size change edits the expected numbers of two outer-layer tests, and a new generic bound in a variant folder needs a row in the README table «Variant bounds». The steps above name both.
-
-To repeat the rehearsal before the defense, cherry-pick the commit of each branch on the `main` of that day. Then run `pnpm verify` and the `git diff --name-only` check above.
