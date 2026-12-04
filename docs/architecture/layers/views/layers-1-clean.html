@@ -103,8 +103,9 @@
           four variants implement its contracts. Every arrow points inward, toward layer 1, or stays
           inside one layer. Since #163 the use cases LoadSettings and UpdateSettings use
           SettingsStore, and LocalSettingsStore of layer 3 implements it over KeyValueStore: its box
-          names both and draws no line. A dashed border marks a planned part. The box of the aspect
-          decorators carries the stereotype «aspect» (#345).
+          names both and draws no line. AudioManager of layer 4 implements the SoundSwitch port of
+          layer 2 and GameEventListener of layer 3 (#50): its box names both and draws no line. The
+          box of the aspect decorators carries the stereotype «aspect» (#345).
         </desc>
         <defs>
           <marker
@@ -1078,28 +1079,54 @@
         >
           DRIVERS
         </text>
-        <!-- Component: planned single-scope drivers (decision 18) -->
+        <!-- Component: AudioManager, the audio facade, single scope (#50, decision 18) -->
         <rect
           x="228"
           y="76"
-          width="96"
-          height="26"
-          rx="4"
+          width="168"
+          height="68"
+          rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#17212a"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
-          x="276"
+          x="238"
           y="93"
-          fill="#7d8a94"
-          font-size="10"
+          fill="#17212a"
+          font-size="11.5"
           font-weight="600"
           font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
         >
           AudioManager
+        </text>
+        <line x1="228" y1="100" x2="396" y2="100" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="238"
+          y="114"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          implements SoundSwitch
+        </text>
+        <text
+          x="238"
+          y="126"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          and GameEventListener
+        </text>
+        <text
+          x="238"
+          y="138"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          plays DeviceSoundPlayer
         </text>
         <!-- Component: driver of SecretStore (#45) -->
         <rect
@@ -2894,7 +2921,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           SessionManager implements SessionStore over SecretStore (#45). CompositionRoot creates it
-          once, and it will create AudioManager once (decision 18).
+          once, and AudioManager the same way (#50, decision 18).
         </text>
         <!-- Legend -->
         <line
@@ -2971,26 +2998,7 @@
         >
           Box · a class, a port or a group of classes
         </text>
-        <rect
-          x="816"
-          y="1401"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#7d8a94"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="852"
-          y="1411"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Dashed border · planned
-        </text>
+
         <rect
           x="24"
           y="1425"

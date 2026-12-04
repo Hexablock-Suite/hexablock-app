@@ -74,42 +74,42 @@
           Class diagram across layers 4, 3 and 2 showing CompositionRoot in layer 4, in
           src/infrastructure/composition-root.ts, creating each driver once: SeededRandomSource and
           SequentialMatchIds, which implement the RandomSource and MatchIdGenerator interfaces, and
-          the planned AudioManager. It creates ConsoleLogger of layer 3, the default adapter of the
-          Logger port (#437). It receives ApiClient, the transport that implements AccountApi,
-          ProgressApi, LeaderboardApi and LevelsApi. It reads each BoardFigure, the hexagon, the
-          square and the triangle, keeps one GameRegistry for each figure, which maps each GameId to
-          its registered game, keeps the one LevelRepository, which is a CombinedLevelRepository
-          over BundledLevelRepository and ApiLevelRepository with the transport and
-          BundledLevelRepository alone without it, and starts the first refresh() of the backend
-          levels (#48, decision 68), and creates GameEventBus, InMemoryGameRepository and
-          LevelGameFactories, which implements the GameFactories port, in layer 3, so single-scope
-          injection replaces a classic Singleton. With a store in its drivers it also creates one
-          LocalAchievementCounterRepository, which implements the AchievementCounterRepository port,
-          and builds CountMoveEvent over it once through decorate() for the counter listener of the
-          bus (#363, #557). With a store in its drivers it creates LocalProgressRepository once,
-          which implements ProgressRepository and AnonymousProgress, keeps it as progress for every
-          consumer of the saved progress, and builds ListAchievements, LoadProgress and ListLevels
-          over it once (#181, #188, #173, #410). It creates the one SessionManager and the one
-          ApiDtoMapper (#45), and gives Register and Login the LocalProgressRepository in its
-          anonymous role with the id of each game, so a sign-in merges the anonymous progress (#46).
-          With a store it also builds one SaveProgress per game and figure over the
-          LocalProgressRepository and the InMemoryGameRepository of that game, which keeps the
-          played copy (#523). For the sync (#46) it creates ApiProgressGateway over the transport
-          and that mapper, and builds SyncProgress once through decorate() over SessionManager,
-          LocalProgressRepository and the gateway. It gives SyncProgress to the FinishGame of each
-          game session, which the ResultPresenter of gameSession() keeps, and to Register and Login,
-          which the AccountPresenter of accountPresenter() keeps (#518). Each of these use cases
-          hands back the pending sync, and its presenter runs it. CompositionRoot implements
-          ScreenServices, the closed interface of the screens, and builds the presenter of each
-          screen (#411). For the leaderboards (#47) it creates ApiLeaderboardGateway over the
-          transport and the same mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once
-          through decorate() over SessionManager and that gateway, and gives both to each
-          LeaderboardPresenter of leaderboardPresenter(). Since #529 and issue 531 the root builds a
-          LocalGameRepository, an EndSavedGame and a SavedGameKeeper, SavedGameScore or
-          SavedLevelGame, for each game and figure, and a LocalPendingScores for LoadProgress. Since
-          issue 530 each StartGame takes the one SeededRandomSource, and the root builds
-          FindSavedGame, ContinueSavedGame and, since issue 531, KeepSavedGame for each game and
-          figure.
+          AudioManager over the native sound player of its drivers (#50). It creates ConsoleLogger
+          of layer 3, the default adapter of the Logger port (#437). It receives ApiClient, the
+          transport that implements AccountApi, ProgressApi, LeaderboardApi and LevelsApi. It reads
+          each BoardFigure, the hexagon, the square and the triangle, keeps one GameRegistry for
+          each figure, which maps each GameId to its registered game, keeps the one LevelRepository,
+          which is a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with
+          the transport and BundledLevelRepository alone without it, and starts the first refresh()
+          of the backend levels (#48, decision 68), and creates GameEventBus, InMemoryGameRepository
+          and LevelGameFactories, which implements the GameFactories port, in layer 3, so
+          single-scope injection replaces a classic Singleton. With a store in its drivers it also
+          creates one LocalAchievementCounterRepository, which implements the
+          AchievementCounterRepository port, and builds CountMoveEvent over it once through
+          decorate() for the counter listener of the bus (#363, #557). With a store in its drivers
+          it creates LocalProgressRepository once, which implements ProgressRepository and
+          AnonymousProgress, keeps it as progress for every consumer of the saved progress, and
+          builds ListAchievements, LoadProgress and ListLevels over it once (#181, #188, #173,
+          #410). It creates the one SessionManager and the one ApiDtoMapper (#45), and gives
+          Register and Login the LocalProgressRepository in its anonymous role with the id of each
+          game, so a sign-in merges the anonymous progress (#46). With a store it also builds one
+          SaveProgress per game and figure over the LocalProgressRepository and the
+          InMemoryGameRepository of that game, which keeps the played copy (#523). For the sync
+          (#46) it creates ApiProgressGateway over the transport and that mapper, and builds
+          SyncProgress once through decorate() over SessionManager, LocalProgressRepository and the
+          gateway. It gives SyncProgress to the FinishGame of each game session, which the
+          ResultPresenter of gameSession() keeps, and to Register and Login, which the
+          AccountPresenter of accountPresenter() keeps (#518). Each of these use cases hands back
+          the pending sync, and its presenter runs it. CompositionRoot implements ScreenServices,
+          the closed interface of the screens, and builds the presenter of each screen (#411). For
+          the leaderboards (#47) it creates ApiLeaderboardGateway over the transport and the same
+          mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over
+          SessionManager and that gateway, and gives both to each LeaderboardPresenter of
+          leaderboardPresenter(). Since #529 and issue 531 the root builds a LocalGameRepository, an
+          EndSavedGame and a SavedGameKeeper, SavedGameScore or SavedLevelGame, for each game and
+          figure, and a LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes
+          the one SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and,
+          since issue 531, KeepSavedGame for each game and figure.
         </desc>
         <defs>
           <marker
@@ -237,7 +237,7 @@
           SINGLE SCOPE · §3.3 · Q9
         </text>
         <!-- Relationships (drawn before boxes). CompositionRoot creates each driver and adapter: a use «create». It keeps one GameRegistry for each board figure in an attribute: a use with the attribute name. It reads each BoardFigure in its constructor and receives the transport in its drivers: a use with a verb. -->
-        <!-- CompositionRoot creates the planned AudioManager: use «create» -->
+        <!-- CompositionRoot creates AudioManager: use «create» -->
         <path
           d="M272 344 H136 Q128 344 128 336 V160"
           fill="none"
@@ -635,7 +635,7 @@
           mapper
           <tspan font-weight="600">1</tspan>
         </text>
-        <!-- Class: AudioManager (audio facade, single scope, planned) -->
+        <!-- Class: AudioManager (audio facade, single scope, #50) -->
         <rect
           x="64"
           y="120"
@@ -643,24 +643,12 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#17212a"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
-          data-requirement="APP-FR-10"
           x="128"
-          y="135"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-        >
-          «Sprint 4»
-        </text>
-        <text
-          x="128"
-          y="151"
+          y="145"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -669,6 +657,7 @@
         >
           AudioManager
         </text>
+
         <!-- Class: SeededRandomSource (driver) -->
         <rect
           x="208"
@@ -1486,9 +1475,13 @@
         </text>
         <line x1="80" y1="120" x2="80" y2="104" stroke="#17212a" stroke-width="1" />
         <circle cx="80" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="91" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GameEventListener
+        <text x="91" y="95" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          GameEventListener,
         </text>
+        <text x="91" y="106" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          SoundSwitch
+        </text>
+
         <line x1="224" y1="120" x2="224" y2="104" stroke="#17212a" stroke-width="1" />
         <circle cx="224" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text x="235" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
@@ -1619,8 +1612,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Not drawn: SystemClock, created the same way. AudioManager is planned. Only
-          registered-games.ts names a variant factory. Q9 can move the root.
+          Not drawn: SystemClock, and DeviceSoundPlayer, the drivers.sounds of AudioManager (#50).
+          Only registered-games.ts names a variant factory. Q9 can move the root.
         </text>
         <text
           x="24"
@@ -1639,8 +1632,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          One GameEventBus goes to every ApplyMove, with AchievementCounterListener subscribed (view
-          4.3). InMemoryGameRepository keeps the root for layer 2 only (decision 29).
+          One GameEventBus goes to every ApplyMove, with AchievementCounterListener and AudioManager
+          (view 4.3). InMemoryGameRepository keeps the root for layer 2 only (decision 29).
         </text>
         <text
           x="24"
@@ -2014,26 +2007,7 @@
         >
           Lollipop · interface or port it implements + binding
         </text>
-        <!-- Legend: the «Sprint N» marker of a planned class -->
-        <text
-          x="320"
-          y="2058"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          «Sprint N»
-        </text>
-        <text
-          x="388"
-          y="2058"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
-          it serves
-        </text>
+
         <text
           x="608"
           y="1022"

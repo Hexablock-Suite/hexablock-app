@@ -86,7 +86,8 @@
           SessionStore also gives owner(), the user id of the last signed-in player, and clears the
           token: SessionAspect of view 3.1 calls clear() when the backend refuses the token, and the
           owner stays (#46, #481, decision 66). LoadSettings answers Spanish and not muted when
-          nothing is saved or the store cannot be read (#163).
+          nothing is saved or the store cannot be read (#163). UpdateSettings and LoadSettings also
+          use the SoundSwitch output port and set the sound from the muted flag (#50).
         </desc>
         <defs>
           <marker
@@ -285,7 +286,7 @@
         <!-- UpdateSettings keeps the SettingsStore it receives as settings: use with role and multiplicity (decision 23) -->
         <line
           x1="840"
-          y1="244"
+          y1="260"
           x2="840"
           y2="356"
           stroke="#5b6873"
@@ -296,9 +297,27 @@
         <!-- LoadSettings keeps the SettingsStore it receives as settings: use with role and multiplicity (decision 23) -->
         <line
           x1="1096"
-          y1="244"
+          y1="260"
           x2="1096"
           y2="356"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucaccount-open)"
+        />
+
+        <!-- UpdateSettings keeps the SoundSwitch it receives as sound: use with role and multiplicity (decision 23) -->
+        <path
+          d="M760 260 V472 Q760 480 768 480 H1032 Q1040 480 1040 488 V500"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucaccount-open)"
+        />
+
+        <!-- LoadSettings keeps the SoundSwitch it receives as sound: use with role and multiplicity (decision 23) -->
+        <path
+          d="M1180 260 V500"
+          fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ucaccount-open)"
@@ -530,7 +549,7 @@
           x="720"
           y="120"
           width="240"
-          height="124"
+          height="140"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -573,11 +592,14 @@
         <text x="736" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - settings: SettingsStore
         </text>
-        <line x1="720" y1="204" x2="960" y2="204" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="736" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="736" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - sound: SoundSwitch
+        </text>
+        <line x1="720" y1="220" x2="960" y2="220" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="736" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: Settings):
         </text>
-        <text x="752" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="752" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;Result&lt;Settings&gt;&gt;
         </text>
 
@@ -586,7 +608,7 @@
           x="976"
           y="120"
           width="240"
-          height="124"
+          height="140"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -629,13 +651,16 @@
         <text x="992" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - settings: SettingsStore
         </text>
-        <line x1="976" y1="204" x2="1216" y2="204" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="992" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="992" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - sound: SoundSwitch
+        </text>
+        <line x1="976" y1="220" x2="1216" y2="220" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="992" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute():
         </text>
         <text
           x="1008"
-          y="236"
+          y="252"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -770,6 +795,74 @@
         </text>
         <text x="168" y="580" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + login(credentials: Credentials): Promise&lt;Session&gt;
+        </text>
+
+        <!-- Class: SoundSwitch (interface, port, #50) -->
+        <rect
+          x="992"
+          y="500"
+          width="224"
+          height="72"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <line x1="992" y1="548" x2="1216" y2="548" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="1104"
+          y="518"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface» «port»
+        </text>
+        <text
+          x="1104"
+          y="536"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SoundSwitch
+        </text>
+        <text
+          x="1008"
+          y="564"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + setMuted(muted: boolean): void
+        </text>
+        <rect x="1044" y="485" width="40" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="1046"
+          y="494"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          sound
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="1184" y="485" width="40" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="1186"
+          y="494"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          sound
+          <tspan font-weight="600">1</tspan>
         </text>
 
         <!-- Class: Session (value object) -->
@@ -918,7 +1011,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           LoadSettings and UpdateSettings exist since #163, and Register, Login and their ports
-          since #45. AccountGateway rejects with an AccountFailure.
+          since #45. AccountGateway rejects with an AccountFailure. AudioManager implements
+          SoundSwitch (#50).
         </text>
         <text
           x="24"
