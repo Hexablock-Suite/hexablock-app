@@ -138,6 +138,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ### Fixed
 
+- The leaderboard screen reads its board again each time it gains the focus, so a player who signs in from its button and goes back sees the rows with no other action ([#478](https://github.com/Hexablock-Suite/hexablock-app/issues/478)). It shows the loading text while it reads.
 - The stars of a level are counted with the copy of the level that the player played: the running game keeps that copy, its `LevelDefinition` and its progress model, the save reads no level repository, and a start of a level reads the levels once, so a newer copy from the backend counts only from the next start ([#523](https://github.com/Hexablock-Suite/hexablock-app/issues/523), STA-06; decisions 59, 61 and 68).
 - The architecture pages, the class diagram, the extensibility guide, the description of the map of the use cases and the comments of four source files follow the code and the current requirements; no code changes ([#541](https://github.com/Hexablock-Suite/hexablock-app/issues/541)).
 - The Fit, Lines and Sort states and the game progress now refuse a change that breaks their rules, with a RangeError and no change; a saved level entry with no level id or no stars, or a high score with a level id, now makes the load fail and keeps the stored text ([#522](https://github.com/Hexablock-Suite/hexablock-app/issues/522)).

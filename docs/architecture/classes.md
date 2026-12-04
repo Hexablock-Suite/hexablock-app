@@ -2587,6 +2587,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Its `Record<FailureCode, TextKey>` asks the player to sign in for `sign-in-required` and `session-expired`, and only then the view model has `signIn`.
     The texts live under `leaderboard.<part>` in the catalog.
     `useLeaderboard(gameId, levelId)` keeps the presenter for the life of the screen, and `CompositionRoot.leaderboardPresenter(gameId, levelId?)` builds it over the two use cases, which the root builds once through `decorate()` over the one `SessionManager` and one `ApiLeaderboardGateway` with the one `ApiDtoMapper`.
+    Since #478 the hook calls `onOpen()` each time the screen gains the focus, with `useFocusEffect` of Expo Router, and `onOpen()` shows the loading state before it asks for the board, so a player who comes back from the sign-in sees the rows.
+    `attach()` and `detach()` stay tied to the life of the screen.
     A root with no transport or no secure storage throws a `RangeError`.
     **The contract.**
     The pact holds `the global leaderboard of a game` and `the leaderboard of a level`, with the provider state `several accounts have results on a stored level` of hexablock-api#151, `a leaderboard with a refused token`, which answers 401, and `the leaderboard of a level that is not stored`, which answers 404.
