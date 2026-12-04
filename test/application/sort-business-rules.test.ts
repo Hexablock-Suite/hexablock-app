@@ -13,7 +13,7 @@ import { stack, tiles } from '../support/variants/hexa-sort/sort-game';
 // its moves through `ApplyMove` on the real engine, with the rules of Hexa Sort and the scoring
 // that `SortFactory` gives a game. The Testing API keeps the events and reads each one as
 // a listener of the edge does. The cases start from a chosen board of one row of square cells,
-// because a bundled level draws its stacks from a seed.
+// because a Sort level starts with an empty board.
 // The cells of a row are (0, 0), (1, 0) and so on, so each cell has at most two neighbors.
 // A stack of 10 tiles of one color on top clears.
 
