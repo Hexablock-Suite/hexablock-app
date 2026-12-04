@@ -52,6 +52,7 @@ Measured in the export on 2026-11-22, in headless Chromium:
 
 ## What does not work yet
 
+- Sound: the app bundles no audio file yet ([ASSETS.md](../ASSETS.md), #50). A browser can also block the background music until the player acts on the page; the mute turned off again starts it.
 - The page is wider than the window at both widths, on every screen: `scrollWidth` is 559 at a width of 430 and 1664 at a width of 1280. The hills of the scenery overflow. #331 fixes it.
 - A page of the export is rendered at build time with no query. A reload of the map or of a game screen with a figure other than the hexagon, such as `/map?figure=square`, gave the React hydration error #418. Since #163 a page of the export holds no screen, because the app loads the saved settings first. A load of `/game/hexa-merge?figure=square` in a headless browser on 2026-12-04 logged no error.
 - The texts still speak of a touch, such as «Toca una pieza puesta para quitarla» on the Hexa Fit screen.
