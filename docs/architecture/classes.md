@@ -518,6 +518,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The saved game (#529, #531) adds no search by `MatchId`: the player knows no `MatchId`, the search uses the owner of the progress, and each repository means one game and board figure.
     So the repository gets a second role, the port `SavedGame` (decision 61), in the shape of `AnonymousProgress` (decision 66).
     `LocalGameRepository` in `src/adapters/local-game-repository.ts` extends `InMemoryGameRepository` and implements `SavedGame` over `KeyValueStore`, so each use case sees only the role that it needs (ISP).
+    Why it extends that class (#631): it keeps the running game as the parent does, overrides no member and only adds the roles of the saved game, so it stands wherever its parent stands (LSP).
+    The alternative holds an `InMemoryGameRepository` and passes `current()`, `replace()` and `playedCopyOf()` on to it, three members that add nothing; the cost of the choice is that a change of the parent reaches the child.
     A requirement for more than one running game adds a search by `MatchId` to this repository, not a new port.
     Until #529 this decision said that a saved game that goes on adds that search.
     Since #530 a saved game goes on and still adds no search: `LocalGameRepository` also implements `ContinuableSavedGame`, which `FindSavedGame` and `ContinueSavedGame` take, and `continueWith()` keeps the continued game through `replace()`.
@@ -943,6 +945,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A pattern stays visible through the title of its frame.
     The interface of a pattern carries only `«interface»`, and a concrete piece of a pattern carries no role label, as in the professor's drawings of the class of 2026-11-14 (design decision of 2026-11-15).
     A use case that keeps a port of its own layer is a use too.
+    **Why a port kept in an attribute is a use, not a diamond (#631).**
+    A filled diamond says that the part lives only inside its whole.
+    A port does not: the composition root builds the adapter and gives it to the class that keeps it, and one adapter serves several classes, as the one `LocalProgressRepository` serves `ListLevels` and `LoadProgress`.
+    The attribute name and its multiplicity at the arrow end already say that the class keeps it.
+    **Why some names of layer 1 carry a pattern word (#631).**
+    In `ScoringDecorator` and `TimedRulesDecorator` the word says that the class wraps another object of its own contract, `IScoringPolicy` or `IGameRules`, so it is no whole policy and no rules of one variant.
+    `MoveCommand` keeps a move with the photos that undo and redo it, and the word keeps it apart from the move value of a variant, such as `PlacePiece`.
+    The rule against role labels stays: it is about a stereotype on a box, not about the name of a class.
     Views 1, 3 and 7 and the map of Part 1 follow this rule since #21, and every other class view and the four views of [extensibility.md](extensibility.md) follow it since #52.
     **The change of 2026-11-24: a decorator gets a hollow diamond.**
     In the class of 2026-11-23 the professor drew `<aspect> Autorizador` and `<aspect> Logging` joined to `CommandService<TCommand>` by a hollow diamond on the side of the aspect, with the label `decorate` and the multiplicity `1`, while each aspect also realizes that interface.
@@ -997,6 +1007,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Views 3.3, 4.5, 5, Fit and Sort, and the maps of Parts 1, 3 and 4.
 25. **Ports live only in layer 2.**
     A port is an interface that layer 2 owns and an outer layer implements, because a use case may depend only on ports of its own layer (§3.4).
+    **Why `ports/` also holds concrete classes (#631).**
+    `Session`, `ProgressOwner` and `Settings` are values that cross a port, and `AccountFailure`, `SyncFailure` and `LeaderboardFailure` are the failures that a port throws, so each one is part of the contract of its port.
+    The use case that calls the port and the adapter that implements it both need the type, and the dependency rule lets both import layer 2.
+    They stay out of layer 1, because a session, a setting and a refused request exist only because the app runs.
     `Clock`, `RandomSource` and `MatchIdGenerator` stay in the engine: the engine takes time, randomness and the id of a new match by injection (rule R-domain-determinism), and it may not import layer 2.
     So they are engine interfaces, not ports.
     Each `next()` of `RandomSource` gives a `RandomDraw`, never a number (decision 48, #243).
@@ -1104,6 +1118,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The root takes no publisher (#233).
     When it saves a turn that ends the game, it records one `GameEnded` event in a private list and tells nobody.
     `takeEvents(): readonly GameEvent[]` gives the recorded events in their order and empties the list, so a caller never gets an event twice.
+    **Why the root records the events and `ApplyMove` publishes them (#631).**
+    `GameEventPublisher` is a port of layer 2, so the root cannot call it (dependency rule, decision 25).
+    An interface of layer 1 was possible, as `Clock` is, but then the root would call the listeners from its own turn, layer 1 would have to handle their failures, and `replay()` would need a way to stay silent when a saved game goes on (SAV-10).
+    With the list, the root saves the turn and calls nobody, `replay()` drops its events, and `ApplyMove` handles a failed delivery (decision 29).
     `GameEnded` extends the abstract `GameEvent`.
     **The name of the end event (#421, option A).**
     `GameEnded` reports the end of a game, a victory or a defeat, and a listener asks `isVictory()` to know which.
@@ -1177,7 +1195,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     An empty or blank `code` throws `RangeError("A use case error needs a code.")`, because the presenter picks its message by the code (G117.6).
     `caughtError(code, thrown)` builds the error of a caught exception and keeps the thrown value as its `cause`, so the log still shows a programming error.
     It never throws: a thrown value whose text `String()` cannot build, such as `Object.create(null)`, gets the fixed message «The thrown value has no text.» and stays the `cause` (issue #138).
-    The presenter shows the message through `GameViewModel.error`.
+    The presenter picks the text of the screen by the code (decision 62).
     Since issue #132 no aspect breaks this promise: `UseCaseAspect.execute()` turns every exception, from the inner use case or from the aspect's own work, into a failed `Result` with the code `unexpected-failure` (G118.1, G118.2).
     A failure of the log after the inner call does not rewrite the result (#343).
     The use case already did its work, so `LoggingAspect` returns the `Result` of the inner use case, a success or a failure, with no added field.
@@ -1188,6 +1206,24 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A failed `Result` of the inner use case passes through unchanged.
     Decision 62 lists the failure codes.
     `publish-failed` is the one code that never fails a call: it travels inside a success, in `MoveResult.failedDeliveries` (decision 29).
+    **Why the domain throws `RangeError` and has no error class of its own (#631, proposal).**
+    Every `throw new` of `src/domain/` throws a `RangeError`, for a value that an object refuses or for an operation that breaks a rule.
+    No use case asks which refusal of the domain it caught, so an error class of the domain would have no reader.
+    `RangeError` is a class of the language, so layer 1 gives layer 2 no further type to know.
+    Where a thrown value stops a step, the use case turns it into the failure code of that step and keeps the value as the `cause` (decision 62).
+    A known failure of a gateway port carries its own code, and the use case takes that code (decisions 65, 66 and 67).
+    A value that no `catch` of the use case takes reaches `UseCaseAspect`, which answers `unexpected-failure` with the same `cause`.
+    So a `GameResult` that `FinishGame` cannot build ends there.
+    Some steps drop the thrown value on purpose: `LoadSettings` answers `Settings.initial` (SET-01), `LoadProgress` adds no pending score when the saved games cannot be read (decision 57), `SessionAspect` lets a call with an unreadable session pass and ignores a failed clear (SES-02, decision 69), the pending sync passes over a sync that throws, with no request to sign in (decision 66), and `LoggingAspect` drops a failure of the log.
+    **What this choice cannot tell apart.**
+    The code names the step that failed, not the reason.
+    In `StartGame` a level id that the list does not hold and a port or a factory that throws both give `start-failed`, so the screen shows one text for them.
+    Only the kept `cause`, and the message that `caughtError()` copies from it, tell them apart.
+    `ConsoleLogger` writes the code and the message, never the `cause` or its class.
+    A `RangeError` also says nothing about its origin: layer 3 throws it for a saved text of an unknown version, and the language throws it for a stack that overflows.
+    `LocalProgressRepository.readableOwner()` reads a `RangeError` or a `SyntaxError` of the session read as a kept session that cannot be parsed, so another `RangeError` of that read counts as one too.
+    The rejected option: an error class of the domain, translated by each use case.
+    It changes every file of `src/domain/` that throws, so it is a task of its own if the team wants it.
     Views 3.1, 3.5 and 4.1.
 29. **A plain response model.**
     Layer 2 never returns the mutable `Board` or the engine to layer 3.
@@ -1228,6 +1264,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #245 only the inside of `moveResultOf()` changed: it asks the photo `boardCopy()` and `scoreSoFar()`, and every field and value of the answer stays the same. #170 adds `freeSpaces`, which `moveResultOf()` takes from the same `boardCopy()`.
     `StateMapper` turns each occupied cell and each free space into a cell view and the payload into a payload view (decision 14).
     The game use cases declare `TCoord` in their template box, as `GameEngine` does (decision 16).
+    **Why two presenters branch on a `kind` (#631).**
+    `LeaderboardRecord` (decision 67) and the `NextChoice` of `FinishedGame` (decision 61) are unions of plain data in layer 2, and each kind has other fields.
+    A presenter turns them into texts and buttons, and the text catalog lives in layer 3, so a method of the record that builds its text would make layer 2 import layer 3 (dependency rule).
+    A class for each kind with a receiver would remove the `switch`, at the price of more types for data that one presenter reads.
+    The cost (OCP): a new kind changes the presenter.
+    `LeaderboardPresenter.recordText()` returns a text from a `switch` with no `default`, so `pnpm typecheck` fails until the new kind has its case.
+    `ResultPresenter.choiceOf()` has a `default` for an answer with no choice, so a new kind of `NextChoice` passes the type check and shows no button.
     Views 3.2, 3.5, 4.1 and 4.4.
 30. **An open `GameId` (proposal).**
     `GameId` is a value object over a validated string, not a closed list of the four games.
@@ -1801,6 +1844,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 52. **The rules of the game boundary and of a service of layer 1.**
     They come from the classes of 2026-11-13 and 2026-11-14, and the team took them on 2026-11-15.
     Since #501 they use the words of the game, not the words of Domain-Driven Design, and «value object» stays (option C of #497): each rule stays, and only its words changed.
+    Since #631 each rule gives its reason in design terms: a SOLID principle, the Facade of statement §3.3 or the dependency rule (proposal).
+    #631 drops no rule and relaxes none, so rule R-game-boundary of `AGENTS.md` keeps its text.
     A boundary is a group of objects that code outside reaches only through one object, its root.
     The rules hold for every boundary of the app: the game of decision 26, the progress of decision 56, the counters of the achievements of decision 57 and any later one.
     Where the code of today does not follow a rule yet, the rule names the issue that changes the code.
@@ -1809,29 +1854,43 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       A boundary is a group of objects with identity and value objects that changes as one unit.
       It is not a collection.
       After each operation on the boundary, all its invariants hold, and the boundary is also the limit of one transaction.
+      Reason (SRP, Facade): one object, the root, guards the invariants, so each invariant has one place that checks it.
     - **Only the root is reachable.**
       Code outside the boundary talks only to the root, and the root is the Facade of its parts (statement §3.3).
       `GameEngine` is the root and the Facade of a game: code outside changes a game only through `start()`, `tryPlay()`, `undo()`, `redo()`, `replay()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` (decision 26 says when each one runs).
       No public method returns a part with identity or another boundary: data leaves the boundary as summary data, never as a part.
+      Reason (Facade, §3.3): a caller that reaches a part can change it with no check of the root.
+      The check of the phase before a turn, an undo and a redo (decision 26) holds only while the root is the one way in.
     - **Global identity only in the root.**
       The root has identity, and its identity is unique in the whole system: the `MatchId` of the game.
       A part with identity has a local identity: its id has a meaning only inside its boundary.
       So `GameFactory` builds the `GameStateId` and the `BoardId` from the `MatchId`, and a timed variant factory builds the `LevelTimerId` from it (decisions 7, 26, 40 and 50).
+      Reason (Facade): an id of a part that means something in the whole system lets code outside name that part and keep a reference past the root.
+      With local ids, `GameFactory` is also the only class of layer 1 that takes a `MatchIdGenerator`.
     - **Objects with identity and value objects.**
       An object with identity compares with `equals()` by its id only, whatever its other fields hold.
       A value object has no identity: it compares with `equals()` by all its attributes, and it never changes, so each operation returns a new value object.
       This is the rule of the class of 2026-11-09, and the code follows it.
+      Reason (Facade): a value object never changes, so the root can hand it out, and no holder can change the inside of the boundary through it.
+      An object with identity changes in place, so only its id still says which one it is: a state takes back a photo only when `isPhotoOf()` matches its `GameStateId` (decision 7).
     - **One repository per boundary.**
       Each boundary has its repository in the design, also when its implementation keeps the data in memory.
       The repository saves and gives back the whole root, and no part has a repository.
       The repository of the running game is `GameRepository` (decision 10).
+      Reason (Facade, dependency rule): a repository of a part would be a second way in, past the root.
+      The port belongs to layer 2, so a use case does not depend on where the root stays: `InMemoryGameRepository` and `LocalGameRepository` fit the same `GameRepository` port (DIP).
     - **One boundary per transaction.**
       One transaction changes one boundary.
       Another boundary takes the change later, so the design accepts eventual consistency between two boundaries.
       An operation that must change two boundaries at once shows a boundary in the wrong place.
+      Reason (SRP): each root guards its own invariants and its repository saves only that root, so one save of two boundaries would need an owner of both sets of invariants.
+      Where one step writes two of them, the order makes a failed second write lose nothing: `SavedGameScore` saves a left score in the progress before it removes the saved game, and `LocalProgressRepository.mergeAnonymousInto()` saves the merged progress before it removes the anonymous one.
+      A change that travels by an event has no such order: when the save of the counters fails, the move stays and that count is lost (ACH-10).
     - **References by identity.**
       A boundary refers to another boundary only by the system id of its root, never by the object and never by a business key that can change.
       A boundary can keep a local view with only the data that it needs from another boundary.
+      Reason (Facade, SRP): a kept object of another boundary is a way into it past its root, and it ties the load and the save of that boundary to the keeper.
+      With an id, each boundary loads and saves alone.
       `GameId` is not such a reference: it names a variant of the catalogue (decision 30), and the catalogue is not a boundary.
       If the catalogue becomes a boundary, a reference to it uses a system id.
       `GameProgress` is the root of a boundary whose identity is the `GameId` of its game, and its `equals()` compares only that id.
@@ -1841,15 +1900,20 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       A boundary never asks another boundary.
       It tells its changes through a game event: it only emits the event, to nobody in particular, and each listener reacts (Observer).
       `GameEngine` records its `GameEnded` event and tells nobody, and `ApplyMove` takes the event after the turn and delivers it to the publisher port (decisions 25, 26 and 29).
+      Reason (dependency rule, OCP, Observer of §3.3): the root names no other boundary and no listener, and a new reaction is a new listener that changes no root.
     - **Small and cohesive.**
       A value object is never a root.
       Two concepts of the business never share one boundary.
       Cohesion decides the size of a boundary, not a count of classes.
       An object with identity becomes a boundary of its own only with a written reason.
+      Reason (SRP): two concepts change for different reasons and at different moments, as one match and the progress of the player do (decision 26).
+      A value object is never a root, because a repository saves a root and finds it again by its identity.
+      A new boundary costs a repository and a save that can fail alone, so it needs its reason in writing.
       The game holds the parts of one match, and the history and the timer are optional parts that the variant factory gives (decision 3).
     - **The boundary in the diagram.**
       The class diagram shows the game boundary.
       The form of the line does not matter.
+      Reason (Facade, §3.3): the Facade is a pattern of the delivery, so the diagram shows which class is the one way into the game.
       View 1 shows it with the filled diamonds of `GameEngine` (decision 23), and the text of view 1 names `GameEngine` the Facade of a game.
       No box carries the role label of the Facade, by the rule on role labels (decision 23).
       Until #501, view 1 and the map of Part 1 drew a dark dashed frame around the game, and #501 removed that frame (option C of #497).
@@ -1871,6 +1935,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       Its name and its method are verbs of the business, never a `Helper` or a `Manager`.
       It can work with another service of layer 1.
       It replaces no object with identity: the rules of each boundary stay inside the boundary.
+      Reason (SRP, dependency rule): a rule that a root can guard stays with the data that it guards.
+      One public method with a verb of the business gives a service one job that its name says, and a `Manager` or a `Helper` says none.
+      A service keeps no state, so it holds no invariant that a root should hold.
+      The repository ports belong to layer 2, so layer 1 cannot call them, and a service takes loaded objects of the domain.
       A use case is a service of layer 2, not a service of layer 1.
       A Strategy that the root holds is a piece of the game, not a service of layer 1 (decision 26).
       Since #564 layer 1 has one such service: `ChooseLevelCopies` in `src/domain/progress/` chooses the copy of each level (decision 68).
@@ -2298,6 +2366,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It now keeps the pending score of the game in progress in a saved game on the device, apart from `GameProgress`: `UndoMove` lowers it, and no stored high score ever goes down.
     There is one record per owner, game and board figure. Its key is `saved-game:<figure>:<game id>` for the anonymous owner and `saved-game:<user id>:<figure>:<game id>` for a user. Its text is `{ "version": 3, "pendingScore": n, "draw": d, "actions": [...], "score": n, "occupiedSpaces": n, "moves": n, "level": {...}, "elapsedMs": n }` since #531, where each of `pendingScore`, `moves`, `level` and `elapsedMs` exists only when the game has it. A later version keeps `pendingScore` for a game with no levels; version 1 held only the pending score.
     The port `SavedGame` in `src/application/ports/saved-game.ts` runs each step in a turn, one after the other. A call takes its place at once, so the writes of a record keep the order of the actions, and a turn is about the game that runs at the call.
+    Why the port gives out this queue (#631): one step of the saved game reads the record, decides and writes, and for a game with no levels it saves a left score through `SaveProgress` between the read and the removal.
+    `SaveProgress` is a use case of layer 2, so the adapter cannot run that step alone (dependency rule): the use case runs the step, and the port lends it the turn, so no other turn of the same repository comes between.
+    The costs: the port shows how the writes are ordered, and the work of a turn must not call `inTurn()` or `savedPlayOf()` of the same repository, because each one waits for the running turn, so neither would end.
     `SavedGameScore` in `src/application/game/saved-game-score.ts` is the application service that holds the steps (SAV-05 and SAV-08). Since #531 it implements `SavedGameKeeper` in `src/application/game/saved-game-keeper.ts`, as `SavedLevelGame` does for a game with levels, so no use case asks which kind of game runs.
     After each accepted action, `ApplyMove`, `UndoMove` and `RedoMove` write the saved game before they answer. A rejected action writes nothing, and the move that ends a game writes nothing.
     A failed write does not fail the action: `MoveResult.saveFailure` carries a `save-failed` error, and the logging aspect copies it into the log entry (decision 37). The screen shows no new text. A known limit: after a failed write of an undo, the record keeps the higher score.
@@ -2739,6 +2810,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The reference is Robert Nystrom, _Game Programming Patterns_, in its web edition (<https://gameprogrammingpatterns.com/>).
     The app is a turn-based game: its state changes only when a move arrives through `GameEngine.tryPlay()`.
     So the app keeps the four layers of [layers.md](layers.md), and the choice adds no layer and no class.
+    Why the app cites the reference and adds nothing (#631): the citation that APP-NFR-10 accepts records the game side of a design that the code already has.
+    Command, State and Observer are patterns that statement §3.3 already asks for, so their classes exist, and the book gives them a reason in terms of games.
+    A new layer or class for the citation would have no work to do: no rule of the game needs work between two moves, and the timer of a level only reads the `Clock` (decision 19).
     The app uses three patterns of the book: Command (view 3), State (view 1) and Observer (views 1, 5 and 4.3).
     It has no Game Loop and no Update Method, because it has no game time apart from the moves and no animation.
     It has no Event Queue, because `ApplyMove` publishes the events of a turn in the same call (decision 29).
