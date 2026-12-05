@@ -111,15 +111,15 @@ export const en = {
   'tutorial.skip': 'Skip',
   'tutorial.done': "Let's play",
   'tutorial.hexa-lines.step.1':
-    'Drag a piece from the tray to the board, or tap a piece and then a free space.',
+    'Drag a piece from the tray to the board, or pick a piece and then choose a free space.',
   'tutorial.hexa-lines.step.2': 'Fill a whole line in any direction to clear it and score points.',
   'tutorial.hexa-lines.step.3': 'Clear several lines with one piece for a combo and more points.',
   'tutorial.hexa-lines.step.4': 'The game ends when no piece of the tray fits on the board.',
   'tutorial.hexa-fit.step.1': 'Cover the whole figure with the pieces of the level.',
   'tutorial.hexa-fit.step.2':
-    'Pick a piece and tap a free space: the dot of the piece goes there. "Rotate" turns it.',
+    'Pick a piece and choose a free space: the dot of the piece goes there. "Rotate" turns it.',
   'tutorial.hexa-fit.step.3':
-    'Tap a placed piece to take it back. Undo and redo walk through your moves.',
+    'Pick a placed piece to take it back. Undo and redo walk through your moves.',
   'tutorial.hexa-fit.step.4': 'Finish with few moves and in little time to win more stars.',
   'tutorial.hexa-sort.step.1': 'Pick a stack from the tray and place it on a free space.',
   'tutorial.hexa-sort.step.2':

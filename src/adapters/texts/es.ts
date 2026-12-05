@@ -112,7 +112,7 @@ export const es = {
   'tutorial.skip': 'Saltar',
   'tutorial.done': '¡A jugar!',
   'tutorial.hexa-lines.step.1':
-    'Arrastra una pieza de la bandeja al tablero, o toca una pieza y después una casilla libre.',
+    'Arrastra una pieza de la bandeja al tablero, o elige una pieza y después una casilla libre.',
   'tutorial.hexa-lines.step.2':
     'Llena una línea entera, en cualquier dirección, para borrarla y sumar puntos.',
   'tutorial.hexa-lines.step.3':
@@ -121,9 +121,9 @@ export const es = {
     'El juego termina cuando ninguna pieza de la bandeja cabe en el tablero.',
   'tutorial.hexa-fit.step.1': 'Cubre toda la figura con las piezas del nivel.',
   'tutorial.hexa-fit.step.2':
-    'Elige una pieza y toca una casilla libre: el punto de la pieza va ahí. «Girar» la rota.',
+    'Elige una pieza y después una casilla libre: el punto de la pieza va ahí. «Girar» la rota.',
   'tutorial.hexa-fit.step.3':
-    'Toca una pieza puesta para quitarla. Deshacer y rehacer recorren tus movimientos.',
+    'Elige una pieza puesta para quitarla. Deshacer y rehacer recorren tus movimientos.',
   'tutorial.hexa-fit.step.4':
     'Termina con pocos movimientos y en poco tiempo para ganar más estrellas.',
   'tutorial.hexa-sort.step.1': 'Elige una pila de la bandeja y colócala en una casilla libre.',
