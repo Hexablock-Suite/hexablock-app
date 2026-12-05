@@ -73,6 +73,24 @@ export interface GameChoice {
   // The saved high score of the game as one text, for example «Récord 36» (#181).
   // It exists only when the saved progress of the game keeps a high score.
   readonly highScore?: string;
+  // The how-to-play tutorial of the game (#187). It exists only when the catalog holds at least
+  // one step of the game.
+  readonly tutorial?: TutorialModel;
+}
+
+// The how-to-play tutorial of one game (#187): plain texts for the overlay that shows it.
+// The overlay shows one step at a time. «Next» goes to the next step, and on the last step
+// «done» closes it. «Skip» closes it at any step. The overlay keeps the step on screen only.
+export interface TutorialModel {
+  // The title of the tutorial, which is also the label of the entry that opens it.
+  readonly title: string;
+  // The name of the game, below the title.
+  readonly game: string;
+  // The steps in their order, one text each.
+  readonly steps: readonly string[];
+  readonly next: string;
+  readonly skip: string;
+  readonly done: string;
 }
 
 // The view model of the game selector map.
@@ -88,6 +106,9 @@ export interface GameSelectorViewModel {
 
 // The key of the name of a game in the text catalog: `game.<id>.name`.
 const GAME_NAME = /^game\.([a-z0-9-]+)\.name$/;
+
+// The key of one step of the tutorial of a game in the text catalog: `tutorial.<id>.step.<n>`.
+const TUTORIAL_STEP = /^tutorial\.([a-z0-9-]+)\.step\.([0-9]+)$/;
 
 // The view of MVP: the game selector map, which shows each new view model (#519).
 export interface GameSelectorView {
@@ -112,6 +133,10 @@ export interface GameSelectorView {
 // catalog. A failed `Result` never throws (decision 28): the game of a failed load shows no
 // record, because the `LoggingAspect` of the root already logged the failure.
 // A view attaches to see each new view model of the map. It sees the current one at once.
+// The choice of each game carries its how-to-play tutorial (#187): the steps under the keys
+// `tutorial.<id>.step.<n>` of the catalog, in the order of `<n>`. The map opens it from the world
+// of the game, and the game route gives it to the pause sign. So a fifth variant adds its steps
+// to the catalog, and no code changes.
 // The home screen holds the controls of the settings: the language (#163) and the sound (#50).
 // `onChooseLanguage()` and `onChooseSound()` save the choice through `UpdateSettings`.
 // The presenter keeps its texts and its settings: the composition root gives the saved settings,
@@ -230,9 +255,36 @@ export class HomePresenter {
   private choiceOf(gameId: GameId): GameChoice {
     const id = this.namedIds().find((candidate) => GameId.of(candidate).equals(gameId));
     if (id === undefined) throw new RangeError('The text catalog names no game with this id.');
-    const choice = { id, name: this.text(`game.${id}.name`), place: this.text(`game.${id}.place`) };
+    const name = this.text(`game.${id}.name`);
+    const choice = { id, name, place: this.text(`game.${id}.place`) };
     const highScore = this.highScoreText(gameId);
-    return highScore === undefined ? choice : { ...choice, highScore };
+    const tutorial = this.tutorialOf(id, name);
+    return {
+      ...choice,
+      ...(highScore === undefined ? {} : { highScore }),
+      ...(tutorial === undefined ? {} : { tutorial }),
+    };
+  }
+
+  // The tutorial of the game whose id text is `id` and whose name is `name`, or `undefined` when
+  // the catalog holds no step of it. The steps follow the number `<n>` of their keys.
+  private tutorialOf(id: string, name: string): TutorialModel | undefined {
+    const steps = Object.entries(this.texts)
+      .flatMap(([key, text]) => {
+        const match = TUTORIAL_STEP.exec(key);
+        return match === null || match[1] !== id ? [] : [[Number(match[2]), text] as const];
+      })
+      .sort(([first], [second]) => first - second)
+      .map(([, text]) => text);
+    if (steps.length === 0) return undefined;
+    return {
+      title: this.texts['tutorial.title'],
+      game: name,
+      steps,
+      next: this.texts['tutorial.next'],
+      skip: this.texts['tutorial.skip'],
+      done: this.texts['tutorial.done'],
+    };
   }
 
   // The record text of the saved progress of `gameId`, or `undefined` when the game has no

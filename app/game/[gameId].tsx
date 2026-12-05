@@ -69,6 +69,7 @@ export function generateStaticParams(): { gameId: string }[] {
 // session opens over the stage (#180). The next level opens this route with the id of that level.
 // A retry and a new game close the result and start the game again at the same level.
 // The request to sign in of a result (#46) or of the stage (#529) opens the account screen over the game.
+// The pause sign of the stage opens the how-to-play tutorial of the game (#187).
 function Game({
   game,
   figure,
@@ -101,6 +102,7 @@ function Game({
         onBack={toMap}
         onSignIn={toAccount}
         levelId={level}
+        tutorial={game.tutorial}
       />
       {result === undefined ? null : result.victory ? (
         <VictoryScreen
