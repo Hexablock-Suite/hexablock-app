@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, type ComponentRef, type Ref } from 'react';
+import { useImperativeHandle, useRef, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
@@ -35,7 +35,24 @@ export interface BoardViewProps<TCellView, TCoord> {
   readonly onPressSpace?: (at: TCoord, cell: TCellView) => void;
   // Gives the move controls the `BoardTarget` of this board, so a drag can drop on it (#291).
   readonly ref?: Ref<BoardTarget<TCoord>>;
+  // The motion of the board (#293). The game stage gives it, and a board with none does not move.
+  readonly motion?: BoardMotion<TCoord>;
 }
+
+// The motion of a board (#293): it wraps the whole board, for a shake, and the drawing of each space,
+// for the motion of that space. `useBoardMotion()` of `board-motion.tsx` builds it from the animation
+// of the view model. This interface imports no animation library, so a board with no motion, such
+// as a tray preview of the move controls, loads none.
+export interface BoardMotion<TCoord> {
+  board(children: ReactNode): ReactNode;
+  space(at: TCoord, size: number, children: ReactNode): ReactNode;
+}
+
+// The motion of a board that does not move.
+const STILL: BoardMotion<never> = {
+  board: (children) => children,
+  space: (_at, _size, children) => children,
+};
 
 // The handler of a board with no move controls: a press plays nothing.
 function ignoreSpace(): void {}
@@ -54,6 +71,7 @@ function ignoreSpace(): void {}
 // Each box takes a press and hands its coordinate and its cell view to `onPressSpace` (#175).
 // The board carries the accessible name, so the screen reader skips each box.
 // Its ref gives a `BoardTarget`, which finds the space under a point of the window (#291).
+// Its `motion` moves the spaces and the whole board for the animation of the last answer (#293).
 export function BoardView<TCellView, TCoord>({
   cells,
   layout,
@@ -61,6 +79,7 @@ export function BoardView<TCellView, TCoord>({
   label,
   onPressSpace = ignoreSpace,
   ref,
+  motion = STILL,
 }: BoardViewProps<TCellView, TCoord>) {
   const size = layout.cellSize();
   const placed = cells.map(([at, cell]) => ({
@@ -84,7 +103,7 @@ export function BoardView<TCellView, TCoord>({
       });
     },
   }));
-  return (
+  return motion.board(
     <View ref={board} accessibilityLabel={label} style={[styles.board, { width, height }]}>
       {placed.map(({ at, cell, center, shape }) => (
         <Pressable
@@ -101,10 +120,10 @@ export function BoardView<TCellView, TCoord>({
             },
           ]}
         >
-          {renderer.render(cell, shape)}
+          {motion.space(at, size, renderer.render(cell, shape))}
         </Pressable>
       ))}
-    </View>
+    </View>,
   );
 }
 

@@ -16,7 +16,7 @@ import type { LevelId } from '../domain/progress/level-id';
 import { Outcome } from '../domain/engine/events/outcome';
 import { valueOf, type Delivers } from './delivered';
 import type { MoveMapper } from './move-mapper';
-import type { StateMapper } from './state-mapper';
+import type { AnimationStep, BoardAnimation, StateMapper } from './state-mapper';
 import type { TextKey, Texts } from './texts/text-catalog';
 
 // The view model of the game screen (MVP, layers.md, issue #170). It is plain data that
@@ -67,6 +67,10 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   readonly message?: string;
   // The text of the last failure of a use case. A later success clears it.
   readonly error?: string;
+  // The animation of the last answer of a use case (#293): a new turn with the steps that the state
+  // mapper gives from the events of the move, or one shake after a rejected move. Any other answer
+  // has a new turn with no step, so the board ends a running animation at once.
+  readonly animation?: BoardAnimation<TCoord>;
   // The request to sign in again, with its text and the label of its button (#529, SYN-07).
   // It exists when the sync of a left score answers `session-expired`: the backend refused the
   // token. It stays until the screen closes, because the session is gone until the player signs in.
@@ -192,6 +196,9 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // While the sign is open, the presenter plays no move, undo or redo, because a key of the web can
 // still send one. The engine refuses them too (GEN-09). A failed pause or resume shows the general
 // error text and keeps the sign as it was.
+// Each answer of a use case gives the view model a new animation turn (#293). The steps of an
+// accepted move come from `StateMapper.animationOf()` with the events of its turn, so the presenter
+// compares no boards. A rejected move gives one shake and keeps the board.
 // A view attaches to see each new view model. It sees the current one at once.
 export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
@@ -202,13 +209,15 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   private playing = false;
   // Whether the search for the saved game could not read it, so «try again» searches once more.
   private searchFailed = false;
+  // The turn of the last animation. Each answer of a use case takes the next one (#293).
+  private animationTurn = 0;
 
   constructor(
     private readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>,
     private readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>,
     private readonly undoMove: UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, TView>>,
     private readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>,
-    private readonly mapper: StateMapper<TCell, TView, TCellView, TPayloadView>,
+    private readonly mapper: StateMapper<TCell, TView, TCellView, TPayloadView, TCoord>,
     private readonly moves: MoveMapper<TIntent, TMove>,
     private readonly texts: Texts,
     private readonly ended?: GameEndListener,
@@ -412,7 +421,22 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     this.model = result.ok
       ? { ...this.modelOf(result.value), ...this.signInOf(this.model) }
       : { ...this.model, error: this.errorText(result.error) };
+    this.model = { ...this.model, animation: this.nextAnimation(result) };
     this.view?.show(this.model);
+  }
+
+  // Takes the next animation turn and gives the animation of `result` in it (#293). Only the answer
+  // of `ApplyMove` carries events, and a game with no `animationOf()` has no step. A rejected move
+  // shakes the board.
+  private nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>): BoardAnimation<TCoord> {
+    this.animationTurn += 1;
+    let steps: readonly AnimationStep<TCoord>[] = [];
+    if (!result.ok) {
+      if (result.error.code === FailureCode.moveRejected) steps = [{ kind: 'shake' }];
+    } else if (result.value.events !== undefined) {
+      steps = this.mapper.animationOf?.(result.value.events) ?? [];
+    }
+    return { turn: this.animationTurn, steps };
   }
 
   // The occupied spaces come first, then the free ones. `BoardView` places each space
