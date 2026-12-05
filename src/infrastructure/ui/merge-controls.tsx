@@ -7,6 +7,7 @@ import type { ScreenWay } from '../../adapters/merge-slide-ways';
 import type { MergeCellView, MergePayloadView } from '../../adapters/merge-state-mapper';
 import type { Texts } from '../../adapters/texts/text-catalog';
 import { Hexagon, HexStone } from './hex-stone';
+import { IconButton } from './icon-button';
 import type { MoveControls, MoveControlsProps } from './move-controls';
 import { swipedWay, useSlideKeys } from './slide-input';
 import { lip, palette, radius, display, space } from './theme';
@@ -35,9 +36,10 @@ function ignoreSpace(): void {}
 // and the keys Q, E, Z and C play one. Each plays the way nearest to its own angle.
 // The swipe area holds the board only, so a press that starts on a slide button or on the undo
 // button is a press, not a swipe. The ring stays, so a screen reader can still play.
-// Below the ring, the undo button takes back the last slide through `GamePresenter.onUndo()`
-// (APP-FR-08, issue #179). It takes no press while no slide can go back. Merge never redoes,
-// so the controls show no redo button: the root answers `canRedo()` false for every Merge game
+// The undo button takes back the last slide through `GamePresenter.onUndo()` (APP-FR-08, issue
+// #179). Since #678 it is a small icon button on the right of the bar of the game, as in the team
+// prototype. It takes no press while no slide can go back. Merge never redoes, so the controls
+// show no redo button: the root answers `canRedo()` false for every Merge game
 // (classes.md decision 4).
 // When the view model offers to continue, a prompt over the screen shows the offer, as in 2048
 // (A3). `ApplyMove` computes the offer (MER-13, #578). The controls keep only whether the player
@@ -55,15 +57,27 @@ export class MergeControls<TCoord> implements MoveControls<
   render(props: MergeProps<TCoord>): ReactNode {
     return <MergePlay ways={this.ways} {...props} />;
   }
+
+  actions({ model, undo }: Pick<MergeProps<TCoord>, 'model' | 'undo' | 'redo'>): ReactNode {
+    if (model.undo === undefined) return null;
+    return (
+      <IconButton
+        icon="undo"
+        label={model.undo.label}
+        size="sm"
+        disabled={!model.undo.enabled}
+        onPress={undo}
+      />
+    );
+  }
 }
 
-// The board, the ring of slide buttons, the undo button and the prompt of the target tile.
+// The board, the ring of slide buttons and the prompt of the target tile.
 function MergePlay<TCoord>({
   ways,
   model,
   texts,
   play,
-  undo,
   board,
 }: MergeProps<TCoord> & { readonly ways: readonly ScreenWay[] }) {
   const [closed, setClosed] = useState(false);
@@ -104,14 +118,6 @@ function MergePlay<TCoord>({
           />
         ))}
       </View>
-      {model.undo === undefined ? null : (
-        <LipButton
-          label={model.undo.label}
-          look="panel"
-          disabled={!model.undo.enabled}
-          onPress={undo}
-        />
-      )}
       <TargetPrompt visible={prompting} texts={texts} onContinue={() => setClosed(true)} />
     </>
   );

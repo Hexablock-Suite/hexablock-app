@@ -7,8 +7,8 @@ import type { SortCellView, SortPayloadView } from '../../adapters/sort-state-ma
 import type { CellShape } from '../../adapters/board/board-layout';
 import { StackStone } from '../board/sort-cell-renderer';
 import type { MoveControls, MoveControlsProps } from './move-controls';
-import { palette, radius, display, space } from './theme';
-import { WoodSign } from './wood';
+import { lip, palette, radius, display, space } from './theme';
+import { WoodTray } from './wood';
 
 type SortProps<TCoord> = MoveControlsProps<
   TCoord,
@@ -57,7 +57,7 @@ function SortPlay<TCoord>({
     <>
       {board(onPressSpace)}
       {payload === undefined || tray === undefined ? null : (
-        <WoodSign style={styles.sign}>
+        <WoodTray style={styles.sign}>
           <View style={styles.row}>
             <Text accessibilityLiveRegion="polite" style={styles.hint}>
               {texts[hintOf(tray, selected)]}
@@ -95,7 +95,7 @@ function SortPlay<TCoord>({
               );
             })}
           </View>
-        </WoodSign>
+        </WoodTray>
       )}
     </>
   );
@@ -112,7 +112,7 @@ function hintOf(
 }
 
 const styles = StyleSheet.create({
-  sign: { alignSelf: 'stretch', marginTop: space.lg },
+  sign: { alignSelf: 'stretch' },
   row: {
     alignSelf: 'stretch',
     flexDirection: 'row',
@@ -120,19 +120,26 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.md,
   },
-  tray: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginTop: space.sm },
+  // The tray of the prototype (#678): the stacks sit on the light panel with no box of their own,
+  // and the chosen stack rises a little in a ring of ink.
+  tray: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    gap: space.xs,
+    marginTop: space.xs,
+  },
   face: {
-    width: 56,
-    height: 56,
+    minWidth: 72,
+    minHeight: 64,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: palette.white,
-    borderColor: palette.trim,
-    borderWidth: 2,
-    borderRadius: radius.md,
+    borderColor: 'transparent',
+    borderWidth: 3,
+    borderRadius: radius.sm,
   },
-  selected: { backgroundColor: palette.sun, borderColor: palette.sunDeep },
-  hint: { flex: 1, color: palette.ink, ...display, fontSize: 14 },
+  selected: { borderColor: palette.ink, transform: [{ translateY: -lip.sm }] },
+  hint: { flex: 1, color: palette.inkMuted, ...display, fontSize: 13 },
   goals: { alignItems: 'center' },
   label: {
     color: palette.inkMuted,

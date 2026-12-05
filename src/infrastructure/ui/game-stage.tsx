@@ -16,8 +16,9 @@ import { ContinueQuestion } from './continue-question';
 import type { MoveControls } from './move-controls';
 import type { GameScene } from './game-scenes';
 import { PauseSign } from './pause-sign';
+import { IconButton } from './icon-button';
 import { column, CONTENT_WIDTH, palette, radius, display, space } from './theme';
-import { LipButton, WoodSign } from './wood';
+import { digitsOf, LipButton, ScoreSign } from './wood';
 
 // The largest cell of the board. A cell of 48 is wide enough for a finger.
 const LARGEST_CELL = 48;
@@ -69,18 +70,24 @@ export interface GameStageProps<TCellView> {
 // It opens the game of the presenter, with the level of `levelId` when the route names one (#173).
 // With a saved game, the view model holds a question, and `ContinueQuestion` shows it over the
 // stage. The player continues the saved game, starts a new one or goes back to the map (#530).
-// While a game is in play, a pause button sits next to the map button, and `PauseSign` shows the
-// pause sign of the view model over the stage: continue, restart and the way back to the map
-// (#295). The stage gives the answers to `onResume()`, `onRestart()` and `onBack`. With the
+// Since #678 the stage follows the game screen of the team prototype: the scene of the game behind
+// everything, a bar at the top with a round icon button on the left, the wood score sign in the
+// middle and the actions of the controls on the right, then the board on its stone platform and
+// the tray of the controls at the foot. While a game is in play, the button on the left is the
+// pause, where a mobile player looks for it, and `PauseSign` shows the pause sign of the view model
+// over the stage: continue, restart and the way back to the map (#295). With no game in play, as
+// after an error, the same place holds the round back button, so the map is always one press away. The stage gives the answers to `onResume()`, `onRestart()` and `onBack`. With the
 // `tutorial` of the game, the pause sign also opens the how-to-play tutorial (#187).
 // When the stage closes and when the app goes to the background, it calls
 // `GamePresenter.onKeep()`, which writes the saved game again with the time of that moment
 // (SAV-13, #531). Only layer 4 reads the app state of the platform.
 // The stage shows each view model that the presenter gives:
-// `BoardView` with every space of the board, the score, the time of a timed game (#175)
-// and the outcome. The board takes the widest cell size that fits the content column.
-// The message of a move, such as the combo of Hexa Lines (#189), shows below the status sign
-// until the next answer. A screen reader reads it as it comes.
+// `BoardView` with every space of the board, and the score sign with the score, the best score
+// of a game that keeps one (#678) and the time of a timed game (#175). The screen reader reads the
+// sign as one header with the name of the game, the score, those lines and the outcome. The board
+// takes the widest cell size that fits the content column.
+// The message of a move, such as the combo of Hexa Lines (#189), shows as a sticker over the top of
+// the board until the next answer. A screen reader reads it as it comes.
 // A failed use case shows its text below the board. It names no variant, so it serves every game.
 // A request to sign in of the view model (#529, SYN-07) shows its text and a button below the board,
 // as the result screens show it. The button calls `onSignIn`.
@@ -111,53 +118,48 @@ export function GameStage<TCellView>({
   const size = fittedCellSize(coords, layoutOf, boardWidthIn(width), LARGEST_CELL);
   const layout = layoutOf(size);
   const motion = useBoardMotion(view.animation, layout);
+  // The small lines of the score sign: the best score and the time of a timed game (#678).
+  const lines = [
+    ...(view.best === undefined ? [] : [`${view.best.label} ${digitsOf(view.best.value)}`]),
+    ...(view.time === undefined ? [] : [`${view.time.label} ${view.time.value}`]),
+  ];
   return (
     <View
       style={[
         styles.screen,
-        { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xl },
+        { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.lg },
       ]}
     >
       <StatusBar style="dark" />
       <Scene />
       <View style={styles.column}>
-        <View style={styles.top}>
-          <LipButton label={view.back} look="panel" onPress={onBack} />
-          {view.pause === undefined ? null : (
-            <LipButton
-              label={view.pause.label}
-              look="panel"
-              onPress={() => void presenter.onPause()}
-            />
-          )}
-        </View>
-        <WoodSign style={styles.titleSign}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
-        </WoodSign>
-        <WoodSign style={styles.statusSign}>
-          <View style={styles.status}>
-            <View accessible style={styles.score}>
-              <Text style={styles.scoreLabel}>{view.scoreLabel}</Text>
-              <Text style={styles.scoreValue}>{view.score}</Text>
-            </View>
-            {view.time === undefined ? null : (
-              <View accessible testID="play-time" style={styles.score}>
-                <Text style={styles.scoreLabel}>{view.time.label}</Text>
-                <Text style={styles.scoreValue}>{view.time.value}</Text>
-              </View>
+        <View style={styles.hud}>
+          <View style={styles.hudSide}>
+            {view.pause === undefined ? (
+              <IconButton icon="back" label={view.back} round onPress={onBack} />
+            ) : (
+              <IconButton
+                icon="pause"
+                label={view.pause.label}
+                round
+                onPress={() => void presenter.onPause()}
+              />
             )}
-            <Text accessibilityLiveRegion="polite" style={styles.outcome}>
-              {view.outcome}
-            </Text>
           </View>
-        </WoodSign>
-        {view.message === undefined ? null : (
-          <Text accessibilityLiveRegion="polite" testID="play-message" style={styles.message}>
-            {view.message}
-          </Text>
-        )}
+          <ScoreSign
+            label={[title, view.scoreLabel, view.score, ...lines, view.outcome].join(', ')}
+            scoreLabel={view.scoreLabel}
+            score={view.score}
+            lines={lines}
+          />
+          <View style={[styles.hudSide, styles.hudRight]}>
+            {controls.actions?.({
+              model: view,
+              undo: () => void presenter.onUndo(),
+              redo: () => void presenter.onRedo(),
+            })}
+          </View>
+        </View>
         {controls.render({
           model: view,
           texts,
@@ -177,6 +179,16 @@ export function GameStage<TCellView>({
                 motion={motion}
                 base
               />
+              {view.message === undefined ? null : (
+                <Text
+                  accessibilityLiveRegion="polite"
+                  testID="play-message"
+                  pointerEvents="none"
+                  style={styles.message}
+                >
+                  {view.message}
+                </Text>
+              )}
             </View>
           ),
         })}
@@ -250,7 +262,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     paddingHorizontal: space.lg,
-    backgroundColor: palette.sky,
   },
   // The parts of the stage fill the screen of a phone and stay in the content column
   // on a wide window (#287). The scenery stays outside the column, so it fills the window.
@@ -258,57 +269,22 @@ const styles = StyleSheet.create({
     ...column,
     flex: 1,
   },
-  // The map button on the left and the pause button on the right (#295).
-  top: {
+  // The bar of the game, as the HUD of the team prototype (#678): the round pause button on the
+  // left, the score sign in the middle and the actions of the controls on the right. Each side
+  // is as wide as the round button, so the sign stays in the middle of the screen.
+  hud: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'flex-start',
-  },
-  titleSign: {
-    alignSelf: 'center',
-    marginTop: space.md,
-  },
-  title: {
-    color: palette.ink,
-    ...display,
-    fontSize: 26,
-    textAlign: 'center',
-  },
-  statusSign: {
-    alignSelf: 'stretch',
-    marginTop: space.lg,
-  },
-  status: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.md,
-  },
-  score: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
     gap: space.sm,
   },
-  scoreLabel: {
-    color: palette.inkMuted,
-    ...display,
-    fontSize: 13,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+  hudSide: {
+    minWidth: 52,
+    flexDirection: 'row',
+    gap: 6,
   },
-  scoreValue: {
-    color: palette.ink,
-    ...display,
-    fontSize: 28,
-    fontVariant: ['lining-nums', 'tabular-nums'],
-  },
-  outcome: {
-    flexShrink: 1,
-    color: palette.ink,
-    ...display,
-    fontSize: 17,
-    textAlign: 'right',
+  hudRight: {
+    justifyContent: 'flex-end',
   },
   boardArea: {
     flex: 1,
@@ -316,12 +292,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: space.lg,
   },
+  // The message of a move, as the combo sticker of the prototype: large sun-yellow letters with a
+  // wood shadow, tilted a little, over the top of the board. It takes no press.
   message: {
+    position: 'absolute',
+    top: space.sm,
     alignSelf: 'center',
-    color: palette.ribbonDeep,
+    color: palette.sun,
     ...display,
-    fontSize: 24,
+    fontSize: 34,
     textAlign: 'center',
+    textShadowColor: palette.woodDark,
+    textShadowOffset: { width: 0, height: 4 },
+    textShadowRadius: 1,
+    transform: [{ rotate: '-4deg' }],
   },
   error: {
     alignSelf: 'stretch',

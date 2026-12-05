@@ -39,6 +39,15 @@ export interface MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent> {
 // state of the controls. The game registry of the composition root chooses the controls
 // of each game, as it chooses its state mapper, its move mapper and its cell renderer.
 // `render()` returns an element of a component, so the controls keep their own state.
+// Since #678 the controls may also give the icon buttons of the right side of the bar of the game
+// with `actions()`, as the HUD of the team prototype: undo and redo for Fit, undo for Merge.
+// Controls with no `actions()` leave that side empty.
 export interface MoveControls<TCoord, TCellView, TPayloadView, TIntent> {
   render(props: MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent>): ReactNode;
+  actions?(
+    props: Pick<
+      MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent>,
+      'model' | 'undo' | 'redo'
+    >,
+  ): ReactNode;
 }
