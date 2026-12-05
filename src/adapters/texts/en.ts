@@ -19,6 +19,9 @@
 // The texts of the leaderboard screen live under `leaderboard.<part>` (#47).
 // The name of each language lives under `language.<id>`, written in that language in both files,
 // so a player finds it in any language (#163).
+// The texts of the how-to-play tutorial live under `tutorial.<part>`, and the steps of the tutorial
+// of one game under `tutorial.<id>.step.<n>`, from 1 on, where `<id>` is the text of its `GameId`
+// (#187). The map finds the steps of each game there, so a new step is one new key.
 export const en = {
   'home.title': 'HexaBlock Suite',
   'home.brand': 'HexaBlock',
@@ -103,6 +106,34 @@ export const en = {
   'play.merge.target.title': 'You made it!',
   'play.merge.target.body': 'You made the target tile. Keep playing to score more points.',
   'play.merge.target.continue': 'Keep playing',
+  'tutorial.title': 'How to play',
+  'tutorial.next': 'Next',
+  'tutorial.skip': 'Skip',
+  'tutorial.done': "Let's play",
+  'tutorial.hexa-lines.step.1':
+    'Drag a piece from the tray to the board, or pick a piece and then choose a free space.',
+  'tutorial.hexa-lines.step.2': 'Fill a whole line in any direction to clear it and score points.',
+  'tutorial.hexa-lines.step.3': 'Clear several lines with one piece for a combo and more points.',
+  'tutorial.hexa-lines.step.4': 'The game ends when no piece of the tray fits on the board.',
+  'tutorial.hexa-fit.step.1': 'Cover the whole figure with the pieces of the level.',
+  'tutorial.hexa-fit.step.2':
+    'Pick a piece and choose a free space: the dot of the piece goes there. "Rotate" turns it.',
+  'tutorial.hexa-fit.step.3':
+    'Pick a placed piece to take it back. Undo and redo walk through your moves.',
+  'tutorial.hexa-fit.step.4': 'Finish with few moves and in little time to win more stars.',
+  'tutorial.hexa-sort.step.1': 'Pick a stack from the tray and place it on a free space.',
+  'tutorial.hexa-sort.step.2':
+    'Top tiles of one color jump to the neighbor stack with the most of that color, again and again.',
+  'tutorial.hexa-sort.step.3':
+    'Ten or more tiles of one color on top clear the whole stack and count as a goal.',
+  'tutorial.hexa-sort.step.4':
+    'Reach the goals of the level to win. The game ends when the board fills up or the stacks run out.',
+  'tutorial.hexa-merge.step.1': 'Choose a direction: every tile slides that way.',
+  'tutorial.hexa-merge.step.2':
+    'Two tiles with the same number that meet merge into one tile with double the value.',
+  'tutorial.hexa-merge.step.3': 'After each slide that moves a tile, a new tile of 2 or 4 appears.',
+  'tutorial.hexa-merge.step.4':
+    'Make the target tile, then keep playing to score more. The game ends when no slide changes the board.',
   'game.hexa-lines.name': 'Hexa Lines',
   'game.hexa-lines.place': 'Line Station',
   'game.hexa-fit.name': 'Hexa Fit',

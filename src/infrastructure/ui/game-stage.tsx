@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { TutorialModel } from '../../adapters/home-presenter';
 import type { GamePresenter, GameViewModel } from '../../adapters/game-presenter';
 import type { Texts } from '../../adapters/texts/text-catalog';
 import type { LevelId } from '../../domain/progress/level-id';
 import { fittedCellSize } from '../../adapters/board/board-fit';
 import type { BoardLayout } from '../../adapters/board/board-layout';
+import { useBoardMotion } from '../board/board-motion';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { ContinueQuestion } from './continue-question';
@@ -58,6 +60,8 @@ export interface GameStageProps<TCellView> {
   // The level that the player chose on the level selector (#173). A game with no levels,
   // or a route that names no level, starts with none.
   readonly levelId?: LevelId;
+  // The how-to-play tutorial of the game, which the pause sign opens (#187).
+  readonly tutorial?: TutorialModel;
 }
 
 // The stage of the game screen, the MVP view of `GamePresenter` (issue #170, S3-07 in #151,
@@ -68,7 +72,8 @@ export interface GameStageProps<TCellView> {
 // stage. The player continues the saved game, starts a new one or goes back to the map (#530).
 // While a game is in play, a pause button sits next to the map button, and `PauseSign` shows the
 // pause sign of the view model over the stage: continue, restart and the way back to the map
-// (#295). The stage gives the answers to `onResume()`, `onRestart()` and `onBack`.
+// (#295). The stage gives the answers to `onResume()`, `onRestart()` and `onBack`. With the
+// `tutorial` of the game, the pause sign also opens the how-to-play tutorial (#187).
 // When the stage closes and when the app goes to the background, it calls
 // `GamePresenter.onKeep()`, which writes the saved game again with the time of that moment
 // (SAV-13, #531). Only layer 4 reads the app state of the platform.
@@ -97,12 +102,15 @@ export function GameStage<TCellView>({
   onBack,
   onSignIn,
   levelId,
+  tutorial,
 }: GameStageProps<TCellView>) {
   const view = useGameViewModel(presenter, levelId);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const coords = view.cells.map(([at]) => at);
   const size = fittedCellSize(coords, layoutOf, boardWidthIn(width), LARGEST_CELL);
+  const layout = layoutOf(size);
+  const motion = useBoardMotion(view.animation, layout);
   return (
     <View
       style={[
@@ -163,11 +171,12 @@ export function GameStage<TCellView>({
                 <View style={styles.face}>
                   <BoardView
                     cells={view.cells}
-                    layout={layoutOf(size)}
+                    layout={layout}
                     renderer={renderer}
                     label={view.board}
                     onPressSpace={onPressSpace}
                     ref={target}
+                    motion={motion}
                   />
                 </View>
               </View>
@@ -206,6 +215,7 @@ export function GameStage<TCellView>({
         <PauseSign
           sign={view.pauseSign}
           back={view.back}
+          tutorial={tutorial}
           onResume={() => void presenter.onResume()}
           onRestart={() => void presenter.onRestart()}
           onLeave={onBack}
