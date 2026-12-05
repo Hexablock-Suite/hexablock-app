@@ -13,6 +13,7 @@ import type { IPieceSource } from '../../engine/random/piece-source';
 import { CellCount } from './cell-count';
 import { LineCount } from './line-count';
 import { LinesCleared } from './lines-cleared';
+import { PiecePlaced } from './piece-placed';
 import type { PlacePiece } from './place-piece';
 import { Streak } from './streak';
 
@@ -54,6 +55,7 @@ export class LinesView<TCoord> {
 export class LinesSnapshot<TCoord> extends BoardSnapshot<Color, TCoord> {
   private readonly tray: readonly Piece<Color, TCoord>[];
   private readonly clearedCells: readonly TCoord[];
+  private readonly placedSpaces: readonly TCoord[];
 
   constructor(
     stateId: GameStateId,
@@ -67,10 +69,12 @@ export class LinesSnapshot<TCoord> extends BoardSnapshot<Color, TCoord> {
     clearedCells: readonly TCoord[],
     private readonly source: IPieceSource<Piece<Color, TCoord>>,
     private readonly shown: LinesView<TCoord>,
+    placedSpaces: readonly TCoord[],
   ) {
     super(stateId, matchId, board, score);
     this.tray = Object.freeze([...tray]);
     this.clearedCells = Object.freeze([...clearedCells]);
+    this.placedSpaces = Object.freeze([...placedSpaces]);
     Object.freeze(this);
   }
 
@@ -100,15 +104,24 @@ export class LinesSnapshot<TCoord> extends BoardSnapshot<Color, TCoord> {
     return this.clearedCells;
   }
 
+  // The spaces that the last placement covered, in the order of the cells of the piece.
+  // Only `LinesState.restore()` needs it.
+  lastPlacedSpaces(): readonly TCoord[] {
+    return this.placedSpaces;
+  }
+
   // The piece source at its position. Only `LinesState.restore()` needs it.
   pieceSource(): IPieceSource<Piece<Color, TCoord>> {
     return this.source;
   }
 
-  // One `LinesCleared` event when the last placement cleared a line, or none (issue #361).
+  // One `PiecePlaced` event with the spaces of the placed piece (#293), then one `LinesCleared`
+  // event when the placement cleared a line (#361). A photo with no placement has no event.
   eventsOfLastMove(game: GameId, match: MatchId): readonly GameEvent[] {
-    if (this.linesCleared.isNone()) return [];
-    return [new LinesCleared(game, match, this.linesCleared, this.clearedCells)];
+    if (this.placedSpaces.length === 0) return [];
+    const placed = new PiecePlaced(game, match, this.placedSpaces);
+    if (this.linesCleared.isNone()) return [placed];
+    return [placed, new LinesCleared(game, match, this.linesCleared, this.clearedCells)];
   }
 
   view(): LinesView<TCoord> {
@@ -131,6 +144,7 @@ export class LinesSnapshot<TCoord> extends BoardSnapshot<Color, TCoord> {
 // `streak` counts the placements in a row that cleared at least one line.
 // `cellsPlaced` is the count of cells that the last placement put on the board.
 // `clearedCells` holds the cells that the last placement cleared, in the order of the wave.
+// `placedSpaces` holds the spaces that the last placement covered (#293).
 // The photo gives the `LinesCleared` event of the placement from it (issue #361).
 // The scoring of issue 97 reads the three fields, because the policy keeps no game data.
 // The three counts are value objects (issue #232): a `Streak`, a `LineCount` and a `CellCount`.
@@ -148,6 +162,7 @@ export class LinesState<TCoord> implements BoardState<Color, TCoord> {
     private cellsPlaced: CellCount = CellCount.of(0),
     private score: Score = Score.of(0),
     private clearedCells: readonly TCoord[] = [],
+    private placedSpaces: readonly TCoord[] = [],
   ) {
     checkTray(tray);
   }
@@ -182,6 +197,7 @@ export class LinesState<TCoord> implements BoardState<Color, TCoord> {
     if (!this.fits(cells)) throw move.misfit(this.board);
     for (const c of cells) this.board.occupy(c, piece.occupant());
     this.cellsPlaced = CellCount.of(cells.length);
+    this.placedSpaces = cells;
     this.tray = move.trayWithout(this.tray);
     if (this.tray.length === 0) this.drawTray();
   }
@@ -246,6 +262,7 @@ export class LinesState<TCoord> implements BoardState<Color, TCoord> {
       this.clearedCells,
       this.source,
       new LinesView(this.tray),
+      this.placedSpaces,
     );
   }
 
@@ -262,6 +279,7 @@ export class LinesState<TCoord> implements BoardState<Color, TCoord> {
     this.linesCleared = snapshot.lastCombo();
     this.cellsPlaced = snapshot.lastPlacedCells();
     this.clearedCells = snapshot.lastClearedCells();
+    this.placedSpaces = snapshot.lastPlacedSpaces();
     this.score = snapshot.scoreSoFar();
   }
 
@@ -278,6 +296,7 @@ export class LinesState<TCoord> implements BoardState<Color, TCoord> {
       this.cellsPlaced,
       this.score,
       this.clearedCells,
+      this.placedSpaces,
     );
   }
 

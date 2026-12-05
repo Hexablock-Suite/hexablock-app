@@ -19,6 +19,9 @@
 // The texts of the leaderboard screen live under `leaderboard.<part>` (#47).
 // The name of each language lives under `language.<id>`, written in that language in both files,
 // so a player finds it in any language (#163).
+// The texts of the how-to-play tutorial live under `tutorial.<part>`, and the steps of the tutorial
+// of one game under `tutorial.<id>.step.<n>`, from 1 on, where `<id>` is the text of its `GameId`
+// (#187). The map finds the steps of each game there, so a new step is one new key.
 export const es = {
   'home.title': 'HexaBlock Suite',
   'home.brand': 'HexaBlock',
@@ -77,13 +80,13 @@ export const es = {
   'play.fit.tray': 'Bandeja de piezas',
   'play.fit.piece': 'Pieza',
   'play.fit.rotate': 'Girar',
-  'play.fit.hint.pick': 'Elige una pieza. Toca una pieza puesta para quitarla.',
-  'play.fit.hint.place': 'Toca una casilla libre: el punto de la pieza va ahí.',
+  'play.fit.hint.pick': 'Elige una pieza. Elige una pieza puesta para quitarla.',
+  'play.fit.hint.place': 'Elige una casilla libre: el punto de la pieza va ahí.',
   'play.fit.hint.done': 'Todas las piezas están en la figura.',
   'play.lines.tray': 'Bandeja de Lines',
   'play.lines.piece': 'Pieza',
   'play.lines.hint.pick': 'Elige una pieza de la bandeja.',
-  'play.lines.hint.place': 'Toca el tablero para colocar la pieza elegida.',
+  'play.lines.hint.place': 'Elige un lugar del tablero para la pieza elegida.',
   'play.lines.combo.double': '¡Doble!',
   'play.lines.combo.triple': '¡Triple!',
   'play.lines.combo.incredible': '¡Increíble!',
@@ -91,7 +94,7 @@ export const es = {
   'play.sort.stack': 'Pila',
   'play.sort.goals': 'Metas',
   'play.sort.hint.pick': 'Elige una pila de la bandeja.',
-  'play.sort.hint.place': 'Toca una casilla libre para colocar la pila.',
+  'play.sort.hint.place': 'Elige una casilla libre para colocar la pila.',
   'play.sort.hint.empty': 'No quedan pilas por colocar.',
   'play.merge.slide.east': 'Deslizar al este',
   'play.merge.slide.north-east': 'Deslizar al noreste',
@@ -104,6 +107,39 @@ export const es = {
   'play.merge.target.title': '¡Lo lograste!',
   'play.merge.target.body': 'Formaste la ficha objetivo. Sigue jugando para sumar más puntos.',
   'play.merge.target.continue': 'Seguir jugando',
+  'tutorial.title': 'Cómo jugar',
+  'tutorial.next': 'Siguiente',
+  'tutorial.skip': 'Saltar',
+  'tutorial.done': '¡A jugar!',
+  'tutorial.hexa-lines.step.1':
+    'Arrastra una pieza de la bandeja al tablero, o elige una pieza y después una casilla libre.',
+  'tutorial.hexa-lines.step.2':
+    'Llena una línea entera, en cualquier dirección, para borrarla y sumar puntos.',
+  'tutorial.hexa-lines.step.3':
+    'Borra varias líneas con una sola pieza para hacer un combo y sumar más puntos.',
+  'tutorial.hexa-lines.step.4':
+    'El juego termina cuando ninguna pieza de la bandeja cabe en el tablero.',
+  'tutorial.hexa-fit.step.1': 'Cubre toda la figura con las piezas del nivel.',
+  'tutorial.hexa-fit.step.2':
+    'Elige una pieza y después una casilla libre: el punto de la pieza va ahí. «Girar» la rota.',
+  'tutorial.hexa-fit.step.3':
+    'Elige una pieza puesta para quitarla. Deshacer y rehacer recorren tus movimientos.',
+  'tutorial.hexa-fit.step.4':
+    'Termina con pocos movimientos y en poco tiempo para ganar más estrellas.',
+  'tutorial.hexa-sort.step.1': 'Elige una pila de la bandeja y colócala en una casilla libre.',
+  'tutorial.hexa-sort.step.2':
+    'Las fichas de arriba de un color saltan a la pila vecina con más fichas de ese color, una y otra vez.',
+  'tutorial.hexa-sort.step.3':
+    'Diez o más fichas de un color arriba vacían toda la pila y cuentan como una meta.',
+  'tutorial.hexa-sort.step.4':
+    'Cumple las metas del nivel para ganar. El juego termina si el tablero se llena o se acaban las pilas.',
+  'tutorial.hexa-merge.step.1': 'Elige una dirección: todas las fichas se deslizan hacia allá.',
+  'tutorial.hexa-merge.step.2':
+    'Dos fichas con el mismo número que chocan se funden en una con el doble de valor.',
+  'tutorial.hexa-merge.step.3':
+    'Tras cada deslizamiento que mueve una ficha aparece una ficha nueva de 2 o de 4.',
+  'tutorial.hexa-merge.step.4':
+    'Forma la ficha objetivo y sigue jugando para sumar más. El juego termina cuando ningún deslizamiento cambia el tablero.',
   'game.hexa-lines.name': 'Hexa Lines',
   'game.hexa-lines.place': 'Estación Línea',
   'game.hexa-fit.name': 'Hexa Fit',

@@ -28,9 +28,10 @@ describe('ApplyMove events of a move', () => {
   it('should_deliver_one_lines_cleared_of_3_lines_when_a_lines_placement_clears_3_lines', async () => {
     const api = await threeLineGame().whenAMoveIsPlayed(firstPlacement());
 
+    // The `PiecePlaced` event of the placement comes first (#293).
     api
       .thenItSucceeds()
-      .thenTheEventCountIs(1)
+      .thenTheEventCountIs(2)
       .thenTheLinesClearedEventCarries({
         gameId: GameId.of('hexa-lines'),
         matchId: MATCH_ID,
@@ -98,6 +99,6 @@ describe('ApplyMove events of a move', () => {
       .givenTheEventsAreRemembered()
       .whenAMoveIsPlayed(new PlacePiece(TrayPosition.of(1), square(2, 2)));
 
-    api.thenItFailsWith('move-rejected').thenOnlyTheRememberedEventsExist(1);
+    api.thenItFailsWith('move-rejected').thenOnlyTheRememberedEventsExist(2);
   });
 });
