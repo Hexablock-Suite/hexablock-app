@@ -311,6 +311,8 @@ MoveMapper and the four move mappers of #405 stand in their own group of layer 3
 
 Since #295 `GamePresenter` also keeps `PauseUseCases`, the ports of `PauseGame` and `ResumeGame`, and `GameStage` renders `PauseSign` over the stage while the view model holds `pauseSign`. The image does not draw them yet, and decision 55 describes them.
 
+Since #678 `GamePresenter` of a game with no levels also keeps `BestScoreSource`, the one `LoadProgress` of the root and the id of its game. It reads the high score after a game starts and after each accepted move, undo and redo, so the use case gives the higher of the stored and the pending score (SAV-06) and the presenter compares no scores. `GameStage` shows it as `best` in its `ScoreSign`. The image does not draw them yet.
+
 ### View 4.2: repositories
 
 ![Repositories: LocalProgressRepository in layer 3 implements the ProgressRepository and AnonymousProgress ports of layer 2 over KeyValueStore with owner(), load(), update() and mergeAnonymousInto(), keeps SessionStore for the owner of the key and keeps one queue per key;

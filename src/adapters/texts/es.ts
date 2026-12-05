@@ -45,6 +45,7 @@ export const es = {
   'play.back': 'Mapa',
   'play.board': 'Tablero',
   'play.score': 'Puntos',
+  'play.best': 'Mejor',
   'play.starting': 'Preparando el tablero',
   'play.outcome.playing': 'En juego',
   'play.outcome.victory': '¡Victoria!',

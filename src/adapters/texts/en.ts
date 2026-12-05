@@ -45,6 +45,7 @@ export const en = {
   'play.back': 'Map',
   'play.board': 'Board',
   'play.score': 'Score',
+  'play.best': 'Best',
   'play.starting': 'Setting up the board',
   'play.outcome.playing': 'In play',
   'play.outcome.victory': 'Victory!',
