@@ -16,22 +16,19 @@ import { ContinueQuestion } from './continue-question';
 import type { MoveControls } from './move-controls';
 import type { GameScene } from './game-scenes';
 import { PauseSign } from './pause-sign';
-import { column, CONTENT_WIDTH, lip, palette, radius, display, shadow, space } from './theme';
+import { column, CONTENT_WIDTH, palette, radius, display, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
 // The largest cell of the board. A cell of 48 is wide enough for a finger.
 const LARGEST_CELL = 48;
-// The wood frame of the board and the dark face inside it.
-const FRAME = 6;
-const FACE = space.md;
-// The width that the board loses to the frame and the face.
-const FRAME_GUTTER = 2 * (FRAME + FACE);
+// The width that the board leaves to the stone platform around it (#678), on both sides.
+const PLATFORM_GUTTER = 2 * space.md;
 
 // The width that the board takes in a window of the width `width` (#319). The content column
 // fills the window less the side padding of the screen, up to `CONTENT_WIDTH` (#287).
-// The frame and the face sit inside that column.
+// The stone platform sits inside that column.
 function boardWidthIn(width: number): number {
-  return Math.min(width - 2 * space.lg, CONTENT_WIDTH) - FRAME_GUTTER;
+  return Math.min(width - 2 * space.lg, CONTENT_WIDTH) - PLATFORM_GUTTER;
 }
 
 export interface GameStageProps<TCellView> {
@@ -170,19 +167,16 @@ export function GameStage<TCellView>({
           redo: () => void presenter.onRedo(),
           board: (onPressSpace, target) => (
             <View style={styles.boardArea}>
-              <View style={styles.frame}>
-                <View style={styles.face}>
-                  <BoardView
-                    cells={view.cells}
-                    layout={layout}
-                    renderer={renderer}
-                    label={view.board}
-                    onPressSpace={onPressSpace}
-                    ref={target}
-                    motion={motion}
-                  />
-                </View>
-              </View>
+              <BoardView
+                cells={view.cells}
+                layout={layout}
+                renderer={renderer}
+                label={view.board}
+                onPressSpace={onPressSpace}
+                ref={target}
+                motion={motion}
+                base
+              />
             </View>
           ),
         })}
@@ -321,17 +315,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: space.lg,
-  },
-  frame: {
-    backgroundColor: palette.wood,
-    borderRadius: radius.lg,
-    padding: FRAME,
-    boxShadow: `0 ${lip.md}px 0 ${palette.woodDark}, ${shadow.sign}`,
-  },
-  face: {
-    backgroundColor: palette.woodDark,
-    borderRadius: radius.md,
-    padding: FACE,
   },
   message: {
     alignSelf: 'center',

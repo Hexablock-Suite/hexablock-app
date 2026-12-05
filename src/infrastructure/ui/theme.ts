@@ -22,8 +22,6 @@ export const palette = {
   ribbonDeep: '#B03A24',
   white: '#FFFFFF',
   shade: 'rgba(0, 0, 0, 0.22)',
-  // The board of the game screen: a dark wood face with sockets for the free spaces.
-  socket: 'rgba(43, 37, 34, 0.42)',
   // The veil behind a prompt over the game screen (#177).
   scrim: 'rgba(43, 37, 34, 0.6)',
   // The second light zone at the top of a piece, and the shine of a button (#678).
@@ -125,22 +123,22 @@ export interface TileTone {
   readonly ink: string;
 }
 
-// The tones of the Merge tiles, one for each doubling from the tile of 2 up to the tile of 2048.
-// They take the colors of the scene and of the four worlds, so the board stays in the world
-// of the prototype. Each number has a contrast of 4.5:1 or more on its face.
-// The tile of 2048, the target of the app, is a dark stone with a sun-yellow number.
+// The tones of the Merge tiles, one for each doubling from the tile of 2 up to the tile of 2048:
+// the scale of the team prototype, from cream to warm, with the tile of 2048, the target of the
+// app, in the gold of a won star (#678). The number is ink up to 32 and on 2048, and white from
+// 64 to 1024, as the tokens of the prototype say.
 const TILE_TONES: readonly TileTone[] = [
-  { face: palette.cloud, ink: palette.ink },
-  { face: worldTone(0).wash, ink: palette.ink },
-  { face: worldTone(0).tone, ink: palette.ink },
-  { face: worldTone(2).tone, ink: palette.ink },
-  { face: palette.ribbonDeep, ink: palette.white },
-  { face: palette.sunDeep, ink: palette.ink },
-  { face: palette.sun, ink: palette.ink },
-  { face: worldTone(1).tone, ink: palette.ink },
-  { face: worldTone(3).tone, ink: palette.ink },
-  { face: palette.hill, ink: palette.white },
-  { face: palette.ink, ink: palette.sun },
+  { face: '#F4EFE9', ink: palette.ink },
+  { face: '#EDE1C9', ink: palette.ink },
+  { face: '#FFD08A', ink: palette.ink },
+  { face: '#FFB061', ink: palette.ink },
+  { face: '#F7854A', ink: palette.ink },
+  { face: '#E2504F', ink: palette.white },
+  { face: '#D94F8F', ink: palette.white },
+  { face: '#A65FE0', ink: palette.white },
+  { face: '#6F62E0', ink: palette.white },
+  { face: '#3F7FE0', ink: palette.white },
+  { face: '#FFC93C', ink: palette.ink },
 ];
 
 // The tone of the Merge tile `step` doublings above the tile of 2. A larger tile keeps

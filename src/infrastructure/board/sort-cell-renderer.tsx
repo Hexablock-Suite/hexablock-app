@@ -1,22 +1,27 @@
 import type { ReactNode } from 'react';
 
 import type { SortCellView } from '../../adapters/sort-state-mapper';
-import { lip, palette, worldTone, type WorldTone } from '../ui/theme';
+import { palette, pieceColors } from '../ui/theme';
 import type { CellShape } from '../../adapters/board/board-layout';
 import type { CellRenderer } from './cell-renderer';
-import { CellOutline } from './cell-outline';
+import { CellOutline, reachOf, type OutlineLayer } from './cell-outline';
 import { SpaceCellRenderer } from './space-cell-renderer';
 
 const TILE_SCALE = 0.64;
-const TILE_RIM = 1.5;
 
-const SORT_TONES = new Map<string, WorldTone>([
-  ['red', { tone: palette.ribbon, wash: palette.ribbonDeep }],
-  ['green', worldTone(1)],
-  ['blue', worldTone(3)],
-  ['yellow', { tone: palette.sun, wash: palette.sunDeep }],
+// The piece color of each color of the Sort stacks.
+const SORT_COLORS = new Map<string, string>([
+  ['red', pieceColors.red],
+  ['green', pieceColors.green],
+  ['blue', pieceColors.blue],
+  ['yellow', pieceColors.yellow],
 ]);
 
+// The piece colors in their order, for a color with no entry.
+const PIECE_COLORS = Object.values(pieceColors);
+
+// The cell renderer of Hexa Sort (#176). A free space is the slot of `SpaceCellRenderer`, and a
+// filled space is its stack of tiles.
 export class SortCellRenderer implements CellRenderer<SortCellView> {
   private readonly spaces = new SpaceCellRenderer();
 
@@ -30,6 +35,8 @@ export class SortCellRenderer implements CellRenderer<SortCellView> {
 }
 
 // The board and the stacks of the tray share the same drawing (#353). The top tile draws last.
+// Since #678 the stacks are the one piece of the team prototype with a side: each tile has a side
+// in its color under a shade, and only the top tile has the sheen, so a reader reads the top color.
 export function StackStone({
   colors,
   shape,
@@ -42,22 +49,34 @@ export function StackStone({
   // Bound the stack by the nearer edge. A triangle does not center its outline vertically.
   const gaps = Math.max(0, colors.length - 1);
   const edge = Math.min(shape.center.y, shape.height - shape.center.y);
-  const room = Math.max(0, edge * (1 - TILE_SCALE) - TILE_RIM / 2);
+  const room = Math.max(0, edge * (1 - TILE_SCALE));
   const step = Math.min(shape.inner * 0.15, (2 * room) / (gaps + 1));
-  const layers = colors.flatMap((color, index) => {
+  const side = Math.max(1.5, step * 0.8);
+  const reach = reachOf(shape) * TILE_SCALE;
+  const layers = colors.flatMap((color, index): OutlineLayer[] => {
     const drop = (gaps / 2 - index) * step;
-    const { tone, wash } = sortTone(color);
+    const fill = sortColor(color);
+    const tile: OutlineLayer[] = [
+      { scale: TILE_SCALE, fill, drop: drop + side },
+      { scale: TILE_SCALE, fill: palette.shade, drop: drop + side },
+      { scale: TILE_SCALE, fill, drop },
+    ];
+    if (index < colors.length - 1) return tile;
     return [
-      { scale: TILE_SCALE, fill: palette.shade, drop: drop + Math.min(lip.sm, step / 2) },
-      { scale: TILE_SCALE, fill: tone, stroke: wash, strokeWidth: TILE_RIM, drop },
+      ...tile,
+      {
+        scale: TILE_SCALE * 0.66,
+        scaleY: TILE_SCALE * 0.5,
+        fill: palette.sheen,
+        drop: drop - reach * 0.2,
+      },
     ];
   });
   return <CellOutline shape={shape} layers={layers} testID={testID} />;
 }
 
-function sortTone(color: string): WorldTone {
-  return (
-    SORT_TONES.get(color) ??
-    worldTone([...color].reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0))
-  );
+// The piece color of the Sort color `color`. A color with no entry takes one by its text.
+function sortColor(color: string): string {
+  const sum = [...color].reduce((total, char) => total + (char.codePointAt(0) ?? 0), 0);
+  return SORT_COLORS.get(color) ?? PIECE_COLORS[sum % PIECE_COLORS.length];
 }

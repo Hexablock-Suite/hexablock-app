@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import type { MergeCellView } from '../../adapters/merge-state-mapper';
-import { lip, palette, display, tileTone } from '../ui/theme';
+import { display, tileTone } from '../ui/theme';
 import type { CellShape } from '../../adapters/board/board-layout';
 import type { CellRenderer } from './cell-renderer';
-import { CellOutline } from './cell-outline';
+import { CellOutline, pieceLayers } from './cell-outline';
 import { SpaceCellRenderer } from './space-cell-renderer';
 
 // The size of the number of a tile for each count of digits, from one digit up.
@@ -13,12 +13,12 @@ import { SpaceCellRenderer } from './space-cell-renderer';
 const NUMBER_SIZES = [20, 18, 15, 12, 10];
 
 // The share of the outline of the cell that a tile takes.
-const TILE_SCALE = 0.88;
+const TILE_SCALE = 0.9;
 
 // The cell renderer of Hexa Merge (D3, classes.md decision 14, issues #177 and #296). The game
-// registry pairs it with `MergeStateMapper`. A free space is the socket of `SpaceCellRenderer`.
-// A tile is a stone in the outline of the cell, in the tone of its value with its number,
-// and a lip below it. The layout of the figure gives the outline, so it fits every figure.
+// registry pairs it with `MergeStateMapper`. A free space is the slot of `SpaceCellRenderer`.
+// A tile is a flat piece in the outline of the cell, in the tone of its value with its number,
+// with a sheen on top and a contact shade below (#678). The layout of the figure gives the outline, so it fits every figure.
 // The number and the tone tell two values apart, not only the color.
 // The test ids of `SpaceCellRenderer` stay, so every game marks its spaces alike.
 // The board carries the accessible name, so the screen reader skips each space.
@@ -43,10 +43,7 @@ function MergeTileStone({ value, shape }: { readonly value: number; readonly sha
     <CellOutline
       testID="space-occupied"
       shape={shape}
-      layers={[
-        { scale: TILE_SCALE, fill: palette.shade, drop: lip.sm },
-        { scale: TILE_SCALE, fill: tone.face, stroke: palette.shade, strokeWidth: 2 },
-      ]}
+      layers={pieceLayers(shape, TILE_SCALE, tone.face)}
     >
       <Text
         numberOfLines={1}
