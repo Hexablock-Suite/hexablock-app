@@ -568,6 +568,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `StateMapper<TCell, TView, TCellView, TPayloadView>` in layer 3, `src/adapters/state-mapper.ts`, turns the plain response into the data of the screen (decision 29, #170).
     `toView(cell)` gives the view of a space that a cell occupies, `freeView()` gives the view of a free space, and `toPayload(payload)` gives the view of the `payload`.
     The optional `messageOf(events)` gives the key of the text of a move message from the events of the turn in `MoveResult.events`, or nothing: `LinesStateMapper` gives the combo of a placement of two lines or more (#189), and the other games leave it out.
+    The optional `animationOf(events)` gives the steps of the animation of a move from the same events, and the fifth type parameter `TCoord` types their spaces: `LinesStateMapper` gives a snap and a wave (#293, decision 71), and the other games leave it out until slice 2.
     The mapper repeats no rule: each payload field is a value that the variant state already computed.
     The payload is a closed view, so `toPayload()` receives its data through `deliverTo(receiver)` (decision 7, #245).
     `GamePresenter` holds one mapper and builds `GameViewModel` (decision 55).
@@ -1151,16 +1152,17 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The variant state keeps the facts of the last move, as it keeps `linesCleared`, `merged` and `clearedTiles`, and the root asks the photo after the move `BoardSnapshot.eventsOfLastMove(game: GameId, match: MatchId): readonly GameEvent[]` with its own two ids.
     The base photo gives no event, and each variant photo builds the events of its variant.
     So the root builds each event with its ids, it never imports a variant and never branches on the game id (rules R-engine-variants and R-engine-no-game-id), and the `Resolution` stays a value without facts.
-    The three events live in their variant folders and extend `GameEvent`: `LinesCleared<TCoord>` (one per Lines placement that clears one line or more: the `LineCount` of the combo and the cleared cells in the order of the wave, the order in which the rules find the lines, each cell once; a count of no line throws a `RangeError`), `TileMerged<TCell extends IMergeable<TCell>>` (one per merge of a Merge slide, in the order of the merges: the tile that the merge made), and `StackCleared<TCoord>` (one per stack that a Sort turn clears, in the order of the clears: the cell and the `TileCount` height of the stack).
+    The events of a move live in their variant folders and extend `GameEvent`: `PiecePlaced<TCoord>` (one per accepted Lines placement, before its `LinesCleared`: the spaces that the placed piece covers, #293), `LinesCleared<TCoord>` (one per Lines placement that clears one line or more: the `LineCount` of the combo and the cleared cells in the order of the wave, the order in which the rules find the lines, each cell once; a count of no line throws a `RangeError`), `TileMerged<TCell extends IMergeable<TCell>>` (one per merge of a Merge slide, in the order of the merges: the tile that the merge made), and `StackCleared<TCoord>` (one per stack that a Sort turn clears, in the order of the clears: the cell and the `TileCount` height of the stack).
     One Sort goal is one cleared stack, as `ClearedStacks` counts it; `GoalCount` stays the goal of a level.
     Each event also keeps the `MatchId`, as `GameEnded` does.
     A rejected move records no event.
     An event is a fact that happened: an undo does not take it back and records no event, and a redo records none either, because only `tryPlay()` records events.
     A listener that counts events (#277) counts the move that the player later undid.
     No event carries the points of the move, the Sort transfers or the paths of a Merge slide: #293 and #294 add them when they need them, as new fields or new events.
+    #293 added `PiecePlaced` for the snap of a Lines placement: `LinesCleared` exists only when a line clears, so the most common placement gave the screen no space to animate. The Lines state keeps the spaces of the last placement, as it keeps the cleared cells, and its photo builds the event. `PiecePlaced` does not count for the achievements, and no sound plays for it.
     No variant names an achievement.
     Every field of an event is private: `GameEvent` keeps the `GameId` and gives it only to the delivery of a subclass through the protected `withGameId()`, and a listener asks `GameEnded.isVictory()` or receives the data through `GameEnded.deliverTo(receiver: GameEndedReceiver)`.
-    Each event of a move gives its data the same way, through `deliverTo()` and a receiver interface next to it: `LinesClearedReceiver`, `TileMergedReceiver` and `StackClearedReceiver`.
+    Each event of a move gives its data the same way, through `deliverTo()` and a receiver interface next to it: `PiecePlacedReceiver`, `LinesClearedReceiver`, `TileMergedReceiver` and `StackClearedReceiver`.
     No code of layers 1 and 2 asks the class of an event, and neither does `GameEventBus`.
     Since #362 a listener of layer 3 may tell one event from another with `instanceof`, and it receives the data of an event through `deliverTo()`.
     Since #406 `AchievementCounterListener` asks no class: it asks `countsForAchievements()` of the domain, and each event that counts records its own count (decision 60).
@@ -1272,7 +1274,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `MoveResult.events` exists only in the answer of an accepted `ApplyMove`: the events of that turn, in the order of the engine, the same events that the publisher got (#189).
     `StartGame`, `UndoMove` and `RedoMove` carry none, and a rejected move is a failure, which carries no event.
     No use case opens an event: the `StateMapper` of a game reads one with `deliverTo()`, as `LinesStateMapper` reads the count of a `LinesCleared` event for the combo message.
-    #293 reuses the field for the animations of a move.
+    #293 reuses the field for the animations of a move (decision 71).
     `MoveResult.offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
     `ApplyMove` takes an optional `ContinueOffer<TSnapshot>` port with one query, `isDueIn(photo)`, and the default is never due.
     It asks it for the photo before and after an accepted turn, and the answer offers when the query turns from false to true.
@@ -2839,12 +2841,29 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Command, State and Observer are patterns that statement §3.3 already asks for, so their classes exist, and the book gives them a reason in terms of games.
     A new layer or class for the citation would have no work to do: no rule of the game needs work between two moves, and the timer of a level only reads the `Clock` (decision 19).
     The app uses three patterns of the book: Command (view 3), State (view 1) and Observer (views 1, 5 and 4.3).
-    It has no Game Loop and no Update Method, because it has no game time apart from the moves and no animation.
+    It has no Game Loop and no Update Method, because it has no game time apart from the moves.
+    The animation of a move (#293, decision 71) plays after the move, in layer 4, and changes no game state, so it needs neither.
     It has no Event Queue, because `ApplyMove` publishes the events of a turn in the same call (decision 29).
     The section «Game architecture» of [layers.md](layers.md#game-architecture) gives the reason for each chapter.
     Option rejected: an Entity Component System, because a board of a few dozen cells needs no speed of many objects, and its plain data breaks the private fields of the domain.
     Option rejected: the framework boardgame.io, because it would own the game state and the turns, and layer 1 would depend on a package.
     The section «Considered and not used» of the [README](../../README.md#considered-and-not-used) gives both reasons.
+71. **The animation of a move comes from the events of its turn (#293, slice 1).**
+    A move replaced the board at once, with no motion, and the team prototype animates each move.
+    The answer of an accepted `ApplyMove` already carries the events of the turn in `MoveResult.events` (#189), so the animation reads them, and no use case changes.
+    The optional `StateMapper.animationOf(events)` of layer 3 turns the events into `AnimationStep` values, in the order of the events: `snap` (a placed piece snaps into its spaces), `wave` (the cleared spaces go one after the other) and `shake`.
+    `LinesStateMapper` gives one `snap` from `PiecePlaced` and one `wave` from `LinesCleared`, and it reads each event with `deliverTo()` (rule R-no-delivery-call).
+    `PiecePlaced` is new (decision of the events of a move, #361): `LinesCleared` exists only when a line clears, so a placement that cleared nothing gave no space to snap.
+    `GamePresenter` gives each answer of a use case a new `BoardAnimation` in `GameViewModel.animation`: a turn number and its steps.
+    A rejected move (`move-rejected`) gives one `shake` and keeps the board; an undo, a redo, a start and any other failure give a new turn with no step.
+    Why the steps come from the events: no presenter and no screen compares two boards. A comparison cannot tell a slide from a merge, or give the order of the Sort transfers of slice 2, and an event is a fact of the turn that a use case test can check.
+    Layer 4 writes the motion: `GameStage` gives `BoardView` a `BoardMotion` from `useBoardMotion()` of `board-motion.tsx`, which plays the steps with `react-native-reanimated` and chooses each timing (the wave is 40 ms apart after a snap of 180 ms). Layer 3 says what moves and in which order, and nothing of the motion.
+    A new turn ends the running animation at once: each animated value goes back to its rest, the end of the move, and then the new steps start. So the player never waits, and a move during an animation plays at once.
+    `useBoardMotion()` reads the reduced-motion setting of the system with `useReducedMotion()`.
+    `BoardMotion` is an interface of `board-view.tsx` with no import of the library: Reanimated cannot load under Jest, and the move controls of the root draw a `BoardView` for their tray previews, so only the route of the game screen loads it. With it on, no motion starts, and the board shows the end of each move.
+    Option rejected: steps built by `GamePresenter` from the cells of two answers, because that compares two boards.
+    Option rejected: events from `UndoMove` and `RedoMove`, because an undo records no event (decision of the events of a move): the board shows their end with no motion.
+    Slice 2 adds the events of the Sort transfers and of the Merge slide and new tile, and the `animationOf()` of `SortStateMapper` and `MergeStateMapper`.
 
 ## Render the images
 

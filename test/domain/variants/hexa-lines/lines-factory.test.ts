@@ -13,6 +13,7 @@ import {
 import type { Color } from '../../../../src/domain/engine/color';
 import { LineCount } from '../../../../src/domain/variants/hexa-lines/line-count';
 import { PlacePiece } from '../../../../src/domain/variants/hexa-lines/place-piece';
+import { PiecePlaced } from '../../../../src/domain/variants/hexa-lines/piece-placed';
 import { TrayPosition } from '../../../../src/domain/variants/hexa-lines/tray-position';
 import { square, squareTopology, type SquareCoord } from '../../../support/engine/square-topology';
 import { firstValidMove, startVariant, liveStateOf } from '../../../support/engine/variant-game';
@@ -107,7 +108,7 @@ describe('LinesFactory', () => {
     expect(engine.snapshot().trayPieces()).toHaveLength(2);
     // One placed cell gives 1 point: the factory picks the Lines scoring.
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(1));
-    expect(engine.takeEvents()).toEqual([]);
+    expect(engine.takeEvents()).toEqual([expect.any(PiecePlaced)]);
   });
 
   it('should_multiply_the_line_bonus_by_the_combo_when_the_lines_factory_scoring_scores_two_lines', () => {

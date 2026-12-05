@@ -68,10 +68,11 @@ export class MoveEventsTestingApi extends MovesTestingApi<unknown, unknown, unkn
     return this;
   }
 
+  // The `LinesCleared` event comes after the `PiecePlaced` event of its placement (#293).
   thenTheLinesClearedEventCarries(
     expected: ExpectedEvent & { lines: LineCount; cells: SquareCoord[] },
   ): this {
-    const data = linesClearedDataOf<SquareCoord>(this.events()[0]);
+    const data = linesClearedDataOf<SquareCoord>(this.events()[1]);
     expect(data.gameId.equals(expected.gameId)).toBe(true);
     expect(data.matchId.equals(expected.matchId)).toBe(true);
     expect(data.lines.equals(expected.lines)).toBe(true);

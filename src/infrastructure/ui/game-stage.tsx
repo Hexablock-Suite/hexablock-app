@@ -9,6 +9,7 @@ import type { Texts } from '../../adapters/texts/text-catalog';
 import type { LevelId } from '../../domain/progress/level-id';
 import { fittedCellSize } from '../../adapters/board/board-fit';
 import type { BoardLayout } from '../../adapters/board/board-layout';
+import { useBoardMotion } from '../board/board-motion';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { ContinueQuestion } from './continue-question';
@@ -108,6 +109,8 @@ export function GameStage<TCellView>({
   const { width } = useWindowDimensions();
   const coords = view.cells.map(([at]) => at);
   const size = fittedCellSize(coords, layoutOf, boardWidthIn(width), LARGEST_CELL);
+  const layout = layoutOf(size);
+  const motion = useBoardMotion(view.animation, layout);
   return (
     <View
       style={[
@@ -168,11 +171,12 @@ export function GameStage<TCellView>({
                 <View style={styles.face}>
                   <BoardView
                     cells={view.cells}
-                    layout={layoutOf(size)}
+                    layout={layout}
                     renderer={renderer}
                     label={view.board}
                     onPressSpace={onPressSpace}
                     ref={target}
+                    motion={motion}
                   />
                 </View>
               </View>

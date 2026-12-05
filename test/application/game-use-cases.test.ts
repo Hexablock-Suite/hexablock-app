@@ -19,6 +19,7 @@ import { GameMoveMother } from '../support/mothers/game-move-mother';
 import { GameSessionTestingApi } from '../support/testing-api/game/game-session-testing-api';
 import { VariantRunsTestingApi } from '../support/testing-api/game/variant-runs-testing-api';
 import { A } from '../support/variants/hexa-fit/fit-game';
+import { PiecePlaced } from '../../src/domain/variants/hexa-lines/piece-placed';
 import { red } from '../support/variants/hexa-lines/lines-game';
 import { stack } from '../support/variants/hexa-sort/sort-game';
 
@@ -348,7 +349,8 @@ describe('the variant data of MoveResult', () => {
         canRedo: false,
         hasUndo: false,
         payload: { tray: [single, single] },
-        events: [],
+        // The placement clears no line, so its only event is `PiecePlaced` (#293).
+        events: [expect.any(PiecePlaced)],
       })
       .thenTheFitMoveAnswers({
         cells: [

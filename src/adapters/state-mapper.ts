@@ -9,7 +9,9 @@ import type { TextKey } from './texts/text-catalog';
 // for the screen. The game registry of the composition root pairs the mapper of a game with
 // its cell renderer, so both name the same `TCellView` (S3-07 in #151, «Propuesta,
 // pendiente del equipo»).
-export interface StateMapper<TCell, TView, TCellView, TPayloadView> {
+// `TCoord` is the coordinate of the board, for the spaces of the animation steps (#293). A mapper
+// with no animation can leave it out.
+export interface StateMapper<TCell, TView, TCellView, TPayloadView, TCoord = unknown> {
   // The view of a space that `cell` occupies.
   toView(cell: TCell): TCellView;
   // The view of a free space. A free space has no cell, so the mapper needs no input.
@@ -19,4 +21,25 @@ export interface StateMapper<TCell, TView, TCellView, TPayloadView> {
   // The key of the text of the message of a move, from the events of its turn, or `undefined`
   // when the move has no message (#189). A game with no move message leaves the method out.
   messageOf?(events: readonly GameEvent[]): TextKey | undefined;
+  // The steps of the animation of a move, from the events of its turn, in the order of the
+  // events (#293). No step compares two boards: each one reads an event. A game with no animation
+  // leaves the method out, and its board shows the end of each move at once.
+  animationOf?(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[];
+}
+
+// One step of the animation of a move (#293). It says what moves and in which order, and the board
+// of layer 4 chooses the motion and its timing. `snap`: a placed piece snaps into `spaces`.
+// `wave`: the cleared `spaces` go one after the other, in the order of the list. `shake`: the
+// board shakes and does not change, after a rejected move.
+export type AnimationStep<TCoord> =
+  | { readonly kind: 'snap'; readonly spaces: readonly TCoord[] }
+  | { readonly kind: 'wave'; readonly spaces: readonly TCoord[] }
+  | { readonly kind: 'shake' };
+
+// The animation of the last answer (#293). Each answer has a new `turn`, so the board ends the
+// running animation at once and starts the steps of the new answer. An answer with no step, such
+// as an undo, only ends the running animation.
+export interface BoardAnimation<TCoord> {
+  readonly turn: number;
+  readonly steps: readonly AnimationStep<TCoord>[];
 }

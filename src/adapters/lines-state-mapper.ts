@@ -2,8 +2,9 @@ import type { Color } from '../domain/engine/color';
 import type { GameEvent } from '../domain/engine/events/game-events';
 import { LinesCleared } from '../domain/variants/hexa-lines/lines-cleared';
 import type { LinesView } from '../domain/variants/hexa-lines/lines-state';
+import { PiecePlaced } from '../domain/variants/hexa-lines/piece-placed';
 import { onlyValue, valueOf } from './delivered';
-import type { StateMapper } from './state-mapper';
+import type { AnimationStep, StateMapper } from './state-mapper';
 import type { TextKey } from './texts/text-catalog';
 
 export interface LinesCellView {
@@ -34,7 +35,8 @@ export class LinesStateMapper<TCoord> implements StateMapper<
   Color,
   LinesView<TCoord>,
   LinesCellView,
-  LinesPayloadView<TCoord>
+  LinesPayloadView<TCoord>,
+  TCoord
 > {
   toView(cell: Color): LinesCellView {
     return { color: valueOf(cell) };
@@ -58,6 +60,18 @@ export class LinesStateMapper<TCoord> implements StateMapper<
     return comboText(lines);
   }
 
+  // The animation of a placement (#293): the placed piece snaps into the spaces of its
+  // `PiecePlaced` event, then the cells of its `LinesCleared` event go in a wave, in the order
+  // in which the rules found the lines. It reads each event with `deliverTo()`, so no code
+  // compares two boards. Another event gives no step.
+  animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
+    return events.flatMap((event): AnimationStep<TCoord>[] => {
+      if (event instanceof PiecePlaced) return [{ kind: 'snap', spaces: placedSpaces(event) }];
+      if (event instanceof LinesCleared) return [{ kind: 'wave', spaces: clearedCells(event) }];
+      return [];
+    });
+  }
+
   // A view that delivers no data, or delivers it twice, throws an Error (issue #408).
   toPayload(payload: LinesView<TCoord>): LinesPayloadView<TCoord> {
     return onlyValue<LinesPayloadView<TCoord>>((keep) =>
@@ -72,4 +86,18 @@ export class LinesStateMapper<TCoord> implements StateMapper<
       }),
     );
   }
+}
+
+// The spaces of a `PiecePlaced` event, as an adapter of the edge reads them (#293).
+function placedSpaces<TCoord>(event: PiecePlaced<TCoord>): readonly TCoord[] {
+  return onlyValue<readonly TCoord[]>((keep) =>
+    event.deliverTo({ receive: (_gameId, _matchId, spaces) => keep(spaces) }),
+  );
+}
+
+// The cleared cells of a `LinesCleared` event, in the order of the wave (#293).
+function clearedCells<TCoord>(event: LinesCleared<TCoord>): readonly TCoord[] {
+  return onlyValue<readonly TCoord[]>((keep) =>
+    event.deliverTo({ receive: (_gameId, _matchId, _lines, cells) => keep(cells) }),
+  );
 }

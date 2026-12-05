@@ -7,6 +7,7 @@ import type { GridTopology } from '../../../../src/domain/engine/geometry/grid-t
 import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
 import { CellNode } from '../../../../src/domain/engine/geometry/shape-node';
 import type { LineCount } from '../../../../src/domain/variants/hexa-lines/line-count';
+import { LinesCleared } from '../../../../src/domain/variants/hexa-lines/lines-cleared';
 import {
   LinesFactory,
   LinesSettings,
@@ -16,7 +17,9 @@ import { TrayPosition } from '../../../../src/domain/variants/hexa-lines/tray-po
 import { gameUseCases } from '../../application/game-use-cases';
 import { squareTopology, type SquareCoord } from '../../engine/square-topology';
 import { LinesMoveMother } from '../../mothers/move-lines-mother';
+import { delivered } from '../../engine/value-receiver';
 import { linesClearedDataOf } from '../../variants/hexa-lines/lines-cleared';
+import { piecePlacedDataOf } from '../../variants/hexa-lines/piece-placed';
 import { linesFactory, linesGame, linesState, red } from '../../variants/hexa-lines/lines-game';
 import { type AppliesMoves, MovesTestingApi } from './moves-testing-api';
 
@@ -63,6 +66,20 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
     return this.whenAMoveIsPlayed(new PlacePiece(TrayPosition.of(position), at));
   }
 
+  // The event at `index` is a `PiecePlaced` event on the spaces `spaces`, in any order (#293).
+  thenAnEventPlacesAPieceOn(index: number, spaces: readonly TCoord[]): this {
+    const keys = (cells: readonly TCoord[]) =>
+      cells.map((c) => delivered(this.topology().key(c))).sort();
+    expect(keys(piecePlacedDataOf<TCoord>(this.events()[index]).spaces)).toEqual(keys(spaces));
+    return this;
+  }
+
+  // No event of the turns clears a line. A placement still gives its `PiecePlaced` event (#293).
+  thenNoLineIsCleared(): this {
+    expect(this.events().filter((event) => event instanceof LinesCleared)).toEqual([]);
+    return this;
+  }
+
   // The event at `index` is a `LinesCleared` event of `lines` lines.
   thenAnEventClearsLines(index: number, lines: LineCount): this {
     expect(linesClearedDataOf<TCoord>(this.events()[index]).lines).toEqual(lines);
@@ -95,10 +112,12 @@ export class HexLinesMovesTestingApi extends LinesMovesTestingApi<HexCoord> {
   thenThePlacementShows(expected: HexPlacement): this {
     const result = this.value();
     expect({
-      cleared: this.events().map((event) => {
-        const data = linesClearedDataOf<HexCoord>(event);
-        return { lines: data.lines, cells: LinesMoveMother.hexKeys(data.cells) };
-      }),
+      cleared: this.events()
+        .filter((event) => event instanceof LinesCleared)
+        .map((event) => {
+          const data = linesClearedDataOf<HexCoord>(event);
+          return { lines: data.lines, cells: LinesMoveMother.hexKeys(data.cells) };
+        }),
       occupied: LinesMoveMother.hexKeys(result.cells.map(([c]) => c)),
       outcome: result.outcome,
     }).toEqual(expected);

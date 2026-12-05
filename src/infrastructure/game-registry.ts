@@ -50,7 +50,7 @@ export interface ScreenParts<
   TMove = unknown,
   TIntent = unknown,
 > {
-  readonly mapper: StateMapper<TCell, TView, TCellView, TPayloadView>;
+  readonly mapper: StateMapper<TCell, TView, TCellView, TPayloadView, TCoord>;
   readonly renderer: CellRenderer<TCellView>;
   readonly controls: MoveControls<TCoord, TCellView, TPayloadView, TIntent>;
   readonly moves: MoveMapper<TIntent, TMove>;

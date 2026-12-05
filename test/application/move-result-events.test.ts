@@ -8,7 +8,8 @@ import { piece } from '../support/variants/hexa-lines/lines-game';
 
 // The events of the turn in the answer of `ApplyMove` (#189). The answer of an accepted move
 // carries the events of that turn, in order, so the presenter of a game can show a message of
-// the move, such as the combo of Hexa Lines. Each case plays through the real engine.
+// the move, such as the combo of Hexa Lines, and animate it (#293). Each case plays through
+// the real engine.
 
 const { one } = LinesMoveMother;
 
@@ -29,9 +30,22 @@ describe('ApplyMove gives the events of the turn', () => {
 
     api
       .thenTheOutcomeIs(Outcome.gameOver)
-      .thenAnEventClearsLines(0, LineCount.of(1))
-      .thenAnEventSaysTheGameEnded(1, Outcome.gameOver)
-      .thenTheAnswerGivesThePublishedEvents(2);
+      .thenAnEventPlacesAPieceOn(0, [square(0, 0)])
+      .thenAnEventClearsLines(1, LineCount.of(1))
+      .thenAnEventSaysTheGameEnded(2, Outcome.gameOver)
+      .thenTheAnswerGivesThePublishedEvents(3);
+  });
+
+  it('should_give_the_spaces_of_the_placed_piece_when_apply_move_accepts_a_lines_move_that_clears_no_line', async () => {
+    // A piece of 2 cells on the empty row 2 leaves (2, 2) free, so no line is full.
+    const api = await new SquareLinesMovesTestingApi()
+      .givenABoard(3, { filled: [], tray: [piece(square(0, 0), square(1, 0)), one()] })
+      .whenAPieceIsPlaced(square(0, 2));
+
+    api
+      .thenTheOutcomeIs(Outcome.playing)
+      .thenAnEventPlacesAPieceOn(0, [square(0, 2), square(1, 2)])
+      .thenTheAnswerGivesThePublishedEvents(1);
   });
 
   it('should_give_no_events_when_apply_move_rejects_a_move', async () => {
