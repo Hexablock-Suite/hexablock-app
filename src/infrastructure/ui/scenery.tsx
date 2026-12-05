@@ -5,10 +5,12 @@ import { palette } from './theme';
 // The scene behind the home screen and the game selector map: sky, clouds, hills and grass,
 // as in the team prototype. It is decoration, so it takes no touch and no screen reader focus.
 // The scene keeps its colors in the dark mode of the system: each text sits on its own panel.
+// The hills and the grass reach past the sides of the scene, so their curves start off screen.
+// The scene clips them, so no page of the web is wider than the window (#331).
 export function Scenery() {
   return (
     <View
-      style={StyleSheet.absoluteFill}
+      style={styles.scene}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -24,6 +26,10 @@ export function Scenery() {
 }
 
 const styles = StyleSheet.create({
+  scene: {
+    ...StyleSheet.absoluteFill,
+    overflow: 'hidden',
+  },
   cloud: {
     position: 'absolute',
     height: 22,
