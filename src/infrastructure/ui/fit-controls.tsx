@@ -9,7 +9,7 @@ import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { PieceStone } from '../board/fit-cell-renderer';
 import type { MoveControls, MoveControlsProps } from './move-controls';
-import { lip, palette, radius, serif, space } from './theme';
+import { lip, palette, radius, display, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
 type FitProps<TCoord> = MoveControlsProps<
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
   hint: {
     flex: 1,
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 15,
     lineHeight: 20,
   },
@@ -291,16 +291,16 @@ const styles = StyleSheet.create({
   },
   movesLabel: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 12,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
   movesValue: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 24,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ['lining-nums', 'tabular-nums'],
   },
   controls: {
     alignSelf: 'stretch',

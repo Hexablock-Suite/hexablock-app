@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import type { SoundControlModel } from '../../adapters/home-presenter';
-import { palette, radius, serif, space } from './theme';
+import { palette, radius, display, space } from './theme';
 import { WoodSign } from './wood';
 
 // The sound control of the settings (APP-FR-10, issue #50): one switch that mutes the effects and
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 12,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   },
   state: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 15,
   },
   onState: {

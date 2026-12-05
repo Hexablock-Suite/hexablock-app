@@ -7,7 +7,7 @@ import type { SortCellView, SortPayloadView } from '../../adapters/sort-state-ma
 import type { CellShape } from '../../adapters/board/board-layout';
 import { StackStone } from '../board/sort-cell-renderer';
 import type { MoveControls, MoveControlsProps } from './move-controls';
-import { palette, radius, serif, space } from './theme';
+import { palette, radius, display, space } from './theme';
 import { WoodSign } from './wood';
 
 type SortProps<TCoord> = MoveControlsProps<
@@ -132,14 +132,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   selected: { backgroundColor: palette.sun, borderColor: palette.sunDeep },
-  hint: { flex: 1, color: palette.ink, fontFamily: serif, fontSize: 14 },
+  hint: { flex: 1, color: palette.ink, ...display, fontSize: 14 },
   goals: { alignItems: 'center' },
   label: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 13,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
-  progress: { color: palette.ink, fontFamily: serif, fontSize: 22, fontWeight: '700' },
+  progress: { color: palette.ink, ...display, fontSize: 22 },
 });

@@ -10,7 +10,7 @@ import { LevelId } from '../../src/domain/progress/level-id';
 import { GameId } from '../../src/domain/shared/game-id';
 import { gameRouteIds } from '../../src/infrastructure/route-ids';
 import { Scenery } from '../../src/infrastructure/ui/scenery';
-import { column, palette, radius, serif, space } from '../../src/infrastructure/ui/theme';
+import { column, palette, radius, display, space } from '../../src/infrastructure/ui/theme';
 import {
   useHomePresenter,
   useRouteFigure,
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },
@@ -205,15 +205,14 @@ const styles = StyleSheet.create({
   },
   listTitle: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 20,
     marginBottom: space.xs,
   },
   note: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
-    fontStyle: 'italic',
     paddingVertical: space.sm,
   },
   failure: {
@@ -232,7 +231,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: palette.ribbonDeep,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
     textAlign: 'center',
   },
@@ -249,7 +248,7 @@ const styles = StyleSheet.create({
   rank: {
     minWidth: 28,
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 20,
     textAlign: 'center',
   },
@@ -259,12 +258,12 @@ const styles = StyleSheet.create({
   },
   name: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
   },
   value: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 13,
   },
 });

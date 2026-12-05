@@ -9,7 +9,7 @@ import type { Texts } from '../../adapters/texts/text-catalog';
 import { Hexagon, HexStone } from './hex-stone';
 import type { MoveControls, MoveControlsProps } from './move-controls';
 import { swipedWay, useSlideKeys } from './slide-input';
-import { lip, palette, radius, serif, space } from './theme';
+import { lip, palette, radius, display, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
 type MergeProps<TCoord> = MoveControlsProps<TCoord, MergeCellView, MergePayloadView, MergeIntent>;
@@ -347,13 +347,13 @@ const styles = StyleSheet.create({
   },
   promptTitle: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },
   promptBody: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
     lineHeight: 24,
     textAlign: 'center',

@@ -16,7 +16,7 @@ import { ContinueQuestion } from './continue-question';
 import type { MoveControls } from './move-controls';
 import { PauseSign } from './pause-sign';
 import { Scenery } from './scenery';
-import { column, CONTENT_WIDTH, lip, palette, radius, serif, shadow, space } from './theme';
+import { column, CONTENT_WIDTH, lip, palette, radius, display, shadow, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
 // The largest cell of the board. A cell of 48 is wide enough for a finger.
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },
@@ -295,21 +295,21 @@ const styles = StyleSheet.create({
   },
   scoreLabel: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 13,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
   scoreValue: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 28,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ['lining-nums', 'tabular-nums'],
   },
   outcome: {
     flexShrink: 1,
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
     textAlign: 'right',
   },
@@ -333,9 +333,8 @@ const styles = StyleSheet.create({
   message: {
     alignSelf: 'center',
     color: palette.ribbonDeep,
-    fontFamily: serif,
+    ...display,
     fontSize: 24,
-    fontWeight: 'bold',
     textAlign: 'center',
   },
   error: {
@@ -349,7 +348,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: palette.ribbonDeep,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
     textAlign: 'center',
   },

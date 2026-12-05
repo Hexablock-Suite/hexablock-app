@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import type { MergeCellView } from '../../adapters/merge-state-mapper';
-import { lip, palette, serif, tileTone } from '../ui/theme';
+import { lip, palette, display, tileTone } from '../ui/theme';
 import type { CellShape } from '../../adapters/board/board-layout';
 import type { CellRenderer } from './cell-renderer';
 import { CellOutline } from './cell-outline';
@@ -65,9 +65,8 @@ function MergeTileStone({ value, shape }: { readonly value: number; readonly sha
 
 const styles = StyleSheet.create({
   number: {
-    fontFamily: serif,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
+    ...display,
+    fontVariant: ['lining-nums', 'tabular-nums'],
     includeFontPadding: false,
     paddingHorizontal: 3,
     textAlign: 'center',

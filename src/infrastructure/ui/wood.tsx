@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { lip, palette, radius, serif, shadow, space } from './theme';
+import { lip, palette, radius, display, shadow, space } from './theme';
 
 // A wood sign of the prototype: a wood frame with a lip and a light panel inside.
 // The panel carries the text, so the text keeps its contrast on any part of the scene.
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   label: {
-    fontFamily: serif,
+    ...display,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
   },

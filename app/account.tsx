@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Scenery } from '../src/infrastructure/ui/scenery';
-import { column, palette, radius, serif, space } from '../src/infrastructure/ui/theme';
+import { column, palette, radius, display, space } from '../src/infrastructure/ui/theme';
 import { useAccount, type AccountForm } from '../src/infrastructure/ui/use-account';
 import { LipButton, WoodSign } from '../src/infrastructure/ui/wood';
 
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
   },
   field: {
@@ -188,6 +188,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 2,
     color: palette.ink,
+    ...display,
     fontSize: 17,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
@@ -205,7 +206,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.panel,
     borderRadius: radius.md,
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
   },
   error: {
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: palette.ribbonDeep,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
     textAlign: 'center',
   },

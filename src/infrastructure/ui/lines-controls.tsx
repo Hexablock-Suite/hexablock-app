@@ -15,7 +15,7 @@ import type { CellRenderer } from '../board/cell-renderer';
 import { LinesStone } from '../board/lines-cell-renderer';
 import type { MoveControls, MoveControlsProps } from './move-controls';
 import { DragLayer, DragSource } from './piece-drag';
-import { palette, radius, serif, space } from './theme';
+import { palette, radius, display, space } from './theme';
 import { WoodSign } from './wood';
 
 type LinesProps<TCoord> = MoveControlsProps<
@@ -187,7 +187,7 @@ function copyOf<TCoord>(
 }
 
 const styles = StyleSheet.create({
-  hint: { color: palette.ink, fontFamily: serif, fontSize: 14, textAlign: 'center' },
+  hint: { color: palette.ink, ...display, fontSize: 14, textAlign: 'center' },
   tray: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginTop: space.sm },
   piece: {
     width: 60,

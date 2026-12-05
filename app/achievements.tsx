@@ -10,7 +10,7 @@ import {
   column,
   palette,
   radius,
-  serif,
+  display,
   space,
   type WorldTone,
 } from '../src/infrastructure/ui/theme';
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.panel,
     borderRadius: radius.md,
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
   },
   error: {
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: palette.ribbonDeep,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
     textAlign: 'center',
   },
@@ -166,15 +166,14 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 20,
     marginBottom: space.xs,
   },
   empty: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
-    fontStyle: 'italic',
     paddingVertical: space.sm,
   },
   row: {
@@ -190,7 +189,7 @@ const styles = StyleSheet.create({
   name: {
     flexShrink: 1,
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
   },
 });

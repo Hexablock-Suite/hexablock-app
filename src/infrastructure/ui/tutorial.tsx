@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import type { TutorialModel } from '../../adapters/home-presenter';
-import { palette, serif, space } from './theme';
+import { palette, display, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
 // The how-to-play tutorial of one game (#187): a wood sign with the title, the name of the game
@@ -82,13 +82,13 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },
   game: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 14,
     letterSpacing: 0.6,
     textAlign: 'center',
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   count: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 14,
   },
   // The step keeps a minimum height, so the buttons stay in place from one step to the next.
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     minHeight: 72,
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
     lineHeight: 24,
     textAlign: 'center',

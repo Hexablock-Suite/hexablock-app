@@ -9,7 +9,7 @@ import type { CellShape } from '../src/adapters/board/board-layout';
 import { FigureStone } from '../src/infrastructure/ui/figure-stone';
 import { Scenery } from '../src/infrastructure/ui/scenery';
 import { TutorialOverlay } from '../src/infrastructure/ui/tutorial';
-import { column, palette, serif, space, type WorldTone } from '../src/infrastructure/ui/theme';
+import { column, palette, display, space, type WorldTone } from '../src/infrastructure/ui/theme';
 import {
   useFigureShapes,
   useGameLevels,
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },
@@ -213,13 +213,13 @@ const styles = StyleSheet.create({
   },
   name: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 18,
     textAlign: 'center',
   },
   place: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 12,
     letterSpacing: 0.6,
     textAlign: 'center',
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   },
   record: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 12,
     textAlign: 'center',
   },

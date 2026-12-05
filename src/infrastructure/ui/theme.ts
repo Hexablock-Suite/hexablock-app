@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 // The design tokens of the screens (#169). They copy the tokens of the team prototype,
 // https://prototipo-hexablock.vercel.app/: a scene of sky, hills and grass, wood signs
 // and sun-yellow buttons with a lip below them.
@@ -77,9 +75,20 @@ export const shadow = {
   soft: '0 8px 14px rgba(0, 0, 0, 0.14)',
 } as const;
 
-// The prototype draws its texts in Young Serif and Gelasio. The app bundles no font yet.
-// So the screens take the serif face of the system, the fallback of the prototype.
-export const serif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
+// The one face of the app, as in the team prototype (#678): Young Serif, bundled in
+// `assets/fonts/` under the SIL Open Font License (docs/ASSETS.md). `CompositionRootProvider`
+// loads it with `expo-font` under this family name before the first screen.
+export const FONT_FAMILY = 'YoungSerif';
+
+// The style of every text: Young Serif in its one weight, with lining figures. Without them the
+// face draws old-style figures that rise and drop from the line, so «8192» looks like another face.
+// The face has no bold and no italic, so no style asks for either: the system would fake them.
+// A number that changes in place, as a score, also takes `tabular-nums`, so it does not shake.
+export const display = {
+  fontFamily: FONT_FAMILY,
+  fontWeight: '400',
+  fontVariant: ['lining-nums'],
+} as const;
 
 // The face of a Merge tile and the color of its number (#177).
 export interface TileTone {

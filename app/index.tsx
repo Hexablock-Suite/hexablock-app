@@ -14,7 +14,7 @@ import {
   column,
   palette,
   radius,
-  serif,
+  display,
   shadow,
   space,
   worldTone,
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   },
   brand: {
     color: palette.sun,
-    fontFamily: serif,
+    ...display,
     fontSize: 50,
     lineHeight: 60,
     textShadowColor: 'rgba(43, 37, 34, 0.6)',
@@ -159,9 +159,8 @@ const styles = StyleSheet.create({
   },
   suite: {
     color: palette.white,
-    fontFamily: serif,
+    ...display,
     fontSize: 20,
-    fontWeight: '700',
     letterSpacing: 6,
     textTransform: 'uppercase',
   },

@@ -13,7 +13,7 @@ import {
   column,
   palette,
   radius,
-  serif,
+  display,
   space,
   type WorldTone,
 } from '../../src/infrastructure/ui/theme';
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   },
   listTitle: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 20,
     marginBottom: space.xs,
   },
@@ -263,15 +263,14 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
     marginBottom: space.xs,
   },
   note: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
-    fontStyle: 'italic',
     paddingVertical: space.sm,
   },
   error: {
@@ -286,7 +285,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: palette.ribbonDeep,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
     textAlign: 'center',
   },
@@ -316,17 +315,17 @@ const styles = StyleSheet.create({
   },
   name: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
   },
   status: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 13,
   },
   stars: {
     color: palette.sunInk,
-    fontFamily: serif,
+    ...display,
     fontSize: 14,
   },
 });
