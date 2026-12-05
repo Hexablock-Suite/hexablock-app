@@ -598,6 +598,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #171 each game takes the layout of the board figure of its registry, `BoardFigure.layoutOf(size)`: `HexLayout` on the hexagon, `SquareLayout` on the square and `TriangleLayout` on the triangle (decision 18).
     `src/infrastructure/registered-games.ts` lists the four games, so a fifth variant adds one line there (step 10 of [EXTENSIBILITY.md](../EXTENSIBILITY.md)).
     Since #175 the `ScreenParts` of each entry also hold the move controls of the game, `MoveControls<TCoord, TCellView, TPayloadView, TIntent>` in layer 4, `src/infrastructure/ui/move-controls.ts`, a Strategy (D3) by the same proposal.
+    Since #678 the `ScreenParts` of each entry also name the scene of the game, `GameScene` in layer 4 (`src/infrastructure/ui/game-scenes.tsx`), so the stage names no variant to choose it.
     `render(props)` gets the last `GameViewModel`, the texts of the screen, the figure layout, `play(intent)`, which gives the intent of the controls to `GamePresenter.onMove()` (#405), `undo()` and `redo()`, which call `GamePresenter.onUndo()` and `onRedo()` (#178), and `board(onPressSpace, target?)`, which draws `BoardView` in its wood frame.
     So `GameStage` names no variant, and the controls lay out the board with their own parts and keep their own state.
     **The move mappers (#405, option A of the issue, decided on 2026-11-26).**

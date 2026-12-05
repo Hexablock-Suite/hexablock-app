@@ -13,6 +13,7 @@ import type { LevelId } from '../../domain/progress/level-id';
 import type { GameId } from '../../domain/shared/game-id';
 import type { TopologyId } from '../../domain/shared/topology-id';
 import type { CellRenderer } from '../board/cell-renderer';
+import type { GameScene } from './game-scenes';
 import type { MoveControls } from './move-controls';
 import type { WorldTone } from './theme';
 
@@ -20,13 +21,15 @@ import type { WorldTone } from './theme';
 // of the game, the cell renderer, the move controls and the figure layout of its registry entry,
 // and the texts of the screen (#175). The registry hides the type of a cell view,
 // so the session keeps it hidden too. `result` is the presenter of the victory screen and of
-// the defeat screen, which hears the end of each game of `presenter` (#180).
+// the defeat screen, which hears the end of each game of `presenter` (#180). `scene` is the scene
+// of the game behind the stage (#678).
 export interface GameSession {
   readonly presenter: GamePresenter<unknown, unknown, unknown, unknown, unknown, unknown, unknown>;
   readonly result: ResultPresenter;
   readonly renderer: CellRenderer<unknown>;
   readonly controls: MoveControls<unknown, unknown, unknown, unknown>;
   readonly layoutOf: (size: number) => BoardLayout<unknown>;
+  readonly scene: GameScene;
   readonly texts: Texts;
 }
 

@@ -580,6 +580,7 @@ export class CompositionRoot implements ScreenServices {
       renderer: screen.renderer,
       controls: screen.controls,
       layoutOf: (size) => screen.layoutOf(size),
+      scene: screen.scene,
       texts: this.texts,
     };
   }

@@ -26,6 +26,26 @@ export const palette = {
   socket: 'rgba(43, 37, 34, 0.42)',
   // The veil behind a prompt over the game screen (#177).
   scrim: 'rgba(43, 37, 34, 0.6)',
+  // The second light zone at the top of a piece, and the shine of a button (#678).
+  sheen: 'rgba(255, 255, 255, 0.35)',
+  // The stone platform under the board (#678): its top face, the light part of a sunken slot,
+  // and the thickness of the platform with the sunken rim of each slot.
+  stoneTop: '#D8CCBF',
+  stoneSlot: '#C7B8A9',
+  stoneSide: '#A99888',
+} as const;
+
+// The eight piece colors of the prototype (#678). The pieces are flat, so two colors also differ
+// in lightness, not only in hue.
+export const pieceColors = {
+  red: '#EF5B5B',
+  orange: '#F7953A',
+  yellow: '#FFC93C',
+  green: '#5CC86F',
+  teal: '#2EC4B6',
+  blue: '#4C8DF0',
+  purple: '#9B6CF0',
+  pink: '#F06FB0',
 } as const;
 
 // The two colors of one world on the map: the stone and its light inner face.
@@ -42,6 +62,15 @@ const WORLD_TONES: readonly WorldTone[] = [
   { tone: '#E8708A', wash: '#F7C3C7' },
   { tone: '#4C9BE0', wash: '#CBE4F8' },
 ];
+
+// The world colors by their look, for the scenes of the game screen (#678): each registry entry
+// pairs its game with a scene, and each scene takes the colors of its own look.
+export const tones = {
+  orange: WORLD_TONES[0],
+  green: WORLD_TONES[1],
+  pink: WORLD_TONES[2],
+  blue: WORLD_TONES[3],
+} as const;
 
 // The world colors at `position`, from 0. The parts that name no game take them by position:
 // the stones of the home screen, the Fit pieces and the Merge tiles. Each entry of the game

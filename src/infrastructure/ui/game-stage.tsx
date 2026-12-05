@@ -14,8 +14,8 @@ import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { ContinueQuestion } from './continue-question';
 import type { MoveControls } from './move-controls';
+import type { GameScene } from './game-scenes';
 import { PauseSign } from './pause-sign';
-import { Scenery } from './scenery';
 import { column, CONTENT_WIDTH, lip, palette, radius, display, shadow, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
@@ -51,6 +51,8 @@ export interface GameStageProps<TCellView> {
   readonly renderer: CellRenderer<TCellView>;
   readonly controls: MoveControls<unknown, TCellView, unknown, unknown>;
   readonly layoutOf: (size: number) => BoardLayout<unknown>;
+  // The scene of the game behind the stage, from its registry entry (#678).
+  readonly scene: GameScene;
   // The texts of the language of the screen, for the move controls (#175).
   readonly texts: Texts;
   // Goes back to the game selector map.
@@ -98,6 +100,7 @@ export function GameStage<TCellView>({
   renderer,
   controls,
   layoutOf,
+  scene: Scene,
   texts,
   onBack,
   onSignIn,
@@ -119,7 +122,7 @@ export function GameStage<TCellView>({
       ]}
     >
       <StatusBar style="dark" />
-      <Scenery />
+      <Scene />
       <View style={styles.column}>
         <View style={styles.top}>
           <LipButton label={view.back} look="panel" onPress={onBack} />
