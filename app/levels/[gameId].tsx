@@ -9,6 +9,8 @@ import { GameId } from '../../src/domain/shared/game-id';
 import type { CellShape } from '../../src/adapters/board/board-layout';
 import { FigureStone } from '../../src/infrastructure/ui/figure-stone';
 import { Scenery } from '../../src/infrastructure/ui/scenery';
+import { IconButton } from '../../src/infrastructure/ui/icon-button';
+import { TopBar } from '../../src/infrastructure/ui/top-bar';
 import {
   column,
   palette,
@@ -25,7 +27,7 @@ import {
 } from '../../src/infrastructure/ui/use-home-presenter';
 import { levelRouteIds } from '../../src/infrastructure/route-ids';
 import { useLevelSelector } from '../../src/infrastructure/ui/use-level-selector';
-import { LipButton, WoodSign } from '../../src/infrastructure/ui/wood';
+import { WoodSign } from '../../src/infrastructure/ui/wood';
 
 // The longer side of the stone in front of each level.
 const STONE = 34;
@@ -90,18 +92,13 @@ function LevelSelector({
           { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xxl },
         ]}
       >
-        <View style={styles.top}>
-          <LipButton
-            label={view.back}
-            look="panel"
-            onPress={() => router.dismissTo({ pathname: '/map', params: { figure: figure.param } })}
-          />
-        </View>
-        <WoodSign style={styles.titleSign}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {game.name}
-          </Text>
-        </WoodSign>
+        <TopBar
+          title={game.name}
+          back={{
+            label: view.back,
+            onPress: () => router.dismissTo({ pathname: '/map', params: { figure: figure.param } }),
+          }}
+        />
         <WoodSign style={styles.listSign}>
           <View style={styles.list}>
             <Text accessibilityRole="header" style={styles.listTitle}>
@@ -210,7 +207,13 @@ function Level({
         )}
       </Pressable>
       {level.leaderboard === undefined ? null : (
-        <LipButton label={level.leaderboard} look="panel" onPress={onBoard} />
+        <IconButton
+          icon="podium"
+          label={level.leaderboard}
+          look="panel"
+          size="sm"
+          onPress={onBoard}
+        />
       )}
     </View>
   );
@@ -226,19 +229,6 @@ const styles = StyleSheet.create({
     ...column,
     flexGrow: 1,
     paddingHorizontal: space.lg,
-  },
-  top: {
-    alignItems: 'flex-start',
-  },
-  titleSign: {
-    alignSelf: 'center',
-    marginTop: space.md,
-  },
-  title: {
-    color: palette.ink,
-    ...display,
-    fontSize: 26,
-    textAlign: 'center',
   },
   listSign: {
     alignSelf: 'stretch',

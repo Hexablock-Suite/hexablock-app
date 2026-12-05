@@ -10,6 +10,7 @@ import { LevelId } from '../../src/domain/progress/level-id';
 import { GameId } from '../../src/domain/shared/game-id';
 import { gameRouteIds } from '../../src/infrastructure/route-ids';
 import { Scenery } from '../../src/infrastructure/ui/scenery';
+import { TopBar } from '../../src/infrastructure/ui/top-bar';
 import { column, palette, radius, display, space } from '../../src/infrastructure/ui/theme';
 import {
   useHomePresenter,
@@ -111,14 +112,7 @@ function Board({
           { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xxl },
         ]}
       >
-        <View style={styles.top}>
-          <LipButton label={view.back} look="panel" onPress={goBack} />
-        </View>
-        <WoodSign style={styles.titleSign}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {game.name}
-          </Text>
-        </WoodSign>
+        <TopBar title={game.name} back={{ label: view.back, onPress: goBack }} />
         <WoodSign style={styles.listSign}>
           <View style={styles.list}>
             <Text accessibilityRole="header" style={styles.listTitle}>
@@ -182,19 +176,6 @@ const styles = StyleSheet.create({
     ...column,
     flexGrow: 1,
     paddingHorizontal: space.lg,
-  },
-  top: {
-    alignItems: 'flex-start',
-  },
-  titleSign: {
-    alignSelf: 'center',
-    marginTop: space.md,
-  },
-  title: {
-    color: palette.ink,
-    ...display,
-    fontSize: 26,
-    textAlign: 'center',
   },
   listSign: {
     alignSelf: 'stretch',

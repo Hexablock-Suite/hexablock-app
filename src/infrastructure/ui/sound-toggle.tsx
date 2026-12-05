@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import type { SoundControlModel } from '../../adapters/home-presenter';
+import { IconButton } from './icon-button';
 import { palette, radius, display, space } from './theme';
 import { WoodSign } from './wood';
 
@@ -31,6 +32,30 @@ export function SoundToggle({
         </Text>
       </Pressable>
     </WoodSign>
+  );
+}
+
+// The same sound control as one icon switch, for the top right corner of the home screen (#678),
+// where a mobile player looks for the settings: the speaker when the sound plays, the crossed
+// speaker when it is muted. The screen reader reads the label of the control as the name of the
+// switch, which is on when the sound is not muted.
+export function SoundButton({
+  control,
+  onChoose,
+}: {
+  readonly control: SoundControlModel;
+  readonly onChoose: (muted: boolean) => void;
+}) {
+  const { label, muted } = control;
+  return (
+    <IconButton
+      icon={muted ? 'mute' : 'sound'}
+      label={label}
+      look="panel"
+      size="sm"
+      checked={!muted}
+      onPress={() => onChoose(!muted)}
+    />
   );
 }
 

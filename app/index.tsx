@@ -8,7 +8,8 @@ import { FigureSelector } from '../src/infrastructure/ui/figure-selector';
 import { FigureStone } from '../src/infrastructure/ui/figure-stone';
 import { LanguageSelector } from '../src/infrastructure/ui/language-selector';
 import { Scenery } from '../src/infrastructure/ui/scenery';
-import { SoundToggle } from '../src/infrastructure/ui/sound-toggle';
+import { IconButton } from '../src/infrastructure/ui/icon-button';
+import { SoundButton } from '../src/infrastructure/ui/sound-toggle';
 import {
   WORLD_TONE_COUNT,
   column,
@@ -19,6 +20,7 @@ import {
   space,
   worldTone,
 } from '../src/infrastructure/ui/theme';
+import { TopBar } from '../src/infrastructure/ui/top-bar';
 import { useFigureShapes, useHomeScreen } from '../src/infrastructure/ui/use-home-presenter';
 import { LipButton } from '../src/infrastructure/ui/wood';
 
@@ -27,8 +29,10 @@ const STONE = 58;
 
 // The home screen, the MVP view of `HomePresenter` (#169). It shows the suite name and opens
 // the game selector map on its own route (S3-11 in #151, a proposal that waits for the team).
-// A side button below the play button opens the achievements screen (#188), and another one
-// opens the account screen (#45).
+// Since #678 the screen follows the home of the team prototype and the layout rules of the team:
+// the sound switch and the account (#45) are small icon buttons at the top right, where a mobile
+// player looks for the settings, and the one sun-yellow play button sits at the bottom, in reach
+// of the thumb. The achievements (#188) open from the top right of the map, as in the prototype.
 // The settings stay on this screen: the board figure (#171), the language (#163) and the sound
 // (#50). A choice of a language or of the sound saves it, and the screen redraws.
 // The content scrolls on a short screen, so every button stays in reach (#163).
@@ -49,9 +53,25 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + space.xxxl, paddingBottom: insets.bottom + space.xxxl },
+          { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xxl },
         ]}
       >
+        <View style={styles.bar}>
+          <TopBar
+            right={
+              <>
+                {view.sound && <SoundButton control={view.sound} onChoose={chooseSound} />}
+                <IconButton
+                  icon="user"
+                  label={view.account}
+                  look="panel"
+                  size="sm"
+                  onPress={() => router.push('/account')}
+                />
+              </>
+            }
+          />
+        </View>
         <View
           accessible
           accessibilityRole="header"
@@ -93,19 +113,12 @@ export default function HomeScreen() {
             languages={view.languages}
             onChoose={chooseLanguage}
           />
-          {view.sound && <SoundToggle control={view.sound} onChoose={chooseSound} />}
-          <LipButton
-            label={view.play}
-            look="sun"
-            onPress={() => router.push({ pathname: '/map', params: { figure } })}
-          />
-          <LipButton
-            label={view.achievements}
-            look="panel"
-            onPress={() => router.push('/achievements')}
-          />
-          <LipButton label={view.account} look="panel" onPress={() => router.push('/account')} />
         </View>
+        <LipButton
+          label={view.play}
+          look="sun"
+          onPress={() => router.push({ pathname: '/map', params: { figure } })}
+        />
       </ScrollView>
     </View>
   );
@@ -123,6 +136,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.lg,
     paddingHorizontal: space.lg,
+  },
+  // The bar of the icon buttons spans the content column, above the logo.
+  bar: {
+    ...column,
   },
   logo: {
     alignItems: 'center',
