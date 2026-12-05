@@ -1,12 +1,14 @@
 import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { GameChoice } from '../src/adapters/home-presenter';
+import type { GameChoice, TutorialModel } from '../src/adapters/home-presenter';
 import type { CellShape } from '../src/adapters/board/board-layout';
 import { FigureStone } from '../src/infrastructure/ui/figure-stone';
 import { Scenery } from '../src/infrastructure/ui/scenery';
+import { TutorialOverlay } from '../src/infrastructure/ui/tutorial';
 import { column, palette, serif, space, type WorldTone } from '../src/infrastructure/ui/theme';
 import {
   useFigureShapes,
@@ -26,7 +28,8 @@ const STONE = 84;
 // each game of the registry, in the order of the registry, on a path that climbs from the grass.
 // A tap on a world opens the level selector of a game with levels, Fit and Sort (#173),
 // and the game route of a game with none, Lines and Merge (#170). The button below each world
-// opens the global leaderboard of its game (#47). The registry entry of each
+// opens the global leaderboard of its game (#47). The «how to play» button of each world opens
+// the tutorial of its game over the map, with no new route (#187). The registry entry of each
 // game says whether it has levels, so the map does not branch on the game id.
 // The map lists the games of the board figure that its route names, by default the hexagon,
 // and passes the figure on to the game route (#171). A text that names no figure goes home.
@@ -45,6 +48,7 @@ function GameSelector({ figure }: { readonly figure: RouteFigure }) {
   const hasLevels = useGameLevels(figure.figure);
   const stone = useFigureShapes()(figure.param, STONE);
   const insets = useSafeAreaInsets();
+  const [tutorial, setTutorial] = useState<TutorialModel | undefined>(undefined);
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
@@ -74,10 +78,14 @@ function GameSelector({ figure }: { readonly figure: RouteFigure }) {
               hasLevels={hasLevels(game.id)}
               leaderboard={view.leaderboard}
               position={position}
+              onHowToPlay={setTutorial}
             />
           ))}
         </View>
       </ScrollView>
+      {tutorial === undefined ? null : (
+        <TutorialOverlay tutorial={tutorial} onClose={() => setTutorial(undefined)} />
+      )}
     </View>
   );
 }
@@ -92,7 +100,8 @@ function GameSelector({ figure }: { readonly figure: RouteFigure }) {
 // A tap opens the game on the board figure whose text is `figure`: the level selector of a game
 // with levels (#173), or else the game route. The button `leaderboard` below the world opens the
 // global leaderboard of the game (#47). It is not inside the world button, so each button keeps
-// its own name.
+// its own name. The button «how to play» below it gives the tutorial of the game to `onHowToPlay`
+// (#187). A game with no tutorial in the catalog shows no such button.
 function World({
   game,
   tone,
@@ -101,6 +110,7 @@ function World({
   hasLevels,
   leaderboard,
   position,
+  onHowToPlay,
 }: {
   readonly game: GameChoice;
   readonly tone: WorldTone;
@@ -109,7 +119,9 @@ function World({
   readonly hasLevels: boolean;
   readonly leaderboard: string;
   readonly position: number;
+  readonly onHowToPlay: (tutorial: TutorialModel) => void;
 }) {
+  const { tutorial } = game;
   const params = { gameId: game.id, figure };
   return (
     <View testID="world" style={[styles.world, position % 2 === 0 ? styles.left : styles.right]}>
@@ -142,6 +154,9 @@ function World({
         look="panel"
         onPress={() => router.push({ pathname: '/leaderboard/[gameId]', params })}
       />
+      {tutorial === undefined ? null : (
+        <LipButton label={tutorial.title} look="panel" onPress={() => onHowToPlay(tutorial)} />
+      )}
     </View>
   );
 }

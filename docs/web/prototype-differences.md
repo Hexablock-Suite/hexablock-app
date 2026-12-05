@@ -27,7 +27,7 @@ This list compares the web export of the app with the team prototype, https://pr
 
 ## Game screens
 
-- Each game opens with a tutorial in the prototype, «Cómo jugar» with «SIGUIENTE» and «Saltar», and then a short title card such as «¡Fusiona!». The app opens on the board.
+- Each game opens with a tutorial in the prototype, «Cómo jugar» with «SIGUIENTE» and «Saltar», and then a short title card such as «¡Fusiona!». The app opens on the board, with no title card. Its tutorial opens only on request (#187): from the «Cómo jugar» button of each world of the map and from the pause sign.
 - The prototype shows a yellow pause button, with «CONTINUAR», «REINICIAR», «MAPA», «¿CÓMO JUGAR?» and the sound. The app shows a «MAPA» button and the title of the game.
 - The score card of the prototype holds «Puntos» and «Mejor». The status bar of the app holds «PUNTOS» and the state of the game, such as «En juego».
 - Each game has its own scenery in the prototype: a desert sunset for Hexa Lines, a mint field with a beehive for Hexa Fit, a pink city for Hexa Sort and a pale blue sky for Hexa Merge. The app shows the same sky and hills on every game.
