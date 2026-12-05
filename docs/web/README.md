@@ -49,11 +49,11 @@ Measured in the export on 2026-11-22, in headless Chromium:
 - On a wide window the content of each screen stays in a centered column of at most 560 points (`CONTENT_WIDTH` in `src/infrastructure/ui/theme.ts`), and the scenery fills the window. On a phone the column fills the screen.
 - The device storage works on the web with no second adapter. `DeviceKeyValueStore` uses AsyncStorage, and AsyncStorage keeps each value in the `localStorage` of the browser. The test wrote the key `progress:hexa-fit` with three won Fit levels into `localStorage` and reloaded the achievements screen. The screen listed «Gana 3 niveles de Hexa Fit» as completed. No screen of the app writes a value yet, so the test proved the read only. The write of the AsyncStorage web module is `window.localStorage.setItem()`.
 - Hexa Merge also takes the arrow keys and Q, E, Z and C on the web (#292).
+- The hints of Hexa Fit, Hexa Lines and Hexa Sort name no touch, so they read well with a mouse too (#334). One wording serves both inputs, such as «Elige una casilla libre para colocar la pila», because the text catalog is in layer 3 and does not read the platform (rule R-platform-layer).
 
 ## What does not work yet
 
 - Sound: the app bundles no audio file yet ([ASSETS.md](../ASSETS.md), #50). A browser can also block the background music until the player acts on the page; the mute turned off again starts it.
 - The page is wider than the window at both widths, on every screen: `scrollWidth` is 559 at a width of 430 and 1664 at a width of 1280. The hills of the scenery overflow. #331 fixes it.
 - A page of the export is rendered at build time with no query. A reload of the map or of a game screen with a figure other than the hexagon, such as `/map?figure=square`, gave the React hydration error #418. Since #163 a page of the export holds no screen, because the app loads the saved settings first. A load of `/game/hexa-merge?figure=square` in a headless browser on 2026-12-04 logged no error.
-- The texts still speak of a touch, such as «Toca una pieza puesta para quitarla» on the Hexa Fit screen.
 - A press is a mouse click: the web build proves no touch, no swipe on a touch screen and no safe area.
