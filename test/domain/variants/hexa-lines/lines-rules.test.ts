@@ -16,6 +16,7 @@ import {
   type LinesSnapshot,
 } from '../../../../src/domain/variants/hexa-lines/lines-state';
 import { PlacePiece } from '../../../../src/domain/variants/hexa-lines/place-piece';
+import { PiecePlaced } from '../../../../src/domain/variants/hexa-lines/piece-placed';
 import { Streak } from '../../../../src/domain/variants/hexa-lines/streak';
 import { TrayPosition } from '../../../../src/domain/variants/hexa-lines/tray-position';
 import { phaseNameOf } from '../../../support/engine/phase-name';
@@ -219,7 +220,7 @@ describe('Hexa Lines rules', () => {
 
     expect(outcome).toBe(Outcome.gameOver);
     expect(engine.currentPhase()).toBe(GameOverPhase.instance);
-    expect(engine.takeEvents()).toEqual([expect.any(GameEnded)]);
+    expect(engine.takeEvents()).toEqual([expect.any(PiecePlaced), expect.any(GameEnded)]);
   });
 
   it('should_keep_playing_when_a_tray_piece_still_fits_after_the_placement', () => {
@@ -228,7 +229,7 @@ describe('Hexa Lines rules', () => {
     const outcome = playMove(engine, new PlacePiece(TrayPosition.of(0), square(1, 1)));
 
     expect(outcome).toBe(Outcome.playing);
-    expect(engine.takeEvents()).toEqual([]);
+    expect(engine.takeEvents()).toEqual([expect.any(PiecePlaced)]);
   });
 
   it('should_keep_an_earlier_snapshot_when_a_later_move_changes_the_game', () => {
@@ -309,7 +310,7 @@ describe('Hexa Lines rules edge cases', () => {
     expect(engine.currentPhase()).toBe(GameOverPhase.instance);
     expect(state.trayPieces()).toEqual([]);
     expect(filledKeys(state)).toEqual(keys([square(1, 1)]));
-    expect(engine.takeEvents()).toEqual([expect.any(GameEnded)]);
+    expect(engine.takeEvents()).toEqual([expect.any(PiecePlaced), expect.any(GameEnded)]);
   });
 
   it('should_throw_and_keep_the_game_when_the_source_or_the_topology_throws_during_a_move', () => {

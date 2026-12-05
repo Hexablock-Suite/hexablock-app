@@ -82,7 +82,7 @@ describe('LIN-11 each placed cell gives 1 point', () => {
 
     const api = await squareGame(6, [], [five, one()]).whenAPieceIsPlaced(square(0, 0));
 
-    api.thenNoEventIsPublished().thenTheScoreIs(Score.of(5));
+    api.thenNoLineIsCleared().thenTheScoreIs(Score.of(5));
   });
 });
 
@@ -103,7 +103,7 @@ describe('LIN-12 each cleared line adds 10 points', () => {
       square(0, 0),
     );
 
-    api.thenNoEventIsPublished().thenTheScoreIs(Score.of(1));
+    api.thenNoLineIsCleared().thenTheScoreIs(Score.of(1));
   });
 });
 
@@ -144,8 +144,9 @@ describe('LIN-13 the line bonus is multiplied by lines + streak - 1', () => {
     await api.whenAPieceIsPlaced(square(0, 0));
 
     // The second placement: 2 points for the cells, and a bonus of 20 points times 2 + 2 - 1.
+    // Each placement gives a `PiecePlaced` event before its `LinesCleared` event (#293).
     api
-      .thenAnEventClearsLines(1, LineCount.of(2))
+      .thenAnEventClearsLines(3, LineCount.of(2))
       .thenTheScoresAre(Score.of(11), Score.of(11 + 2 + 60));
   });
 });
@@ -174,8 +175,8 @@ describe('LIN-15 the game ends when no tray piece fits after the clear and the r
 
     api
       .thenTheOutcomeIs(Outcome.gameOver)
-      .thenTheEventCountIs(1)
-      .thenAnEventSaysTheGameEnded(0, Outcome.gameOver);
+      .thenTheEventCountIs(2)
+      .thenAnEventSaysTheGameEnded(1, Outcome.gameOver);
   });
 
   it('should_keep_playing_when_only_the_cells_of_the_cleared_line_make_room', async () => {
@@ -189,8 +190,8 @@ describe('LIN-15 the game ends when no tray piece fits after the clear and the r
 
     api
       .thenTheOutcomeIs(Outcome.playing)
-      .thenTheEventCountIs(1)
-      .thenAnEventClearsLines(0, LineCount.of(1));
+      .thenTheEventCountIs(2)
+      .thenAnEventClearsLines(1, LineCount.of(1));
   });
 });
 

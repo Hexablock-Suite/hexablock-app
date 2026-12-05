@@ -31,7 +31,8 @@ describe('GameEventBus', () => {
     games.replace(
       linesGame(
         linesState(squareTopology, 3, {
-          filled: [square(1, 0), square(2, 0)],
+          // (2, 0) stays free, so the placement clears no line: its one event is `PiecePlaced`.
+          filled: [square(1, 0)],
           tray: [piece(square(0, 0)), piece(square(0, 0))],
         }),
       ).engine as never,
