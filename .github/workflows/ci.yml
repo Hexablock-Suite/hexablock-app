@@ -32,6 +32,24 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # app.json configures the native behavior, so git tracks no file of a hand-made
+      # native folder (rule R-no-native-folders, issue #327).
+      - name: no native folder is tracked
+        run: |
+          tracked=$(git ls-files ios android)
+          if [ -n "$tracked" ]; then
+            echo "These native files are tracked; configure native behavior in app.json:" >&2
+            echo "$tracked" >&2
+            exit 1
+          fi
+      # Fails on an Expo or React Native package whose version is not the one that the
+      # installed expo expects, as a package added without npx expo install can have
+      # (rule R-expo-install, issue #327). Offline mode reads the version map that ships
+      # inside expo, so a release that Expo publishes later turns no pull request red.
+      - name: Expo packages match the installed SDK
+        env:
+          EXPO_OFFLINE: '1'
+        run: pnpm exec expo install --check
       - run: pnpm verify
       # Builds the Android bundle of the phone app. A web build does not catch
       # an import that only Node has, and the Android bundle does (issue #515).
