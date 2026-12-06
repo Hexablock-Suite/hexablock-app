@@ -8,12 +8,21 @@ import { Hexi } from './hexi';
 import { Ribbon } from './ribbon';
 import { Signboard } from './signboard';
 import { StarRow } from './stars';
-import { display, palette, space } from './theme';
+import { display, lineFor, palette, space } from './theme';
 import { LipButton } from './wood';
 
 // The size of Hexi beside the buttons of the result sign. It leaves room for a button label of
 // 15 letters on one line at the width of a small phone.
 const HEXI = 72;
+
+// The measures of the result sign (#679), from the result sign of the prototype at the size of a
+// phone: its title of 28 points (the size of a long title), its stars a fifth smaller than 44, 52
+// and 44, its score of 56 points (its size on a short screen) and its small buttons, 44 points
+// high with 16-point capitals, at least 170 wide. So the sign takes less than half of a phone of
+// 393 × 852, and Hexi stays beside the buttons.
+const TITLE = 28;
+const STARS = [36, 44, 36] as const;
+const SCORE = 56;
 
 // The victory screen (issue #180, APP-FR-07), the MVP view of `ResultPresenter` for a won game.
 // It opens over the game screen when the presenter shows a victory. It offers the next level of a
@@ -91,7 +100,7 @@ function ResultSign({
     <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={onBack}>
       <ScrollView style={styles.scrim} contentContainerStyle={styles.center}>
         <View accessibilityViewIsModal style={styles.column}>
-          <Signboard title={model.title} posts style={styles.sign}>
+          <Signboard title={model.title} titleSize={TITLE} posts style={styles.sign}>
             {model.stars === undefined ? (
               <FinalScore label={model.scoreLabel} score={model.score} />
             ) : (
@@ -100,7 +109,7 @@ function ResultSign({
                 accessibilityLabel={`${model.starsLabel ?? ''} ${model.stars}`.trim()}
                 style={styles.stars}
               >
-                <StarRow count={model.stars} sizes={[44, 52, 44]} pop />
+                <StarRow count={model.stars} sizes={STARS} pop />
               </View>
             )}
             {model.best === undefined ? null : (
@@ -124,11 +133,13 @@ function ResultSign({
             <Hexi mood={model.victory ? 'celebrate' : 'sad'} size={HEXI} />
             <Buttons>
               {main === undefined ? null : (
-                <LipButton label={main.label} look="sun" onPress={main.onPress} />
+                <LipButton label={main.label} look="sun" small fill onPress={main.onPress} />
               )}
               <LipButton
                 label={model.back}
                 look={main === undefined ? 'sun' : 'panel'}
+                small
+                fill
                 onPress={onBack}
               />
             </Buttons>
@@ -166,7 +177,7 @@ const styles = StyleSheet.create({
   },
   column: {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: 320,
     alignSelf: 'center',
   },
   sign: {
@@ -178,8 +189,7 @@ const styles = StyleSheet.create({
   },
   score: {
     alignItems: 'center',
-    marginTop: space.xs,
-    marginBottom: space.md,
+    marginBottom: space.sm,
   },
   scoreLabel: {
     color: palette.inkMuted,
@@ -191,8 +201,8 @@ const styles = StyleSheet.create({
   scoreValue: {
     color: palette.ink,
     ...display,
-    fontSize: 64,
-    lineHeight: 72,
+    fontSize: SCORE,
+    lineHeight: lineFor(SCORE),
     fontVariant: ['lining-nums', 'tabular-nums'],
   },
   signIn: {
@@ -216,7 +226,7 @@ const styles = StyleSheet.create({
   },
   buttons: {
     flexShrink: 1,
-    alignItems: 'stretch',
+    minWidth: 170,
     gap: space.xs,
   },
 });
