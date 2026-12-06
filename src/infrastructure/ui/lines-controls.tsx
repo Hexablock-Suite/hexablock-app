@@ -46,18 +46,26 @@ export class LinesControls<TCoord> implements MoveControls<
   }
 }
 
-function LinesPlay<TCoord>({ model, texts, layoutOf, play, board }: LinesProps<TCoord>) {
+function LinesPlay<TCoord>({ model, texts, layoutOf, play, preview, board }: LinesProps<TCoord>) {
   const [choice, choose] = useState<{ tray: LinesPayloadView<TCoord>['tray']; index: number }>();
   const tray = model.payload?.tray;
   // The presenter keeps the tray on rejection and replaces it on success.
   const selected = choice?.tray === tray ? choice?.index : undefined;
   // The index of a drag names a piece of the tray that the drag started on.
-  const drag = usePieceDrag<TCoord, LinesIntent<TCoord>>(tray, play);
+  const drag = usePieceDrag<TCoord, LinesIntent<TCoord>>(tray, play, preview);
   return (
-    <DragLayer point={drag.point} copy={drag.copy}>
-      {board((at) => {
-        if (selected !== undefined) play({ position: selected, at });
-      }, drag.target)}
+    <DragLayer
+      point={drag.point}
+      copy={drag.copy}
+      previewing={drag.preview !== undefined && drag.preview.spaces.length > 0}
+    >
+      {board(
+        (at) => {
+          if (selected !== undefined) play({ position: selected, at });
+        },
+        drag.target,
+        drag.preview,
+      )}
       {tray === undefined ? null : (
         <WoodTray>
           <Text accessibilityLiveRegion="polite" style={styles.hint}>
@@ -86,6 +94,7 @@ function LinesPlay<TCoord>({ model, texts, layoutOf, play, board }: LinesProps<T
                   {...drag.handlersOf(label, {
                     copy: (cellSize) =>
                       copyOf(piece, layoutOf(cellSize), texts['play.lines.piece']),
+                    cells: piece.cells,
                     intentAt: (at) => ({ position: index, at }),
                   })}
                 >

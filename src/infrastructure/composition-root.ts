@@ -562,7 +562,8 @@ export class CompositionRoot implements ScreenServices {
   // so two sessions of one game on one figure share its running game. It also takes the state
   // mapper and the move mapper (#405) of the registry entry. The session also holds the screen
   // parts of the registry entry. The `GamePresenter` also takes `PauseGame` and `ResumeGame` of
-  // the game for the pause sign (#295), and `ReadPlayTime` for the clock of the screen (#685). Its `ResultPresenter` hears the end of each game of the
+  // the game for the pause sign (#295), `ReadPlayTime` for the clock of the screen (#685) and
+  // `PreviewMove` for the preview of a dragged piece (#291). Its `ResultPresenter` hears the end of each game of the
   // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). A game with no levels
   // keeps one high score, so its `GamePresenter` also reads it through the one `LoadProgress` of
   // the root for the best score of the score sign (#678). A root with no local store reads none.
@@ -570,7 +571,16 @@ export class CompositionRoot implements ScreenServices {
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
     const { screen, hasLevels } = this.registry(figure).gameOf(gameId);
     const game = this.gameUseCases(gameId, figure);
-    const { startGame, applyMove, undoMove, redoMove, pauseGame, resumeGame, readPlayTime } = game;
+    const {
+      startGame,
+      applyMove,
+      undoMove,
+      redoMove,
+      pauseGame,
+      resumeGame,
+      readPlayTime,
+      previewMove,
+    } = game;
     const savedGame = savedGameUseCasesOf(game);
     const result = new ResultPresenter(this.finishGame(gameId, figure, game), this.texts);
     return {
@@ -589,6 +599,7 @@ export class CompositionRoot implements ScreenServices {
           ? undefined
           : { loadProgress: this.progressLoad, gameId },
         readPlayTime,
+        previewMove,
       ),
       result,
       renderer: screen.renderer,

@@ -129,6 +129,8 @@ export interface GameStageProps<TCellView> {
 // to the background. The card plays nothing and reads no clock, and the level clock starts with
 // the first move, so the card does not count in the time of a level. Restart shows it no more.
 // While the card shows, the stage plays no move, as a key of the web would send one.
+// Since #291 the stage also gives the controls `preview()`, which asks `GamePresenter.onPreview()`
+// while the player drags a piece, and draws the preview that the controls give on `BoardView`.
 export function GameStage<TCellView>({
   title,
   presenter,
@@ -215,9 +217,12 @@ export function GameStage<TCellView>({
           play: (intent) => {
             if (!entryCard.shown) void presenter.onMove(intent);
           },
+          // The preview of a drag asks the rules through the presenter (#291). While the entry card
+          // shows, no drag reaches the board, so the stage asks nothing.
+          preview: async (intent) => (entryCard.shown ? undefined : presenter.onPreview(intent)),
           undo: () => void presenter.onUndo(),
           redo: () => void presenter.onRedo(),
-          board: (onPressSpace, target) => (
+          board: (onPressSpace, target, preview) => (
             <View style={styles.boardArea}>
               <BoardView
                 cells={view.cells}
@@ -228,6 +233,7 @@ export function GameStage<TCellView>({
                 ref={target}
                 motion={motion}
                 base
+                preview={preview}
               />
               {view.message === undefined ? null : (
                 <Text

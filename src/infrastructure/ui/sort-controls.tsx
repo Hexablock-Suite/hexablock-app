@@ -28,7 +28,7 @@ type SortProps<TCoord> = MoveControlsProps<
 // (`usePieceDrag()`). A copy of the stack, in the shape of a cell of the board, follows the pointer.
 // A release on a space sends the same intent as a press on that space, so the rules decide it,
 // and a release anywhere else sends nothing. An empty slot gives no drag.
-// `preview` is the shape of a stack of the tray, and `shapeOf` gives the shape of the origin cell
+// `stackShape` is the shape of a stack of the tray, and `shapeOf` gives the shape of the origin cell
 // of the figure at the cell size of the board, for the copy.
 export class SortControls<TCoord> implements MoveControls<
   TCoord,
@@ -37,12 +37,12 @@ export class SortControls<TCoord> implements MoveControls<
   SortIntent<TCoord>
 > {
   constructor(
-    private readonly preview: CellShape,
+    private readonly stackShape: CellShape,
     private readonly shapeOf: (cellSize: number) => CellShape,
   ) {}
 
   render(props: SortProps<TCoord>): ReactNode {
-    return <SortPlay {...props} preview={this.preview} shapeOf={this.shapeOf} />;
+    return <SortPlay {...props} stackShape={this.stackShape} shapeOf={this.shapeOf} />;
   }
 }
 
@@ -52,9 +52,10 @@ function SortPlay<TCoord>({
   play,
   board,
   preview,
+  stackShape,
   shapeOf,
 }: SortProps<TCoord> & {
-  readonly preview: CellShape;
+  readonly stackShape: CellShape;
   readonly shapeOf: (cellSize: number) => CellShape;
 }) {
   const [choice, choose] = useState<{ tray: SortPayloadView['tray']; slot: number }>();
@@ -67,11 +68,15 @@ function SortPlay<TCoord>({
     if (selected !== undefined && cell.colors.length === 0) play({ slot: selected, at });
   };
 
-  const drag = usePieceDrag<TCoord, SortIntent<TCoord>>(tray, play);
+  const drag = usePieceDrag<TCoord, SortIntent<TCoord>>(tray, play, preview);
 
   return (
-    <DragLayer point={drag.point} copy={drag.copy}>
-      {board(onPressSpace, drag.target)}
+    <DragLayer
+      point={drag.point}
+      copy={drag.copy}
+      previewing={drag.preview !== undefined && drag.preview.spaces.length > 0}
+    >
+      {board(onPressSpace, drag.target, drag.preview)}
       {payload === undefined || tray === undefined ? null : (
         <WoodTray style={styles.sign}>
           <View style={styles.row}>
@@ -106,11 +111,11 @@ function SortPlay<TCoord>({
                   {empty ? null : (
                     <View
                       style={[
-                        { width: preview.inner, height: preview.inner },
+                        { width: stackShape.inner, height: stackShape.inner },
                         drag.dragged === label && styles.away,
                       ]}
                     >
-                      <StackStone colors={slot.colors} shape={preview} />
+                      <StackStone colors={slot.colors} shape={stackShape} />
                     </View>
                   )}
                 </Pressable>

@@ -83,7 +83,7 @@ export class FitControls<TCoord> implements MoveControls<
   }
 }
 
-function FitPlay<TCoord>({ model, texts, layoutOf, play, board }: FitProps<TCoord>) {
+function FitPlay<TCoord>({ model, texts, layoutOf, play, preview, board }: FitProps<TCoord>) {
   const [chosen, setChosen] = useState<Choice | undefined>();
   const tray = model.payload?.tray ?? [];
   const current = tray.find((each) => each.piece === chosen?.piece);
@@ -111,12 +111,16 @@ function FitPlay<TCoord>({ model, texts, layoutOf, play, board }: FitProps<TCoor
   };
 
   // The tray of the view model: the presenter replaces it after each accepted move.
-  const drag = usePieceDrag<TCoord, FitIntent<TCoord>>(model.payload?.tray, play);
+  const drag = usePieceDrag<TCoord, FitIntent<TCoord>>(model.payload?.tray, play, preview);
 
   return (
-    <DragLayer point={drag.point} copy={drag.copy}>
+    <DragLayer
+      point={drag.point}
+      copy={drag.copy}
+      previewing={drag.preview !== undefined && drag.preview.spaces.length > 0}
+    >
       <View style={styles.boardArea}>
-        {board(onPressSpace, drag.target)}
+        {board(onPressSpace, drag.target, drag.preview)}
         <View style={styles.rotate}>
           <IconButton
             icon="rotate"
@@ -169,6 +173,7 @@ function FitPlay<TCoord>({ model, texts, layoutOf, play, board }: FitProps<TCoor
                         ),
                       };
                     },
+                    cells: each.turns[rotation] ?? [],
                     intentAt: (at) => ({ kind: 'place', piece: each.piece, rotation, at }),
                   })}
                 />

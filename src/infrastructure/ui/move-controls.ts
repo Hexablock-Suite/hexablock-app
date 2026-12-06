@@ -3,7 +3,7 @@ import type { ReactNode, Ref } from 'react';
 import type { GameViewModel } from '../../adapters/game-presenter';
 import type { Texts } from '../../adapters/texts/text-catalog';
 import type { BoardLayout } from '../../adapters/board/board-layout';
-import type { BoardTarget } from '../board/board-view';
+import type { BoardPreview, BoardTarget } from '../board/board-view';
 
 // What the game screen gives to the move controls of one game (issue #175).
 export interface MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent> {
@@ -16,16 +16,21 @@ export interface MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent> {
   // Plays the move of one intent through `GamePresenter.onMove()`. The intent is plain data,
   // and the move mapper of the game builds the domain move (#405).
   play(intent: TIntent): void;
+  // Whether the game would accept the move of one intent now, through `GamePresenter.onPreview()`
+  // and `PreviewMove` (#291). It plays nothing. `undefined` means that the screen cannot tell.
+  preview(intent: TIntent): Promise<boolean | undefined>;
   // Takes back the last move through `GamePresenter.onUndo()` (APP-FR-08, issue #178).
   // The view model says whether the game has undo and whether a move can go back.
   undo(): void;
   // Plays the last undone move again through `GamePresenter.onRedo()` (#178).
   redo(): void;
   // Draws the board in its wood frame. The controls give it the handler of a press on a space.
-  // Controls with a drag also give it a ref, which gets the `BoardTarget` of the board (#291).
+  // Controls with a drag also give it a ref, which gets the `BoardTarget` of the board, and the
+  // preview of the dragged part (#291).
   board(
     onPressSpace: (at: TCoord, cell: TCellView) => void,
     target?: Ref<BoardTarget<TCoord>>,
+    preview?: BoardPreview<TCoord>,
   ): ReactNode;
 }
 

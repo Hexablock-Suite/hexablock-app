@@ -118,6 +118,25 @@ export function coordAt<TCoord>(
   return nearest.coord;
 }
 
+// The spaces of `coords` that a part covers when its origin goes on the space `at` (issue #291):
+// the space under the center of each cell of `cells`, the cells of the part around its origin.
+// The layout gives the origin the point (0, 0) (decision 17), so a cell of the part sits at the
+// center of `at` plus its own center. A cell over no space gives no space. It reads only the
+// layout, so the preview of a drag serves every figure with no branch on it.
+export function coveredBy<TCoord>(
+  layout: BoardLayout<TCoord>,
+  coords: readonly TCoord[],
+  at: TCoord,
+  cells: readonly TCoord[],
+): TCoord[] {
+  const origin = layout.centerOf(at);
+  return cells.flatMap((cell) => {
+    const center = layout.centerOf(cell);
+    const space = coordAt(layout, coords, { x: origin.x + center.x, y: origin.y + center.y });
+    return space === undefined ? [] : [space];
+  });
+}
+
 // True when `point` is inside the convex polygon of `corners`, clockwise on the screen,
 // or on one of its sides. So the point is never on the left of a side.
 function isInside(corners: readonly ScreenPoint[], point: ScreenPoint): boolean {

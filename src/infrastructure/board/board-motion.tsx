@@ -20,7 +20,9 @@ import type { BoardMotion } from './board-view';
 // and in which order, and this file chooses the motion and its timing. A new turn of the animation
 // ends the running motion at once: each value goes back to its rest, the end of the move, and only
 // then the steps of the new turn start. With reduced motion on, nothing starts, so the board shows
-// the end of each move with no motion. Only the game stage loads this file, so the tray previews
+// the end of each move with no motion. Since #291 a red preview of a drag shakes as a rejected move
+// does, and with reduced motion on it shows its color with no shake. Only the game stage loads this
+// file, so the tray previews
 // of the move controls and the tests of the composition root load no animation library.
 
 // The time of the snap of a placed piece. The wave of the cleared spaces starts after it.
@@ -91,6 +93,11 @@ export function useBoardMotion<TCoord>(
       <MovingSpace turn={turn} motion={motions.get(keyOf(at))} reduced={reduced} size={size}>
         {children}
       </MovingSpace>
+    ),
+    preview: (previewTurn, fits, children) => (
+      <ShakingBoard turn={previewTurn} shake={!fits} reduced={reduced}>
+        {children}
+      </ShakingBoard>
     ),
   };
 }

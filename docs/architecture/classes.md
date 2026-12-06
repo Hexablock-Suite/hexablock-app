@@ -311,7 +311,7 @@ MoveMapper and the four move mappers of #405 stand in their own group of layer 3
 
 ### View 4.1: presenting a game
 
-![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game and since #531 writes it again, GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3, where ResultPresenter keeps the UseCase port of FinishGame](classes/views/ad-1-presenter.png)
+![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game, since #531 writes it again and since #291 asks the rules about a dragged piece with onPreview(), GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3, where ResultPresenter keeps the UseCase port of FinishGame](classes/views/ad-1-presenter.png)
 
 Since #295 `GamePresenter` also keeps `PauseUseCases`, the ports of `PauseGame` and `ResumeGame`, and `GameStage` renders `PauseSign` over the stage while the view model holds `pauseSign`. The image does not draw them yet, and decision 55 describes them. The second pull request of #295 adds no use case and no port: `GameStage` renders `EntryCard` of layer 4 with the `entry` of `GameChoice`, and the curtain between two routes lives in `CurtainProvider` of layer 4, so no class of this view changes.
 
@@ -670,11 +670,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The second part of #291 gives the same drag to a Hexa Fit piece, at the rotation step that the tray shows, and to a Hexa Sort stack. `usePieceDrag()` of `piece-drag.tsx` keeps the drag of the parts of one tray for the three controls, and each control gives a `DragPart`: its copy at the cell size of the board and the intent of a release on a space. So the hook names no game, and the controls keep their own intents.
     `DragSource` in `src/infrastructure/ui/piece-drag.tsx` wraps each tray piece in a pan gesture that starts after 6 px, and `DragLayer` in the same file draws a copy of the piece, at the cell size of the board, which follows the pointer.
     On a touch the copy floats 56 px above the finger, and the release counts at the copy.
-    The ref of `BoardView` gives a `BoardTarget`: the cell size of the board and `coordUnder(point, found)`, which measures the board in the window and asks `coordAt()` of `src/adapters/board/board-layout.ts` for the space under the point.
+    The ref of `BoardView` gives a `BoardTarget`: the cell size of the board and `measure(found)`, which measures the board in the window once per drag and gives a `MeasuredBoard`. Its `spaceUnder(point)` asks `coordAt()` of `src/adapters/board/board-layout.ts` for the space under the point, and its `covered(at, cells)` asks `coveredBy()` for the spaces that a part covers with its origin on a space (#291).
     `coordAt()` takes the nearest center of the drawn spaces and checks that the point is inside the outline of that space, so it reads only `BoardLayout` and no code branches on the figure or the game.
     A release on a space sends the intent of a press on that space, a `LinesIntent`, a `FitIntent` or a `SortIntent`, with the origin of the piece on the point, so the move mapper and the rules decide it as they decide a press.
     A release anywhere else sends nothing.
-    The screen asks the rules nothing during the drag: the drag has no preview (the second part of #291).
+    Since the second part of #291 the drag shows a preview, green or red, that the rules decide through `PreviewMove` (decision 72), and a release on a red place sends nothing.
 15. **Builder on the levels and on the board.**
     The statement puts Builder on the levels of Fit and Sort (§3.3), so `ILevelBuilder`, `FitLevelBuilder` and `SortLevelBuilder` stay.
     A builder builds an object made of parts, never a flat record, and each step returns the builder.
@@ -2888,6 +2888,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Option rejected: a turn on a copy of the engine or of the state, through `playTurn()`. `TimedRulesDecorator` starts the level clock when it accepts a turn, so a preview would start the time of a level before the first move.
     Option rejected: a check of the free spaces in layer 3 or 4, because it copies the rules of each variant and misses the rules that are not about free spaces, such as the shape of a Fit level.
     The root builds one `PreviewMove` per game and figure through `decorate()`, as every other game use case (decision 69).
+    `GamePresenter.onPreview(intent)` turns the intent of the controls into the move with the `MoveMapper` of the game, as `onMove()` does, and answers the `boolean` of `PreviewMove`, or `undefined` when it cannot tell: no game of the screen in play, the pause sign open, or a failure, which the log keeps. The answer goes back to the caller and changes no `GameViewModel`, because the drag lives only in the screen.
+    `GameStage` gives the controls `preview(intent)`, and `usePieceDrag()` of `piece-drag.tsx` asks it only when the space under the point of the copy changes, not at each frame. The board was measured once, when the drag started.
+    The spaces of the preview come from `coveredBy()` of layer 3: the space under the center of each cell of the part, with the origin of the part on the space under the point. It reads only `BoardLayout`, so it serves every figure.
+    `BoardView` draws each space of the preview with a piece of its outline, green when the rules accept the place and red when they reject it, at 55 % opacity, as the team prototype does. The color is its only branch: it asks no figure and no game. `BoardMotion.preview()` shakes a red preview with the shake of a rejected move, and with the reduced motion of the system on it does not shake.
+    While the preview shows, the copy of the part hides, as in the prototype, so the player sees where the part goes. With reduced motion on, `DragLayer` draws no copy, and the preview still shows its color.
+    A release plays the intent of the place that the rules accepted. A release on a red place plays nothing, and the red shake has already told why; a release where the screen could not tell plays the intent, and the rules decide it, as with no preview.
+    The release plays no sound: the sounds of a placed and of a refused piece belong to #294.
 
 ## Render the images
 
