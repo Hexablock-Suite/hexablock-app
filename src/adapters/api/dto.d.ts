@@ -381,9 +381,9 @@ export interface components {
     headers: {
         /** @description The requests that this client may send to this route in one minute. */
         "X-RateLimit-Limit": number;
-        /** @description The requests that this client may still send to this route in the current minute. */
+        /** @description The requests that this client may still send to this route. Each counted request stops counting 60 seconds after it arrived, so this number grows back one request at a time. */
         "X-RateLimit-Remaining": number;
-        /** @description The seconds until the current minute of the rate limit ends. */
+        /** @description The seconds until the window of the rate limit record ends. This window is not the 60 seconds of each counted request, so when it reaches zero Remaining may still be below the limit. */
         "X-RateLimit-Reset": number;
         /** @description The seconds until this client may send a request to this route again. */
         "Retry-After": number;
