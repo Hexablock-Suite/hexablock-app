@@ -68,6 +68,9 @@ export interface ScreenServices {
   ): LeaderboardPresenter;
   // Plays the press of a button through `AudioManager`, under the one mute of the app (#50).
   tap(): void;
+  // Plays the sound of a move that the game refuses through `AudioManager`, under the same mute
+  // (#294): a drop on a red place, or the sign of a move that the rules reject.
+  invalid(): void;
   // Drops the sounds of the last move that still wait for their step, through `AudioManager`
   // (#293). The game stage calls it when the player undoes or redoes a move.
   dropMoveSounds(): void;

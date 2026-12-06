@@ -629,6 +629,10 @@ export class CompositionRoot implements ScreenServices {
     this.audio?.tap();
   }
 
+  invalid(): void {
+    this.audio?.invalid();
+  }
+
   dropMoveSounds(): void {
     this.audio?.dropMoveSounds();
   }

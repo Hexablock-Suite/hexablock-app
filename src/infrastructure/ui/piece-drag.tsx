@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
 import { GestureDetector, PointerType, usePanGesture } from 'react-native-gesture-handler';
 
 import type { ScreenPoint } from '../../adapters/board/board-layout';
 import type { BoardPreview, BoardTarget, MeasuredBoard } from '../board/board-view';
+import { ScreenServicesContext } from './screen-services';
 
 // A drag starts after the pointer moves this length, so a shorter move stays a press (#291,
 // as the team prototype).
@@ -143,12 +144,15 @@ function samePlaces<TCoord>(one: readonly TCoord[], other: readonly TCoord[]): b
 // place of a release is the place of the preview, and the move plays where the preview shows it.
 // A release plays the intent through `play` on the green place, and nothing on a red place or off
 // the board. When the screen cannot tell (`ask` answers `undefined`), a release plays the first
-// place, and the rules decide, as with no preview.
+// place, and the rules decide, as with no preview. Since #294 a release on a red place plays the
+// sound `invalid` through `AudioManager` of the root, as the prototype does; a release off the
+// board plays nothing. A drag drawn outside the root layout has no root and plays no sound.
 export function usePieceDrag<TCoord, TIntent>(
   version: unknown,
   play: (intent: TIntent) => void,
   ask: (intent: TIntent) => Promise<boolean | undefined>,
 ) {
+  const services = useContext(ScreenServicesContext);
   const target = useRef<BoardTarget<TCoord>>(null);
   const [point] = useState(() => new Animated.ValueXY());
   // The drag now, and the turn of its last preview. Refs, so a move and a release read them with
@@ -221,8 +225,10 @@ export function usePieceDrag<TCoord, TIntent>(
       setPreview(undefined);
       if (at === undefined || drag.version !== version) return;
       const settle = (board: MeasuredBoard<TCoord>) => {
-        void spotOf(drag, board, at).place.then((space) => {
+        const spot = spotOf(drag, board, at);
+        void spot.place.then((space) => {
           if (space !== undefined) play(drag.part.intentAt(space));
+          else if (spot.places.length > 0) services?.invalid();
         });
       };
       // A release before the first measure measures the board now.
