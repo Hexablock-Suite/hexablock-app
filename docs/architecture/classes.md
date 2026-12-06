@@ -2079,6 +2079,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A variant with no undo has neither.
     An undo or a redo that finds no move left, after a quick second tap, has its own text, so the screen does not show the general error.
     Since #175 `GameViewModel.time` holds the time of play of a timed game in minutes and seconds, such as `1:05`, with its label: the presenter reads `MoveResult.elapsedMs`, which `moveResultOf()` takes from `GameEngine.elapsedTime()` of the root, so the screen reads no clock and never sees the `LevelTimer`.
+    Since #685 the presenter also keeps `ReadPlayTime` behind the `UseCase` port: `GameStage` calls `onTick()` each second while a timed game is in play, and the presenter gives `time` the answer of the use case, which reads `GameEngine.elapsedTime()`, so the time goes up between two moves and the screen still reads no clock.
+    The pause sign, the end of the game, the loss of the focus and the app in the background stop the ticks.
+    When the app leaves the foreground, `GameStage` also calls `onPause()`, the path of the pause button, so the level clock stops (TIM-04) and the player comes back to the pause sign.
     An untimed game has no `time`.
     Since #295 the presenter also keeps `PauseGame` and `ResumeGame` behind the `UseCase` port, in `PauseUseCases`: while a game of its screen is in play, the view model holds `pause`, the label of the pause button, and `onPause()` opens `pauseSign` after a successful `PauseGame`.
     `onResume()` calls `ResumeGame` and closes the sign, `onRestart()` starts a new game of the opened level as «new game» does, and «exit» is the map button, so the screen keeps the saved game when it closes.

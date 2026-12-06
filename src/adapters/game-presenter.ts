@@ -5,6 +5,7 @@ import type { FindSavedGameRequest, FoundSavedGame } from '../application/game/f
 import type { KeepSavedGameRequest, KeptSavedGame } from '../application/game/keep-saved-game';
 import type { MoveResult } from '../application/game/move-result';
 import type { PauseGameRequest } from '../application/game/pause-game';
+import type { ReadPlayTimeRequest } from '../application/game/read-play-time';
 import type { RedoMoveRequest } from '../application/game/redo-move';
 import type { ResumeGameRequest } from '../application/game/resume-game';
 import type { LoadProgressRequest } from '../application/progress/load-progress';
@@ -15,6 +16,7 @@ import type { StartGameRequest } from '../application/game/start-game';
 import type { UndoMoveRequest } from '../application/game/undo-move';
 import type { UseCase } from '../application/use-case';
 import type { LevelId } from '../domain/progress/level-id';
+import type { ElapsedTime } from '../domain/shared/elapsed-time';
 import { Outcome } from '../domain/engine/events/outcome';
 import type { GameId } from '../domain/shared/game-id';
 import { Score } from '../domain/shared/score';
@@ -45,7 +47,8 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // The text of the outcome, or the text of a board that has not started.
   readonly outcome: string;
   // The time of play of a timed game in minutes and seconds, such as `1:05`, with its label.
-  // It exists only when the response carries a time (decision 29, issue #175).
+  // It exists only when the response carries a time (decision 29, issue #175). Each tick of the
+  // screen gives it the time of `ReadPlayTime` between two answers (#685).
   readonly time?: { readonly label: string; readonly value: string };
   // The count of the accepted moves with its label, for the score sign (#678). It exists only when
   // the response carries a count: Hexa Fit and Hexa Sort count their moves, and Hexa Lines and
@@ -182,7 +185,8 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // the domain move before `ApplyMove` (decision 14, #405).
 // So the presenter names no variant, and one presenter class serves every game.
 // A timed game shows the time of play of the response: the root reads it, so the screen
-// reads no clock (#175). A variant with undo shows the undo and the redo of the response:
+// reads no clock (#175). Between two answers, the screen calls `onTick()` each second, and a
+// presenter with `playTime` asks `ReadPlayTime` for the time of the level clock (#685). A variant with undo shows the undo and the redo of the response:
 // the root answers `canUndo` and `canRedo`, so the presenter reads no history (#178).
 // A failed `Result` never throws (decision 28): the presenter keeps the last board and shows
 // the text of the failure. A rejected move, an undo or a redo that finds no move and a locked
@@ -254,6 +258,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     private readonly savedGame?: SavedGameUseCases<TCell, TCoord, TView>,
     private readonly pauseUseCases?: PauseUseCases,
     private readonly bestScore?: BestScoreSource,
+    private readonly playTime?: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>,
   ) {
     this.model = {
       ...this.labels(),
@@ -396,6 +401,22 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   async onRestart(): Promise<void> {
     if (this.model.pauseSign === undefined) return;
     await this.onStart(this.openedLevel);
+  }
+
+  // One second of the clock of the screen (#685): it asks `ReadPlayTime` for the time of play and
+  // shows it as the time of the view model. The root reads the level clock, so a pause and the
+  // end keep the time still (TIM-04) and the presenter computes no time. It asks nothing for a
+  // game with no time, before the screen shows a game of its own, while the pause sign is open,
+  // or with no `playTime`. A failed read keeps the time and shows no text: the log keeps it. A time
+  // with the same text shows no new view model.
+  async onTick(): Promise<void> {
+    if (this.playTime === undefined || this.model.time === undefined || !this.canAct()) return;
+    const result = await this.playTime.execute({});
+    if (!result.ok || result.value === undefined || this.model.time === undefined) return;
+    const value = clockText(result.value);
+    if (value === this.model.time.value) return;
+    this.model = { ...this.model, time: { label: this.model.time.label, value } };
+    this.view?.show(this.model);
   }
 
   // Reads the high score of the game through `LoadProgress` (#678): after the game starts or goes
