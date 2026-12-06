@@ -98,6 +98,7 @@ import { LoadSettings } from '../application/settings/load-settings';
 import { UpdateSettings } from '../application/settings/update-settings';
 import { UndoMove, type UndoMoveRequest } from '../application/game/undo-move';
 import { PauseGame, type PauseGameRequest } from '../application/game/pause-game';
+import { ReadPlayTime, type ReadPlayTimeRequest } from '../application/game/read-play-time';
 import { ResumeGame, type ResumeGameRequest } from '../application/game/resume-game';
 import type { UseCase } from '../application/use-case';
 import { wrapInAspects } from '../application/aspects/use-case-aspect';
@@ -105,6 +106,7 @@ import type { BoardState, SnapshotOf } from '../domain/engine/board/board-state'
 import type { Clock } from '../domain/engine/turn/clock';
 import type { Cloneable } from '../domain/engine/cloneable';
 import type { RandomSource } from '../domain/engine/random/random-source';
+import type { ElapsedTime } from '../domain/shared/elapsed-time';
 import type { GameId } from '../domain/shared/game-id';
 import type { LevelId } from '../domain/progress/level-id';
 import type { GameResult } from '../domain/progress/progress-model';
@@ -126,6 +128,7 @@ import type { WorldLook } from './ui/theme';
 // The game use cases of one game. Each one is behind the `UseCase` input port (decision 9)
 // and inside its aspects, so a presenter never sees a concrete use case.
 // `pauseGame` and `resumeGame` pause and resume the running game for the pause sign (#295).
+// `readPlayTime` gives the time of play of the running game for the clock of the screen (#685).
 // `TView` is the variant data of the response (decision 29).
 // `saveProgress()` gives the `SaveProgress` of the game. It records a result with the progress
 // model of the played copy of the running game (#180, #523). Each call gives the same use case.
@@ -141,6 +144,7 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
   readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>;
   readonly pauseGame: UseCase<PauseGameRequest, void>;
   readonly resumeGame: UseCase<ResumeGameRequest, void>;
+  readonly readPlayTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>;
   saveProgress(): UseCase<GameResult, void>;
   readonly savedGame?: SavedGameKeeper;
   readonly findSavedGame?: UseCase<FindSavedGameRequest, FoundSavedGame>;
@@ -198,7 +202,8 @@ interface AccountUseCases {
 // Each variant factory of a registry takes the `GeometryFactory` of its figure, so the choice
 // of the figure changes only that argument (APP-FR-16). The hexagon is the default figure.
 // The root builds one `StartGame` for each registered game, with one `ApplyMove`, one `UndoMove`
-// and one `RedoMove` (#178), and one `PauseGame` and one `ResumeGame` (#295), over one
+// and one `RedoMove` (#178), one `PauseGame` and one `ResumeGame` (#295), and one `ReadPlayTime`
+// (#685), over one
 // `InMemoryGameRepository`. `StartGame` takes
 // the `GameFactories` port, which `LevelGameFactories`
 // implements over the level repository and the level variant of the game. So one `StartGame`
@@ -832,6 +837,7 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
     redoMove: decorate(new RedoMove(games, savedGame), 'RedoMove'),
     pauseGame: decorate(new PauseGame(games), 'PauseGame'),
     resumeGame: decorate(new ResumeGame(games), 'ResumeGame'),
+    readPlayTime: decorate(new ReadPlayTime(games), 'ReadPlayTime'),
     saveProgress: () => {
       if (saveProgress === undefined) {
         throw new RangeError('The root has no local store, so it saves no progress.');
