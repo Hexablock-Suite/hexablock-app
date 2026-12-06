@@ -7,6 +7,7 @@ import type { SortCellView, SortPayloadView } from '../../adapters/sort-state-ma
 import type { CellShape } from '../../adapters/board/board-layout';
 import { StackStone } from '../board/sort-cell-renderer';
 import type { MoveControls, MoveControlsProps } from './move-controls';
+import { DragLayer, DragSource, usePieceDrag } from './piece-drag';
 import { lip, palette, radius, display, space } from './theme';
 import { WoodTray } from './wood';
 
@@ -23,16 +24,25 @@ type SortProps<TCoord> = MoveControlsProps<
 // the same two-tap input as Hexa Fit. The press on the space sends a `SortIntent` with
 // the index of the chosen slot and the space through `GamePresenter.onMove()` (#405),
 // and `SortMoveMapper` of layer 3 builds the `PlaceStack`. An empty slot takes no press.
+// Since #291 the player can also drag a stack of the tray onto a space, as the drag of Hexa Lines
+// (`usePieceDrag()`). A copy of the stack, in the shape of a cell of the board, follows the pointer.
+// A release on a space sends the same intent as a press on that space, so the rules decide it,
+// and a release anywhere else sends nothing. An empty slot gives no drag.
+// `preview` is the shape of a stack of the tray, and `shapeOf` gives the shape of the origin cell
+// of the figure at the cell size of the board, for the copy.
 export class SortControls<TCoord> implements MoveControls<
   TCoord,
   SortCellView,
   SortPayloadView,
   SortIntent<TCoord>
 > {
-  constructor(private readonly preview: CellShape) {}
+  constructor(
+    private readonly preview: CellShape,
+    private readonly shapeOf: (cellSize: number) => CellShape,
+  ) {}
 
   render(props: SortProps<TCoord>): ReactNode {
-    return <SortPlay {...props} preview={this.preview} />;
+    return <SortPlay {...props} preview={this.preview} shapeOf={this.shapeOf} />;
   }
 }
 
@@ -42,7 +52,11 @@ function SortPlay<TCoord>({
   play,
   board,
   preview,
-}: SortProps<TCoord> & { readonly preview: CellShape }) {
+  shapeOf,
+}: SortProps<TCoord> & {
+  readonly preview: CellShape;
+  readonly shapeOf: (cellSize: number) => CellShape;
+}) {
   const [choice, choose] = useState<{ tray: SortPayloadView['tray']; slot: number }>();
   const payload = model.payload;
   const tray = payload?.tray;
@@ -53,9 +67,11 @@ function SortPlay<TCoord>({
     if (selected !== undefined && cell.colors.length === 0) play({ slot: selected, at });
   };
 
+  const drag = usePieceDrag<TCoord, SortIntent<TCoord>>(tray, play);
+
   return (
-    <>
-      {board(onPressSpace)}
+    <DragLayer point={drag.point} copy={drag.copy}>
+      {board(onPressSpace, drag.target)}
       {payload === undefined || tray === undefined ? null : (
         <WoodTray style={styles.sign}>
           <View style={styles.row}>
@@ -76,29 +92,60 @@ function SortPlay<TCoord>({
               const label = `${texts['play.sort.stack']} ${index + 1}`;
               const empty = slot.colors.length === 0;
               const checked = index === selected;
-              return (
+              const face = (endsDrag: () => boolean) => (
                 <Pressable
-                  key={label}
                   accessibilityRole="radio"
                   accessibilityLabel={label}
                   accessibilityState={{ checked, disabled: empty }}
                   disabled={empty}
-                  onPress={() => choose(checked ? undefined : { tray, slot: index })}
+                  onPress={() => {
+                    if (!endsDrag()) choose(checked ? undefined : { tray, slot: index });
+                  }}
                   style={[styles.face, checked && styles.selected]}
                 >
                   {empty ? null : (
-                    <View style={{ width: preview.inner, height: preview.inner }}>
+                    <View
+                      style={[
+                        { width: preview.inner, height: preview.inner },
+                        drag.dragged === label && styles.away,
+                      ]}
+                    >
                       <StackStone colors={slot.colors} shape={preview} />
                     </View>
                   )}
                 </Pressable>
               );
+              if (empty) return <View key={label}>{face(() => false)}</View>;
+              return (
+                <DragSource
+                  key={label}
+                  {...drag.handlersOf(label, {
+                    copy: (cellSize) => copyOf(slot.colors, shapeOf(cellSize)),
+                    intentAt: (at) => ({ slot: index, at }),
+                  })}
+                >
+                  {face}
+                </DragSource>
+              );
             })}
           </View>
         </WoodTray>
       )}
-    </>
+    </DragLayer>
   );
+}
+
+// The copy of a dragged stack in the cell shape `shape`. The center of the circle inside the cell
+// goes on the point of the drag, so the space under that point takes the stack, as a press does.
+function copyOf(colors: readonly string[], shape: CellShape) {
+  return {
+    corner: { x: -shape.inner / 2, y: -shape.inner / 2 },
+    view: (
+      <View style={{ width: shape.inner, height: shape.inner }}>
+        <StackStone colors={colors} shape={shape} />
+      </View>
+    ),
+  };
 }
 
 // What the player does next: choose a stack, place the chosen stack, or nothing,
@@ -139,6 +186,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   selected: { borderColor: palette.ink, transform: [{ translateY: -lip.sm }] },
+  // The dragged stack leaves a faint mark in its place of the tray.
+  away: { opacity: 0.25 },
   hint: { flex: 1, color: palette.inkMuted, ...display, fontSize: 13 },
   goals: { alignItems: 'center' },
   label: {

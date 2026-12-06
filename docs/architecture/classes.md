@@ -667,11 +667,12 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #678 the ring is gone, as in the team prototype: the swipe area of the board is one accessible element, named by the board text of the view model, with one accessibility action for each way of the figure, named by its compass name and labeled with its `play.merge.slide.<way>` text, so a screen reader still plays every slide.
     `app/_layout.tsx` wraps the app in `GestureHandlerRootView`, which the gesture needs.
     Since #291 the player can also drag a tray piece of Hexa Lines onto the board, and the press input stays.
+    The second part of #291 gives the same drag to a Hexa Fit piece, at the rotation step that the tray shows, and to a Hexa Sort stack. `usePieceDrag()` of `piece-drag.tsx` keeps the drag of the parts of one tray for the three controls, and each control gives a `DragPart`: its copy at the cell size of the board and the intent of a release on a space. So the hook names no game, and the controls keep their own intents.
     `DragSource` in `src/infrastructure/ui/piece-drag.tsx` wraps each tray piece in a pan gesture that starts after 6 px, and `DragLayer` in the same file draws a copy of the piece, at the cell size of the board, which follows the pointer.
     On a touch the copy floats 56 px above the finger, and the release counts at the copy.
     The ref of `BoardView` gives a `BoardTarget`: the cell size of the board and `coordUnder(point, found)`, which measures the board in the window and asks `coordAt()` of `src/adapters/board/board-layout.ts` for the space under the point.
     `coordAt()` takes the nearest center of the drawn spaces and checks that the point is inside the outline of that space, so it reads only `BoardLayout` and no code branches on the figure or the game.
-    A release on a space sends the `LinesIntent` of a press on that space, with the origin of the piece on the point, so `LinesMoveMapper` and the rules decide it as they decide a press.
+    A release on a space sends the intent of a press on that space, a `LinesIntent`, a `FitIntent` or a `SortIntent`, with the origin of the piece on the point, so the move mapper and the rules decide it as they decide a press.
     A release anywhere else sends nothing.
     The screen asks the rules nothing during the drag: the drag has no preview (the second part of #291).
 15. **Builder on the levels and on the board.**

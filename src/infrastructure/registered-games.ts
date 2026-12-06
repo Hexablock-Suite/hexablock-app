@@ -296,6 +296,12 @@ export function originShape<TCoord>(figure: BoardFigure<TCoord>, size: number): 
   return cellBoxOf(figure.layoutOf(size / Math.max(width, height)), origin).shape;
 }
 
+// The shape of the origin cell of the board figure `figure` on a board of the cell size
+// `cellSize`, as the board draws it: the copy of a dragged Sort stack takes it (#291).
+function originCellShape<TCoord>(figure: BoardFigure<TCoord>, cellSize: number): CellShape {
+  return cellBoxOf(figure.layoutOf(cellSize), figure.geometry.createCoord([0, 0])).shape;
+}
+
 // The board figure `id` with its geometry, its layout and its optional Fit level.
 function boardFigure<TCoord>(
   id: TopologyId,
@@ -386,7 +392,9 @@ function sortScreen<TCoord>(
   return {
     mapper: new SortStateMapper(),
     renderer: new SortCellRenderer(),
-    controls: new SortControls(originShape(figure, SORT_PREVIEW_SIZE)),
+    controls: new SortControls(originShape(figure, SORT_PREVIEW_SIZE), (size) =>
+      originCellShape(figure, size),
+    ),
     moves: new SortMoveMapper(),
     scene: CityScene,
     layoutOf: (size) => figure.layoutOf(size),

@@ -3,6 +3,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { GestureDetector, PointerType, usePanGesture } from 'react-native-gesture-handler';
 
 import type { ScreenPoint } from '../../adapters/board/board-layout';
+import type { BoardTarget } from '../board/board-view';
 
 // A drag starts after the pointer moves this length, so a shorter move stays a press (#291,
 // as the team prototype).
@@ -10,7 +11,8 @@ const DRAG_START = 6;
 // The copy floats this height above a touch, so the finger does not cover it (as the prototype).
 const TOUCH_LIFT = 56;
 
-interface DragSourceProps {
+// What a drag tells its source: the start, each move and the end.
+export interface DragHandlers {
   // The drag starts: the point of the window where the copy goes.
   readonly onLift: (at: ScreenPoint) => void;
   // The pointer moves: the new point of the copy.
@@ -18,6 +20,9 @@ interface DragSourceProps {
   // The drag ends: the point where the player released the copy, or `undefined`
   // when the system cancels the gesture.
   readonly onDrop: (at: ScreenPoint | undefined) => void;
+}
+
+interface DragSourceProps extends DragHandlers {
   // Draws the part. `endsDrag` is true while the pointer ends a drag: the web sends a press
   // after the release of a mouse drag, and the part must not take it.
   readonly children: (endsDrag: () => boolean) => ReactNode;
@@ -61,6 +66,61 @@ function copyPointOf(event: {
 }): ScreenPoint {
   const lift = event.pointerType === PointerType.TOUCH ? TOUCH_LIFT : 0;
   return { x: event.absoluteX, y: event.absoluteY - lift };
+}
+
+// A part of the tray that the player can drag onto the board (#291): a piece of Hexa Lines or
+// Hexa Fit, or a stack of Hexa Sort. The move controls of the game give it, so this file names
+// no game and no variant.
+export interface DragPart<TCoord, TIntent> {
+  // The copy of the part at the cell size `cellSize` of the board, with the origin of the part
+  // on the point of the drag.
+  copy(cellSize: number): DragCopy;
+  // The intent of a release with the origin of the part on the space `at`: the same intent as
+  // a press on that space, so the rules decide it.
+  intentAt(at: TCoord): TIntent;
+}
+
+// The drag of the parts of one tray (#291). `version` is the tray of the view model now: the
+// presenter keeps the tray on a rejected move and replaces it on an accepted one. A drag that
+// started on a tray that the presenter has replaced shows no copy and plays nothing.
+// The controls give `target` to the board, `point` and `copy` to `DragLayer`, and the handlers of
+// `handlersOf()` to the `DragSource` of each part. `dragged` names the part of the drag, so the
+// tray can leave a faint mark in its place. A release on a space plays the intent of the part on
+// that space through `play`, and a release anywhere else plays nothing.
+export function usePieceDrag<TCoord, TIntent>(version: unknown, play: (intent: TIntent) => void) {
+  const target = useRef<BoardTarget<TCoord>>(null);
+  const [point] = useState(() => new Animated.ValueXY());
+  // The part of the drag and the tray that held it. A ref, so a release reads it with no wait for
+  // a render.
+  const held = useRef<{ readonly version: unknown; readonly part: DragPart<TCoord, TIntent> }>(
+    undefined,
+  );
+  const [lifted, setLifted] = useState<{
+    readonly version: unknown;
+    readonly key: string;
+    readonly copy: DragCopy;
+  }>();
+  const current = lifted?.version === version ? lifted : undefined;
+  const handlersOf = (key: string, part: DragPart<TCoord, TIntent>): DragHandlers => ({
+    onLift: (at) => {
+      const size = target.current?.cellSize;
+      if (size === undefined) return;
+      point.setValue(at);
+      held.current = { version, part };
+      setLifted({ version, key, copy: part.copy(size) });
+    },
+    onMove: (at) => point.setValue(at),
+    onDrop: (at) => {
+      const drag = held.current;
+      held.current = undefined;
+      setLifted(undefined);
+      if (at === undefined || drag === undefined || drag.version !== version) return;
+      target.current?.coordUnder(at, (space) => {
+        if (space !== undefined) play(drag.part.intentAt(space));
+      });
+    },
+  });
+  return { target, point, copy: current?.copy, dragged: current?.key, handlersOf };
 }
 
 // The copy of a dragged part.
