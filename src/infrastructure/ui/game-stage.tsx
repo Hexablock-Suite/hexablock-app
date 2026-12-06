@@ -25,6 +25,7 @@ import type { GameScene } from './game-scenes';
 import { Hexi } from './hexi';
 import { useHexiMood } from './hexi-mood';
 import { PauseSign } from './pause-sign';
+import { RefusalSign } from './refusal-sign';
 import { clockRunsFor, usePlayClock } from './play-clock';
 import { IconButton } from './icon-button';
 import { useMotion } from './motion';
@@ -123,6 +124,10 @@ export interface GameStageProps<TCellView> {
 // space and the floating «+N» of the points of the move (`useBoardMotion`). With reduced motion on,
 // nothing moves: the score and the texts show at once.
 // A failed use case shows its text below the board. It names no variant, so it serves every game.
+// Since #294 a rejected move shows its text on `RefusalSign` instead, a small wood sign over the
+// foot of the board that leaves by itself after 1.5 s, while the board shakes, and plays the sound
+// `invalid` through `ScreenServices.invalid()`. The stage knows the rejected move by the shake of
+// its animation, which only a rejected move has, so it repeats no rule.
 // A request to sign in of the view model (#529, SYN-07) shows its text and a button below the board,
 // as the result screens show it. The button calls `onSignIn`.
 // The move controls of the game lay out the board with their own parts (#175): the stage gives
@@ -192,6 +197,13 @@ export function GameStage<TCellView>({
     points: view.points,
   });
   const turn = view.animation?.turn ?? 0;
+  // A rejected move shakes the board (#293). Its failure text shows on the refusal sign, with the
+  // sound `invalid`, in place of the line below the board (#294).
+  const refused = view.animation?.steps.some((step) => step.kind === 'shake') === true;
+  const refusal = refused ? view.error : undefined;
+  useEffect(() => {
+    if (refused) services.invalid();
+  }, [turn, refused, services]);
   // The large number of the score sign (#678): the move count of a game that counts its moves,
   // Hexa Fit and Hexa Sort, which have no points, and the score of the others (decision of #321).
   // The view model gives each value only for the games that have it, so the stage compares none.
@@ -275,13 +287,14 @@ export function GameStage<TCellView>({
                 {view.message === undefined ? null : (
                   <ComboSticker turn={turn} text={view.message} />
                 )}
+                {refusal === undefined ? null : <RefusalSign key={turn} text={refusal} />}
                 <View pointerEvents="none" style={styles.hexi}>
                   <Hexi mood={mood} size={HEXI} />
                 </View>
               </View>
             ),
           })}
-          {view.error === undefined ? null : (
+          {view.error === undefined || refused ? null : (
             <View
               accessible
               accessibilityRole="alert"
