@@ -51,6 +51,8 @@ export function gameHandle<
     pause: (): Promise<Result<void>> => useCases.pauseGame.execute({}),
     resume: (): Promise<Result<void>> => useCases.resumeGame.execute({}),
     readPlayTime: (): Promise<Result<ElapsedTime | undefined>> => useCases.readPlayTime.execute({}),
+    preview: (move: unknown): Promise<Result<boolean>> =>
+      useCases.previewMove.execute({ move: move as TMove }),
     firstMove: (): unknown => firstMoveOf(factory),
     current: (): unknown => games.current(),
     engine: () => games.running() as unknown as GameEngine<unknown, unknown, unknown, never>,

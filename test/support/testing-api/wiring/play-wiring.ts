@@ -1,5 +1,6 @@
 import { ApplyMove } from '../../../../src/application/game/apply-move';
 import { PauseGame } from '../../../../src/application/game/pause-game';
+import { PreviewMove } from '../../../../src/application/game/preview-move';
 import { ReadPlayTime } from '../../../../src/application/game/read-play-time';
 import { RedoMove } from '../../../../src/application/game/redo-move';
 import { ResumeGame } from '../../../../src/application/game/resume-game';
@@ -20,7 +21,7 @@ import { seededRandom } from '../../engine/step-random';
 import type { TopologyId } from '../../../../src/domain/shared/topology-id';
 
 // The one place of test/ that constructs `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`,
-// `PauseGame`, `ResumeGame` and `ReadPlayTime` (issues #495, #295 and #685). `gameUseCases()` and `levelGameOver()` build their games through it. A new
+// `PauseGame`, `ResumeGame`, `ReadPlayTime` and `PreviewMove` (issues #495, #295, #685 and #291). `gameUseCases()` and `levelGameOver()` build their games through it. A new
 // constructor argument of one of these use cases changes this file only.
 
 export interface StartGameParts<
@@ -106,4 +107,13 @@ export function readPlayTimeOver<
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
 >(games: GameRepository<TCell, TCoord, TMove, TState>) {
   return new ReadPlayTime(games);
+}
+
+export function previewMoveOver<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+>(games: GameRepository<TCell, TCoord, TMove, TState>) {
+  return new PreviewMove(games);
 }

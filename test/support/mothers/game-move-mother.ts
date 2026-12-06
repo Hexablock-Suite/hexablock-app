@@ -1,7 +1,11 @@
 import { HexGeometry } from '../../../src/domain/engine/geometry/hex-geometry';
 import type { HexCoord } from '../../../src/domain/engine/geometry/hex-topology';
 import { Turns } from '../../../src/domain/engine/geometry/turns';
-import { PlaceFitPiece, type FitMove } from '../../../src/domain/variants/hexa-fit/fit-move';
+import {
+  PlaceFitPiece,
+  RemoveFitPiece,
+  type FitMove,
+} from '../../../src/domain/variants/hexa-fit/fit-move';
 import { PieceId } from '../../../src/domain/variants/hexa-fit/piece-id';
 import { PlacePiece } from '../../../src/domain/variants/hexa-lines/place-piece';
 import { TrayPosition } from '../../../src/domain/variants/hexa-lines/tray-position';
@@ -21,6 +25,8 @@ export const GameMoveMother = {
   placeA: () => new PlaceFitPiece(A, Turns.of(0), square(0, 0)),
   placeB: () => new PlaceFitPiece(B, Turns.of(0), square(2, 0)),
   placeC: () => new PlaceFitPiece(C, Turns.of(0), square(4, 0)),
+  // Takes the domino A off the row, which the rules accept while A is placed and the game plays.
+  removeA: () => new RemoveFitPiece(A),
   // The first tray piece of a Lines game, at one square.
   linesPlacement: (col: number, row: number) =>
     new PlacePiece(TrayPosition.of(0), square(col, row)),

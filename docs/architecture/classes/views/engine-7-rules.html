@@ -77,12 +77,14 @@
           and the Outcome and no state, in private fields that a reader asks through wasAccepted(),
           endsTheGame(), phaseAfter() and leadsTo(), LinesRules and FitRules extending it, and
           TimedRulesDecorator, which implements IGameRules, wraps an inner IGameRules and times the
-          game with a LevelTimer. IGameRules declares only validMoves() and playTurn(), and the
-          steps isValid(), apply(), resolve() and evaluate() are protected in BaseGameRules, so only
-          the template method calls them (decision 21). The decorator times playTurn() and passes
-          validMoves() to its inner rules (decision 33). It hands out no timer: the root keeps the
-          same timer and answers elapsedTime() (decision 27). The rules know no pause: the root
-          pauses and resumes the timer, so a paused span does not count (decision 19).
+          game with a LevelTimer. IGameRules declares validMoves(), playTurn() and, since #291,
+          accepts(), which asks isValid() and plays no turn, and the steps isValid(), apply(),
+          resolve() and evaluate() are protected in BaseGameRules, so only the template method calls
+          them (decision 21). The decorator times playTurn() and passes validMoves() and accepts()
+          to its inner rules (decision 33), so a question moves no clock. It hands out no timer: the
+          root keeps the same timer and answers elapsedTime() (decision 27). The rules know no
+          pause: the root pauses and resumes the timer, so a paused span does not count (decision
+          19).
         </desc>
         <defs>
           <marker
@@ -242,7 +244,7 @@
           x1="456"
           y1="336"
           x2="456"
-          y2="204"
+          y2="220"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -268,7 +270,7 @@
         <!-- TimedRulesDecorator holds the LevelTimer it receives as timer: use -->
         <line
           x1="844"
-          y1="488"
+          y1="504"
           x2="844"
           y2="608"
           stroke="#5b6873"
@@ -280,7 +282,7 @@
           x1="360"
           y1="552"
           x2="360"
-          y2="520"
+          y2="536"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#rules-triangle)"
@@ -290,7 +292,7 @@
           x1="552"
           y1="552"
           x2="552"
-          y2="520"
+          y2="536"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#rules-triangle)"
@@ -416,7 +418,7 @@
           x="296"
           y="100"
           width="320"
-          height="104"
+          height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -454,12 +456,15 @@
         <text x="328" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Resolution
         </text>
+        <text x="312" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + accepts(state: TState, move: TMove): boolean
+        </text>
         <!-- Class: BaseGameRules (abstract, focal; playTurn() is the template method that the frame and the footnote name, decision 23) -->
         <rect
           x="284"
           y="336"
           width="352"
-          height="184"
+          height="200"
           rx="6"
           fill="rgba(15,111,116,0.05)"
           stroke="#0f6f74"
@@ -564,12 +569,15 @@
         <text x="300" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           # noValidMove(state: TState): boolean
         </text>
+        <text x="300" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + accepts(state: TState, move: TMove): boolean
+        </text>
         <!-- Class: TimedRulesDecorator (a piece of the Decorator pattern: the frame names it, decision 23). It times playTurn() and passes validMoves() to its inner rules (decisions 21 and 33). -->
         <rect
           x="704"
           y="336"
           width="280"
-          height="152"
+          height="168"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -602,6 +610,9 @@
         </text>
         <text x="736" y="472" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Resolution
+        </text>
+        <text x="720" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + accepts(state: TState, move: TMove): boolean
         </text>
         <!-- Reference box: GameEngine, detailed in part 1 · view 1 -->
         <rect
@@ -934,8 +945,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          IGameRules declares only validMoves() and playTurn(), so TimedRulesDecorator passes only
-          validMoves() unchanged to the inner rules (decisions 21 and 33).
+          TimedRulesDecorator passes validMoves() and accepts() (#291) unchanged to the inner rules,
+          so a question outside a turn moves no clock (decisions 19, 21 and 33).
         </text>
         <text
           x="24"

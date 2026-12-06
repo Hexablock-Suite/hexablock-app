@@ -36,6 +36,7 @@ export interface PlayReceiver<TMove> {
 // - `takeEvents()` runs at any time. It empties the recorded events.
 // - `replay()` runs on a new game, with no accepted action yet (#530).
 // - `goOnFrom()` runs on a started game. It moves only the clock of a timed game (#531).
+// `accepts()` changes nothing: on a started game, it asks the rules about one move (#291).
 // `snapshot()` returns the photo of the state, which is immutable,
 // so no caller changes the game through it (classes.md decision 34).
 // The engine depends only on the interfaces of the rules and the scoring (Strategy, D1).
@@ -155,6 +156,16 @@ export class GameEngine<
   // `moveResultOf()` asks it, so `MoveResult.levelId` exists only for a level.
   levelOfMatch(): LevelId | undefined {
     return this.levelId;
+  }
+
+  // Whether the game would accept `move` now, with no turn (#291): the phase must take a move,
+  // and the rules answer `IGameRules.accepts()` on a copy of the state. It plays nothing, so the
+  // state, the score, the phase, the undo history, the events and the clock of a timed game stay
+  // as they were: `TimedRulesDecorator` starts the clock only in `playTurn()`. A game that has not
+  // started throws a RangeError. `PreviewMove` calls it for the preview of a dragged piece.
+  accepts(move: TMove): boolean {
+    const state = this.started();
+    return this.current.canPlay() && this.rules.accepts(copy(state), move);
   }
 
   // One turn: receive the move, let the rules validate, apply, resolve and evaluate it
