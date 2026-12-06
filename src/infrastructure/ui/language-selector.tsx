@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LanguageChoice } from '../../adapters/home-presenter';
 import { palette, radius, display, space } from './theme';
+import { useTap } from './use-tap';
 
 // The language control of the settings sign (APP-FR-11, issues #163 and #679): one choice for each
 // language of the app, with its label, as a section of the sign that holds it. The choices make a
@@ -16,6 +17,7 @@ export function LanguageSelector({
   readonly languages: readonly LanguageChoice[];
   readonly onChoose: (id: string) => void;
 }) {
+  const choose = useTap(onChoose);
   return (
     <View style={styles.sign}>
       <Text style={styles.label}>{label}</Text>
@@ -25,7 +27,7 @@ export function LanguageSelector({
             key={language.id}
             accessibilityRole="radio"
             accessibilityState={{ checked: language.chosen }}
-            onPress={() => onChoose(language.id)}
+            onPress={() => choose(language.id)}
             style={({ pressed }) => [
               styles.choice,
               language.chosen && styles.chosen,

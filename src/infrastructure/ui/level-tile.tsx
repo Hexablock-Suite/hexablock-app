@@ -8,6 +8,7 @@ import { Icon } from './icon-button';
 import { useLoop } from './loop';
 import { StarRow } from './stars';
 import { palette, display } from './theme';
+import { useTap } from './use-tap';
 
 // The height of the side of a tile below its face.
 const DEPTH = 7;
@@ -37,6 +38,8 @@ export function LevelTile({
   readonly onStart: () => void;
   readonly onBoard: () => void;
 }) {
+  const start = useTap(onStart);
+  const board = useTap(onBoard);
   const open = level.playable && !level.completed;
   const face = level.completed ? tone : open ? palette.sun : palette.disabled;
   const breath = useLoop({ periodMs: BREATH_MS });
@@ -54,7 +57,7 @@ export function LevelTile({
         accessibilityLabel={label}
         accessibilityState={{ disabled: !level.playable }}
         disabled={!level.playable}
-        onPress={onStart}
+        onPress={start}
         style={styles.press}
       >
         {({ pressed }) => (
@@ -92,7 +95,7 @@ export function LevelTile({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${leaderboardLabel}, ${level.name}`}
-          onPress={onBoard}
+          onPress={board}
           hitSlop={8}
           style={styles.board}
         >

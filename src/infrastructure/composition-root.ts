@@ -293,6 +293,7 @@ export class CompositionRoot implements ScreenServices {
   private readonly ids: MatchIdGenerator;
   private readonly random: RandomSource;
   private readonly events: GameEventPublisher;
+  private readonly audio: AudioManager | undefined;
   private readonly levels: LevelRepository;
   private readonly progress: ProgressRepository | undefined;
   // The owner of the repository of the progress that rejects when it cannot be read (SAV-15).
@@ -339,6 +340,7 @@ export class CompositionRoot implements ScreenServices {
     this.events = events;
     const audio = drivers.sounds === undefined ? undefined : new AudioManager(drivers.sounds);
     if (audio !== undefined) events.subscribe(audio);
+    this.audio = audio;
     this.settingsUseCases =
       drivers.store === undefined
         ? undefined
@@ -609,6 +611,10 @@ export class CompositionRoot implements ScreenServices {
   // level on the level selector, for the title (#482). It reads the boards through
   // `GetGlobalLeaderboard` and `GetLevelLeaderboard` of the root. A root with no transport or no
   // secure storage among its drivers throws a RangeError.
+  tap(): void {
+    this.audio?.tap();
+  }
+
   leaderboardPresenter(
     gameId: GameId,
     levelId?: LevelId,

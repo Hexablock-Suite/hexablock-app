@@ -20,6 +20,7 @@
     "pact:check": "node scripts/contract/check-pact-drift.mjs",
     "contract:verify": "node scripts/contract/verify-provider.mjs",
     "api:generate": "node scripts/contract/api-types.mjs generate",
+    "sounds:generate": "node scripts/audio/generate-sounds.mjs",
     "api:check": "node scripts/contract/api-types.mjs check",
     "levels:load": "node scripts/contract/bundled-levels.mjs load",
     "levels:check": "node scripts/contract/bundled-levels.mjs check",

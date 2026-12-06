@@ -5,6 +5,7 @@ import type { CellShape } from '../../adapters/board/board-layout';
 import { FigureOutline } from './figure-stone';
 import { lip, palette, radius, display, space } from './theme';
 import { useFigureShapes } from './use-home-presenter';
+import { useTap } from './use-tap';
 
 // The longer side of the glyph of a figure.
 const GLYPH = 26;
@@ -71,12 +72,13 @@ function Choice({
   readonly checked: boolean;
   readonly onPress: () => void;
 }) {
+  const tapped = useTap(onPress);
   const colors = checked ? LOOKS.chosen : LOOKS.other;
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked }}
-      onPress={onPress}
+      onPress={tapped}
       style={styles.choice}
     >
       {({ pressed }) => (
