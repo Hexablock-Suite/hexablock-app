@@ -28,8 +28,8 @@ import { BUMP_MS, POP_MS, SLIDE_MS, SNAP_MS, startsOf, WAVE_GAP_MS } from './mov
 // of the move controls and the tests of the composition root load no animation library.
 // Slice 2 of #293 plays the steps of Sort and Merge: the bump of a stack that receives tiles or of
 // a merged tile, the slide of the Merge tiles and the pop of the new tile. `move-timing.ts` gives
-// the start of each step. The board shows the end of the move, so a sliding tile starts from the
-// place of its old space and a new tile starts from nothing.
+// the start of each step, which the sound of the move shares. The board shows the end of the move,
+// so a sliding tile starts from the place of its old space and a new tile starts from nothing.
 
 // The flash of one cleared space: it grows in and fades out.
 const FLASH_IN_MS = 90;

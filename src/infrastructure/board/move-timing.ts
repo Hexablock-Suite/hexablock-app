@@ -1,10 +1,12 @@
 import type { AnimationStep } from '../../adapters/state-mapper';
 import { duration } from '../ui/theme';
 
-// The timing of the animation of a move (#293). It imports no animation library. The durations
-// follow the motion tokens of the prototype: a slide and a bump take `dur-fast`, each step of a
-// Sort cascade `dur-base`, and the new tile pops in `dur-sign`. The snap takes `dur-fast`, as
-// `hx-snap` of the prototype, and the wave keeps the gap of slice 1.
+// The timing of the animation of a move (#293), shared by the motion of the board and by the sound
+// of the move, so each sound plays when its step shows. It imports no animation library, so the
+// audio manager of the composition root loads none. The durations follow the motion tokens of the
+// prototype: a slide and a bump take `dur-fast`, each step of a Sort cascade `dur-base`, and the
+// new tile pops in `dur-sign`. The snap takes `dur-fast`, as `hx-snap` of the prototype, and the
+// wave keeps the gap of slice 1.
 
 // The snap of a placed piece or stack.
 export const SNAP_MS = duration.fast;

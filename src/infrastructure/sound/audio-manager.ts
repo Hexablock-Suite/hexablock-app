@@ -1,10 +1,26 @@
 import type { SoundSwitch } from '../../application/ports/sound-switch';
 import type { GameEventListener } from '../../adapters/game-event-listener';
 import { GameEnded, type GameEvent } from '../../domain/engine/events/game-events';
+import type { AnimationStep } from '../../adapters/state-mapper';
 import { LinesCleared } from '../../domain/variants/hexa-lines/lines-cleared';
+import { PiecePlaced } from '../../domain/variants/hexa-lines/piece-placed';
+import { TileAdded } from '../../domain/variants/hexa-merge/tile-added';
 import { TileMerged } from '../../domain/variants/hexa-merge/tile-merged';
+import { TilesSlid } from '../../domain/variants/hexa-merge/tiles-slid';
+import { RunTransferred } from '../../domain/variants/hexa-sort/run-transferred';
 import { StackCleared } from '../../domain/variants/hexa-sort/stack-cleared';
+import { StackPlaced } from '../../domain/variants/hexa-sort/stack-placed';
+import { holdOf } from '../board/move-timing';
+import { type ReducedMotion, SystemReducedMotion } from './reduced-motion';
 import type { SoundEffect, SoundPlayer } from './sound-player';
+
+// Runs `run` after `ms` milliseconds and gives the function that cancels it.
+export type Later = (ms: number, run: () => void) => () => void;
+
+function timeout(ms: number, run: () => void): () => void {
+  const timer = setTimeout(run, ms);
+  return () => clearTimeout(timer);
+}
 
 // The sound of the app (APP-FR-10, view 4.3, issue #50). It is the audio Facade (statement §3.3):
 // one interface for the sound effects, the background music and the one mute of both.
@@ -16,16 +32,32 @@ import type { SoundEffect, SoundPlayer } from './sound-player';
 // `GameEnded`, with one effect for a victory and one for a defeat. Another event plays nothing.
 // So Hexa Fit, which has no event of a move, sounds only when its game ends.
 // `tap()` plays the press of a button, under the same mute.
+// Since #293 the effect of a move plays when its step of the animation shows: the clear of a
+// Lines wave after the snap, the clear of a Sort stack after the transfers before it, and a Merge
+// merge after the slide. `move-timing.ts` gives the times that the board uses too. The first event
+// of a move (`PiecePlaced`, `StackPlaced` or `TilesSlid`) starts a new timeline and drops the
+// sounds of the move before it, as the board ends its motion at once. `GameEnded` plays at once,
+// because the result screen covers the board at once, and it drops the sounds still waiting.
+// With the reduced-motion setting of the system on, every effect plays at once.
 export class AudioManager implements SoundSwitch, GameEventListener {
   private muted = true;
+  // The time of the timeline of the move at which the next event shows.
+  private atMs = 0;
+  // The cancels of the effects that wait for their step.
+  private waiting: (() => void)[] = [];
 
-  constructor(private readonly player: SoundPlayer) {}
+  constructor(
+    private readonly player: SoundPlayer,
+    private readonly motion: ReducedMotion = new SystemReducedMotion(),
+    private readonly later: Later = timeout,
+  ) {}
 
   // A repeated value changes nothing, so a saved language does not restart the music.
   // A player that fails stops here: the same save of the settings also keeps the language.
   setMuted(muted: boolean): void {
     if (muted === this.muted) return;
     this.muted = muted;
+    if (muted) this.dropWaiting();
     try {
       if (muted) this.player.silence();
       else this.player.playMusic();
@@ -44,13 +76,59 @@ export class AudioManager implements SoundSwitch, GameEventListener {
     }
   }
 
-  // A player that fails throws here. `GameEventBus` then gives the event to the other listeners,
-  // and `ApplyMove` counts one failed delivery.
+  // A player that fails at once throws here. `GameEventBus` then gives the event to the other
+  // listeners, and `ApplyMove` counts one failed delivery. A player that fails later, for an effect
+  // that waited for its step, has no place to report to.
   onEvent(event: GameEvent): void {
     if (this.muted) return;
+    if (opensMove(event)) {
+      this.dropWaiting();
+      this.atMs = 0;
+    }
+    if (event instanceof GameEnded) this.dropWaiting();
     const effect = effectOf(event);
-    if (effect !== undefined) this.player.play(effect);
+    const step = stepOf(event);
+    const waitMs = event instanceof GameEnded || this.motion.isOn() ? 0 : this.atMs;
+    if (step !== undefined) this.atMs += holdOf(step);
+    if (effect === undefined) return;
+    if (waitMs === 0) {
+      this.player.play(effect);
+      return;
+    }
+    const cancel = this.later(waitMs, () => {
+      this.waiting = this.waiting.filter((other) => other !== cancel);
+      if (this.muted) return;
+      try {
+        this.player.play(effect);
+      } catch {
+        // A sound that fails has no place to report to. The app goes on.
+      }
+    });
+    this.waiting.push(cancel);
   }
+
+  private dropWaiting(): void {
+    for (const cancel of this.waiting) cancel();
+    this.waiting = [];
+  }
+}
+
+// The first event of an accepted move of Hexa Lines, Hexa Sort or Hexa Merge.
+function opensMove(event: GameEvent): boolean {
+  return event instanceof PiecePlaced || event instanceof StackPlaced || event instanceof TilesSlid;
+}
+
+// The step of the animation of `event`, as the state mapper of its game gives it, for the time the
+// step holds the steps after it. The spaces do not count here. An event with no step holds nothing.
+function stepOf(event: GameEvent): AnimationStep<never> | undefined {
+  if (event instanceof PiecePlaced || event instanceof StackPlaced) {
+    return { kind: 'snap', spaces: [] };
+  }
+  if (event instanceof RunTransferred) return { kind: 'bump', spaces: [] };
+  if (event instanceof StackCleared) return { kind: 'wave', spaces: [] };
+  if (event instanceof TilesSlid) return { kind: 'slide', moves: [] };
+  if (event instanceof TileAdded) return { kind: 'pop', spaces: [] };
+  return undefined;
 }
 
 function effectOf(event: GameEvent): SoundEffect | undefined {
