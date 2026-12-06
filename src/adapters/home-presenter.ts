@@ -29,10 +29,10 @@ export interface LanguageChoice {
 }
 
 // The sound control of the settings (APP-FR-10, #50): one mute for the effects and the music.
+// Since #679 a round icon button shows the state, the speaker or the crossed speaker, and the
+// screen reader reads `label` as its name, so the control needs no text of the state.
 export interface SoundControlModel {
   readonly label: string;
-  // The text of the state in use, for example «Silenciado».
-  readonly state: string;
   readonly muted: boolean;
 }
 
@@ -327,7 +327,6 @@ export class HomePresenter {
     const muted = mutedOf(this.settingsControl.settings);
     return {
       label: this.texts['home.sound'],
-      state: this.texts[muted ? 'sound.muted' : 'sound.on'],
       muted,
     };
   }

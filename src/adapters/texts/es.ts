@@ -35,8 +35,6 @@ export const es = {
   'home.figure': 'Figura del tablero',
   'home.language': 'Idioma',
   'home.sound': 'Sonido',
-  'sound.on': 'Activado',
-  'sound.muted': 'Silenciado',
   'language.es': 'Español',
   'language.en': 'English',
   'figure.hex': 'Hexágono',

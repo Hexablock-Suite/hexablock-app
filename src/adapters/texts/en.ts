@@ -35,8 +35,6 @@ export const en = {
   'home.figure': 'Board figure',
   'home.language': 'Language',
   'home.sound': 'Sound',
-  'sound.on': 'On',
-  'sound.muted': 'Muted',
   'language.es': 'Español',
   'language.en': 'English',
   'figure.hex': 'Hexagon',

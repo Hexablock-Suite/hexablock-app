@@ -1,14 +1,16 @@
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { HomeViewModel } from '../../adapters/home-presenter';
 import { FigureSelector } from './figure-selector';
 import { LanguageSelector } from './language-selector';
 import { Signboard } from './signboard';
-import { SoundToggle } from './sound-toggle';
-import { palette, space } from './theme';
+import { SoundButton } from './sound-toggle';
+import { display, palette, space } from './theme';
 
 // The settings sign of the home screen and of the map (#679, Settings of the prototype): a wood
 // sign «Ajustes» over a veil with the sound (#50), the language (#163) and the board figure (#171).
+// The sound is the round icon button of the prototype under its label; the button carries the
+// same label as its name, so the screen reader skips the visible label.
 // The gear button at the top right of each screen opens it, in the place where players of mobile
 // games look for it, and its close button and the back gesture close it. A choice of the sound or
 // of the language saves it at once. Every text comes from the view model of the home screen.
@@ -37,7 +39,16 @@ export function SettingsSign({
         >
           <View accessibilityViewIsModal style={styles.content}>
             {view.sound === undefined ? null : (
-              <SoundToggle control={view.sound} onChoose={onChooseSound} />
+              <View style={styles.section}>
+                <Text
+                  style={styles.label}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                >
+                  {view.sound.label}
+                </Text>
+                <SoundButton control={view.sound} onChoose={onChooseSound} />
+              </View>
             )}
             <LanguageSelector
               label={view.language}
@@ -76,5 +87,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'stretch',
     gap: space.xl,
+  },
+  section: {
+    alignItems: 'center',
+    gap: space.xs,
+  },
+  // The same label as the language and the figure sections.
+  label: {
+    color: palette.inkMuted,
+    ...display,
+    fontSize: 12,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
   },
 });

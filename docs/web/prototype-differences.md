@@ -9,7 +9,7 @@ Since #679 the app follows the prototype on the home screen, the map, the zone s
 - At the desktop width the prototype shows one column 440 px wide in the middle, with a slate-blue band on each side. The app fills the window with its scenery and keeps its content in a centered column of at most 560 points.
 - Closed by #678: both draw every text in Young Serif with lining figures. The app bundles the font (`assets/fonts/`, `docs/ASSETS.md`). The prototype also draws a dark outline on its titles; the app does not.
 - Both show Hexi, the mascot, on the home screen and on each game screen since #679. The app draws it with its own geometry, not with the SVG of the prototype.
-- Both open a settings sign, «Ajustes», from the gear at the top right since #679. The app sign holds the sound, the language and the figure. It has no separate music switch and no list of tutorials: the tutorial of a game opens from its zone sign and from the pause sign.
+- Both open a settings sign, «Ajustes», from the gear at the top right since #679. The app sign holds the sound as one round icon button (the speaker, or the crossed speaker when muted), the language and the figure. It has no separate music switch and no list of tutorials: the tutorial of a game opens from its zone sign and from the pause sign.
 
 ## Home
 
@@ -30,7 +30,7 @@ Since #679 the app follows the prototype on the home screen, the map, the zone s
 
 - Each game opens with a tutorial in the prototype, «Cómo jugar» with «SIGUIENTE» and «Saltar», and then a short title card such as «¡Fusiona!». The app opens on the board, with no title card. Its tutorial opens only on request (#187): from the «Cómo jugar» button of each world of the map and from the pause sign.
 - Closed by #678: both show the round yellow pause button at the top left, and the pause sign holds «CONTINUAR», «REINICIAR», «MAPA», «¿CÓMO JUGAR?» and the sound (#295). The app no longer shows the title of the game on the screen; the screen reader reads it with the score sign.
-- Since #679 the pause sign of the app is the wood sign with the arched title.
+- Since #679 the pause sign of the app is the wood sign with the arched title, and its sound is one round icon button. The prototype shows a switch for the sound and another for the music.
 - Both show Hexi at the bottom left of the game screen, over the tray, since #679. In the app its mood follows the move: a combo, a clear, a large piece and a board with few free spaces each change its face.
 - Closed by #678: the wood score sign of both holds «Puntos» and «Mejor» on Hexa Lines and Hexa Merge. On Hexa Fit and Hexa Sort, which have no points (decision of #321), the sign of the app holds «Movimientos» and «Tiempo».
 - Closed by #678: each game has its own scene in both: a desert sunset for Hexa Lines, a mint field with a beehive for Hexa Fit, a pink city for Hexa Sort and a pale blue sky for Hexa Merge. The app draws its own scenes after the prototype README, and the moving parts stand still with reduced motion.
