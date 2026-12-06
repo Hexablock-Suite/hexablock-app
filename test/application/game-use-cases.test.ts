@@ -22,6 +22,7 @@ import { A } from '../support/variants/hexa-fit/fit-game';
 import { PiecePlaced } from '../../src/domain/variants/hexa-lines/piece-placed';
 import { red } from '../support/variants/hexa-lines/lines-game';
 import { stack } from '../support/variants/hexa-sort/sort-game';
+import { StackPlaced } from '../../src/domain/variants/hexa-sort/stack-placed';
 
 // `StartGame` and `ApplyMove` run the four variants through one code path (issue 100,
 // APP-FR-03, classes.md decisions 9, 28 and 29). The Testing API reads only `IVariantFactory`.
@@ -383,7 +384,7 @@ describe('the variant data of MoveResult', () => {
         },
         moves: Moves.of(1),
         elapsedMs: ElapsedTime.ofMs(0),
-        events: [],
+        events: [new StackPlaced(GameId.of('hexa-sort'), FIRST_MATCH, square(0, 0))],
       })
       .thenTheMergeMoveAnswers({
         cells: [

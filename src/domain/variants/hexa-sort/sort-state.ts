@@ -7,11 +7,12 @@ import type { MatchId } from '../../engine/match-id';
 import { Moves } from '../../shared/moves';
 import { Score } from '../../shared/score';
 import type { IPieceSource } from '../../engine/random/piece-source';
+import { type CascadeStep, ClearStep, TransferStep } from './cascade-step';
 import { ClearedStacks } from './cleared-stacks';
 import { ColorStack } from './color-stack';
 import type { GoalCount } from './goal-count';
 import type { PlaceStack } from './place-stack';
-import { StackCleared } from './stack-cleared';
+import { StackPlaced } from './stack-placed';
 import type { TileCount } from './tile-count';
 
 // The tray holds 3 stacks, as the team prototype (issue #353, decision of 2026-11-24).
@@ -60,13 +61,13 @@ export class SortView {
 // `goalsReached()` and `goal()`, the scoring asks `clearedStackHeights()`, and
 // `SortState.restore()` asks the facts of the state, and `GameEngine` asks
 // `eventsOfLastMove()` (issue #361). The photo keeps a frozen copy of the tray, a frozen list
-// of the cleared heights and one of the cleared cells, and it is frozen itself.
-// The cleared cells come last and are optional, so a photo that a test builds with heights only
-// keeps working. Such a photo gives no event.
+// of the cleared heights and one of the steps of the cascade (#293), and it is frozen itself.
+// The steps come last and are optional, so a photo that a test builds with heights only
+// keeps working. Such a photo gives no event of the cascade.
 export class SortSnapshot<TCoord> extends BoardSnapshot<ColorStack, TCoord> {
   private readonly tray: SortTray;
   private readonly clearedTiles: readonly TileCount[];
-  private readonly clearedAt: readonly TCoord[];
+  private readonly cascade: readonly CascadeStep[];
 
   constructor(
     stateId: GameStateId,
@@ -81,12 +82,12 @@ export class SortSnapshot<TCoord> extends BoardSnapshot<ColorStack, TCoord> {
     private readonly source: IPieceSource<ColorStack>,
     private readonly moves: Moves,
     private readonly shown: SortView,
-    clearedAt: readonly TCoord[] = [],
+    cascade: readonly CascadeStep[] = [],
   ) {
     super(stateId, matchId, board, score);
     this.tray = Object.freeze([...tray]);
     this.clearedTiles = Object.freeze([...clearedTiles]);
-    this.clearedAt = Object.freeze([...clearedAt]);
+    this.cascade = Object.freeze([...cascade]);
     Object.freeze(this);
   }
 
@@ -115,19 +116,23 @@ export class SortSnapshot<TCoord> extends BoardSnapshot<ColorStack, TCoord> {
     return this.clearedTiles;
   }
 
-  // The cell of each stack that the last turn cleared, in the order of the clears.
-  // Only `SortState.restore()` needs it.
-  clearedStackCells(): readonly TCoord[] {
-    return this.clearedAt;
+  // The steps of the cascade of the last turn, in their order. Only `SortState.restore()`
+  // needs it.
+  cascadeSteps(): readonly CascadeStep[] {
+    return this.cascade;
   }
 
-  // One `StackCleared` event for each stack that the last turn cleared, in the order of
-  // the clears (issue #361). Each event pairs a cleared cell with the height of its stack.
+  // The events of the last turn, in the order in which they happened (#293): one `StackPlaced`
+  // event for the placed stack, then one event for each step of the cascade. A transfer gives a
+  // `RunTransferred` event, and a cleared stack gives a `StackCleared` event (issue #361) with its
+  // cell and its height, right after the transfer that filled it. A photo before the first move
+  // gives no event.
   eventsOfLastMove(game: GameId, match: MatchId): readonly GameEvent[] {
-    return this.clearedAt.flatMap((at, i) => {
-      const height = this.clearedTiles[i];
-      return height === undefined ? [] : [new StackCleared(game, match, at, height)];
-    });
+    if (this.placedAt === undefined) return [];
+    return [
+      new StackPlaced(game, match, this.placedAt),
+      ...this.cascade.map((step) => step.eventOf(game, match)),
+    ];
   }
 
   // The cell of the last placed stack, or `undefined` before the first move.
@@ -164,8 +169,8 @@ export class SortSnapshot<TCoord> extends BoardSnapshot<ColorStack, TCoord> {
 // `goalsDone` counts the cleared stacks, as a `ClearedStacks` (classes.md decision 42).
 // `goalsNeeded` is the goal of the level, a `GoalCount`.
 // `clearedTiles` holds the `TileCount` of each stack that the last turn cleared (issue #232),
-// so the Sort scoring (issue #98) can read it. `clearedAt` holds the cell of each of those
-// stacks, in the same order, so the photo gives one `StackCleared` event per stack (issue #361).
+// so the Sort scoring (issue #98) can read it. `cascade` holds the transfers and the clears of the
+// last turn, in their order, so the photo gives one event per step (issues #361 and #293).
 // `placedAt` is the cell of the last move.
 export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
   private constructor(
@@ -180,7 +185,7 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
     private placedAt: TCoord | undefined,
     private score: Score,
     private moves: Moves = Moves.of(0),
-    private clearedAt: TCoord[] = [],
+    private cascade: CascadeStep[] = [],
   ) {}
 
   // A new game: no goals, moves or points yet, and a tray of the first stacks of the source.
@@ -227,7 +232,7 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
     this.board.occupy(at, stack);
     this.placedAt = at;
     this.clearedTiles = [];
-    this.clearedAt = [];
+    this.cascade = [];
     this.tray = Object.freeze(move.trayWithout(this.tray));
     if (this.tray.every((slot) => slot === undefined)) this.fillTray();
   }
@@ -238,6 +243,7 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
   // It also refuses a cell `to` that is not a neighbor of `from`, and a stack at `to`
   // with another top color. Each refusal throws a RangeError before any change.
   // The board gives the neighbors, as it does for the rules (D4).
+  // It keeps the transfer as a step of the cascade of the turn (#293).
   moveRun(from: TCoord, to: TCoord): void {
     const giver = this.board.occupantAt(from);
     if (giver === undefined || giver.isEmpty()) {
@@ -258,11 +264,12 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
     }
     this.board.occupy(from, giver.withoutTopRun());
     this.board.occupy(to, receiver.withOnTop(giver.topRun()));
+    this.cascade.push(new TransferStep(from, to));
   }
 
   // Removes the whole stack at `at` and counts one goal. The cell keeps an empty stack,
-  // `clearedTiles` keeps the tile count of the stack for the scoring (#98), and `clearedAt`
-  // keeps its cell for the event of the clear (issue #361).
+  // `clearedTiles` keeps the tile count of the stack for the scoring (#98), and `cascade`
+  // keeps its cell and its height for the event of the clear (issues #361 and #293).
   // A cell with no tile throws a RangeError.
   clearStack(at: TCoord): void {
     const stack = this.board.occupantAt(at);
@@ -272,7 +279,7 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
     this.board.occupy(at, ColorStack.empty());
     this.goalsDone = this.goalsDone.plusOne();
     this.clearedTiles.push(stack.tileCount());
-    this.clearedAt.push(at);
+    this.cascade.push(new ClearStep(at, stack.tileCount()));
   }
 
   // Adds one move after an accepted placement.
@@ -303,7 +310,7 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
       this.source,
       this.moves,
       new SortView(this.tray, this.goalsDone, this.goalsNeeded),
-      this.clearedAt,
+      this.cascade,
     );
   }
 
@@ -317,7 +324,7 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
     this.tray = snapshot.trayStacks();
     this.goalsDone = snapshot.goalsReached();
     this.clearedTiles = [...snapshot.clearedStackHeights()];
-    this.clearedAt = [...snapshot.clearedStackCells()];
+    this.cascade = [...snapshot.cascadeSteps()];
     this.placedAt = snapshot.lastPlacedAt();
     this.score = snapshot.scoreSoFar();
     this.moves = snapshot.moveCount();
@@ -378,7 +385,7 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
       this.placedAt,
       this.score,
       this.moves,
-      [...this.clearedAt],
+      [...this.cascade],
     );
   }
 }

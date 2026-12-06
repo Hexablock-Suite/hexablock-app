@@ -68,9 +68,10 @@ describe('ApplyMove events of a move', () => {
       .givenASortGame(SortMoveMother.oneClearState())
       .whenAMoveIsPlayed(placeFrom(0, 1));
 
+    // The `StackPlaced` event and the `RunTransferred` event that filled the stack come first (#293).
     api
       .thenItSucceeds()
-      .thenTheEventCountIs(1)
+      .thenTheEventCountIs(3)
       .thenTheStackClearedEventCarries({
         gameId: GameId.of('hexa-sort'),
         matchId: MATCH_ID,
@@ -86,9 +87,9 @@ describe('ApplyMove events of a move', () => {
 
     api
       .thenItSucceeds()
-      .thenTheEventCountIs(2)
-      .thenAnEventClearsAStackOfHeight(0, TileCount.of(10))
-      .thenAnEventEndsTheGame(1, GameId.of('hexa-sort'));
+      .thenTheEventCountIs(4)
+      .thenAnEventClearsAStackOfHeight(2, TileCount.of(10))
+      .thenAnEventEndsTheGame(3, GameId.of('hexa-sort'));
   });
 
   it('should_deliver_no_new_event_when_the_rules_reject_the_next_move', async () => {

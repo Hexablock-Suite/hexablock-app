@@ -5,6 +5,8 @@ import { square } from '../support/engine/square-topology';
 import { LinesMoveMother } from '../support/mothers/move-lines-mother';
 import { SquareLinesMovesTestingApi } from '../support/testing-api/moves/lines-moves-testing-api';
 import { piece } from '../support/variants/hexa-lines/lines-game';
+import { SortMoveMother } from '../support/mothers/move-sort-mother';
+import { SortMovesTestingApi } from '../support/testing-api/moves/sort-moves-testing-api';
 
 // The events of the turn in the answer of `ApplyMove` (#189). The answer of an accepted move
 // carries the events of that turn, in order, so the presenter of a game can show a message of
@@ -53,5 +55,24 @@ describe('ApplyMove gives the events of the turn', () => {
     const api = await lastClear().whenAPieceIsPlaced(square(1, 0));
 
     api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
+  });
+
+  it('should_give_the_transfer_events_in_order_when_a_sort_move_cascades', async () => {
+    // The stack of 4 red tiles on a blue tile goes on (1, 0). Its red run moves to the longer red
+    // run of (0, 0), which reaches 10 tiles and clears. Then its blue tile is on top, and it moves
+    // to the 9 blue tiles of (2, 0), which reach 10 and clear too.
+    const api = await new SortMovesTestingApi()
+      .givenARow(SortMoveMother.twoClearsInOneTurn())
+      .whenAStackIsPlaced(0, 1);
+
+    api
+      .thenTheTurnGives([
+        'placed on 1,0',
+        'run from 1,0 to 0,0',
+        'cleared on 0,0',
+        'run from 1,0 to 2,0',
+        'cleared on 2,0',
+      ])
+      .thenTheAnswerGivesThePublishedEvents(5);
   });
 });

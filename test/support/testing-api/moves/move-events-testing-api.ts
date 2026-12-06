@@ -88,10 +88,12 @@ export class MoveEventsTestingApi extends MovesTestingApi<unknown, unknown, unkn
     return this;
   }
 
+  // The `StackCleared` event comes after the `StackPlaced` event of its placement and the
+  // `RunTransferred` event that filled the stack (#293).
   thenTheStackClearedEventCarries(
     expected: ExpectedEvent & { at: SquareCoord; height: TileCount },
   ): this {
-    const data = stackClearedDataOf<SquareCoord>(this.events()[0]);
+    const data = stackClearedDataOf<SquareCoord>(this.events()[2]);
     expect(data.gameId.equals(expected.gameId)).toBe(true);
     expect(data.matchId.equals(expected.matchId)).toBe(true);
     expect(data.at).toEqual(expected.at);

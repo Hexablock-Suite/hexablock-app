@@ -126,7 +126,7 @@ describe('SOR-12 a top run of 10 or more tiles removes the whole stack', () => {
     api
       .thenTheRowShows([['blue', ...red(9)], [], []])
       .thenTheClearedStacksAre(ClearedStacks.of(0))
-      .thenNoEventIsPublished()
+      .thenNoStackIsCleared()
       .thenTheScoreIs(Score.of(0))
       .thenTheOutcomeIs(Outcome.playing);
   });
@@ -159,7 +159,7 @@ describe('SOR-14 the level is won when it reaches its goals', () => {
     api
       .thenTheOutcomeIs(Outcome.victory)
       .thenTheClearedStacksAre(ClearedStacks.of(1))
-      .thenAnEventSaysTheGameEnded(1, Outcome.victory);
+      .thenAnEventSaysTheGameEnded(3, Outcome.victory);
   });
 
   it('should_answer_victory_when_the_last_goal_is_reached_and_no_stack_is_left_to_offer', async () => {
@@ -186,8 +186,8 @@ describe('SOR-15 the game is lost when the board is full', () => {
       .thenTheOutcomeIs(Outcome.gameOver)
       .thenNoSpaceIsFree()
       .thenTheClearedStacksAre(ClearedStacks.of(0))
-      .thenTheEventCountIs(1)
-      .thenAnEventSaysTheGameEnded(0, Outcome.gameOver);
+      .thenTheEventCountIs(2)
+      .thenAnEventSaysTheGameEnded(1, Outcome.gameOver);
   });
 });
 
@@ -200,8 +200,8 @@ describe('SOR-16 the game is lost when no stack is left to offer', () => {
       .thenTheOutcomeIs(Outcome.gameOver)
       .thenTheFreeSpaceCountIs(2)
       .thenTheClearedStacksAre(ClearedStacks.of(0))
-      .thenTheEventCountIs(1)
-      .thenAnEventSaysTheGameEnded(0, Outcome.gameOver);
+      .thenTheEventCountIs(2)
+      .thenAnEventSaysTheGameEnded(1, Outcome.gameOver);
   });
 });
 
@@ -214,7 +214,7 @@ describe('SOR-18 each removed stack gives 10 points for each of its tiles', () =
       [stack('green', ...red(2)), stack('yellow')],
     ).whenAStackIsPlaced(0, 1);
 
-    api.thenNoEventIsPublished().thenTheScoreIs(Score.of(0));
+    api.thenNoStackIsCleared().thenTheScoreIs(Score.of(0));
   });
 
   it('should_give_10_points_per_tile_when_a_turn_removes_1_stack', async () => {
