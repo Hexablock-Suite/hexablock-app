@@ -21,7 +21,10 @@ import { LipButton } from './wood';
 // Every text comes from the view model, from the label of the map button of the screen, from the
 // tutorial of the game and from the home screen view model of the mute control.
 // Since #679 it is the wood sign of the prototype with its arched title: «Continue» is the one
-// yellow action, and the smaller side actions follow it.
+// yellow action, and the side actions follow it. The sign keeps the measures of the pause sign of
+// the prototype: at most 360 points wide, one column of buttons 52 points high and at least 200
+// wide, all of one width, 4 points apart over their lips, so it takes about half the height of a
+// phone of 393 × 852.
 export function PauseSign({
   sign,
   back,
@@ -54,12 +57,19 @@ export function PauseSign({
         ) : (
           <Signboard title={sign.title} titleWidth={280} style={styles.sign}>
             <View accessibilityViewIsModal style={styles.content}>
-              <LipButton label={sign.resume} look="sun" onPress={onResume} />
-              <LipButton label={sign.restart} look="panel" onPress={onRestart} />
-              {tutorial === undefined ? null : (
-                <LipButton label={tutorial.title} look="panel" onPress={() => setReading(true)} />
-              )}
-              <LipButton label={back} look="panel" onPress={onLeave} />
+              <View style={styles.buttons}>
+                <LipButton label={sign.resume} look="sun" fill onPress={onResume} />
+                <LipButton label={sign.restart} look="panel" fill onPress={onRestart} />
+                {tutorial === undefined ? null : (
+                  <LipButton
+                    label={tutorial.title}
+                    look="panel"
+                    fill
+                    onPress={() => setReading(true)}
+                  />
+                )}
+                <LipButton label={back} look="panel" fill onPress={onLeave} />
+              </View>
               {view.sound === undefined ? null : (
                 <SoundButton control={view.sound} onChoose={chooseSound} />
               )}
@@ -84,10 +94,14 @@ const styles = StyleSheet.create({
   },
   sign: {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: 360,
   },
   content: {
     alignItems: 'center',
-    gap: space.md,
+    gap: space.sm,
+  },
+  buttons: {
+    minWidth: 200,
+    gap: space.xs,
   },
 });

@@ -67,8 +67,9 @@ export interface MapWorld {
   readonly key: string;
   readonly landmark: LandmarkKind;
   readonly place: string;
+  // The name of the game, the smaller subtitle of the sign under the place (#679).
   readonly name: string;
-  // The second line of the sign: the stars of the world, or its best score, or nothing.
+  // The last line of the sign: the stars of the world, or its best score, or nothing.
   readonly stars?: number;
   readonly best?: string;
   // The name of the button for the screen reader.
@@ -354,6 +355,13 @@ function World({
               >
                 {world.place}
               </Text>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[styles.signGame, { fontSize: 10 * scale }]}
+              >
+                {world.name}
+              </Text>
               <SignLine world={world} scale={scale} />
             </View>
           </View>
@@ -363,7 +371,8 @@ function World({
   );
 }
 
-// The second line of the sign of a world: its stars, or its best score, or its game.
+// The last line of the sign of a world: its stars, or its best score, or nothing. The name of
+// the game is the subtitle above it.
 function SignLine({ world, scale }: { readonly world: MapWorld; readonly scale: number }) {
   if (world.stars !== undefined) {
     return (
@@ -373,9 +382,10 @@ function SignLine({ world, scale }: { readonly world: MapWorld; readonly scale: 
       </View>
     );
   }
+  if (world.best === undefined) return null;
   return (
     <Text numberOfLines={1} style={[styles.signValue, { fontSize: 12 * scale }]}>
-      {world.best ?? world.name}
+      {world.best}
     </Text>
   );
 }
@@ -420,6 +430,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
+  },
+  signGame: {
+    color: palette.inkMuted,
+    ...display,
+    letterSpacing: 0.3,
+    textAlign: 'center',
   },
   signValue: {
     color: palette.inkMuted,

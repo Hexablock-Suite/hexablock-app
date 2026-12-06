@@ -152,6 +152,14 @@ export const display = {
   fontVariant: ['lining-nums'],
 } as const;
 
+// The line height of a text of `size` points in Young Serif: the ascent and the descent of the face,
+// 1046 and 366 units of its 1000, so 1.412 times the size, rounded up (#679). A shorter line cuts
+// the top of the figures on iOS, and on the web inside a text of one line, which hides what
+// overflows. A text that changes in place, as the score, takes this height.
+export function lineFor(size: number): number {
+  return Math.ceil(size * 1.412);
+}
+
 // The face of a Merge tile and the color of its number (#177).
 export interface TileTone {
   readonly face: string;
