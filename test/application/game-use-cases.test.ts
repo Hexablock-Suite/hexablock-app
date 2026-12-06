@@ -23,6 +23,8 @@ import { PiecePlaced } from '../../src/domain/variants/hexa-lines/piece-placed';
 import { red } from '../support/variants/hexa-lines/lines-game';
 import { stack } from '../support/variants/hexa-sort/sort-game';
 import { StackPlaced } from '../../src/domain/variants/hexa-sort/stack-placed';
+import { TileAdded } from '../../src/domain/variants/hexa-merge/tile-added';
+import { TilesSlid } from '../../src/domain/variants/hexa-merge/tiles-slid';
 
 // `StartGame` and `ApplyMove` run the four variants through one code path (issue 100,
 // APP-FR-03, classes.md decisions 9, 28 and 29). The Testing API reads only `IVariantFactory`.
@@ -399,7 +401,8 @@ describe('the variant data of MoveResult', () => {
         canRedo: false,
         hasUndo: true,
         payload: { targetReached: false },
-        events: [],
+        // The slide moves the tiles and adds one, with no merge (#293).
+        events: [expect.any(TilesSlid), expect.any(TileAdded)],
       });
   });
 

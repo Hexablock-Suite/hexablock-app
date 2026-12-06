@@ -10,6 +10,7 @@ import type {
   MergeView,
 } from '../../../../src/domain/variants/hexa-merge/merge-state';
 import type { MergeTile } from '../../../../src/domain/variants/hexa-merge/merge-tile';
+import { TileMerged } from '../../../../src/domain/variants/hexa-merge/tile-merged';
 import type { Slide } from '../../../../src/domain/variants/hexa-merge/slide';
 import { gameUseCases, valueOf } from '../../application/game-use-cases';
 import { BOARD_ID, STATE_ID } from '../../engine/entity-ids';
@@ -18,6 +19,7 @@ import type { TileAt } from '../../mothers/move-merge-mother';
 import {
   type HexMergeState,
   mergeFactory,
+  hexTopology,
   mergeGame,
   valueOf as tileValueOf,
 } from '../../variants/hexa-merge/merge-game';
@@ -26,6 +28,7 @@ import { mergeViewData } from '../../variants/view-data';
 import { shownTiles, tilesOf } from './merge-tiles';
 import { type AppliesMoves, type Moved, MovesTestingApi } from './moves-testing-api';
 import { movesRoot } from './root-wiring';
+import { turnLinesOf } from './turn-lines';
 import { seededDraw } from '../../engine/step-random';
 
 // The variant factory of Hexa Merge that `root` registers on the hexagon.
@@ -151,11 +154,20 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
     return this;
   }
 
-  // The value of the tile of each `TileMerged` event.
+  // The value of the tile of each `TileMerged` event. The `TilesSlid` and `TileAdded` events of
+  // the slides do not count here (#293).
   thenTheMergedTileValuesAre(values: number[]): this {
     expect(
-      this.events().map((event) => tileValueOf(tileMergedDataOf<MergeTile>(event).tile)),
+      this.events()
+        .filter((event) => event instanceof TileMerged)
+        .map((event) => tileValueOf(tileMergedDataOf<MergeTile>(event).tile)),
     ).toEqual(values);
+    return this;
+  }
+
+  // No event of the slides merges two tiles. A slide still gives its `TilesSlid` event (#293).
+  thenNoTileIsMerged(): this {
+    expect(this.events().filter((event) => event instanceof TileMerged)).toEqual([]);
     return this;
   }
 
@@ -172,6 +184,15 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
 
   thenTheTilesAndTheTargetFlagAre(tiles: readonly TileAt[], reached: boolean): this {
     expect([tilesOf(this.value()), this.targetReached()]).toEqual([shownTiles(tiles), reached]);
+    return this;
+  }
+
+  // One line for each event that the answer of the last slide gives, in the order of the turn
+  // (#293).
+  thenTheTurnGives(lines: readonly string[]): this {
+    expect(turnLinesOf(this.value().events ?? [], (at: HexCoord) => hexTopology.key(at))).toEqual(
+      lines,
+    );
     return this;
   }
 

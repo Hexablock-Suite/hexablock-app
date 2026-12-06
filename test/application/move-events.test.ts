@@ -53,9 +53,11 @@ describe('ApplyMove events of a move', () => {
       .givenAMergeGame(MergeMoveMother.twoTilesOf2())
       .whenAMoveIsPlayed(Slide.of(HexAxis.q, SlideSense.forward));
 
+    // The `TilesSlid` event of the slide comes first (#293). The board has no tile source, so
+    // the slide adds no tile.
     api
       .thenItSucceeds()
-      .thenTheEventCountIs(1)
+      .thenTheEventCountIs(2)
       .thenTheTileMergedEventCarries({
         gameId: GameId.of('hexa-merge'),
         matchId: MATCH_ID,

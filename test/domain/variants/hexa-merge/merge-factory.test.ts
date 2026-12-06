@@ -23,6 +23,8 @@ import type { HexCoord } from '../../../../src/domain/engine/geometry/hex-topolo
 import type { RandomDraw } from '../../../../src/domain/engine/random/random-draw';
 import { seededDraw, StepRandom } from '../../../support/engine/step-random';
 import { playMove } from '../../../support/engine/play-move';
+import { TileAdded } from '../../../../src/domain/variants/hexa-merge/tile-added';
+import { TilesSlid } from '../../../../src/domain/variants/hexa-merge/tiles-slid';
 
 // The tiles of a new match of `factory`: the start tiles by cell, and the next ten new tiles
 // of its source on a list of seven cells.
@@ -82,7 +84,8 @@ describe('MergeFactory', () => {
       Score.of(after.mergedTiles().reduce((sum, tile) => sum + valueOf(tile), 0)),
     );
     expect(after.tileSource().hasNext()).toBe(true);
-    expect(engine.takeEvents()).toEqual([]);
+    // The slide merges nothing: it gives its `TilesSlid` and `TileAdded` events only (#293).
+    expect(engine.takeEvents()).toEqual([expect.any(TilesSlid), expect.any(TileAdded)]);
   });
 
   it('should_give_the_same_game_when_two_merge_factories_share_a_seed', () => {

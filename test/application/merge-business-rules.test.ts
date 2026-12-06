@@ -132,7 +132,7 @@ describe('MER-03 two equal tiles that collide merge, and different tiles do not'
         [1, 0, 2],
         [2, 0, 4],
       ])
-      .thenNoEventIsPublished()
+      .thenNoTileIsMerged()
       .thenTheScoreIs(Score.of(0));
   });
 });
@@ -191,7 +191,7 @@ describe('MER-05 a slide that does not change the board is rejected', () => {
     await twin.whenAMoveIsPlayed(backward(HexAxis.q));
 
     // The rejected slide drew no tile: the next slide gives the board of a game with no rejection.
-    api.thenNoEventIsPublished().thenTheTileCountIs(2).thenTheTilesAreThoseOf(twin);
+    api.thenNoTileIsMerged().thenTheTileCountIs(2).thenTheTilesAreThoseOf(twin);
   });
 });
 

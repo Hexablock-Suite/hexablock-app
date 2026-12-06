@@ -80,8 +80,9 @@ export class MoveEventsTestingApi extends MovesTestingApi<unknown, unknown, unkn
     return this;
   }
 
+  // The `TileMerged` event comes after the `TilesSlid` event of its slide (#293).
   thenTheTileMergedEventCarries(expected: ExpectedEvent & { tile: MergeTile }): this {
-    const data = tileMergedDataOf<MergeTile>(this.events()[0]);
+    const data = tileMergedDataOf<MergeTile>(this.events()[1]);
     expect(data.gameId.equals(expected.gameId)).toBe(true);
     expect(data.matchId.equals(expected.matchId)).toBe(true);
     expect(data.tile.equals(expected.tile)).toBe(true);

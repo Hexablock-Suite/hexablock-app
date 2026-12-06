@@ -5,7 +5,10 @@ import { square } from '../support/engine/square-topology';
 import { LinesMoveMother } from '../support/mothers/move-lines-mother';
 import { SquareLinesMovesTestingApi } from '../support/testing-api/moves/lines-moves-testing-api';
 import { piece } from '../support/variants/hexa-lines/lines-game';
+import { HexAxis } from '../../src/domain/engine/geometry/hex-topology';
+import { MergeMoveMother } from '../support/mothers/move-merge-mother';
 import { SortMoveMother } from '../support/mothers/move-sort-mother';
+import { MergeMovesTestingApi } from '../support/testing-api/moves/merge-moves-testing-api';
 import { SortMovesTestingApi } from '../support/testing-api/moves/sort-moves-testing-api';
 
 // The events of the turn in the answer of `ApplyMove` (#189). The answer of an accepted move
@@ -74,5 +77,18 @@ describe('ApplyMove gives the events of the turn', () => {
         'cleared on 2,0',
       ])
       .thenTheAnswerGivesThePublishedEvents(5);
+  });
+
+  it('should_give_the_slide_and_new_tile_events_when_apply_move_accepts_a_merge_slide', async () => {
+    // On the hexagon of radius 1, the slide forward on q moves the 8 of (-1, 0) onto the 8 of
+    // (0, 0), and they make a 16 there. The new tile fills the cell (-1, 0) that the slide
+    // emptied (the seed 1 draws a 4), and no slide changes the full board after it, so the game ends.
+    const api = await new MergeMovesTestingApi()
+      .givenABoard(MergeMoveMother.oneCellLeftAndNoMerge(1))
+      .whenAMoveIsPlayed(MergeMoveMother.forward(HexAxis.q));
+
+    api
+      .thenTheTurnGives(['slid -1,0>0,0 merged on 0,0', 'made 16', 'added 4 on -1,0', 'game ended'])
+      .thenTheAnswerGivesThePublishedEvents(4);
   });
 });

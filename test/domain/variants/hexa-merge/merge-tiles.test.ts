@@ -25,6 +25,8 @@ import {
 import { dataOf, gameEndedEventsIn } from '../../../support/engine/game-ended';
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { playMove } from '../../../support/engine/play-move';
+import { TileAdded } from '../../../../src/domain/variants/hexa-merge/tile-added';
+import { TilesSlid } from '../../../../src/domain/variants/hexa-merge/tiles-slid';
 
 // The new tiles of Hexa Merge (statement §1.4, APP-NFR-07, issue #95).
 // The tests play through `GameEngine.tryPlay()` and the rules contract, on the real hex geometry.
@@ -264,6 +266,7 @@ describe('Merge new tiles edge cases', () => {
     expect(playMove(engine, slide)).toBe(Outcome.playing);
     expect(Object.keys(values(engine.snapshot()))).toHaveLength(2);
     expect(values(engine.snapshot())).toEqual(values(reference.engine.snapshot()));
-    expect(engine.takeEvents()).toEqual([]);
+    // The retried slide merges nothing: it gives its `TilesSlid` and `TileAdded` events only (#293).
+    expect(engine.takeEvents()).toEqual([expect.any(TilesSlid), expect.any(TileAdded)]);
   });
 });

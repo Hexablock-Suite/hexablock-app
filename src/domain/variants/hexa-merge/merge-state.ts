@@ -11,7 +11,9 @@ import type { IPieceSource } from '../../engine/random/piece-source';
 import type { IMergeable } from './mergeable';
 import type { NewTile } from './new-tile';
 import type { Slide } from './slide';
+import { SlideRecord } from './slide-record';
 import { TileMerged } from './tile-merged';
+import type { TileMove } from './tiles-slid';
 
 // The receiver of the data of a `MergeView`. An adapter of the edge implements it,
 // for example the state mapper of the Merge screen. No code of `src/domain/` or
@@ -41,7 +43,8 @@ export class MergeView {
 // Every field is private (issue #245). The rules ask `boardCopy()`, the scoring asks
 // `mergedTiles()`, `GameEngine` asks `eventsOfLastMove()` (issue #361), and
 // `MergeState.restore()` asks every query. The photo keeps a frozen list
-// of the merged tiles, and it is frozen itself.
+// of the merged tiles, and it is frozen itself. The record of the last slide comes last and is
+// optional (#293), so a photo that a test builds without it keeps working.
 export class MergeSnapshot<
   TCell extends IMergeable<TCell>,
   TCoord,
@@ -58,6 +61,7 @@ export class MergeSnapshot<
     merged: readonly TCell[],
     private readonly tiles: IPieceSource<NewTile<TCell>>,
     private readonly shown: MergeView,
+    private readonly slid?: SlideRecord<TCell, TCoord>,
   ) {
     super(stateId, matchId, board, score);
     this.merged = Object.freeze([...merged]);
@@ -79,10 +83,23 @@ export class MergeSnapshot<
     return this.tiles;
   }
 
-  // One `TileMerged` event for each tile that the last slide made, in the order of the merges
-  // (issue #361). A slide with no merge gives no event.
+  // The record of the last slide. Only `MergeState.restore()` needs it.
+  lastSlide(): SlideRecord<TCell, TCoord> | undefined {
+    return this.slid;
+  }
+
+  // The events of the last slide, in the order in which they happened (#293): one `TilesSlid`
+  // event with the moves of the tiles, one `TileMerged` event for each tile that the slide made,
+  // in the order of the merges (issue #361), and one `TileAdded` event for the new tile, when the
+  // slide left an empty cell for it. A photo with no slide gives only its `TileMerged` events.
   eventsOfLastMove(game: GameId, match: MatchId): readonly GameEvent[] {
-    return this.merged.map((tile) => new TileMerged(game, match, tile));
+    const merged = this.merged.map((tile) => new TileMerged(game, match, tile));
+    if (this.slid === undefined) return merged;
+    return [
+      this.slid.slideEvent(game, match),
+      ...merged,
+      ...this.slid.addedTileEvents(game, match),
+    ];
   }
 
   view(): MergeView {
@@ -109,6 +126,8 @@ export class MergeSnapshot<
 // `merged` holds the tiles that the last move made, one per merge. The gain of the move
 // is the sum of their values (§1.4), because a merge does not change the board total.
 // The Merge scoring (issue #97) reads it.
+// `slid` records the moves, the merge cells and the new tile of the last slide, so the photo gives
+// the events of the slide (#293). Before the first slide it is `undefined`.
 // A cell is a value, so `clone()` shares the cell objects and copies the list.
 // The bound `IMergeable` lets the state merge two tiles (§3.1, decision 8).
 // The score is a `Score`, which checks its own value.
@@ -126,12 +145,15 @@ export class MergeState<
     private targetReached = false,
     private merged: readonly TCell[] = [],
     private score: Score = Score.of(0),
+    private slid: SlideRecord<TCell, TCoord> | undefined = undefined,
   ) {}
 
   // Puts the next tile of the source on an empty cell that the same draw picks.
   // The draw is a `NewTile`: it picks the cell among the empty cells, in the order of the board shape.
   // A board with no empty cell, or a source that has ended, gets no new tile.
   // The rules call it after each slide, and `MergeFactory` calls it for the first tiles.
+  // The record of the last slide keeps the cell and the tile for its `TileAdded` event (#293).
+  // The first tiles of a game come before any slide, so no record keeps them.
   addNewTile(): void {
     const empty = this.board.coordinates().filter((c) => this.board.occupantAt(c) === undefined);
     if (empty.length === 0 || !this.tiles.hasNext()) return;
@@ -139,6 +161,7 @@ export class MergeState<
     const [at, tile] = piece.appearsOn(empty);
     this.board.occupy(at, tile);
     this.tiles = this.tiles.afterDraw();
+    this.slid = this.slid?.withAddedTile(at, tile);
   }
 
   // True when the slide changes at least one cell of the board.
@@ -149,7 +172,8 @@ export class MergeState<
   // Packs the tiles of the board toward the leading edge of each line, in place.
   // The board vacates every tile, then takes the packed tiles line by line.
   // So `occupiedCells()` lists the tiles in the order of the packed lines.
-  // `merged` takes the tiles that the merges of this slide make.
+  // `merged` takes the tiles that the merges of this slide make, and `slid` the moves of the tiles
+  // and the cells of the merges (#293). The new tile of the slide is not added yet.
   // A merge that makes the target of the state sets `targetReached`. The tile source and the score
   // do not change. The state compares a tile with the target by `equals()` of the bound (#524).
   // A slide that changes no cell, or a slide on an axis of another topology, throws a RangeError
@@ -161,6 +185,7 @@ export class MergeState<
     for (const [c, cell] of plan.cells) this.board.occupy(c, cell);
     this.targetReached ||= plan.merged.some((tile) => tile.equals(this.target));
     this.merged = plan.merged;
+    this.slid = new SlideRecord(plan.moves, plan.mergedAt);
   }
 
   // The engine adds the points of a turn in place. `Score.add()` refuses a total
@@ -192,6 +217,7 @@ export class MergeState<
       this.merged,
       this.tiles,
       new MergeView(this.targetReached),
+      this.slid,
     );
   }
 
@@ -204,6 +230,7 @@ export class MergeState<
     this.targetReached = snapshot.hasReachedTarget();
     this.merged = [...snapshot.mergedTiles()];
     this.score = snapshot.scoreSoFar();
+    this.slid = snapshot.lastSlide();
   }
 
   clone(): MergeState<TCell, TCoord, TAxis> {
@@ -216,10 +243,12 @@ export class MergeState<
       this.targetReached,
       [...this.merged],
       this.score,
+      this.slid,
     );
   }
 
-  // The cells after the slide, line by line, and the tiles that the merges make.
+  // The cells after the slide, line by line, the tiles that the merges make, the move of each tile
+  // that changes its cell and the cell of each merge (#293), in the order of the merges.
   // It returns `undefined` when the slide changes no cell. It checks the axis at runtime,
   // because a cast passes the compiler. The state reads no field of the slide: it asks
   // the slide for its lines and for the order of each line (classes.md decision 43).
@@ -227,11 +256,20 @@ export class MergeState<
   // a slide reads each line from its leading edge, and a tile merges at most once per move.
   // Source: issue #57 records this rule as the rule of 2048 that the question list cites.
   // AI (Claude Code) wrote the code (AI_USAGE.md, row of 2026-11-06, #94).
-  private planOf(slide: Slide<TAxis>): { cells: [TCoord, TCell][]; merged: TCell[] } | undefined {
+  private planOf(slide: Slide<TAxis>):
+    | {
+        cells: [TCoord, TCell][];
+        merged: TCell[];
+        moves: TileMove<TCoord>[];
+        mergedAt: TCoord[];
+      }
+    | undefined {
     const { board } = this;
     if (!slide.isAlong(board.axes())) return undefined;
     const cells: [TCoord, TCell][] = [];
     const merged: TCell[] = [];
+    const moves: TileMove<TCoord>[] = [];
+    const mergedAt: TCoord[] = [];
     let changed = false;
     for (const line of linesOf(board, slide)) {
       // The leading edge comes first.
@@ -241,12 +279,16 @@ export class MergeState<
         merged,
       );
       ordered.forEach((c, i) => {
-        const cell = packed[i];
+        const cell = packed[i]?.tile;
         if (cell !== undefined) cells.push([c, cell]);
         if (!isSameCell(board.occupantAt(c), cell)) changed = true;
+        for (const from of packed[i]?.from ?? []) {
+          if (!board.key(from).equals(board.key(c))) moves.push([from, c]);
+        }
+        if ((packed[i]?.from.length ?? 0) > 1) mergedAt.push(c);
       });
     }
-    return changed ? { cells, merged } : undefined;
+    return changed ? { cells, merged, moves, mergedAt } : undefined;
   }
 }
 
@@ -260,9 +302,10 @@ function isSameCell<TCell extends IMergeable<TCell>>(
   return left.equals(right);
 }
 
-function tileAt<TCell, TCoord>(board: Board<TCell, TCoord>, c: TCoord): TCell[] {
+// The tile on `c` with its cell, or nothing when the cell is empty.
+function tileAt<TCell, TCoord>(board: Board<TCell, TCoord>, c: TCoord): [TCoord, TCell][] {
   const cell = board.occupantAt(c);
-  return cell === undefined ? [] : [cell];
+  return cell === undefined ? [] : [[c, cell]];
 }
 
 // Every line of the board on the axis of the slide, each one once, in the order of `Board.line()`.
@@ -281,21 +324,25 @@ function linesOf<TCell, TCoord, TAxis extends GridAxis>(
   return lines;
 }
 
-// Packs the tiles of one line toward its leading edge, the first tile first.
-// Two equal neighbors merge once, and the merged tile does not merge again in this move.
-// It adds each merged tile to `merged`.
-function pack<TCell extends IMergeable<TCell>>(tiles: readonly TCell[], merged: TCell[]): TCell[] {
-  const packed: TCell[] = [];
+// Packs the tiles of one line toward its leading edge, the first tile first. Each tile comes with
+// its cell. Two equal neighbors merge once, and the merged tile does not merge again in this move.
+// It adds each merged tile to `merged`. Each packed tile keeps the cells that its tiles left:
+// one cell, or two for a merge (#293).
+function pack<TCell extends IMergeable<TCell>, TCoord>(
+  tiles: readonly [TCoord, TCell][],
+  merged: TCell[],
+): { tile: TCell; from: TCoord[] }[] {
+  const packed: { tile: TCell; from: TCoord[] }[] = [];
   for (let i = 0; i < tiles.length; i += 1) {
-    const tile = tiles[i] as TCell;
+    const [at, tile] = tiles[i] as [TCoord, TCell];
     const behind = tiles[i + 1];
-    if (behind !== undefined && tile.canMergeWith(behind)) {
-      const made = tile.mergeWith(behind);
+    if (behind !== undefined && tile.canMergeWith(behind[1])) {
+      const made = tile.mergeWith(behind[1]);
       merged.push(made);
-      packed.push(made);
+      packed.push({ tile: made, from: [at, behind[0]] });
       i += 1;
     } else {
-      packed.push(tile);
+      packed.push({ tile, from: [at] });
     }
   }
   return packed;
