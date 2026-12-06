@@ -22,6 +22,10 @@ import { A } from '../support/variants/hexa-fit/fit-game';
 import { PiecePlaced } from '../../src/domain/variants/hexa-lines/piece-placed';
 import { red } from '../support/variants/hexa-lines/lines-game';
 import { stack } from '../support/variants/hexa-sort/sort-game';
+import { PieceFitted } from '../../src/domain/variants/hexa-fit/piece-fitted';
+import { StackPlaced } from '../../src/domain/variants/hexa-sort/stack-placed';
+import { TileAdded } from '../../src/domain/variants/hexa-merge/tile-added';
+import { TilesSlid } from '../../src/domain/variants/hexa-merge/tiles-slid';
 
 // `StartGame` and `ApplyMove` run the four variants through one code path (issue 100,
 // APP-FR-03, classes.md decisions 9, 28 and 29). The Testing API reads only `IVariantFactory`.
@@ -177,7 +181,9 @@ describe('StartGame and ApplyMove', () => {
   // The engine saves the turn before it publishes, so the answer shows the saved turn
   // and carries the publisher failure as a failed delivery (issues 132 and #342, G117.2,
   // classes.md decision 29). `ApplyMove` takes no logger: `LoggingAspect` writes the log.
-  it('should_return_the_saved_turn_with_one_publish_failed_delivery_when_the_publisher_throws_after_the_turn_is_saved', async () => {
+  // The first valid Fit move gives two events, `PieceFitted` and `GameEnded` (#293), and each
+  // publish throws.
+  it('should_return_the_saved_turn_with_one_publish_failed_delivery_for_each_event_when_the_publisher_throws_after_the_turn_is_saved', async () => {
     const api = await session()
       .givenAFitGameWhoseEventPublisherFails()
       .givenTheGameIsStarted()
@@ -193,7 +199,7 @@ describe('StartGame and ApplyMove', () => {
         moves: Moves.of(1),
       })
       .thenTheGameIsInThePhase(VictoryPhase.instance)
-      .thenTheAnswerHoldsOnePublishFailure('The event bus is down.');
+      .thenTheAnswerHoldsOnePublishFailurePerEvent('The event bus is down.', 2);
   });
 
   // A turn whose events all reach the publisher keeps the fields of decision 29 and no other.
@@ -366,7 +372,11 @@ describe('the variant data of MoveResult', () => {
         payload: { remaining: [], placed: [A], moves: Moves.of(1) },
         elapsedMs: ElapsedTime.ofMs(0),
         moves: Moves.of(1),
-        events: [new GameEnded(GameId.of('hexa-fit'), FIRST_MATCH, Outcome.victory, Score.of(0))],
+        // The piece fills the figure: one `PieceFitted` (#293), then the end of the game.
+        events: [
+          new PieceFitted(GameId.of('hexa-fit'), FIRST_MATCH, [square(0, 0), square(1, 0)]),
+          new GameEnded(GameId.of('hexa-fit'), FIRST_MATCH, Outcome.victory, Score.of(0)),
+        ],
       })
       .thenTheSortMoveAnswers({
         cells: [[square(0, 0), stack('red')]],
@@ -383,7 +393,7 @@ describe('the variant data of MoveResult', () => {
         },
         moves: Moves.of(1),
         elapsedMs: ElapsedTime.ofMs(0),
-        events: [],
+        events: [new StackPlaced(GameId.of('hexa-sort'), FIRST_MATCH, square(0, 0))],
       })
       .thenTheMergeMoveAnswers({
         cells: [
@@ -398,7 +408,8 @@ describe('the variant data of MoveResult', () => {
         canRedo: false,
         hasUndo: true,
         payload: { targetReached: false },
-        events: [],
+        // The slide moves the tiles and adds one, with no merge (#293).
+        events: [expect.any(TilesSlid), expect.any(TileAdded)],
       });
   });
 

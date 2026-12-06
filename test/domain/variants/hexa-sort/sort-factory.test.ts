@@ -29,6 +29,7 @@ import { playMove } from '../../../support/engine/play-move';
 import { ManualClock } from '../../../support/engine/manual-clock';
 import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
 import { SortSectionReader } from '../../../../src/adapters/sort-section-reader';
+import { StackPlaced } from '../../../../src/domain/variants/hexa-sort/stack-placed';
 
 // The Sort factory creates the whole family of Hexa Sort (issue 99, classes.md decision 31).
 
@@ -123,7 +124,8 @@ describe('SortFactory', () => {
     expect(chipsAt(engine, 0, 0)).toEqual(['red', 'red']);
     expect(trayOf(engine.snapshot())).toEqual([[], ['blue'], []]);
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
-    expect(engine.takeEvents()).toEqual([]);
+    // The placement gives only its `StackPlaced` event (#293): no transfer and no clear.
+    expect(engine.takeEvents()).toEqual([expect.any(StackPlaced)]);
   });
 
   it('should_draw_the_same_stacks_when_two_games_start_from_one_level', () => {

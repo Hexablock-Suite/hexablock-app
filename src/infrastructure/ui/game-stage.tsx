@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +10,9 @@ import type { Texts } from '../../adapters/texts/text-catalog';
 import type { LevelId } from '../../domain/progress/level-id';
 import { fittedCellSize } from '../../adapters/board/board-fit';
 import type { BoardLayout } from '../../adapters/board/board-layout';
+import type { AnimationStep } from '../../adapters/state-mapper';
 import { useBoardMotion } from '../board/board-motion';
+import { lengthOf } from '../board/move-timing';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { ContinueQuestion } from './continue-question';
@@ -23,6 +25,8 @@ import { useHexiMood } from './hexi-mood';
 import { PauseSign } from './pause-sign';
 import { clockRunsFor, usePlayClock } from './play-clock';
 import { IconButton } from './icon-button';
+import { useMotion } from './motion';
+import { useScreenServices } from './screen-services';
 import { column, CONTENT_WIDTH, palette, radius, display, space } from './theme';
 import { LipButton, ScoreSign } from './wood';
 
@@ -74,6 +78,8 @@ export interface GameStageProps<TCellView> {
   readonly nervousBelow?: number;
   // The entry card of the game, which covers the stage when the first game starts (#295).
   readonly entry?: EntryCardModel;
+  // Gets how long the board moves for each new answer, as the answer shows (#293).
+  readonly onMotion?: (lengthMs: number) => void;
 }
 
 // The stage of the game screen, the MVP view of `GamePresenter` (issue #170, S3-07 in #151,
@@ -131,6 +137,10 @@ export interface GameStageProps<TCellView> {
 // While the card shows, the stage plays no move, as a key of the web would send one.
 // Since #291 the stage also gives the controls `preview()`, which asks `GamePresenter.onPreview()`
 // while the player drags a piece, and draws the preview that the controls give on `BoardView`.
+// Since #293 the stage gives `onMotion` how long the board moves for each new answer, as the answer
+// shows, so the route holds the result sign until the last move ends: no wait with the reduced
+// motion of the system on. Undo and redo end the motion of the board at once, so the stage also
+// drops the sounds of the move that still wait for their step (`dropMoveSounds()`).
 export function GameStage<TCellView>({
   title,
   presenter,
@@ -145,8 +155,21 @@ export function GameStage<TCellView>({
   tutorial,
   nervousBelow,
   entry,
+  onMotion,
 }: GameStageProps<TCellView>) {
-  const view = useGameViewModel(presenter, levelId);
+  const services = useScreenServices();
+  const moving = useMotion();
+  const view = useGameViewModel(presenter, levelId, (steps) =>
+    onMotion?.(moving ? lengthOf(steps) : 0),
+  );
+  const undo = () => {
+    services.dropMoveSounds();
+    void presenter.onUndo();
+  };
+  const redo = () => {
+    services.dropMoveSounds();
+    void presenter.onRedo();
+  };
   const entryCard = useEntryCard(view, entry !== undefined);
   const curtain = useCurtain();
   const tick = useCallback(() => presenter.onTick(), [presenter]);
@@ -203,8 +226,8 @@ export function GameStage<TCellView>({
           <View style={[styles.hudSide, styles.hudRight]}>
             {controls.actions?.({
               model: view,
-              undo: () => void presenter.onUndo(),
-              redo: () => void presenter.onRedo(),
+              undo,
+              redo,
             })}
           </View>
         </View>
@@ -220,8 +243,8 @@ export function GameStage<TCellView>({
           // The preview of a drag asks the rules through the presenter (#291). While the entry card
           // shows, no drag reaches the board, so the stage asks nothing.
           preview: async (intent) => (entryCard.shown ? undefined : presenter.onPreview(intent)),
-          undo: () => void presenter.onUndo(),
-          redo: () => void presenter.onRedo(),
+          undo,
+          redo,
           board: (onPressSpace, target, preview) => (
             <View style={styles.boardArea}>
               <BoardView
@@ -318,13 +341,29 @@ function useEntryCard(
 // the presenter and opens the game, at the level `levelId` when it has one.
 // It pauses the game when the app leaves the foreground, and keeps the saved game when the app goes
 // to the background (#685). When it closes, it detaches and keeps the saved game.
+// `onAnimation` gets the steps of each new animation turn when its view model shows, before
+// `GamePresenter` gives a move that ends the game to the result presenter (#293).
 function useGameViewModel<TCellView>(
   presenter: GamePresenter<unknown, unknown, unknown, unknown, TCellView, unknown, unknown>,
   levelId: LevelId | undefined,
+  onAnimation: (steps: readonly AnimationStep<unknown>[]) => void,
 ): GameViewModel<unknown, TCellView, unknown> {
   const [model, setModel] = useState(() => presenter.viewModel());
+  const animated = useRef(onAnimation);
   useEffect(() => {
-    presenter.attach({ show: setModel });
+    animated.current = onAnimation;
+  });
+  useEffect(() => {
+    let turn: number | undefined;
+    presenter.attach({
+      show: (next) => {
+        if (next.animation !== undefined && next.animation.turn !== turn) {
+          turn = next.animation.turn;
+          animated.current(next.animation.steps);
+        }
+        setModel(next);
+      },
+    });
     void presenter.onOpen(levelId);
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') return;

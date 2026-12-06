@@ -3,6 +3,7 @@ import type { ClearedStacks } from '../../../../src/domain/variants/hexa-sort/cl
 import type { ColorStack } from '../../../../src/domain/variants/hexa-sort/color-stack';
 import type { PlaceStack } from '../../../../src/domain/variants/hexa-sort/place-stack';
 import type { SortView } from '../../../../src/domain/variants/hexa-sort/sort-state';
+import { StackCleared } from '../../../../src/domain/variants/hexa-sort/stack-cleared';
 import type { TileCount } from '../../../../src/domain/variants/hexa-sort/tile-count';
 import { gameUseCases } from '../../application/game-use-cases';
 import { square, squareTopology, type SquareCoord } from '../../engine/square-topology';
@@ -19,6 +20,7 @@ import {
 import { stackClearedDataOf } from '../../variants/hexa-sort/stack-cleared';
 import { sortViewData } from '../../variants/view-data';
 import { type AppliesMoves, MovesTestingApi } from './moves-testing-api';
+import { turnLinesOf } from './turn-lines';
 
 type SortResult = MoveResult<ColorStack, SquareCoord, unknown>;
 
@@ -79,14 +81,31 @@ export class SortMovesTestingApi extends MovesTestingApi<
     return this;
   }
 
-  // The cell key and the height of each `StackCleared` event.
+  // The cell key and the height of each `StackCleared` event. The `StackPlaced` and
+  // `RunTransferred` events of the turns do not count here (#293).
   thenTheClearedStackEventsAre(expected: { at: string; height: TileCount }[]): this {
     expect(
-      this.events().map((event) => {
-        const data = stackClearedDataOf<SquareCoord>(event);
-        return { at: delivered(squareTopology.key(data.at)), height: data.height };
-      }),
+      this.events()
+        .filter((event) => event instanceof StackCleared)
+        .map((event) => {
+          const data = stackClearedDataOf<SquareCoord>(event);
+          return { at: delivered(squareTopology.key(data.at)), height: data.height };
+        }),
     ).toEqual(expected);
+    return this;
+  }
+
+  // No event of the turns clears a stack. A placement still gives its `StackPlaced` event (#293).
+  thenNoStackIsCleared(): this {
+    expect(this.events().filter((event) => event instanceof StackCleared)).toEqual([]);
+    return this;
+  }
+
+  // One line for each event that the answer of the last move gives, in the order of the turn (#293).
+  thenTheTurnGives(lines: readonly string[]): this {
+    expect(
+      turnLinesOf(this.value().events ?? [], (at: SquareCoord) => squareTopology.key(at)),
+    ).toEqual(lines);
     return this;
   }
 }

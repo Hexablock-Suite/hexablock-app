@@ -30,11 +30,23 @@ export interface StateMapper<TCell, TView, TCellView, TPayloadView, TCoord = unk
 // One step of the animation of a move (#293). It says what moves and in which order, and the board
 // of layer 4 chooses the motion and its timing. `snap`: a placed piece snaps into `spaces`.
 // `wave`: the cleared `spaces` go one after the other, in the order of the list. `shake`: the
-// board shakes and does not change, after a rejected move.
+// board shakes and does not change, after a rejected move. Slice 2 added the steps of Sort and
+// Merge: `bump`: the `spaces` grow and come back, for a stack that receives tiles or a merged tile.
+// `slide`: each tile slides from its space `from` to its space `to`. `pop`: a new tile pops in
+// on each of the `spaces`, with the step after it.
 export type AnimationStep<TCoord> =
   | { readonly kind: 'snap'; readonly spaces: readonly TCoord[] }
   | { readonly kind: 'wave'; readonly spaces: readonly TCoord[] }
-  | { readonly kind: 'shake' };
+  | { readonly kind: 'shake' }
+  | { readonly kind: 'bump'; readonly spaces: readonly TCoord[] }
+  | { readonly kind: 'slide'; readonly moves: readonly SlideMove<TCoord>[] }
+  | { readonly kind: 'pop'; readonly spaces: readonly TCoord[] };
+
+// One tile of a `slide` step: it leaves the space `from` and ends on the space `to` (#293).
+export interface SlideMove<TCoord> {
+  readonly from: TCoord;
+  readonly to: TCoord;
+}
 
 // The animation of the last answer (#293). Each answer has a new `turn`, so the board ends the
 // running animation at once and starts the steps of the new answer. An answer with no step, such

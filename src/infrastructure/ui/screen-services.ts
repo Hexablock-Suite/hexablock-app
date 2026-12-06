@@ -68,6 +68,9 @@ export interface ScreenServices {
   ): LeaderboardPresenter;
   // Plays the press of a button through `AudioManager`, under the one mute of the app (#50).
   tap(): void;
+  // Drops the sounds of the last move that still wait for their step, through `AudioManager`
+  // (#293). The game stage calls it when the player undoes or redoes a move.
+  dropMoveSounds(): void;
 }
 
 // The screen services of the app for the routes below the root layout.
