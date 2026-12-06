@@ -29,14 +29,14 @@ This list compares the web export of the app with the team prototype, https://pr
 
 - Each game opens with a tutorial in the prototype, «Cómo jugar» with «SIGUIENTE» and «Saltar», and then a short title card such as «¡Fusiona!». The app opens on the board, with no title card. Its tutorial opens only on request (#187): from the «Cómo jugar» button of each world of the map and from the pause sign.
 - Closed by #678: both show the round yellow pause button at the top left, and the pause sign holds «CONTINUAR», «REINICIAR», «MAPA», «¿CÓMO JUGAR?» and the sound (#295). The app no longer shows the title of the game on the screen; the screen reader reads it with the score sign.
-- Closed by #678: the wood score sign of both holds «Puntos» and «Mejor». In the app a timed game shows «Tiempo» in place of «Mejor», and a game with levels keeps no best score.
+- Closed by #678: the wood score sign of both holds «Puntos» and «Mejor» on Hexa Lines and Hexa Merge. On Hexa Fit and Hexa Sort, which have no points (decision of #321), the sign of the app holds «Movimientos» and «Tiempo».
 - Closed by #678: each game has its own scene in both: a desert sunset for Hexa Lines, a mint field with a beehive for Hexa Fit, a pink city for Hexa Sort and a pale blue sky for Hexa Merge. The app draws its own scenes after the prototype README, and the moving parts stand still with reduced motion.
 - Closed by #678: both draw raised cells with a top sheen and a contact shade on a stone platform, in every figure. The prototype draws faces on some pieces; the app draws none.
 - Closed by #678: undo, redo and rotate are icon buttons in both: undo and redo on the right of the bar, and the round rotate button of Hexa Fit over the bottom right corner of the board. Each one keeps its label from the text catalog for the screen reader.
 - Hexa Lines: both boards have 61 cells, and both show a wood tray of three pieces below the board.
 - Hexa Fit: the first level of the prototype has 7 cells and 3 pieces, with the counter «Nivel 1, 0 / 3 piezas» and a progress bar at the top. The first level of the app has 3 cells and 2 pieces, with «TIEMPO» and «MOVIMIENTOS».
 - Hexa Sort: both boards have 19 cells. The prototype shows «Nivel 1, 0 / 2 metas» and a «SIGUIENTE» panel with three stacks. The app shows the board alone.
-- Hexa Merge: both boards have 19 cells and start with two tiles of 2. The prototype shows the next tile, «NUEVA FICHA», and takes a swipe. The app shows a ring of six slide buttons, and on the web it also takes the keyboard (#292).
+- Hexa Merge: both boards have 19 cells and start with two tiles of 2. The prototype shows the next tile, «NUEVA FICHA», and takes a swipe. The app takes a swipe too, and on the web the keyboard (#292). Since #678 it shows no ring of slide buttons, as the prototype, and gives each slide as an accessibility action of the board for a screen reader.
 
 ## Not compared
 

@@ -82,10 +82,11 @@ export interface GameStageProps<TCellView> {
 // `GamePresenter.onKeep()`, which writes the saved game again with the time of that moment
 // (SAV-13, #531). Only layer 4 reads the app state of the platform.
 // The stage shows each view model that the presenter gives:
-// `BoardView` with every space of the board, and the score sign with the score, the best score
-// of a game that keeps one (#678) and the time of a timed game (#175). The screen reader reads the
-// sign as one header with the name of the game, the score, those lines and the outcome. The board
-// takes the widest cell size that fits the content column.
+// `BoardView` with every space of the board, and the score sign (#678): the score and the best
+// score on Hexa Lines and Hexa Merge, and the move count and the time on Hexa Fit and Hexa Sort,
+// which have no points (decision of #321, #175). The screen reader reads the sign as one header
+// with the name of the game, its number, its lines and the outcome. The board takes the widest
+// cell size that fits the content column.
 // The message of a move, such as the combo of Hexa Lines (#189), shows as a sticker over the top of
 // the board until the next answer. A screen reader reads it as it comes.
 // A failed use case shows its text below the board. It names no variant, so it serves every game.
@@ -118,7 +119,13 @@ export function GameStage<TCellView>({
   const size = fittedCellSize(coords, layoutOf, boardWidthIn(width), LARGEST_CELL);
   const layout = layoutOf(size);
   const motion = useBoardMotion(view.animation, layout);
-  // The small lines of the score sign: the best score and the time of a timed game (#678).
+  // The large number of the score sign (#678): the move count of a game that counts its moves,
+  // Hexa Fit and Hexa Sort, which have no points, and the score of the others (decision of #321).
+  // The view model gives each value only for the games that have it, so the stage compares none.
+  // Before the first answer of a use case, the board has no space and the view model has no move
+  // count yet, so the sign waits for that answer: a game with no points never shows «Puntos».
+  const head = view.moves ?? { label: view.scoreLabel, value: view.score };
+  // The small lines of the score sign: the best score and the time of a timed game.
   const lines = [
     ...(view.best === undefined ? [] : [`${view.best.label} ${digitsOf(view.best.value)}`]),
     ...(view.time === undefined ? [] : [`${view.time.label} ${view.time.value}`]),
@@ -146,12 +153,14 @@ export function GameStage<TCellView>({
               />
             )}
           </View>
-          <ScoreSign
-            label={[title, view.scoreLabel, view.score, ...lines, view.outcome].join(', ')}
-            scoreLabel={view.scoreLabel}
-            score={view.score}
-            lines={lines}
-          />
+          {view.cells.length > 0 && (
+            <ScoreSign
+              label={[title, head.label, head.value, ...lines, view.outcome].join(', ')}
+              scoreLabel={head.label}
+              score={head.value}
+              lines={lines}
+            />
+          )}
           <View style={[styles.hudSide, styles.hudRight]}>
             {controls.actions?.({
               model: view,

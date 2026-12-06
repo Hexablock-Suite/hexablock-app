@@ -51,10 +51,10 @@ const PREVIEW_RENDERER: CellRenderer<PreviewSpace> = {
 
 // The move controls of Hexa Fit (classes.md decision 14, issue #175). The game registry
 // of the composition root chooses them for Fit. Below the board, the wood tray shows what to do
-// next, the count of the accepted moves and the pieces. Since #678, as in the team prototype, the
-// round rotate button floats at the bottom right corner of the board, and the undo button and the
-// redo button sit on the right of the bar of the game: they take a move back and play it again
-// (#178).
+// next and the pieces; since #678 the score sign of the stage shows the count of the moves. Since
+// #678, as in the team prototype, the round rotate button floats at the bottom right corner of the
+// board, and the undo button and the redo button sit on the right of the bar of the game: they
+// take a move back and play it again (#178).
 // The player picks a piece of the tray, turns it by the rotation step of the topology
 // and presses a free space: the origin of the piece goes there. A piece only turns, and it never
 // mirrors (C7). A press on a space of a placed piece takes that piece back to the tray.
@@ -125,10 +125,6 @@ function FitPlay<TCoord>({ model, texts, layoutOf, play, board }: FitProps<TCoor
           <Text accessibilityLiveRegion="polite" style={styles.hint}>
             {hintOf(model.payload, current, texts)}
           </Text>
-          <View accessible testID="fit-moves" style={styles.moves}>
-            <Text style={styles.movesLabel}>{texts['play.fit.moves']}</Text>
-            <Text style={styles.movesValue}>{model.payload?.moves ?? 0}</Text>
-          </View>
         </View>
         <View style={styles.controls}>
           <View
@@ -288,22 +284,6 @@ const styles = StyleSheet.create({
     ...display,
     fontSize: 15,
     lineHeight: 20,
-  },
-  moves: {
-    alignItems: 'flex-end',
-  },
-  movesLabel: {
-    color: palette.inkMuted,
-    ...display,
-    fontSize: 12,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
-  movesValue: {
-    color: palette.ink,
-    ...display,
-    fontSize: 24,
-    fontVariant: ['lining-nums', 'tabular-nums'],
   },
   controls: {
     alignSelf: 'stretch',

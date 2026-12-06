@@ -79,6 +79,33 @@ describe('the best score of the game screen', () => {
   });
 });
 
+// Issue #678 with the decision of #321: Hexa Fit and Hexa Sort count their moves and Hexa Lines
+// and Hexa Merge count none, so the score sign shows the move count only when the answer of the
+// use case carries one.
+describe('the move count of the game screen', () => {
+  it.each([GameIdMother.fit(), GameIdMother.sort()])(
+    'should_show_the_moves_of_the_level_when_the_screen_of_a_game_with_levels_opens',
+    async (gameId) => {
+      const api = new SavedGameTestingApi(gameId);
+
+      await api.whenTheGameScreenOpens();
+
+      api.thenTheScreenShowsTheMoves(0);
+    },
+  );
+
+  it.each([GameIdMother.lines(), GameIdMother.merge()])(
+    'should_show_no_moves_when_the_screen_of_a_game_with_no_levels_opens',
+    async (gameId) => {
+      const api = new SavedGameTestingApi(gameId);
+
+      await api.whenTheGameScreenOpens();
+
+      api.thenTheScreenShowsTheMoves(undefined);
+    },
+  );
+});
+
 describe('the game presenter and a left game', () => {
   it('should_record_the_left_score_and_sync_when_the_game_screen_opens_again', async () => {
     const api = new SavedGameTestingApi()

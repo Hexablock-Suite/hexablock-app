@@ -311,7 +311,7 @@ MoveMapper and the four move mappers of #405 stand in their own group of layer 3
 
 Since #295 `GamePresenter` also keeps `PauseUseCases`, the ports of `PauseGame` and `ResumeGame`, and `GameStage` renders `PauseSign` over the stage while the view model holds `pauseSign`. The image does not draw them yet, and decision 55 describes them.
 
-Since #678 `GamePresenter` of a game with no levels also keeps `BestScoreSource`, the one `LoadProgress` of the root and the id of its game. It reads the high score after a game starts and after each accepted move, undo and redo, so the use case gives the higher of the stored and the pending score (SAV-06) and the presenter compares no scores. `GameStage` shows it as `best` in its `ScoreSign`. The image does not draw them yet.
+Since #678 `GamePresenter` of a game with no levels also keeps `BestScoreSource`, the one `LoadProgress` of the root and the id of its game. It reads the high score after a game starts and after each accepted move, undo and redo, so the use case gives the higher of the stored and the pending score (SAV-06) and the presenter compares no scores. `GameStage` shows it as `best` in its `ScoreSign`. The view model also gives `moves`, the move count of `MoveResult`, only for a game that counts its moves, Hexa Fit and Hexa Sort (decision of #321), and the sign shows it with the time in place of the score. The image does not draw them yet.
 
 ### View 4.2: repositories
 
@@ -660,6 +660,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Only layer 4 reads the platform, and no presenter or use case knows the input.
     This choice by `Platform.OS` is the one exception of rule R-platform-layer of `AGENTS.md` to an interface with one adapter per platform.
     The ring of slide buttons stays, so a screen reader can still play.
+    Since #678 the ring is gone, as in the team prototype: the swipe area of the board is one accessible element, named by the board text of the view model, with one accessibility action for each way of the figure, named by its compass name and labeled with its `play.merge.slide.<way>` text, so a screen reader still plays every slide.
     `app/_layout.tsx` wraps the app in `GestureHandlerRootView`, which the gesture needs.
     Since #291 the player can also drag a tray piece of Hexa Lines onto the board, and the press input stays.
     `DragSource` in `src/infrastructure/ui/piece-drag.tsx` wraps each tray piece in a pan gesture that starts after 6 px, and `DragLayer` in the same file draws a copy of the piece, at the cell size of the board, which follows the pointer.

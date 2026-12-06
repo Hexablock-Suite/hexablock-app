@@ -44,6 +44,10 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // The time of play of a timed game in minutes and seconds, such as `1:05`, with its label.
   // It exists only when the response carries a time (decision 29, issue #175).
   readonly time?: { readonly label: string; readonly value: string };
+  // The count of the accepted moves with its label, for the score sign (#678). It exists only when
+  // the response carries a count: Hexa Fit and Hexa Sort count their moves, and Hexa Lines and
+  // Hexa Merge count none (decision of #321, D26).
+  readonly moves?: { readonly label: string; readonly value: number };
   // The undo and the redo of a variant with undo, each with its label and whether a move can go
   // back or forward now (APP-FR-08, issue #178). They exist only when the response says that
   // the variant has undo (`MoveResult.hasUndo`). The move controls of the game choose
@@ -497,6 +501,9 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
       ...(response.elapsedMs === undefined
         ? {}
         : { time: { label: this.texts['play.time'], value: clockText(response.elapsedMs) } }),
+      ...(response.moves === undefined
+        ? {}
+        : { moves: { label: this.texts['play.moves'], value: valueOf(response.moves) } }),
       ...this.historyOf(response),
       ...this.pauseOf(response),
       ...this.messageOf(response),

@@ -525,6 +525,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
+  // The move count that the score sign of the game screen shows, or none (#678, #321).
+  thenTheScreenShowsTheMoves(value: number | undefined): this {
+    expect(this.opened().presenter.viewModel().moves?.value).toBe(value);
+    return this;
+  }
+
   thenTheScreenShowsABoard(): this {
     expect(this.opened().presenter.viewModel().cells.length).toBeGreaterThan(0);
     return this;
