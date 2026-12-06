@@ -5,6 +5,7 @@ import type { FindSavedGameRequest, FoundSavedGame } from '../application/game/f
 import type { KeepSavedGameRequest, KeptSavedGame } from '../application/game/keep-saved-game';
 import type { MoveResult } from '../application/game/move-result';
 import type { PauseGameRequest } from '../application/game/pause-game';
+import type { PreviewMoveRequest } from '../application/game/preview-move';
 import type { ReadPlayTimeRequest } from '../application/game/read-play-time';
 import type { RedoMoveRequest } from '../application/game/redo-move';
 import type { ResumeGameRequest } from '../application/game/resume-game';
@@ -231,6 +232,10 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // (SAV-05, SAV-06), so the presenter holds no copy of that rule. A game with no saved progress and
 // no pending score shows the best 0. A failed read keeps the last record, so a first failed read
 // shows no best. It never shows an error text, because the `LoggingAspect` of the root logs it.
+// A presenter with `previewMove` answers `onPreview()` while the player drags a piece (#291): the
+// move mapper builds the move of the intent, as for `onMove()`, and `PreviewMove` answers whether
+// the rules would accept it. The answer goes back to the caller and changes no view model, because
+// the drag lives only in the screen. So the screen colors the place and repeats no rule.
 // A view attaches to see each new view model. It sees the current one at once.
 export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
@@ -259,6 +264,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     private readonly pauseUseCases?: PauseUseCases,
     private readonly bestScore?: BestScoreSource,
     private readonly playTime?: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>,
+    private readonly previewMove?: UseCase<PreviewMoveRequest<TMove>, boolean>,
   ) {
     this.model = {
       ...this.labels(),
@@ -349,6 +355,16 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     if (!result.ok) return;
     if (!result.value.outcome.equals(Outcome.playing)) await this.ended?.onFinish(result.value);
     await this.sync(result.value.sync);
+  }
+
+  // Whether the game would accept the move of `intent` now, through `PreviewMove` (#291). It plays
+  // nothing and shows no new view model. It answers `undefined` when it cannot tell: with no
+  // `previewMove`, before the screen shows a game of its own, while the pause sign is open, and
+  // after a failure of the use case, which the log keeps.
+  async onPreview(intent: TIntent): Promise<boolean | undefined> {
+    if (this.previewMove === undefined || !this.canAct()) return undefined;
+    const result = await this.previewMove.execute({ move: this.moves.toMove(intent) });
+    return result.ok ? result.value : undefined;
   }
 
   // Takes back the last move through `UndoMove` (#178).

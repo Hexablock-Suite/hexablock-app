@@ -4,12 +4,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FitIntent } from '../../adapters/fit-move-mapper';
 import type { FitCellView, FitPayloadView, FitTrayPiece } from '../../adapters/fit-state-mapper';
 import { fittedCellSize } from '../../adapters/board/board-fit';
-import { cellBoxOf, type BoardLayout } from '../../adapters/board/board-layout';
+import { cellBoxOf, frameOf, type BoardLayout } from '../../adapters/board/board-layout';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { PieceStone } from '../board/fit-cell-renderer';
 import { IconButton } from './icon-button';
 import type { MoveControls, MoveControlsProps } from './move-controls';
+import { DragLayer, DragSource, usePieceDrag, type DragHandlers } from './piece-drag';
 import { lip, palette, radius, display, space } from './theme';
 import { WoodTray } from './wood';
 
@@ -64,14 +65,21 @@ const PREVIEW_RENDERER: CellRenderer<PreviewSpace> = {
 // the pressed space to the offset of the move (#365).
 // The rules decide: a piece that does not fit gives the rejected move text of the presenter,
 // and it stays chosen.
+// Since #291 the player can also drag a tray piece onto the board, at the rotation step that the
+// tray shows, as the drag of Hexa Lines (`usePieceDrag()`). A release on a space sends the same
+// place intent as a press on that space, and a release anywhere else sends nothing.
+// `anchorAt` gives the origin cell of the figure at a rotation step, the anchor of a dragged piece:
+// the space of a press takes it (#365). On triangles it moves with the rotation step.
 export class FitControls<TCoord> implements MoveControls<
   TCoord,
   FitCellView,
   FitPayloadView<TCoord>,
   FitIntent<TCoord>
 > {
+  constructor(private readonly anchorAt: (turn: number) => TCoord) {}
+
   render(props: FitProps<TCoord>): ReactNode {
-    return <FitPlay {...props} />;
+    return <FitPlay {...props} anchorAt={this.anchorAt} />;
   }
 
   actions({ model, undo, redo }: Pick<FitProps<TCoord>, 'model' | 'undo' | 'redo'>): ReactNode {
@@ -79,7 +87,15 @@ export class FitControls<TCoord> implements MoveControls<
   }
 }
 
-function FitPlay<TCoord>({ model, texts, layoutOf, play, board }: FitProps<TCoord>) {
+function FitPlay<TCoord>({
+  model,
+  texts,
+  layoutOf,
+  play,
+  preview,
+  board,
+  anchorAt,
+}: FitProps<TCoord> & { readonly anchorAt: (turn: number) => TCoord }) {
   const [chosen, setChosen] = useState<Choice | undefined>();
   const tray = model.payload?.tray ?? [];
   const current = tray.find((each) => each.piece === chosen?.piece);
@@ -106,10 +122,17 @@ function FitPlay<TCoord>({ model, texts, layoutOf, play, board }: FitProps<TCoor
     }
   };
 
+  // The tray of the view model: the presenter replaces it after each accepted move.
+  const drag = usePieceDrag<TCoord, FitIntent<TCoord>>(model.payload?.tray, play, preview);
+
   return (
-    <>
+    <DragLayer
+      point={drag.point}
+      copy={drag.copy}
+      previewing={drag.preview !== undefined && drag.preview.spaces.length > 0}
+    >
       <View style={styles.boardArea}>
-        {board(onPressSpace)}
+        {board(onPressSpace, drag.target, drag.preview)}
         <View style={styles.rotate}>
           <IconButton
             icon="rotate"
@@ -132,21 +155,47 @@ function FitPlay<TCoord>({ model, texts, layoutOf, play, board }: FitProps<TCoor
             accessibilityLabel={texts['play.fit.tray']}
             style={styles.tray}
           >
-            {tray.map((each) => (
-              <TrayPiece
-                key={each.piece}
-                piece={each}
-                turn={each === current ? turn : 0}
-                checked={each === current}
-                label={`${texts['play.fit.piece']} ${each.piece}`}
-                layoutOf={layoutOf}
-                onPress={() => choose(each.piece)}
-              />
-            ))}
+            {tray.map((each) => {
+              const rotation = each === current ? turn : 0;
+              const label = `${texts['play.fit.piece']} ${each.piece}`;
+              return (
+                <TrayPiece
+                  key={each.piece}
+                  piece={each}
+                  turn={rotation}
+                  checked={each === current}
+                  away={drag.dragged === each.piece}
+                  label={label}
+                  layoutOf={layoutOf}
+                  onPress={() => choose(each.piece)}
+                  drag={drag.handlersOf(each.piece, {
+                    copy: (cellSize) => {
+                      const layout = layoutOf(cellSize);
+                      const cells = each.turns[rotation] ?? [];
+                      return {
+                        corner: frameOf(layout, cells).origin,
+                        view: (
+                          <PieceDrawing
+                            piece={each.piece}
+                            cells={cells}
+                            layout={layout}
+                            unit={layoutOf(1)}
+                            label={label}
+                          />
+                        ),
+                      };
+                    },
+                    cells: each.turns[rotation] ?? [],
+                    anchor: anchorAt(rotation),
+                    intentAt: (at) => ({ kind: 'place', piece: each.piece, rotation, at }),
+                  })}
+                />
+              );
+            })}
           </View>
         </View>
       </WoodTray>
-    </>
+    </DragLayer>
   );
 }
 
@@ -205,20 +254,26 @@ function hintOf<TCoord>(
 // The drawing marks the origin of the piece. The layout of the figure gives the center (0, 0)
 // to the origin (decision 17), so the drawing finds the origin without a coordinate.
 // The drawing is decoration and takes no press: the label names the piece.
+// The piece is also the source of a drag (#291): `drag` takes the gesture, and a dragged piece
+// leaves a faint mark in its place (`away`).
 function TrayPiece<TCoord>({
   piece,
   turn,
   checked,
+  away,
   label,
   layoutOf,
   onPress,
+  drag,
 }: {
   readonly piece: FitTrayPiece<TCoord>;
   readonly turn: number;
   readonly checked: boolean;
+  readonly away: boolean;
   readonly label: string;
   readonly layoutOf: (size: number) => BoardLayout<TCoord>;
   readonly onPress: () => void;
+  readonly drag: DragHandlers;
 }) {
   const cells = piece.turns[turn] ?? [];
   const unit = layoutOf(1);
@@ -229,30 +284,63 @@ function TrayPiece<TCoord>({
     PREVIEW / heightOf(cells, unit),
   );
   return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={label}
-      accessibilityState={{ checked }}
-      onPress={onPress}
-      style={[styles.face, checked && styles.chosen]}
-    >
-      <View
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <BoardView
-          cells={cells.map((at) => {
-            const center = unit.centerOf(at);
-            const anchor = center.x === 0 && center.y === 0;
-            return [at, { piece: piece.piece, anchor }] as const;
-          })}
-          layout={layoutOf(size)}
-          renderer={PREVIEW_RENDERER}
-          label={label}
-        />
-      </View>
-    </Pressable>
+    <DragSource {...drag}>
+      {(endsDrag) => (
+        <Pressable
+          accessibilityRole="radio"
+          accessibilityLabel={label}
+          accessibilityState={{ checked }}
+          onPress={() => {
+            if (!endsDrag()) onPress();
+          }}
+          style={[styles.face, checked && styles.chosen]}
+        >
+          <View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={away && styles.away}
+          >
+            <PieceDrawing
+              piece={piece.piece}
+              cells={cells}
+              layout={layoutOf(size)}
+              unit={unit}
+              label={label}
+            />
+          </View>
+        </Pressable>
+      )}
+    </DragSource>
+  );
+}
+
+// The drawing of the piece `piece` over `cells` in `layout`: in the tray and in the copy of a drag.
+// It marks the origin of the piece, which the layout `unit` of size 1 puts on the center (0, 0).
+function PieceDrawing<TCoord>({
+  piece,
+  cells,
+  layout,
+  unit,
+  label,
+}: {
+  readonly piece: string;
+  readonly cells: readonly TCoord[];
+  readonly layout: BoardLayout<TCoord>;
+  readonly unit: BoardLayout<TCoord>;
+  readonly label: string;
+}) {
+  return (
+    <BoardView
+      cells={cells.map((at) => {
+        const center = unit.centerOf(at);
+        const anchor = center.x === 0 && center.y === 0;
+        return [at, { piece, anchor }] as const;
+      })}
+      layout={layout}
+      renderer={PREVIEW_RENDERER}
+      label={label}
+    />
   );
 }
 
@@ -324,4 +412,6 @@ const styles = StyleSheet.create({
     borderColor: palette.ink,
     transform: [{ translateY: -lip.sm }],
   },
+  // The dragged piece leaves a faint mark in its place of the tray.
+  away: { opacity: 0.25 },
 });

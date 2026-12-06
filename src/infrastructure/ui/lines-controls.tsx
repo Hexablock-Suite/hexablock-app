@@ -1,20 +1,15 @@
-import { useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LinesIntent } from '../../adapters/lines-move-mapper';
 import type { LinesCellView, LinesPayloadView } from '../../adapters/lines-state-mapper';
 import { fittedCellSize } from '../../adapters/board/board-fit';
-import {
-  cellBoxOf,
-  frameOf,
-  type BoardLayout,
-  type ScreenPoint,
-} from '../../adapters/board/board-layout';
-import { BoardView, type BoardTarget } from '../board/board-view';
+import { cellBoxOf, frameOf, type BoardLayout } from '../../adapters/board/board-layout';
+import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { LinesStone } from '../board/lines-cell-renderer';
 import type { MoveControls, MoveControlsProps } from './move-controls';
-import { DragLayer, DragSource } from './piece-drag';
+import { DragLayer, DragSource, usePieceDrag } from './piece-drag';
 import { lip, palette, radius, display, space } from './theme';
 import { WoodTray } from './wood';
 
@@ -39,61 +34,51 @@ const PREVIEW_RENDERER: CellRenderer<string> = {
 // the piece, at the cell size of the board, follows the pointer, with the origin of the piece
 // on the point. A release on a space sends the same intent as a press on that space, so the
 // rules decide it. A release anywhere else sends nothing. The drag gives no preview.
+// `usePieceDrag()` of `piece-drag.tsx` keeps the drag, as for the Fit pieces and the Sort stacks.
+// `origin` is the origin cell of the figure, the anchor of a dragged piece: the space of a press
+// takes it. On triangles a release over a space that points the other way plays on the neighbor
+// that the preview shows, so the move plays where the player sees it.
 export class LinesControls<TCoord> implements MoveControls<
   TCoord,
   LinesCellView,
   LinesPayloadView<TCoord>,
   LinesIntent<TCoord>
 > {
+  constructor(private readonly origin: TCoord) {}
+
   render(props: LinesProps<TCoord>) {
-    return <LinesPlay {...props} />;
+    return <LinesPlay {...props} origin={this.origin} />;
   }
 }
 
-function LinesPlay<TCoord>({ model, texts, layoutOf, play, board }: LinesProps<TCoord>) {
+function LinesPlay<TCoord>({
+  model,
+  texts,
+  layoutOf,
+  play,
+  preview,
+  board,
+  origin,
+}: LinesProps<TCoord> & { readonly origin: TCoord }) {
   const [choice, choose] = useState<{ tray: LinesPayloadView<TCoord>['tray']; index: number }>();
   const tray = model.payload?.tray;
   // The presenter keeps the tray on rejection and replaces it on success.
   const selected = choice?.tray === tray ? choice?.index : undefined;
-  const target = useRef<BoardTarget<TCoord>>(null);
-  const [point] = useState(() => new Animated.ValueXY());
-  // The tray at the start of the drag. A ref, so a release reads it with no wait for a render.
-  const held = useRef<LinesPayloadView<TCoord>['tray']>(undefined);
-  // The dragged piece, with the tray that holds it and the cell size of the board.
-  const [lifted, setLifted] = useState<{
-    tray: LinesPayloadView<TCoord>['tray'];
-    index: number;
-    size: number;
-  }>();
-  // A drag of a tray that the presenter replaced shows no copy and plays nothing.
-  const dragged = lifted !== undefined && lifted.tray === tray ? lifted : undefined;
-  const lift = (index: number, at: ScreenPoint) => {
-    const size = target.current?.cellSize;
-    if (tray === undefined || size === undefined) return;
-    point.setValue(at);
-    held.current = tray;
-    setLifted({ tray, index, size });
-  };
-  const drop = (index: number, at: ScreenPoint | undefined) => {
-    setLifted(undefined);
-    // The index names a piece of the tray that the drag started on.
-    if (at === undefined || held.current !== tray) return;
-    target.current?.coordUnder(at, (space) => {
-      if (space !== undefined) play({ position: index, at: space });
-    });
-  };
+  // The index of a drag names a piece of the tray that the drag started on.
+  const drag = usePieceDrag<TCoord, LinesIntent<TCoord>>(tray, play, preview);
   return (
     <DragLayer
-      point={point}
-      copy={
-        dragged === undefined
-          ? undefined
-          : copyOf(dragged.tray[dragged.index], layoutOf(dragged.size), texts['play.lines.piece'])
-      }
+      point={drag.point}
+      copy={drag.copy}
+      previewing={drag.preview !== undefined && drag.preview.spaces.length > 0}
     >
-      {board((at) => {
-        if (selected !== undefined) play({ position: selected, at });
-      }, target)}
+      {board(
+        (at) => {
+          if (selected !== undefined) play({ position: selected, at });
+        },
+        drag.target,
+        drag.preview,
+      )}
       {tray === undefined ? null : (
         <WoodTray>
           <Text accessibilityLiveRegion="polite" style={styles.hint}>
@@ -119,9 +104,13 @@ function LinesPlay<TCoord>({ model, texts, layoutOf, play, board }: LinesProps<T
               return (
                 <DragSource
                   key={label}
-                  onLift={(at) => lift(index, at)}
-                  onMove={(at) => point.setValue(at)}
-                  onDrop={(at) => drop(index, at)}
+                  {...drag.handlersOf(label, {
+                    copy: (cellSize) =>
+                      copyOf(piece, layoutOf(cellSize), texts['play.lines.piece']),
+                    cells: piece.cells,
+                    anchor: origin,
+                    intentAt: (at) => ({ position: index, at }),
+                  })}
                 >
                   {(endsDrag) => (
                     <Pressable
@@ -137,7 +126,7 @@ function LinesPlay<TCoord>({ model, texts, layoutOf, play, board }: LinesProps<T
                         pointerEvents="none"
                         accessibilityElementsHidden
                         importantForAccessibility="no-hide-descendants"
-                        style={dragged?.index === index && styles.away}
+                        style={drag.dragged === label && styles.away}
                       >
                         <PieceBoard piece={piece} layout={layoutOf(size)} label={label} />
                       </View>

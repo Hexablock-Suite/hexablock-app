@@ -98,6 +98,7 @@ import { LoadSettings } from '../application/settings/load-settings';
 import { UpdateSettings } from '../application/settings/update-settings';
 import { UndoMove, type UndoMoveRequest } from '../application/game/undo-move';
 import { PauseGame, type PauseGameRequest } from '../application/game/pause-game';
+import { PreviewMove, type PreviewMoveRequest } from '../application/game/preview-move';
 import { ReadPlayTime, type ReadPlayTimeRequest } from '../application/game/read-play-time';
 import { ResumeGame, type ResumeGameRequest } from '../application/game/resume-game';
 import type { UseCase } from '../application/use-case';
@@ -129,6 +130,7 @@ import type { WorldLook } from './ui/theme';
 // and inside its aspects, so a presenter never sees a concrete use case.
 // `pauseGame` and `resumeGame` pause and resume the running game for the pause sign (#295).
 // `readPlayTime` gives the time of play of the running game for the clock of the screen (#685).
+// `previewMove` asks whether the running game would accept a move, for the drag preview (#291).
 // `TView` is the variant data of the response (decision 29).
 // `saveProgress()` gives the `SaveProgress` of the game. It records a result with the progress
 // model of the played copy of the running game (#180, #523). Each call gives the same use case.
@@ -145,6 +147,7 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
   readonly pauseGame: UseCase<PauseGameRequest, void>;
   readonly resumeGame: UseCase<ResumeGameRequest, void>;
   readonly readPlayTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>;
+  readonly previewMove: UseCase<PreviewMoveRequest<TMove>, boolean>;
   saveProgress(): UseCase<GameResult, void>;
   readonly savedGame?: SavedGameKeeper;
   readonly findSavedGame?: UseCase<FindSavedGameRequest, FoundSavedGame>;
@@ -202,8 +205,8 @@ interface AccountUseCases {
 // Each variant factory of a registry takes the `GeometryFactory` of its figure, so the choice
 // of the figure changes only that argument (APP-FR-16). The hexagon is the default figure.
 // The root builds one `StartGame` for each registered game, with one `ApplyMove`, one `UndoMove`
-// and one `RedoMove` (#178), one `PauseGame` and one `ResumeGame` (#295), and one `ReadPlayTime`
-// (#685), over one
+// and one `RedoMove` (#178), one `PauseGame` and one `ResumeGame` (#295), one `ReadPlayTime`
+// (#685) and one `PreviewMove` (#291), over one
 // `InMemoryGameRepository`. `StartGame` takes
 // the `GameFactories` port, which `LevelGameFactories`
 // implements over the level repository and the level variant of the game. So one `StartGame`
@@ -559,7 +562,8 @@ export class CompositionRoot implements ScreenServices {
   // so two sessions of one game on one figure share its running game. It also takes the state
   // mapper and the move mapper (#405) of the registry entry. The session also holds the screen
   // parts of the registry entry. The `GamePresenter` also takes `PauseGame` and `ResumeGame` of
-  // the game for the pause sign (#295), and `ReadPlayTime` for the clock of the screen (#685). Its `ResultPresenter` hears the end of each game of the
+  // the game for the pause sign (#295), `ReadPlayTime` for the clock of the screen (#685) and
+  // `PreviewMove` for the preview of a dragged piece (#291). Its `ResultPresenter` hears the end of each game of the
   // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). A game with no levels
   // keeps one high score, so its `GamePresenter` also reads it through the one `LoadProgress` of
   // the root for the best score of the score sign (#678). A root with no local store reads none.
@@ -567,7 +571,16 @@ export class CompositionRoot implements ScreenServices {
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
     const { screen, hasLevels } = this.registry(figure).gameOf(gameId);
     const game = this.gameUseCases(gameId, figure);
-    const { startGame, applyMove, undoMove, redoMove, pauseGame, resumeGame, readPlayTime } = game;
+    const {
+      startGame,
+      applyMove,
+      undoMove,
+      redoMove,
+      pauseGame,
+      resumeGame,
+      readPlayTime,
+      previewMove,
+    } = game;
     const savedGame = savedGameUseCasesOf(game);
     const result = new ResultPresenter(this.finishGame(gameId, figure, game), this.texts);
     return {
@@ -586,6 +599,7 @@ export class CompositionRoot implements ScreenServices {
           ? undefined
           : { loadProgress: this.progressLoad, gameId },
         readPlayTime,
+        previewMove,
       ),
       result,
       renderer: screen.renderer,
@@ -845,6 +859,7 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
     pauseGame: decorate(new PauseGame(games), 'PauseGame'),
     resumeGame: decorate(new ResumeGame(games), 'ResumeGame'),
     readPlayTime: decorate(new ReadPlayTime(games), 'ReadPlayTime'),
+    previewMove: decorate(new PreviewMove(games), 'PreviewMove'),
     saveProgress: () => {
       if (saveProgress === undefined) {
         throw new RangeError('The root has no local store, so it saves no progress.');

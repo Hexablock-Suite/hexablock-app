@@ -118,6 +118,75 @@ export function coordAt<TCoord>(
   return nearest.coord;
 }
 
+// The spaces of `coords` that a part covers when its cell `anchor` goes on the space `at` (issue
+// #291): the space under the center of each cell of `cells`, the cells of the part around its
+// origin, moved by the step from the center of `anchor` to the center of `at`. A cell over no
+// space gives no space. It reads only the layout, so the preview of a drag serves every figure
+// with no branch on it. `at` must take the anchor (`placesNear()`), so the step moves each cell
+// onto a cell of the same shape.
+export function coveredBy<TCoord>(
+  layout: BoardLayout<TCoord>,
+  coords: readonly TCoord[],
+  at: TCoord,
+  cells: readonly TCoord[],
+  anchor: TCoord,
+): TCoord[] {
+  const to = layout.centerOf(at);
+  const from = layout.centerOf(anchor);
+  return cells.flatMap((cell) => {
+    const center = layout.centerOf(cell);
+    const space = coordAt(layout, coords, {
+      x: center.x + to.x - from.x,
+      y: center.y + to.y - from.y,
+    });
+    return space === undefined ? [] : [space];
+  });
+}
+
+// How far from the center of a space the center of a neighbor lies, at most, in cell sizes. Two
+// spaces that share a side have their inner circles touch, so their centers lie one cell size
+// apart on every figure; the margin keeps a rounding error inside.
+const NEIGHBOR_REACH = 1.25;
+
+// The spaces of `coords` that can take the cell `anchor` of a dragged part whose anchor is on the
+// point `at` of the board, the nearest to the point first (issue #291). A space takes the anchor
+// when its outline is the outline of the anchor, so the step from one to the other moves every
+// cell of the part onto a cell of the same shape. On hexagons and squares every space takes it:
+// the answer is the space under the point. On triangles only the spaces that point the way of the
+// anchor take it, so a point over a space that points the other way gives the neighbors of that
+// space that take the anchor, and the preview of the drag asks the rules about each one in turn.
+// A point on no space gives no space. It reads only the layout, so it names no figure.
+export function placesNear<TCoord>(
+  layout: BoardLayout<TCoord>,
+  coords: readonly TCoord[],
+  at: ScreenPoint,
+  anchor: TCoord,
+): TCoord[] {
+  const under = coordAt(layout, coords, at);
+  if (under === undefined) return [];
+  const shape = layout.outlineOf(anchor);
+  const takes = (space: TCoord) => sameOutline(layout.outlineOf(space), shape);
+  if (takes(under)) return [under];
+  const center = layout.centerOf(under);
+  const reach = layout.cellSize() * NEIGHBOR_REACH;
+  const distance = (from: ScreenPoint, to: ScreenPoint) => Math.hypot(to.x - from.x, to.y - from.y);
+  return coords
+    .filter((space) => space !== under && takes(space))
+    .filter((space) => distance(layout.centerOf(space), center) <= reach)
+    .sort((a, b) => distance(layout.centerOf(a), at) - distance(layout.centerOf(b), at));
+}
+
+// True when two outlines have the same corners, in the same order, up to a rounding error.
+function sameOutline(one: readonly ScreenPoint[], other: readonly ScreenPoint[]): boolean {
+  return (
+    one.length === other.length &&
+    one.every(({ x, y }, index) => {
+      const corner = other[index];
+      return Math.abs(corner.x - x) < 1e-6 && Math.abs(corner.y - y) < 1e-6;
+    })
+  );
+}
+
 // True when `point` is inside the convex polygon of `corners`, clockwise on the screen,
 // or on one of its sides. So the point is never on the left of a side.
 function isInside(corners: readonly ScreenPoint[], point: ScreenPoint): boolean {

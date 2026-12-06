@@ -4,7 +4,8 @@ import { Resolution } from './resolution';
 // Strategy (D1): the rules of one variant. `GameEngine` depends only on this interface.
 // It declares only the members that a caller needs (ISP, classes.md decision 21, issue #413).
 // `GameEngine` calls `playTurn()`. `validMoves()` stays, because the rules define
-// the valid moves (statement §3.1, classes.md decision 33).
+// the valid moves (statement §3.1, classes.md decision 33). `GameEngine.accepts()` calls
+// `accepts()`, which asks about one move and plays nothing, for the preview of a drag (#291).
 // `playTurn()` returns a `Resolution`, which holds no state: the caller reads
 // the state that it gave. The rules read a state through its photo (`snapshot()`) and through
 // its queries with business names, and they change it only through its business methods.
@@ -13,6 +14,8 @@ export interface IGameRules<TMove, TState> {
   // The valid moves, one at a time, as a lazy sequence (classes.md decision 33).
   validMoves(state: TState): Iterable<TMove>;
   playTurn(state: TState, move: TMove): Resolution;
+  // Whether `playTurn()` would accept `move` on `state`. It changes neither the state nor a clock.
+  accepts(state: TState, move: TMove): boolean;
 }
 
 // Template Method (D13, classes.md decision 21). `playTurn()` fixes the order of the turn.
@@ -27,6 +30,12 @@ export abstract class BaseGameRules<TMove, TState> implements IGameRules<TMove, 
     // A move that `resolve()` rejects ends no game, so `evaluate()` does not run.
     if (!resolution.wasAccepted()) return resolution;
     return resolution.evaluated(this.evaluate(next));
+  }
+
+  // The question of `playTurn()` with no turn: the first step, `isValid()`, which only reads the
+  // state. No variant rejects a move in `resolve()`, so the answer is the answer of the turn.
+  accepts(state: TState, move: TMove): boolean {
+    return this.isValid(state, move);
   }
 
   // The end condition «no valid move» of Lines, Sort and Merge (classes.md decision 33).

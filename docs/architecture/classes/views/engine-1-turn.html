@@ -80,16 +80,16 @@
           parts: the BoardState, the Board of the state and the timer of a timed game. The root
           joins the state and the timer, an ITimed, with a filled diamond. BoardState declares no
           board member: each variant state keeps its Board, and the Hexa Lines view draws that use.
-          The reference box of ITimed names view 3. IGameRules declares only validMoves() and
-          playTurn() (decision 21). The optional history, an IUndoable that declares the five
-          members the root calls (decision 27), and the optional timer stay inside: the root answers
-          for them with undo(), redo(), canUndo(), canRedo(), offersUndo() and elapsedTime().
-          BoardState is a part of GameEngine: its own GameStateId is its identity, it keeps the
-          MatchId of its game, its fields are private, and it changes in place only through its
-          business methods. Its snapshot() creates a BoardSnapshot, the immutable photo of the
-          Memento pattern: GameEngine.snapshot() returns it, IScoringPolicy reads two of them as
-          SnapshotOf of its TState, the photo type that snapshot() gives, and the history keeps them
-          for the undo. BoardSnapshot is abstract and its fields are private: a reader asks
+          The reference box of ITimed names view 3. IGameRules declares validMoves(), playTurn()
+          and, since #291, accepts() (decision 21). The optional history, an IUndoable that declares
+          the five members the root calls (decision 27), and the optional timer stay inside: the
+          root answers for them with undo(), redo(), canUndo(), canRedo(), offersUndo() and
+          elapsedTime(). BoardState is a part of GameEngine: its own GameStateId is its identity, it
+          keeps the MatchId of its game, its fields are private, and it changes in place only
+          through its business methods. Its snapshot() creates a BoardSnapshot, the immutable photo
+          of the Memento pattern: GameEngine.snapshot() returns it, IScoringPolicy reads two of them
+          as SnapshotOf of its TState, the photo type that snapshot() gives, and the history keeps
+          them for the undo. BoardSnapshot is abstract and its fields are private: a reader asks
           isPhotoOf(), belongsTo(), boardCopy() and scoreSoFar(), and each variant photo implements
           view(). Resolution is a value object: it holds no state, its two fields are private, a
           reader asks wasAccepted(), endsTheGame(), phaseAfter() and leadsTo(), and equals()
@@ -732,10 +732,10 @@
           + takeEvents(): readonly GameEvent[]
         </text>
         <text x="396" y="494" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + pause(): void
+          + accepts(move: TMove): boolean
         </text>
         <text x="396" y="508" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + resume(): void
+          + pause(), resume(): void
         </text>
         <text x="396" y="522" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + snapshot(): SnapshotOf&lt;TState&gt;
@@ -788,7 +788,7 @@
           x="52"
           y="200"
           width="280"
-          height="104"
+          height="120"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -825,6 +825,9 @@
         </text>
         <text x="84" y="296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Resolution
+        </text>
+        <text x="68" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + accepts(state: TState, move: TMove): boolean
         </text>
         <!-- Class: IScoringPolicy (interface) -->
         <rect
@@ -1667,6 +1670,7 @@
           >
             start() runs in any phase. tryPlay(), undo() and redo() run only while
             currentPhase().canPlay() is true, and undo() and redo() need a move in the history.
+            accepts() only asks the rules (#291).
           </text>
           <text
             x="24"
