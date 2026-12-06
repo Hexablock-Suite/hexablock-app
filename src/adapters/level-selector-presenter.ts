@@ -25,6 +25,8 @@ export interface LevelChoice {
   // The stars of a completed level as one text, for example «Estrellas 2».
   // It exists only for a completed level.
   readonly stars?: string;
+  // The number of those stars, which the level tile draws (#679). It exists only with `stars`.
+  readonly starCount?: number;
   // The label of the button that opens the leaderboard of the level (#47).
   // It exists only for a level that `ListLevels` says offers its leaderboard (LEA-05).
   readonly leaderboard?: string;
@@ -171,6 +173,7 @@ export class LevelSelectorPresenter {
       : {
           ...choice,
           stars: `${this.texts['levels.stars']} ${valueOf(summary.stars)}`,
+          starCount: valueOf(summary.stars),
           ...board,
         };
   }

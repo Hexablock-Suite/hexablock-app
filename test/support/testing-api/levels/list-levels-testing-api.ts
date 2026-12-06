@@ -176,6 +176,25 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
     return this;
   }
 
+  // The sum of the kept stars of each answer, in call order (#679).
+  thenTheStarSumsAre(...sums: number[]): this {
+    expect(
+      this.results().map((result) =>
+        result.ok ? delivered(result.value.stars) : result.error.code,
+      ),
+    ).toEqual(sums);
+    return this;
+  }
+
+  thenTheCompletedCountsAre(...counts: number[]): this {
+    expect(
+      this.results().map((result) =>
+        result.ok ? delivered(result.value.completed) : result.error.code,
+      ),
+    ).toEqual(counts);
+    return this;
+  }
+
   thenTheAnswersAre(...answers: Result<LevelList>[]): this {
     expect(this.results()).toEqual(answers);
     return this;

@@ -1,6 +1,8 @@
 // The design tokens of the screens (#169). They copy the tokens of the team prototype,
 // https://prototipo-hexablock.vercel.app/: a scene of sky, hills and grass, wood signs
 // and sun-yellow buttons with a lip below them.
+// Since #679 they also hold the colors of the stars, of the stone path of the map and of the
+// locked tiles, and the durations and the curves of the motion.
 
 export const palette = {
   sky: '#9AD0F0',
@@ -22,6 +24,16 @@ export const palette = {
   ribbonDeep: '#B03A24',
   white: '#FFFFFF',
   shade: 'rgba(0, 0, 0, 0.22)',
+  // The header pill inside a sign and the stones of the path of the map (#679).
+  panelTan: '#DCCBBE',
+  // The counter that floats on the scene, as the total of stars of the map (#679).
+  glass: 'rgba(46, 68, 88, 0.7)',
+  // A won star and a star still to win (#679).
+  starOn: '#FFC93C',
+  starOff: '#A9A6AD',
+  // A level tile that is still locked (#679).
+  disabled: '#D8D0CB',
+  disabledInk: '#5E534D',
   // The veil behind a prompt over the game screen (#177).
   scrim: 'rgba(43, 37, 34, 0.6)',
   // The second light zone at the top of a piece, and the shine of a button (#678).
@@ -50,6 +62,18 @@ export const pieceColors = {
 export interface WorldTone {
   readonly tone: string;
   readonly wash: string;
+}
+
+// The kind of the animated landmark of a world on the map (#679). `landmarks.tsx` draws each one.
+export type LandmarkKind = 'train' | 'hive' | 'towers' | 'fountain';
+
+// How one game looks on the map and on its game screen (#298, #679): its world colors, the
+// landmark of its world, and the share of free spaces of its board below which Hexi turns
+// nervous. A game whose board fills up on the way to a victory, as Fit, has no such share.
+// The share only changes the face of the mascot: no rule of the game reads it.
+export interface WorldLook extends WorldTone {
+  readonly landmark: LandmarkKind;
+  readonly nervousBelow?: number;
 }
 
 // The world colors of the prototype, in the order of the registry: orange, green, pink, blue.
@@ -102,6 +126,17 @@ export const shadow = {
   soft: '0 8px 14px rgba(0, 0, 0, 0.14)',
 } as const;
 
+// The durations of the motion tokens of the prototype, in milliseconds (#679).
+export const duration = { tap: 90, fast: 160, base: 280, sign: 560, slow: 900 } as const;
+
+// The cubic curves of the motion tokens (#679): what enters bounces, what leaves speeds up.
+// `motion.ts` turns them into the easing functions of the animation library.
+export const curve = {
+  bounce: [0.34, 1.56, 0.64, 1],
+  out: [0.22, 1, 0.36, 1],
+  in: [0.55, 0, 1, 0.45],
+} as const;
+
 // The one face of the app, as in the team prototype (#678): Young Serif, bundled in
 // `assets/fonts/` under the SIL Open Font License (docs/ASSETS.md). `CompositionRootProvider`
 // loads it with `expo-font` under this family name before the first screen.
@@ -116,6 +151,14 @@ export const display = {
   fontWeight: '400',
   fontVariant: ['lining-nums'],
 } as const;
+
+// The line height of a text of `size` points in Young Serif: the ascent and the descent of the face,
+// 1046 and 366 units of its 1000, so 1.412 times the size, rounded up (#679). A shorter line cuts
+// the top of the figures on iOS, and on the web inside a text of one line, which hides what
+// overflows. A text that changes in place, as the score, takes this height.
+export function lineFor(size: number): number {
+  return Math.ceil(size * 1.412);
+}
 
 // The face of a Merge tile and the color of its number (#177).
 export interface TileTone {

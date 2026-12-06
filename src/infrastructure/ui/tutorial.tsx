@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import type { TutorialModel } from '../../adapters/home-presenter';
+import { Signboard } from './signboard';
 import { palette, display, space } from './theme';
-import { LipButton, WoodSign } from './wood';
+import { LipButton } from './wood';
 
 // The how-to-play tutorial of one game (#187): a wood sign with the title, the name of the game
 // and one step at a time, with the number of the step. «Next» shows the next step, and on the
@@ -12,6 +13,8 @@ import { LipButton, WoodSign } from './wood';
 // so the app keeps no «seen» state. Every text comes from the `TutorialModel` of the game.
 // `TutorialOverlay` shows the sign over a veil, as the map opens it. The pause sign shows the
 // sign inside its own modal (#295), so the system never holds two modals at once.
+// Since #679 it is the wood sign of the prototype with its arched title, and «skip» is its close
+// button at the top right.
 export function TutorialSign({
   tutorial,
   onClose,
@@ -22,11 +25,13 @@ export function TutorialSign({
   const [step, setStep] = useState(0);
   const last = step >= tutorial.steps.length - 1;
   return (
-    <WoodSign style={styles.sign}>
+    <Signboard
+      title={tutorial.title}
+      titleWidth={260}
+      close={{ label: tutorial.skip, onPress: onClose }}
+      style={styles.sign}
+    >
       <View accessibilityViewIsModal style={styles.content}>
-        <Text accessibilityRole="header" style={styles.title}>
-          {tutorial.title}
-        </Text>
         <Text style={styles.game}>{tutorial.game}</Text>
         <Text style={styles.count}>
           {step + 1} / {tutorial.steps.length}
@@ -39,9 +44,8 @@ export function TutorialSign({
           look="sun"
           onPress={last ? onClose : () => setStep(step + 1)}
         />
-        {last ? null : <LipButton label={tutorial.skip} look="panel" onPress={onClose} />}
       </View>
-    </WoodSign>
+    </Signboard>
   );
 }
 
@@ -73,18 +77,12 @@ const styles = StyleSheet.create({
   },
   sign: {
     width: '100%',
-    maxWidth: 360,
+    maxWidth: 380,
   },
   content: {
     alignItems: 'center',
+    alignSelf: 'stretch',
     gap: space.md,
-    paddingVertical: space.md,
-  },
-  title: {
-    color: palette.ink,
-    ...display,
-    fontSize: 26,
-    textAlign: 'center',
   },
   game: {
     color: palette.inkMuted,

@@ -121,7 +121,7 @@ import { AudioManager } from './sound/audio-manager';
 import type { SoundPlayer } from './sound/sound-player';
 import { SystemClock } from './system-clock';
 import type { GameSession, ScreenServices } from './ui/screen-services';
-import type { WorldTone } from './ui/theme';
+import type { WorldLook } from './ui/theme';
 
 // The game use cases of one game. Each one is behind the `UseCase` input port (decision 9)
 // and inside its aspects, so a presenter never sees a concrete use case.
@@ -501,6 +501,8 @@ export class CompositionRoot implements ScreenServices {
   // home screen still opens and the map shows no record.
   // It also holds the settings in use and `UpdateSettings` for the controls of the settings:
   // the language (#163) and the sound (#50).
+  // With a local store it also holds the one `ListLevels` of the root and the figure, so the map
+  // shows the levels and the stars of each world (#679).
   homePresenter(figure: TopologyId = TopologyId.hex): HomePresenter {
     return new HomePresenter(
       this.registry(figure).gameIds(),
@@ -510,6 +512,7 @@ export class CompositionRoot implements ScreenServices {
       this.settingsUseCases === undefined
         ? undefined
         : { settings: this.settings, updateSettings: this.settingsUseCases.update },
+      this.levelList === undefined ? undefined : { listLevels: this.levelList, figure },
     );
   }
 
@@ -521,7 +524,7 @@ export class CompositionRoot implements ScreenServices {
 
   // The world colors of the game `gameId` on the board figure `figure` (#298), from its entry.
   // An id that the registry of the figure does not hold throws a RangeError.
-  gameTone(figure: TopologyId, gameId: GameId): WorldTone {
+  gameTone(figure: TopologyId, gameId: GameId): WorldLook {
     return this.registry(figure).gameOf(gameId).tone;
   }
 
@@ -619,8 +622,9 @@ export class CompositionRoot implements ScreenServices {
 
   // `FinishGame` of the game `gameId` on the board figure `figure`, through `decorate()` (#518).
   // It saves through `saveProgress()` of the game, lists the levels through `listLevels()` and
-  // syncs through the one decorated `SyncProgress`. The registry entry says whether the game has
-  // levels. A root with no local store throws its RangeError from `saveProgress()` and
+  // syncs through the one decorated `SyncProgress`. It reads the high score of the result sign
+  // through the one `LoadProgress` of the root (#679). The registry entry says whether the game
+  // has levels. A root with no local store throws its RangeError from `saveProgress()` and
   // `listLevels()` at each call, so `FinishGame` answers `save-failed` and `list-failed`.
   private finishGame(
     gameId: GameId,
@@ -642,6 +646,7 @@ export class CompositionRoot implements ScreenServices {
         listLevels,
         this.sync,
         savedGame,
+        this.progressLoad,
       ),
       'FinishGame',
     );

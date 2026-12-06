@@ -194,6 +194,12 @@ function latticeCellOf(at: TriangleCoord): TriangleCoord {
   return triangle(Math.floor((col - row) / 2), row);
 }
 
+// The shares of free spaces below which Hexi turns nervous on each game (#679, decision of the
+// team prototype). They change the face of the mascot only.
+const LINES_NERVOUS = 0.25;
+const SORT_NERVOUS = 3.5 / 19;
+const MERGE_NERVOUS = 2.5 / 19;
+
 // The games of the registry of the board figure `figure`, in the order of the game selector.
 // This module is the only one that names a variant factory. The composition root calls it,
 // and `route-ids.ts` calls it for the pages of the web export (#411).
@@ -216,6 +222,10 @@ function latticeCellOf(at: TriangleCoord): TriangleCoord {
 // Each entry declares the world colors of its game on the map (#298): orange for Lines,
 // green for Fit, pink for Sort and blue for Merge, the colors of the team prototype.
 // So a game keeps its color on every figure, whatever the place of its entry.
+// Since #679 each entry also names the landmark of its world (a train, a beehive, towers and a
+// fountain) and the share of free spaces below which Hexi turns nervous, the values of the
+// prototype: a quarter of the Lines board, 3 spaces of the 19 of Sort and 2 of the 19 of Merge. Fit
+// fills its board on the way to a victory, so it has none.
 // The screen parts of each entry also name the scene of its game (#678): the desert sunset for
 // Lines, the mint field with a beehive for Fit, the pink city for Sort and the pale blue sky for
 // Merge, as in the team prototype.
@@ -236,7 +246,7 @@ export function registeredGames<TCoord>(
         ),
       ),
       linesScreen(figure),
-      worldTone(0),
+      { ...worldTone(0), landmark: 'train', nervousBelow: LINES_NERVOUS },
       undefined,
       undefined,
       new LinesMoveCodec(geometry),
@@ -250,7 +260,7 @@ export function registeredGames<TCoord>(
         clock,
       ),
       sortScreen(figure),
-      worldTone(2),
+      { ...worldTone(2), landmark: 'towers', nervousBelow: SORT_NERVOUS },
       sortLevelVariant(geometry, clock, new SortSectionReader()),
       undefined,
       new SortMoveCodec(geometry),
@@ -269,7 +279,7 @@ export function mergeOn<TCoord>(figure: BoardFigure<TCoord>, board: RegionSize):
     GameId.of('hexa-merge'),
     new MergeFactory(figure.geometry, MergeSettings.of(board, MERGE_TARGET)),
     mergeScreen(figure, ways),
-    worldTone(3),
+    { ...worldTone(3), landmark: 'fountain', nervousBelow: MERGE_NERVOUS },
     undefined,
     MERGE_OFFER,
     new MergeMoveCodec(ways),
@@ -305,7 +315,7 @@ function fitOn<TCoord>(figure: BoardFigure<TCoord>, clock: Clock): RegisteredGam
       GameId.of('hexa-fit'),
       new FitFactory(figure.geometry, fitLevel, clock),
       fitScreen(figure),
-      worldTone(1),
+      { ...worldTone(1), landmark: 'hive' },
       fitLevelVariant(figure.geometry, clock, new FitSectionReader(figure.geometry)),
       undefined,
       new FitMoveCodec(figure.geometry),

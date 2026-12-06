@@ -1,182 +1,177 @@
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { GameChoice, TutorialModel } from '../src/adapters/home-presenter';
-import type { CellShape } from '../src/adapters/board/board-layout';
-import { FigureStone } from '../src/infrastructure/ui/figure-stone';
-import { Scenery } from '../src/infrastructure/ui/scenery';
-import { IconButton } from '../src/infrastructure/ui/icon-button';
-import { TopBar } from '../src/infrastructure/ui/top-bar';
+import { Icon, IconButton } from '../src/infrastructure/ui/icon-button';
+import { SettingsSign } from '../src/infrastructure/ui/settings-sign';
+import { column, display, palette, space } from '../src/infrastructure/ui/theme';
 import { TutorialOverlay } from '../src/infrastructure/ui/tutorial';
-import { column, palette, display, space, type WorldTone } from '../src/infrastructure/ui/theme';
 import {
-  useFigureShapes,
   useGameLevels,
   useGameSelector,
   useGameTones,
-  useHomePresenter,
+  useHomeScreen,
   useRouteFigure,
   type RouteFigure,
 } from '../src/infrastructure/ui/use-home-presenter';
-import { WoodSign } from '../src/infrastructure/ui/wood';
-
-// The longer side of the stone of a world.
-const STONE = 84;
+import { WorldMap } from '../src/infrastructure/ui/world-map';
+import { ZoneSign } from '../src/infrastructure/ui/zone-sign';
 
 // The game selector map, the MVP view of `HomePresenter` (#169). It is its own route after
-// the home screen (S3-11 in #151, a proposal that waits for the team). It shows one world for
-// each game of the registry, in the order of the registry, on a path that climbs from the grass.
-// A tap on a world opens the level selector of a game with levels, Fit and Sort (#173),
-// and the game route of a game with none, Lines and Merge (#170). The button below each world
-// opens the global leaderboard of its game (#47). The «how to play» button of each world opens
-// the tutorial of its game over the map, with no new route (#187). Since #678 the trophy at the
-// top right opens the achievements (#188), where the map of the team prototype has it. The registry entry of each
-// game says whether it has levels, so the map does not branch on the game id.
+// the home screen (S3-11 in #151, a proposal that waits for the team). Since #679 it is the living
+// map of the team prototype: one world for each game of the registry, in the order of the
+// registry, with the animated landmark that its registry entry names, on a path that climbs from
+// the grass. A tap on a world lifts it and opens its zone sign from the bottom: the place, the
+// game, its stars, the ribbon «Tu mejor N» or «Niveles N / M», «Jugar», «¿Cómo jugar?» (#187) and
+// the global leaderboard of the game (#47). «Jugar» opens the level selector of a game with levels,
+// Fit and Sort (#173), and the game route of a game with none, Lines and Merge (#170). The registry
+// entry of each game says whether it has levels, so the map does not branch on the game id.
+// At the top: the back button on the left with the total of stars next to it, and the
+// achievements (#188) and the settings on the right. The settings sign changes the sound, the
+// language and the board figure of the map.
 // The map lists the games of the board figure that its route names, by default the hexagon,
 // and passes the figure on to the game route (#171). A text that names no figure goes home.
 export default function GameSelectorScreen() {
   const figure = useRouteFigure();
+  const [revision, setRevision] = useState(0);
   if (figure === undefined) return <Redirect href="/" />;
-  return <GameSelector key={figure.param} figure={figure} />;
-}
-
-// The map of the games of the board figure `figure`. It renders before the saved progress
-// arrives, and the hook of the map re-renders it with the records (#181, #519).
-// The route gives the map a new key for each figure, so a new figure gets a new presenter.
-function GameSelector({ figure }: { readonly figure: RouteFigure }) {
-  const view = useGameSelector(figure.figure);
-  const { achievements } = useHomePresenter(figure.figure).home();
-  const toneOf = useGameTones(figure.figure);
-  const hasLevels = useGameLevels(figure.figure);
-  const stone = useFigureShapes()(figure.param, STONE);
-  const insets = useSafeAreaInsets();
-  const [tutorial, setTutorial] = useState<TutorialModel | undefined>(undefined);
   return (
-    <View style={styles.screen}>
-      <StatusBar style="dark" />
-      <Scenery />
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xxl },
-        ]}
-      >
-        <TopBar
-          title={view.title}
-          back={{ label: view.back, onPress: () => router.dismissTo('/') }}
-          right={
-            <IconButton
-              icon="trophy"
-              label={achievements}
-              look="panel"
-              size="sm"
-              onPress={() => router.push('/achievements')}
-            />
-          }
-        />
-        <View style={styles.path}>
-          {view.games.map((game, position) => (
-            <World
-              key={game.id}
-              game={game}
-              tone={toneOf(game.id)}
-              shape={stone}
-              figure={figure.param}
-              hasLevels={hasLevels(game.id)}
-              leaderboard={view.leaderboard}
-              position={position}
-              onHowToPlay={setTutorial}
-            />
-          ))}
-        </View>
-      </ScrollView>
-      {tutorial === undefined ? null : (
-        <TutorialOverlay tutorial={tutorial} onClose={() => setTutorial(undefined)} />
-      )}
-    </View>
+    <GameSelector
+      key={`${figure.param}/${revision}`}
+      figure={figure}
+      onSettingsSaved={() => setRevision((count) => count + 1)}
+    />
   );
 }
 
-// One world of the map: the stone of the game and its sign with the name and the place.
-// The sign also shows the saved high score of the game when the device keeps one (#181).
-// The stone has `shape`, the shape of the board figure of the map (#297, APP-FR-16).
-// The stone takes `tone`, the colors that the registry entry of the game declares, so a game
-// keeps its color on every figure (#298).
-// The worlds take turns on the left and on the right side of the path by their place in the
-// list, not by the game. So the path keeps its zig-zag when a figure has no entry for a game.
-// A tap opens the game on the board figure whose text is `figure`: the level selector of a game
-// with levels (#173), or else the game route. The button `leaderboard` below the world opens the
-// global leaderboard of the game (#47). It is not inside the world button, so each button keeps
-// its own name. The button «how to play» below it gives the tutorial of the game to `onHowToPlay`
-// (#187). A game with no tutorial in the catalog shows no such button.
-function World({
-  game,
-  tone,
-  shape,
+// The map of the games of the board figure `figure`. It renders before the saved progress
+// arrives, and the hook of the map re-renders it with the records, the levels and the stars
+// (#181, #519, #679). The route gives the map a new key for each figure and after each saved
+// setting, so a new figure or a new language gets a new presenter.
+function GameSelector({
   figure,
-  hasLevels,
-  leaderboard,
-  position,
-  onHowToPlay,
+  onSettingsSaved,
 }: {
-  readonly game: GameChoice;
-  readonly tone: WorldTone;
-  readonly shape: CellShape;
-  readonly figure: string;
-  readonly hasLevels: boolean;
-  readonly leaderboard: string;
-  readonly position: number;
-  readonly onHowToPlay: (tutorial: TutorialModel) => void;
+  readonly figure: RouteFigure;
+  readonly onSettingsSaved: () => void;
 }) {
-  const { tutorial } = game;
-  const params = { gameId: game.id, figure };
+  const view = useGameSelector(figure.figure);
+  const lookOf = useGameTones(figure.figure);
+  const hasLevels = useGameLevels(figure.figure);
+  const home = useHomeScreen(onSettingsSaved);
+  const insets = useSafeAreaInsets();
+  const [chosen, setChosen] = useState<string | undefined>(undefined);
+  const [tutorial, setTutorial] = useState<TutorialModel | undefined>(undefined);
+  const [settings, setSettings] = useState(false);
+  const zone = view.games.find((game) => game.id === chosen);
+  const open = (game: GameChoice) => {
+    const params = { gameId: game.id, figure: figure.param };
+    router.push(
+      hasLevels(game.id)
+        ? { pathname: '/levels/[gameId]', params }
+        : { pathname: '/game/[gameId]', params },
+    );
+  };
   return (
-    <View testID="world" style={[styles.world, position % 2 === 0 ? styles.left : styles.right]}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() =>
-          router.push(
-            hasLevels
-              ? { pathname: '/levels/[gameId]', params }
-              : { pathname: '/game/[gameId]', params },
-          )
+    <View style={styles.screen}>
+      <StatusBar style="dark" />
+      <WorldMap
+        worlds={view.games.map((game) => ({
+          key: game.id,
+          landmark: lookOf(game.id).landmark,
+          place: game.place,
+          name: game.name,
+          label: `${game.place}, ${game.name}`,
+          ...(game.stars === undefined ? {} : { stars: game.stars }),
+          ...(game.best === undefined ? {} : { best: `${game.best.label} ${game.best.value}` }),
+          selected: game.id === chosen,
+          onPress: () => setChosen(game.id),
+        }))}
+        hud={
+          <View style={[styles.hud, { top: insets.top + space.md }]} pointerEvents="box-none">
+            <View style={styles.hudRow} pointerEvents="box-none">
+              <View style={styles.side}>
+                <IconButton
+                  icon="back"
+                  label={view.back}
+                  look="panel"
+                  size="sm"
+                  onPress={() => router.dismissTo('/')}
+                />
+                <View
+                  accessible
+                  accessibilityLabel={`${view.starsLabel} ${view.totalStars}`}
+                  style={styles.counter}
+                >
+                  <Icon name="star" size={24} color={palette.starOn} />
+                  <Text style={styles.count}>{view.totalStars}</Text>
+                </View>
+              </View>
+              <View style={styles.side}>
+                <IconButton
+                  icon="trophy"
+                  label={home.view.achievements}
+                  look="panel"
+                  size="sm"
+                  onPress={() => router.push('/achievements')}
+                />
+                <IconButton
+                  icon="gear"
+                  label={home.view.settings}
+                  look="panel"
+                  size="sm"
+                  onPress={() => setSettings(true)}
+                />
+              </View>
+            </View>
+          </View>
         }
-        style={styles.worldButton}
       >
-        {({ pressed }) => (
-          <>
-            <FigureStone shape={shape} colors={tone} pressed={pressed} />
-            <WoodSign style={styles.worldSign}>
-              <Text style={styles.name}>{game.name}</Text>
-              <Text style={styles.place}>{game.place}</Text>
-              {game.highScore === undefined ? null : (
-                <Text style={styles.record}>{game.highScore}</Text>
-              )}
-            </WoodSign>
-          </>
+        {zone === undefined ? null : (
+          <View
+            style={[styles.zone, { bottom: Math.max(space.md, insets.bottom) }]}
+            pointerEvents="box-none"
+          >
+            <ZoneSign
+              game={zone}
+              play={view.play}
+              leaderboard={view.leaderboard}
+              close={view.close}
+              starsLabel={view.starsLabel}
+              onPlay={() => open(zone)}
+              {...(zone.tutorial === undefined
+                ? {}
+                : { onHowToPlay: () => setTutorial(zone.tutorial) })}
+              onLeaderboard={() =>
+                router.push({
+                  pathname: '/leaderboard/[gameId]',
+                  params: { gameId: zone.id, figure: figure.param },
+                })
+              }
+              onClose={() => setChosen(undefined)}
+            />
+          </View>
         )}
-      </Pressable>
-      <View style={styles.worldActions}>
-        <IconButton
-          icon="podium"
-          label={leaderboard}
-          look="panel"
-          size="sm"
-          onPress={() => router.push({ pathname: '/leaderboard/[gameId]', params })}
+      </WorldMap>
+      {tutorial === undefined ? null : (
+        <TutorialOverlay tutorial={tutorial} onClose={() => setTutorial(undefined)} />
+      )}
+      {settings ? (
+        <SettingsSign
+          view={home.view}
+          figure={figure.param}
+          onChooseFigure={(id) => {
+            setSettings(false);
+            router.setParams({ figure: id });
+          }}
+          onChooseLanguage={home.chooseLanguage}
+          onChooseSound={home.chooseSound}
+          onClose={() => setSettings(false)}
         />
-        {tutorial === undefined ? null : (
-          <IconButton
-            icon="help"
-            label={tutorial.title}
-            look="panel"
-            size="sm"
-            onPress={() => onHowToPlay(tutorial)}
-          />
-        )}
-      </View>
+      ) : null}
     </View>
   );
 }
@@ -186,62 +181,48 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: palette.sky,
   },
-  // The path of the worlds fills the screen of a phone and stays in the content column
-  // on a wide window, so the worlds keep their zig-zag near the center.
-  content: {
+  // The counter and the buttons stay in the content column on a wide window. An absolute view
+  // takes no `alignSelf`, so the full-width bar centers the row of the column.
+  hud: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  hudRow: {
     ...column,
-    flexGrow: 1,
-    paddingHorizontal: space.lg,
-  },
-  path: {
-    flexGrow: 1,
-    flexDirection: 'column-reverse',
-    gap: space.sm,
-    marginTop: space.xl,
-  },
-  world: {
-    alignItems: 'center',
-    gap: space.xs,
-    width: 148,
-  },
-  worldButton: {
-    alignItems: 'center',
-    alignSelf: 'stretch',
-    gap: space.xs,
-  },
-  left: {
-    alignSelf: 'flex-start',
-  },
-  right: {
-    alignSelf: 'flex-end',
-  },
-  worldSign: {
-    alignSelf: 'stretch',
-  },
-  // The leaderboard and the tutorial of a world, as two small icon buttons side by side (#678).
-  worldActions: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    paddingHorizontal: space.md,
+  },
+  side: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: space.sm,
   },
-  name: {
-    color: palette.ink,
-    ...display,
-    fontSize: 18,
-    textAlign: 'center',
+  counter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 40,
+    paddingLeft: space.sm,
+    paddingRight: space.lg,
+    borderRadius: 999,
+    backgroundColor: palette.glass,
+    marginBottom: 6,
   },
-  place: {
-    color: palette.inkMuted,
+  count: {
+    color: palette.white,
     ...display,
-    fontSize: 12,
-    letterSpacing: 0.6,
-    textAlign: 'center',
-    textTransform: 'uppercase',
+    fontSize: 22,
   },
-  record: {
-    color: palette.ink,
-    ...display,
-    fontSize: 12,
-    textAlign: 'center',
+  // The zone sign rises at the bottom, centered and at most as wide as its sign.
+  zone: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    paddingHorizontal: space.md,
   },
 });

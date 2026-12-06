@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import type { ListLevelsRequest } from '../../src/application/levels/list-levels';
 import { Result } from '../../src/application/result';
+import { AchievementCount } from '../../src/domain/achievements/achievement-count';
 import { GameProgress } from '../../src/domain/progress/game-progress';
 import { LevelId } from '../../src/domain/progress/level-id';
 import { GameResult, ProgressRecord } from '../../src/domain/progress/progress-model';
@@ -113,14 +114,15 @@ describe('ListLevels', () => {
   // A game with no levels, such as Hexa Lines, gives the same empty list.
   // Since #354 every figure has bundled Fit levels, so the repository holds only a hex level.
   it('should_give_an_empty_list_when_no_level_of_the_game_is_played_on_the_chosen_figure', async () => {
+    const none = AchievementCount.of(0);
     const api = new ListLevelsTestingApi().givenOnlyTheLevelFiles(fitLevelFile());
 
     await api.whenTheLevelsAreListed({ gameId: FIT, figure: TopologyId.triangle });
     await api.whenTheLevelsAreListed({ gameId: LINES, figure: TopologyId.hex });
 
     api.thenTheAnswersAre(
-      Result.success({ levels: [], unavailable: [] }),
-      Result.success({ levels: [], unavailable: [] }),
+      Result.success({ levels: [], unavailable: [], stars: Stars.of(0), completed: none }),
+      Result.success({ levels: [], unavailable: [], stars: Stars.of(0), completed: none }),
     );
   });
 
@@ -190,6 +192,75 @@ describe('ListLevels', () => {
       { level: 'fit-02', status: 'completed', stars: 1 },
       { level: 'fit-03', status: 'open' },
     );
+  });
+
+  // Issue #679: the list gives the stars that the levels of the chosen figure keep, as one sum, so
+  // the map shows the stars of each world and their total with no rule of its own. A level of
+  // another figure keeps its stars, but they count on its own figure only.
+  it('should_give_the_sum_of_the_kept_stars_of_the_figure_when_levels_of_two_figures_are_won', async () => {
+    const saved = GameProgress.start(FIT);
+    for (const [levelId, stars] of [
+      ['fit-01', 2],
+      ['fit-02', 3],
+      ['fit-square-01', 1],
+    ] as const) {
+      saved.recordLevel(
+        ProgressRecord.of({
+          gameId: FIT,
+          score: Score.of(0),
+          levelId: LevelId.of(levelId),
+          stars: Stars.of(stars),
+        }),
+      );
+    }
+    const api = new ListLevelsTestingApi()
+      .givenOnlyTheLevelFiles(
+        fitLevelFile(),
+        { ...fitLevelFile(), levelId: 'fit-02', order: 2 },
+        squareFitLevelFile(),
+      )
+      .givenTheSavedProgress(saved);
+
+    await api.whenTheLevelsAreListed(onHex);
+    await api.whenTheLevelsAreListed({ gameId: FIT, figure: TopologyId.square });
+    await api.whenTheLevelsAreListed({ gameId: FIT, figure: TopologyId.triangle });
+
+    api.thenTheStarSumsAre(5, 1, 0);
+  });
+
+  // Issue #679: the list gives the count of the completed levels of the chosen figure, so the
+  // ribbon «Niveles N / M» of the map counts no level of its own. A level won with zero stars is
+  // completed (D22), and a won level of another figure counts on its own figure only.
+  it('should_count_the_completed_levels_of_the_figure_when_levels_of_two_figures_are_won', async () => {
+    const saved = GameProgress.start(FIT);
+    for (const [levelId, stars] of [
+      ['fit-01', 0],
+      ['fit-02', 3],
+      ['fit-square-01', 1],
+    ] as const) {
+      saved.recordLevel(
+        ProgressRecord.of({
+          gameId: FIT,
+          score: Score.of(0),
+          levelId: LevelId.of(levelId),
+          stars: Stars.of(stars),
+        }),
+      );
+    }
+    const api = new ListLevelsTestingApi()
+      .givenOnlyTheLevelFiles(
+        fitLevelFile(),
+        { ...fitLevelFile(), levelId: 'fit-02', order: 2 },
+        { ...fitLevelFile(), levelId: 'fit-03', order: 3 },
+        squareFitLevelFile(),
+      )
+      .givenTheSavedProgress(saved);
+
+    await api.whenTheLevelsAreListed(onHex);
+    await api.whenTheLevelsAreListed({ gameId: FIT, figure: TopologyId.square });
+    await api.whenTheLevelsAreListed({ gameId: FIT, figure: TopologyId.triangle });
+
+    api.thenTheCompletedCountsAre(2, 1, 0);
   });
 
   // Issue #307: the list gives each level of the game that the repository names as unavailable,

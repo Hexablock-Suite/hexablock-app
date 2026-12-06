@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 
 import type {
   GameSelectorViewModel,
@@ -10,7 +10,7 @@ import { GameId } from '../../domain/shared/game-id';
 import { TopologyId } from '../../domain/shared/topology-id';
 import type { CellShape } from '../../adapters/board/board-layout';
 import { useScreenServices } from './screen-services';
-import type { WorldTone } from './theme';
+import type { WorldLook } from './theme';
 
 // The presenter of the home screen (#169), from the composition root (#411). It holds the ids of
 // the registered games of the board figure `figure`, by default the hexagon, and the board
@@ -25,37 +25,47 @@ export function useHomePresenter(figure: TopologyId = TopologyId.hex): HomePrese
 // a choice it asks the root for a new presenter, which holds the settings in use and the texts of
 // their language, so the home screen redraws. The other screens create their presenter when they
 // open.
-export function useHomeScreen(): {
+// `onLanguage` hears each saved language too, so the map can redraw with the new texts (#679).
+export function useHomeScreen(onLanguage?: () => void): {
   readonly view: HomeViewModel;
   readonly chooseLanguage: (id: string) => void;
   readonly chooseSound: (muted: boolean) => void;
 } {
   const services = useScreenServices();
   const [presenter, setPresenter] = useState(() => services.homePresenter(TopologyId.hex));
-  const redrawAfter = (choice: Promise<void>) => {
-    void choice.then(() => setPresenter(services.homePresenter(TopologyId.hex)));
+  const redrawAfter = (choice: Promise<void>, then?: () => void) => {
+    void choice.then(() => {
+      setPresenter(services.homePresenter(TopologyId.hex));
+      then?.();
+    });
   };
   return {
     view: presenter.home(),
-    chooseLanguage: (id) => redrawAfter(presenter.onChooseLanguage(id)),
+    chooseLanguage: (id) => redrawAfter(presenter.onChooseLanguage(id), onLanguage),
     chooseSound: (muted) => redrawAfter(presenter.onChooseSound(muted)),
   };
 }
 
 // The view model of the game selector map of the board figure `figure` (#169, #181).
 // The hook keeps the `HomePresenter` that the root builds in React state for the life of the
-// screen, and no other state (#411, #519). The presenter reads the saved progress of each game
-// through the one `LoadProgress` of the root when the map opens. The screen renders before the
-// progress arrives and re-renders with the record of each game.
+// screen, and no other state (#411, #519). The presenter reads the saved progress and the levels
+// of each game each time the map takes the focus (#679): when it opens, and when the player comes
+// back from a game or a level selector. The map stays mounted under them in the stack, so a read
+// on mount only would keep the stars and the record of before the game. The screen renders before
+// the progress arrives and re-renders with the record of each game.
 export function useGameSelector(figure: TopologyId): GameSelectorViewModel {
   const services = useScreenServices();
   const [presenter] = useState(() => services.homePresenter(figure));
   const [model, setModel] = useState(() => presenter.gameSelector());
   useEffect(() => {
     presenter.attach({ show: setModel });
-    void presenter.onOpen();
     return () => presenter.detach();
   }, [presenter]);
+  useFocusEffect(
+    useCallback(() => {
+      void presenter.onOpen();
+    }, [presenter]),
+  );
   return model;
 }
 
@@ -63,7 +73,7 @@ export function useGameSelector(figure: TopologyId): GameSelectorViewModel {
 // of the game in the registry of that figure. The map passes the `id` of a `GameChoice`.
 // The presenter takes its ids from the same registry, so each id has an entry.
 // An id that the registry does not hold throws a RangeError.
-export function useGameTones(figure: TopologyId): (gameId: string) => WorldTone {
+export function useGameTones(figure: TopologyId): (gameId: string) => WorldLook {
   const services = useScreenServices();
   return (gameId) => services.gameTone(figure, GameId.of(gameId));
 }

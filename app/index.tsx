@@ -1,55 +1,51 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FigureSelector } from '../src/infrastructure/ui/figure-selector';
-import { FigureStone } from '../src/infrastructure/ui/figure-stone';
-import { LanguageSelector } from '../src/infrastructure/ui/language-selector';
-import { Scenery } from '../src/infrastructure/ui/scenery';
+import { FallingTiles } from '../src/infrastructure/ui/falling-tiles';
+import { Hexi } from '../src/infrastructure/ui/hexi';
 import { IconButton } from '../src/infrastructure/ui/icon-button';
-import { SoundButton } from '../src/infrastructure/ui/sound-toggle';
-import {
-  WORLD_TONE_COUNT,
-  column,
-  palette,
-  radius,
-  display,
-  shadow,
-  space,
-  worldTone,
-} from '../src/infrastructure/ui/theme';
+import { Logo } from '../src/infrastructure/ui/logo';
+import { Scenery } from '../src/infrastructure/ui/scenery';
+import { SettingsSign } from '../src/infrastructure/ui/settings-sign';
+import { column, display, palette, space } from '../src/infrastructure/ui/theme';
 import { TopBar } from '../src/infrastructure/ui/top-bar';
 import { useFigureShapes, useHomeScreen } from '../src/infrastructure/ui/use-home-presenter';
 import { LipButton } from '../src/infrastructure/ui/wood';
 
-// The longer side of one decorative stone.
-const STONE = 58;
+// The widest logo, and the height below which the mascot gets smaller.
+const LOGO_WIDTH = 360;
+const SHORT_SCREEN = 700;
 
-// The home screen, the MVP view of `HomePresenter` (#169). It shows the suite name and opens
-// the game selector map on its own route (S3-11 in #151, a proposal that waits for the team).
-// Since #678 the screen follows the home of the team prototype and the layout rules of the team:
-// the sound switch and the account (#45) are small icon buttons at the top right, where a mobile
-// player looks for the settings, and the one sun-yellow play button sits at the bottom, in reach
-// of the thumb. The achievements (#188) open from the top right of the map, as in the prototype.
-// The settings stay on this screen: the board figure (#171), the language (#163) and the sound
-// (#50). A choice of a language or of the sound saves it, and the screen redraws.
+// The home screen, the MVP view of `HomePresenter` (#169). Since #679 it follows the home screen of
+// the team prototype: the sticker logo with pieces that fall behind it, Hexi, the mascot, in its
+// happy mood, and at the bottom, in reach of the thumb, the hint «Toca para jugar» over the one
+// yellow action «Jugar», which opens the game selector map on its own route (S3-11 in #151).
+// The account (#45) and the gear of the settings sit at the top right, where players of mobile
+// games look for them, as small icon buttons on the top bar of #678. The achievements (#188) open
+// from the top right of the map, as in the prototype. The gear opens the settings sign, which
+// holds the sound (#50), the language (#163) and the board figure (#171). A choice of a language
+// or of the sound saves it, and the screen redraws.
 // The content scrolls on a short screen, so every button stays in reach (#163).
-// The player chooses the figure in the figure selector, and the hexagon, the first figure,
+// The player chooses the figure in the settings sign, and the hexagon, the first figure,
 // is chosen when the screen opens. The play button passes the text of the chosen figure
 // to the map, so the map lists the games of that figure.
-// The decorative stones take the shape of the chosen figure (#297, APP-FR-16).
+// The falling pieces take the shape of the chosen figure (#297, APP-FR-16).
 // Every visible text comes from the text catalog through the presenter (APP-FR-11).
 export default function HomeScreen() {
   const { view, chooseLanguage, chooseSound } = useHomeScreen();
   const [figure, setFigure] = useState(view.figures[0]?.id ?? '');
-  const stone = useFigureShapes()(figure, STONE);
+  const [settings, setSettings] = useState(false);
+  const shapeOf = useFigureShapes();
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
       <Scenery />
+      <FallingTiles shapeOf={(size) => shapeOf(figure, size)} />
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -60,7 +56,6 @@ export default function HomeScreen() {
           <TopBar
             right={
               <>
-                {view.sound && <SoundButton control={view.sound} onChoose={chooseSound} />}
                 <IconButton
                   icon="user"
                   label={view.account}
@@ -68,58 +63,43 @@ export default function HomeScreen() {
                   size="sm"
                   onPress={() => router.push('/account')}
                 />
+                <IconButton
+                  icon="gear"
+                  label={view.settings}
+                  look="panel"
+                  size="sm"
+                  onPress={() => setSettings(true)}
+                />
               </>
             }
           />
         </View>
-        <View
-          accessible
-          accessibilityRole="header"
-          accessibilityLabel={view.title}
-          style={styles.logo}
-        >
-          <View style={styles.plaque}>
-            <Text style={styles.brand} numberOfLines={1} adjustsFontSizeToFit>
-              {view.brand}
-            </Text>
-          </View>
-          <View style={styles.ribbon}>
-            <Text style={styles.suite}>{view.suite}</Text>
-          </View>
-        </View>
-        <View
-          style={styles.stones}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          {Array.from({ length: WORLD_TONE_COUNT }, (_, position) => (
-            <View
-              key={position}
-              style={[position > 0 && styles.nextStone, position % 2 === 1 && styles.raised]}
-            >
-              <FigureStone shape={stone} colors={worldTone(position)} />
-            </View>
-          ))}
-        </View>
-        <View style={styles.controls}>
-          <FigureSelector
-            label={view.figure}
-            figures={view.figures}
-            chosen={figure}
-            onChoose={setFigure}
-          />
-          <LanguageSelector
-            label={view.language}
-            languages={view.languages}
-            onChoose={chooseLanguage}
-          />
-        </View>
-        <LipButton
-          label={view.play}
-          look="sun"
-          onPress={() => router.push({ pathname: '/map', params: { figure } })}
+        <Logo
+          title={view.title}
+          brand={view.brand}
+          suite={view.suite}
+          width={Math.min(width - 2 * space.lg, LOGO_WIDTH)}
         />
+        <Hexi size={height < SHORT_SCREEN ? 110 : 150} />
+        <View style={styles.cta}>
+          <Text style={styles.hint}>{view.tapToPlay}</Text>
+          <LipButton
+            label={view.play}
+            look="sun"
+            onPress={() => router.push({ pathname: '/map', params: { figure } })}
+          />
+        </View>
       </ScrollView>
+      {settings ? (
+        <SettingsSign
+          view={view}
+          figure={figure}
+          onChooseFigure={setFigure}
+          onChooseLanguage={chooseLanguage}
+          onChooseSound={chooseSound}
+          onClose={() => setSettings(false)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -130,71 +110,28 @@ const styles = StyleSheet.create({
     backgroundColor: palette.sky,
   },
   // The content fills a tall screen, and it scrolls on a screen that is too short for it.
+  // It stays in the content column on a wide window.
   content: {
+    ...column,
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.lg,
     paddingHorizontal: space.lg,
   },
-  // The bar of the icon buttons spans the content column, above the logo.
+  // The top bar spans the content column, above the logo.
   bar: {
-    ...column,
+    alignSelf: 'stretch',
   },
-  logo: {
+  cta: {
     alignItems: 'center',
-    maxWidth: '100%',
+    gap: space.md,
   },
-  plaque: {
-    maxWidth: '100%',
-    backgroundColor: palette.woodDark,
-    borderColor: palette.wood,
-    borderRadius: radius.lg,
-    borderWidth: 5,
-    paddingHorizontal: space.xl,
-    paddingTop: space.sm,
-    paddingBottom: space.lg,
-    boxShadow: `0 9px 0 rgba(43, 37, 34, 0.45), ${shadow.sign}`,
-  },
-  brand: {
-    color: palette.sun,
+  hint: {
+    color: palette.ink,
     ...display,
-    fontSize: 50,
-    lineHeight: 60,
-    textShadowColor: 'rgba(43, 37, 34, 0.6)',
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 1,
-  },
-  ribbon: {
-    marginTop: -space.md,
-    paddingHorizontal: space.xxl,
-    paddingVertical: space.xs,
-    backgroundColor: palette.ribbon,
-    borderRadius: radius.sm,
-    boxShadow: `0 4px 0 ${palette.ribbonDeep}`,
-    transform: [{ rotate: '-3deg' }],
-  },
-  suite: {
-    color: palette.white,
-    ...display,
-    fontSize: 20,
-    letterSpacing: 6,
+    fontSize: 14,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
-  },
-  stones: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-  },
-  nextStone: {
-    marginLeft: space.xs,
-  },
-  raised: {
-    transform: [{ translateY: -STONE / 3 }],
-  },
-  // The controls fill the screen of a phone and stay in the content column on a wide window.
-  controls: {
-    ...column,
-    alignItems: 'center',
-    gap: space.xl,
   },
 });

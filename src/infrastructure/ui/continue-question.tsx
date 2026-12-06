@@ -1,7 +1,7 @@
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import type { GameViewModel } from '../../adapters/game-presenter';
-import { HexStone } from './hex-stone';
+import { Hexi } from './hexi';
 import { palette, display, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
@@ -11,6 +11,7 @@ import { LipButton, WoodSign } from './wood';
 // first button tries again (#620).
 // The way back and the back gesture of the system leave the question, and nothing changes.
 // Every text comes from the view model and from the label of the map button of the screen.
+// Hexi, the mascot, stands above the question (#679).
 export function ContinueQuestion({
   question,
   back,
@@ -29,7 +30,7 @@ export function ContinueQuestion({
       <View style={styles.scrim}>
         <WoodSign style={styles.sign}>
           <View accessibilityViewIsModal style={styles.content}>
-            <HexStone size={56} colors={{ tone: palette.sun, wash: palette.white }} />
+            <Hexi size={64} />
             <Text accessibilityRole="header" style={styles.title}>
               {question.title}
             </Text>

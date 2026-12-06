@@ -1,11 +1,15 @@
 import { Outcome } from '../../domain/engine/events/outcome';
 import type { LevelId } from '../../domain/progress/level-id';
+import type { Stars } from '../../domain/progress/stars';
+import type { Score } from '../../domain/shared/score';
 import { LevelStatus } from '../../domain/progress/level-status';
 import { GameResult } from '../../domain/progress/progress-model';
 import type { GameId } from '../../domain/shared/game-id';
 import type { TopologyId } from '../../domain/shared/topology-id';
 import type { LevelList } from '../levels/level-summary';
 import type { ListLevelsRequest } from '../levels/list-levels';
+import type { LoadProgressRequest } from '../progress/load-progress';
+import type { ProgressSummary } from '../progress/progress-summary';
 import { pendingSyncOf, type PendingSync } from '../progress/pending-sync';
 import type { SyncProgressRequest } from '../progress/sync-progress';
 import { caughtError, FailureCode, Result, type UseCaseError } from '../result';
@@ -37,8 +41,14 @@ export type NextChoice =
 // `SyncProgress`.
 // `saveFailure` is a failed removal of the saved game after a successful save (#529). The screen
 // shows no text for it, and the logging aspect copies it into the log entry.
+// `stars` are the stars that the won level keeps after the save, as `ListLevels` lists them
+// (#679). A lost level, a game with no levels and a failed list have none.
+// `highScore` is the high score of a game with no levels after the save of this end, as
+// `LoadProgress` reads it (#679). A game with levels and a failed read have none.
 export interface FinishedGame {
   readonly choice?: NextChoice;
+  readonly stars?: Stars;
+  readonly highScore?: Score;
   readonly failure?: UseCaseError;
   readonly saveFailure?: UseCaseError;
   readonly sync?: PendingSync;
@@ -69,6 +79,9 @@ export interface PlayedGame {
 // - After a successful save, it hands back the pending sync of the game (SYN-07, #46). The
 //   presenter shows the result first and runs the sync after it. A save that fails or that does
 //   not happen gives no pending sync.
+// - For the result sign (#679), it answers the stars that the won level keeps, from the same list
+//   of the levels, and, with a `LoadProgress`, the high score of a game with no levels after the
+//   save. A failed read of the high score adds no failure: the sign only shows no high score.
 // A response of a game that goes on saves nothing and offers nothing.
 // A port that throws gives the failure of its step: `save-failed` or `list-failed`.
 // No exception leaves `execute()` (decision 28).
@@ -79,6 +92,7 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
     private readonly listLevels: UseCase<ListLevelsRequest, LevelList>,
     private readonly syncProgress?: UseCase<SyncProgressRequest, void>,
     private readonly savedGame?: SavedGameKeeper,
+    private readonly loadProgress?: UseCase<LoadProgressRequest, ProgressSummary | undefined>,
   ) {}
 
   async execute(request: FinishGameRequest): Promise<Result<FinishedGame>> {
@@ -89,9 +103,12 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
     const next = victory ? await this.nextLevel(request.levelId) : undefined;
     const failed = [saved, next?.listed].find((result) => result !== undefined && !result.ok);
     const choice = this.choiceOf(victory, next?.levelId);
+    const highScore = await this.highScore();
     const { syncProgress } = this;
     return Result.success({
       ...(choice === undefined ? {} : { choice }),
+      ...(next?.stars === undefined ? {} : { stars: next.stars }),
+      ...(highScore === undefined ? {} : { highScore }),
       ...(failed === undefined || failed.ok ? {} : { failure: failed.error }),
       ...(end?.saveFailure === undefined ? {} : { saveFailure: end.saveFailure }),
       ...(saved?.ok !== true || syncProgress === undefined
@@ -127,10 +144,11 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
   }
 
   // The level after the won level `won` in the list of `ListLevels`, when it is not locked,
-  // with the answer of the list. A game with no level id lists nothing.
+  // with the answer of the list and the stars that the won level keeps. A game with no level id
+  // lists nothing.
   private async nextLevel(
     won: LevelId | undefined,
-  ): Promise<{ listed: Result<LevelList>; levelId?: LevelId } | undefined> {
+  ): Promise<{ listed: Result<LevelList>; levelId?: LevelId; stars?: Stars } | undefined> {
     if (won === undefined) return undefined;
     const { gameId, figure } = this.game;
     const listed = await attempt(FailureCode.listFailed, () =>
@@ -139,9 +157,22 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
     if (!listed.ok) return { listed };
     const { levels } = listed.value;
     const at = levels.findIndex((summary) => summary.levelId.equals(won));
+    const stars = at === -1 ? undefined : levels[at].stars;
+    const kept = stars === undefined ? {} : { stars };
     const next = at === -1 ? undefined : levels[at + 1];
-    if (next === undefined || next.status.equals(LevelStatus.locked)) return { listed };
-    return { listed, levelId: next.levelId };
+    if (next === undefined || next.status.equals(LevelStatus.locked)) return { listed, ...kept };
+    return { listed, levelId: next.levelId, ...kept };
+  }
+
+  // The high score of a game with no levels after the save, through `LoadProgress`. A game with
+  // levels, a root with no `LoadProgress` and a failed read give none.
+  private async highScore(): Promise<Score | undefined> {
+    const load = this.loadProgress;
+    if (this.game.hasLevels || load === undefined) return undefined;
+    const read = await attempt(FailureCode.loadFailed, () =>
+      load.execute({ gameId: this.game.gameId }),
+    );
+    return read.ok ? read.value?.highScore : undefined;
   }
 
   // What the player can do next: a new start of a game with no levels, a retry of a lost level,

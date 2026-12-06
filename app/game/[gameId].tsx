@@ -9,6 +9,7 @@ import { useGameSession } from '../../src/infrastructure/ui/game-session';
 import { DefeatScreen, VictoryScreen } from '../../src/infrastructure/ui/result-screens';
 import { useResult } from '../../src/infrastructure/ui/use-result';
 import {
+  useGameTones,
   useHomePresenter,
   useRouteFigure,
   type RouteFigure,
@@ -70,6 +71,8 @@ export function generateStaticParams(): { gameId: string }[] {
 // A retry and a new game close the result and start the game again at the same level.
 // The request to sign in of a result (#46) or of the stage (#529) opens the account screen over the game.
 // The pause sign of the stage opens the how-to-play tutorial of the game (#187).
+// The registry entry of the game gives the share of free spaces below which Hexi turns nervous
+// (#679), so the screen names no variant.
 function Game({
   game,
   figure,
@@ -80,6 +83,7 @@ function Game({
   readonly levelId?: string;
 }) {
   const session = useGameSession(GameId.of(game.id), figure.figure);
+  const { nervousBelow } = useGameTones(figure.figure)(game.id);
   const [level] = useState(() =>
     levelId === undefined || levelId.trim() === '' ? undefined : LevelId.of(levelId),
   );
@@ -104,6 +108,7 @@ function Game({
         onSignIn={toAccount}
         levelId={level}
         tutorial={game.tutorial}
+        {...(nervousBelow === undefined ? {} : { nervousBelow })}
       />
       {result === undefined ? null : result.victory ? (
         <VictoryScreen
