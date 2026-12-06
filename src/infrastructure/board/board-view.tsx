@@ -74,9 +74,12 @@ export interface BoardViewProps<TCellView, TCoord> {
 // of the view model. This interface imports no animation library, so a board with no motion, such
 // as a tray preview of the move controls, loads none.
 // Since #291 it also wraps the preview of a drag, so a red preview shakes.
+// `raised(at)` lifts the space `at` over the other spaces while it moves across them, for the slide
+// of a Merge tile (#293).
 export interface BoardMotion<TCoord> {
   board(children: ReactNode): ReactNode;
   space(at: TCoord, size: number, children: ReactNode): ReactNode;
+  raised(at: TCoord): boolean;
   preview(turn: number, fits: boolean, children: ReactNode): ReactNode;
 }
 
@@ -84,6 +87,7 @@ export interface BoardMotion<TCoord> {
 const STILL: BoardMotion<never> = {
   board: (children) => children,
   space: (_at, _size, children) => children,
+  raised: () => false,
   preview: (_turn, _fits, children) => children,
 };
 
@@ -181,7 +185,7 @@ export function BoardView<TCellView, TCoord>({
           key={`${center.x},${center.y}`}
           accessible={false}
           onPress={() => onPressSpace(at, cell)}
-          style={[styles.cell, boxOf(center)]}
+          style={[styles.cell, boxOf(center), motion.raised(at) ? styles.raised : null]}
         >
           {motion.space(at, size, renderer.render(cell, shape))}
         </Pressable>
@@ -233,5 +237,8 @@ const styles = StyleSheet.create({
   },
   preview: {
     opacity: PREVIEW_OPACITY,
+  },
+  raised: {
+    zIndex: 1,
   },
 });

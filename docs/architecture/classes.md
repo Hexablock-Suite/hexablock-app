@@ -574,7 +574,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `StateMapper<TCell, TView, TCellView, TPayloadView>` in layer 3, `src/adapters/state-mapper.ts`, turns the plain response into the data of the screen (decision 29, #170).
     `toView(cell)` gives the view of a space that a cell occupies, `freeView()` gives the view of a free space, and `toPayload(payload)` gives the view of the `payload`.
     The optional `messageOf(events)` gives the key of the text of a move message from the events of the turn in `MoveResult.events`, or nothing: `LinesStateMapper` gives the combo of a placement of two lines or more (#189), and the other games leave it out.
-    The optional `animationOf(events)` gives the steps of the animation of a move from the same events, and the fifth type parameter `TCoord` types their spaces: `LinesStateMapper` gives a snap and a wave (#293, decision 71), and the other games leave it out until slice 2.
+    The optional `animationOf(events)` gives the steps of the animation of a move from the same events, and the fifth type parameter `TCoord` types their spaces: `LinesStateMapper` gives a snap and a wave (#293, decision 71), `SortStateMapper` a snap, bumps and waves, and `MergeStateMapper` a slide, a pop and a bump (slice 2). `FitStateMapper` leaves it out.
     The mapper repeats no rule: each payload field is a value that the variant state already computed.
     The payload is a closed view, so `toPayload()` receives its data through `deliverTo(receiver)` (decision 7, #245).
     `GamePresenter` holds one mapper and builds `GameViewModel` (decision 55).
@@ -2865,7 +2865,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Option rejected: an Entity Component System, because a board of a few dozen cells needs no speed of many objects, and its plain data breaks the private fields of the domain.
     Option rejected: the framework boardgame.io, because it would own the game state and the turns, and layer 1 would depend on a package.
     The section «Considered and not used» of the [README](../../README.md#considered-and-not-used) gives both reasons.
-71. **The animation of a move comes from the events of its turn (#293, slice 1).**
+71. **The animation of a move comes from the events of its turn (#293, slices 1 and 2).**
     A move replaced the board at once, with no motion, and the team prototype animates each move.
     The answer of an accepted `ApplyMove` already carries the events of the turn in `MoveResult.events` (#189), so the animation reads them, and no use case changes.
     The optional `StateMapper.animationOf(events)` of layer 3 turns the events into `AnimationStep` values, in the order of the events: `snap` (a placed piece snaps into its spaces), `wave` (the cleared spaces go one after the other) and `shake`.
@@ -2874,13 +2874,17 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `GamePresenter` gives each answer of a use case a new `BoardAnimation` in `GameViewModel.animation`: a turn number and its steps.
     A rejected move (`move-rejected`) gives one `shake` and keeps the board; an undo, a redo, a start and any other failure give a new turn with no step.
     Why the steps come from the events: no presenter and no screen compares two boards. A comparison cannot tell a slide from a merge, or give the order of the Sort transfers of slice 2, and an event is a fact of the turn that a use case test can check.
-    Layer 4 writes the motion: `GameStage` gives `BoardView` a `BoardMotion` from `useBoardMotion()` of `board-motion.tsx`, which plays the steps with `react-native-reanimated` and chooses each timing (the wave is 40 ms apart after a snap of 180 ms). Layer 3 says what moves and in which order, and nothing of the motion.
+    Layer 4 writes the motion: `GameStage` gives `BoardView` a `BoardMotion` from `useBoardMotion()` of `board-motion.tsx`, which plays the steps with `react-native-reanimated` and chooses each timing (the wave is 40 ms apart after the snap). Layer 3 says what moves and in which order, and nothing of the motion.
     A new turn ends the running animation at once: each animated value goes back to its rest, the end of the move, and then the new steps start. So the player never waits, and a move during an animation plays at once.
     `useBoardMotion()` reads the reduced-motion setting of the system with `useReducedMotion()`.
     `BoardMotion` is an interface of `board-view.tsx` with no import of the library: Reanimated cannot load under Jest, and the move controls of the root draw a `BoardView` for their tray previews, so only the route of the game screen loads it. With it on, no motion starts, and the board shows the end of each move.
     Option rejected: steps built by `GamePresenter` from the cells of two answers, because that compares two boards.
     Option rejected: events from `UndoMove` and `RedoMove`, because an undo records no event (decision of the events of a move): the board shows their end with no motion.
-    Slice 2 adds the events of the Sort transfers and of the Merge slide and new tile, and the `animationOf()` of `SortStateMapper` and `MergeStateMapper`.
+    Slice 2 added the events of the Sort cascade (`StackPlaced`, `RunTransferred`) and of the Merge slide and new tile (`TilesSlid`, `TileAdded`), and three steps: `bump` (the spaces grow and come back), `slide` (each tile slides from its space `from` to its space `to`) and `pop` (a new tile pops in, with the step after it).
+    `SortStateMapper` gives a `snap` of the placed stack, then one `bump` of the stack that receives the tiles for each transfer and one `wave` of one space for each cleared stack, in the order of the cascade.
+    `MergeStateMapper` gives a `slide` with the moves of `TilesSlid`, a `pop` of the cell of `TileAdded` and, last, one `bump` of the cells of the merges, so the new tile pops in while the merged tiles bump, as in the prototype.
+    `move-timing.ts` of layer 4 gives the start of each step from the step before it: a snap drops the piece 18 points from a scale of 1.12 into its space in `dur-fast` (160 ms) with `ease-bounce`, as `hx-snap` of the prototype, where slice 1 grew it from 0.6 in 180 ms, and holds the next step that long; a slide and a bump take `dur-fast` (160 ms), each step of a Sort cascade waits `dur-base` (280 ms) and the pop takes `dur-sign` (560 ms) and holds nothing. A sliding tile is lifted over the other spaces with `BoardMotion.raised()`.
+    The board shows the end of the move during the motion: a Sort stack shows its final height when it bumps, and a merged tile slides with its new number. Replaying the stacks of each transfer would need the board of each step of the cascade, which a screen cannot build without the rules.
 72. **The preview of a dragged piece asks the rules through `PreviewMove` (#291, slice 2).**
     While the player drags a piece of Hexa Lines or Hexa Fit, or a stack of Hexa Sort, the board shows the spaces that the piece would cover, green when the rules accept the place and red when they reject it (statement §1.1, the team prototype).
     The screen repeats no rule (decision 14), so it asks the rules through a use case: `PreviewMove` of layer 2 takes the move and answers `GameEngine.accepts(move)`, a `boolean`.

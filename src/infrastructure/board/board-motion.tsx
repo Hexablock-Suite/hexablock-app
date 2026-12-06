@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   cancelAnimation,
-  Easing,
+  type SharedValue,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -13,8 +13,10 @@ import Animated, {
 
 import type { BoardLayout } from '../../adapters/board/board-layout';
 import type { BoardAnimation } from '../../adapters/state-mapper';
+import { easeBounce, easeOut } from '../ui/motion';
 import { palette } from '../ui/theme';
 import type { BoardMotion } from './board-view';
+import { BUMP_MS, POP_MS, SLIDE_MS, SNAP_MS, startsOf, WAVE_GAP_MS } from './move-timing';
 
 // The motion of the board of the game screen (#293). Layer 3 gives the steps of a move, what moves
 // and in which order, and this file chooses the motion and its timing. A new turn of the animation
@@ -24,11 +26,11 @@ import type { BoardMotion } from './board-view';
 // does, and with reduced motion on it shows its color with no shake. Only the game stage loads this
 // file, so the tray previews
 // of the move controls and the tests of the composition root load no animation library.
+// Slice 2 of #293 plays the steps of Sort and Merge: the bump of a stack that receives tiles or of
+// a merged tile, the slide of the Merge tiles and the pop of the new tile. `move-timing.ts` gives
+// the start of each step. The board shows the end of the move, so a sliding tile starts from the
+// place of its old space and a new tile starts from nothing.
 
-// The time of the snap of a placed piece. The wave of the cleared spaces starts after it.
-const SNAP_MS = 180;
-// The gap between two cleared spaces of the wave, in the order of the list of the step.
-const WAVE_GAP_MS = 40;
 // The flash of one cleared space: it grows in and fades out.
 const FLASH_IN_MS = 90;
 const FLASH_OUT_MS = 220;
@@ -36,37 +38,65 @@ const FLASH_OUT_MS = 220;
 const SHAKE_OFFSETS = [-8, 8, -6, 6, -3, 0];
 const SHAKE_STEP_MS = 45;
 
-// The motion of one space in one turn: a snap of a placed piece, or a flash of a cleared space
-// after `delayMs`. A space can have both, when the placed piece filled a line.
+// The bump of a stack or a tile grows it to this scale and back (`hx-bump` of the prototype).
+const BUMP_SCALE = 1.22;
+// The new tile turns from this angle, in degrees, as it pops in (`hx-pop` of the prototype).
+const POP_TURN_DEG = -30;
+// A placed piece drops from this height, in points, and this scale into its space (`hx-snap`).
+const SNAP_LIFT = -18;
+const SNAP_SCALE = 1.12;
+
+// The motion of one space in one turn, each part after its delay from the answer: a snap of a
+// placed piece, a flash of a cleared space, a slide from the offset `slideFrom` of its old space,
+// a pop of a new tile and the bumps of a stack that receives tiles. A space can have several parts,
+// for example the snap of the placed piece and the flash of the line it filled.
 interface SpaceMotion {
-  readonly snap: boolean;
+  readonly snap?: boolean;
   readonly flashDelayMs?: number;
+  readonly slideFrom?: { readonly x: number; readonly y: number; readonly delayMs: number };
+  readonly popDelayMs?: number;
+  readonly bumpDelaysMs?: readonly number[];
 }
 
 // The motion of each space of `animation`, by the key that `keyOf` gives to a coordinate.
-// The steps keep their order: the wave of a step starts after the snap of the steps before it.
+// Each step starts when `startsOf()` says, so the steps keep their order. `centerOf` gives the
+// center of a space, for the offset of a slide.
 function spaceMotionsOf<TCoord>(
   animation: BoardAnimation<TCoord> | undefined,
   keyOf: (at: TCoord) => string,
+  centerOf: (at: TCoord) => { readonly x: number; readonly y: number },
 ): ReadonlyMap<string, SpaceMotion> {
   const motions = new Map<string, SpaceMotion>();
-  let start = 0;
-  for (const step of animation?.steps ?? []) {
+  const add = (at: TCoord, part: (motion: SpaceMotion) => SpaceMotion) =>
+    motions.set(keyOf(at), part(motions.get(keyOf(at)) ?? {}));
+  const steps = animation?.steps ?? [];
+  const starts = startsOf(steps);
+  steps.forEach((step, index) => {
+    const start = starts[index] ?? 0;
     if (step.kind === 'snap') {
-      for (const at of step.spaces) {
-        motions.set(keyOf(at), { ...motions.get(keyOf(at)), snap: true });
-      }
-      start = SNAP_MS;
+      for (const at of step.spaces) add(at, (motion) => ({ ...motion, snap: true }));
     } else if (step.kind === 'wave') {
-      step.spaces.forEach((at, index) => {
-        const motion = motions.get(keyOf(at));
-        motions.set(keyOf(at), {
-          snap: motion?.snap ?? false,
-          flashDelayMs: start + index * WAVE_GAP_MS,
-        });
-      });
+      step.spaces.forEach((at, order) =>
+        add(at, (motion) => ({ ...motion, flashDelayMs: start + order * WAVE_GAP_MS })),
+      );
+    } else if (step.kind === 'bump') {
+      for (const at of step.spaces) {
+        add(at, (motion) => ({ ...motion, bumpDelaysMs: [...(motion.bumpDelaysMs ?? []), start] }));
+      }
+    } else if (step.kind === 'pop') {
+      for (const at of step.spaces) add(at, (motion) => ({ ...motion, popDelayMs: start }));
+    } else if (step.kind === 'slide') {
+      // A merged tile has two moves to its space: it slides from the first one.
+      for (const { from, to } of step.moves) {
+        const [old, now] = [centerOf(from), centerOf(to)];
+        add(to, (motion) =>
+          motion.slideFrom === undefined
+            ? { ...motion, slideFrom: { x: old.x - now.x, y: old.y - now.y, delayMs: start } }
+            : motion,
+        );
+      }
     }
-  }
+  });
   return motions;
 }
 
@@ -82,7 +112,7 @@ export function useBoardMotion<TCoord>(
     const center = layout.centerOf(at);
     return `${center.x},${center.y}`;
   };
-  const motions = spaceMotionsOf(animation, keyOf);
+  const motions = spaceMotionsOf(animation, keyOf, (at) => layout.centerOf(at));
   return {
     board: (children) => (
       <ShakingBoard turn={turn} shake={shakes(animation)} reduced={reduced}>
@@ -94,6 +124,8 @@ export function useBoardMotion<TCoord>(
         {children}
       </MovingSpace>
     ),
+    // A sliding tile passes over the spaces between its old and its new space.
+    raised: (at) => !reduced && motions.get(keyOf(at))?.slideFrom !== undefined,
     preview: (previewTurn, fits, children) => (
       <ShakingBoard turn={previewTurn} shake={!fits} reduced={reduced}>
         {children}
@@ -135,6 +167,9 @@ function ShakingBoard({
 }
 
 // One space of the board with its motion in the turn `turn`. `size` is the side of its box.
+// Each turn starts from the rest of each value, the end of the move, and then plays the parts of
+// `motion`. The effect reads the motion through its key, so a new render of the same turn does not
+// start it again.
 function MovingSpace({
   turn,
   motion,
@@ -149,34 +184,57 @@ function MovingSpace({
   readonly children: ReactNode;
 }) {
   const scale = useSharedValue(1);
+  const turnDeg = useSharedValue(0);
+  const shiftX = useSharedValue(0);
+  const shiftY = useSharedValue(0);
   const flash = useSharedValue(0);
-  const snap = motion?.snap ?? false;
-  const flashDelayMs = motion?.flashDelayMs;
+  const motionKey = JSON.stringify(motion ?? {});
   useEffect(() => {
-    cancelAnimation(scale);
-    cancelAnimation(flash);
+    const parts: SpaceMotion = JSON.parse(motionKey) as SpaceMotion;
+    for (const value of [scale, turnDeg, shiftX, shiftY, flash]) cancelAnimation(value);
     scale.value = 1;
+    turnDeg.value = 0;
+    shiftX.value = 0;
+    shiftY.value = 0;
     flash.value = 0;
     if (reduced) return;
-    if (snap) {
-      scale.value = 0.6;
-      scale.value = withTiming(1, {
-        duration: SNAP_MS,
-        easing: Easing.out(Easing.back(2)),
-      });
+    playScale(scale, parts);
+    if (parts.popDelayMs !== undefined) {
+      turnDeg.value = POP_TURN_DEG;
+      turnDeg.value = withDelay(
+        parts.popDelayMs,
+        withTiming(0, { duration: POP_MS, easing: easeBounce }),
+      );
     }
-    if (flashDelayMs !== undefined) {
+    if (parts.snap === true) {
+      shiftY.value = SNAP_LIFT;
+      shiftY.value = withTiming(0, { duration: SNAP_MS, easing: easeBounce });
+    }
+    const slide = parts.slideFrom;
+    if (slide !== undefined) {
+      shiftX.value = slide.x;
+      shiftY.value = slide.y;
+      const glide = { duration: SLIDE_MS, easing: easeOut };
+      shiftX.value = withDelay(slide.delayMs, withTiming(0, glide));
+      shiftY.value = withDelay(slide.delayMs, withTiming(0, glide));
+    }
+    if (parts.flashDelayMs !== undefined) {
       flash.value = withDelay(
-        flashDelayMs,
+        parts.flashDelayMs,
         withSequence(
           withTiming(1, { duration: FLASH_IN_MS }),
           withTiming(0, { duration: FLASH_OUT_MS }),
         ),
       );
     }
-  }, [turn, snap, flashDelayMs, reduced, scale, flash]);
+  }, [turn, motionKey, reduced, scale, turnDeg, shiftX, shiftY, flash]);
   const stone = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [
+      { translateX: shiftX.value },
+      { translateY: shiftY.value },
+      { scale: scale.value },
+      { rotate: `${turnDeg.value}deg` },
+    ],
   }));
   const glow = useAnimatedStyle(() => ({
     opacity: flash.value,
@@ -201,6 +259,33 @@ function MovingSpace({
       />
     </>
   );
+}
+
+// Plays the scale of the parts of one space, one after the other: the snap of a placed piece
+// shrinks it from `SNAP_SCALE` with a bounce, the pop of a new tile grows it from nothing, and each
+// bump grows it to `BUMP_SCALE` and back. A part that would start before the end of the part
+// before it waits for that end.
+function playScale(scale: SharedValue<number>, parts: SpaceMotion): void {
+  const sequence = [];
+  let at = 0;
+  if (parts.snap === true) {
+    scale.value = SNAP_SCALE;
+    sequence.push(withTiming(1, { duration: SNAP_MS, easing: easeBounce }));
+    at = SNAP_MS;
+  }
+  if (parts.popDelayMs !== undefined) {
+    scale.value = 0;
+    const wait = Math.max(0, parts.popDelayMs - at);
+    sequence.push(withDelay(wait, withTiming(1, { duration: POP_MS, easing: easeBounce })));
+    at += wait + POP_MS;
+  }
+  for (const start of [...(parts.bumpDelaysMs ?? [])].sort((a, b) => a - b)) {
+    const wait = Math.max(0, start - at);
+    const half = { duration: BUMP_MS / 2, easing: easeOut };
+    sequence.push(withDelay(wait, withTiming(BUMP_SCALE, half)), withTiming(1, half));
+    at += wait + BUMP_MS;
+  }
+  if (sequence.length > 0) scale.value = withSequence(...sequence);
 }
 
 const styles = StyleSheet.create({
