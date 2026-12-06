@@ -143,6 +143,14 @@ module.exports = {
       to: { pathNot: '(?:^|/)src/(?:domain|application|adapters)/' },
     },
     {
+      name: 'app-no-application',
+      comment:
+        'A route reaches a use case through a presenter hook, so no file of app/ imports src/application/ (issue #327).',
+      severity: 'error',
+      from: { path: '^app/' },
+      to: { path: layer('application') },
+    },
+    {
       name: 'only-provider-imports-root',
       comment:
         'Only the provider of the root imports the composition root. A hook or a route reads the closed interface ScreenServices (issue #411).',
