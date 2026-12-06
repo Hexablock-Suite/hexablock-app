@@ -31,6 +31,11 @@ function comboText(lines: number): TextKey | undefined {
   return undefined;
 }
 
+// The count of lines from which the combo shakes the screen (#294, Effects of the prototype). It is
+// a choice of the screen, next to the steps of the combo text, and no rule of the game: the score
+// and the state of the game never read it.
+const SHAKING_LINES = 3;
+
 export class LinesStateMapper<TCoord> implements StateMapper<
   Color,
   LinesView<TCoord>,
@@ -50,14 +55,14 @@ export class LinesStateMapper<TCoord> implements StateMapper<
   // event of the turn, as an adapter of the edge (rule R-no-delivery-call): no code compares two
   // boards. A turn with no cleared line has no such event, so it shows nothing.
   messageOf(events: readonly GameEvent[]): TextKey | undefined {
-    const cleared = events.find((event) => event instanceof LinesCleared);
-    if (cleared === undefined) return undefined;
-    const lines = onlyValue<number>((keep) =>
-      (cleared as LinesCleared<TCoord>).deliverTo({
-        receive: (_gameId, _matchId, count) => keep(valueOf(count)),
-      }),
-    );
-    return comboText(lines);
+    const lines = clearedLines<TCoord>(events);
+    return lines === undefined ? undefined : comboText(lines);
+  }
+
+  // A placement that clears 3 lines or more shakes the screen with its combo text, as the effects
+  // of the team prototype do (#294). It reads the same count as `messageOf()`.
+  shakesScreen(events: readonly GameEvent[]): boolean {
+    return (clearedLines<TCoord>(events) ?? 0) >= SHAKING_LINES;
   }
 
   // The animation of a placement (#293): the placed piece snaps into the spaces of its
@@ -92,6 +97,18 @@ export class LinesStateMapper<TCoord> implements StateMapper<
 function placedSpaces<TCoord>(event: PiecePlaced<TCoord>): readonly TCoord[] {
   return onlyValue<readonly TCoord[]>((keep) =>
     event.deliverTo({ receive: (_gameId, _matchId, spaces) => keep(spaces) }),
+  );
+}
+
+// The count of lines of the `LinesCleared` event of a turn, or `undefined` when the turn cleared
+// no line and so has no such event (#189).
+function clearedLines<TCoord>(events: readonly GameEvent[]): number | undefined {
+  const cleared = events.find((event) => event instanceof LinesCleared);
+  if (cleared === undefined) return undefined;
+  return onlyValue<number>((keep) =>
+    (cleared as LinesCleared<TCoord>).deliverTo({
+      receive: (_gameId, _matchId, count) => keep(valueOf(count)),
+    }),
   );
 }
 

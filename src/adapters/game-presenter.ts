@@ -84,6 +84,12 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // The text of the message of the last move, such as the combo of Hexa Lines (#189). The state
   // mapper of the game chooses it from the events of the turn. A later answer without one clears it.
   readonly message?: string;
+  // It exists only when the last move shakes the screen with its message, as the state mapper says
+  // from the events of the turn (#294): the combo of 3 lines or more of Hexa Lines.
+  readonly shake?: true;
+  // The points of the last accepted move, from `MoveResult.points` (#294), for the floating «+N».
+  // It exists only when the move scored. Any other answer clears it.
+  readonly points?: number;
   // The text of the last failure of a use case. A later success clears it.
   readonly error?: string;
   // The animation of the last answer of a use case (#293): a new turn with the steps that the state
@@ -232,6 +238,9 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // (SAV-05, SAV-06), so the presenter holds no copy of that rule. A game with no saved progress and
 // no pending score shows the best 0. A failed read keeps the last record, so a first failed read
 // shows no best. It never shows an error text, because the `LoggingAspect` of the root logs it.
+// Since #294 the view model of an accepted move also gives the points of its turn, which
+// `ApplyMove` answers, so the screen floats «+N» with no subtraction of scores, and `shake` when
+// the state mapper says that the message of the move shakes the screen. Layer 4 draws the effects.
 // A presenter with `previewMove` answers `onPreview()` while the player drags a piece (#291): the
 // move mapper builds the move of the intent, as for `onMove()`, and `PreviewMove` answers whether
 // the rules would accept it. The answer goes back to the caller and changes no view model, because
@@ -548,6 +557,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
       ...this.historyOf(response),
       ...this.pauseOf(response),
       ...this.messageOf(response),
+      ...this.pointsOf(response),
       ...(response.offersToContinue === undefined ? {} : { offersToContinue: true }),
     };
   }
@@ -565,10 +575,21 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // turn (#189). Only the answer of `ApplyMove` carries events, and a game may have no message.
   private messageOf(
     response: MoveResult<TCell, TCoord, TView>,
-  ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'message'> {
-    const key =
-      response.events === undefined ? undefined : this.mapper.messageOf?.(response.events);
-    return key === undefined ? {} : { message: this.texts[key] };
+  ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'message' | 'shake'> {
+    const { events } = response;
+    const key = events === undefined ? undefined : this.mapper.messageOf?.(events);
+    if (key === undefined) return {};
+    const shakes = events !== undefined && this.mapper.shakesScreen?.(events) === true;
+    return { message: this.texts[key], ...(shakes ? { shake: true } : {}) };
+  }
+
+  // The points of the move of `response` (#294). Only the answer of `ApplyMove` carries them, and a
+  // move that scores nothing shows no «+N».
+  private pointsOf(
+    response: MoveResult<TCell, TCoord, TView>,
+  ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'points'> {
+    const points = response.points === undefined ? 0 : valueOf(response.points);
+    return points > 0 ? { points } : {};
   }
 
   // The request to sign in of `model`, which a later answer keeps.

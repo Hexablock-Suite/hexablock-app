@@ -5,7 +5,6 @@ import type { FailureCode } from '../application/result';
 import type { UseCase } from '../application/use-case';
 import { Outcome } from '../domain/engine/events/outcome';
 import { valueOf } from './delivered';
-import type { RibbonModel } from './home-presenter';
 import { numberText } from './number-text';
 import type { TextKey, Texts } from './texts/text-catalog';
 
@@ -22,8 +21,12 @@ export interface ResultViewModel {
   // The label of the stars, for the screen reader (#679). It exists only with `stars`.
   readonly starsLabel?: string;
   // The ribbon of the high score after the save, «Tu mejor 8 192» (#679). Only the end of a game
-  // with no levels has it, when `FinishGame` read the high score.
-  readonly best?: RibbonModel;
+  // with no levels has it, when `FinishGame` read the high score. Since #294 a new record of a game
+  // with no levels shows «¡Nuevo récord!» there, with no value, as the prototype does.
+  readonly best?: { readonly label: string; readonly value?: string };
+  // It exists when the sign celebrates with confetti (#294): a victory, or a new record that
+  // `FinishGame` answers.
+  readonly celebrate?: true;
   // The label of the button that goes back to the game selector map.
   readonly back: string;
   // The next level of a won level, with the label of its button and the text of its level id.
@@ -95,6 +98,9 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // - A failure of the save or of the list adds its text. The result stays on the screen.
 // - The stars of a won level and the high score of a game with no levels come from the answer
 //   (#679): the sign shows them as they are and counts no star and compares no score.
+// - The new record of the answer (#294) turns the ribbon of a game with no levels into
+//   «¡Nuevo récord!». A won level shows its stars, so its new record adds no ribbon. A victory and
+//   a new record both celebrate with confetti.
 // - It shows the result first, so no screen waits for the network (#46). Then it runs the pending
 //   sync of the answer. A sync that answers `session-expired` adds the request to sign in again.
 //   A result that the player closed before the sync ends stays closed.
@@ -142,6 +148,7 @@ export class ResultPresenter {
       score: valueOf(response.score),
       back: this.texts['result.back'],
       ...this.signOf(finished),
+      ...(victory || finished.newRecord === true ? { celebrate: true } : {}),
       ...this.choiceOf(victory, finished.choice),
       ...(failure === undefined ? {} : { error: this.texts[ERROR_TEXTS[failure.code]] }),
     };
@@ -151,12 +158,14 @@ export class ResultPresenter {
 
   // The stars and the ribbon of the sign of `finished` (#679).
   private signOf(finished: FinishedGame): Pick<ResultViewModel, 'stars' | 'starsLabel' | 'best'> {
-    const { stars, highScore } = finished;
+    const { stars, highScore, newRecord } = finished;
+    const record = newRecord === true && stars === undefined;
     return {
       ...(stars === undefined
         ? {}
         : { stars: valueOf(stars), starsLabel: this.texts['result.stars'] }),
-      ...(highScore === undefined
+      ...(record ? { best: { label: this.texts['result.new-record'] } } : {}),
+      ...(record || highScore === undefined
         ? {}
         : { best: { label: this.texts['result.best'], value: numberText(valueOf(highScore)) } }),
     };
