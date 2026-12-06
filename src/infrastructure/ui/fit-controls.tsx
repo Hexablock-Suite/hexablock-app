@@ -68,14 +68,18 @@ const PREVIEW_RENDERER: CellRenderer<PreviewSpace> = {
 // Since #291 the player can also drag a tray piece onto the board, at the rotation step that the
 // tray shows, as the drag of Hexa Lines (`usePieceDrag()`). A release on a space sends the same
 // place intent as a press on that space, and a release anywhere else sends nothing.
+// `anchorAt` gives the origin cell of the figure at a rotation step, the anchor of a dragged piece:
+// the space of a press takes it (#365). On triangles it moves with the rotation step.
 export class FitControls<TCoord> implements MoveControls<
   TCoord,
   FitCellView,
   FitPayloadView<TCoord>,
   FitIntent<TCoord>
 > {
+  constructor(private readonly anchorAt: (turn: number) => TCoord) {}
+
   render(props: FitProps<TCoord>): ReactNode {
-    return <FitPlay {...props} />;
+    return <FitPlay {...props} anchorAt={this.anchorAt} />;
   }
 
   actions({ model, undo, redo }: Pick<FitProps<TCoord>, 'model' | 'undo' | 'redo'>): ReactNode {
@@ -83,7 +87,15 @@ export class FitControls<TCoord> implements MoveControls<
   }
 }
 
-function FitPlay<TCoord>({ model, texts, layoutOf, play, preview, board }: FitProps<TCoord>) {
+function FitPlay<TCoord>({
+  model,
+  texts,
+  layoutOf,
+  play,
+  preview,
+  board,
+  anchorAt,
+}: FitProps<TCoord> & { readonly anchorAt: (turn: number) => TCoord }) {
   const [chosen, setChosen] = useState<Choice | undefined>();
   const tray = model.payload?.tray ?? [];
   const current = tray.find((each) => each.piece === chosen?.piece);
@@ -174,6 +186,7 @@ function FitPlay<TCoord>({ model, texts, layoutOf, play, preview, board }: FitPr
                       };
                     },
                     cells: each.turns[rotation] ?? [],
+                    anchor: anchorAt(rotation),
                     intentAt: (at) => ({ kind: 'place', piece: each.piece, rotation, at }),
                   })}
                 />

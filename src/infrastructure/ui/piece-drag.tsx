@@ -75,17 +75,19 @@ export interface DragPart<TCoord, TIntent> {
   // The copy of the part at the cell size `cellSize` of the board, with the origin of the part
   // on the point of the drag.
   copy(cellSize: number): DragCopy;
-  // The cells of the part around its origin, for the preview. A part of one cell gives none:
-  // it covers the space of its origin.
+  // The cells of the part around its origin, and its anchor: the cell that the space of
+  // `intentAt()` takes. A part of one cell gives neither: it covers the space under the point.
   readonly cells?: readonly TCoord[];
-  // The intent of a release with the origin of the part on the space `at`: the same intent as
+  readonly anchor?: TCoord;
+  // The intent of a release with the anchor of the part on the space `at`: the same intent as
   // a press on that space, so the rules decide it.
   intentAt(at: TCoord): TIntent;
 }
 
-// One drag: its part, the tray that held it, the board once measured, the last point of the copy
-// and the spot of that point.
+// One drag: the part that it holds and its key, the tray that held the part, the board once
+// measured, the last point of the copy and the spot of that point.
 interface Drag<TCoord, TIntent> {
+  readonly key: string;
   readonly version: unknown;
   readonly part: DragPart<TCoord, TIntent>;
   board?: MeasuredBoard<TCoord>;
@@ -93,12 +95,35 @@ interface Drag<TCoord, TIntent> {
   spot?: Spot<TCoord>;
 }
 
-// The space under the point of a drag and the space to play on a release, which the answer of the
-// rules gives: the space when they accept it, or when the screen cannot tell, and none for a red
-// place or a point off the board.
+// The spaces that can take the anchor of the part near the point of a drag, the first guess first,
+// and the space to play on a release, which the answers of the rules give: the first space that
+// they accept, the first space that the screen cannot ask about, or none for a red place or a
+// point off the board.
 interface Spot<TCoord> {
-  readonly space: TCoord | undefined;
+  readonly places: readonly TCoord[];
   readonly place: Promise<TCoord | undefined>;
+}
+
+// The answer of the rules about the places of a spot, in their order (#291).
+async function placeOf<TCoord>(
+  places: readonly TCoord[],
+  ask: (at: TCoord) => Promise<boolean | undefined>,
+): Promise<{
+  readonly place: TCoord | undefined;
+  readonly shown?: TCoord;
+  readonly fits: boolean;
+}> {
+  for (const at of places) {
+    const fits = await ask(at);
+    if (fits === undefined) return { place: at, fits: false };
+    if (fits) return { place: at, shown: at, fits: true };
+  }
+  return { place: undefined, shown: places[0], fits: false };
+}
+
+// True when two lists name the same spaces in the same order.
+function samePlaces<TCoord>(one: readonly TCoord[], other: readonly TCoord[]): boolean {
+  return one.length === other.length && one.every((at, index) => at === other[index]);
 }
 
 // The drag of the parts of one tray (#291). `version` is the tray of the view model now: the
@@ -107,12 +132,18 @@ interface Spot<TCoord> {
 // The controls give `target` and `preview` to the board, `point` and `copy` to `DragLayer`, and
 // the handlers of `handlersOf()` to the `DragSource` of each part. `dragged` names the part of the
 // drag, so the tray can leave a faint mark in its place.
-// The drag measures the board once, when it starts. When the space under the point of the copy
-// changes, and only then, it asks `ask` whether the game would accept the intent of the part on
-// that space, and the board shows the spaces of the part in green or in red. A release plays the
-// intent through `play` on a space that the rules accepted, and nothing on a red place or off the
-// board. When the screen cannot tell (`ask` answers `undefined`), a release on a space plays it,
-// and the rules decide, as with no preview.
+// One drag at a time: while a finger drags a part, a second finger takes no part, and its moves
+// and its release change nothing. So the copy never jumps between two fingers.
+// The drag measures the board once, when it starts. When the spaces near the point of the copy
+// change, and only then, it asks `ask` whether the game would accept the intent of the part on
+// them. The board shows the spaces of the part in green on the first place that the rules accept,
+// or in red on the first guess when they accept none. On hexagons and squares the first guess is
+// the space under the anchor of the part. On triangles a space that points the other way cannot
+// take the anchor, so the drag tries the neighbors of that space that can (`placesNear()`). So the
+// place of a release is the place of the preview, and the move plays where the preview shows it.
+// A release plays the intent through `play` on the green place, and nothing on a red place or off
+// the board. When the screen cannot tell (`ask` answers `undefined`), a release plays the first
+// place, and the rules decide, as with no preview.
 export function usePieceDrag<TCoord, TIntent>(
   version: unknown,
   play: (intent: TIntent) => void,
@@ -131,37 +162,43 @@ export function usePieceDrag<TCoord, TIntent>(
   }>();
   const [preview, setPreview] = useState<BoardPreview<TCoord>>();
   const current = lifted?.version === version ? lifted : undefined;
-  // The spot of the point `at` on `board`. It asks the rules only for a new space, and it shows
+  // The spot of the point `at` on `board`. It asks the rules only for new places, and it shows
   // the answer while `drag` is the drag now and the answer is the last one asked.
   const spotOf = (
     drag: Drag<TCoord, TIntent>,
     board: MeasuredBoard<TCoord>,
     at: ScreenPoint,
   ): Spot<TCoord> => {
-    const space = board.spaceUnder(at);
-    if (drag.spot !== undefined && drag.spot.space === space) return drag.spot;
+    const { part } = drag;
+    const places = board.placesFor(at, part.anchor);
+    if (drag.spot !== undefined && samePlaces(drag.spot.places, places)) return drag.spot;
     const shown = ++turn.current;
-    if (space === undefined) setPreview(undefined);
-    const place =
-      space === undefined
-        ? Promise.resolve(undefined)
-        : ask(drag.part.intentAt(space)).then((fits) => {
-            if (fits !== undefined && held.current === drag && shown === turn.current) {
-              const { cells } = drag.part;
-              const spaces = cells === undefined ? [space] : board.covered(space, cells);
-              setPreview({ spaces, fits, turn: shown });
-            }
-            return fits === false ? undefined : space;
-          });
-    drag.spot = { space, place };
+    if (places.length === 0) setPreview(undefined);
+    const place = placeOf(places, (space) => ask(part.intentAt(space))).then((answer) => {
+      // An answer that came after a newer question, or after the release, paints nothing.
+      if (held.current !== drag || shown !== turn.current) return answer.place;
+      // With no answer of the rules, the board shows no color, not the color of the last space.
+      if (answer.shown === undefined) setPreview(undefined);
+      else {
+        const spaces =
+          part.cells === undefined || part.anchor === undefined
+            ? [answer.shown]
+            : board.covered(answer.shown, part.cells, part.anchor);
+        setPreview({ spaces, fits: answer.fits, turn: shown });
+      }
+      return answer.place;
+    });
+    drag.spot = { places, place };
     return drag.spot;
   };
+  // The drag of the part `key`, while it is the drag now.
+  const dragOf = (key: string) => (held.current?.key === key ? held.current : undefined);
   const handlersOf = (key: string, part: DragPart<TCoord, TIntent>): DragHandlers => ({
     onLift: (at) => {
       const board = target.current;
-      if (board === null) return;
+      if (board === null || held.current !== undefined) return;
       point.setValue(at);
-      const drag: Drag<TCoord, TIntent> = { version, part, at };
+      const drag: Drag<TCoord, TIntent> = { key, version, part, at };
       held.current = drag;
       setLifted({ version, key, copy: part.copy(board.cellSize) });
       board.measure((measured) => {
@@ -170,18 +207,19 @@ export function usePieceDrag<TCoord, TIntent>(
       });
     },
     onMove: (at) => {
-      point.setValue(at);
-      const drag = held.current;
+      const drag = dragOf(key);
       if (drag === undefined) return;
+      point.setValue(at);
       drag.at = at;
       if (drag.board !== undefined) spotOf(drag, drag.board, at);
     },
     onDrop: (at) => {
-      const drag = held.current;
+      const drag = dragOf(key);
+      if (drag === undefined) return;
       held.current = undefined;
       setLifted(undefined);
       setPreview(undefined);
-      if (at === undefined || drag === undefined || drag.version !== version) return;
+      if (at === undefined || drag.version !== version) return;
       const settle = (board: MeasuredBoard<TCoord>) => {
         void spotOf(drag, board, at).place.then((space) => {
           if (space !== undefined) play(drag.part.intentAt(space));

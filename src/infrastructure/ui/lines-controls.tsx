@@ -35,18 +35,31 @@ const PREVIEW_RENDERER: CellRenderer<string> = {
 // on the point. A release on a space sends the same intent as a press on that space, so the
 // rules decide it. A release anywhere else sends nothing. The drag gives no preview.
 // `usePieceDrag()` of `piece-drag.tsx` keeps the drag, as for the Fit pieces and the Sort stacks.
+// `origin` is the origin cell of the figure, the anchor of a dragged piece: the space of a press
+// takes it. On triangles a release over a space that points the other way plays on the neighbor
+// that the preview shows, so the move plays where the player sees it.
 export class LinesControls<TCoord> implements MoveControls<
   TCoord,
   LinesCellView,
   LinesPayloadView<TCoord>,
   LinesIntent<TCoord>
 > {
+  constructor(private readonly origin: TCoord) {}
+
   render(props: LinesProps<TCoord>) {
-    return <LinesPlay {...props} />;
+    return <LinesPlay {...props} origin={this.origin} />;
   }
 }
 
-function LinesPlay<TCoord>({ model, texts, layoutOf, play, preview, board }: LinesProps<TCoord>) {
+function LinesPlay<TCoord>({
+  model,
+  texts,
+  layoutOf,
+  play,
+  preview,
+  board,
+  origin,
+}: LinesProps<TCoord> & { readonly origin: TCoord }) {
   const [choice, choose] = useState<{ tray: LinesPayloadView<TCoord>['tray']; index: number }>();
   const tray = model.payload?.tray;
   // The presenter keeps the tray on rejection and replaces it on success.
@@ -95,6 +108,7 @@ function LinesPlay<TCoord>({ model, texts, layoutOf, play, preview, board }: Lin
                     copy: (cellSize) =>
                       copyOf(piece, layoutOf(cellSize), texts['play.lines.piece']),
                     cells: piece.cells,
+                    anchor: origin,
                     intentAt: (at) => ({ position: index, at }),
                   })}
                 >

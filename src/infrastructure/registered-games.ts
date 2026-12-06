@@ -45,7 +45,7 @@ import { CellNode, ShapeGroup } from '../domain/engine/geometry/shape-node';
 import { SquareGeometry } from '../domain/engine/geometry/square-geometry';
 import { TriangleGeometry } from '../domain/engine/geometry/triangle-geometry';
 import { triangle, type TriangleCoord } from '../domain/engine/geometry/triangle-topology';
-import type { Turns } from '../domain/engine/geometry/turns';
+import { Turns } from '../domain/engine/geometry/turns';
 import { FitFactory } from '../domain/variants/hexa-fit/fit-factory';
 import { FitLevel } from '../domain/variants/hexa-fit/fit-level';
 import { fitLevelVariant } from '../domain/variants/hexa-fit/fit-level-variant';
@@ -296,6 +296,16 @@ export function originShape<TCoord>(figure: BoardFigure<TCoord>, size: number): 
   return cellBoxOf(figure.layoutOf(size / Math.max(width, height)), origin).shape;
 }
 
+// The origin cell of the figure `figure` turned by `turn` rotation steps around the origin, as the
+// topology turns a Fit piece (#291). A hexagon or a square turns around the center of the origin,
+// so the cell stays. A triangle turns around a corner of the origin, so the cell moves, and a
+// press on a space puts this cell on it (`triangleFitPlacementAt()`).
+function fitAnchorAt<TCoord>(figure: BoardFigure<TCoord>, turn: number): TCoord {
+  return figure.geometry
+    .createTopology()
+    .rotate(figure.geometry.createCoord([0, 0]), Turns.of(turn));
+}
+
 // The shape of the origin cell of the board figure `figure` on a board of the cell size
 // `cellSize`, as the board draws it: the copy of a dragged Sort stack takes it (#291).
 function originCellShape<TCoord>(figure: BoardFigure<TCoord>, cellSize: number): CellShape {
@@ -330,7 +340,8 @@ function fitOn<TCoord>(figure: BoardFigure<TCoord>, clock: Clock): RegisteredGam
 }
 
 // The screen parts of Hexa Lines (#174, S3-07 proposed). The move mapper takes the step
-// of the figure from a pressed space to the offset of the move (#405).
+// of the figure from a pressed space to the offset of the move (#405). The controls take the
+// origin cell of the figure, the anchor of a dragged piece (#291).
 function linesScreen<TCoord>(
   figure: BoardFigure<TCoord>,
 ): ScreenParts<
@@ -345,7 +356,7 @@ function linesScreen<TCoord>(
   return {
     mapper: new LinesStateMapper(),
     renderer: new LinesCellRenderer(),
-    controls: new LinesControls(),
+    controls: new LinesControls(figure.geometry.createCoord([0, 0])),
     moves: new LinesMoveMapper(figure.linesPlacementAt),
     scene: SunsetScene,
     layoutOf: (size) => figure.layoutOf(size),
@@ -355,7 +366,8 @@ function linesScreen<TCoord>(
 // The screen parts of Hexa Fit on the board figure `figure` (issue #175): its state mapper
 // over the topology of the figure, its cell renderer, its move controls, its move mapper with
 // the step of the figure from a pressed space to the offset of a place move (#365, #405)
-// and the layout of the figure.
+// and the layout of the figure. The controls take the origin cell of the figure at each rotation
+// step, the anchor of a dragged piece (#291): the press of a space puts it there.
 function fitScreen<TCoord>(
   figure: BoardFigure<TCoord>,
 ): ScreenParts<
@@ -370,7 +382,7 @@ function fitScreen<TCoord>(
   return {
     mapper: new FitStateMapper(figure.geometry.createTopology()),
     renderer: new FitCellRenderer(),
-    controls: new FitControls(),
+    controls: new FitControls((turn) => fitAnchorAt(figure, turn)),
     moves: new FitMoveMapper(figure.fitPlacementAt),
     scene: MeadowScene,
     layoutOf: (size) => figure.layoutOf(size),

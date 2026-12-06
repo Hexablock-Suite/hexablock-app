@@ -6,6 +6,7 @@ import {
   coordAt,
   coveredBy,
   frameOf,
+  placesNear,
   type BoardLayout,
   type ScreenPoint,
 } from '../../adapters/board/board-layout';
@@ -27,11 +28,13 @@ export interface BoardTarget<TCoord> {
 // A board at its measured place in the window (#291). It answers with no new measure, so a drag
 // asks it at each move of the pointer.
 export interface MeasuredBoard<TCoord> {
-  // The space under the point `point` of the window, or `undefined` when the point is on no space.
-  spaceUnder(point: ScreenPoint): TCoord | undefined;
-  // The spaces that a part covers with its origin on the space `at`: `cells` are the cells of the
-  // part around its origin (`coveredBy()`).
-  covered(at: TCoord, cells: readonly TCoord[]): readonly TCoord[];
+  // The spaces that can take the cell `anchor` of a part whose origin is on the point `point` of
+  // the window, the first guess first (`placesNear()`). A part with no anchor, of one cell, takes
+  // the space under the point. A point on no space gives none.
+  placesFor(point: ScreenPoint, anchor: TCoord | undefined): readonly TCoord[];
+  // The spaces that a part covers with its cell `anchor` on the space `at`: `cells` are the cells
+  // of the part around its origin (`coveredBy()`).
+  covered(at: TCoord, cells: readonly TCoord[], anchor: TCoord): readonly TCoord[];
 }
 
 // The preview of a dragged part (#291): the spaces that it would cover, and whether the rules
@@ -140,10 +143,20 @@ export function BoardView<TCellView, TCoord>({
     cellSize: size,
     measure: (found) => {
       board.current?.measureInWindow((x, y) => {
+        // The point of the board under the point `point` of the window, moved by `step`.
+        const onBoard = (point: ScreenPoint, step: ScreenPoint = { x: 0, y: 0 }) => ({
+          x: point.x - x + left + step.x,
+          y: point.y - y + top + step.y,
+        });
         found({
-          spaceUnder: (point) =>
-            coordAt(layout, coords, { x: point.x - x + left, y: point.y - y + top }),
-          covered: (at, partCells) => coveredBy(layout, coords, at, partCells),
+          placesFor: (point, anchor) => {
+            if (anchor !== undefined) {
+              return placesNear(layout, coords, onBoard(point, layout.centerOf(anchor)), anchor);
+            }
+            const space = coordAt(layout, coords, onBoard(point));
+            return space === undefined ? [] : [space];
+          },
+          covered: (at, partCells, anchor) => coveredBy(layout, coords, at, partCells, anchor),
         });
       });
     },
