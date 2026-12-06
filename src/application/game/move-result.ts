@@ -49,6 +49,10 @@ export type ViewOf<TState> = SnapshotOf<TState> extends { view(): infer TView } 
 // order of the engine, the same events that the publisher got (#189, #293). `StartGame`,
 // `UndoMove` and `RedoMove` carry none. A use case opens no event: the state mapper of a game,
 // an adapter of the edge, reads one with `deliverTo()`, such as the combo of Hexa Lines.
+// `points` exists only in the answer of an accepted `ApplyMove`: the points that the scoring added
+// in that turn, which the engine gives with the result of the turn (#294). So the screen shows the
+// floating «+N» of a move and subtracts no scores. `StartGame`, `UndoMove` and `RedoMove` carry
+// none, as they play no turn.
 // `failedDeliveries` exists only when the publisher refused an event of the turn (issue #342).
 // It holds one `publish-failed` `UseCaseError` per refused event. The turn is saved all the same,
 // so the call is a success (decision 29). `logEntryOf()` copies the list into the log entry.
@@ -66,6 +70,7 @@ export interface MoveResult<TCell, TCoord, TView = unknown> {
   readonly levelId?: LevelId;
   readonly offersToContinue?: true;
   readonly events?: readonly GameEvent[];
+  readonly points?: Score;
   readonly failedDeliveries?: readonly UseCaseError[];
   readonly saveFailure?: UseCaseError;
   readonly sync?: PendingSync;

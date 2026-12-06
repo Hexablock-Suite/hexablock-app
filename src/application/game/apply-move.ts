@@ -37,6 +37,8 @@ const NEVER_DUE: ContinueOffer<unknown> = { isDueIn: () => false };
 // the success carries it as `saveFailure`, and the logging aspect copies it into the log entry.
 // The success also carries the events of the turn, in order, so a presenter can show a message
 // of the move (#189). A rejected move gives a failure, which carries no event.
+// It carries the points of the turn too, which the engine gives with the result of the turn, so
+// the screen shows the points of the move with no subtraction of two scores (#294).
 // It asks `offer` for the photo before and after the turn (MER-13, #578). When the answer turns
 // from false to true, the success offers to continue. A game with no offer never does.
 // An undo takes the state back, so the same move offers again with no stored value.
@@ -74,6 +76,7 @@ export class ApplyMove<
       const result: MoveResult<TCell, TCoord, ViewOf<TState>> = {
         ...moveResultOf(engine, turn.leadsTo()),
         events,
+        points: turn.pointsOfTurn(),
         ...(offers ? { offersToContinue: true } : {}),
         ...(failedDeliveries.length === 0
           ? {}

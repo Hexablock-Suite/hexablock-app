@@ -95,10 +95,12 @@ describe('CompositionRoot', () => {
     const root = testRoot(logger);
     const { startGame, applyMove, undoMove, redoMove } = root.gameUseCases(GameId.of('hexa-fit'));
     valueOf(await startGame.execute({}));
-    // A redo carries no events (#189), so the events of the move are left out.
-    const { events: _events, ...played } = valueOf(
-      await applyMove.execute({ move: firstMoveIn(root, GameId.of('hexa-fit')) }),
-    );
+    // A redo carries no events (#189) and no points of a turn (#294), so both are left out.
+    const {
+      events: _events,
+      points: _points,
+      ...played
+    } = valueOf(await applyMove.execute({ move: firstMoveIn(root, GameId.of('hexa-fit')) }));
     valueOf(await undoMove.execute({}));
 
     const redone = valueOf(await redoMove.execute({}));

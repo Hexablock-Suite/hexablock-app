@@ -220,6 +220,7 @@ describe('StartGame and ApplyMove', () => {
       'moves',
       'outcome',
       'payload',
+      'points',
       'score',
     );
   });
@@ -321,6 +322,7 @@ describe('the variant data of MoveResult', () => {
       'hasUndo',
       'outcome',
       'payload',
+      'points',
       'score',
     ];
     const single = new Piece(new CellNode(square(0, 0)), red);
@@ -350,6 +352,8 @@ describe('the variant data of MoveResult', () => {
           square(2, 2),
         ],
         score: Score.of(1),
+        // The point of the placed cell, the only point of the turn (#294).
+        points: Score.of(1),
         outcome: Outcome.playing,
         canUndo: false,
         canRedo: false,
@@ -365,6 +369,8 @@ describe('the variant data of MoveResult', () => {
         ],
         freeSpaces: [],
         score: Score.of(0),
+        // Hexa Fit has no points, so its turn adds none (#294).
+        points: Score.of(0),
         outcome: Outcome.victory,
         canUndo: false,
         canRedo: false,
@@ -382,6 +388,8 @@ describe('the variant data of MoveResult', () => {
         cells: [[square(0, 0), stack('red')]],
         freeSpaces: [square(1, 0), square(0, 1), square(1, 1)],
         score: Score.of(0),
+        // Hexa Sort has no points, so its turn adds none (#294).
+        points: Score.of(0),
         outcome: Outcome.playing,
         canUndo: false,
         canRedo: false,
@@ -403,6 +411,8 @@ describe('the variant data of MoveResult', () => {
         ],
         freeSpaces: [hex(-1, 0), hex(-1, 1), hex(0, -1), hex(0, 0)],
         score: Score.of(0),
+        // The first slide merges no tile, so its turn adds no point (#294).
+        points: Score.of(0),
         outcome: Outcome.playing,
         canUndo: true,
         canRedo: false,

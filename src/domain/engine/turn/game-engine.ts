@@ -15,6 +15,7 @@ import type { IRedoable, IUndoable } from '../history/undo-capabilities';
 import type { LevelId } from '../../progress/level-id';
 import { PlayedMove, PlayedRedo, PlayedUndo, type PlayedAction } from './played-action';
 import type { RandomDraw } from '../random/random-draw';
+import type { Score } from '../../shared/score';
 
 // The receiver of how a game was played: the draw that started it and each accepted action in
 // order (#530). A game that no draw started gives no draw. An adapter of the edge implements it.
@@ -212,7 +213,8 @@ export class GameEngine<
     this.remember(move, turn.before, turn.after);
     this.recorded.push(...turn.events);
     // The engine builds the resolution, so the caller gets a real `Resolution` from any rules.
-    return Resolution.resolved().evaluated(turn.outcome);
+    // It carries the points that the scoring added in the turn (#294).
+    return Resolution.resolved().evaluated(turn.outcome).scored(turn.points);
   }
 
   // Plays `actions` in their order on this new game, through the same turn cycle as the player
@@ -295,6 +297,7 @@ export class GameEngine<
         next: TState;
         phase: GamePhase;
         outcome: Outcome;
+        points: Score;
         before: SnapshotOf<TState>;
         after: SnapshotOf<TState>;
         events: readonly GameEvent[];
@@ -304,7 +307,8 @@ export class GameEngine<
     const resolution = this.rules.playTurn(next, move);
     if (!resolution.wasAccepted()) return undefined;
     const before = photoOf(state);
-    next.addPoints(this.scoring.score(before, photoOf(next)));
+    const points = this.scoring.score(before, photoOf(next));
+    next.addPoints(points);
     const after = photoOf(next);
     const phase = resolution.phaseAfter(this.current);
     const ended = this.gameEndedOf(next, resolution);
@@ -312,6 +316,7 @@ export class GameEngine<
       next,
       phase,
       outcome: resolution.leadsTo(),
+      points,
       before,
       after,
       events: [

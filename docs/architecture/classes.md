@@ -1112,6 +1112,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `leadsTo()` returns the `Outcome` itself, because two readers need the value: the `GameEnded` event carries it, and `MoveResult.outcome` holds it (decision 29).
     No engine code compares two resolutions today; the box carries `«value object»` because the class of 2026-11-09 gives an object an identity only when the question which one is which matters.
     Since #207 `Outcome` is a class with a closed set of instances (decision 45), so `Resolution.equals()` compares the two outcomes with `Outcome.equals()`.
+    Since #294 a resolution also keeps the points that the scoring added in the turn, a `Score`, private as the other two fields. The rules build it with no points, and `GameEngine.tryPlay()` adds the points of `IScoringPolicy` with `scored(points)`, which throws a `RangeError` on a rejected resolution. `pointsOfTurn()` answers them, 0 for a rejected move, and `equals()` compares them too. `ApplyMove` copies them into `MoveResult.points`, so no screen subtracts two scores to show the points of a move. View 7 does not draw the new members yet.
     `equals(other)` compares two engines by that id, whatever their boards, scores and phases hold.
     `GameFactory` creates the root with the id of an injected generator, so the engine reads no random source and no clock for it (decision 40).
     Since #530 the root also keeps the draw of its game and the accepted actions, each move, undo and redo, as it keeps the level id (decision 61).
@@ -1290,6 +1291,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `StartGame`, `UndoMove` and `RedoMove` carry none, and a rejected move is a failure, which carries no event.
     No use case opens an event: the `StateMapper` of a game reads one with `deliverTo()`, as `LinesStateMapper` reads the count of a `LinesCleared` event for the combo message.
     #293 reuses the field for the animations of a move (decision 71).
+    `MoveResult.points` exists only in the answer of an accepted `ApplyMove` too: the points of that turn, which `Resolution.pointsOfTurn()` gives (#294). `StartGame`, `UndoMove` and `RedoMove` play no turn and carry none. The presenter shows them as the floating «+N» of the move, and view 3.5 does not draw the field yet.
     `MoveResult.offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
     `ApplyMove` takes an optional `ContinueOffer<TSnapshot>` port with one query, `isDueIn(photo)`, and the default is never due.
     It asks it for the photo before and after an accepted turn, and the answer offers when the query turns from false to true.

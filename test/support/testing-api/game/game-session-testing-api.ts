@@ -297,8 +297,8 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
   // and no other field than `failedDeliveries`.
   thenTheAnswerShowsTheSavedTurn(extra: object): this {
     const saved = this.game!.photo();
-    // The events of the turn have their own cases (#189).
-    const { failedDeliveries: _failed, events: _events, ...turn } = this.value();
+    // The events and the points of the turn have their own cases (#189, #294).
+    const { failedDeliveries: _failed, events: _events, points: _points, ...turn } = this.value();
     expect({ ...turn, payload: viewData(turn.payload) }).toEqual({
       cells: saved.boardCopy().occupiedCells(),
       freeSpaces: saved.boardCopy().freeSpaces(),

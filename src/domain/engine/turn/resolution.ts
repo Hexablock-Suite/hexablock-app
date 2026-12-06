@@ -1,16 +1,21 @@
 import type { GamePhase } from './game-phase';
 import { Outcome } from '../events/outcome';
+import { Score } from '../../shared/score';
 
-// The result of one turn: whether the rules accepted the move, and the outcome that
-// `evaluate()` gave. It holds no state (classes.md decision 26).
+// The result of one turn: whether the rules accepted the move, the outcome that `evaluate()` gave
+// and the points that the scoring added in the turn (#294). It holds no state (classes.md
+// decision 26). The rules build it with no points, and `GameEngine` adds the points of the
+// scoring with `scored()`, so a screen never subtracts two scores to show the points of a move.
 // The rules change the state in place, so the engine reads the state that it gave to the rules.
 // It is a value object (classes.md decision 26). It is immutable and it has no identity.
-// `equals()` compares the two values. It asks the outcome for its own `equals()`.
+// `equals()` compares the three values. It asks the outcome and the points for their own
+// `equals()`.
 // Both fields are private (issue #240). A reader asks a query with a business name.
 export class Resolution {
   private constructor(
     private readonly accepted: boolean,
     private readonly outcome: Outcome,
+    private readonly points: Score = Score.of(0),
   ) {}
 
   // The rules refused the move, so the state does not change.
@@ -26,7 +31,14 @@ export class Resolution {
   // Only an accepted move gets an outcome. A rejected move ends no game.
   evaluated(outcome: Outcome): Resolution {
     if (!this.accepted) throw new RangeError('A rejected resolution cannot be evaluated.');
-    return new Resolution(this.accepted, outcome);
+    return new Resolution(this.accepted, outcome, this.points);
+  }
+
+  // The same resolution with `points`, the points that the scoring added in the turn (#294).
+  // Only an accepted move scores: a rejected move adds no point.
+  scored(points: Score): Resolution {
+    if (!this.accepted) throw new RangeError('A rejected resolution cannot score.');
+    return new Resolution(this.accepted, this.outcome, points);
   }
 
   // Tells if the rules accepted the move.
@@ -52,8 +64,19 @@ export class Resolution {
     return this.outcome;
   }
 
-  // Two resolutions are equal when both values match.
+  // The points that the scoring added in the turn (#294). A rejected move and a move that
+  // scores nothing give 0. `ApplyMove` puts them in `MoveResult`, so the screen shows the points
+  // of the move with no subtraction of two scores.
+  pointsOfTurn(): Score {
+    return this.points;
+  }
+
+  // Two resolutions are equal when the three values match.
   equals(other: Resolution): boolean {
-    return this.accepted === other.accepted && this.outcome.equals(other.outcome);
+    return (
+      this.accepted === other.accepted &&
+      this.outcome.equals(other.outcome) &&
+      this.points.equals(other.points)
+    );
   }
 }
