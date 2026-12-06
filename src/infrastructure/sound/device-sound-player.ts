@@ -8,24 +8,22 @@ import type { SoundEffect, SoundPlayer } from './sound-player';
 const PLAYERS_PER_EFFECT = 3;
 
 // The native sound driver (#50): it plays the files of the app with `expo-audio`.
-// It builds every player when the app starts, so each file is loaded before the first move.
+// It builds every player at its first `play()` or `playMusic()`, never in its constructor: the
+// server render of the web (`web.output: "static"`) runs in Node, which has no `Audio`, and
+// `CompositionRootProvider` builds this driver during that render (#690). The first call comes
+// from `loadSettings()` in an effect, so on the phone, with the sound on, each file is loaded
+// before the first move. A muted app builds them when the sound is set on.
 // A sound with no file plays nothing. The players live as long as the app, so nothing releases
 // them. It keeps the default audio mode of `expo-audio`, which plays no sound in the background.
 export class DeviceSoundPlayer implements SoundPlayer {
-  private readonly music: AudioPlayer | undefined;
-  private readonly effects = new Map<SoundEffect, EffectPlayers>();
+  private players: Players | undefined;
   // Each `silence()` adds one. A play whose rewind ends after a silence then stays silent.
   private silences = 0;
 
-  constructor(files: SoundFiles = soundFiles) {
-    this.music = files.music === undefined ? undefined : loopingPlayer(files.music);
-    for (const [effect, source] of Object.entries(files.effects) as [SoundEffect, AudioSource][]) {
-      this.effects.set(effect, new EffectPlayers(source));
-    }
-  }
+  constructor(private readonly files: SoundFiles = soundFiles) {}
 
   play(effect: SoundEffect): void {
-    const player = this.effects.get(effect)?.next();
+    const player = this.built().effects.get(effect)?.next();
     if (player === undefined) return;
     const silences = this.silences;
     // A player stays at the end of its file after it plays. `seekTo` is asynchronous, and a
@@ -39,14 +37,34 @@ export class DeviceSoundPlayer implements SoundPlayer {
   }
 
   playMusic(): void {
-    this.music?.play();
+    this.built().music?.play();
   }
 
+  // Players not built yet play nothing, so a silence builds none.
   silence(): void {
     this.silences += 1;
-    this.music?.pause();
-    for (const players of this.effects.values()) players.pause();
+    this.players?.music?.pause();
+    for (const players of this.players?.effects.values() ?? []) players.pause();
   }
+
+  private built(): Players {
+    this.players ??= buildPlayers(this.files);
+    return this.players;
+  }
+}
+
+// Every player of the app: the music and the players of each effect.
+interface Players {
+  readonly music: AudioPlayer | undefined;
+  readonly effects: ReadonlyMap<SoundEffect, EffectPlayers>;
+}
+
+function buildPlayers(files: SoundFiles): Players {
+  const effects = new Map<SoundEffect, EffectPlayers>();
+  for (const [effect, source] of Object.entries(files.effects) as [SoundEffect, AudioSource][]) {
+    effects.set(effect, new EffectPlayers(source));
+  }
+  return { music: files.music === undefined ? undefined : loopingPlayer(files.music), effects };
 }
 
 // The players of one effect, used in turn.
