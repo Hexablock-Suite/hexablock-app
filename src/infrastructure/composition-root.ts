@@ -629,6 +629,10 @@ export class CompositionRoot implements ScreenServices {
     this.audio?.tap();
   }
 
+  dropMoveSounds(): void {
+    this.audio?.dropMoveSounds();
+  }
+
   leaderboardPresenter(
     gameId: GameId,
     levelId?: LevelId,

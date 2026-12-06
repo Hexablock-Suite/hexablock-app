@@ -1,6 +1,7 @@
 import type { SoundSwitch } from '../../application/ports/sound-switch';
 import type { GameEventListener } from '../../adapters/game-event-listener';
 import { GameEnded, type GameEvent } from '../../domain/engine/events/game-events';
+import { onlyValue } from '../../adapters/delivered';
 import type { AnimationStep } from '../../adapters/state-mapper';
 import { PieceFitted } from '../../domain/variants/hexa-fit/piece-fitted';
 import { LinesCleared } from '../../domain/variants/hexa-lines/lines-cleared';
@@ -11,7 +12,7 @@ import { TilesSlid } from '../../domain/variants/hexa-merge/tiles-slid';
 import { RunTransferred } from '../../domain/variants/hexa-sort/run-transferred';
 import { StackCleared } from '../../domain/variants/hexa-sort/stack-cleared';
 import { StackPlaced } from '../../domain/variants/hexa-sort/stack-placed';
-import { holdOf } from '../board/move-timing';
+import { BUMP_MS, holdOf, runOf } from '../board/move-timing';
 import { type ReducedMotion, SystemReducedMotion } from './reduced-motion';
 import type { SoundEffect, SoundPlayer } from './sound-player';
 
@@ -37,13 +38,16 @@ function timeout(ms: number, run: () => void): () => void {
 // Lines wave after the snap, the clear of a Sort stack after the transfers before it, and a Merge
 // merge after the slide. `move-timing.ts` gives the times that the board uses too. The first event
 // of a move (`PiecePlaced`, `PieceFitted`, `StackPlaced` or `TilesSlid`) starts a new timeline and drops the
-// sounds of the move before it, as the board ends its motion at once. `GameEnded` plays at once,
-// because the result screen covers the board at once, and it drops the sounds still waiting.
+// sounds of the move before it, as the board ends its motion at once. `GameEnded` plays when the
+// last motion of the move ends, as the result sign shows then. Undo and redo end the motion of the
+// board at once too, so the stage calls `dropMoveSounds()` for them.
 // With the reduced-motion setting of the system on, every effect plays at once.
 export class AudioManager implements SoundSwitch, GameEventListener {
   private muted = true;
   // The time of the timeline of the move at which the next event shows.
   private atMs = 0;
+  // The time of the timeline of the move at which its last motion ends.
+  private endMs = 0;
   // The cancels of the effects that wait for their step.
   private waiting: (() => void)[] = [];
 
@@ -77,20 +81,29 @@ export class AudioManager implements SoundSwitch, GameEventListener {
     }
   }
 
+  // Drops the effects of the last move that still wait for their step. The stage calls it when the
+  // player undoes or redoes a move, because the board then ends the motion of the move at once.
+  dropMoveSounds(): void {
+    this.dropWaiting();
+    this.atMs = 0;
+    this.endMs = 0;
+  }
+
   // A player that fails at once throws here. `GameEventBus` then gives the event to the other
   // listeners, and `ApplyMove` counts one failed delivery. A player that fails later, for an effect
   // that waited for its step, has no place to report to.
   onEvent(event: GameEvent): void {
     if (this.muted) return;
-    if (opensMove(event)) {
-      this.dropWaiting();
-      this.atMs = 0;
-    }
-    if (event instanceof GameEnded) this.dropWaiting();
+    if (opensMove(event)) this.dropMoveSounds();
     const effect = effectOf(event);
     const step = stepOf(event);
-    const waitMs = event instanceof GameEnded || this.motion.isOn() ? 0 : this.atMs;
-    if (step !== undefined) this.atMs += holdOf(step);
+    const waitMs = this.motion.isOn() ? 0 : event instanceof GameEnded ? this.endMs : this.atMs;
+    if (step !== undefined) {
+      this.endMs = Math.max(this.endMs, this.atMs + runOf(step));
+      this.atMs += holdOf(step);
+    }
+    // The merged tiles bump when the slide ends, with the pop of the new tile, and hold nothing.
+    if (event instanceof TileMerged) this.endMs = Math.max(this.endMs, this.atMs + BUMP_MS);
     if (effect === undefined) return;
     if (waitMs === 0) {
       this.player.play(effect);
@@ -125,8 +138,9 @@ function opensMove(event: GameEvent): boolean {
 }
 
 // The step of the animation of `event`, as the state mapper of its game gives it, for the time the
-// step holds the steps after it. The spaces do not count here. An event with no step holds nothing.
-function stepOf(event: GameEvent): AnimationStep<never> | undefined {
+// step holds the steps after it and the time it moves. Only the count of the cells of a wave counts
+// here, so the other steps take no space. An event with no step holds nothing.
+function stepOf(event: GameEvent): AnimationStep<unknown> | undefined {
   if (
     event instanceof PiecePlaced ||
     event instanceof PieceFitted ||
@@ -135,10 +149,18 @@ function stepOf(event: GameEvent): AnimationStep<never> | undefined {
     return { kind: 'snap', spaces: [] };
   }
   if (event instanceof RunTransferred) return { kind: 'bump', spaces: [] };
+  if (event instanceof LinesCleared) return { kind: 'wave', spaces: clearedCells(event) };
   if (event instanceof StackCleared) return { kind: 'wave', spaces: [] };
   if (event instanceof TilesSlid) return { kind: 'slide', moves: [] };
   if (event instanceof TileAdded) return { kind: 'pop', spaces: [] };
   return undefined;
+}
+
+// The cleared cells of a `LinesCleared` event, for the length of its wave.
+function clearedCells(event: LinesCleared<unknown>): readonly unknown[] {
+  return onlyValue<readonly unknown[]>((keep) =>
+    event.deliverTo({ receive: (_gameId, _matchId, _lines, cells) => keep(cells) }),
+  );
 }
 
 function effectOf(event: GameEvent): SoundEffect | undefined {

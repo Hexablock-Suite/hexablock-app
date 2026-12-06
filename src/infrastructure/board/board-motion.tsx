@@ -16,7 +16,16 @@ import type { BoardAnimation } from '../../adapters/state-mapper';
 import { easeBounce, easeOut } from '../ui/motion';
 import { palette } from '../ui/theme';
 import type { BoardMotion } from './board-view';
-import { BUMP_MS, POP_MS, SLIDE_MS, SNAP_MS, startsOf, WAVE_GAP_MS } from './move-timing';
+import {
+  BUMP_MS,
+  FLASH_IN_MS,
+  FLASH_OUT_MS,
+  POP_MS,
+  SLIDE_MS,
+  SNAP_MS,
+  startsOf,
+  WAVE_GAP_MS,
+} from './move-timing';
 
 // The motion of the board of the game screen (#293). Layer 3 gives the steps of a move, what moves
 // and in which order, and this file chooses the motion and its timing. A new turn of the animation
@@ -31,9 +40,6 @@ import { BUMP_MS, POP_MS, SLIDE_MS, SNAP_MS, startsOf, WAVE_GAP_MS } from './mov
 // the start of each step, which the sound of the move shares. The board shows the end of the move,
 // so a sliding tile starts from the place of its old space and a new tile starts from nothing.
 
-// The flash of one cleared space: it grows in and fades out.
-const FLASH_IN_MS = 90;
-const FLASH_OUT_MS = 220;
 // The shake of a rejected move: the offsets of the board, each one after `SHAKE_STEP_MS`.
 const SHAKE_OFFSETS = [-8, 8, -6, 6, -3, 0];
 const SHAKE_STEP_MS = 45;
