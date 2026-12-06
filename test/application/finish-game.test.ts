@@ -150,6 +150,27 @@ describe('FinishGame and the result sign (#679)', () => {
     api.thenTheAnsweredHighScoresAre(130, 130, 240);
   });
 
+  // RES-03: the ribbon «¡Nuevo récord!» and its confetti (#294): `FinishGame` passes on the answer
+  // of `SaveProgress`. Only an end that raises the high score is a new record.
+  it('should_answer_a_new_record_only_when_the_save_keeps_a_new_record', async () => {
+    const api = new FinishGameTestingApi(LINES);
+
+    await api.whenTheGameEnds(ending(Outcome.gameOver, 130));
+    await api.whenTheGameEnds(ending(Outcome.gameOver, 90));
+    await api.whenTheGameEnds(ending(Outcome.gameOver, 240));
+
+    api.thenTheNewRecordAnswersAre(true, false, true);
+  });
+
+  // RES-03: a failed save keeps no record, so the sign shows none, even for a better score (#294).
+  it('should_answer_no_new_record_when_the_save_of_a_better_result_fails', async () => {
+    const api = await new FinishGameTestingApi(LINES)
+      .givenAFullDisk()
+      .whenTheGameEnds(ending(Outcome.gameOver, 130));
+
+    api.thenTheFailureOfTheEndIs('save-failed').thenTheNewRecordAnswersAre(false);
+  });
+
   it('should_answer_no_high_score_when_a_game_with_levels_ends', async () => {
     const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(won('fit-square-01'));
 

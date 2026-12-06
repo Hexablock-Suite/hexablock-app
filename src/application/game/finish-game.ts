@@ -13,6 +13,7 @@ import type { ProgressSummary } from '../progress/progress-summary';
 import { pendingSyncOf, type PendingSync } from '../progress/pending-sync';
 import type { SyncProgressRequest } from '../progress/sync-progress';
 import { caughtError, FailureCode, Result, type UseCaseError } from '../result';
+import type { SavedProgress } from '../progress/save-progress';
 import type { UseCase } from '../use-case';
 import type { MoveResult } from './move-result';
 import type { SavedEnd, SavedGameKeeper } from './saved-game-keeper';
@@ -45,10 +46,14 @@ export type NextChoice =
 // (#679). A lost level, a game with no levels and a failed list have none.
 // `highScore` is the high score of a game with no levels after the save of this end, as
 // `LoadProgress` reads it (#679). A game with levels and a failed read have none.
+// `newRecord` exists only when `SaveProgress` answers that the progress keeps the result as a new
+// record (#294): a higher high score, or the first or a better result of a level. The result sign
+// shows «¡Nuevo récord!» and its confetti with it.
 export interface FinishedGame {
   readonly choice?: NextChoice;
   readonly stars?: Stars;
   readonly highScore?: Score;
+  readonly newRecord?: true;
   readonly failure?: UseCaseError;
   readonly saveFailure?: UseCaseError;
   readonly sync?: PendingSync;
@@ -82,13 +87,14 @@ export interface PlayedGame {
 // - For the result sign (#679), it answers the stars that the won level keeps, from the same list
 //   of the levels, and, with a `LoadProgress`, the high score of a game with no levels after the
 //   save. A failed read of the high score adds no failure: the sign only shows no high score.
+// - It passes on the new record that `SaveProgress` answers (#294), so the sign celebrates it.
 // A response of a game that goes on saves nothing and offers nothing.
 // A port that throws gives the failure of its step: `save-failed` or `list-failed`.
 // No exception leaves `execute()` (decision 28).
 export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
   constructor(
     private readonly game: PlayedGame,
-    private readonly saveProgress: UseCase<GameResult, void>,
+    private readonly saveProgress: UseCase<GameResult, SavedProgress>,
     private readonly listLevels: UseCase<ListLevelsRequest, LevelList>,
     private readonly syncProgress?: UseCase<SyncProgressRequest, void>,
     private readonly savedGame?: SavedGameKeeper,
@@ -109,6 +115,7 @@ export class FinishGame implements UseCase<FinishGameRequest, FinishedGame> {
       ...(choice === undefined ? {} : { choice }),
       ...(next?.stars === undefined ? {} : { stars: next.stars }),
       ...(highScore === undefined ? {} : { highScore }),
+      ...(saved?.ok === true && saved.value.newRecord ? { newRecord: true as const } : {}),
       ...(failed === undefined || failed.ok ? {} : { failure: failed.error }),
       ...(end?.saveFailure === undefined ? {} : { saveFailure: end.saveFailure }),
       ...(saved?.ok !== true || syncProgress === undefined

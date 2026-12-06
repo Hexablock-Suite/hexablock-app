@@ -14,6 +14,11 @@ import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { FitFactory } from '../../../../src/domain/variants/hexa-fit/fit-factory';
 import { FitLevel } from '../../../../src/domain/variants/hexa-fit/fit-level';
 import { FitStarThreshold } from '../../../../src/domain/variants/hexa-fit/fit-stars';
+import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
+import { GoalCount } from '../../../../src/domain/variants/hexa-sort/goal-count';
+import { SortLevel } from '../../../../src/domain/variants/hexa-sort/sort-level';
+import { SortFactory } from '../../../../src/domain/variants/hexa-sort/sort-factory';
+import { SortStarThreshold } from '../../../../src/domain/variants/hexa-sort/sort-stars';
 import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
 import { ManualClock } from '../../engine/manual-clock';
 import { sameContent } from '../../engine/progress-content';
@@ -21,8 +26,11 @@ import { square } from '../../engine/square-topology';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { A } from '../../variants/hexa-fit/fit-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
+import { mergeFactory } from '../../variants/hexa-merge/merge-game';
+import { stack } from '../../variants/hexa-sort/sort-game';
 import { TestingApi } from '../testing-api';
 import { saveProgressOver } from '../wiring/progress-wiring';
+import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 
 // A Fit level of one domino with two star thresholds: one move in 5 s or less gives one star,
 // and one move in 2 s or less gives the second star (D22).
@@ -45,9 +53,23 @@ function fitWithStars(): FitFactory<ReturnType<typeof square>> {
   );
 }
 
-// The Testing API of `SaveProgress` of Hexa Fit and of Hexa Lines (issue #495). The two use cases
-// share the real `LocalProgressRepository` over one store in memory.
-export class SaveProgressTestingApi extends TestingApi<void> {
+// A Sort level whose stars count the moves (D22): 5 moves or fewer give one star, and 3 or fewer
+// give the second star (#294).
+function sortWithStars(): SortFactory<ReturnType<typeof square>> {
+  return new SortFactory(
+    new SquareGeometry(),
+    SortLevel.fixed(RegionSize.of(2), GoalCount.of(5), [stack('red'), stack('blue')]).withStars([
+      SortStarThreshold.of(Moves.of(5)),
+      SortStarThreshold.of(Moves.of(3)),
+    ]),
+    new ManualClock(),
+  );
+}
+
+// The Testing API of `SaveProgress` of Hexa Fit and of Hexa Lines (issue #495), and since #294 of
+// Hexa Merge and Hexa Sort too, so each progress model answers its new record. The use cases share
+// the real `LocalProgressRepository` over one store in memory.
+export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
   private readonly store = new KeyValueStoreDouble();
   private readonly repository = new LocalProgressRepository(this.store);
   private readonly saveFit = saveProgressOver(
@@ -59,6 +81,16 @@ export class SaveProgressTestingApi extends TestingApi<void> {
     this.repository,
     linesFactory().createProgressModel(),
     GameIdMother.lines(),
+  );
+  private readonly saveMerge = saveProgressOver(
+    this.repository,
+    mergeFactory().createProgressModel(),
+    GameIdMother.merge(),
+  );
+  private readonly saveSort = saveProgressOver(
+    this.repository,
+    sortWithStars().createProgressModel(),
+    GameIdMother.sort(),
   );
   private readonly noted = new Map<GameId, string | undefined>();
   private fit: GameProgress | undefined | 'not read' = 'not read';
@@ -92,6 +124,14 @@ export class SaveProgressTestingApi extends TestingApi<void> {
     return this.act(() => this.saveLines.execute(result));
   }
 
+  whenAMergeResultIsSaved(result: GameResult): Promise<this> {
+    return this.act(() => this.saveMerge.execute(result));
+  }
+
+  whenASortResultIsSaved(result: GameResult): Promise<this> {
+    return this.act(() => this.saveSort.execute(result));
+  }
+
   // A new repository over the same store reads the progress, as after a restart.
   async whenTheProgressIsReadAfterARestart(): Promise<this> {
     await this.arranged();
@@ -101,8 +141,14 @@ export class SaveProgressTestingApi extends TestingApi<void> {
     return this;
   }
 
-  thenTheAnswersAre(...answers: Result<void>[]): this {
+  thenTheAnswersAre(...answers: Result<SavedProgress>[]): this {
     expect(this.results()).toEqual(answers);
+    return this;
+  }
+
+  // Whether the answer of each save says that the progress keeps a new record (#294).
+  thenTheNewRecordAnswersAre(...expected: boolean[]): this {
+    expect(this.results().map((result) => result.ok && result.value?.newRecord)).toEqual(expected);
     return this;
   }
 

@@ -57,7 +57,7 @@ describe.each([
     await api.whenARestartedRunReadsTheLevels();
 
     api
-      .thenTheSaveAnswersAre(Result.success(undefined))
+      .thenTheSaveAnswersAre(Result.success({ newRecord: true }))
       .thenTheListShowsTheFirstLevelWonWithTheBestStars()
       .thenTheSavedProgressKeeps(game.best);
   });
@@ -71,7 +71,7 @@ describe.each([
     await api.whenARestartedRunReadsTheLevels();
 
     api
-      .thenTheSaveAnswersAre(...game.worse.map(() => Result.success<void>(undefined)))
+      .thenTheSaveAnswersAre(...game.worse.map(() => Result.success({ newRecord: false })))
       .thenTheListShowsTheFirstLevelWonWithTheBestStars()
       // The list shows only the stars. The saved records show the steps of the moves and the time.
       .thenTheSavedProgressKeepsOnly(game.best, game.worse);

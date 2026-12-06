@@ -194,6 +194,12 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
+  // Whether every end of a game answers a new record, in call order (#294).
+  thenTheNewRecordAnswersAre(...expected: boolean[]): this {
+    expect(this.results().map((result) => valueOf(result).newRecord === true)).toEqual(expected);
+    return this;
+  }
+
   thenTheListedLevelIs(status: LevelStatus): this {
     expect(this.level?.status.equals(status)).toBe(true);
     return this;

@@ -8,6 +8,7 @@ import { Score } from '../../../../src/domain/shared/score';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 import { TestingApi } from '../testing-api';
 import { loadProgressOver, saveProgressOver } from '../wiring/progress-wiring';
+import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 
 // One game with no levels and its progress model, as the variant factory gives it (decision 31).
 export interface ScoredGame {
@@ -25,7 +26,7 @@ type Loaded = Result<ProgressSummary | undefined>;
 
 // The Testing API of the high scores across restarts (issue #495). Each save and each load is a
 // new run of the app: it builds a new real repository over the same store in memory.
-export class HighScoresRestartTestingApi extends TestingApi<void> {
+export class HighScoresRestartTestingApi extends TestingApi<SavedProgress> {
   private readonly store = new InMemoryKeyValueStore();
   private readonly loads = new Map<ScoredGame, Loaded>();
 
@@ -46,7 +47,7 @@ export class HighScoresRestartTestingApi extends TestingApi<void> {
     return this;
   }
 
-  thenTheSaveAnswersAre(...answers: Result<void>[]): this {
+  thenTheSaveAnswersAre(...answers: Result<SavedProgress>[]): this {
     expect(this.results()).toEqual(answers);
     return this;
   }
@@ -62,7 +63,7 @@ export class HighScoresRestartTestingApi extends TestingApi<void> {
     return this;
   }
 
-  private save(game: ScoredGame, score: number): Promise<Result<void>> {
+  private save(game: ScoredGame, score: number): Promise<Result<SavedProgress>> {
     const repository = new LocalProgressRepository(this.store);
     return saveProgressOver(repository, game.model, game.gameId).execute(resultOf(game, score));
   }

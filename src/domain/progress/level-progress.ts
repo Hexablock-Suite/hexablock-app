@@ -40,7 +40,7 @@ export class LevelProgress implements IProgressModel {
     return new LevelProgress((result) => result.starsByMovesAndTime(level));
   }
 
-  record(result: GameResult, progress: GameProgress): void {
-    progress.recordLevel(result.recordWith(this.count(result)));
+  record(result: GameResult, progress: GameProgress): boolean {
+    return progress.recordLevel(result.recordWith(this.count(result)));
   }
 }

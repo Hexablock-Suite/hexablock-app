@@ -81,7 +81,7 @@ import type { ProgressRepository } from '../application/ports/progress-repositor
 import type { Session } from '../application/ports/session';
 import { RedoMove, type RedoMoveRequest } from '../application/game/redo-move';
 import { Register } from '../application/account/register';
-import { SaveProgress } from '../application/progress/save-progress';
+import { SaveProgress, type SavedProgress } from '../application/progress/save-progress';
 import type { SessionStore } from '../application/ports/session-store';
 import { SyncProgress, type SyncProgressRequest } from '../application/progress/sync-progress';
 import {
@@ -148,7 +148,7 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
   readonly resumeGame: UseCase<ResumeGameRequest, void>;
   readonly readPlayTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>;
   readonly previewMove: UseCase<PreviewMoveRequest<TMove>, boolean>;
-  saveProgress(): UseCase<GameResult, void>;
+  saveProgress(): UseCase<GameResult, SavedProgress>;
   readonly savedGame?: SavedGameKeeper;
   readonly findSavedGame?: UseCase<FindSavedGameRequest, FoundSavedGame>;
   readonly continueSavedGame?: UseCase<ContinueSavedGameRequest, MoveResult<TCell, TCoord, TView>>;
@@ -663,7 +663,7 @@ export class CompositionRoot implements ScreenServices {
   ): UseCase<FinishGameRequest, FinishedGame> {
     // Each call reaches the use case with no `await` before it, so `SaveProgress` reads the
     // played copy of the game that ended.
-    const save: UseCase<GameResult, void> = {
+    const save: UseCase<GameResult, SavedProgress> = {
       execute: async (result) => saveProgress().execute(result),
     };
     const listLevels: UseCase<ListLevelsRequest, LevelList> = {

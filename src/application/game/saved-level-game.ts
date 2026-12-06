@@ -2,6 +2,7 @@ import { Outcome } from '../../domain/engine/events/outcome';
 import type { ProgressRepository } from '../ports/progress-repository';
 import type { SavedGame } from '../ports/saved-game';
 import { caughtError, FailureCode, Result } from '../result';
+import type { SavedProgress } from '../progress/save-progress';
 import {
   removeAfterSave,
   type KeptAnswer,
@@ -49,7 +50,7 @@ export class SavedLevelGame implements SavedGameKeeper {
     return Result.success({});
   }
 
-  saveEnded(save: () => Promise<Result<void>>): Promise<SavedEnd> {
+  saveEnded(save: () => Promise<Result<SavedProgress>>): Promise<SavedEnd> {
     return removeAfterSave(this.savedGame, this.progress, save);
   }
 }

@@ -5,6 +5,7 @@ import type { ProgressGateway } from '../../../../src/application/ports/progress
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
 import type { SessionStore } from '../../../../src/application/ports/session-store';
 import type { UseCase } from '../../../../src/application/use-case';
+import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 import type { LevelDefinition } from '../../../../src/domain/progress/level-definition';
 import type { LevelId } from '../../../../src/domain/progress/level-id';
 import type { GameResult, IProgressModel } from '../../../../src/domain/progress/progress-model';
@@ -41,7 +42,7 @@ export function finishGameOver(parts: FinishGameParts) {
     if (definition === undefined) throw new RangeError('The game has no level with this id.');
     return parts.levelModelOf(definition);
   };
-  const saveProgress: UseCase<GameResult, void> = {
+  const saveProgress: UseCase<GameResult, SavedProgress> = {
     execute: async (result) =>
       saveProgressOver(progress, await modelOf(result.levelOfPlay()), game.gameId).execute(result),
   };

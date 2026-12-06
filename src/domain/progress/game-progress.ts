@@ -1,7 +1,7 @@
 import type { GameId } from '../shared/game-id';
 import type { LevelId } from './level-id';
 import type { ProgressRecord } from './progress-model';
-import type { Score } from '../shared/score';
+import { Score } from '../shared/score';
 import type { Stars } from './stars';
 
 // The local progress of one game (S3-04, issue #156): its high score and the best result
@@ -20,6 +20,8 @@ import type { Stars } from './stars';
 // `withTimedResultsOnly()` gives a new progress with only the level results that hold a time (#574).
 // The progress asks each record whether it `improves()` the stored record.
 // So it keeps the best record by the order of DS-4 and DS-12, and a tie keeps the stored record.
+// `recordScore()` and `recordLevel()` answer whether the record is a new record (#294), so the
+// result sign shows «¡Nuevo récord!». `mergeWith()` and `withTimedResultsOnly()` ignore it.
 // Every field is private. A repository of the edge receives the fields through `deliverTo()`
 // (issue #164). It builds a saved progress again with `start()`, `recordScore()`
 // and `recordLevel()`, so the progress keeps its rules when it comes back from storage.
@@ -43,23 +45,29 @@ export class GameProgress {
 
   // Keeps `record` as the high score when it improves the stored high score,
   // or when the progress has no high score yet.
+  // It answers whether the score of `record` is a new record: higher than the stored high score,
+  // or above 0 when the progress has none, as the score sign shows a best of 0 then (#294, #678).
+  // So a first game that scores nothing keeps its high score of 0 and is no new record.
   // It refuses a record of another game and a record with a level id.
   // Each refusal throws a RangeError, and the progress stays as it was.
-  recordScore(record: ProgressRecord): void {
+  recordScore(record: ProgressRecord): boolean {
     this.refuseAnotherGame(record);
     if (record.hasLevelId()) {
       throw new RangeError('A high score has no level id.');
     }
+    const best = this.bestScore() ?? Score.of(0);
     if (this.highScore === undefined || record.improves(this.highScore)) {
       this.highScore = record;
     }
+    return record.scoreOfPlay().isHigherThan(best);
   }
 
   // Keeps `record` as the result of its level when it improves the stored result of that level,
-  // or when the level has no result yet.
+  // or when the level has no result yet. It answers whether it kept `record`: the first result of
+  // a level and a better one are new records, and a worse result or a tie is not (#294).
   // It refuses a record of another game and a record with no level id or no stars.
   // Each refusal throws a RangeError, and the progress stays as it was.
-  recordLevel(record: ProgressRecord): void {
+  recordLevel(record: ProgressRecord): boolean {
     this.refuseAnotherGame(record);
     if (!record.isLevelResult()) {
       throw new RangeError('A level result needs a level id and stars.');
@@ -68,9 +76,11 @@ export class GameProgress {
     const stored = this.levels[index];
     if (stored === undefined) {
       this.levels.push(record);
-    } else if (record.improves(stored)) {
-      this.levels[index] = record;
+      return true;
     }
+    if (!record.improves(stored)) return false;
+    this.levels[index] = record;
+    return true;
   }
 
   // Merges `other`, a progress of the same game, into this progress (issue #46, D27).

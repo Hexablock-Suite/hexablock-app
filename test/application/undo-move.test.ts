@@ -99,7 +99,7 @@ describe('UndoMove', () => {
     api
       .thenTheUndoTookBackThePointsOfTheSlide()
       .thenBothGamesEndWithTheSameScoreAndMoves()
-      .thenItSucceedsWith(undefined)
+      .thenItSucceedsWith({ newRecord: true })
       .thenTheKeptRecordHasTheScoreOfTheGameWithNoUndo();
   });
 

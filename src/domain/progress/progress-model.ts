@@ -278,6 +278,8 @@ function ranked<T>(
 // The protected step `apply()` of `BaseGameRules` also changes a state in place.
 // A model of a game with no levels records the high score,
 // and a model of a game with levels records the result of the level.
+// `record()` answers whether the progress keeps the result as a new record: the answer of
+// `recordScore()` or `recordLevel()` (#294). So `SaveProgress` tells the result sign about it.
 export interface IProgressModel {
-  record(result: GameResult, progress: GameProgress): void;
+  record(result: GameResult, progress: GameProgress): boolean;
 }
