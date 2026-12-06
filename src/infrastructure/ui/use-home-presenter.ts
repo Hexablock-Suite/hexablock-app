@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 
 import type {
   GameSelectorViewModel,
@@ -48,18 +48,24 @@ export function useHomeScreen(onLanguage?: () => void): {
 
 // The view model of the game selector map of the board figure `figure` (#169, #181).
 // The hook keeps the `HomePresenter` that the root builds in React state for the life of the
-// screen, and no other state (#411, #519). The presenter reads the saved progress of each game
-// through the one `LoadProgress` of the root when the map opens. The screen renders before the
-// progress arrives and re-renders with the record of each game.
+// screen, and no other state (#411, #519). The presenter reads the saved progress and the levels
+// of each game each time the map takes the focus (#679): when it opens, and when the player comes
+// back from a game or a level selector. The map stays mounted under them in the stack, so a read
+// on mount only would keep the stars and the record of before the game. The screen renders before
+// the progress arrives and re-renders with the record of each game.
 export function useGameSelector(figure: TopologyId): GameSelectorViewModel {
   const services = useScreenServices();
   const [presenter] = useState(() => services.homePresenter(figure));
   const [model, setModel] = useState(() => presenter.gameSelector());
   useEffect(() => {
     presenter.attach({ show: setModel });
-    void presenter.onOpen();
     return () => presenter.detach();
   }, [presenter]);
+  useFocusEffect(
+    useCallback(() => {
+      void presenter.onOpen();
+    }, [presenter]),
+  );
   return model;
 }
 
