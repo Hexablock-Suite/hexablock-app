@@ -1,8 +1,10 @@
+import { AchievementCount } from '../../domain/achievements/achievement-count';
 import type { GameId } from '../../domain/shared/game-id';
 import type { GameProgress } from '../../domain/progress/game-progress';
 import type { TopologyId } from '../../domain/shared/topology-id';
 import type { LevelDefinition } from '../../domain/progress/level-definition';
 import { LevelStatus } from '../../domain/progress/level-status';
+import { Stars } from '../../domain/progress/stars';
 import type { LevelRepository } from '../ports/level-repository';
 import type { LevelList, LevelSummary } from './level-summary';
 import type { ProgressRepository } from '../ports/progress-repository';
@@ -32,6 +34,10 @@ export interface ListLevelsRequest {
 //   figure of the game names it, and it is in no chain of open levels.
 // - Only a completed level offers its leaderboard (LEA-05, APP-FR-14, #576). A level won
 //   with zero stars is completed, so it offers its leaderboard too.
+// - The response also holds the sum of the stars that the listed levels keep (#679). Only the
+//   levels of the chosen figure count, so a level of another figure adds nothing.
+// - It also holds the count of the completed levels of the chosen figure (#679), so the map
+//   counts no level of its own.
 // No exception leaves `execute()`. A port that throws gives a `list-failed` failure.
 export class ListLevels implements UseCase<ListLevelsRequest, LevelList> {
   constructor(
@@ -46,9 +52,15 @@ export class ListLevels implements UseCase<ListLevelsRequest, LevelList> {
         this.levels.unavailable(request.gameId),
       ]);
       const progress = await this.progress.load(await this.progress.owner(), request.gameId);
+      const summaries = summariesOf(
+        LevelStatus.ofFigure(levels, request.figure, progress),
+        progress,
+      );
       return Result.success({
-        levels: summariesOf(LevelStatus.ofFigure(levels, request.figure, progress), progress),
+        levels: summaries,
         unavailable,
+        stars: starsOf(summaries),
+        completed: completedOf(summaries),
       });
     } catch (thrown) {
       return Result.failure(caughtError(FailureCode.listFailed, thrown));
@@ -70,4 +82,19 @@ function summariesOf(
     const summary = { levelId, status, offersLeaderboard };
     return stars === undefined ? summary : { ...summary, stars };
   });
+}
+
+// The sum of the stars of `summaries`. A level with no kept stars adds nothing.
+function starsOf(summaries: readonly LevelSummary[]): Stars {
+  return summaries.reduce(
+    (sum, summary) => (summary.stars === undefined ? sum : sum.plus(summary.stars)),
+    Stars.of(0),
+  );
+}
+
+// The count of the levels of `summaries` whose status is completed.
+function completedOf(summaries: readonly LevelSummary[]): AchievementCount {
+  return AchievementCount.of(
+    summaries.filter((summary) => summary.status.equals(LevelStatus.completed)).length,
+  );
 }

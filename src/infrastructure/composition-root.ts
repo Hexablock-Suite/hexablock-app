@@ -619,8 +619,9 @@ export class CompositionRoot implements ScreenServices {
 
   // `FinishGame` of the game `gameId` on the board figure `figure`, through `decorate()` (#518).
   // It saves through `saveProgress()` of the game, lists the levels through `listLevels()` and
-  // syncs through the one decorated `SyncProgress`. The registry entry says whether the game has
-  // levels. A root with no local store throws its RangeError from `saveProgress()` and
+  // syncs through the one decorated `SyncProgress`. It reads the high score of the result sign
+  // through the one `LoadProgress` of the root (#679). The registry entry says whether the game
+  // has levels. A root with no local store throws its RangeError from `saveProgress()` and
   // `listLevels()` at each call, so `FinishGame` answers `save-failed` and `list-failed`.
   private finishGame(
     gameId: GameId,
@@ -642,6 +643,7 @@ export class CompositionRoot implements ScreenServices {
         listLevels,
         this.sync,
         savedGame,
+        this.progressLoad,
       ),
       'FinishGame',
     );

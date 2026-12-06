@@ -168,6 +168,32 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
+  // The stars of the answer are the stars of the level that `whenTheLevelIsListed()` read (#679).
+  thenTheAnsweredStarsAreTheListedStars(): this {
+    const answered = this.value().stars;
+    const listed = this.level?.stars;
+    expect(answered === undefined ? 'none' : delivered(answered)).toBe(
+      listed === undefined ? 'missing' : delivered(listed),
+    );
+    return this;
+  }
+
+  thenNoStarsAreAnswered(): this {
+    expect(this.value().stars).toBeUndefined();
+    return this;
+  }
+
+  // The high score of every end of a game, in call order (#679).
+  thenTheAnsweredHighScoresAre(...scores: (number | undefined)[]): this {
+    expect(
+      this.results().map((result) => {
+        const highScore = valueOf(result).highScore;
+        return highScore === undefined ? undefined : delivered(highScore);
+      }),
+    ).toEqual(scores);
+    return this;
+  }
+
   thenTheListedLevelIs(status: LevelStatus): this {
     expect(this.level?.status.equals(status)).toBe(true);
     return this;

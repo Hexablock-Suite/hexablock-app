@@ -118,6 +118,45 @@ describe('FinishGame and the next step of the player (RES-01, RES-02)', () => {
   });
 });
 
+describe('FinishGame and the result sign (#679)', () => {
+  // The result sign shows the stars of the won level. They are the stars that the level keeps
+  // after the save, as the list of the levels gives them, so the sign copies no star rule.
+  it('should_answer_the_kept_stars_of_the_won_level_when_a_level_is_won', async () => {
+    const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(won('fit-square-01'));
+
+    await api.whenTheLevelIsListed('fit-square-01');
+
+    api.thenTheAnsweredStarsAreTheListedStars();
+  });
+
+  it('should_answer_no_stars_when_the_level_is_lost_or_the_game_has_no_levels', async () => {
+    const lostLevel = await new FinishGameTestingApi(FIT).whenTheGameEnds(lost('fit-square-01'));
+    const endless = await new FinishGameTestingApi(LINES).whenTheGameEnds(
+      ending(Outcome.gameOver, 130),
+    );
+
+    lostLevel.thenNoStarsAreAnswered();
+    endless.thenNoStarsAreAnswered();
+  });
+
+  // The ribbon «Tu mejor N» of a game with no levels: the high score after the save of this end.
+  it('should_answer_the_high_score_after_the_save_when_a_game_with_no_levels_ends', async () => {
+    const api = new FinishGameTestingApi(LINES);
+
+    await api.whenTheGameEnds(ending(Outcome.gameOver, 130));
+    await api.whenTheGameEnds(ending(Outcome.gameOver, 90));
+    await api.whenTheGameEnds(ending(Outcome.gameOver, 240));
+
+    api.thenTheAnsweredHighScoresAre(130, 130, 240);
+  });
+
+  it('should_answer_no_high_score_when_a_game_with_levels_ends', async () => {
+    const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(won('fit-square-01'));
+
+    api.thenTheAnsweredHighScoresAre(undefined);
+  });
+});
+
 describe('FinishGame and the sync after the save (SYN-07)', () => {
   // The answer comes before the sync, so the screen shows the result first (#46).
   it('should_hand_back_a_pending_sync_when_a_save_succeeds', async () => {

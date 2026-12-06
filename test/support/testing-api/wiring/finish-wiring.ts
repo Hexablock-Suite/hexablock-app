@@ -45,11 +45,14 @@ export function finishGameOver(parts: FinishGameParts) {
     execute: async (result) =>
       saveProgressOver(progress, await modelOf(result.levelOfPlay()), game.gameId).execute(result),
   };
+  const loadProgress = loadProgressOver(progress);
   const finishGame = new FinishGame(
     game,
     saveProgress,
     listLevels,
     wrappedSyncProgressOver({ sessions, progress, gateway }),
+    undefined,
+    loadProgress,
   );
-  return { finishGame, listLevels, loadProgress: loadProgressOver(progress) };
+  return { finishGame, listLevels, loadProgress };
 }

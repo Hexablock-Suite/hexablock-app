@@ -8,7 +8,7 @@ import type { ValueReceiver } from '../shared/value-receiver';
 // The object is frozen, so no caller writes the value.
 // The value is private (issue #228). `deliverTo()` gives the number to a receiver,
 // and no operation returns it. Only an adapter of the edge calls `deliverTo()`:
-// the domain and the use cases call `equals()` and `isMoreThan()`.
+// the domain and the use cases call `equals()`, `isMoreThan()` and `plus()`.
 export class Stars {
   private constructor(private readonly value: number) {
     Object.freeze(this);
@@ -29,6 +29,12 @@ export class Stars {
   // Gives the number of this star count to `receiver`. It returns nothing.
   deliverTo(receiver: ValueReceiver<number>): void {
     receiver.receive(this.value);
+  }
+
+  // The star count that holds this count and `other` together. `ListLevels` adds the stars of
+  // the levels of one figure with it, so the map shows the stars of a world (#679).
+  plus(other: Stars): Stars {
+    return Stars.of(this.value + other.value);
   }
 
   // Tells if this count is above `other`. An equal count is not more.

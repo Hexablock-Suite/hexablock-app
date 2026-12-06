@@ -1,3 +1,4 @@
+import type { AchievementCount } from '../../domain/achievements/achievement-count';
 import type { LevelId } from '../../domain/progress/level-id';
 import type { LevelStatus } from '../../domain/progress/level-status';
 import type { Stars } from '../../domain/progress/stars';
@@ -21,7 +22,15 @@ export interface LevelSummary {
 // in order, and apart from them the id of each unavailable level of the game.
 // An unavailable level has no figure and no order, so it has no status and no place in the
 // chain of open levels. The player cannot start it.
+// `stars` is the sum of the stars that the levels of the list keep (#679): the stars of the game
+// on the chosen figure, which the map shows for each world and in its total. A list with no
+// completed level has zero stars.
+// `completed` is the count of the completed levels of the list (#679), for the ribbon «Niveles
+// N / M» of the map. It is an `AchievementCount`, the count with which the domain already counts
+// won levels (`LevelsWon`). A level won with zero stars counts.
 export interface LevelList {
   readonly levels: LevelSummary[];
   readonly unavailable: LevelId[];
+  readonly stars: Stars;
+  readonly completed: AchievementCount;
 }
