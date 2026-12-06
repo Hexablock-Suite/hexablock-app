@@ -73,6 +73,8 @@ export function generateStaticParams(): { gameId: string }[] {
 // The pause sign of the stage opens the how-to-play tutorial of the game (#187).
 // The registry entry of the game gives the share of free spaces below which Hexi turns nervous
 // (#679), so the screen names no variant.
+// When the first game starts, the entry line of the game covers the stage on the light color of its
+// world (#295).
 function Game({
   game,
   figure,
@@ -83,7 +85,7 @@ function Game({
   readonly levelId?: string;
 }) {
   const session = useGameSession(GameId.of(game.id), figure.figure);
-  const { nervousBelow } = useGameTones(figure.figure)(game.id);
+  const { nervousBelow, wash } = useGameTones(figure.figure)(game.id);
   const [level] = useState(() =>
     levelId === undefined || levelId.trim() === '' ? undefined : LevelId.of(levelId),
   );
@@ -109,6 +111,7 @@ function Game({
         levelId={level}
         tutorial={game.tutorial}
         {...(nervousBelow === undefined ? {} : { nervousBelow })}
+        {...(game.entry === undefined ? {} : { entry: { ...game.entry, background: wash } })}
       />
       {result === undefined ? null : result.victory ? (
         <VictoryScreen

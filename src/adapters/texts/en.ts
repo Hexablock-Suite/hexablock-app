@@ -2,6 +2,8 @@
 // `es.ts` holds the same keys. `text-catalog.ts` joins both languages.
 // The texts of one game live under `game.<id>.<part>`, where `<id>` is the text
 // of its `GameId`: the game selector finds the names of each registered game there (#169).
+// The entry line of a game, a verb and a short line, lives under `game.<id>.verb` and
+// `game.<id>.line` (#295).
 // The texts of the game screen live under `play.<part>`, so no key of the game screen
 // looks like the key of a game (#170). The texts of the move controls of one variant
 // live under `play.<variant>.<part>`, such as `play.fit.rotate` (#175).
@@ -143,12 +145,20 @@ export const en = {
     'Make the target tile, then keep playing to score more. The game ends when no slide changes the board.',
   'game.hexa-lines.name': 'Hexa Lines',
   'game.hexa-lines.place': 'Line Station',
+  'game.hexa-lines.verb': 'Complete!',
+  'game.hexa-lines.line': 'Fill lines on every axis',
   'game.hexa-fit.name': 'Hexa Fit',
   'game.hexa-fit.place': 'The Hive',
+  'game.hexa-fit.verb': 'Fit it!',
+  'game.hexa-fit.line': 'No gaps, no leftovers',
   'game.hexa-sort.name': 'Hexa Sort',
   'game.hexa-sort.place': 'Stackville',
+  'game.hexa-sort.verb': 'Sort it!',
+  'game.hexa-sort.line': 'Stack 10 of a color',
   'game.hexa-merge.name': 'Hexa Merge',
   'game.hexa-merge.place': 'Merge Fountain',
+  'game.hexa-merge.verb': 'Merge!',
+  'game.hexa-merge.line': 'Swipe and join twins',
   'achievements.title': 'Achievements',
   'achievements.back': 'Back',
   'achievements.loading': 'Loading the achievements',

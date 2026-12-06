@@ -100,6 +100,15 @@ export interface GameChoice {
   // The how-to-play tutorial of the game (#187). It exists only when the catalog holds at least
   // one step of the game.
   readonly tutorial?: TutorialModel;
+  // The entry line of the game (#295): a big verb and a short line that cover the board when
+  // a game starts. It exists only when the catalog holds both texts of the game.
+  readonly entry?: EntryModel;
+}
+
+// The entry line of one game (#295), «¡Completa!» over «Llena líneas en cada eje».
+export interface EntryModel {
+  readonly verb: string;
+  readonly line: string;
 }
 
 // The how-to-play tutorial of one game (#187): plain texts for the overlay that shows it.
@@ -175,7 +184,8 @@ export interface GameSelectorView {
 // The choice of each game carries its how-to-play tutorial (#187): the steps under the keys
 // `tutorial.<id>.step.<n>` of the catalog, in the order of `<n>`. The map opens it from the world
 // of the game, and the game route gives it to the pause sign. So a fifth variant adds its steps
-// to the catalog, and no code changes.
+// to the catalog, and no code changes. In the same way it carries the entry line of the game,
+// under `game.<id>.verb` and `game.<id>.line` (#295), which the game route shows when a game starts.
 // With `levels`, `onOpen()` also lists the levels of each game on the figure of the map through
 // `ListLevels` (#679). The choice of a game with levels on that figure then carries the ribbon
 // «Niveles N / M», from the count of completed levels that the list gives, and the stars that the
@@ -338,12 +348,23 @@ export class HomePresenter {
     const choice = { id, name, place: this.text(`game.${id}.place`) };
     const best = this.bestOf(gameId);
     const tutorial = this.tutorialOf(id, name);
+    const entry = this.entryOf(id);
     return {
       ...choice,
       ...(best === undefined ? {} : { best }),
       ...this.levelsOf(gameId),
       ...(tutorial === undefined ? {} : { tutorial }),
+      ...(entry === undefined ? {} : { entry }),
     };
+  }
+
+  // The entry line of the game whose id text is `id`, from the keys `game.<id>.verb` and
+  // `game.<id>.line` of the catalog, or `undefined` when the catalog lacks one of them (#295).
+  private entryOf(id: string): EntryModel | undefined {
+    const verb = `game.${id}.verb`;
+    const line = `game.${id}.line`;
+    if (!holds(this.texts, verb) || !holds(this.texts, line)) return undefined;
+    return { verb: this.texts[verb], line: this.texts[line] };
   }
 
   // The stars of every world of the map (#679): the domain adds the stars of the lists with

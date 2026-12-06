@@ -2,6 +2,8 @@
 // `en.ts` holds the same keys. `text-catalog.ts` joins both languages.
 // The texts of one game live under `game.<id>.<part>`, where `<id>` is the text
 // of its `GameId`: the game selector finds the names of each registered game there (#169).
+// The entry line of a game, a verb and a short line, lives under `game.<id>.verb` and
+// `game.<id>.line` (#295).
 // The texts of the game screen live under `play.<part>`, so no key of the game screen
 // looks like the key of a game (#170). The texts of the move controls of one variant
 // live under `play.<variant>.<part>`, such as `play.fit.rotate` (#175).
@@ -149,12 +151,20 @@ export const es = {
     'Forma la ficha objetivo y sigue jugando para sumar más. El juego termina cuando ningún deslizamiento cambia el tablero.',
   'game.hexa-lines.name': 'Hexa Lines',
   'game.hexa-lines.place': 'Estación Línea',
+  'game.hexa-lines.verb': '¡Completa!',
+  'game.hexa-lines.line': 'Llena líneas en cada eje',
   'game.hexa-fit.name': 'Hexa Fit',
   'game.hexa-fit.place': 'La Colmena',
+  'game.hexa-fit.verb': '¡Encaja!',
+  'game.hexa-fit.line': 'Sin huecos, sin sobrantes',
   'game.hexa-sort.name': 'Hexa Sort',
   'game.hexa-sort.place': 'Pilópolis',
+  'game.hexa-sort.verb': '¡Ordena!',
+  'game.hexa-sort.line': 'Apila 10 del mismo color',
   'game.hexa-merge.name': 'Hexa Merge',
   'game.hexa-merge.place': 'Fuente Fusión',
+  'game.hexa-merge.verb': '¡Fusiona!',
+  'game.hexa-merge.line': 'Desliza y junta iguales',
   'achievements.title': 'Logros',
   'achievements.back': 'Atrás',
   'achievements.loading': 'Cargando los logros',
