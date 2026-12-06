@@ -2,11 +2,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LanguageChoice } from '../../adapters/home-presenter';
 import { palette, radius, display, space } from './theme';
-import { WoodSign } from './wood';
 
-// The language control of the settings of the home screen (APP-FR-11, issue #163): one choice for
-// each language of the app, on a wood sign with its label. The choices make a radio group, so the
-// screen reader reads each language and whether it is chosen. A tap on a language chooses it.
+// The language control of the settings sign (APP-FR-11, issues #163 and #679): one choice for each
+// language of the app, with its label, as a section of the sign that holds it. The choices make a
+// radio group, so the screen reader reads each language and whether it is chosen. A tap on a
+// language chooses it.
 export function LanguageSelector({
   label,
   languages,
@@ -17,7 +17,7 @@ export function LanguageSelector({
   readonly onChoose: (id: string) => void;
 }) {
   return (
-    <WoodSign style={styles.sign}>
+    <View style={styles.sign}>
       <Text style={styles.label}>{label}</Text>
       <View accessibilityRole="radiogroup" style={styles.choices}>
         {languages.map((language) => (
@@ -38,16 +38,16 @@ export function LanguageSelector({
           </Pressable>
         ))}
       </View>
-    </WoodSign>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // The same width as the sign of the figure selector.
+  // A section of the sign that holds it (the settings and the pause, #679): it takes the width of
+  // that sign, with no frame of its own, so its choices keep room for their names.
   sign: {
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 360,
+    alignSelf: 'stretch',
+    alignItems: 'center',
   },
   label: {
     color: palette.inkMuted,

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { numberText } from '../../adapters/number-text';
 import { lip, palette, radius, display, shadow, space } from './theme';
 
 // A wood sign of the prototype: a wood frame with a lip and a light panel inside.
@@ -35,12 +36,6 @@ export function WoodTray({
   );
 }
 
-// A number with a thin space between each group of three digits, as the prototype writes it:
-// «8 192». It changes the look of the number only.
-export function digitsOf(value: number): string {
-  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
-}
-
 // The score sign of the game screen, as the HUD of the team prototype (#678): a small wood sign
 // with the label of the score, the score in large tabular figures, and one small line for each
 // of `lines`, such as the best score or the time. The screen reader reads the sign as one header
@@ -66,7 +61,7 @@ export function ScoreSign({
     >
       <Text style={styles.scoreSmall}>{scoreLabel}</Text>
       <Text style={styles.scoreValue} numberOfLines={1} adjustsFontSizeToFit>
-        {digitsOf(score)}
+        {numberText(score)}
       </Text>
       {lines.map((line) => (
         <Text key={line} style={styles.scoreSmall} numberOfLines={1}>
@@ -91,16 +86,20 @@ const LOOKS = {
 // A button with a face over a lip, as in the prototype. A pressed button sinks onto its lip,
 // and its bounds do not change. The screen reader reads the label as the name of the button.
 // A disabled button takes no press, fades, and tells the screen reader that it is disabled (#175).
+// The sizes follow the Button of the prototype (#679): 52 points high, 22-point capitals, and a
+// `small` side button with 16-point capitals that still keeps a touch area of 44 points.
 export function LipButton({
   label,
   look,
   onPress,
   disabled = false,
+  small = false,
 }: {
   readonly label: string;
   readonly look: keyof typeof LOOKS;
   readonly onPress: () => void;
   readonly disabled?: boolean;
+  readonly small?: boolean;
 }) {
   const colors = LOOKS[look];
   const main = look === 'sun';
@@ -120,6 +119,7 @@ export function LipButton({
             style={[
               styles.face,
               main ? styles.mainFace : styles.sideFace,
+              small && styles.smallFace,
               { backgroundColor: colors.face, borderColor: colors.border },
               pressed && styles.pressed,
             ]}
@@ -127,7 +127,7 @@ export function LipButton({
             <Text
               style={[
                 styles.label,
-                main ? styles.mainLabel : styles.sideLabel,
+                small ? styles.smallLabel : styles.mainLabel,
                 { color: colors.ink },
               ]}
             >
@@ -218,14 +218,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   mainFace: {
-    minHeight: 56,
+    minHeight: 52,
     minWidth: 200,
-    paddingHorizontal: space.xxl,
-    boxShadow: `inset 0 3px 0 rgba(255, 255, 255, 0.35)`,
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+    boxShadow: `inset 0 3px 0 ${palette.sheen}`,
   },
   sideFace: {
-    minHeight: 48,
-    paddingHorizontal: space.xl,
+    minHeight: 52,
+    minWidth: 132,
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+  },
+  smallFace: {
+    minHeight: 44,
+    minWidth: 0,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
   },
   pressed: {
     transform: [{ translateY: lip.md }],
@@ -235,13 +244,14 @@ const styles = StyleSheet.create({
   },
   label: {
     ...display,
-    letterSpacing: 0.5,
+    letterSpacing: 0.2,
+    textAlign: 'center',
     textTransform: 'uppercase',
   },
   mainLabel: {
     fontSize: 22,
   },
-  sideLabel: {
-    fontSize: 17,
+  smallLabel: {
+    fontSize: 16,
   },
 });

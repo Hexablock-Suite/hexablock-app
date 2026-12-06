@@ -10,7 +10,7 @@ import { GameId } from '../../domain/shared/game-id';
 import { TopologyId } from '../../domain/shared/topology-id';
 import type { CellShape } from '../../adapters/board/board-layout';
 import { useScreenServices } from './screen-services';
-import type { WorldTone } from './theme';
+import type { WorldLook } from './theme';
 
 // The presenter of the home screen (#169), from the composition root (#411). It holds the ids of
 // the registered games of the board figure `figure`, by default the hexagon, and the board
@@ -25,19 +25,23 @@ export function useHomePresenter(figure: TopologyId = TopologyId.hex): HomePrese
 // a choice it asks the root for a new presenter, which holds the settings in use and the texts of
 // their language, so the home screen redraws. The other screens create their presenter when they
 // open.
-export function useHomeScreen(): {
+// `onLanguage` hears each saved language too, so the map can redraw with the new texts (#679).
+export function useHomeScreen(onLanguage?: () => void): {
   readonly view: HomeViewModel;
   readonly chooseLanguage: (id: string) => void;
   readonly chooseSound: (muted: boolean) => void;
 } {
   const services = useScreenServices();
   const [presenter, setPresenter] = useState(() => services.homePresenter(TopologyId.hex));
-  const redrawAfter = (choice: Promise<void>) => {
-    void choice.then(() => setPresenter(services.homePresenter(TopologyId.hex)));
+  const redrawAfter = (choice: Promise<void>, then?: () => void) => {
+    void choice.then(() => {
+      setPresenter(services.homePresenter(TopologyId.hex));
+      then?.();
+    });
   };
   return {
     view: presenter.home(),
-    chooseLanguage: (id) => redrawAfter(presenter.onChooseLanguage(id)),
+    chooseLanguage: (id) => redrawAfter(presenter.onChooseLanguage(id), onLanguage),
     chooseSound: (muted) => redrawAfter(presenter.onChooseSound(muted)),
   };
 }
@@ -63,7 +67,7 @@ export function useGameSelector(figure: TopologyId): GameSelectorViewModel {
 // of the game in the registry of that figure. The map passes the `id` of a `GameChoice`.
 // The presenter takes its ids from the same registry, so each id has an entry.
 // An id that the registry does not hold throws a RangeError.
-export function useGameTones(figure: TopologyId): (gameId: string) => WorldTone {
+export function useGameTones(figure: TopologyId): (gameId: string) => WorldLook {
   const services = useScreenServices();
   return (gameId) => services.gameTone(figure, GameId.of(gameId));
 }

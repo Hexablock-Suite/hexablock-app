@@ -33,6 +33,9 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // The accessible name of the board.
   readonly board: string;
   readonly cells: readonly (readonly [TCoord, TCellView])[];
+  // How many of `cells` are free spaces (#679). The mascot of the screen turns nervous when few
+  // are left. It is a count of the response, so the screen compares no boards.
+  readonly freeSpaces?: number;
   readonly scoreLabel: string;
   readonly score: number;
   // The best score of the game with its label, for the score sign (#678): the high score that the
@@ -497,6 +500,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
         ...response.cells.map(([at, cell]) => [at, this.mapper.toView(cell)] as const),
         ...response.freeSpaces.map((at) => [at, this.mapper.freeView()] as const),
       ],
+      freeSpaces: response.freeSpaces.length,
       payload: this.mapper.toPayload(response.payload),
       ...(response.elapsedMs === undefined
         ? {}

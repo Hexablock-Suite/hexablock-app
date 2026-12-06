@@ -4,6 +4,7 @@ import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { TutorialModel } from '../../adapters/home-presenter';
+import { numberText } from '../../adapters/number-text';
 import type { GamePresenter, GameViewModel } from '../../adapters/game-presenter';
 import type { Texts } from '../../adapters/texts/text-catalog';
 import type { LevelId } from '../../domain/progress/level-id';
@@ -15,15 +16,19 @@ import type { CellRenderer } from '../board/cell-renderer';
 import { ContinueQuestion } from './continue-question';
 import type { MoveControls } from './move-controls';
 import type { GameScene } from './game-scenes';
+import { Hexi } from './hexi';
+import { useHexiMood } from './hexi-mood';
 import { PauseSign } from './pause-sign';
 import { IconButton } from './icon-button';
 import { column, CONTENT_WIDTH, palette, radius, display, space } from './theme';
-import { digitsOf, LipButton, ScoreSign } from './wood';
+import { LipButton, ScoreSign } from './wood';
 
 // The largest cell of the board. A cell of 48 is wide enough for a finger.
 const LARGEST_CELL = 48;
 // The width that the board leaves to the stone platform around it (#678), on both sides.
 const PLATFORM_GUTTER = 2 * space.md;
+// The size of Hexi at the foot of the board (#679).
+const HEXI = 56;
 
 // The width that the board takes in a window of the width `width` (#319). The content column
 // fills the window less the side padding of the screen, up to `CONTENT_WIDTH` (#287).
@@ -62,6 +67,8 @@ export interface GameStageProps<TCellView> {
   readonly levelId?: LevelId;
   // The how-to-play tutorial of the game, which the pause sign opens (#187).
   readonly tutorial?: TutorialModel;
+  // The share of free spaces below which Hexi turns nervous, from the registry entry (#679).
+  readonly nervousBelow?: number;
 }
 
 // The stage of the game screen, the MVP view of `GamePresenter` (issue #170, S3-07 in #151,
@@ -99,6 +106,9 @@ export interface GameStageProps<TCellView> {
 // (#178). So the undo path of the stage names no variant, and each game shows its own buttons.
 // Every visible text comes from the presenter or from the texts that the controls get,
 // and both read the text catalog (APP-FR-11).
+// Since #679 Hexi, the mascot, stands at the bottom left of the board area, over the tray, as in
+// the team prototype. Its mood follows the events of each move (`useHexiMood`). It takes no
+// press, and the screen reader skips it.
 export function GameStage<TCellView>({
   title,
   presenter,
@@ -111,8 +121,10 @@ export function GameStage<TCellView>({
   onSignIn,
   levelId,
   tutorial,
+  nervousBelow,
 }: GameStageProps<TCellView>) {
   const view = useGameViewModel(presenter, levelId);
+  const mood = useHexiMood(view, nervousBelow);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const coords = view.cells.map(([at]) => at);
@@ -127,7 +139,7 @@ export function GameStage<TCellView>({
   const head = view.moves ?? { label: view.scoreLabel, value: view.score };
   // The small lines of the score sign: the best score and the time of a timed game.
   const lines = [
-    ...(view.best === undefined ? [] : [`${view.best.label} ${digitsOf(view.best.value)}`]),
+    ...(view.best === undefined ? [] : [`${view.best.label} ${numberText(view.best.value)}`]),
     ...(view.time === undefined ? [] : [`${view.time.label} ${view.time.value}`]),
   ];
   return (
@@ -198,6 +210,9 @@ export function GameStage<TCellView>({
                   {view.message}
                 </Text>
               )}
+              <View pointerEvents="none" style={styles.hexi}>
+                <Hexi mood={mood} size={HEXI} />
+              </View>
             </View>
           ),
         })}
@@ -300,6 +315,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: space.lg,
+  },
+  // Hexi stands at the bottom left of the board area, on the tray below it (#679).
+  hexi: {
+    position: 'absolute',
+    left: 0,
+    bottom: 0,
   },
   // The message of a move, as the combo sticker of the prototype: large sun-yellow letters with a
   // wood shadow, tilted a little, over the top of the board. It takes no press.

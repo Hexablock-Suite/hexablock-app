@@ -1,14 +1,13 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { SoundControlModel } from '../../adapters/home-presenter';
 import { IconButton } from './icon-button';
 import { palette, radius, display, space } from './theme';
-import { WoodSign } from './wood';
 
 // The sound control of the settings (APP-FR-10, issue #50): one switch that mutes the effects and
-// the music, on a wood sign with its label. The screen reader reads it as a switch, which is on
-// when the sound is not muted. A tap asks for the other state. The home screen shows it, and the
-// pause sign of #295 can show the same control.
+// the music, with its label, as a section of the sign that holds it. The screen reader reads it as
+// a switch, which is on when the sound is not muted. A tap asks for the other state. The settings
+// sign shows it (#679), and the pause sign of #295 shows the same control.
 export function SoundToggle({
   control,
   onChoose,
@@ -18,7 +17,7 @@ export function SoundToggle({
 }) {
   const { label, state, muted } = control;
   return (
-    <WoodSign style={styles.sign}>
+    <View style={styles.sign}>
       <Text style={styles.label}>{label}</Text>
       <Pressable
         accessibilityRole="switch"
@@ -31,7 +30,7 @@ export function SoundToggle({
           {state}
         </Text>
       </Pressable>
-    </WoodSign>
+    </View>
   );
 }
 
@@ -60,11 +59,11 @@ export function SoundButton({
 }
 
 const styles = StyleSheet.create({
-  // The same width as the signs of the other settings.
+  // A section of the sign that holds it (the settings and the pause, #679): it takes the width of
+  // that sign, with no frame of its own, so its choices keep room for their names.
   sign: {
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 360,
+    alignSelf: 'stretch',
+    alignItems: 'center',
   },
   label: {
     color: palette.inkMuted,

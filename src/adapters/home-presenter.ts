@@ -1,10 +1,14 @@
+import type { LevelList } from '../application/levels/level-summary';
+import type { ListLevelsRequest } from '../application/levels/list-levels';
 import { LANGUAGES, type Settings } from '../application/ports/settings';
 import type { LoadProgressRequest } from '../application/progress/load-progress';
 import type { ProgressSummary } from '../application/progress/progress-summary';
 import type { UseCase } from '../application/use-case';
 import { GameId } from '../domain/shared/game-id';
+import { Stars } from '../domain/progress/stars';
 import type { TopologyId } from '../domain/shared/topology-id';
 import { onlyValue, valueOf } from './delivered';
+import { numberText } from './number-text';
 import { languageOf, type TextKey, type Texts } from './texts/text-catalog';
 
 // One board figure of the figure selector (#171).
@@ -51,6 +55,12 @@ export interface HomeViewModel {
   readonly achievements: string;
   // The label of the button that opens the account screen (#45).
   readonly account: string;
+  // The hint above the play button, «Toca para jugar» (#679).
+  readonly tapToPlay: string;
+  // The title of the settings sign and the label of the button that opens it (#679).
+  readonly settings: string;
+  // The label of the button that closes a sign (#679).
+  readonly close: string;
   // The label of the figure selector.
   readonly figure: string;
   // The board figures of the composition root, in its order. The first one is the default.
@@ -63,6 +73,13 @@ export interface HomeViewModel {
   readonly sound?: SoundControlModel;
 }
 
+// The two texts of a ribbon of a sign (#679): its label on the left and its value on the right,
+// for example «Tu mejor» and «8 192», or «Niveles» and «3 / 6».
+export interface RibbonModel {
+  readonly label: string;
+  readonly value: string;
+}
+
 // One game of the game selector map.
 export interface GameChoice {
   // The text of the `GameId` of the game. The selector opens the game route with it.
@@ -70,9 +87,16 @@ export interface GameChoice {
   readonly name: string;
   // The place of the game on the map, for example «Estación Línea».
   readonly place: string;
-  // The saved high score of the game as one text, for example «Récord 36» (#181).
-  // It exists only when the saved progress of the game keeps a high score.
-  readonly highScore?: string;
+  // The saved high score of the game for the ribbon of its zone sign, «Tu mejor 8 192» (#181,
+  // #679). It exists only when the saved progress of the game keeps a high score.
+  readonly best?: RibbonModel;
+  // The completed levels of the game on the figure of the map, out of its levels, for the ribbon
+  // of its zone sign, «Niveles 3 / 6» (#679). It exists only when the game has levels on the
+  // figure and `ListLevels` answered.
+  readonly levels?: RibbonModel;
+  // The stars that the levels of the game on the figure keep, as `ListLevels` adds them (#679).
+  // It exists only when `levels` exists.
+  readonly stars?: number;
   // The how-to-play tutorial of the game (#187). It exists only when the catalog holds at least
   // one step of the game.
   readonly tutorial?: TutorialModel;
@@ -98,8 +122,16 @@ export interface GameSelectorViewModel {
   readonly title: string;
   // The label of the button that goes back to the home screen.
   readonly back: string;
-  // The label of the button of each world that opens the global leaderboard of its game (#47).
+  // The label of the button of each zone sign that opens the global leaderboard of its game (#47).
   readonly leaderboard: string;
+  // The label of the main button of a zone sign, which opens the game (#679).
+  readonly play: string;
+  // The label of the button that closes a zone sign (#679).
+  readonly close: string;
+  // The label of the stars of the map and of a zone, «Estrellas» (#679).
+  readonly starsLabel: string;
+  // The sum of the stars of every world of the map, for the counter at its top (#679).
+  readonly totalStars: number;
   // The registered games, in the order of the registry.
   readonly games: readonly GameChoice[];
 }
@@ -109,6 +141,13 @@ const GAME_NAME = /^game\.([a-z0-9-]+)\.name$/;
 
 // The key of one step of the tutorial of a game in the text catalog: `tutorial.<id>.step.<n>`.
 const TUTORIAL_STEP = /^tutorial\.([a-z0-9-]+)\.step\.([0-9]+)$/;
+
+// What the map needs to list the levels of each game (#679): `ListLevels` and the board figure
+// of the map.
+export interface LevelLister {
+  readonly listLevels: UseCase<ListLevelsRequest, LevelList>;
+  readonly figure: TopologyId;
+}
 
 // The view of MVP: the game selector map, which shows each new view model (#519).
 export interface GameSelectorView {
@@ -128,8 +167,8 @@ export interface GameSelectorView {
 // When the map opens, `onOpen()` calls `LoadProgress` through the `UseCase` input port
 // (decision 9) once for each registered game (#181, #519). It reads only the plain
 // `ProgressSummary` of each game. The choice of a game whose summary has a high score also
-// carries the record text: the presenter reads the `Score` through `deliverTo()`, the one exit
-// of a value (rule R-no-delivery-call), and composes it with the `map.highScore` text of the
+// carries the ribbon of the record: the presenter reads the `Score` through `deliverTo()`, the one
+// exit of a value (rule R-no-delivery-call), and pairs it with the `map.best` text of the
 // catalog. A failed `Result` never throws (decision 28): the game of a failed load shows no
 // record, because the `LoggingAspect` of the root already logged the failure.
 // A view attaches to see each new view model of the map. It sees the current one at once.
@@ -137,13 +176,21 @@ export interface GameSelectorView {
 // `tutorial.<id>.step.<n>` of the catalog, in the order of `<n>`. The map opens it from the world
 // of the game, and the game route gives it to the pause sign. So a fifth variant adds its steps
 // to the catalog, and no code changes.
-// The home screen holds the controls of the settings: the language (#163) and the sound (#50).
+// With `levels`, `onOpen()` also lists the levels of each game on the figure of the map through
+// `ListLevels` (#679). The choice of a game with levels on that figure then carries the ribbon
+// «Niveles N / M», from the count of completed levels that the list gives, and the stars that the
+// list adds. The counter of the map adds the stars of the worlds with `Stars.plus()`. A failed
+// list shows no levels and no stars for its game.
+// The settings sign of the home screen and of the map holds the controls of the settings: the
+// language (#163) and the sound (#50), since #679.
 // `onChooseLanguage()` and `onChooseSound()` save the choice through `UpdateSettings`.
 // The presenter keeps its texts and its settings: the composition root gives the saved settings,
 // and the texts of their language, to each presenter that it creates next.
 export class HomePresenter {
   // The read record of each game whose load succeeded, after `onOpen()`.
   private summaries: readonly (readonly [GameId, ProgressSummary])[] = [];
+  // The list of the levels of each game whose list succeeded, after `onOpen()` (#679).
+  private lists: readonly (readonly [GameId, LevelList])[] = [];
   private view: GameSelectorView | undefined;
 
   constructor(
@@ -152,6 +199,7 @@ export class HomePresenter {
     private readonly texts: Texts,
     private readonly loadProgress?: UseCase<LoadProgressRequest, ProgressSummary | undefined>,
     private readonly settingsControl?: SettingsControl,
+    private readonly levels?: LevelLister,
   ) {}
 
   // Saves the settings in use with the language `id` through `UpdateSettings`. The muted flag
@@ -188,16 +236,41 @@ export class HomePresenter {
 
   // Reads the saved progress of each registered game through `LoadProgress`. The view then sees
   // the map with the record of each game. A presenter with no `LoadProgress` reads nothing.
+  // With `levels`, it also lists the levels of each game on the figure of the map (#679).
   async onOpen(): Promise<void> {
+    const [summaries, lists] = await Promise.all([this.readSummaries(), this.readLists()]);
+    this.summaries = summaries;
+    this.lists = lists;
+    this.view?.show(this.gameSelector());
+  }
+
+  // The read record of each game whose load succeeded. A presenter with no `LoadProgress`
+  // reads none.
+  private async readSummaries(): Promise<(readonly [GameId, ProgressSummary])[]> {
     const load = this.loadProgress;
-    if (load === undefined) return;
+    if (load === undefined) return [];
     const answers = await Promise.all(
       this.games.map(async (gameId) => [gameId, await load.execute({ gameId })] as const),
     );
-    this.summaries = answers.flatMap(([gameId, result]) =>
+    return answers.flatMap(([gameId, result]) =>
       result.ok && result.value !== undefined ? [[gameId, result.value] as const] : [],
     );
-    this.view?.show(this.gameSelector());
+  }
+
+  // The list of the levels of each game whose list succeeded and holds a level of the figure.
+  // A presenter with no `levels` lists none.
+  private async readLists(): Promise<(readonly [GameId, LevelList])[]> {
+    const lister = this.levels;
+    if (lister === undefined) return [];
+    const answers = await Promise.all(
+      this.games.map(
+        async (gameId) =>
+          [gameId, await lister.listLevels.execute({ gameId, figure: lister.figure })] as const,
+      ),
+    );
+    return answers.flatMap(([gameId, result]) =>
+      result.ok && result.value.levels.length > 0 ? [[gameId, result.value] as const] : [],
+    );
   }
 
   // A figure that the catalog does not name throws a RangeError.
@@ -209,6 +282,9 @@ export class HomePresenter {
       play: this.texts['home.play'],
       achievements: this.texts['home.achievements'],
       account: this.texts['home.account'],
+      tapToPlay: this.texts['home.tapToPlay'],
+      settings: this.texts['settings.title'],
+      close: this.texts['sign.close'],
       figure: this.texts['home.figure'],
       figures: this.figures.map((figure) => this.figureChoiceOf(figure)),
       language: this.texts['home.language'],
@@ -223,6 +299,10 @@ export class HomePresenter {
       title: this.texts['map.title'],
       back: this.texts['map.back'],
       leaderboard: this.texts['leaderboard.open'],
+      play: this.texts['map.play'],
+      close: this.texts['sign.close'],
+      starsLabel: this.texts['map.stars'],
+      totalStars: this.totalStars(),
       games: this.games.map((gameId) => this.choiceOf(gameId)),
     };
   }
@@ -257,12 +337,32 @@ export class HomePresenter {
     if (id === undefined) throw new RangeError('The text catalog names no game with this id.');
     const name = this.text(`game.${id}.name`);
     const choice = { id, name, place: this.text(`game.${id}.place`) };
-    const highScore = this.highScoreText(gameId);
+    const best = this.bestOf(gameId);
     const tutorial = this.tutorialOf(id, name);
     return {
       ...choice,
-      ...(highScore === undefined ? {} : { highScore }),
+      ...(best === undefined ? {} : { best }),
+      ...this.levelsOf(gameId),
       ...(tutorial === undefined ? {} : { tutorial }),
+    };
+  }
+
+  // The stars of every world of the map (#679): the domain adds the stars of the lists with
+  // `Stars.plus()`, and the presenter receives the sum once with `valueOf()`.
+  private totalStars(): number {
+    return valueOf(this.lists.reduce((sum, [, list]) => sum.plus(list.stars), Stars.of(0)));
+  }
+
+  // The ribbon of the completed levels of `gameId` and the stars that its list adds (#679), or
+  // nothing when the game has no list of levels on the figure. `ListLevels` counts the completed
+  // levels, and the presenter only gives the count its format.
+  private levelsOf(gameId: GameId): Pick<GameChoice, 'levels' | 'stars'> {
+    const list = this.lists.find(([game]) => game.equals(gameId))?.[1];
+    if (list === undefined) return {};
+    const completed = valueOf(list.completed);
+    return {
+      levels: { label: this.texts['map.levels'], value: `${completed} / ${list.levels.length}` },
+      stars: valueOf(list.stars),
     };
   }
 
@@ -287,14 +387,14 @@ export class HomePresenter {
     };
   }
 
-  // The record text of the saved progress of `gameId`, or `undefined` when the game has no
-  // read record or its record has no high score. The presenter is an adapter of the edge,
-  // so it receives the score with `valueOf()` of `delivered.ts`, which calls `deliverTo()`
-  // (rule R-no-delivery-call, issue #408).
-  private highScoreText(gameId: GameId): string | undefined {
+  // The ribbon of the high score of the saved progress of `gameId`, «Tu mejor 8 192», or
+  // `undefined` when the game has no read record or its record has no high score. The presenter is
+  // an adapter of the edge, so it receives the score with `valueOf()` of `delivered.ts`, which
+  // calls `deliverTo()` (rule R-no-delivery-call, issue #408).
+  private bestOf(gameId: GameId): RibbonModel | undefined {
     const highScore = this.summaries.find(([game]) => game.equals(gameId))?.[1].highScore;
     if (highScore === undefined) return undefined;
-    return `${this.text('map.highScore')} ${valueOf(highScore)}`;
+    return { label: this.texts['map.best'], value: numberText(valueOf(highScore)) };
   }
 
   // The id of each game that the catalog names, from its keys `game.<id>.name`.

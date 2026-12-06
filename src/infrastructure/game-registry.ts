@@ -12,7 +12,7 @@ import type { BoardLayout } from '../adapters/board/board-layout';
 import type { CellRenderer } from './board/cell-renderer';
 import type { GameScene } from './ui/game-scenes';
 import type { MoveControls } from './ui/move-controls';
-import type { WorldTone } from './ui/theme';
+import type { WorldLook } from './ui/theme';
 
 // What a caller does with the id, the variant factory and the level variant of one registered game.
 // The registry holds variants with different type arguments, so it hides them.
@@ -65,13 +65,15 @@ export interface ScreenParts<
 // its screen parts and its world colors, with the type arguments hidden.
 // `hasLevels` tells whether the game has a level variant. The map opens the level selector
 // for a game with levels, and the game route for a game with none (#173).
-// The map draws the stone of the game in `tone` on every figure (#298), so a game keeps its
+// The map draws the world of the game in `tone` on every figure (#298), so a game keeps its
 // color when the list of a figure has no entry for another game. `registered()` checks that the parts fit the factory,
 // so a screen only passes the cell views of the mapper to the renderer of the same entry.
+// `tone` also names the landmark of the world and the share of free spaces below which Hexi
+// turns nervous (#679).
 export interface RegisteredGame {
   readonly gameId: GameId;
   readonly screen: ScreenParts<unknown, unknown, unknown, unknown, unknown, unknown, unknown>;
-  readonly tone: WorldTone;
+  readonly tone: WorldLook;
   readonly hasLevels: boolean;
   withFactory<TResult>(use: FactoryUse<TResult>): TResult;
 }
@@ -102,7 +104,7 @@ export function registered<
   gameId: GameId,
   factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
   screen: ScreenParts<TCell, TCoord, ViewOf<TState>, TCellView, TPayloadView, TMove, TIntent>,
-  tone: WorldTone,
+  tone: WorldLook,
   levels?: LevelVariant<TCell, TCoord, TMove, TState>,
   offer?: ContinueOffer<SnapshotOf<TState>>,
   codec?: MoveCodec<TMove>,

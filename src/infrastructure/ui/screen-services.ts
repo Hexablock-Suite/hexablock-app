@@ -15,7 +15,7 @@ import type { TopologyId } from '../../domain/shared/topology-id';
 import type { CellRenderer } from '../board/cell-renderer';
 import type { GameScene } from './game-scenes';
 import type { MoveControls } from './move-controls';
-import type { WorldTone } from './theme';
+import type { WorldLook } from './theme';
 
 // What the game screen needs to show one game (issue #170): the presenter over the use cases
 // of the game, the cell renderer, the move controls and the figure layout of its registry entry,
@@ -45,7 +45,7 @@ export interface ScreenServices {
   // The ids of the registered games of the board figure `figure`, in the order of the registry.
   gameIds(figure: TopologyId): GameId[];
   // The world colors of the game `gameId` on the map of the board figure `figure` (#298).
-  gameTone(figure: TopologyId, gameId: GameId): WorldTone;
+  gameTone(figure: TopologyId, gameId: GameId): WorldLook;
   // Whether the game `gameId` has levels on the board figure `figure` (#173).
   hasLevels(figure: TopologyId, gameId: GameId): boolean;
   // The shape of the origin cell of the board figure `figure`, `size` points long (#297).

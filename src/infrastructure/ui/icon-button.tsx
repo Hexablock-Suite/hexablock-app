@@ -29,18 +29,38 @@ const ICONS = {
   user: ['M5 20.5a7 7 0 0 1 14 0'],
   help: ['M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8v1'],
   podium: ['M3 20h18', 'M5 20v-6h4v6', 'M10 20V9h4v11', 'M15 20v-8h4v8'],
+  // The close of a sign, the gear of the settings, the lock of a locked level and the star of the
+  // star total of the map (#679).
+  close: ['M6 6l12 12', 'M18 6L6 18'],
+  gear: [
+    'M12 5.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13',
+    'M12 8.8a3.2 3.2 0 1 1 0 6.4a3.2 3.2 0 1 1 0-6.4',
+    'M12 3.5L12 6.5',
+    'M18.01 5.99L15.89 8.11',
+    'M20.5 12L17.5 12',
+    'M18.01 18.01L15.89 15.89',
+    'M12 20.5L12 17.5',
+    'M5.99 18.01L8.11 15.89',
+    'M3.5 12L6.5 12',
+    'M5.99 5.99L8.11 8.11',
+  ],
+  lock: ['M8 11V8a4 4 0 0 1 8 0v3'],
+  star: ['M12 3l2.6 5.9 6.4.7-4.8 4.3 1.4 6.3-5.6-3.3-5.6 3.3 1.4-6.3L3 9.6l6.4-.7z'],
 } as const;
 
 // The filled shapes of some icons, drawn under their strokes.
 const FILLED: Partial<Record<IconName, string>> = {
   sound: 'M3 9.5h4.5L12 6v12l-4.5-3.5H3z',
   mute: 'M3 9.5h4.5L12 6v12l-4.5-3.5H3z',
+  lock: 'M7.5 11h9a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z',
+  star: 'M12 3l2.6 5.9 6.4.7-4.8 4.3 1.4 6.3-5.6-3.3-5.6 3.3 1.4-6.3L3 9.6l6.4-.7z',
 };
 
 export type IconName = keyof typeof ICONS;
 
-// One icon of `size` points in the color `color`.
-function Icon({
+// One icon of `size` points in the color `color`. The part that holds it gives the name, so the
+// screen reader skips the drawing (#679: the map and the level tiles also show an icon alone).
+export function Icon({
   name,
   size = 24,
   color,
@@ -51,7 +71,14 @@ function Icon({
 }) {
   const filled = FILLED[name];
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       {filled === undefined ? null : <Path d={filled} fill={color} />}
       {ICONS[name].map((d) => (
         <Path

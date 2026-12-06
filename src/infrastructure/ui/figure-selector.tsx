@@ -5,7 +5,6 @@ import type { CellShape } from '../../adapters/board/board-layout';
 import { FigureOutline } from './figure-stone';
 import { lip, palette, radius, display, space } from './theme';
 import { useFigureShapes } from './use-home-presenter';
-import { WoodSign } from './wood';
 
 // The longer side of the glyph of a figure.
 const GLYPH = 26;
@@ -22,10 +21,11 @@ const LOOKS = {
   },
 } as const;
 
-// The figure selector of the home screen (APP-FR-16, issue #171): one choice for each board figure
-// of the composition root, on a wood sign with its label. The choices make a radio group,
-// so the screen reader reads each figure and whether it is chosen. A tap on a figure chooses it.
-// Each choice sinks onto its lip when it is pressed, as `LipButton` does.
+// The figure selector of the settings sign (APP-FR-16, issues #171 and #679): one choice for each
+// board figure of the composition root, with its label, as a section of the sign that holds it. The
+// choices make a radio group, so the screen reader reads each figure and whether it is chosen. A
+// tap on a figure chooses it. Each choice sinks onto its lip when it is pressed, as `LipButton`
+// does.
 export function FigureSelector({
   label,
   figures,
@@ -39,7 +39,7 @@ export function FigureSelector({
 }) {
   const shapeOf = useFigureShapes();
   return (
-    <WoodSign style={styles.sign}>
+    <View style={styles.sign}>
       <Text style={styles.label}>{label}</Text>
       <View accessibilityRole="radiogroup" style={styles.choices}>
         {figures.map((figure) => (
@@ -52,7 +52,7 @@ export function FigureSelector({
           />
         ))}
       </View>
-    </WoodSign>
+    </View>
   );
 }
 
@@ -107,11 +107,11 @@ function Choice({
 }
 
 const styles = StyleSheet.create({
-  // The sign is at most 360 points wide, and it stays centered on a wider screen (#287).
+  // A section of the sign that holds it (the settings and the pause, #679): it takes the width of
+  // that sign, with no frame of its own, so its choices keep room for their names.
   sign: {
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 360,
+    alignSelf: 'stretch',
+    alignItems: 'center',
   },
   label: {
     color: palette.inkMuted,
