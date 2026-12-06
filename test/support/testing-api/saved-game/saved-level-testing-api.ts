@@ -5,6 +5,7 @@ import type { Result } from '../../../../src/application/result';
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import { Turns } from '../../../../src/domain/engine/geometry/turns';
+import type { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import {
@@ -17,6 +18,7 @@ import { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
 import { PlaceStack } from '../../../../src/domain/variants/hexa-sort/place-stack';
 import { TraySlot } from '../../../../src/domain/variants/hexa-sort/tray-slot';
 import { saveIn } from '../../adapters/saved-progress';
+import { valueOf } from '../../application/game-use-cases';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { LevelMother } from '../../mothers/level-mother';
@@ -93,6 +95,11 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
       if (find === undefined) throw new RangeError('The game has no saved game.');
       return (await find.execute({ levelId: LevelMother.id(levelId) })) as Answer;
     });
+  }
+
+  // Reads the time of play of the running game through `ReadPlayTime` (#685).
+  whenThePlayTimeIsRead(): Promise<this> {
+    return this.act(() => this.game().readPlayTime.execute({}));
   }
 
   whenTheGameIsKept(): Promise<this> {
@@ -228,6 +235,13 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
   thenTheContinuedHistoryMatches(): this {
     expect(this.neverStopped).toHaveLength(3);
     expect(this.afterTheStop).toEqual(this.neverStopped);
+    return this;
+  }
+
+  // The time of play of the last answer, which `ReadPlayTime` gave.
+  thenThePlayTimeIs(ms: number): this {
+    const time = valueOf(this.result()) as ElapsedTime | undefined;
+    expect(time === undefined ? undefined : delivered(time)).toBe(ms);
     return this;
   }
 

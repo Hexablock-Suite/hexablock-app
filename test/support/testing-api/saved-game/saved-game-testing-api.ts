@@ -404,6 +404,27 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return delivered(this.running().score);
   }
 
+  // One second of the clock of the game screen: its presenter asks the time of play (#685).
+  async whenTheScreenTicks(): Promise<this> {
+    await this.arranged();
+    await this.opened().presenter.onTick();
+    return this;
+  }
+
+  // The player opens the pause sign of the game screen (#295).
+  async whenTheScreenPauses(): Promise<this> {
+    await this.arranged();
+    await this.opened().presenter.onPause();
+    return this;
+  }
+
+  // The player answers «continue» on the pause sign (#295).
+  async whenTheScreenResumes(): Promise<this> {
+    await this.arranged();
+    await this.opened().presenter.onResume();
+    return this;
+  }
+
   // The score that the game screen shows (#678).
   scoreOnTheScreen(): number {
     return this.opened().presenter.viewModel().score;
@@ -418,6 +439,18 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   // --- Then
+
+  // The time of play that the game screen shows, such as `0:12`, or `undefined` with no time.
+  thenTheScreenShowsTheTime(text: string | undefined): this {
+    expect(this.opened().presenter.viewModel().time?.value).toBe(text);
+    return this;
+  }
+
+  // No call of the use case `useCase` reached the log.
+  thenTheLogHasNo(useCase: string): this {
+    expect(this.log.entries.map((entry) => entry.useCase)).not.toContain(useCase);
+    return this;
+  }
 
   thenTheSavedGameTextIs(text: string | undefined, figure: TopologyId = this.figure): this {
     expect(this.store.saved(savedGameKeyOf(this.gameId, figure))).toBe(text);

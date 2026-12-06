@@ -261,6 +261,8 @@ Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), `SaveProgress` and `L
 
 `PauseGame` and `ResumeGame` (#295) are also game use cases over the `GameRepository` port, and the image does not draw them yet: each one takes the running engine and calls `GameEngine.pause()` or `resume()`, and answers `void` (decision 19).
 
+`ReadPlayTime` (#685) is a game use case over the `GameRepository` port too, and the image does not draw it yet: it takes the running engine and answers `GameEngine.elapsedTime()`, an `ElapsedTime` for a timed game and `undefined` for another game (decisions 19 and 27).
+
 `FinishGame` (#518) is also a game use case, and this view does not draw it. It keeps no `GameRepository`: it works over the `UseCase` ports of `SaveProgress`, `ListLevels` and `SyncProgress`, so [flow 2](#flow-2-save-progress) draws it with its members.
 
 ### View 3.3: progress and levels
@@ -786,7 +788,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It also builds `SequentialMatchIds`, the one id generator of `MatchId` (decision 52).
     It builds one `GameEventBus`, subscribes `AchievementCounterListener` to it, and gives the bus to every `ApplyMove` (#233, #362).
     The listener takes `CountMoveEvent` through `decorate()`, as every other use case of the root (#557).
-    `gameUseCases(gameId, figure)` builds one `StartGame`, `ApplyMove`, `UndoMove` and `RedoMove`, and since #295 one `PauseGame` and one `ResumeGame`, per game and figure over one `InMemoryGameRepository`, each through `decorate()`, and gives the same `GameUseCases` on each call for that game on that figure.
+    `gameUseCases(gameId, figure)` builds one `StartGame`, `ApplyMove`, `UndoMove` and `RedoMove`, since #295 one `PauseGame` and one `ResumeGame`, and since #685 one `ReadPlayTime`, per game and figure over one `InMemoryGameRepository`, each through `decorate()`, and gives the same `GameUseCases` on each call for that game on that figure.
     With a local store, each game and board figure gets a `LocalGameRepository`, one `SavedGameKeeper` and one `EndSavedGame` through `decorate()`, and its `ApplyMove`, `UndoMove`, `RedoMove`, `FinishGame` and `GamePresenter` take them (#529, #531, decision 61).
     The keeper is a `SavedLevelGame` for a game with levels and a `SavedGameScore` for a game with no levels.
     Since #530 the root also builds its `FindSavedGame` and `ContinueSavedGame`, and since #531 its `KeepSavedGame`, through `decorate()` for `GamePresenter`, and gives its `LocalGameRepository` the `MoveCodec` of the registry entry.
@@ -2077,6 +2079,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A variant with no undo has neither.
     An undo or a redo that finds no move left, after a quick second tap, has its own text, so the screen does not show the general error.
     Since #175 `GameViewModel.time` holds the time of play of a timed game in minutes and seconds, such as `1:05`, with its label: the presenter reads `MoveResult.elapsedMs`, which `moveResultOf()` takes from `GameEngine.elapsedTime()` of the root, so the screen reads no clock and never sees the `LevelTimer`.
+    Since #685 the presenter also keeps `ReadPlayTime` behind the `UseCase` port: `GameStage` calls `onTick()` each second while a timed game is in play, and the presenter gives `time` the answer of the use case, which reads `GameEngine.elapsedTime()`, so the time goes up between two moves and the screen still reads no clock.
+    The pause sign, the end of the game, the loss of the focus and the app in the background stop the ticks.
+    When the app leaves the foreground, `GameStage` also calls `onPause()`, the path of the pause button, so the level clock stops (TIM-04) and the player comes back to the pause sign.
     An untimed game has no `time`.
     Since #295 the presenter also keeps `PauseGame` and `ResumeGame` behind the `UseCase` port, in `PauseUseCases`: while a game of its screen is in play, the view model holds `pause`, the label of the pause button, and `onPause()` opens `pauseSign` after a successful `PauseGame`.
     `onResume()` calls `ResumeGame` and closes the sign, `onRestart()` starts a new game of the opened level as «new game» does, and «exit» is the map button, so the screen keeps the saved game when it closes.
@@ -2814,7 +2819,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SyncProgress`: `LoggingAspect`, `SessionAspect` with `optional`, the use case.
     The need of `SyncProgress` is `optional`, because a sync with no session succeeds and sends nothing (D27).
     Each other use case: `LoggingAspect`, then the use case.
-    These are `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `PauseGame`, `ResumeGame`, `EndSavedGame`, `FindSavedGame`, `ContinueSavedGame`, `KeepSavedGame`, `FinishGame`, `ListLevels`, `SaveProgress`, `LoadProgress`, `ListAchievements`, `CountMoveEvent`, `Register`, `Login`, `LoadAccount` and `SignOut`.
+    These are `StartGame`, `ApplyMove`, `UndoMove`, `RedoMove`, `PauseGame`, `ResumeGame`, `ReadPlayTime`, `EndSavedGame`, `FindSavedGame`, `ContinueSavedGame`, `KeepSavedGame`, `FinishGame`, `ListLevels`, `SaveProgress`, `LoadProgress`, `ListAchievements`, `CountMoveEvent`, `Register`, `Login`, `LoadAccount` and `SignOut`.
     The root builds a `FinishGame` for each game session through `decorate()` (#518). It saves through the decorated `SaveProgress` of its game and figure, lists through the decorated `ListLevels` and builds its pending sync over the decorated `SyncProgress`, so each of these calls keeps its own chain.
     `SaveProgress` and `ListLevels` need no session (D27), so they get no `SessionAspect`.
     Why this order: the log sits outside the session check, so a call that the session rejects leaves one `failure` entry with the code `sign-in-required` and its duration.

@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,6 +19,7 @@ import type { GameScene } from './game-scenes';
 import { Hexi } from './hexi';
 import { useHexiMood } from './hexi-mood';
 import { PauseSign } from './pause-sign';
+import { clockRunsFor, usePlayClock } from './play-clock';
 import { IconButton } from './icon-button';
 import { column, CONTENT_WIDTH, palette, radius, display, space } from './theme';
 import { LipButton, ScoreSign } from './wood';
@@ -88,6 +89,15 @@ export interface GameStageProps<TCellView> {
 // When the stage closes and when the app goes to the background, it calls
 // `GamePresenter.onKeep()`, which writes the saved game again with the time of that moment
 // (SAV-13, #531). Only layer 4 reads the app state of the platform.
+// When the app leaves the foreground, the stage first pauses the game in play through
+// `GamePresenter.onPause()`, the path of the pause button (#685). The level clock counts until a
+// pause (TIM-04), so the time away does not count, and the player finds the pause sign on return
+// and goes on with «continue». The presenter ignores the call for a game that has ended, a game
+// that is already paused and a screen with no game in play. Every game with the pause button
+// pauses so, Hexa Lines and Hexa Merge too.
+// While a timed game is in play, the stage calls `GamePresenter.onTick()` each second, so the time
+// of the score sign goes up between two moves (#685). The pause sign, the end of the game, another
+// screen on top and the app in the background stop the calls (`usePlayClock`).
 // The stage shows each view model that the presenter gives:
 // `BoardView` with every space of the board, and the score sign (#678): the score and the best
 // score on Hexa Lines and Hexa Merge, and the move count and the time on Hexa Fit and Hexa Sort,
@@ -124,6 +134,8 @@ export function GameStage<TCellView>({
   nervousBelow,
 }: GameStageProps<TCellView>) {
   const view = useGameViewModel(presenter, levelId);
+  const tick = useCallback(() => presenter.onTick(), [presenter]);
+  usePlayClock(tick, clockRunsFor(view));
   const mood = useHexiMood(view, nervousBelow);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -260,8 +272,8 @@ export function GameStage<TCellView>({
 
 // The view model that the presenter shows last. The screen attaches as the view of
 // the presenter and opens the game, at the level `levelId` when it has one.
-// It keeps the saved game when the app goes to the background. When it closes, it detaches and
-// keeps the saved game.
+// It pauses the game when the app leaves the foreground, and keeps the saved game when the app goes
+// to the background (#685). When it closes, it detaches and keeps the saved game.
 function useGameViewModel<TCellView>(
   presenter: GamePresenter<unknown, unknown, unknown, unknown, TCellView, unknown, unknown>,
   levelId: LevelId | undefined,
@@ -271,7 +283,10 @@ function useGameViewModel<TCellView>(
     presenter.attach({ show: setModel });
     void presenter.onOpen(levelId);
     const appState = AppState.addEventListener('change', (state) => {
-      if (state === 'background') void presenter.onKeep();
+      if (state === 'active') return;
+      void presenter.onPause().then(async () => {
+        if (state === 'background') await presenter.onKeep();
+      });
     });
     return () => {
       appState.remove();

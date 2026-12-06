@@ -22,6 +22,7 @@ import { seededRandom } from '../engine/step-random';
 import {
   applyMoveOver,
   pauseGameOver,
+  readPlayTimeOver,
   redoMoveOver,
   resumeGameOver,
   startGameWith,
@@ -130,6 +131,7 @@ export function gameUseCases<
     redoMove: redoMoveOver(games),
     pauseGame: pauseGameOver(games),
     resumeGame: resumeGameOver(games),
+    readPlayTime: readPlayTimeOver(games),
   };
 }
 
