@@ -10,6 +10,7 @@ import { IconButton } from '../src/infrastructure/ui/icon-button';
 import { Logo } from '../src/infrastructure/ui/logo';
 import { Scenery } from '../src/infrastructure/ui/scenery';
 import { SettingsSign } from '../src/infrastructure/ui/settings-sign';
+import { useCurtain } from '../src/infrastructure/ui/curtain';
 import { column, display, palette, space } from '../src/infrastructure/ui/theme';
 import { TopBar } from '../src/infrastructure/ui/top-bar';
 import { useFigureShapes, useHomeScreen } from '../src/infrastructure/ui/use-home-presenter';
@@ -31,7 +32,8 @@ const SHORT_SCREEN = 700;
 // The content scrolls on a short screen, so every button stays in reach (#163).
 // The player chooses the figure in the settings sign, and the hexagon, the first figure,
 // is chosen when the screen opens. The play button passes the text of the chosen figure
-// to the map, so the map lists the games of that figure.
+// to the map, so the map lists the games of that figure. The map opens under the curtain of
+// hexagons (#295).
 // The falling pieces take the shape of the chosen figure (#297, APP-FR-16).
 // Every visible text comes from the text catalog through the presenter (APP-FR-11).
 export default function HomeScreen() {
@@ -40,6 +42,7 @@ export default function HomeScreen() {
   const [settings, setSettings] = useState(false);
   const shapeOf = useFigureShapes();
   const insets = useSafeAreaInsets();
+  const curtain = useCurtain();
   const { width, height } = useWindowDimensions();
   return (
     <View style={styles.screen}>
@@ -86,7 +89,7 @@ export default function HomeScreen() {
           <LipButton
             label={view.play}
             look="sun"
-            onPress={() => router.push({ pathname: '/map', params: { figure } })}
+            onPress={() => curtain.go(() => router.push({ pathname: '/map', params: { figure } }))}
           />
         </View>
       </ScrollView>

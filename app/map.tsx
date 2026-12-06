@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { GameChoice, TutorialModel } from '../src/adapters/home-presenter';
+import { useCurtain } from '../src/infrastructure/ui/curtain';
 import { Icon, IconButton } from '../src/infrastructure/ui/icon-button';
 import { SettingsSign } from '../src/infrastructure/ui/settings-sign';
 import { column, display, palette, space } from '../src/infrastructure/ui/theme';
@@ -67,13 +68,13 @@ function GameSelector({
   const [tutorial, setTutorial] = useState<TutorialModel | undefined>(undefined);
   const [settings, setSettings] = useState(false);
   const zone = view.games.find((game) => game.id === chosen);
+  const curtain = useCurtain();
+  // A game with levels opens its level selector at once. A game with none opens under the curtain
+  // of hexagons, as the level selector opens a level (#295).
   const open = (game: GameChoice) => {
     const params = { gameId: game.id, figure: figure.param };
-    router.push(
-      hasLevels(game.id)
-        ? { pathname: '/levels/[gameId]', params }
-        : { pathname: '/game/[gameId]', params },
-    );
+    if (hasLevels(game.id)) router.push({ pathname: '/levels/[gameId]', params });
+    else curtain.go(() => router.push({ pathname: '/game/[gameId]', params }));
   };
   return (
     <View style={styles.screen}>

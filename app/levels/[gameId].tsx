@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { GameChoice } from '../../src/adapters/home-presenter';
 import { GameId } from '../../src/domain/shared/game-id';
+import { useCurtain } from '../../src/infrastructure/ui/curtain';
 import { Hexi } from '../../src/infrastructure/ui/hexi';
 import { LevelTile } from '../../src/infrastructure/ui/level-tile';
 import { Scenery } from '../../src/infrastructure/ui/scenery';
@@ -31,7 +32,7 @@ const TILE = 72;
 // the shape of the figure, and Hexi in the color of the game below the sign. Each tile shows its
 // level as completed, open or locked, with the stars of a completed level, and the open level
 // breathes. A press on a level that is not locked opens the game route with the id of the level,
-// and a locked level does not start.
+// under the curtain of hexagons (#295), and a locked level does not start.
 // A completed level also shows a small button that opens the leaderboard of that level (#47). The
 // route of that board gets the number that the tile shows, so both screens name the level alike
 // (#482).
@@ -73,6 +74,7 @@ function LevelSelector({
   const shape = useFigureShapes()(figure.param, TILE);
   const look = useGameTones(figure.figure)(game.id);
   const insets = useSafeAreaInsets();
+  const curtain = useCurtain();
   const toBoard = (levelId: string, levelNumber?: number) =>
     router.push({
       pathname: '/leaderboard/[gameId]',
@@ -127,10 +129,12 @@ function LevelSelector({
                     ? {}
                     : { leaderboardLabel: level.leaderboard })}
                   onStart={() =>
-                    router.push({
-                      pathname: '/game/[gameId]',
-                      params: { gameId: game.id, figure: figure.param, levelId: level.id },
-                    })
+                    curtain.go(() =>
+                      router.push({
+                        pathname: '/game/[gameId]',
+                        params: { gameId: game.id, figure: figure.param, levelId: level.id },
+                      }),
+                    )
                   }
                   onBoard={() => toBoard(level.id, level.levelNumber)}
                 />
