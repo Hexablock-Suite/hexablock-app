@@ -816,7 +816,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     With the native player of its drivers, `RootDrivers.sounds`, the root also builds one `AudioManager` of layer 4, subscribes it to the bus and gives it to `LoadSettings` and `UpdateSettings` as their `SoundSwitch` (#50).
     `AudioManager` starts muted, so nothing plays before the stored settings arrive.
     It plays one effect for each `LinesCleared`, `TileMerged`, `StackCleared` and `GameEnded`, with one for a victory and one for a defeat, and the music in a loop; it adds no domain event.
-    It plays through the `SoundPlayer` interface, which `DeviceSoundPlayer` implements with `expo-audio`. The app bundles no audio file yet, so it plays no sound ([ASSETS.md](../ASSETS.md)).
+    It plays through the `SoundPlayer` interface, which `DeviceSoundPlayer` implements with `expo-audio`. It plays six WAV files that the team synthesized ([ASSETS.md](../ASSETS.md)).
     A root with no player takes a `SoundSwitch` that does nothing, and it subscribes no sound listener.
     Since #45 the root builds one `SessionManager` in layer 3 over the `SecretStore` of its drivers, and gives it to `Register` and `Login` (decision 65), and since #462 to `LoadAccount` and `SignOut`.
     `RootDrivers` takes the transport `api` and the secure storage `secrets` for them: the app gets `ApiClient` and `DeviceSecretStore`.

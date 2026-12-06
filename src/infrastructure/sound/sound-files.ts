@@ -8,8 +8,15 @@ export interface SoundFiles {
   readonly effects: Readonly<Partial<Record<SoundEffect, AudioSource>>>;
 }
 
-// The app bundles no audio file yet (#50), so it plays no sound. A person chooses each file,
-// checks that its license allows the use and records its author, source and license
-// (statement §9) in `docs/ASSETS.md`. Then that person adds the file under `assets/audio/` and
-// names it here, for example `music: require('../../../assets/audio/<file>') as number`.
-export const soundFiles: SoundFiles = { effects: {} };
+// The team synthesized the files from the audio code of its prototype (`pnpm sounds:generate`).
+// `docs/ASSETS.md` records the recipe and the license of each one.
+export const soundFiles: SoundFiles = {
+  music: require('../../../assets/audio/music-loop.wav') as number,
+  effects: {
+    'lines-cleared': require('../../../assets/audio/lines-cleared.wav') as number,
+    'tile-merged': require('../../../assets/audio/tile-merged.wav') as number,
+    'stack-cleared': require('../../../assets/audio/stack-cleared.wav') as number,
+    victory: require('../../../assets/audio/victory.wav') as number,
+    defeat: require('../../../assets/audio/defeat.wav') as number,
+  },
+};
