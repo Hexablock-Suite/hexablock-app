@@ -315,14 +315,16 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this;
   }
 
-  // One frozen list with one `publish-failed` error that has the text and the cause.
-  thenTheAnswerHoldsOnePublishFailure(message: string): this {
+  // One frozen list with one `publish-failed` error for each of the `events` events of the turn.
+  // Each error has the text and the cause.
+  thenTheAnswerHoldsOnePublishFailurePerEvent(message: string, events: number): this {
     const { failedDeliveries } = this.value();
-    expect(failedDeliveries).toHaveLength(1);
-    const [failed] = failedDeliveries ?? [];
-    expect(failed).toBeInstanceOf(UseCaseError);
-    expect([failed?.code, failed?.message]).toEqual(['publish-failed', message]);
-    expect(failed?.cause).toEqual(new Error(message));
+    expect(failedDeliveries).toHaveLength(events);
+    for (const failed of failedDeliveries ?? []) {
+      expect(failed).toBeInstanceOf(UseCaseError);
+      expect([failed.code, failed.message]).toEqual(['publish-failed', message]);
+      expect(failed.cause).toEqual(new Error(message));
+    }
     expect(Object.isFrozen(failedDeliveries)).toBe(true);
     return this;
   }

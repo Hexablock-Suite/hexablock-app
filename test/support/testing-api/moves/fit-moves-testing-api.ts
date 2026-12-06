@@ -14,6 +14,7 @@ import type { FitTry } from '../../mothers/move-fit-mother';
 import { fitViewData } from '../../variants/view-data';
 import { type AppliesMoves, type Moved, MovesTestingApi } from './moves-testing-api';
 import { movesRoot } from './root-wiring';
+import { turnLinesOf } from './turn-lines';
 
 const hexTopology = new HexGeometry().createTopology();
 
@@ -139,6 +140,14 @@ export class FitMovesTestingApi extends MovesTestingApi<unknown, unknown, unknow
       moves: delivered(moves),
       filled: result.cells.length,
     }).toEqual(expected);
+    return this;
+  }
+
+  // The events of the turn of the last answer, one line for each event, in their order (#293).
+  thenTheTurnGives(lines: readonly string[]): this {
+    expect(turnLinesOf(this.value().events ?? [], (at: HexCoord) => hexTopology.key(at))).toEqual(
+      lines,
+    );
     return this;
   }
 }

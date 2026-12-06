@@ -16,6 +16,7 @@ import {
   threeDominoFitFactory,
 } from '../../../support/variants/hexa-fit/fit-game';
 import { fitViewData } from '../../../support/variants/view-data';
+import { PieceFitted } from '../../../../src/domain/variants/hexa-fit/piece-fitted';
 import { dataOf } from '../../../support/engine/game-ended';
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
@@ -45,7 +46,10 @@ describe('FitFactory', () => {
     expect(initial.remaining().map((p) => delivered(p.occupant()))).toEqual(['a']);
     expect(outcome).toBe(Outcome.victory);
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
-    expect(engine.takeEvents().map(dataOf)).toEqual([
+    // The placement gives its `PieceFitted` (#293), then the end of the game.
+    const [fitted, ...ended] = engine.takeEvents();
+    expect(fitted).toBeInstanceOf(PieceFitted);
+    expect(ended.map(dataOf)).toEqual([
       {
         gameId: GameId.of('hexa-fit'),
         matchId: MATCH_ID,

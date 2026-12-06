@@ -1,5 +1,6 @@
 import { GameEnded, type GameEvent } from '../../../../src/domain/engine/events/game-events';
 import type { CoordKey } from '../../../../src/domain/engine/geometry/coord-key';
+import { PieceFitted } from '../../../../src/domain/variants/hexa-fit/piece-fitted';
 import { TileAdded } from '../../../../src/domain/variants/hexa-merge/tile-added';
 import { TileMerged } from '../../../../src/domain/variants/hexa-merge/tile-merged';
 import type { MergeTile } from '../../../../src/domain/variants/hexa-merge/merge-tile';
@@ -9,7 +10,7 @@ import { StackCleared } from '../../../../src/domain/variants/hexa-sort/stack-cl
 import { StackPlaced } from '../../../../src/domain/variants/hexa-sort/stack-placed';
 import { delivered } from '../../engine/value-receiver';
 
-// Reads the events of a Hexa Sort or Hexa Merge turn as a listener of the edge does, one line for
+// Reads the events of a Hexa Fit, Hexa Sort or Hexa Merge turn as a listener of the edge does, one line for
 // each event, in the order of the turn (#293). It exists only in test/. A test may ask the class
 // of an event. Production code never does (issue #233). `keyOf` gives the key of a cell.
 
@@ -70,6 +71,13 @@ function lineOf<TCoord>(event: GameEvent, keyOf: KeyOf<TCoord>): string {
     return once<string>((keep) =>
       (event as TileAdded<MergeTile, TCoord>).deliverTo({
         receive: (_gameId, _matchId, at, tile) => keep(`added ${delivered(tile)} on ${key(at)}`),
+      }),
+    );
+  }
+  if (event instanceof PieceFitted) {
+    return once<string>((keep) =>
+      (event as PieceFitted<TCoord>).deliverTo({
+        receive: (_gameId, _matchId, spaces) => keep(`fitted on ${spaces.map(key).join(' ')}`),
       }),
     );
   }

@@ -30,13 +30,17 @@ describe('LoggingAspect', () => {
   });
 
   // A publisher failure leaves the call a success (decision 29). The success carries the failed
-  // delivery, so the one entry of the aspect carries it too (issue #342, decision 37).
+  // delivery, so the one entry of the aspect carries it too (issue #342, decision 37). The Fit
+  // move gives two events, `PieceFitted` and `GameEnded` (#293), so two deliveries fail.
   it('should_log_exactly_one_success_entry_that_carries_the_failed_delivery_when_apply_move_answers_with_a_failed_delivery', async () => {
     const api = await new LoggedGameTestingApi()
       .givenAStartedFitGameWhoseEventPublisherFails()
       .whenTheLoggedCallRuns();
 
-    api.thenTheOnlyEntryCarriesTheFailedDeliveries(FailureCode.publishFailed);
+    api.thenTheOnlyEntryCarriesTheFailedDeliveries(
+      FailureCode.publishFailed,
+      FailureCode.publishFailed,
+    );
   });
 
   it('should_log_a_failure_entry_with_the_use_case_error_when_the_inner_use_case_fails', async () => {

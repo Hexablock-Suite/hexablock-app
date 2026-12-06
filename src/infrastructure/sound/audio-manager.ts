@@ -2,6 +2,7 @@ import type { SoundSwitch } from '../../application/ports/sound-switch';
 import type { GameEventListener } from '../../adapters/game-event-listener';
 import { GameEnded, type GameEvent } from '../../domain/engine/events/game-events';
 import type { AnimationStep } from '../../adapters/state-mapper';
+import { PieceFitted } from '../../domain/variants/hexa-fit/piece-fitted';
 import { LinesCleared } from '../../domain/variants/hexa-lines/lines-cleared';
 import { PiecePlaced } from '../../domain/variants/hexa-lines/piece-placed';
 import { TileAdded } from '../../domain/variants/hexa-merge/tile-added';
@@ -30,12 +31,12 @@ function timeout(ms: number, run: () => void): () => void {
 // sound is set on, and a mute stops the music and every effect.
 // Each of these events plays one effect: `LinesCleared`, `TileMerged`, `StackCleared` and
 // `GameEnded`, with one effect for a victory and one for a defeat. Another event plays nothing.
-// So Hexa Fit, which has no event of a move, sounds only when its game ends.
+// So Hexa Fit, whose only event of a move is `PieceFitted`, sounds only when its game ends.
 // `tap()` plays the press of a button, under the same mute.
 // Since #293 the effect of a move plays when its step of the animation shows: the clear of a
 // Lines wave after the snap, the clear of a Sort stack after the transfers before it, and a Merge
 // merge after the slide. `move-timing.ts` gives the times that the board uses too. The first event
-// of a move (`PiecePlaced`, `StackPlaced` or `TilesSlid`) starts a new timeline and drops the
+// of a move (`PiecePlaced`, `PieceFitted`, `StackPlaced` or `TilesSlid`) starts a new timeline and drops the
 // sounds of the move before it, as the board ends its motion at once. `GameEnded` plays at once,
 // because the result screen covers the board at once, and it drops the sounds still waiting.
 // With the reduced-motion setting of the system on, every effect plays at once.
@@ -113,15 +114,24 @@ export class AudioManager implements SoundSwitch, GameEventListener {
   }
 }
 
-// The first event of an accepted move of Hexa Lines, Hexa Sort or Hexa Merge.
+// The first event of an accepted move that puts a piece, a stack or a tile in motion.
 function opensMove(event: GameEvent): boolean {
-  return event instanceof PiecePlaced || event instanceof StackPlaced || event instanceof TilesSlid;
+  return (
+    event instanceof PiecePlaced ||
+    event instanceof PieceFitted ||
+    event instanceof StackPlaced ||
+    event instanceof TilesSlid
+  );
 }
 
 // The step of the animation of `event`, as the state mapper of its game gives it, for the time the
 // step holds the steps after it. The spaces do not count here. An event with no step holds nothing.
 function stepOf(event: GameEvent): AnimationStep<never> | undefined {
-  if (event instanceof PiecePlaced || event instanceof StackPlaced) {
+  if (
+    event instanceof PiecePlaced ||
+    event instanceof PieceFitted ||
+    event instanceof StackPlaced
+  ) {
     return { kind: 'snap', spaces: [] };
   }
   if (event instanceof RunTransferred) return { kind: 'bump', spaces: [] };

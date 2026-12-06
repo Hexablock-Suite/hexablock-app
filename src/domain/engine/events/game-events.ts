@@ -7,8 +7,9 @@ import type { Score } from '../../shared/score';
 // `GameEngine` records each event when it saves the turn, and tells nobody.
 // `ApplyMove` takes the events after the turn and delivers them to the publisher port
 // (classes.md decisions 25 and 29).
-// The engine has one concrete event, `GameEnded`. The variants add the events of a move
-// (issue #361): `LinesCleared`, `TileMerged` and `StackCleared`. The photo of the state
+// The engine has one concrete event, `GameEnded`. The variants add the events of a move:
+// `LinesCleared`, `TileMerged` and `StackCleared` (issue #361), and `PiecePlaced`, `PieceFitted`,
+// `StackPlaced`, `RunTransferred`, `TilesSlid` and `TileAdded` (issue #293). The photo of the state
 // after a move builds them with the ids that `GameEngine` gives, so the engine names
 // no variant event.
 // Every event belongs to one game. The base keeps the `GameId` private, and no operation

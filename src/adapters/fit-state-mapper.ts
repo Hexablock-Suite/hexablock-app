@@ -1,9 +1,11 @@
+import type { GameEvent } from '../domain/engine/events/game-events';
 import type { GridTopology } from '../domain/engine/geometry/grid-topology';
 import type { Piece } from '../domain/engine/board/piece';
 import type { FitView } from '../domain/variants/hexa-fit/fit-state';
+import { PieceFitted } from '../domain/variants/hexa-fit/piece-fitted';
 import type { PieceId } from '../domain/variants/hexa-fit/piece-id';
 import { onlyValue, valueOf } from './delivered';
-import type { StateMapper } from './state-mapper';
+import type { AnimationStep, StateMapper } from './state-mapper';
 
 // The cell view of Hexa Fit: the text id of the piece that covers the space.
 // A free space of the figure has no piece.
@@ -37,6 +39,8 @@ const FREE: FitCellView = Object.freeze({});
 // It repeats no rule of the game: the state gives the tray, the placed pieces and the move
 // count, and the topology of the figure turns each tray piece. So the screen shows each rotation
 // that a place move can take, and it calculates no coordinate.
+// `animationOf()` snaps the piece of a `PieceFitted` event into its spaces (#293), as the pieces
+// of Lines and Sort snap.
 export class FitStateMapper<TCoord> implements StateMapper<
   PieceId,
   FitView<TCoord>,
@@ -51,6 +55,13 @@ export class FitStateMapper<TCoord> implements StateMapper<
 
   freeView(): FitCellView {
     return FREE;
+  }
+
+  // One `snap` of the spaces of each `PieceFitted` event. A remove move gives no event, so no step.
+  animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
+    return events.flatMap((event): AnimationStep<TCoord>[] =>
+      event instanceof PieceFitted ? [{ kind: 'snap', spaces: fittedSpaces(event) }] : [],
+    );
   }
 
   // A view that delivers no data, or delivers it twice, throws an Error.
@@ -75,4 +86,11 @@ export class FitStateMapper<TCoord> implements StateMapper<
       turns: turns.map((steps) => piece.rotated(steps, this.topology).coveredCoordinates()),
     };
   }
+}
+
+// The spaces of a `PieceFitted` event, in the order of the cells of the piece (#293).
+function fittedSpaces<TCoord>(event: PieceFitted<TCoord>): readonly TCoord[] {
+  return onlyValue<readonly TCoord[]>((keep) =>
+    event.deliverTo({ receive: (_gameId, _matchId, spaces) => keep(spaces) }),
+  );
 }

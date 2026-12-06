@@ -5,6 +5,7 @@ import { Score } from '../../../../src/domain/shared/score';
 import { Board } from '../../../../src/domain/engine/board/board';
 import { BoardShape } from '../../../../src/domain/engine/geometry/board-shape';
 import { GameEnded } from '../../../../src/domain/engine/events/game-events';
+import { PieceFitted } from '../../../../src/domain/variants/hexa-fit/piece-fitted';
 import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
 import { GameId } from '../../../../src/domain/shared/game-id';
 import { PlayingPhase, VictoryPhase } from '../../../../src/domain/engine/turn/game-phase';
@@ -185,10 +186,14 @@ describe('FitRules', () => {
     expect(outcome).toBe(Outcome.victory);
     expect(engine.currentPhase()).toBe(VictoryPhase.instance);
     expect(trayOf(engine.snapshot())).toEqual([]);
+    // Each placement gives its `PieceFitted` (#293), and the last one also ends the game.
     const events = engine.takeEvents();
-    expect(events).toHaveLength(1);
-    expect(events[0]).toBeInstanceOf(GameEnded);
-    expect(gameEndedOf(events[0]).isVictory()).toBe(true);
+    expect(events).toEqual([
+      expect.any(PieceFitted),
+      expect.any(PieceFitted),
+      expect.any(GameEnded),
+    ]);
+    expect(gameEndedOf(events[2]).isVictory()).toBe(true);
   });
 
   it('should_keep_playing_and_never_lose_when_no_tray_piece_fits', () => {

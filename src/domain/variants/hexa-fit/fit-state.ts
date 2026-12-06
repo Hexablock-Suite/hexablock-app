@@ -1,11 +1,14 @@
 import type { Board, ReadonlyBoard } from '../../engine/board/board';
 import { BoardSnapshot, checkOwnSnapshot, type BoardState } from '../../engine/board/board-state';
+import type { GameEvent } from '../../engine/events/game-events';
 import type { GameStateId } from '../../engine/board/game-state-id';
 import type { MatchId } from '../../engine/match-id';
+import type { GameId } from '../../shared/game-id';
 import { Moves } from '../../shared/moves';
 import { Score } from '../../shared/score';
 import type { Piece } from '../../engine/board/piece';
 import type { IPieceSource } from '../../engine/random/piece-source';
+import { PieceFitted } from './piece-fitted';
 import type { PieceId } from './piece-id';
 import { PieceRegister } from './piece-register';
 import type { Placement } from './placement';
@@ -48,10 +51,13 @@ export class FitView<TCoord> {
 // and the placement of each piece on the figure, in the order of the placements.
 // The pieces of the level never change, so the photo does not hold them.
 // `view()` gives the tray, the placed pieces and the move count for the screen.
-// Every field is private (issue #245). `FitState.restore()` asks `piecePlacements()` and
-// `moveCount()`. The photo keeps a frozen list of frozen pairs, and it is frozen itself.
+// It also holds the spaces that the last move covered with a piece (#293), and it gives the
+// `PieceFitted` event of that move from them.
+// Every field is private (issue #245). `FitState.restore()` asks `piecePlacements()`,
+// `moveCount()` and `lastFittedSpaces()`. The photo keeps frozen lists, and it is frozen itself.
 export class FitSnapshot<TCoord> extends BoardSnapshot<PieceId, TCoord> {
   private readonly placements: readonly (readonly [PieceId, Placement<TCoord>])[];
+  private readonly fittedSpaces: readonly TCoord[];
 
   constructor(
     stateId: GameStateId,
@@ -61,11 +67,13 @@ export class FitSnapshot<TCoord> extends BoardSnapshot<PieceId, TCoord> {
     placements: readonly (readonly [PieceId, Placement<TCoord>])[],
     private readonly moves: Moves,
     private readonly shown: FitView<TCoord>,
+    fittedSpaces: readonly TCoord[] = [],
   ) {
     super(stateId, matchId, board, score);
     this.placements = Object.freeze(
       placements.map(([id, placement]) => Object.freeze([id, placement] as const)),
     );
+    this.fittedSpaces = Object.freeze([...fittedSpaces]);
     Object.freeze(this);
   }
 
@@ -82,6 +90,18 @@ export class FitSnapshot<TCoord> extends BoardSnapshot<PieceId, TCoord> {
   view(): FitView<TCoord> {
     return this.shown;
   }
+
+  // The spaces that the last move covered with a piece. Only `FitState.restore()` needs it.
+  lastFittedSpaces(): readonly TCoord[] {
+    return this.fittedSpaces;
+  }
+
+  // One `PieceFitted` event when the last move put a piece on the figure (#293).
+  // A photo of a remove move, or of no move, has no event.
+  eventsOfLastMove(game: GameId, match: MatchId): readonly GameEvent[] {
+    if (this.fittedSpaces.length === 0) return [];
+    return [new PieceFitted(game, match, this.fittedSpaces)];
+  }
 }
 
 // The state of one Hexa Fit game: the figure board, the pieces of the level,
@@ -94,6 +114,9 @@ export class FitSnapshot<TCoord> extends BoardSnapshot<PieceId, TCoord> {
 // A register is a value: a placement or a removal replaces the register of the placements.
 // The register of the placements holds the id object of the level piece.
 // `moves` counts the accepted moves of the game for the stars (issue #60).
+// `fittedSpaces` holds the spaces that the last move covered with a piece (#293). `place()` sets
+// them and `remove()` empties them, so a rotate move, which removes and places, keeps the turned
+// spaces, and a remove move keeps none.
 // It is a `Moves` value object, which checks its own value (classes.md decision 42).
 // It is a part of `GameEngine` with its own identity (classes.md decisions 7 and 26).
 // Its identity is its own `GameStateId`, and `equals()` compares only that identity.
@@ -111,6 +134,7 @@ export class FitState<TCoord> implements BoardState<PieceId, TCoord> {
     private placements: PieceRegister<Placement<TCoord>>,
     private moves: Moves = Moves.of(0),
     private score: Score = Score.of(0),
+    private fittedSpaces: readonly TCoord[] = [],
   ) {}
 
   // The source gives the pieces of a `FitLevel`, and a level never holds two pieces
@@ -175,6 +199,7 @@ export class FitState<TCoord> implements BoardState<PieceId, TCoord> {
     }
     for (const c of cells) this.board.occupy(c, id);
     this.placements = this.placements.with(piece.occupant(), placement);
+    this.fittedSpaces = cells;
   }
 
   // Takes the piece off the figure: the board vacates each cell of the piece.
@@ -183,6 +208,7 @@ export class FitState<TCoord> implements BoardState<PieceId, TCoord> {
       if (cell.equals(id)) this.board.vacate(c);
     }
     this.placements = this.placements.without(id);
+    this.fittedSpaces = [];
   }
 
   // Adds one move, in place. The rules call it once for each accepted move.
@@ -219,6 +245,7 @@ export class FitState<TCoord> implements BoardState<PieceId, TCoord> {
       this.placements.entries(),
       this.moves,
       new FitView(this.remaining(), this.placed(), this.moves),
+      this.fittedSpaces,
     );
   }
 
@@ -235,6 +262,7 @@ export class FitState<TCoord> implements BoardState<PieceId, TCoord> {
     this.placements = placements;
     this.moves = snapshot.moveCount();
     this.score = snapshot.scoreSoFar();
+    this.fittedSpaces = snapshot.lastFittedSpaces();
   }
 
   // The level piece of the id. An id of no level piece throws a RangeError.
@@ -258,6 +286,7 @@ export class FitState<TCoord> implements BoardState<PieceId, TCoord> {
       this.placements,
       this.moves,
       this.score,
+      this.fittedSpaces,
     );
   }
 }
