@@ -45,6 +45,7 @@ export const es = {
   'play.back': 'Mapa',
   'play.board': 'Tablero',
   'play.score': 'Puntos',
+  'play.best': 'Mejor',
   'play.starting': 'Preparando el tablero',
   'play.outcome.playing': 'En juego',
   'play.outcome.victory': '¡Victoria!',
@@ -52,6 +53,7 @@ export const es = {
   'play.error.move-rejected': 'Esa jugada no se puede hacer',
   'play.error': 'No se pudo jugar. Vuelve al mapa y abre el juego otra vez.',
   'play.time': 'Tiempo',
+  'play.moves': 'Movimientos',
   'play.undo': 'Deshacer',
   'play.redo': 'Rehacer',
   'play.error.nothing-to-undo': 'No hay jugada para deshacer',
@@ -76,7 +78,6 @@ export const es = {
   'result.session-expired':
     'Tu sesión venció. Inicia sesión para guardar tu progreso en el servidor.',
   'result.sign-in': 'Iniciar sesión',
-  'play.fit.moves': 'Movimientos',
   'play.fit.tray': 'Bandeja de piezas',
   'play.fit.piece': 'Pieza',
   'play.fit.rotate': 'Girar',

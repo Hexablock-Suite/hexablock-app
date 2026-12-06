@@ -383,6 +383,15 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     throw new RangeError('The screen accepts no slide.');
   }
 
+  // Slides the Merge screen until a slide scores (#678).
+  async whenTheScreenSlidesUntilItScores(): Promise<this> {
+    for (let slide = 0; slide < 40; slide += 1) {
+      await this.whenTheScreenSlides();
+      if (this.scoreOnTheScreen() > 0) return this;
+    }
+    throw new RangeError('No slide of the screen scored.');
+  }
+
   async whenThePlayerSignsIn(): Promise<this> {
     await this.arranged();
     await this.root.accountPresenter().onLogin(SessionMother.credentials());
@@ -393,6 +402,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
 
   scoreShown(): number {
     return delivered(this.running().score);
+  }
+
+  // The score that the game screen shows (#678).
+  scoreOnTheScreen(): number {
+    return this.opened().presenter.viewModel().score;
   }
 
   scoreBeforeTheSlide(): number {
@@ -502,6 +516,18 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
       (this.value() as MoveResult<unknown, unknown>).saveFailure ?? 'no failure',
     );
     expect(this.log.lines.at(-1)).toContain(`${useCase}: success, save failure save-failed (`);
+    return this;
+  }
+
+  // The best score that the score sign of the game screen shows, or none (#678, SAV-06).
+  thenTheScreenShowsTheBest(value: number | undefined): this {
+    expect(this.opened().presenter.viewModel().best?.value).toBe(value);
+    return this;
+  }
+
+  // The move count that the score sign of the game screen shows, or none (#678, #321).
+  thenTheScreenShowsTheMoves(value: number | undefined): this {
+    expect(this.opened().presenter.viewModel().moves?.value).toBe(value);
     return this;
   }
 

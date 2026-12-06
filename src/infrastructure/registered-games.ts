@@ -82,6 +82,7 @@ import { SquareLayout } from '../adapters/board/square-layout';
 import { TriangleLayout } from '../adapters/board/triangle-layout';
 import { registered, type RegisteredGame, type ScreenParts } from './game-registry';
 import { FitControls } from './ui/fit-controls';
+import { CityScene, MeadowScene, SkyScene, SunsetScene } from './ui/game-scenes';
 import { LinesControls } from './ui/lines-controls';
 import { MergeControls } from './ui/merge-controls';
 import { SortControls } from './ui/sort-controls';
@@ -215,6 +216,9 @@ function latticeCellOf(at: TriangleCoord): TriangleCoord {
 // Each entry declares the world colors of its game on the map (#298): orange for Lines,
 // green for Fit, pink for Sort and blue for Merge, the colors of the team prototype.
 // So a game keeps its color on every figure, whatever the place of its entry.
+// The screen parts of each entry also name the scene of its game (#678): the desert sunset for
+// Lines, the mint field with a beehive for Fit, the pink city for Sort and the pale blue sky for
+// Merge, as in the team prototype.
 export function registeredGames<TCoord>(
   figure: BoardFigure<TCoord>,
   clock: Clock,
@@ -327,6 +331,7 @@ function linesScreen<TCoord>(
     renderer: new LinesCellRenderer(),
     controls: new LinesControls(),
     moves: new LinesMoveMapper(figure.linesPlacementAt),
+    scene: SunsetScene,
     layoutOf: (size) => figure.layoutOf(size),
   };
 }
@@ -351,6 +356,7 @@ function fitScreen<TCoord>(
     renderer: new FitCellRenderer(),
     controls: new FitControls(),
     moves: new FitMoveMapper(figure.fitPlacementAt),
+    scene: MeadowScene,
     layoutOf: (size) => figure.layoutOf(size),
   };
 }
@@ -372,6 +378,7 @@ function sortScreen<TCoord>(
     renderer: new SortCellRenderer(),
     controls: new SortControls(originShape(figure, SORT_PREVIEW_SIZE)),
     moves: new SortMoveMapper(),
+    scene: CityScene,
     layoutOf: (size) => figure.layoutOf(size),
   };
 }
@@ -399,6 +406,7 @@ function mergeScreen<TCoord>(
     renderer: new MergeCellRenderer(),
     controls: new MergeControls(ways),
     moves: new MergeMoveMapper(ways),
+    scene: SkyScene,
     layoutOf: (size) => figure.layoutOf(size),
   };
 }

@@ -6,16 +6,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AchievementSection } from '../src/adapters/achievements-presenter';
 import { HexStone } from '../src/infrastructure/ui/hex-stone';
 import { Scenery } from '../src/infrastructure/ui/scenery';
+import { TopBar } from '../src/infrastructure/ui/top-bar';
 import {
   column,
   palette,
   radius,
-  serif,
+  display,
   space,
   type WorldTone,
 } from '../src/infrastructure/ui/theme';
 import { useAchievements } from '../src/infrastructure/ui/use-achievements';
-import { LipButton, WoodSign } from '../src/infrastructure/ui/wood';
+import { WoodSign } from '../src/infrastructure/ui/wood';
 
 // The width of the stone in front of each achievement.
 const STONE = 30;
@@ -43,14 +44,7 @@ export default function AchievementsScreen() {
           { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xxl },
         ]}
       >
-        <View style={styles.top}>
-          <LipButton label={view.back} look="panel" onPress={goBack} />
-        </View>
-        <WoodSign style={styles.titleSign}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {view.title}
-          </Text>
-        </WoodSign>
+        <TopBar title={view.title} back={{ label: view.back, onPress: goBack }} />
         {view.loading === undefined ? null : (
           <Text accessibilityLiveRegion="polite" style={styles.loading}>
             {view.loading}
@@ -117,19 +111,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: space.lg,
   },
-  top: {
-    alignItems: 'flex-start',
-  },
-  titleSign: {
-    alignSelf: 'center',
-    marginTop: space.md,
-  },
-  title: {
-    color: palette.ink,
-    fontFamily: serif,
-    fontSize: 26,
-    textAlign: 'center',
-  },
   loading: {
     alignSelf: 'center',
     marginTop: space.xl,
@@ -138,7 +119,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.panel,
     borderRadius: radius.md,
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
   },
   error: {
@@ -153,7 +134,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: palette.ribbonDeep,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
     textAlign: 'center',
   },
@@ -166,15 +147,14 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 20,
     marginBottom: space.xs,
   },
   empty: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
-    fontStyle: 'italic',
     paddingVertical: space.sm,
   },
   row: {
@@ -190,7 +170,7 @@ const styles = StyleSheet.create({
   name: {
     flexShrink: 1,
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
   },
 });

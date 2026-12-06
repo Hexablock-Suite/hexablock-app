@@ -8,9 +8,10 @@ import { cellBoxOf, type BoardLayout } from '../../adapters/board/board-layout';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { PieceStone } from '../board/fit-cell-renderer';
+import { IconButton } from './icon-button';
 import type { MoveControls, MoveControlsProps } from './move-controls';
-import { lip, palette, radius, serif, space } from './theme';
-import { LipButton, WoodSign } from './wood';
+import { lip, palette, radius, display, space } from './theme';
+import { WoodTray } from './wood';
 
 type FitProps<TCoord> = MoveControlsProps<
   TCoord,
@@ -30,19 +31,12 @@ interface Choice {
 
 // The face of a tray piece, its border and the margin between the border and the drawing
 // (#299). The face is wider than 48, the cell size that the board gives a finger.
-const FACE = 60;
-const FACE_BORDER = 2;
+const FACE = 64;
+const FACE_BORDER = 3;
 const PREVIEW_MARGIN = 6;
 // The largest width and the largest height of the drawing of a tray piece. It is also
 // the largest cell, so the drawing of a single cell fills the face too.
 const PREVIEW = FACE - 2 * (FACE_BORDER + PREVIEW_MARGIN);
-
-// The two looks of a tray piece, as the two looks of a figure choice: the chosen piece
-// is sun-yellow, and each other piece has a white face on the light panel of the sign.
-const LOOKS = {
-  chosen: { face: palette.sun, lip: palette.sunDeep, border: palette.sun },
-  other: { face: palette.white, lip: palette.woodLight, border: palette.trim },
-} as const;
 
 // One space of the drawing of a tray piece: the piece, and whether the space is its origin.
 interface PreviewSpace {
@@ -56,9 +50,11 @@ const PREVIEW_RENDERER: CellRenderer<PreviewSpace> = {
 };
 
 // The move controls of Hexa Fit (classes.md decision 14, issue #175). The game registry
-// of the composition root chooses them for Fit. Below the board, a wood sign shows what to do
-// next, the count of the accepted moves, the tray and the rotate button. Below the tray,
-// the undo button and the redo button take a move back and play it again (#178).
+// of the composition root chooses them for Fit. Below the board, the wood tray shows what to do
+// next and the pieces; since #678 the score sign of the stage shows the count of the moves. Since
+// #678, as in the team prototype, the round rotate button floats at the bottom right corner of the
+// board, and the undo button and the redo button sit on the right of the bar of the game: they
+// take a move back and play it again (#178).
 // The player picks a piece of the tray, turns it by the rotation step of the topology
 // and presses a free space: the origin of the piece goes there. A piece only turns, and it never
 // mirrors (C7). A press on a space of a placed piece takes that piece back to the tray.
@@ -77,9 +73,13 @@ export class FitControls<TCoord> implements MoveControls<
   render(props: FitProps<TCoord>): ReactNode {
     return <FitPlay {...props} />;
   }
+
+  actions({ model, undo, redo }: Pick<FitProps<TCoord>, 'model' | 'undo' | 'redo'>): ReactNode {
+    return <HistoryButtons undo={model.undo} redo={model.redo} onUndo={undo} onRedo={redo} />;
+  }
 }
 
-function FitPlay<TCoord>({ model, texts, layoutOf, play, undo, redo, board }: FitProps<TCoord>) {
+function FitPlay<TCoord>({ model, texts, layoutOf, play, board }: FitProps<TCoord>) {
   const [chosen, setChosen] = useState<Choice | undefined>();
   const tray = model.payload?.tray ?? [];
   const current = tray.find((each) => each.piece === chosen?.piece);
@@ -108,16 +108,23 @@ function FitPlay<TCoord>({ model, texts, layoutOf, play, undo, redo, board }: Fi
 
   return (
     <>
-      {board(onPressSpace)}
-      <WoodSign style={styles.sign}>
+      <View style={styles.boardArea}>
+        {board(onPressSpace)}
+        <View style={styles.rotate}>
+          <IconButton
+            icon="rotate"
+            label={texts['play.fit.rotate']}
+            round
+            disabled={current === undefined}
+            onPress={rotate}
+          />
+        </View>
+      </View>
+      <WoodTray style={styles.sign}>
         <View style={styles.header}>
           <Text accessibilityLiveRegion="polite" style={styles.hint}>
             {hintOf(model.payload, current, texts)}
           </Text>
-          <View accessible testID="fit-moves" style={styles.moves}>
-            <Text style={styles.movesLabel}>{texts['play.fit.moves']}</Text>
-            <Text style={styles.movesValue}>{model.payload?.moves ?? 0}</Text>
-          </View>
         </View>
         <View style={styles.controls}>
           <View
@@ -137,20 +144,14 @@ function FitPlay<TCoord>({ model, texts, layoutOf, play, undo, redo, board }: Fi
               />
             ))}
           </View>
-          <LipButton
-            label={texts['play.fit.rotate']}
-            look="panel"
-            disabled={current === undefined}
-            onPress={rotate}
-          />
         </View>
-        <HistoryButtons undo={model.undo} redo={model.redo} onUndo={undo} onRedo={redo} />
-      </WoodSign>
+      </WoodTray>
     </>
   );
 }
 
-// The undo button and the redo button of the view model, side by side (APP-FR-08, #178).
+// The undo button and the redo button of the view model, side by side, as small icon buttons
+// (APP-FR-08, #178, #678).
 // Each one takes no press while no move can go back or forward. A view model with no undo
 // shows no button.
 function HistoryButtons({
@@ -166,14 +167,26 @@ function HistoryButtons({
 }) {
   if (undo === undefined && redo === undefined) return null;
   return (
-    <View style={styles.history}>
+    <>
       {undo === undefined ? null : (
-        <LipButton label={undo.label} look="panel" disabled={!undo.enabled} onPress={onUndo} />
+        <IconButton
+          icon="undo"
+          label={undo.label}
+          size="sm"
+          disabled={!undo.enabled}
+          onPress={onUndo}
+        />
       )}
       {redo === undefined ? null : (
-        <LipButton label={redo.label} look="panel" disabled={!redo.enabled} onPress={onRedo} />
+        <IconButton
+          icon="redo"
+          label={redo.label}
+          size="sm"
+          disabled={!redo.enabled}
+          onPress={onRedo}
+        />
       )}
-    </View>
+    </>
   );
 }
 
@@ -215,44 +228,30 @@ function TrayPiece<TCoord>({
     fittedCellSize(cells, layoutOf, PREVIEW, PREVIEW),
     PREVIEW / heightOf(cells, unit),
   );
-  const colors = checked ? LOOKS.chosen : LOOKS.other;
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked }}
       onPress={onPress}
-      style={styles.piece}
+      style={[styles.face, checked && styles.chosen]}
     >
-      {({ pressed }) => (
-        <>
-          <View style={[styles.lip, { backgroundColor: colors.lip }]} />
-          <View
-            style={[
-              styles.face,
-              { backgroundColor: colors.face, borderColor: colors.border },
-              pressed && styles.pressed,
-            ]}
-          >
-            <View
-              pointerEvents="none"
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-            >
-              <BoardView
-                cells={cells.map((at) => {
-                  const center = unit.centerOf(at);
-                  const anchor = center.x === 0 && center.y === 0;
-                  return [at, { piece: piece.piece, anchor }] as const;
-                })}
-                layout={layoutOf(size)}
-                renderer={PREVIEW_RENDERER}
-                label={label}
-              />
-            </View>
-          </View>
-        </>
-      )}
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <BoardView
+          cells={cells.map((at) => {
+            const center = unit.centerOf(at);
+            const anchor = center.x === 0 && center.y === 0;
+            return [at, { piece: piece.piece, anchor }] as const;
+          })}
+          layout={layoutOf(size)}
+          renderer={PREVIEW_RENDERER}
+          label={label}
+        />
+      </View>
     </Pressable>
   );
 }
@@ -282,25 +281,9 @@ const styles = StyleSheet.create({
   hint: {
     flex: 1,
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 15,
     lineHeight: 20,
-  },
-  moves: {
-    alignItems: 'flex-end',
-  },
-  movesLabel: {
-    color: palette.inkMuted,
-    fontFamily: serif,
-    fontSize: 12,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
-  movesValue: {
-    color: palette.ink,
-    fontFamily: serif,
-    fontSize: 24,
-    fontVariant: ['tabular-nums'],
   },
   controls: {
     alignSelf: 'stretch',
@@ -309,12 +292,15 @@ const styles = StyleSheet.create({
     gap: space.md,
     marginTop: space.sm,
   },
-  history: {
+  // The board area of the stage, with the rotate button over its bottom right corner.
+  boardArea: {
+    flex: 1,
     alignSelf: 'stretch',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: space.md,
-    marginTop: space.sm,
+  },
+  rotate: {
+    position: 'absolute',
+    right: 0,
+    bottom: space.sm,
   },
   tray: {
     flex: 1,
@@ -323,26 +309,19 @@ const styles = StyleSheet.create({
     gap: space.sm,
     minHeight: FACE + lip.sm,
   },
-  piece: {
-    paddingBottom: lip.sm,
-  },
-  lip: {
-    position: 'absolute',
-    top: lip.sm,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderRadius: radius.md,
-  },
+  // A tray piece sits on the light panel with no box of its own, as in the team prototype (#678),
+  // and the chosen piece rises a little in a ring of ink, so the choice shows with no color alone.
   face: {
     alignItems: 'center',
     justifyContent: 'center',
     width: FACE,
     height: FACE,
-    borderRadius: radius.md,
+    borderColor: 'transparent',
+    borderRadius: radius.sm,
     borderWidth: FACE_BORDER,
   },
-  pressed: {
-    transform: [{ translateY: lip.sm }],
+  chosen: {
+    borderColor: palette.ink,
+    transform: [{ translateY: -lip.sm }],
   },
 });

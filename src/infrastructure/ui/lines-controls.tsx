@@ -15,8 +15,8 @@ import type { CellRenderer } from '../board/cell-renderer';
 import { LinesStone } from '../board/lines-cell-renderer';
 import type { MoveControls, MoveControlsProps } from './move-controls';
 import { DragLayer, DragSource } from './piece-drag';
-import { palette, radius, serif, space } from './theme';
-import { WoodSign } from './wood';
+import { lip, palette, radius, display, space } from './theme';
+import { WoodTray } from './wood';
 
 type LinesProps<TCoord> = MoveControlsProps<
   TCoord,
@@ -95,7 +95,7 @@ function LinesPlay<TCoord>({ model, texts, layoutOf, play, board }: LinesProps<T
         if (selected !== undefined) play({ position: selected, at });
       }, target)}
       {tray === undefined ? null : (
-        <WoodSign>
+        <WoodTray>
           <Text accessibilityLiveRegion="polite" style={styles.hint}>
             {texts[selected === undefined ? 'play.lines.hint.pick' : 'play.lines.hint.place']}
           </Text>
@@ -147,7 +147,7 @@ function LinesPlay<TCoord>({ model, texts, layoutOf, play, board }: LinesProps<T
               );
             })}
           </View>
-        </WoodSign>
+        </WoodTray>
       )}
     </DragLayer>
   );
@@ -186,20 +186,27 @@ function copyOf<TCoord>(
   };
 }
 
+// The tray of the prototype (#678): the pieces sit on the light panel with no box of their own,
+// and the chosen piece rises a little in a ring of ink, so the choice shows with no color alone.
 const styles = StyleSheet.create({
-  hint: { color: palette.ink, fontFamily: serif, fontSize: 14, textAlign: 'center' },
-  tray: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginTop: space.sm },
+  hint: { color: palette.inkMuted, ...display, fontSize: 13, textAlign: 'center' },
+  tray: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    gap: space.xs,
+    marginTop: space.xs,
+  },
   piece: {
-    width: 60,
-    height: 60,
+    minWidth: 72,
+    minHeight: 64,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: palette.white,
-    borderColor: palette.trim,
-    borderWidth: 2,
-    borderRadius: radius.md,
+    borderColor: 'transparent',
+    borderWidth: 3,
+    borderRadius: radius.sm,
   },
-  selected: { backgroundColor: palette.sun, borderColor: palette.sunDeep },
+  selected: { borderColor: palette.ink, transform: [{ translateY: -lip.sm }] },
   // The dragged piece leaves a faint mark in its place of the tray.
   away: { opacity: 0.25 },
 });

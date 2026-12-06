@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import type { SoundControlModel } from '../../adapters/home-presenter';
-import { palette, radius, serif, space } from './theme';
+import { IconButton } from './icon-button';
+import { palette, radius, display, space } from './theme';
 import { WoodSign } from './wood';
 
 // The sound control of the settings (APP-FR-10, issue #50): one switch that mutes the effects and
@@ -34,6 +35,30 @@ export function SoundToggle({
   );
 }
 
+// The same sound control as one icon switch, for the top right corner of the home screen (#678),
+// where a mobile player looks for the settings: the speaker when the sound plays, the crossed
+// speaker when it is muted. The screen reader reads the label of the control as the name of the
+// switch, which is on when the sound is not muted.
+export function SoundButton({
+  control,
+  onChoose,
+}: {
+  readonly control: SoundControlModel;
+  readonly onChoose: (muted: boolean) => void;
+}) {
+  const { label, muted } = control;
+  return (
+    <IconButton
+      icon={muted ? 'mute' : 'sound'}
+      label={label}
+      look="panel"
+      size="sm"
+      checked={!muted}
+      onPress={() => onChoose(!muted)}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   // The same width as the signs of the other settings.
   sign: {
@@ -43,7 +68,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 12,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
@@ -69,7 +94,7 @@ const styles = StyleSheet.create({
   },
   state: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 15,
   },
   onState: {

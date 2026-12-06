@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FigureChoice } from '../../adapters/home-presenter';
 import type { CellShape } from '../../adapters/board/board-layout';
 import { FigureOutline } from './figure-stone';
-import { lip, palette, radius, serif, space } from './theme';
+import { lip, palette, radius, display, space } from './theme';
 import { useFigureShapes } from './use-home-presenter';
 import { WoodSign } from './wood';
 
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 12,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   name: {
-    fontFamily: serif,
+    ...display,
     fontSize: 15,
   },
 });

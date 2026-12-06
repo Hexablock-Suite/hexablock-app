@@ -5,7 +5,8 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Scenery } from '../src/infrastructure/ui/scenery';
-import { column, palette, radius, serif, space } from '../src/infrastructure/ui/theme';
+import { TopBar } from '../src/infrastructure/ui/top-bar';
+import { column, palette, radius, display, space } from '../src/infrastructure/ui/theme';
 import { useAccount, type AccountForm } from '../src/infrastructure/ui/use-account';
 import { LipButton, WoodSign } from '../src/infrastructure/ui/wood';
 
@@ -55,69 +56,41 @@ export default function AccountScreen() {
           { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xxl },
         ]}
       >
-        <View style={styles.top}>
-          <LipButton label={model.back} look="panel" onPress={goBack} />
-        </View>
-        <WoodSign style={styles.titleSign}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {model.title}
-          </Text>
-        </WoodSign>
+        <TopBar title={model.title} back={{ label: model.back, onPress: goBack }} />
         {model.signedIn === undefined ? (
-          <>
-            <WoodSign style={styles.formSign}>
-              <View style={styles.form}>
-                <Text style={styles.label}>{model.username}</Text>
-                <TextInput
-                  accessibilityLabel={model.username}
-                  autoCapitalize="none"
-                  autoComplete="username"
-                  autoCorrect={false}
-                  editable={!busy}
-                  onChangeText={setUsername}
-                  style={styles.field}
-                  textContentType="username"
-                  value={username}
-                />
-                <Text style={styles.label}>{model.password}</Text>
-                <TextInput
-                  accessibilityLabel={model.password}
-                  autoCapitalize="none"
-                  autoComplete="password"
-                  autoCorrect={false}
-                  editable={!busy}
-                  onChangeText={setPassword}
-                  secureTextEntry
-                  style={styles.field}
-                  textContentType="password"
-                  value={password}
-                />
-              </View>
-            </WoodSign>
-            <View style={styles.actions}>
-              <LipButton
-                label={model.signIn}
-                look="sun"
-                disabled={busy}
-                onPress={() => send(signIn)}
+          <WoodSign style={styles.formSign}>
+            <View style={styles.form}>
+              <Text style={styles.label}>{model.username}</Text>
+              <TextInput
+                accessibilityLabel={model.username}
+                autoCapitalize="none"
+                autoComplete="username"
+                autoCorrect={false}
+                editable={!busy}
+                onChangeText={setUsername}
+                style={styles.field}
+                textContentType="username"
+                value={username}
               />
-              <LipButton
-                label={model.signUp}
-                look="panel"
-                disabled={busy}
-                onPress={() => send(signUp)}
+              <Text style={styles.label}>{model.password}</Text>
+              <TextInput
+                accessibilityLabel={model.password}
+                autoCapitalize="none"
+                autoComplete="password"
+                autoCorrect={false}
+                editable={!busy}
+                onChangeText={setPassword}
+                secureTextEntry
+                style={styles.field}
+                textContentType="password"
+                value={password}
               />
             </View>
-          </>
+          </WoodSign>
         ) : (
-          <>
-            <Text accessibilityLiveRegion="polite" style={styles.status}>
-              {model.signedIn.text}
-            </Text>
-            <View style={styles.actions}>
-              <LipButton label={model.signedIn.signOut} look="panel" onPress={leave} />
-            </View>
-          </>
+          <Text accessibilityLiveRegion="polite" style={styles.status}>
+            {model.signedIn.text}
+          </Text>
         )}
         {model.busy === undefined ? null : (
           <Text accessibilityLiveRegion="polite" style={styles.status}>
@@ -132,6 +105,26 @@ export default function AccountScreen() {
             style={styles.error}
           >
             <Text style={styles.errorText}>{model.error}</Text>
+          </View>
+        )}
+        {model.signedIn === undefined ? (
+          <View style={styles.actions}>
+            <LipButton
+              label={model.signIn}
+              look="sun"
+              disabled={busy}
+              onPress={() => send(signIn)}
+            />
+            <LipButton
+              label={model.signUp}
+              look="panel"
+              disabled={busy}
+              onPress={() => send(signUp)}
+            />
+          </View>
+        ) : (
+          <View style={styles.actions}>
+            <LipButton label={model.signedIn.signOut} look="panel" onPress={leave} />
           </View>
         )}
       </ScrollView>
@@ -156,19 +149,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: space.lg,
   },
-  top: {
-    alignItems: 'flex-start',
-  },
-  titleSign: {
-    alignSelf: 'center',
-    marginTop: space.md,
-  },
-  title: {
-    color: palette.ink,
-    fontFamily: serif,
-    fontSize: 26,
-    textAlign: 'center',
-  },
   formSign: {
     alignSelf: 'stretch',
     marginTop: space.xl,
@@ -179,7 +159,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 17,
   },
   field: {
@@ -188,14 +168,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 2,
     color: palette.ink,
+    ...display,
     fontSize: 17,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
   },
+  // The actions sit at the bottom of the screen, in reach of the thumb (#678): the sun-yellow
+  // main action first, and the side action below it.
   actions: {
     alignItems: 'center',
     gap: space.lg,
-    marginTop: space.xl,
+    marginTop: 'auto',
+    paddingTop: space.xl,
   },
   status: {
     alignSelf: 'center',
@@ -205,7 +189,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.panel,
     borderRadius: radius.md,
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
   },
   error: {
@@ -220,7 +204,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: palette.ribbonDeep,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
     textAlign: 'center',
   },

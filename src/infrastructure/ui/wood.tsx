@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { lip, palette, radius, serif, shadow, space } from './theme';
+import { lip, palette, radius, display, shadow, space } from './theme';
 
 // A wood sign of the prototype: a wood frame with a lip and a light panel inside.
 // The panel carries the text, so the text keeps its contrast on any part of the scene.
@@ -15,6 +15,64 @@ export function WoodSign({
   return (
     <View style={[styles.frame, style]}>
       <View style={styles.panel}>{children}</View>
+    </View>
+  );
+}
+
+// The tray of the pieces at the foot of the game screen, as the PieceTray of the team prototype
+// (#678): a wood frame with a light top edge and a lip, and a light panel inside with a lilac rim.
+export function WoodTray({
+  children,
+  style,
+}: {
+  readonly children: ReactNode;
+  readonly style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[styles.tray, style]}>
+      <View style={styles.trayPanel}>{children}</View>
+    </View>
+  );
+}
+
+// A number with a thin space between each group of three digits, as the prototype writes it:
+// «8 192». It changes the look of the number only.
+export function digitsOf(value: number): string {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
+}
+
+// The score sign of the game screen, as the HUD of the team prototype (#678): a small wood sign
+// with the label of the score, the score in large tabular figures, and one small line for each
+// of `lines`, such as the best score or the time. The screen reader reads the sign as one header
+// with `label` as its name, so it hears the game, the score and its state in one go.
+export function ScoreSign({
+  label,
+  scoreLabel,
+  score,
+  lines,
+}: {
+  readonly label: string;
+  readonly scoreLabel: string;
+  readonly score: number;
+  readonly lines: readonly string[];
+}) {
+  return (
+    <View
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={label}
+      accessibilityLiveRegion="polite"
+      style={styles.scoreSign}
+    >
+      <Text style={styles.scoreSmall}>{scoreLabel}</Text>
+      <Text style={styles.scoreValue} numberOfLines={1} adjustsFontSizeToFit>
+        {digitsOf(score)}
+      </Text>
+      {lines.map((line) => (
+        <Text key={line} style={styles.scoreSmall} numberOfLines={1}>
+          {line}
+        </Text>
+      ))}
     </View>
   );
 }
@@ -98,6 +156,49 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
   },
+  tray: {
+    alignSelf: 'stretch',
+    backgroundColor: palette.wood,
+    borderRadius: radius.lg,
+    padding: 7,
+    boxShadow: `inset 0 3px 0 ${palette.woodLight}, 0 ${lip.md}px 0 ${palette.woodDark}`,
+  },
+  trayPanel: {
+    alignItems: 'center',
+    backgroundColor: palette.panel,
+    borderColor: palette.trim,
+    borderRadius: radius.md,
+    borderWidth: 5,
+    padding: space.sm,
+  },
+  scoreSign: {
+    alignItems: 'center',
+    flexShrink: 1,
+    minWidth: 128,
+    maxWidth: '60%',
+    backgroundColor: palette.panel,
+    borderColor: palette.wood,
+    borderRadius: radius.md,
+    borderWidth: 4,
+    paddingHorizontal: 14,
+    paddingTop: 6,
+    paddingBottom: 7,
+    boxShadow: `inset 0 0 0 3px ${palette.trim}, 0 5px 0 ${palette.woodDark}, ${shadow.soft}`,
+  },
+  scoreSmall: {
+    ...display,
+    color: palette.inkMuted,
+    fontSize: 13,
+    letterSpacing: 0.5,
+    lineHeight: 16,
+  },
+  scoreValue: {
+    ...display,
+    color: palette.ink,
+    fontSize: 30,
+    fontVariant: ['lining-nums', 'tabular-nums'],
+    lineHeight: 32,
+  },
   button: {
     alignSelf: 'center',
     paddingBottom: lip.md,
@@ -133,7 +234,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   label: {
-    fontFamily: serif,
+    ...display,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
   },

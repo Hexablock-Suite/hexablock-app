@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LanguageChoice } from '../../adapters/home-presenter';
-import { palette, radius, serif, space } from './theme';
+import { palette, radius, display, space } from './theme';
 import { WoodSign } from './wood';
 
 // The language control of the settings of the home screen (APP-FR-11, issue #163): one choice for
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 12,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   name: {
     color: palette.woodDark,
-    fontFamily: serif,
+    ...display,
     fontSize: 15,
   },
   chosenName: {

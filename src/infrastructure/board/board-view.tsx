@@ -9,6 +9,7 @@ import {
   type ScreenPoint,
 } from '../../adapters/board/board-layout';
 import type { CellRenderer } from './cell-renderer';
+import { StonePlatform } from './stone-platform';
 
 // What a drag asks the board on the screen (issue #291).
 export interface BoardTarget<TCoord> {
@@ -37,6 +38,9 @@ export interface BoardViewProps<TCellView, TCoord> {
   readonly ref?: Ref<BoardTarget<TCoord>>;
   // The motion of the board (#293). The game stage gives it, and a board with none does not move.
   readonly motion?: BoardMotion<TCoord>;
+  // Whether the board stands on its stone platform (#678). The game stage asks for it, and a tray
+  // preview of the move controls draws its cells alone.
+  readonly base?: boolean;
 }
 
 // The motion of a board (#293): it wraps the whole board, for a shake, and the drawing of each space,
@@ -72,6 +76,7 @@ function ignoreSpace(): void {}
 // The board carries the accessible name, so the screen reader skips each box.
 // Its ref gives a `BoardTarget`, which finds the space under a point of the window (#291).
 // Its `motion` moves the spaces and the whole board for the animation of the last answer (#293).
+// With `base`, the stone platform of `StonePlatform` draws first, behind the cells (#678).
 export function BoardView<TCellView, TCoord>({
   cells,
   layout,
@@ -80,6 +85,7 @@ export function BoardView<TCellView, TCoord>({
   onPressSpace = ignoreSpace,
   ref,
   motion = STILL,
+  base = false,
 }: BoardViewProps<TCellView, TCoord>) {
   const size = layout.cellSize();
   const placed = cells.map(([at, cell]) => ({
@@ -105,6 +111,7 @@ export function BoardView<TCellView, TCoord>({
   }));
   return motion.board(
     <View ref={board} accessibilityLabel={label} style={[styles.board, { width, height }]}>
+      {base ? <StonePlatform layout={layout} coords={coords} /> : null}
       {placed.map(({ at, cell, center, shape }) => (
         <Pressable
           key={`${center.x},${center.y}`}

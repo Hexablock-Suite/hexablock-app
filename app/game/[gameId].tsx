@@ -98,6 +98,7 @@ function Game({
         renderer={session.renderer}
         controls={session.controls}
         layoutOf={session.layoutOf}
+        scene={session.scene}
         texts={session.texts}
         onBack={toMap}
         onSignIn={toAccount}

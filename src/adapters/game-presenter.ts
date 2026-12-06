@@ -7,13 +7,17 @@ import type { MoveResult } from '../application/game/move-result';
 import type { PauseGameRequest } from '../application/game/pause-game';
 import type { RedoMoveRequest } from '../application/game/redo-move';
 import type { ResumeGameRequest } from '../application/game/resume-game';
+import type { LoadProgressRequest } from '../application/progress/load-progress';
 import type { PendingSync } from '../application/progress/pending-sync';
+import type { ProgressSummary } from '../application/progress/progress-summary';
 import { FailureCode, type Result, type UseCaseError } from '../application/result';
 import type { StartGameRequest } from '../application/game/start-game';
 import type { UndoMoveRequest } from '../application/game/undo-move';
 import type { UseCase } from '../application/use-case';
 import type { LevelId } from '../domain/progress/level-id';
 import { Outcome } from '../domain/engine/events/outcome';
+import type { GameId } from '../domain/shared/game-id';
+import { Score } from '../domain/shared/score';
 import { valueOf, type Delivers } from './delivered';
 import type { MoveMapper } from './move-mapper';
 import type { AnimationStep, BoardAnimation, StateMapper } from './state-mapper';
@@ -31,11 +35,19 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   readonly cells: readonly (readonly [TCoord, TCellView])[];
   readonly scoreLabel: string;
   readonly score: number;
+  // The best score of the game with its label, for the score sign (#678): the high score that the
+  // player sees, as `LoadProgress` gives it (SAV-06). It exists only on a presenter that reads the
+  // record, after a read that succeeded.
+  readonly best?: { readonly label: string; readonly value: number };
   // The text of the outcome, or the text of a board that has not started.
   readonly outcome: string;
   // The time of play of a timed game in minutes and seconds, such as `1:05`, with its label.
   // It exists only when the response carries a time (decision 29, issue #175).
   readonly time?: { readonly label: string; readonly value: string };
+  // The count of the accepted moves with its label, for the score sign (#678). It exists only when
+  // the response carries a count: Hexa Fit and Hexa Sort count their moves, and Hexa Lines and
+  // Hexa Merge count none (decision of #321, D26).
+  readonly moves?: { readonly label: string; readonly value: number };
   // The undo and the redo of a variant with undo, each with its label and whether a move can go
   // back or forward now (APP-FR-08, issue #178). They exist only when the response says that
   // the variant has undo (`MoveResult.hasUndo`). The move controls of the game choose
@@ -96,6 +108,13 @@ export interface SavedGameUseCases<TCell, TCoord, TView> {
   readonly continueSavedGame: UseCase<ContinueSavedGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly endSavedGame: UseCase<EndSavedGameRequest, EndedSavedGame>;
   readonly keepSavedGame: UseCase<KeepSavedGameRequest, KeptSavedGame>;
+}
+
+// Where the presenter reads the saved record of its game for the best score (#678):
+// `LoadProgress` and the id of the game that its request names.
+export interface BestScoreSource {
+  readonly loadProgress: UseCase<LoadProgressRequest, ProgressSummary | undefined>;
+  readonly gameId: GameId;
 }
 
 // The use cases of the pause sign (#295).
@@ -199,6 +218,12 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // Each answer of a use case gives the view model a new animation turn (#293). The steps of an
 // accepted move come from `StateMapper.animationOf()` with the events of its turn, so the presenter
 // compares no boards. A rejected move gives one shake and keeps the board.
+// A presenter with `bestScore` reads the high score of its game through `LoadProgress` after a new
+// or continued game starts and after each accepted move, undo and redo (#678). The use case gives
+// the higher of the stored high score and the pending score that each accepted action keeps
+// (SAV-05, SAV-06), so the presenter holds no copy of that rule. A game with no saved progress and
+// no pending score shows the best 0. A failed read keeps the last record, so a first failed read
+// shows no best. It never shows an error text, because the `LoggingAspect` of the root logs it.
 // A view attaches to see each new view model. It sees the current one at once.
 export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
@@ -211,6 +236,8 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   private searchFailed = false;
   // The turn of the last animation. Each answer of a use case takes the next one (#293).
   private animationTurn = 0;
+  // The saved record of the game, after a read that succeeded (#678).
+  private record: Score | undefined;
 
   constructor(
     private readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>,
@@ -223,6 +250,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     private readonly ended?: GameEndListener,
     private readonly savedGame?: SavedGameUseCases<TCell, TCoord, TView>,
     private readonly pauseUseCases?: PauseUseCases,
+    private readonly bestScore?: BestScoreSource,
   ) {
     this.model = {
       ...this.labels(),
@@ -269,6 +297,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     const result = await this.savedGame.continueSavedGame.execute({});
     if (isUnread(result)) return this.askAfterAFailedRead();
     if (!result.ok) return this.onStart(this.openedLevel);
+    await this.readRecord();
     this.playing = true;
     this.present(result);
   }
@@ -291,6 +320,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // The presenter passes the id on and never reads it.
   async onStart(levelId?: LevelId): Promise<void> {
     const result = await this.startGame.execute(requestOf(levelId));
+    if (result.ok) await this.readRecord();
     this.present(result);
     if (!result.ok) return;
     this.playing = true;
@@ -306,6 +336,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   async onMove(intent: TIntent): Promise<void> {
     if (!this.canAct()) return;
     const result = await this.applyMove.execute({ move: this.moves.toMove(intent) });
+    if (result.ok) await this.readRecord();
     this.present(result);
     if (!result.ok) return;
     if (!result.value.outcome.equals(Outcome.playing)) await this.ended?.onFinish(result.value);
@@ -364,6 +395,18 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     await this.onStart(this.openedLevel);
   }
 
+  // Reads the high score of the game through `LoadProgress` (#678): after the game starts or goes
+  // on, and after each accepted move, undo and redo, which keep the pending score (SAV-05). A failed
+  // read keeps the last record. A presenter with no source reads nothing. It runs only after the
+  // use case of the screen has answered, so it never comes between the player and the read of the
+  // saved game (SAV-15).
+  private async readRecord(): Promise<void> {
+    const source = this.bestScore;
+    if (source === undefined) return;
+    const result = await source.loadProgress.execute({ gameId: source.gameId });
+    if (result.ok) this.record = result.value?.highScore ?? Score.of(0);
+  }
+
   // Whether the player can act on the board: a game of this screen is in play and not paused.
   private canAct(): boolean {
     return this.playing && this.model.pauseSign === undefined;
@@ -401,6 +444,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
 
   // Shows `result` and then runs the pending sync of a left score that the action saved (#529).
   private async presentAndSync(result: Result<MoveResult<TCell, TCoord, TView>>): Promise<void> {
+    if (result.ok) await this.readRecord();
     this.present(result);
     if (result.ok) await this.sync(result.value.sync);
   }
@@ -447,6 +491,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     return {
       ...this.labels(),
       score: valueOf(response.score),
+      ...this.bestOf(),
       outcome: this.outcomeText(response.outcome),
       cells: [
         ...response.cells.map(([at, cell]) => [at, this.mapper.toView(cell)] as const),
@@ -456,11 +501,23 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
       ...(response.elapsedMs === undefined
         ? {}
         : { time: { label: this.texts['play.time'], value: clockText(response.elapsedMs) } }),
+      ...(response.moves === undefined
+        ? {}
+        : { moves: { label: this.texts['play.moves'], value: valueOf(response.moves) } }),
       ...this.historyOf(response),
       ...this.pauseOf(response),
       ...this.messageOf(response),
       ...(response.offersToContinue === undefined ? {} : { offersToContinue: true }),
     };
+  }
+
+  // The best score of the score sign: the high score that `LoadProgress` last gave (#678). The use
+  // case gives the higher of the stored high score and the pending score of the game (SAV-06), so
+  // the presenter compares no scores. With no read record, there is no best.
+  private bestOf(): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'best'> {
+    const record = this.record;
+    if (record === undefined) return {};
+    return { best: { label: this.texts['play.best'], value: valueOf(record) } };
   }
 
   // The message of the move of `response`, which the state mapper chooses from the events of the

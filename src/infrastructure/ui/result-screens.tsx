@@ -3,7 +3,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import type { ResultViewModel } from '../../adapters/result-presenter';
 import { HexStone } from './hex-stone';
-import { palette, serif, space } from './theme';
+import { palette, display, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
 // The victory screen (issue #180, APP-FR-07), the MVP view of `ResultPresenter` for a won game.
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },
@@ -146,20 +146,20 @@ const styles = StyleSheet.create({
   },
   scoreLabel: {
     color: palette.inkMuted,
-    fontFamily: serif,
+    ...display,
     fontSize: 13,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
   scoreValue: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 28,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ['lining-nums', 'tabular-nums'],
   },
   error: {
     color: palette.ribbonDeep,
-    fontFamily: serif,
+    ...display,
     fontSize: 16,
     textAlign: 'center',
   },

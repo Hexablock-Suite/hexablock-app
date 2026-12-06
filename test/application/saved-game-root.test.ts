@@ -49,6 +49,63 @@ describe('the saved game of the composition root', () => {
   });
 });
 
+// Issue #678: the score sign of the game screen shows the high score that the player sees, the
+// higher of the stored one and the pending score of the game (SAV-06), as `LoadProgress` gives it.
+describe('the best score of the game screen', () => {
+  it('should_show_the_stored_high_score_as_the_best_when_a_slide_scores_less', async () => {
+    const api = new SavedGameTestingApi().givenAStoredHighScore(5000);
+    await api.whenTheGameScreenOpens();
+
+    await api.whenTheScreenSlidesUntilItScores();
+
+    api.thenTheScreenShowsTheBest(5000);
+  });
+
+  it('should_show_the_pending_score_as_the_best_when_no_high_score_is_stored', async () => {
+    const api = new SavedGameTestingApi();
+    await api.whenTheGameScreenOpens();
+
+    await api.whenTheScreenSlidesUntilItScores();
+
+    api.thenTheScreenShowsTheBest(api.scoreOnTheScreen());
+  });
+
+  it('should_show_no_best_when_the_game_has_levels', async () => {
+    const api = new SavedGameTestingApi(GameIdMother.fit());
+
+    await api.whenTheGameScreenOpens();
+
+    api.thenTheScreenShowsTheBest(undefined);
+  });
+});
+
+// Issue #678 with the decision of #321: Hexa Fit and Hexa Sort count their moves and Hexa Lines
+// and Hexa Merge count none, so the score sign shows the move count only when the answer of the
+// use case carries one.
+describe('the move count of the game screen', () => {
+  it.each([GameIdMother.fit(), GameIdMother.sort()])(
+    'should_show_the_moves_of_the_level_when_the_screen_of_a_game_with_levels_opens',
+    async (gameId) => {
+      const api = new SavedGameTestingApi(gameId);
+
+      await api.whenTheGameScreenOpens();
+
+      api.thenTheScreenShowsTheMoves(0);
+    },
+  );
+
+  it.each([GameIdMother.lines(), GameIdMother.merge()])(
+    'should_show_no_moves_when_the_screen_of_a_game_with_no_levels_opens',
+    async (gameId) => {
+      const api = new SavedGameTestingApi(gameId);
+
+      await api.whenTheGameScreenOpens();
+
+      api.thenTheScreenShowsTheMoves(undefined);
+    },
+  );
+});
+
 describe('the game presenter and a left game', () => {
   it('should_record_the_left_score_and_sync_when_the_game_screen_opens_again', async () => {
     const api = new SavedGameTestingApi()

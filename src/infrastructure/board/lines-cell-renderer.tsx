@@ -1,17 +1,20 @@
 import type { LinesCellView } from '../../adapters/lines-state-mapper';
-import { lip, palette, worldTone } from '../ui/theme';
+import { pieceColors } from '../ui/theme';
 import type { CellShape } from '../../adapters/board/board-layout';
 import type { CellRenderer } from './cell-renderer';
-import { CellOutline } from './cell-outline';
-import { SpaceCellRenderer } from './space-cell-renderer';
+import { CellOutline, pieceLayers } from './cell-outline';
+import { PIECE_SCALE, SpaceCellRenderer } from './space-cell-renderer';
 
-const TONES = new Map([
-  ['red', { tone: palette.ribbon, wash: palette.ribbonDeep }],
-  ['blue', worldTone(3)],
-  ['green', worldTone(1)],
-  ['yellow', { tone: palette.sun, wash: palette.sunDeep }],
+// The piece color of each color of the Lines pieces. A color with no entry takes orange.
+const COLORS = new Map<string, string>([
+  ['red', pieceColors.red],
+  ['blue', pieceColors.blue],
+  ['green', pieceColors.green],
+  ['yellow', pieceColors.yellow],
 ]);
 
+// The cell renderer of Hexa Lines (#174). A free space is the slot of `SpaceCellRenderer`, and a
+// filled space is a flat piece in the color of its piece, with its sheen and its contact shade (#678).
 export class LinesCellRenderer implements CellRenderer<LinesCellView> {
   private readonly spaces = new SpaceCellRenderer();
 
@@ -24,6 +27,7 @@ export class LinesCellRenderer implements CellRenderer<LinesCellView> {
   }
 }
 
+// One space of a Lines piece in the outline of `shape`: on the board and in the tray.
 export function LinesStone({
   color,
   shape,
@@ -33,15 +37,11 @@ export function LinesStone({
   readonly shape: CellShape;
   readonly testID?: string;
 }) {
-  const { tone, wash } = TONES.get(color) ?? worldTone(0);
   return (
     <CellOutline
       shape={shape}
       testID={testID}
-      layers={[
-        { scale: 0.86, fill: wash, drop: lip.sm },
-        { scale: 0.86, fill: tone, stroke: wash, strokeWidth: 2 },
-      ]}
+      layers={pieceLayers(shape, PIECE_SCALE, COLORS.get(color) ?? pieceColors.orange)}
     />
   );
 }

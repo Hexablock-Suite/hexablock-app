@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 // The design tokens of the screens (#169). They copy the tokens of the team prototype,
 // https://prototipo-hexablock.vercel.app/: a scene of sky, hills and grass, wood signs
 // and sun-yellow buttons with a lip below them.
@@ -24,10 +22,28 @@ export const palette = {
   ribbonDeep: '#B03A24',
   white: '#FFFFFF',
   shade: 'rgba(0, 0, 0, 0.22)',
-  // The board of the game screen: a dark wood face with sockets for the free spaces.
-  socket: 'rgba(43, 37, 34, 0.42)',
   // The veil behind a prompt over the game screen (#177).
   scrim: 'rgba(43, 37, 34, 0.6)',
+  // The second light zone at the top of a piece, and the shine of a button (#678).
+  sheen: 'rgba(255, 255, 255, 0.35)',
+  // The stone platform under the board (#678): its top face, the light part of a sunken slot,
+  // and the thickness of the platform with the sunken rim of each slot.
+  stoneTop: '#D8CCBF',
+  stoneSlot: '#C7B8A9',
+  stoneSide: '#A99888',
+} as const;
+
+// The eight piece colors of the prototype (#678). The pieces are flat, so two colors also differ
+// in lightness, not only in hue.
+export const pieceColors = {
+  red: '#EF5B5B',
+  orange: '#F7953A',
+  yellow: '#FFC93C',
+  green: '#5CC86F',
+  teal: '#2EC4B6',
+  blue: '#4C8DF0',
+  purple: '#9B6CF0',
+  pink: '#F06FB0',
 } as const;
 
 // The two colors of one world on the map: the stone and its light inner face.
@@ -44,6 +60,15 @@ const WORLD_TONES: readonly WorldTone[] = [
   { tone: '#E8708A', wash: '#F7C3C7' },
   { tone: '#4C9BE0', wash: '#CBE4F8' },
 ];
+
+// The world colors by their look, for the scenes of the game screen (#678): each registry entry
+// pairs its game with a scene, and each scene takes the colors of its own look.
+export const tones = {
+  orange: WORLD_TONES[0],
+  green: WORLD_TONES[1],
+  pink: WORLD_TONES[2],
+  blue: WORLD_TONES[3],
+} as const;
 
 // The world colors at `position`, from 0. The parts that name no game take them by position:
 // the stones of the home screen, the Fit pieces and the Merge tiles. Each entry of the game
@@ -77,9 +102,20 @@ export const shadow = {
   soft: '0 8px 14px rgba(0, 0, 0, 0.14)',
 } as const;
 
-// The prototype draws its texts in Young Serif and Gelasio. The app bundles no font yet.
-// So the screens take the serif face of the system, the fallback of the prototype.
-export const serif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
+// The one face of the app, as in the team prototype (#678): Young Serif, bundled in
+// `assets/fonts/` under the SIL Open Font License (docs/ASSETS.md). `CompositionRootProvider`
+// loads it with `expo-font` under this family name before the first screen.
+export const FONT_FAMILY = 'YoungSerif';
+
+// The style of every text: Young Serif in its one weight, with lining figures. Without them the
+// face draws old-style figures that rise and drop from the line, so «8192» looks like another face.
+// The face has no bold and no italic, so no style asks for either: the system would fake them.
+// A number that changes in place, as a score, also takes `tabular-nums`, so it does not shake.
+export const display = {
+  fontFamily: FONT_FAMILY,
+  fontWeight: '400',
+  fontVariant: ['lining-nums'],
+} as const;
 
 // The face of a Merge tile and the color of its number (#177).
 export interface TileTone {
@@ -87,22 +123,22 @@ export interface TileTone {
   readonly ink: string;
 }
 
-// The tones of the Merge tiles, one for each doubling from the tile of 2 up to the tile of 2048.
-// They take the colors of the scene and of the four worlds, so the board stays in the world
-// of the prototype. Each number has a contrast of 4.5:1 or more on its face.
-// The tile of 2048, the target of the app, is a dark stone with a sun-yellow number.
+// The tones of the Merge tiles, one for each doubling from the tile of 2 up to the tile of 2048:
+// the scale of the team prototype, from cream to warm, with the tile of 2048, the target of the
+// app, in the gold of a won star (#678). The number is ink up to 32 and on 2048, and white from
+// 64 to 1024, as the tokens of the prototype say.
 const TILE_TONES: readonly TileTone[] = [
-  { face: palette.cloud, ink: palette.ink },
-  { face: worldTone(0).wash, ink: palette.ink },
-  { face: worldTone(0).tone, ink: palette.ink },
-  { face: worldTone(2).tone, ink: palette.ink },
-  { face: palette.ribbonDeep, ink: palette.white },
-  { face: palette.sunDeep, ink: palette.ink },
-  { face: palette.sun, ink: palette.ink },
-  { face: worldTone(1).tone, ink: palette.ink },
-  { face: worldTone(3).tone, ink: palette.ink },
-  { face: palette.hill, ink: palette.white },
-  { face: palette.ink, ink: palette.sun },
+  { face: '#F4EFE9', ink: palette.ink },
+  { face: '#EDE1C9', ink: palette.ink },
+  { face: '#FFD08A', ink: palette.ink },
+  { face: '#FFB061', ink: palette.ink },
+  { face: '#F7854A', ink: palette.ink },
+  { face: '#E2504F', ink: palette.white },
+  { face: '#D94F8F', ink: palette.white },
+  { face: '#A65FE0', ink: palette.white },
+  { face: '#6F62E0', ink: palette.white },
+  { face: '#3F7FE0', ink: palette.white },
+  { face: '#FFC93C', ink: palette.ink },
 ];
 
 // The tone of the Merge tile `step` doublings above the tile of 2. A larger tile keeps

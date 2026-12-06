@@ -4,7 +4,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import type { GameViewModel } from '../../adapters/game-presenter';
 import type { TutorialModel } from '../../adapters/home-presenter';
 import { SoundToggle } from './sound-toggle';
-import { palette, serif, space } from './theme';
+import { palette, display, space } from './theme';
 import { TutorialSign } from './tutorial';
 import { useHomeScreen } from './use-home-presenter';
 import { LipButton, WoodSign } from './wood';
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },

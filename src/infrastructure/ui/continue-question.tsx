@@ -2,7 +2,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import type { GameViewModel } from '../../adapters/game-presenter';
 import { HexStone } from './hex-stone';
-import { palette, serif, space } from './theme';
+import { palette, display, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
 // The question about a saved game (#530): a wood sign over a veil with the question, the button
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontFamily: serif,
+    ...display,
     fontSize: 26,
     textAlign: 'center',
   },

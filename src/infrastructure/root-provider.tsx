@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { ConsoleLogger } from '../adapters/console-logger';
@@ -9,6 +10,10 @@ import { DeviceSecretStore } from './device-secret-store';
 import { DeviceSoundPlayer } from './sound/device-sound-player';
 import { SystemClock } from './system-clock';
 import { ScreenServicesContext } from './ui/screen-services';
+import { FONT_FAMILY } from './ui/theme';
+
+// The file of the one face of the app, Young Serif (#678, docs/ASSETS.md).
+const FONT_FILE = require('../../assets/fonts/YoungSerif-Regular.ttf') as number;
 
 // Builds the composition root once for the life of the app and gives it to every route below.
 // `app/_layout.tsx` renders it around the routes, so the layout holds no wiring (issue #162).
@@ -21,6 +26,8 @@ import { ScreenServicesContext } from './ui/screen-services';
 // It loads the saved settings before the first render of a screen (#163): until then it renders
 // no route, so no presenter takes the texts of another language. The same load sets the sound,
 // so the stored mute is in use before any sound plays (#50). `loadSettings()` never rejects.
+// It also loads Young Serif with `expo-font` before the first screen (#678), so no text draws first
+// in the face of the system and then jumps. A font that fails to load leaves that face.
 export function CompositionRootProvider({ children }: { readonly children: ReactNode }) {
   const [root] = useState(
     () =>
@@ -34,9 +41,10 @@ export function CompositionRootProvider({ children }: { readonly children: React
       }),
   );
   const [loaded, setLoaded] = useState(false);
+  const [fontLoaded, fontError] = useFonts({ [FONT_FAMILY]: FONT_FILE });
   useEffect(() => {
     void root.loadSettings().then(() => setLoaded(true));
   }, [root]);
-  if (!loaded) return null;
+  if (!loaded || (!fontLoaded && fontError === null)) return null;
   return <ScreenServicesContext value={root}>{children}</ScreenServicesContext>;
 }

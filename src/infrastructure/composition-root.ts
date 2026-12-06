@@ -550,10 +550,12 @@ export class CompositionRoot implements ScreenServices {
   // mapper and the move mapper (#405) of the registry entry. The session also holds the screen
   // parts of the registry entry. The `GamePresenter` also takes `PauseGame` and `ResumeGame` of
   // the game for the pause sign (#295). Its `ResultPresenter` hears the end of each game of the
-  // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). An id that the registry
-  // of the figure does not hold throws a RangeError.
+  // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). A game with no levels
+  // keeps one high score, so its `GamePresenter` also reads it through the one `LoadProgress` of
+  // the root for the best score of the score sign (#678). A root with no local store reads none.
+  // An id that the registry of the figure does not hold throws a RangeError.
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
-    const { screen } = this.registry(figure).gameOf(gameId);
+    const { screen, hasLevels } = this.registry(figure).gameOf(gameId);
     const game = this.gameUseCases(gameId, figure);
     const { startGame, applyMove, undoMove, redoMove, pauseGame, resumeGame } = game;
     const savedGame = savedGameUseCasesOf(game);
@@ -570,11 +572,15 @@ export class CompositionRoot implements ScreenServices {
         result,
         savedGame,
         { pauseGame, resumeGame },
+        hasLevels || this.progressLoad === undefined
+          ? undefined
+          : { loadProgress: this.progressLoad, gameId },
       ),
       result,
       renderer: screen.renderer,
       controls: screen.controls,
       layoutOf: (size) => screen.layoutOf(size),
+      scene: screen.scene,
       texts: this.texts,
     };
   }
