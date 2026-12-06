@@ -1,4 +1,9 @@
-import { createAudioPlayer, type AudioPlayer, type AudioSource } from 'expo-audio';
+import {
+  createAudioPlayer,
+  type AudioPlayer,
+  type AudioSource,
+  type AudioStatus,
+} from 'expo-audio';
 
 import { soundFiles, type SoundFiles } from './sound-files';
 import type { SoundEffect, SoundPlayer } from './sound-player';
@@ -13,17 +18,26 @@ const PLAYERS_PER_EFFECT = 3;
 // `CompositionRootProvider` builds this driver during that render (#690). The first call comes
 // from `loadSettings()` in an effect, so on the phone, with the sound on, each file is loaded
 // before the first move. A muted app builds them when the sound is set on.
+// So the first `playMusic()` builds the music player and asks it to play at once, before
+// `expo-audio` has loaded the file, and the phone lost that play (#695). The music therefore
+// plays only on a loaded player: a player still loading plays when its status says it has
+// loaded, unless a `silence()` came first. In the browser the music starts after the first touch.
 // A sound with no file plays nothing. The players live as long as the app, so nothing releases
 // them. It keeps the default audio mode of `expo-audio`, which plays no sound in the background.
 export class DeviceSoundPlayer implements SoundPlayer {
   private players: Players | undefined;
   // Each `silence()` adds one. A play whose rewind ends after a silence then stays silent.
   private silences = 0;
+  // The music should sound: set by `playMusic()`, cleared by `silence()`.
+  private musicWanted = false;
+  // The wait for the music player to load, while one is open.
+  private musicLoad: { remove(): void } | undefined;
 
   constructor(private readonly files: SoundFiles = soundFiles) {}
 
   play(effect: SoundEffect): void {
     const player = this.built().effects.get(effect)?.next();
+    this.restartRefusedMusic();
     if (player === undefined) return;
     const silences = this.silences;
     // A player stays at the end of its file after it plays. `seekTo` is asynchronous, and a
@@ -37,14 +51,37 @@ export class DeviceSoundPlayer implements SoundPlayer {
   }
 
   playMusic(): void {
-    this.built().music?.play();
+    this.musicWanted = true;
+    const music = this.built().music;
+    if (music === undefined) return;
+    if (music.isLoaded) music.play();
+    else this.playWhenLoaded(music);
   }
 
   // Players not built yet play nothing, so a silence builds none.
   silence(): void {
     this.silences += 1;
+    this.musicWanted = false;
     this.players?.music?.pause();
     for (const players of this.players?.effects.values() ?? []) players.pause();
+  }
+
+  // One wait at most: a second `playMusic()` before the load adds no second play.
+  private playWhenLoaded(music: AudioPlayer): void {
+    if (this.musicLoad !== undefined) return;
+    this.musicLoad = music.addListener('playbackStatusUpdate', (status: AudioStatus) => {
+      if (!status.isLoaded) return;
+      this.musicLoad?.remove();
+      this.musicLoad = undefined;
+      if (this.musicWanted) music.play();
+    });
+  }
+
+  // A browser refuses a play before the first touch of the page, so the music that should sound
+  // and does not starts again with the next sound, which a touch has played (#695).
+  private restartRefusedMusic(): void {
+    const music = this.players?.music;
+    if (this.musicWanted && music?.isLoaded === true && !music.playing) music.play();
   }
 
   private built(): Players {

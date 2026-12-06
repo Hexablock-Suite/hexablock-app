@@ -42,7 +42,7 @@ Each file is mono, 16-bit PCM at 44 100 Hz. A note is an oscillator with an expo
 
 A square wave sums the odd harmonics below 22 050 Hz, as the square of Web Audio has no partial above the Nyquist frequency.
 
-The music loop wraps: the tail of the last notes is added to the start of the file, so the loop has no cut. `DeviceSoundPlayer` sets `loop` on the music player. It loads every file at its first sound, which comes from the load of the settings, never in the server render of the web (#690), and keeps three players for each effect, used in turn, so two effects of one move do not cut each other. It waits for the rewind of a player before it plays it, because a play sent before the rewind ends starts at the end of the file and sounds nothing. The buttons of the screens play `tap` through `AudioManager`, so the one mute silences them too.
+The music loop wraps: the tail of the last notes is added to the start of the file, so the loop has no cut. `DeviceSoundPlayer` sets `loop` on the music player. It loads every file at its first sound, which comes from the load of the settings, never in the server render of the web (#690), and starts the music only once its player has loaded, because the phone loses a play sent before the load, and starts it again with the next sound when a browser refused it before the first touch (#695). It keeps three players for each effect, used in turn, so two effects of one move do not cut each other. It waits for the rewind of a player before it plays it, because a play sent before the rewind ends starts at the end of the file and sounds nothing. The buttons of the screens play `tap` through `AudioManager`, so the one mute silences them too.
 
 ### How to make the files again
 
