@@ -14,6 +14,8 @@ import { useBoardMotion } from '../board/board-motion';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
 import { ContinueQuestion } from './continue-question';
+import { useCurtain } from './curtain';
+import { EntryCard, type EntryCardModel } from './entry-card';
 import type { MoveControls } from './move-controls';
 import type { GameScene } from './game-scenes';
 import { Hexi } from './hexi';
@@ -70,6 +72,8 @@ export interface GameStageProps<TCellView> {
   readonly tutorial?: TutorialModel;
   // The share of free spaces below which Hexi turns nervous, from the registry entry (#679).
   readonly nervousBelow?: number;
+  // The entry card of the game, which covers the stage when the first game starts (#295).
+  readonly entry?: EntryCardModel;
 }
 
 // The stage of the game screen, the MVP view of `GamePresenter` (issue #170, S3-07 in #151,
@@ -119,6 +123,12 @@ export interface GameStageProps<TCellView> {
 // Since #679 Hexi, the mascot, stands at the bottom left of the board area, over the tray, as in
 // the team prototype. Its mood follows the events of each move (`useHexiMood`). It takes no
 // press, and the screen reader skips it.
+// With the `entry` of the game, `EntryCard` covers the stage when the first game of the screen is
+// in play (#295): after the question about a saved game, never over it, and 1.1 s after the curtain
+// has uncovered the screen, or until a touch. The pause sign closes the card, as when the app goes
+// to the background. The card plays nothing and reads no clock, and the level clock starts with
+// the first move, so the card does not count in the time of a level. Restart shows it no more.
+// While the card shows, the stage plays no move, as a key of the web would send one.
 export function GameStage<TCellView>({
   title,
   presenter,
@@ -132,8 +142,11 @@ export function GameStage<TCellView>({
   levelId,
   tutorial,
   nervousBelow,
+  entry,
 }: GameStageProps<TCellView>) {
   const view = useGameViewModel(presenter, levelId);
+  const entryCard = useEntryCard(view, entry !== undefined);
+  const curtain = useCurtain();
   const tick = useCallback(() => presenter.onTick(), [presenter]);
   usePlayClock(tick, clockRunsFor(view));
   const mood = useHexiMood(view, nervousBelow);
@@ -197,7 +210,11 @@ export function GameStage<TCellView>({
           model: view,
           texts,
           layoutOf,
-          play: (intent) => void presenter.onMove(intent),
+          // The entry card takes every touch, and a key of the web plays nothing while it shows,
+          // as in the prototype.
+          play: (intent) => {
+            if (!entryCard.shown) void presenter.onMove(intent);
+          },
           undo: () => void presenter.onUndo(),
           redo: () => void presenter.onRedo(),
           board: (onPressSpace, target) => (
@@ -247,6 +264,9 @@ export function GameStage<TCellView>({
           </View>
         )}
       </View>
+      {entry === undefined || !entryCard.shown ? null : (
+        <EntryCard model={entry} waitMs={curtain.revealDelay()} onDone={entryCard.close} />
+      )}
       {view.question === undefined ? null : (
         <ContinueQuestion
           question={view.question}
@@ -268,6 +288,24 @@ export function GameStage<TCellView>({
       )}
     </View>
   );
+}
+
+// Whether the entry card shows (#295): from the first view model with a game in play, no question
+// and no pause sign, until the card closes or the pause sign opens. A screen with no card waits
+// for nothing.
+function useEntryCard(
+  view: GameViewModel<unknown, unknown, unknown>,
+  hasCard: boolean,
+): { readonly shown: boolean; readonly close: () => void } {
+  const [stage, setStage] = useState<'waiting' | 'shown' | 'done'>(hasCard ? 'waiting' : 'done');
+  const paused = view.pauseSign !== undefined;
+  const inPlay = view.pause !== undefined && view.question === undefined && !paused;
+  useEffect(() => {
+    if (stage === 'waiting' && inPlay) setStage('shown');
+    if (stage === 'shown' && paused) setStage('done');
+  }, [stage, inPlay, paused]);
+  const close = useCallback(() => setStage('done'), []);
+  return { shown: stage === 'shown', close };
 }
 
 // The view model that the presenter shows last. The screen attaches as the view of
