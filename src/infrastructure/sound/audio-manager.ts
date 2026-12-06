@@ -15,6 +15,7 @@ import type { SoundEffect, SoundPlayer } from './sound-player';
 // Each of these events plays one effect: `LinesCleared`, `TileMerged`, `StackCleared` and
 // `GameEnded`, with one effect for a victory and one for a defeat. Another event plays nothing.
 // So Hexa Fit, which has no event of a move, sounds only when its game ends.
+// `tap()` plays the press of a button, under the same mute.
 export class AudioManager implements SoundSwitch, GameEventListener {
   private muted = true;
 
@@ -28,6 +29,16 @@ export class AudioManager implements SoundSwitch, GameEventListener {
     try {
       if (muted) this.player.silence();
       else this.player.playMusic();
+    } catch {
+      // A sound that fails has no place to report to. The app goes on.
+    }
+  }
+
+  // The press of a button. A player that fails stops here, so the button still acts.
+  tap(): void {
+    if (this.muted) return;
+    try {
+      this.player.play('tap');
     } catch {
       // A sound that fails has no place to report to. The app goes on.
     }

@@ -54,6 +54,6 @@ Measured in the export on 2026-11-22, in headless Chromium:
 
 ## What does not work yet
 
-- Sound: the app plays six synthesized WAV files ([ASSETS.md](../ASSETS.md), #50). A browser can also block the background music until the player acts on the page; the mute turned off again starts it.
+- Sound: the app plays seven synthesized WAV files ([ASSETS.md](../ASSETS.md), #50). A browser can also block the background music until the player acts on the page; the mute turned off again starts it.
 - A page of the export is rendered at build time with no query. A reload of the map or of a game screen with a figure other than the hexagon, such as `/map?figure=square`, gave the React hydration error #418. Since #163 a page of the export holds no screen, because the app loads the saved settings first. A load of `/game/hexa-merge?figure=square` in a headless browser on 2026-12-04 logged no error.
 - A press is a mouse click: the web build proves no touch, no swipe on a touch screen and no safe area.

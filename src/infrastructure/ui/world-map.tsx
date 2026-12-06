@@ -8,6 +8,7 @@ import { Icon } from './icon-button';
 import { LANDMARK_HIGH, LANDMARK_WIDE, Landmark } from './landmarks';
 import { useLoop } from './loop';
 import { palette, type LandmarkKind, display, pieceColors } from './theme';
+import { useTap } from './use-tap';
 
 // The living world map of the prototype (#679, WorldMap), drawn for the app: an island with a path
 // of hexagon stones that climbs from the grass, one world per game with its animated landmark and
@@ -310,12 +311,13 @@ function World({
 }) {
   const landmark = LANDMARK_WIDE * WORLD_SCALE * scale;
   const landmarkHigh = LANDMARK_HIGH * WORLD_SCALE * scale;
+  const tapped = useTap(world.onPress);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={world.label}
       accessibilityState={{ selected: world.selected }}
-      onPress={world.onPress}
+      onPress={tapped}
       style={[styles.world, box, { width: landmark }]}
     >
       {({ pressed }) => (

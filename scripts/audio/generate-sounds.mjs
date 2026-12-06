@@ -1,6 +1,7 @@
 // Renders the sounds of the app as WAV files under assets/audio/ (#50, APP-FR-10).
-// The recipes copy the Web Audio synthesis of the team prototype (`src/infra/audio.ts`): notes of
-// a sine or triangle oscillator with an exponential envelope, through a master gain of 0.6.
+// The recipes copy the Web Audio synthesis of the team prototype (`src/infra/audio.ts`): notes
+// of a sine, triangle or square oscillator with an exponential envelope, through a master gain
+// of 0.6.
 // No dependency: it writes mono, 16-bit, 44 100 Hz PCM. Run it with `pnpm sounds:generate`.
 // The output is deterministic, so a second run writes the same bytes.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -22,8 +23,16 @@ const semi = (n) => C5 * Math.pow(2, n / 12);
 const waves = {
   sine: (phase) => Math.sin(2 * Math.PI * phase),
   triangle: (phase) => 4 * Math.abs(phase - Math.floor(phase + 0.75) + 0.25) - 1,
-  square: (phase) => (phase - Math.floor(phase) < 0.5 ? 1 : -1),
+  square: (phase, freq) => bandLimitedSquare(phase, freq),
 };
+
+// The square wave of Web Audio has no partial above the Nyquist frequency, so this one adds the
+// odd harmonics of the Fourier series below it. A naive square would alias.
+function bandLimitedSquare(phase, freq) {
+  let sum = 0;
+  for (let k = 1; k * freq < SAMPLE_RATE / 2; k += 2) sum += Math.sin(2 * Math.PI * k * phase) / k;
+  return (4 / Math.PI) * sum;
+}
 
 // `tone(freq, start, dur, type, vol)` of the prototype, written into the float buffer `out`.
 // The gain goes from 0.0001 to `vol` in 10 ms and back to 0.0001 at `dur`, both exponential.
@@ -40,7 +49,7 @@ function tone(out, wrap, freq, start, dur, type, vol) {
         : t < dur
           ? vol * Math.pow(FLOOR / vol, (t - ATTACK) / (dur - ATTACK))
           : FLOOR;
-    const sample = waves[type](freq * t) * gain * MASTER_GAIN;
+    const sample = waves[type](freq * t, freq) * gain * MASTER_GAIN;
     let at = first + i;
     if (at >= out.length) {
       if (!wrap) continue;
@@ -91,6 +100,9 @@ const defeat = () =>
     [7, 3, 0, -5].map((step, i) => [semi(step - 12), i * 0.16, 0.3, 'sine', 0.18]),
   );
 
+// `tap`: the press of a button.
+const tap = () => effect(0.1, [[880, 0, 0.05, 'square', 0.05]]);
+
 // The `MELODY` loop: 16 notes, one every 420 ms, with the low note on every fourth one.
 const MELODY = [0, 4, 7, 9, 7, 4, 2, 4, 0, 4, 7, 12, 9, 7, 4, 2];
 const NOTE_MS = 420;
@@ -130,6 +142,7 @@ const sounds = {
   'stack-cleared': stackCleared(),
   victory: victory(),
   defeat: defeat(),
+  tap: tap(),
   'music-loop': musicLoop(),
 };
 

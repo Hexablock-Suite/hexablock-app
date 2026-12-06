@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 import { numberText } from '../../adapters/number-text';
 import { lip, palette, radius, display, lineFor, shadow, space } from './theme';
+import { useTap } from './use-tap';
 
 // A wood sign of the prototype: a wood frame with a lip and a light panel inside.
 // The panel carries the text, so the text keeps its contrast on any part of the scene.
@@ -108,6 +109,7 @@ export function LipButton({
   readonly small?: boolean;
   readonly fill?: boolean;
 }) {
+  const tapped = useTap(onPress);
   const colors = LOOKS[look];
   const main = look === 'sun';
   return (
@@ -115,7 +117,7 @@ export function LipButton({
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={tapped}
       hitSlop={space.sm}
       style={[styles.button, fill && styles.fill, disabled && styles.disabled]}
     >

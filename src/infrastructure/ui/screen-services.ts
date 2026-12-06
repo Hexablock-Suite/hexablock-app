@@ -66,6 +66,8 @@ export interface ScreenServices {
     levelId?: LevelId,
     levelNumber?: number,
   ): LeaderboardPresenter;
+  // Plays the press of a button through `AudioManager`, under the one mute of the app (#50).
+  tap(): void;
 }
 
 // The screen services of the app for the routes below the root layout.

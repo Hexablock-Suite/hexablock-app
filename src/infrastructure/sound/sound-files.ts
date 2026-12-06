@@ -18,5 +18,6 @@ export const soundFiles: SoundFiles = {
     'stack-cleared': require('../../../assets/audio/stack-cleared.wav') as number,
     victory: require('../../../assets/audio/victory.wav') as number,
     defeat: require('../../../assets/audio/defeat.wav') as number,
+    tap: require('../../../assets/audio/tap.wav') as number,
   },
 };

@@ -1,5 +1,12 @@
-// One sound effect of the app (APP-FR-10, #50). Each name stands for one kind of game event.
-export type SoundEffect = 'lines-cleared' | 'tile-merged' | 'stack-cleared' | 'victory' | 'defeat';
+// One sound effect of the app (APP-FR-10, #50). Each name stands for one kind of game event,
+// and `tap` for the press of a button.
+export type SoundEffect =
+  | 'lines-cleared'
+  | 'tile-merged'
+  | 'stack-cleared'
+  | 'victory'
+  | 'defeat'
+  | 'tap';
 
 // The driver of the native player (view 4.3, #50). `AudioManager` plays through it.
 // The app takes `DeviceSoundPlayer`.

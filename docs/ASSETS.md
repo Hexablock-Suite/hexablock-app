@@ -16,7 +16,7 @@ The license lets the app bundle and ship the font. Its text travels next to the 
 
 No sound of the app was copied, and no third party holds rights over one ([#50](https://github.com/Hexablock-Suite/hexablock-app/issues/50), APP-FR-10). The team generated every file by synthesis, note by note, from the audio code of the prototype of Juan Quintana (`src/infra/audio.ts`), which uses Web Audio and no file. The files are the work of the team and carry the license of the repository.
 
-Each file is mono, 16-bit PCM at 44 100 Hz. A note is an oscillator with an exponential envelope: the gain goes from 0.0001 to the volume in 10 ms and back to 0.0001 at the end of the duration, and the oscillator runs 20 ms longer. The sum of the notes goes through a master gain of 0.6. A note of step `n` has the frequency `semi(n) = 523.25 * 2^(n/12)` Hz. One more gain, the same for every file, brings the loudest sample of the six files to 0.9 of full scale, so no sample clips and the music stays as quiet against the effects as in the prototype.
+Each file is mono, 16-bit PCM at 44 100 Hz. A note is an oscillator with an exponential envelope: the gain goes from 0.0001 to the volume in 10 ms and back to 0.0001 at the end of the duration, and the oscillator runs 20 ms longer. The sum of the notes goes through a master gain of 0.6. A note of step `n` has the frequency `semi(n) = 523.25 * 2^(n/12)` Hz. One more gain, the same for every file, brings the loudest sample of the seven files to 0.9 of full scale, so no sample clips and the music stays as quiet against the effects as in the prototype.
 
 | File                             | Plays                                       | Author                                        | Source                                     | License                       |
 | -------------------------------- | ------------------------------------------- | --------------------------------------------- | ------------------------------------------ | ----------------------------- |
@@ -25,6 +25,7 @@ Each file is mono, 16-bit PCM at 44 100 Hz. A note is an oscillator with an expo
 | `assets/audio/stack-cleared.wav` | `StackCleared` (`goal`)                     | The team, from the prototype of Juan Quintana | Own synthesis, `audio.ts` of the prototype | The license of the repository |
 | `assets/audio/victory.wav`       | `GameEnded`, a win (`win`)                  | The team, from the prototype of Juan Quintana | Own synthesis, `audio.ts` of the prototype | The license of the repository |
 | `assets/audio/defeat.wav`        | `GameEnded`, a loss (`lose`)                | The team, from the prototype of Juan Quintana | Own synthesis, `audio.ts` of the prototype | The license of the repository |
+| `assets/audio/tap.wav`           | The press of a button (`tap`)               | The team, from the prototype of Juan Quintana | Own synthesis, `audio.ts` of the prototype | The license of the repository |
 | `assets/audio/music-loop.wav`    | The background music, in a loop             | The team, from the prototype of Juan Quintana | Own synthesis, `audio.ts` of the prototype | The license of the repository |
 
 ### Recipes
@@ -36,9 +37,12 @@ Each file is mono, 16-bit PCM at 44 100 Hz. A note is an oscillator with an expo
 | `stack-cleared` | 0.60 s | Steps 5, 12, 17, one note every 70 ms; triangle, 0.16, 0.25 s                                                                                                  |
 | `victory`       | 1.20 s | Steps 0, 4, 7, 12, 16, one note every 110 ms; triangle, 0.18, 0.30 s                                                                                           |
 | `defeat`        | 1.00 s | Steps -5, -9, -12, -17, one note every 160 ms; sine, 0.18, 0.30 s                                                                                              |
+| `tap`           | 0.10 s | One note of 880 Hz; square, 0.05, 0.05 s                                                                                                                       |
 | `music-loop`    | 6.72 s | 16 notes, one every 420 ms, steps `0 4 7 9 7 4 2 4 0 4 7 12 9 7 4 2` minus 12; sine, 0.035, 0.5 s. Every fourth note adds the step minus 24; sine, 0.03, 0.9 s |
 
-The music loop wraps: the tail of the last notes is added to the start of the file, so the loop has no cut. `DeviceSoundPlayer` sets `loop` on the music player.
+A square wave sums the odd harmonics below 22 050 Hz, as the square of Web Audio has no partial above the Nyquist frequency.
+
+The music loop wraps: the tail of the last notes is added to the start of the file, so the loop has no cut. `DeviceSoundPlayer` sets `loop` on the music player. It loads every file when the app starts and keeps three players for each effect, used in turn, so two effects of one move do not cut each other. It waits for the rewind of a player before it plays it, because a play sent before the rewind ends starts at the end of the file and sounds nothing. The buttons of the screens play `tap` through `AudioManager`, so the one mute silences them too.
 
 ### How to make the files again
 

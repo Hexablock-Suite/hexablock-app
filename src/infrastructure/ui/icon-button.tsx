@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View, type AccessibilityRole } from 'react-nativ
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { lip, palette, space } from './theme';
+import { useTap } from './use-tap';
 
 // The icons of the app (#678), in the style of the icons of the team prototype: a rounded stroke
 // 2.6 wide on a box of 24, in the color of the button that holds them. An icon is never alone:
@@ -133,6 +134,7 @@ export function IconButton({
   readonly disabled?: boolean;
   readonly checked?: boolean;
 }) {
+  const tapped = useTap(onPress);
   const colors = LOOKS[look];
   const side = round && size === 'md' ? 52 : SIZES[size];
   const corner = round ? side / 2 : size === 'sm' ? 13 : 16;
@@ -143,7 +145,7 @@ export function IconButton({
       accessibilityLabel={label}
       accessibilityState={checked === undefined ? { disabled } : { disabled, checked }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={tapped}
       hitSlop={space.xs}
       style={[{ width: side, height: side + lip.md }, disabled && styles.disabled]}
     >
