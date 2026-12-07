@@ -69,7 +69,7 @@ The pictures come from the web build (`pnpm web:build`, [#287](https://github.co
 
 **Hexa Merge**
 
-![Hexa Merge game screen on a phone viewport of 430 by 932: the board of tiles, the slide buttons and the score](docs/web/screenshots/game-hexa-merge-phone.png)
+![Hexa Merge game screen on a phone viewport of 430 by 932: the board of tiles, the score and the undo icon](docs/web/screenshots/game-hexa-merge-phone.png)
 
 ![Hexa Merge game screen on a desktop viewport of 1280 by 800](docs/web/screenshots/game-hexa-merge-desktop.png)
 

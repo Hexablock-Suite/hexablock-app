@@ -40,6 +40,12 @@ The two Hexa Sort screenshots were taken again on 2026-11-28 (#469), because the
 - Since #173 the map opens the level selector for Hexa Sort. The script clicked Hexa Sort on the map, then «Nivel 1», so the game screen shows the level `sort-01` with its tray of three stacks.
 - The console showed only the log lines of the use cases, such as `StartGame: success`, and no error or warning.
 
+The two Hexa Merge screenshots were taken again on 2026-12-07 (#711), because they showed the ring of six slide buttons that #678 removed:
+
+- The code is `main` at `11b2bea`. `expo export --platform web` wrote the export to a directory outside the repository, and a small static server outside the repository served it on `127.0.0.1`.
+- A Playwright script outside the repository drove headless Chromium with a fresh context, at 430 × 932 and 1280 × 800, at a device scale of 1. It clicked Hexa Merge on the map, then «Jugar», and waited for the board.
+- The console showed no error and no warning. The tiles of the first state come from the seed of the match, so they can differ from the picture.
+
 ## What works on the web
 
 Measured in the export on 2026-11-22, in headless Chromium:

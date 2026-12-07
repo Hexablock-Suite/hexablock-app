@@ -33,8 +33,9 @@ const PREVIEW_RENDERER: CellRenderer<string> = {
 // Since #291 the player can also drag a tray piece onto a space (statement §1.1). A copy of
 // the piece, at the cell size of the board, follows the pointer, with the origin of the piece
 // on the point. A release on a space sends the same intent as a press on that space, so the
-// rules decide it. A release anywhere else sends nothing. The drag gives no preview.
-// `usePieceDrag()` of `piece-drag.tsx` keeps the drag, as for the Fit pieces and the Sort stacks.
+// rules decide it. A release anywhere else sends nothing. The drag shows a preview of the place,
+// green or red, through `usePieceDrag()` of `piece-drag.tsx`, as for the Fit pieces and the Sort
+// stacks.
 // `origin` is the origin cell of the figure, the anchor of a dragged piece: the space of a press
 // takes it. On triangles a release over a space that points the other way plays on the neighbor
 // that the preview shows, so the move plays where the player sees it.
