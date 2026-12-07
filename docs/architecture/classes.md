@@ -1397,6 +1397,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     So the same slide draws the same new tile again, and an undone slide adds no points to the final score of the `GameEnded` event, which the high score keeps (APP-FR-04).
     Memento is not one of the fourteen patterns of §3.3, so it adds no row to the patterns table.
     The Command row names it.
+    The photo is also one of two places where a method may return a stored value (#716).
+    A method whose only statement is `return this.<field>;` gives the field to any caller, whatever its name.
+    So it may exist only in the photo of a state, which `restore()` reads and which the rules, the scoring and the mappers read, and in the answer of a use case (rule R-no-delivery-call).
+    No other method returns a field.
+    The list `test/docs/stored-value-readers.ts` names each method of this shape that exists today, with its place and its reason, and the gate `test/docs/domain-private-fields.test.ts` fails on a new one.
     Team decision D18.
     View 3.
 35. **No Visitor and no Mediator.**
@@ -1502,7 +1507,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The method is public because TypeScript has no module visibility and the tests read the state through it.
     No other code in `src/` calls it.
     How a domain object shows its state is closed for HexaBlock (design decisions of 2026-11-10, 2026-11-12 and 2026-11-15): it has no getter and no public field, a reader in the domain or in a use case asks a query with a business name, and an adapter of the edge receives a value through `deliverTo(receiver)` (rule R-no-delivery-call).
-    Gate `test/docs/domain-private-fields.test.ts` checks every `.ts` file under `src/domain/`, and the two baseline lists of `test/docs/domain-baseline.ts`, of the public fields and getters and of the primitive types, are empty today (#231).
+    Gate `test/docs/domain-private-fields.test.ts` checks every `.ts` file under `src/domain/`, and a method that returns a stored field needs an entry in the list of decision 34 (#716). The two baseline lists of `test/docs/domain-baseline.ts`, of the public fields and getters and of the primitive types, are empty today (#231).
     Since #520 a public `readonly` field counts as a getter outside the domain too: the gate also checks the field of every class under `src/application/`, but not the interfaces of requests and answers.
     A short list inside the gate excuses the error and failure classes, `UseCaseError`, `AccountFailure`, `SyncFailure` and `LeaderboardFailure`, with one reason for each entry, because the presenter, the log and the use cases read their code.
     So `Session` and `ProgressOwner` keep their fields private (decisions 65 and 66), and `UseCaseAspect` keeps its inner use case in a private field: an aspect runs it through `super.around()` (decision 9).
