@@ -1,12 +1,12 @@
 /** @jest-environment node */
-import { A } from '../support/variants/hexa-fit/fit-game';
+import { A, B } from '../support/variants/hexa-fit/fit-game';
 import { GameMoveMother } from '../support/mothers/game-move-mother';
 import { PreviewMoveTestingApi } from '../support/testing-api/game/preview-move-testing-api';
 
-// `PreviewMove` asks the rules whether a move would be accepted, without playing it (#291), so the
-// game screen colors a dragged piece green or red and repeats no rule (decision 14). The root asks
-// its rules through `GameEngine.accepts()`, which plays no turn: the level clock does not start,
-// and the state and the undo history stay as they were.
+// `PreviewMove` asks the rules which of some moves they would accept first, without playing any
+// (#291, #715), so the game screen colors a dragged piece green or red and repeats no rule
+// (decision 14). The root asks its rules through `GameEngine.accepts()`, which plays no turn: the
+// level clock does not start, and the state and the undo history stay as they were.
 
 describe('PreviewMove', () => {
   it('should_answer_true_when_preview_move_asks_about_a_valid_move', async () => {
@@ -14,7 +14,7 @@ describe('PreviewMove', () => {
       .givenAStartedFitLevelOfThreeDominoes()
       .whenTheMoveIsPreviewed(GameMoveMother.placeA());
 
-    api.thenItSucceedsWith(true);
+    api.thenTheMoveIsAccepted();
   });
 
   it('should_answer_false_when_preview_move_asks_about_an_invalid_move', async () => {
@@ -23,7 +23,7 @@ describe('PreviewMove', () => {
       .givenAStartedFitLevelOfThreeDominoes()
       .whenTheMoveIsPreviewed(GameMoveMother.fitDomino(A, 5));
 
-    api.thenItSucceedsWith(false);
+    api.thenNoMoveIsAccepted();
   });
 
   it('should_change_neither_the_state_nor_the_level_time_when_a_move_is_previewed', async () => {
@@ -34,7 +34,7 @@ describe('PreviewMove', () => {
     await api.whenTimePasses(5_000);
 
     api
-      .thenItSucceedsWith(true)
+      .thenTheMoveIsAccepted()
       .thenTheGameIsAsItWasRead()
       .thenThePlayTimeIs(0)
       .thenTheGameHasNoMoveToUndo();
@@ -55,7 +55,7 @@ describe('PreviewMove', () => {
     await api.whenTimePasses(5_000);
 
     api
-      .thenItSucceedsWith(true)
+      .thenTheMoveIsAccepted()
       .thenTheGameIsAsItWasRead()
       .thenThePlayTimeIs(0)
       .thenTheGameHasNoMoveToUndo()
@@ -69,7 +69,7 @@ describe('PreviewMove', () => {
       .givenAPausedGame()
       .whenTheMoveIsPreviewed(GameMoveMother.placeA());
 
-    api.thenItSucceedsWith(false);
+    api.thenNoMoveIsAccepted();
   });
 
   // GEN-09: an ended game accepts no move. The rules alone would take the domino A off the row.
@@ -79,7 +79,30 @@ describe('PreviewMove', () => {
       .givenTheThreeDominoesArePlaced()
       .whenTheMoveIsPreviewed(GameMoveMother.removeA());
 
-    api.thenItSucceedsWith(false);
+    api.thenNoMoveIsAccepted();
+  });
+
+  // The pointer of a triangle board gives up to three places for one drop. The rules choose the
+  // first that they accept, so the position is neither the last accepted one nor the first one.
+  it('should_answer_the_first_accepted_move_when_preview_move_asks_about_several_moves', async () => {
+    // The first domino leaves the board. The next two dominoes fit.
+    const api = await new PreviewMoveTestingApi()
+      .givenAStartedFitLevelOfThreeDominoes()
+      .whenTheMovesAreAsked([
+        GameMoveMother.fitDomino(A, 5),
+        GameMoveMother.placeB(),
+        GameMoveMother.placeA(),
+      ]);
+
+    api.thenTheFirstAcceptedMoveIs(1);
+  });
+
+  it('should_answer_no_move_when_preview_move_asks_about_several_invalid_moves', async () => {
+    const api = await new PreviewMoveTestingApi()
+      .givenAStartedFitLevelOfThreeDominoes()
+      .whenTheMovesAreAsked([GameMoveMother.fitDomino(A, 5), GameMoveMother.fitDomino(B, 5)]);
+
+    api.thenNoMoveIsAccepted();
   });
 
   it('should_return_a_no_running_game_failure_when_no_game_is_running', async () => {
