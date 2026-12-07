@@ -17,10 +17,19 @@ export function progressKeyOf(gameId: GameId, session?: Session): string {
 export class KeyValueStoreDouble extends InMemoryKeyValueStore {
   private readonly mirror = new Map<string, string>();
   private failure: Error | undefined;
+  private failingKey: string | undefined;
   private readFailure: Error | undefined;
 
-  failWrites(error: Error = new Error('The disk is full.')): void {
+  // Each write rejects, or only the writes of `key` when it is given (#473).
+  failWrites(error: Error = new Error('The disk is full.'), key?: string): void {
     this.failure = error;
+    this.failingKey = key;
+  }
+
+  // The writes work again (#473).
+  allowWrites(): void {
+    this.failure = undefined;
+    this.failingKey = undefined;
   }
 
   failReads(error: Error = new Error('The store cannot be read.')): void {
@@ -33,7 +42,9 @@ export class KeyValueStoreDouble extends InMemoryKeyValueStore {
   }
 
   override async set(key: string, value: string): Promise<void> {
-    if (this.failure !== undefined) throw this.failure;
+    if (this.failure !== undefined && (this.failingKey === undefined || this.failingKey === key)) {
+      throw this.failure;
+    }
     await super.set(key, value);
     this.mirror.set(key, value);
   }
