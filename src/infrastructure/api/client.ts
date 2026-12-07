@@ -25,8 +25,8 @@ export const LEVELS_TIMEOUT_MS = 5000;
 
 // HTTP client for hexablock-api. The types come from the backend OpenAPI document.
 // A call that the backend does not answer with success rejects with an `ApiFailure` with the status
-// of the answer (#45, #46, #47, #48, #465). A call that gets no whole answer in its limit rejects
-// with an `ApiFailure` with no status. The message of a failure names the call, never a body or a
+// of the answer (#45, #46, #47, #48, #465). A call that gets no whole answer in its limit, or a
+// success body of JSON that the connection cut (#659), rejects with an `ApiFailure` with no status. The message of a failure names the call, never a body or a
 // token.
 export function createApiClient(baseUrl: string): ApiClient {
   // Every request goes through `answerOrFail`, so no call can wait with no end (#465).
@@ -120,6 +120,10 @@ function answerOrFail(limitMs: number): (request: Request) => Promise<Response> 
       const body = await response.text();
       // On Android, the `fetch` of Expo can end the read of a stopped request with a part of the body.
       if (abort.signal.aborted) throw new Error('The limit of the request passed.');
+      // On Android, the same `fetch` also ends the read of a body that the connection cut with the
+      // part that arrived (#659). A success body that says it is JSON and does not parse is such a
+      // part. It is no answer, so it must not reach the parser of `openapi-fetch`.
+      if (isCutJson(response, body)) throw new Error('The body of the answer is cut.');
       // A status such as 204 refuses an empty text as a body, so an empty body becomes `null`.
       return new Response(body === '' ? null : body, {
         status: response.status,
@@ -135,6 +139,19 @@ function answerOrFail(limitMs: number): (request: Request) => Promise<Response> 
       clearTimeout(timer);
     }
   };
+}
+
+// True when the answer succeeded, says that its body is JSON and the body does not parse.
+// A refusal keeps its status, so a refusal with any body is never cut. An empty body is no body.
+function isCutJson(response: Response, body: string): boolean {
+  if (!response.ok || body === '') return false;
+  if (!(response.headers.get('content-type') ?? '').toLowerCase().includes('json')) return false;
+  try {
+    JSON.parse(body);
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 // The failure of the call `call` with the status of its answer.
