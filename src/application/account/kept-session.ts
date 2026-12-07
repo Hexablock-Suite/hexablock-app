@@ -5,6 +5,14 @@ import type { Session } from '../ports/session';
 import type { SessionStore } from '../ports/session-store';
 import { caughtError, FailureCode, Result, UseCaseError } from '../result';
 
+// The answer of `keptSession()`: the session that the store keeps. `failedDeliveries` exists only
+// when a merge into the new user failed. It holds one `save-failed` error for each failed merge
+// (#473), as `MoveResult.failedDeliveries` does (#342).
+export interface KeptSession {
+  readonly session: Session;
+  readonly failedDeliveries?: readonly UseCaseError[];
+}
+
 // The answer of `Register` and `Login` (APP-FR-12, view 3.4). `ask` asks the gateway for the
 // session, and `session` keeps it, so its user becomes the owner of the progress (#46).
 // With `merge`, the anonymous progress of each game merges locally and before any request of the
@@ -18,25 +26,30 @@ import { caughtError, FailureCode, Result, UseCaseError } from '../result';
 // anonymous progress goes to the new user. The repository forgets the anonymous progress of a game
 // only after it saves the merged progress.
 // An `AccountFailure` gives its own code. Any other thrown value, from the gateway, from the store
-// or from a merge, gives `failed`, the code of the use case. A failure of the gateway keeps no
-// session. A failed merge into the previous owner keeps no new session and keeps the anonymous
-// progress. A failed merge into the new user keeps the session and the anonymous progress, and the
-// next sync merges again. No exception leaves this function (decision 28).
+// or from the previous owner, gives `failed`, the code of the use case. A failure of the gateway
+// keeps no session. A failed merge into the previous owner keeps no new session and keeps the
+// anonymous progress. A failed merge into the new user does not fail the sign-in (#473, ACC-04):
+// the session stays, the answer is a success, and `failedDeliveries` lists each failed merge. Each
+// game merges in its own `try`, so one failed game stops no other. The anonymous progress of a
+// failed merge stays, and the next sync merges again. No exception leaves this function
+// (decision 28).
 export async function keptSession(
   ask: () => Promise<Session>,
   session: SessionStore,
   failed: FailureCode,
   merge?: AnonymousMerge,
-): Promise<Result<Session>> {
+): Promise<Result<KeptSession>> {
   try {
     const signedIn = await ask();
     if (merge !== undefined) await mergeIntoPreviousOwner(session, merge);
     await session.write(signedIn);
-    const owner = signedIn.owner();
-    for (const gameId of merge?.gameIds ?? []) {
-      await merge?.anonymous.mergeAnonymousInto(owner, gameId);
-    }
-    return Result.success(signedIn);
+    const failedDeliveries = merge === undefined ? [] : await mergeIntoNewOwner(signedIn, merge);
+    return Result.success({
+      session: signedIn,
+      ...(failedDeliveries.length === 0
+        ? {}
+        : { failedDeliveries: Object.freeze(failedDeliveries) }),
+    });
   } catch (thrown) {
     if (thrown instanceof AccountFailure) {
       return Result.failure(new UseCaseError(thrown.code, thrown.message, thrown));
@@ -54,6 +67,24 @@ async function mergeIntoPreviousOwner(session: SessionStore, merge: AnonymousMer
   for (const gameId of merge.gameIds) {
     await merge.anonymous.mergeAnonymousInto(previous, gameId);
   }
+}
+
+// Merges the anonymous progress of each game into the owner of the new session. A failed merge of
+// a game gives a `save-failed` error and stops no other game. The session is already written.
+async function mergeIntoNewOwner(
+  signedIn: Session,
+  merge: AnonymousMerge,
+): Promise<UseCaseError[]> {
+  const owner = signedIn.owner();
+  const failed: UseCaseError[] = [];
+  for (const gameId of merge.gameIds) {
+    try {
+      await merge.anonymous.mergeAnonymousInto(owner, gameId);
+    } catch (thrown) {
+      failed.push(caughtError(FailureCode.saveFailed, thrown));
+    }
+  }
+  return failed;
 }
 
 // Gives no owner for a kept session that cannot be parsed, and rethrows any other failure.

@@ -16,7 +16,9 @@ import { signedInWith, type SignInSync, type SignedIn } from './signed-in';
 // The presenter shows the signed-in player first and runs the sync after it.
 // A refused sign-in gives the code of the `AccountFailure` of the gateway, such as
 // `wrong-credentials`, and keeps the session that the store held. Any other failure gives
-// `login-failed`. No exception leaves `execute()` (decision 28).
+// `login-failed`. A failed merge into the new user does not fail the sign-in: the answer holds the
+// session and lists each failed merge in `failedDeliveries` (#473, ACC-04).
+// No exception leaves `execute()` (decision 28).
 export class Login implements UseCase<Credentials, SignedIn> {
   constructor(
     private readonly accounts: AccountGateway,

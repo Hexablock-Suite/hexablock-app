@@ -2702,6 +2702,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A failed merge into the previous owner fails the sign-in with the code of its use case and writes no session, because the next sync would give the rest to the new user. After a sign-up the account exists, and the player signs in.
     Only a kept session that cannot be parsed (a `SyntaxError` or a `RangeError`) counts as no owner, because no later read can parse it. A failed read of the secure storage fails the sign-in and writes no session, because the next read can find the previous owner (as `readableOwner()` does, SAV-15). The risk is the case of a sign-out above: with no owner, the anonymous progress goes to the new account.
     With no previous owner, the merge into the new owner stays as in D27.
+    **The merge into the new owner (#473, ACC-04).**
+    A failed merge into the new owner does not fail the sign-in.
+    The session is written by then, the device is signed in, and later syncs run as that user, so a failure answer would say what is not true.
+    `keptSession()` merges game by game, each in its own `try`, and answers `KeptSession`: the session and `failedDeliveries`, one `save-failed` `UseCaseError` for each failed merge.
+    `Register` and `Login` pass them on in `SignedIn.failedDeliveries`, as `MoveResult.failedDeliveries` does (#342), and `LoggingAspect` writes them, so no use case calls the logger.
+    The anonymous progress of a failed merge stays, and the next `SyncProgress` merges it again before it sends.
+    The presenter shows the signed-in player and runs the pending sync, as for any success.
     A device that signed in under #45 kept its progress in the anonymous space, so the first `load()` or `update()` of a user whose key is empty merges it into that key.
     **The place of the adoption (#558).**
     Today `LocalProgressRepository.load()` and `update()`, layer 3, adopt the anonymous progress: a user with no stored progress adopts it, and a user with stored progress adopts nothing (MRG-04 in section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md)).
@@ -2732,7 +2739,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The app syncs after each successful save of a result and after each successful sign-up or sign-in, so the progress played with no account goes up.
     Since #518 the use cases own this order, not the presenters (SYN-07, SYN-08).
     `FinishGame` hands back the pending sync of its game after a successful save. It hands back none when nothing is saved or the save fails.
-    `Register` and `Login` answer `SignedIn` of `src/application/account/signed-in.ts`: the session and the pending sync of every registered game. `SignInSync` gives them `SyncProgress` and the id of each game.
+    `Register` and `Login` answer `SignedIn` of `src/application/account/signed-in.ts`: the session, the pending sync of every registered game and, when a merge into the new user failed, `failedDeliveries` (#473). `SignInSync` gives them `SyncProgress` and the id of each game.
     A pending sync is a `PendingSync` of `src/application/progress/pending-sync.ts`. The use case builds it over the decorated `SyncProgress` of the root, so `SessionAspect` still applies, and it does not run it.
     The presenter shows the answer first and then runs the pending sync, so no screen waits for the network.
     The pending sync syncs the games in turn and stops at the first `session-expired`, because the next request sends the same refused token.

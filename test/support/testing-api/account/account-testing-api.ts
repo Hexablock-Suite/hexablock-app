@@ -7,11 +7,14 @@ import {
 import type { Credentials } from '../../../../src/application/ports/credentials';
 import type { Session } from '../../../../src/application/ports/session';
 import type { GameId } from '../../../../src/domain/shared/game-id';
+import { FailureCode, UseCaseError } from '../../../../src/application/result';
 import { AccountGatewayDouble } from '../../doubles/account-gateway-double';
 import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
+import { ProgressGatewayDouble } from '../../doubles/progress-gateway-double';
 import { SessionStoreDouble } from '../../doubles/session-store-double';
 import { TestingApi } from '../testing-api';
 import { accountUseCasesOver, type AccountAction } from '../wiring/account-wiring';
+import { syncProgressOver } from '../wiring/progress-wiring';
 
 // The Testing API of `Login` and `Register` over doubles of the backend and of the session store
 // (issues #45 and #495). The merge of the progress runs the real `LocalProgressRepository`.
@@ -22,6 +25,7 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
   private readonly progress = new LocalProgressRepository(this.store, this.sessions);
   private mergedGames: readonly GameId[] | undefined;
   private thrown: unknown;
+  private laterSync: boolean | undefined;
 
   constructor(private readonly action: AccountAction = 'Login') {
     super();
@@ -55,6 +59,16 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
     return this.arrange(() => this.store.failWrites());
   }
 
+  // Each later write of the progress of the account of `session` for `gameId` rejects (#473).
+  givenAFullDiskForTheProgressOf(session: Session, gameId: GameId): this {
+    return this.arrange(() => this.store.failWrites(undefined, progressKeyOf(gameId, session)));
+  }
+
+  // The writes of the device storage work again (#473).
+  givenTheDiskWorksAgain(): this {
+    return this.arrange(() => this.store.allowWrites());
+  }
+
   // At sign-in, the progress with no account of each game of `gameIds` merges into the account.
   givenAMergeAtSignIn(...gameIds: GameId[]): this {
     this.mergedGames = gameIds;
@@ -68,6 +82,35 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
         : { anonymous: this.progress, gameIds: this.mergedGames };
     const useCase = accountUseCasesOver(this.backend, this.sessions, merge)[this.action];
     return this.act(() => useCase.execute(credentials));
+  }
+
+  // The sync that follows a sign-in, as `SyncProgress` of the root runs it for `gameId` (#473).
+  async whenTheNextSyncRuns(gameId: GameId): Promise<this> {
+    await this.arranged();
+    const sync = syncProgressOver({
+      sessions: this.sessions,
+      progress: this.progress,
+      gateway: new ProgressGatewayDouble(),
+    });
+    this.laterSync = (await sync.execute({ gameId })).ok;
+    return this;
+  }
+
+  thenTheNextSyncSucceeds(): this {
+    expect(this.laterSync).toBe(true);
+    return this;
+  }
+
+  // One `save-failed` error for each failed merge, and none when `count` is 0 (#473).
+  thenTheFailedMergesAre(count: number): this {
+    const failed = this.value().failedDeliveries;
+    expect(failed ?? []).toHaveLength(count);
+    for (const error of failed ?? []) {
+      expect(error).toBeInstanceOf(UseCaseError);
+      expect(error.code).toBe(FailureCode.saveFailed);
+    }
+    expect(failed === undefined || Object.isFrozen(failed)).toBe(true);
+    return this;
   }
 
   thenItGivesTheSession(session: Session): this {
