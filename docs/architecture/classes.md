@@ -38,7 +38,7 @@ The five class views of the use case flows draw 12 to 24 classes, because a flow
 
 [`classes.drawio`](classes.drawio) holds the whole class model in one draw.io file, with 6 pages. Open it in draw.io or diagrams.net.
 
-- Page 1, `All classes`, holds every class, interface and type of the model once, by layer: layer 4 at the top and layer 1 at the bottom, so every dependency points down.
+- Page 1, `All classes`, holds every class, interface and type of the model once, as of the commit in its title, by layer: layer 4 at the top and layer 1 at the bottom, so every dependency points down.
 - Pages 2 to 6, `Engine`, `Variants`, `Use cases`, `Adapters` and `Infrastructure`, hold one part each. A part page shows the types of its part in full. A grey box with the name only is a type of another part that one of its lines touches, and its eyebrow names the page that details it.
 - A solid box is a type that existed in the code at the commit of the last generation. The title of each page names that commit. A dashed box with `«planned»` is design from the views of this page that the code does not have yet. It keeps the `«Sprint N»` of its view when the view gives one.
 - A function component is code too (#392, option A). The generator reads `app/` and `src/`: the default export of each route of `app/`, such as `GameScreen`, and each exported function component of a `.tsx` file of `src/`, such as `BoardView`, is a code type of kind `component`. [`classes.config.json`](classes.config.json) places `app/` in layer 4, part `Adapters`, next to `src/infrastructure/`. A component box carries `«component»`, its name and its props as attributes. The generator follows a use into a top-level function of the same file, such as `wonCountOf()` for `LevelsWon` → `LevelStatus`.
@@ -67,7 +67,7 @@ The file is generated from the code at that commit plus the views of this page, 
 
 A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of the tool to write the order into `classes.layout.json`, and generate the file again. Commit `classes.drawio` and `classes.layout.json` together. Any other hand edit is lost at the next generation: a pixel position, a line route, a text or a style.
 
-[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
+[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows, `effc1b8` of 2026-12-04 at the time of #700, and the image lacks the types that the code gained after that commit. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
 
 ## How to read it
 
