@@ -1,9 +1,10 @@
 import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { GestureDetector, PointerType, usePanGesture } from 'react-native-gesture-handler';
 
 import type { ScreenPoint } from '../../adapters/board/board-layout';
 import type { BoardPreview, BoardTarget, MeasuredBoard } from '../board/board-view';
+import { useReducedMotion } from '../reduced-motion';
 import { ScreenServicesContext } from './screen-services';
 
 // A drag starts after the pointer moves this length, so a shorter move stays a press (#291,
@@ -317,21 +318,3 @@ const styles = StyleSheet.create({
     opacity: 0,
   },
 });
-
-// Whether the reduced motion of the system is on. It reads React Native, not Reanimated, so the
-// controls of the composition root load no animation library.
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((on) => {
-      if (live) setReduced(on);
-    });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
-    return () => {
-      live = false;
-      subscription.remove();
-    };
-  }, []);
-  return reduced;
-}
