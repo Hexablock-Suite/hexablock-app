@@ -89,7 +89,11 @@ import type { ProgressRepository } from '../application/ports/progress-repositor
 import type { Session } from '../application/ports/session';
 import { RedoMove, type RedoMoveRequest } from '../application/game/redo-move';
 import { Register } from '../application/account/register';
-import { SaveProgress, type SavedProgress } from '../application/progress/save-progress';
+import {
+  SaveOwnedProgress,
+  SaveProgress,
+  type SavedProgress,
+} from '../application/progress/save-progress';
 import type { SessionStore } from '../application/ports/session-store';
 import { SyncProgress, type SyncProgressRequest } from '../application/progress/sync-progress';
 import {
@@ -629,6 +633,7 @@ export class CompositionRoot implements ScreenServices {
           : { loadProgress: this.progressLoad, gameId },
         readPlayTime,
         previewMove,
+        this.account?.loadAccount,
       ),
       result,
       renderer: screen.renderer,
@@ -868,17 +873,19 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
           saved.codec,
         );
   const games = local ?? new InMemoryGameRepository<unknown, unknown, unknown, TState>();
-  const saveProgress =
-    lock.progress === undefined
-      ? undefined
-      : decorate(new SaveProgress(lock.progress, games, lock.gameId), 'SaveProgress');
+  const plainSave =
+    lock.progress === undefined ? undefined : new SaveProgress(lock.progress, games, lock.gameId);
+  const saveProgress = plainSave === undefined ? undefined : decorate(plainSave, 'SaveProgress');
   // The one home of «only a game with no levels has a pending score» (#529): the registry entry
   // of the game says whether it has levels.
   let savedGame: SavedGameKeeper | undefined;
-  if (local !== undefined && lock.progress !== undefined && saveProgress !== undefined) {
+  if (local !== undefined && lock.progress !== undefined && plainSave !== undefined) {
+    // The save of a left score takes the owner of its record (#619), and the log names it as
+    // `SaveProgress` too.
+    const saveLeftScore = decorate(new SaveOwnedProgress(plainSave), 'SaveProgress');
     savedGame = saved?.hasLevels
       ? new SavedLevelGame(local, lock.progress)
-      : new SavedGameScore(local, lock.progress, saveProgress, lock.gameId, saved?.syncProgress);
+      : new SavedGameScore(local, lock.progress, saveLeftScore, lock.gameId, saved?.syncProgress);
   }
   return {
     ...(saved === undefined || local === undefined || savedGame === undefined

@@ -7,7 +7,7 @@ import type { SavedGame, SavedGameTurn } from '../ports/saved-game';
 import { pendingSyncOf } from '../progress/pending-sync';
 import type { SyncProgressRequest } from '../progress/sync-progress';
 import { caughtError, FailureCode, Result } from '../result';
-import type { SavedProgress } from '../progress/save-progress';
+import type { OwnedResult, SavedProgress } from '../progress/save-progress';
 import type { UseCase } from '../use-case';
 import {
   removeAfterSave,
@@ -26,11 +26,13 @@ import {
 // writes of a record keep the order of the actions, and the owner is read inside the turn.
 // A record that the running game did not write or continue holds the score of a left game.
 // No step removes it or writes over it before `SaveProgress` saves that score in the progress.
+// A step reads the owner once and gives it to every call, `SaveProgress` too, so the record that
+// it picks and the progress that gets its score belong to one owner (#619).
 export class SavedGameScore implements SavedGameKeeper {
   constructor(
     private readonly savedGame: SavedGame,
     private readonly progress: Pick<ProgressRepository, 'owner'>,
-    private readonly saveProgress: UseCase<GameResult, SavedProgress>,
+    private readonly saveProgress: UseCase<OwnedResult, SavedProgress>,
     private readonly gameId: GameId,
     private readonly syncProgress?: UseCase<SyncProgressRequest, void>,
   ) {}
@@ -84,9 +86,10 @@ export class SavedGameScore implements SavedGameKeeper {
   ): Promise<Result<SavedGameNotes>> {
     const score = await turn.leftScore(owner);
     if (score === undefined) return Result.success({});
-    const saved = await this.saveProgress.execute(
-      GameResult.endless({ gameId: this.gameId, score }),
-    );
+    const saved = await this.saveProgress.execute({
+      owner,
+      result: GameResult.endless({ gameId: this.gameId, score }),
+    });
     if (!saved.ok) return Result.failure(saved.error);
     const sync =
       this.syncProgress === undefined

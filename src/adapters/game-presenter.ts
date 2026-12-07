@@ -15,6 +15,7 @@ import type { ProgressSummary } from '../application/progress/progress-summary';
 import { FailureCode, type Result, type UseCaseError } from '../application/result';
 import type { StartGameRequest } from '../application/game/start-game';
 import type { UndoMoveRequest } from '../application/game/undo-move';
+import type { Session } from '../application/ports/session';
 import type { UseCase } from '../application/use-case';
 import type { LevelId } from '../domain/progress/level-id';
 import type { ElapsedTime } from '../domain/shared/elapsed-time';
@@ -90,7 +91,8 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // The points of the last accepted move, from `MoveResult.points` (#294), for the floating «+N».
   // It exists only when the move scored. Any other answer clears it.
   readonly points?: number;
-  // The text of the last failure of a use case. A later success clears it.
+  // The text of the last failure of a use case. A later success clears it. A success of an action
+  // that the player started before that failure keeps it (#619): the failure came last.
   readonly error?: string;
   // The animation of the last answer of a use case (#293): a new turn with the steps that the state
   // mapper gives from the events of the move, or one shake after a rejected move. Any other answer
@@ -98,7 +100,8 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   readonly animation?: BoardAnimation<TCoord>;
   // The request to sign in again, with its text and the label of its button (#529, SYN-07).
   // It exists when the sync of a left score answers `session-expired`: the backend refused the
-  // token. It stays until the screen closes, because the session is gone until the player signs in.
+  // token. It stays until a player signs in again, and the next answer of a use case then takes it
+  // away (#619), because the session is gone until then.
   readonly signIn?: { readonly text: string; readonly label: string };
   // The variant data for the screen. It exists after the first answer of `StartGame`.
   readonly payload?: TPayloadView;
@@ -259,6 +262,11 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   private animationTurn = 0;
   // The saved record of the game, after a read that succeeded (#678).
   private record: Score | undefined;
+  // The number of the last action that the player started, and of the action whose failure the
+  // view model shows (#619). An answer takes the number of its action, so an older action that
+  // answers late keeps the failure of a later one that answered first.
+  private actions = 0;
+  private failedAction = 0;
 
   constructor(
     private readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>,
@@ -274,6 +282,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     private readonly bestScore?: BestScoreSource,
     private readonly playTime?: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>,
     private readonly previewMove?: UseCase<PreviewMoveRequest<TMove>, boolean>,
+    private readonly account?: UseCase<void, Session | undefined>,
   ) {
     this.model = {
       ...this.labels(),
@@ -322,7 +331,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     if (!result.ok) return this.onStart(this.openedLevel);
     await this.readRecord();
     this.playing = true;
-    this.present(result);
+    await this.present(result);
   }
 
   // The player answers the question with «new game». With no open question, it does nothing.
@@ -344,7 +353,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   async onStart(levelId?: LevelId): Promise<void> {
     const result = await this.startGame.execute(requestOf(levelId));
     if (result.ok) await this.readRecord();
-    this.present(result);
+    await this.present(result);
     if (!result.ok) return;
     this.playing = true;
     // The call comes right after the view, so it takes its turn before any move of the player.
@@ -358,9 +367,10 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // is looked for, asked about or continued (SAV-16, #620).
   async onMove(intent: TIntent): Promise<void> {
     if (!this.canAct()) return;
+    const action = this.startAction();
     const result = await this.applyMove.execute({ move: this.moves.toMove(intent) });
     if (result.ok) await this.readRecord();
-    this.present(result);
+    await this.present(result, action);
     if (!result.ok) return;
     if (!result.value.outcome.equals(Outcome.playing)) await this.ended?.onFinish(result.value);
     await this.sync(result.value.sync);
@@ -379,13 +389,15 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // Takes back the last move through `UndoMove` (#178).
   async onUndo(): Promise<void> {
     if (!this.canAct()) return;
-    await this.presentAndSync(await this.undoMove.execute({}));
+    const action = this.startAction();
+    await this.presentAndSync(await this.undoMove.execute({}), action);
   }
 
   // Plays the last undone move again through `RedoMove` (#178).
   async onRedo(): Promise<void> {
     if (!this.canAct()) return;
-    await this.presentAndSync(await this.redoMove.execute({}));
+    const action = this.startAction();
+    await this.presentAndSync(await this.redoMove.execute({}), action);
   }
 
   // Pauses the game through `PauseGame` and opens the pause sign (#295). It does nothing with no
@@ -492,9 +504,12 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 
   // Shows `result` and then runs the pending sync of a left score that the action saved (#529).
-  private async presentAndSync(result: Result<MoveResult<TCell, TCoord, TView>>): Promise<void> {
+  private async presentAndSync(
+    result: Result<MoveResult<TCell, TCoord, TView>>,
+    action: number,
+  ): Promise<void> {
     if (result.ok) await this.readRecord();
-    this.present(result);
+    await this.present(result, action);
     if (result.ok) await this.sync(result.value.sync);
   }
 
@@ -510,12 +525,52 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     this.view?.show(this.model);
   }
 
-  private present(result: Result<MoveResult<TCell, TCoord, TView>>): void {
-    this.model = result.ok
-      ? { ...this.modelOf(result.value), ...this.signInOf(this.model) }
-      : { ...this.model, error: this.errorText(result.error) };
+  // Shows `result`, the answer of the action number `action`. An answer that follows no action of
+  // the player, as the answer of a start, takes a new number: it is the last action.
+  private async present(
+    result: Result<MoveResult<TCell, TCoord, TView>>,
+    action: number = this.startAction(),
+  ): Promise<void> {
+    await this.forgetSignInOfASignedInPlayer();
+    if (result.ok) {
+      this.model = {
+        ...this.modelOf(result.value),
+        ...this.signInOf(this.model),
+        ...this.errorOfALaterAction(action),
+      };
+    } else {
+      this.model = { ...this.model, error: this.errorText(result.error) };
+      this.failedAction = action;
+    }
     this.model = { ...this.model, animation: this.nextAnimation(result) };
     this.view?.show(this.model);
+  }
+
+  // The number of a new action of the player.
+  private startAction(): number {
+    this.actions += 1;
+    return this.actions;
+  }
+
+  // The error that the view model shows, when a later action than `action` failed (#619). The slide
+  // that waits for the write of its record answers after a rejected input that answers at once, and
+  // its success must not erase that error.
+  private errorOfALaterAction(
+    action: number,
+  ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'error'> {
+    const { error } = this.model;
+    return error !== undefined && this.failedAction > action ? { error } : {};
+  }
+
+  // Takes the request to sign in away when a player is signed in again (#619). The player pressed
+  // its button, signed in on the account screen and came back to this screen. A presenter with no
+  // account use case, or a session that cannot be read, keeps the request.
+  private async forgetSignInOfASignedInPlayer(): Promise<void> {
+    if (this.model.signIn === undefined || this.account === undefined) return;
+    const kept = await this.account.execute();
+    if (!kept.ok || kept.value === undefined) return;
+    const { signIn: _signedIn, ...model } = this.model;
+    this.model = model;
   }
 
   // Takes the next animation turn and gives the animation of `result` in it (#293). Only the answer

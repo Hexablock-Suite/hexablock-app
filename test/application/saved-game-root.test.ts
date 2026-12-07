@@ -129,6 +129,34 @@ describe('the game presenter and a left game', () => {
     await api.whenTheNetworkDropsTheHeldSync();
   });
 
+  // Issue #619: the request to sign in goes away when the player signed in again.
+  it('should_stop_asking_the_player_to_sign_in_when_the_player_signed_in_and_the_screen_shows_the_next_answer', async () => {
+    const api = new ContinueSavedGameTestingApi()
+      .givenASignedInPlayer()
+      .givenTheSavedGameTextOfAda(continuableSavedGameTextOf(900))
+      .givenTheStoreRefusesTheWritesOf('progress:')
+      .givenTheBackendRefusesTheToken();
+    await api.whenTheGameScreenOpens();
+    await api.whenThePlayerChoosesANewGameOnTheScreen();
+    await api.givenTheStoreAcceptsTheWritesAgain().whenTheScreenSlides();
+    api.thenTheScreenAsksToSignIn();
+
+    await api.givenTheBackendAcceptsTheToken().whenThePlayerSignsIn();
+    await api.whenTheScreenSlides();
+
+    api.thenTheScreenDoesNotAskToSignIn();
+  });
+
+  // Issue #619: a slide waits for the write of its record, and a rejected input answers at once.
+  it('should_keep_the_error_of_a_later_input_when_an_earlier_slide_answers_after_it', async () => {
+    const api = new SavedGameTestingApi();
+    await api.whenTheGameScreenOpens();
+
+    await api.whenARedoFindsNothingWhileTheWriteOfASlideIsSlow();
+
+    api.thenTheScreenShowsTheError('play.error.nothing-to-redo');
+  });
+
   it('should_sync_when_a_later_move_of_the_screen_records_the_left_score', async () => {
     const api = new SavedGameTestingApi()
       .givenASignedInPlayer()
