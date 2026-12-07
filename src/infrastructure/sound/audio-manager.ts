@@ -3,7 +3,7 @@ import type { GameEventListener } from '../../adapters/game-event-listener';
 import { GameEnded, type GameEvent } from '../../domain/engine/events/game-events';
 import type { AnimationStep } from '../../adapters/state-mapper';
 import { lengthOf, startsOf } from '../board/move-timing';
-import { type ReducedMotion, SystemReducedMotion } from './reduced-motion';
+import { type ReducedMotion, SystemReducedMotion } from '../reduced-motion';
 import type { SoundEffect, SoundPlayer } from './sound-player';
 
 // Runs `run` after `ms` milliseconds and gives the function that cancels it.
@@ -34,7 +34,8 @@ function timeout(ms: number, run: () => void): () => void {
 // answer. It then plays when the last motion of the move ends, as the result sign shows then.
 // `tap()` plays the press of a button, and `invalid()` a move that the game refuses (#294): a drop
 // on a red place and the sign of a rejected move. Both play under the same mute.
-// With the reduced-motion setting of the system on, every effect plays at once.
+// With the reduced-motion setting of the system on, every effect plays at once. The reader of
+// that setting is `SystemReducedMotion` of `reduced-motion.ts`, which the scenes and the drag use too.
 export class AudioManager implements SoundSwitch, GameEventListener {
   private muted = true;
   // The effect of the end of the game, from `GameEnded`, until the steps of its answer come.
