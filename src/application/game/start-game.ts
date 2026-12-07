@@ -42,8 +42,9 @@ const NO_LEVEL = 'The game has no level with this id.';
 // with their status, as `ListLevels` does (LVL-04, issue #524).
 // A completed level and an open level start. A locked level gives a `level-locked` failure.
 // With no progress repository, or with no saved progress, only the first level is open.
-// A level id that the list does not hold, a port that throws or a factory that throws gives
-// a `start-failed` failure. A failed start keeps the old game of the repository.
+// A level id that the list of the game does not hold gives a `level-not-found` failure (#706).
+// A port that throws or a factory that throws gives a `start-failed` failure.
+// A failed start keeps the old game of the repository.
 export class StartGame<
   TCell,
   TCoord,
@@ -72,7 +73,9 @@ export class StartGame<
           return Result.failure(new UseCaseError(FailureCode.levelLocked, LOCKED));
         }
         level = levels.find((listed) => listed.levelId().equals(levelId));
-        if (level === undefined) throw new RangeError(NO_LEVEL, { cause: levelId });
+        if (level === undefined) {
+          return Result.failure(new UseCaseError(FailureCode.levelNotFound, NO_LEVEL, levelId));
+        }
       }
       const factory = this.factories.factoryFor(level);
       const engine = factory.createGame(this.random.next());

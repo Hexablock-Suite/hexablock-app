@@ -65,6 +65,8 @@ export const en = {
   'play.error.nothing-to-undo': 'There is no move to undo',
   'play.error.nothing-to-redo': 'There is no move to redo',
   'play.error.level-locked': 'That level is locked. Win the level before it to open it.',
+  'play.error.level-not-found':
+    'That level does not exist. Go back to the map and pick another one.',
   'play.saved.question': 'Continue your saved game?',
   'play.saved.continue': 'Continue',
   'play.saved.new-game': 'New game',

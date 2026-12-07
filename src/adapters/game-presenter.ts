@@ -148,9 +148,10 @@ const OUTCOME_TEXTS: readonly (readonly [Outcome, TextKey])[] = [
 
 // The text of each failure code (issue #322, classes.md decision 62). The table is a `Record`
 // over the closed set of codes, so a new code with no text fails the type check.
-// Four failures have their own text. Every other failure shows the general text `play.error`.
+// Five failures have their own text. Every other failure shows the general text `play.error`.
 // A quick second tap on undo or redo can find no move left (#178): its text says so.
 // A link can name a locked level, and `StartGame` refuses it (#397): its text says why.
+// A link can also name a level that the list of the game does not hold (#706): its text says so.
 const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'start-failed': 'play.error',
   'no-running-game': 'play.error',
@@ -169,6 +170,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'read-failed': 'play.error',
   'list-failed': 'play.error',
   'level-locked': 'play.error.level-locked',
+  'level-not-found': 'play.error.level-not-found',
   'username-taken': 'play.error',
   'wrong-credentials': 'play.error',
   'invalid-credentials': 'play.error',

@@ -253,6 +253,13 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this;
   }
 
+  thenTheScreenShowsTheMissingLevel(): this {
+    expect(this.opened().presenter.viewModel().error).toBe(
+      textCatalog.es['play.error.level-not-found'],
+    );
+    return this;
+  }
+
   thenASavedGameIsFound(found: boolean): this {
     expect(this.value()).toEqual({ saved: found });
     return this;

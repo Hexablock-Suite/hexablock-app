@@ -468,6 +468,14 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
     },
   );
 
+  it('should_show_the_text_of_a_missing_level_when_start_game_answers_level_not_found', async () => {
+    const { api } = await fitWithAHistory();
+
+    await api.whenTheScreenOfTheLevelOpens('fit-99');
+
+    api.thenTheScreenShowsTheMissingLevel();
+  });
+
   it('should_play_nothing_when_a_move_arrives_on_a_screen_whose_start_is_refused', async () => {
     const { api, record } = await fitWithAHistory();
     await api.whenTheScreenOfTheLevelOpens('fit-02');
