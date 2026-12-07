@@ -2409,7 +2409,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ResultPresenter.onFinish(response: MoveResult)` takes the place of the planned `onFinish(result: GameResult)`.
     Since #518 the presenter only shows the answer of the use case `FinishGame` of `src/application/game/finish-game.ts`. It calls it through the `UseCase` port with the response as the request.
     `FinishGame` builds the `GameResult` from the value objects of the response, so layer 4 builds no domain object, and layer 3 decides nothing about what is saved.
-    The kind of the game comes from the game: the root gives `FinishGame` the `hasLevels` of the registry entry of the game, so no reader tells the two kinds apart by two missing fields of the response.
+    The kind of the game comes from the game: the root reads the `hasLevels` of the registry entry of the game and gives `FinishGame` its `GameEnd`, so no reader tells the two kinds apart by two missing fields of the response.
+    Since #704 `FinishGame` holds no flag. `GameEnd` is an interface of `finish-game.ts` with `resultOf()`, `highScore()`, `choiceOf()` and `showsRecordRibbon()`. `EndlessGameEnd` holds the steps of a game with no levels, and `LevelGameEnd` those of a game with levels, as `SavedGameScore` and `SavedLevelGame` do for the saved game. A game with levels and a high score at the same time adds one class of `GameEnd` and its line in the root, and `FinishGame` stays.
     It saves a won level and every end of a game with no levels (SAV-03, SAV-04).
     A lost level saves nothing: a saved level result completes the level and opens the next one (S3-12).
     A level counts its stars with its own star rule, and the player plays one copy of the level, so the save counts the stars with that copy (STA-06, #523).
@@ -2465,6 +2466,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A root with no local store throws a `RangeError` from `saveProgress()`, as `loadProgress()` throws one, and `FinishGame` answers the failure `save-failed`.
     After a won level, `FinishGame` asks `ListLevels` for the levels of its game on its figure and offers the level after the won level when that level exists and is not locked, so it holds no copy of the rule of `LevelStatus.ofFigure()` (#326, #524, RES-01).
     After a lost level it offers a retry of the same level, and after each end of a game with no levels it offers a new start (RES-02).
+    `FinishedGame.recordRibbon` says that the sign shows a new record as the ribbon «¡Nuevo récord!»: only `EndlessGameEnd` asks for it, so `ResultPresenter` infers no kind of game from a missing `stars` (#704).
     Its answer `FinishedGame` holds that choice, the failure of a failed save or of a failed list, and the pending sync of the game (decision 66). Since #679 it also holds the `stars` that a won level keeps and the `highScore` of a game with no levels, and since #294 `newRecord` for a result that the progress keeps as a record.
     A failed save or list is a part of a successful answer, because the result of the game stays valid (decision 29).
     The presenter maps the failure codes with its own `Record<FailureCode, TextKey>` (decision 62).

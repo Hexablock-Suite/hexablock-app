@@ -49,6 +49,11 @@ export interface ResultView {
   show(model: ResultViewModel | undefined): void;
 }
 
+// The check that a `switch` over a union handles every kind: a kind with no `case` does not type-check.
+function unhandled(choice: never): never {
+  throw new RangeError(`The presenter does not handle the choice ${JSON.stringify(choice)}.`);
+}
+
 // The text of each failure code (issue #322, classes.md decision 62). The table is a `Record`
 // over the closed set of codes, so a new code with no text fails the type check.
 // A failed save has its own text. Every other failure shows the general text `result.error`.
@@ -98,9 +103,10 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // - A failure of the save or of the list adds its text. The result stays on the screen.
 // - The stars of a won level and the high score of a game with no levels come from the answer
 //   (#679): the sign shows them as they are and counts no star and compares no score.
-// - The new record of the answer (#294) turns the ribbon of a game with no levels into
-//   «¡Nuevo récord!». A won level shows its stars, so its new record adds no ribbon. A victory and
-//   a new record both celebrate with confetti.
+// - The record ribbon of the answer (#294, #704) turns the ribbon of a game with no levels into
+//   «¡Nuevo récord!». `FinishGame` says when the sign shows it, so the presenter never infers the
+//   kind of the game from a missing `stars`. A won level shows its stars, so its new record adds no
+//   ribbon. A victory and a new record both celebrate with confetti.
 // - It shows the result first, so no screen waits for the network (#46). Then it runs the pending
 //   sync of the answer. A sync that answers `session-expired` adds the request to sign in again.
 //   A result that the player closed before the sync ends stays closed.
@@ -158,8 +164,8 @@ export class ResultPresenter {
 
   // The stars and the ribbon of the sign of `finished` (#679).
   private signOf(finished: FinishedGame): Pick<ResultViewModel, 'stars' | 'starsLabel' | 'best'> {
-    const { stars, highScore, newRecord } = finished;
-    const record = newRecord === true && stars === undefined;
+    const { stars, highScore, recordRibbon } = finished;
+    const record = recordRibbon === true;
     return {
       ...(stars === undefined
         ? {}
@@ -195,12 +201,14 @@ export class ResultPresenter {
     this.view?.show(model);
   }
 
-  // The buttons of the choice of `FinishGame`.
+  // The buttons of the choice of `FinishGame`. `undefined` is no choice: the player can only go back
+  // to the map. A new kind of choice fails the type check here until the presenter handles it.
   private choiceOf(
     victory: boolean,
     choice: NextChoice | undefined,
   ): Pick<ResultViewModel, 'next' | 'newGame' | 'retry'> {
-    switch (choice?.kind) {
+    if (choice === undefined) return {};
+    switch (choice.kind) {
       case 'next-level':
         return {
           next: { label: this.texts['result.next-level'], levelId: valueOf(choice.levelId) },
@@ -212,7 +220,7 @@ export class ResultPresenter {
           ? { newGame: this.texts['result.new-game'] }
           : { retry: this.texts['result.retry'] };
       default:
-        return {};
+        return unhandled(choice);
     }
   }
 }

@@ -1,4 +1,6 @@
+import { EndlessGameEnd } from '../../../../src/application/game/endless-game-end';
 import { FinishGame, type PlayedGame } from '../../../../src/application/game/finish-game';
+import { LevelGameEnd } from '../../../../src/application/game/level-game-end';
 import type { AnonymousProgress } from '../../../../src/application/ports/anonymous-progress';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import type { ProgressGateway } from '../../../../src/application/ports/progress-gateway';
@@ -20,6 +22,7 @@ import {
 
 export interface FinishGameParts {
   readonly game: PlayedGame;
+  readonly hasLevels: boolean;
   readonly levels: LevelRepository;
   readonly progress: ProgressRepository & AnonymousProgress;
   readonly sessions: SessionStore;
@@ -29,12 +32,12 @@ export interface FinishGameParts {
   readonly endlessModel: () => IProgressModel;
 }
 
-// `FinishGame` as the composition root builds it: its `SaveProgress` takes the progress model of
-// the level of the result, and `SyncProgress` has its `SessionAspect`. A case ends a game with no
+// `FinishGame` as the composition root builds it: its `GameEnd` is the one of the kind of the game,
+// its `SaveProgress` takes the progress model of the level of the result, and `SyncProgress` has its `SessionAspect`. A case ends a game with no
 // start, so the played copy of a result comes from the level repository. It also gives the reads
 // of the same progress.
 export function finishGameOver(parts: FinishGameParts) {
-  const { game, levels, progress, sessions, gateway } = parts;
+  const { game, hasLevels, levels, progress, sessions, gateway } = parts;
   const listLevels = listLevelsOver(levels, progress);
   const modelOf = async (levelId: LevelId | undefined) => {
     if (levelId === undefined) return parts.endlessModel();
@@ -49,11 +52,10 @@ export function finishGameOver(parts: FinishGameParts) {
   const loadProgress = loadProgressOver(progress);
   const finishGame = new FinishGame(
     game,
+    hasLevels ? new LevelGameEnd(game.gameId) : new EndlessGameEnd(game.gameId, loadProgress),
     saveProgress,
     listLevels,
     wrappedSyncProgressOver({ sessions, progress, gateway }),
-    undefined,
-    loadProgress,
   );
   return { finishGame, listLevels, loadProgress };
 }
