@@ -8,6 +8,7 @@ import type { LeaderboardPresenter } from '../../adapters/leaderboard-presenter'
 import type { LevelSelectorPresenter } from '../../adapters/level-selector-presenter';
 import type { ResultPresenter } from '../../adapters/result-presenter';
 import type { BoardLayout, CellShape } from '../../adapters/board/board-layout';
+import type { AnimationStep } from '../../adapters/state-mapper';
 import type { Texts } from '../../adapters/texts/text-catalog';
 import type { LevelId } from '../../domain/progress/level-id';
 import type { GameId } from '../../domain/shared/game-id';
@@ -74,6 +75,10 @@ export interface ScreenServices {
   // Drops the sounds of the last move that still wait for their step, through `AudioManager`
   // (#293). The game stage calls it when the player undoes or redoes a move.
   dropMoveSounds(): void;
+  // Plays the cue of each step of the animation of a new answer when its step starts, through
+  // `AudioManager`, under the same mute (#699). The state mapper of the game names each cue, so the
+  // screen only hands the steps over. The game stage calls it for each new animation turn.
+  playCues(steps: readonly AnimationStep<unknown>[]): void;
 }
 
 // The screen services of the app for the routes below the root layout.
