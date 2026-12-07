@@ -73,7 +73,7 @@ If Hexa Fill keeps levels on the backend, the backend adds a section for it in t
 
 In the defense the jury proposes «un nuevo tamaño de tablero, una política de puntuación distinta o una nueva forma de pieza» (§3.1). Each variation below names its real file. No variation edits a file of `src/domain/engine/`, of `src/application/` or of another variant (APP-NFR-06). A comment of an engine file is part of the engine too. View 2 of the [extensibility diagram](architecture/extensibility.md) draws the same places. A variation of Hexa Lines or Hexa Merge changes how a saved game replays, so it also raises the record version (#530):
 
-1. Raise `VERSION` in [`src/adapters/saved-game-record.ts`](../src/adapters/saved-game-record.ts), and write the new number in its comment, in [`src/adapters/README.md`](../src/adapters/README.md) and in the saved game decision of the [class diagram](architecture/classes.md).
+1. Raise `VERSION` in [`src/adapters/saved-game-record.ts`](../src/adapters/saved-game-record.ts), and write the new number in its comment, in [`src/adapters/README.md`](../src/adapters/README.md) and in the saved game decision of the [class diagram](architecture/classes.md). No gate reads those two texts, and `pnpm verify` passes with the old number there. So search both files for the old version number before the commit (the rehearsal of 2026-12-07 found it in two places of each).
 2. One `VERSION` serves the four variants. So write the new number in the four fixture records of `test/fixtures/saved-games/` and in `continuableSavedGameTextOf()` of `test/support/testing-api/saved-game/saved-game-testing-api.ts`. The case «an unknown version» of `test/application/continue-saved-game.test.ts` must hold a version that is not the current one, so give it a number above the new version: 5 when `VERSION` goes from 3 to 4.
 3. When the fixture record of the changed variant does not replay, write its actions, its score, its count of occupied spaces and its board again. No script writes a fixture. The rehearsal of 2026-12-04 replayed the actions of the record through the use cases with the draw of the record, and put an accepted move in the place of each refused one.
 
@@ -102,7 +102,31 @@ A shape is data of one figure. It cannot be written once for every figure: the s
 
 ## Check
 
-Before the defense, the team rehearses the [three jury variations](#the-three-jury-variations) of APP-NFR-06: a new board size, a new scoring policy and a new piece shape. Each one goes on its own branch. There `pnpm verify` passes, and the diff touches no file under `src/domain/engine/` or `src/application/` and no folder of another variant. The rehearsal adds no Hexa Fill: no branch follows the [steps of a fifth variant](#steps).
+Before the defense, the team rehearses the [three jury variations](#the-three-jury-variations) of APP-NFR-06: a new board size, a new scoring policy and a new piece shape. Each one goes on its own branch. There `pnpm verify` passes, and the diff touches no file under `src/domain/engine/` or `src/application/` and no folder of another variant. The rehearsal adds no Hexa Fill: no branch follows the [steps of a fifth variant](#steps). The saved records are most of the work. On 2026-12-07 they were 9 of the 14, 15 and 11 files of the three branches, and the count is the same for each of them: 9 files, because one `VERSION` serves the four variants and each variation raises it. A separate task can give each variant its own version, so that one change rewrites one fixture.
+
+### Rehearsal of 2026-12-07
+
+The base is `main` at `11b2bea7`, 114 commits after the base of the rehearsal of 2026-12-04. Each jury variation is one commit on its own branch, made in its own worktree from `origin/main`. The branches stay as evidence, and nobody merges them. For each branch, `git diff --name-only origin/main...<branch> -- src/domain/engine src/application` prints nothing, and no folder of another variant changes. The scoring policy branch adds a class to `src/domain/variants/hexa-merge/`, which is the folder of its own variant.
+
+The file columns count `git diff --name-only origin/main...<branch>` in three groups:
+
+- **Product files:** `src/` and the documents that the variation needs, apart from the saved records.
+- **Test files:** `test/`, apart from the saved records.
+- **Saved records:** the four fixtures of `test/fixtures/saved-games/` and `saved-game-testing-api.ts`, plus the four files that carry only the record version number: `src/adapters/saved-game-record.ts`, `src/adapters/README.md`, `docs/architecture/classes.md` and the case «an unknown version» of `continue-saved-game.test.ts`.
+
+| Variation          | Branch and commit                                 | Change                                                                                                                 | Product files | Test files | Saved records | Total | Minutes | `pnpm verify`                |
+| ------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------- | ---------- | ------------- | ----- | ------- | ---------------------------- |
+| New board size     | `rehearsal/2026-12-07-board-size`, `a2c2594e`     | Hexa Merge goes from `RegionSize.of(3)` to `RegionSize.of(4)`: 19 to 37 hexagons, 9 to 16 squares, 18 to 32 triangles. | 2             | 3          | 9             | 14    | 1       | 1040 tests passed, 1 skipped |
+| New scoring policy | `rehearsal/2026-12-07-scoring-policy`, `288fee2f` | In Hexa Merge, the slide that first makes the target tile scores a bonus of 1000 points.                               | 5             | 1          | 9             | 15    | 1       | 1043 tests passed, 1 skipped |
+| New piece shape    | `rehearsal/2026-12-07-piece-shape`, `5cac2a39`    | Hexa Lines on the hexagon draws one more shape, a hook of four cells.                                                  | 1             | 1          | 9             | 11    | 1       | 1041 tests passed, 1 skipped |
+
+Every branch raises the record version from 3 to 4. The minutes run from the `git cherry-pick` to the green `pnpm verify` of the branch, with the guide already read: the apply and the text edits took about 15 seconds, and each `pnpm verify` ran in under a minute. A person who reads the guide first and writes the change by hand needs more.
+
+All three commits of 2026-12-04 applied with `git cherry-pick` on this `main` (80627bb8, cffd24e1 and cf501f2e), with no conflict and no hand edit of the variation. Git merged `registered-games.ts`, `REQUIREMENTS.md`, `merge-business-rules.test.ts` and `saved-game-testing-api.ts` by itself. The four fixture records still replay, so the commits needed no new action list.
+
+One step of the guide did not hold. Step 1 asks to write the new version in `src/adapters/README.md` and in the saved game decision of `docs/architecture/classes.md`, and none of the three commits of 2026-12-04 did. `pnpm verify` passes with the old number there, so no gate shows the gap. The rehearsal commits of 2026-12-07 write version 4 in both texts: two places in `README.md` and two in `classes.md`. Step 1 now says to search both files for the old number before the commit.
+
+To repeat the rehearsal before the defense, cherry-pick the commit of each branch of this section on the `main` of that day, run `pnpm verify` and the `git diff --name-only` check above, and make by hand only what does not apply, with the reason.
 
 ### Rehearsal of 2026-12-04
 
