@@ -271,7 +271,8 @@ export function GameStage<TCellView>({
             },
             // The preview of a drag asks the rules through the presenter (#291). While the entry card
             // shows, no drag reaches the board, so the stage asks nothing.
-            preview: async (intent) => (entryCard.shown ? undefined : presenter.onPreview(intent)),
+            preview: async (intents) =>
+              entryCard.shown ? undefined : presenter.onPreview(intents),
             undo,
             redo,
             board: (onPressSpace, target, preview) => (

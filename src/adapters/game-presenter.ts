@@ -5,7 +5,7 @@ import type { FindSavedGameRequest, FoundSavedGame } from '../application/game/f
 import type { KeepSavedGameRequest, KeptSavedGame } from '../application/game/keep-saved-game';
 import type { MoveResult } from '../application/game/move-result';
 import type { PauseGameRequest } from '../application/game/pause-game';
-import type { PreviewMoveRequest } from '../application/game/preview-move';
+import type { MovePreview, PreviewMoveRequest } from '../application/game/preview-move';
 import type { ReadPlayTimeRequest } from '../application/game/read-play-time';
 import type { RedoMoveRequest } from '../application/game/redo-move';
 import type { ResumeGameRequest } from '../application/game/resume-game';
@@ -26,6 +26,9 @@ import { valueOf, type Delivers } from './delivered';
 import type { MoveMapper } from './move-mapper';
 import type { AnimationStep, BoardAnimation, StateMapper } from './state-mapper';
 import type { TextKey, Texts } from './texts/text-catalog';
+
+// The answer of `onPreview()`, for the screens of layer 4 (#715).
+export type { MovePreview };
 
 // The view model of the game screen (MVP, layers.md, issue #170). It is plain data that
 // the presenter builds again after each answer of a use case. It names no variant.
@@ -248,9 +251,10 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // `ApplyMove` answers, so the screen floats «+N» with no subtraction of scores, and `shake` when
 // the state mapper says that the message of the move shakes the screen. Layer 4 draws the effects.
 // A presenter with `previewMove` answers `onPreview()` while the player drags a piece (#291): the
-// move mapper builds the move of the intent, as for `onMove()`, and `PreviewMove` answers whether
-// the rules would accept it. The answer goes back to the caller and changes no view model, because
-// the drag lives only in the screen. So the screen colors the place and repeats no rule.
+// move mapper builds the move of each intent, as for `onMove()`, and `PreviewMove` answers which
+// of them the rules accept first (#715). The answer goes back to the caller and changes no view
+// model, because the drag lives only in the screen. So the screen colors the place and repeats no
+// rule, and it chooses no place by itself.
 // A view attaches to see each new view model. It sees the current one at once.
 export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
@@ -284,7 +288,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     private readonly pauseUseCases?: PauseUseCases,
     private readonly bestScore?: BestScoreSource,
     private readonly playTime?: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>,
-    private readonly previewMove?: UseCase<PreviewMoveRequest<TMove>, boolean>,
+    private readonly previewMove?: UseCase<PreviewMoveRequest<TMove>, MovePreview>,
     private readonly account?: UseCase<void, Session | undefined>,
   ) {
     this.model = {
@@ -379,13 +383,16 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     await this.sync(result.value.sync);
   }
 
-  // Whether the game would accept the move of `intent` now, through `PreviewMove` (#291). It plays
-  // nothing and shows no new view model. It answers `undefined` when it cannot tell: with no
-  // `previewMove`, before the screen shows a game of its own, while the pause sign is open, and
-  // after a failure of the use case, which the log keeps.
-  async onPreview(intent: TIntent): Promise<boolean | undefined> {
+  // Which of the moves of `intents` the game would accept first now, through `PreviewMove` (#291,
+  // #715): the position of that intent, or `undefined` in `accepted` for none. It plays nothing and
+  // shows no new view model. It answers `undefined` when it cannot tell: with no `previewMove`,
+  // before the screen shows a game of its own, while the pause sign is open, and after a failure of
+  // the use case, which the log keeps.
+  async onPreview(intents: readonly TIntent[]): Promise<MovePreview | undefined> {
     if (this.previewMove === undefined || !this.canAct()) return undefined;
-    const result = await this.previewMove.execute({ move: this.moves.toMove(intent) });
+    const result = await this.previewMove.execute({
+      moves: intents.map((intent) => this.moves.toMove(intent)),
+    });
     return result.ok ? result.value : undefined;
   }
 

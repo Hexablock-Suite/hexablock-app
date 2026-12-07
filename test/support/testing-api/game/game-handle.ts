@@ -1,4 +1,5 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
+import type { MovePreview } from '../../../../src/application/game/preview-move';
 import type { GameEventPublisher } from '../../../../src/application/ports/game-event-publisher';
 import type { Result } from '../../../../src/application/result';
 import type { BoardSnapshot, BoardState } from '../../../../src/domain/engine/board/board-state';
@@ -51,8 +52,8 @@ export function gameHandle<
     pause: (): Promise<Result<void>> => useCases.pauseGame.execute({}),
     resume: (): Promise<Result<void>> => useCases.resumeGame.execute({}),
     readPlayTime: (): Promise<Result<ElapsedTime | undefined>> => useCases.readPlayTime.execute({}),
-    preview: (move: unknown): Promise<Result<boolean>> =>
-      useCases.previewMove.execute({ move: move as TMove }),
+    preview: (moves: readonly unknown[]): Promise<Result<MovePreview>> =>
+      useCases.previewMove.execute({ moves: moves as readonly TMove[] }),
     firstMove: (): unknown => firstMoveOf(factory),
     current: (): unknown => games.current(),
     engine: () => games.running() as unknown as GameEngine<unknown, unknown, unknown, never>,

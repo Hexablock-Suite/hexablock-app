@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 
-import type { GameViewModel } from '../../adapters/game-presenter';
+import type { GameViewModel, MovePreview } from '../../adapters/game-presenter';
 import type { Texts } from '../../adapters/texts/text-catalog';
 import type { BoardLayout } from '../../adapters/board/board-layout';
 import type { BoardPreview, BoardTarget } from '../board/board-view';
@@ -16,9 +16,10 @@ export interface MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent> {
   // Plays the move of one intent through `GamePresenter.onMove()`. The intent is plain data,
   // and the move mapper of the game builds the domain move (#405).
   play(intent: TIntent): void;
-  // Whether the game would accept the move of one intent now, through `GamePresenter.onPreview()`
-  // and `PreviewMove` (#291). It plays nothing. `undefined` means that the screen cannot tell.
-  preview(intent: TIntent): Promise<boolean | undefined>;
+  // Which of the moves of some intents the game would accept first now, through
+  // `GamePresenter.onPreview()` and `PreviewMove` (#291, #715). It gives the position of that
+  // intent, or none. It plays nothing. `undefined` means that the screen cannot tell.
+  preview(intents: readonly TIntent[]): Promise<MovePreview | undefined>;
   // Takes back the last move through `GamePresenter.onUndo()` (APP-FR-08, issue #178).
   // The view model says whether the game has undo and whether a move can go back.
   undo(): void;

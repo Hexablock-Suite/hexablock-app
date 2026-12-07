@@ -158,7 +158,7 @@ describe('CompositionRoot decorate', () => {
     await pauseGame.execute({});
     await resumeGame.execute({});
     await readPlayTime.execute({});
-    await previewMove.execute({ move: undefined });
+    await previewMove.execute({ moves: [undefined] });
     await saveProgress().execute(wonFitLevel(fit01));
     await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex });
     await root.countStars().execute({ gameIds: [FIT], figure: TopologyId.hex });
