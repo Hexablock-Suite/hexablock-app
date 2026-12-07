@@ -1462,7 +1462,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     View 3.1 and the map of Part 3.
 38. **No `Range<T>` until a limit needs one, and `GoalCount` for the Sort goal.**
     The app has no `Range<T>` since #418 (option A, decided on 2026-11-26).
-    Every bound check of the app domain is one-sided, such as `isAtLeast()` and `isBelow()`, and `FitPlay.isWithin()` checks two upper limits: no limit has a minimum and a maximum.
+    Every comparison between two value objects in the app domain is one-sided, such as `isAtLeast()` and `isBelow()`, and `FitPlay.isWithin()` checks two upper limits: no limit between two value objects has a minimum and a maximum.
+    A value object that wraps one number checks both sides of that number in its own factory method, as `Chance.of()` does for a number from 0 to 1 (#702).
     Until #418 `Range<T extends Ordered<T>>` in `src/domain/engine/range.ts` was a closed interval `[min, max]` with `contains(value: T): boolean` and `equals()`, and only its tests built one.
     A class with no client is still read, tested and drawn, so #418 removed it with its tests.
     A future interval limit between two value objects uses `Range<T>` as hexablock-api does (`src/domain/shared/range.ts` there, APP-NFR-25): `T` implements `Ordered<T>`, so the range orders its bounds with `isBefore()` and no order is a number.
