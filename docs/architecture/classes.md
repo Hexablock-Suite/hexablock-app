@@ -2367,7 +2367,6 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The store stays optional.
     A root with no store throws a `RangeError` there, as for a board figure that the root does not offer (#323).
     `CompositionRootProvider` passes `SystemClock`, `ConsoleLogger` and `DeviceKeyValueStore`.
-    So `jest.setup.js`, the setup file of the projects `behavior` and `gates` of Jest, gives every test the official mock of AsyncStorage.
     Since #363 the counters that the four goals of the counters read are saved through `AchievementCounterRepository` (decision 57): the most lines at once and the highest tile as the best count of their game, and the Sort goals as the total of Hexa Sort.
     Since #364 the root gives its one `LocalAchievementCounterRepository` to `ListAchievements` too.
     View 3.6, views 4.3 and 4.4 and the maps of Parts 3 and 4.
