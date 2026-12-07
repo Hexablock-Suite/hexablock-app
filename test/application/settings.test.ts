@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { LocalSettingsStore } from '../../src/adapters/local-settings-store';
-import { Settings } from '../../src/application/ports/settings';
+import type { Settings } from '../../src/application/ports/settings';
 import type { Result } from '../../src/application/result';
 import { LoadSettings } from '../../src/application/settings/load-settings';
 import { UpdateSettings } from '../../src/application/settings/update-settings';
@@ -15,7 +15,6 @@ import { SoundSwitchDouble } from '../support/doubles/sound-switch-double';
 // in memory. The sound switch is the other boundary, so a double replaces it.
 
 const SPANISH_NOT_MUTED = { language: 'es', muted: false };
-const ENGLISH_MUTED = new Settings('en', true);
 
 // The two fields of the settings of a successful answer.
 function fieldsOf(result: Result<Settings>) {
@@ -47,11 +46,31 @@ class UnreadableStore extends InMemoryKeyValueStore {
   }
 }
 
+// A store that can be written but not read. `saved()` gives the text that it holds.
+class UnreadableStoreDouble extends KeyValueStoreDouble {
+  override get(): Promise<string | undefined> {
+    return Promise.reject(new Error('The storage is not available.'));
+  }
+}
+
+// A sound switch that throws on its first call and keeps each later value.
+class SoundSwitchThatThrowsOnce extends SoundSwitchDouble {
+  private thrown = false;
+
+  override setMuted(muted: boolean): void {
+    if (!this.thrown) {
+      this.thrown = true;
+      throw new Error('The sound is not available.');
+    }
+    super.setMuted(muted);
+  }
+}
+
 describe('Settings', () => {
   it('should_load_english_when_a_new_store_reads_what_update_settings_saved', async () => {
     const values = new InMemoryKeyValueStore();
 
-    await updateOver(values).execute(ENGLISH_MUTED);
+    await updateOver(values).execute({ language: 'en', muted: true });
 
     expect(await loadedFrom(values)).toEqual({ language: 'en', muted: true });
   });
@@ -59,14 +78,14 @@ describe('Settings', () => {
   it('should_call_set_muted_with_true_when_update_settings_saves_the_mute', async () => {
     const sound = new SoundSwitchDouble();
 
-    await updateOver(new InMemoryKeyValueStore(), sound).execute(Settings.initial.withMuted(true));
+    await updateOver(new InMemoryKeyValueStore(), sound).execute({ muted: true });
 
     expect(sound.received()).toEqual([true]);
   });
 
   it('should_load_muted_when_a_new_store_reads_the_saved_settings', async () => {
     const values = new InMemoryKeyValueStore();
-    await updateOver(values).execute(Settings.initial.withMuted(true));
+    await updateOver(values).execute({ muted: true });
     const sound = new SoundSwitchDouble();
 
     expect(await loadedFrom(values, sound)).toEqual({ language: 'es', muted: true });
@@ -77,9 +96,48 @@ describe('Settings', () => {
     const values = new InMemoryKeyValueStore();
     const updateSettings = updateOver(values);
 
-    await updateSettings.execute(ENGLISH_MUTED.withLanguage('es'));
+    await updateSettings.execute({ muted: true });
+    await updateSettings.execute({ language: 'es' });
 
     expect(await loadedFrom(values)).toEqual({ language: 'es', muted: true });
+  });
+
+  it('should_keep_the_muted_flag_when_a_language_choice_follows_before_the_first_save_ends', async () => {
+    const values = new InMemoryKeyValueStore();
+    const updateSettings = updateOver(values);
+
+    await Promise.all([
+      updateSettings.execute({ muted: true }),
+      updateSettings.execute({ language: 'en' }),
+    ]);
+
+    expect(await loadedFrom(values)).toEqual({ language: 'en', muted: true });
+  });
+
+  it('should_keep_the_language_when_a_sound_choice_follows_before_the_first_save_ends', async () => {
+    const values = new InMemoryKeyValueStore();
+    const updateSettings = updateOver(values);
+
+    await Promise.all([
+      updateSettings.execute({ language: 'en' }),
+      updateSettings.execute({ muted: true }),
+    ]);
+
+    expect(await loadedFrom(values)).toEqual({ language: 'en', muted: true });
+  });
+
+  it('should_answer_both_choices_when_two_choices_follow_before_the_first_save_ends', async () => {
+    const updateSettings = updateOver(new InMemoryKeyValueStore());
+
+    const [first, second] = await Promise.all([
+      updateSettings.execute({ muted: true }),
+      updateSettings.execute({ language: 'en' }),
+    ]);
+
+    expect([fieldsOf(first), fieldsOf(second)]).toEqual([
+      { language: 'es', muted: true },
+      { language: 'en', muted: true },
+    ]);
   });
 
   it('should_load_spanish_and_not_muted_when_nothing_is_saved', async () => {
@@ -106,13 +164,76 @@ describe('Settings', () => {
     }
   });
 
+  it('should_save_a_later_choice_when_the_sound_switch_threw_on_an_earlier_choice', async () => {
+    const values = new InMemoryKeyValueStore();
+    const sound = new SoundSwitchThatThrowsOnce();
+    const updateSettings = updateOver(values, sound);
+
+    const [first, second] = await Promise.all([
+      updateSettings.execute({ muted: true }),
+      updateSettings.execute({ language: 'en' }),
+    ]);
+
+    expect(first).toMatchObject({
+      ok: false,
+      error: { code: 'save-failed', message: 'The sound is not available.' },
+    });
+    expect(fieldsOf(second)).toEqual({ language: 'en', muted: true });
+    expect(await loadedFrom(values)).toEqual({ language: 'en', muted: true });
+    expect(sound.received()).toEqual([true]);
+  });
+
+  it('should_fail_with_save_failed_and_write_nothing_when_the_store_cannot_be_read', async () => {
+    const values = new UnreadableStoreDouble();
+    const stored = JSON.stringify({ version: 1, language: 'en', muted: true });
+    await values.set('settings', stored);
+    const sound = new SoundSwitchDouble();
+
+    const result = await updateOver(values, sound).execute({ muted: false });
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: 'save-failed', message: 'The storage is not available.' },
+    });
+    expect(values.saved('settings')).toBe(stored);
+    expect(sound.received()).toEqual([]);
+  });
+
+  it('should_replace_the_saved_text_with_the_choice_when_the_saved_text_is_not_valid', async () => {
+    const values = new InMemoryKeyValueStore();
+    await values.set('settings', 'not json');
+
+    const result = await updateOver(values).execute({ language: 'en' });
+
+    expect(fieldsOf(result)).toEqual({ language: 'en', muted: false });
+    expect(await loadedFrom(values)).toEqual({ language: 'en', muted: false });
+  });
+
+  it('should_replace_the_saved_text_with_the_choice_when_the_saved_version_is_unknown', async () => {
+    const values = new InMemoryKeyValueStore();
+    await values.set('settings', JSON.stringify({ version: 9, language: 'en', muted: true }));
+
+    const result = await updateOver(values).execute({ muted: false });
+
+    expect(fieldsOf(result)).toEqual({ language: 'es', muted: false });
+  });
+
+  it('should_apply_the_choice_on_spanish_and_not_muted_when_nothing_is_saved', async () => {
+    const values = new InMemoryKeyValueStore();
+
+    const result = await updateOver(values).execute({ language: 'en' });
+
+    expect(fieldsOf(result)).toEqual({ language: 'en', muted: false });
+    expect(await loadedFrom(values)).toEqual({ language: 'en', muted: false });
+  });
+
   it('should_fail_with_save_failed_when_the_store_cannot_be_written', async () => {
     const values = new KeyValueStoreDouble();
     values.failWrites();
 
     const sound = new SoundSwitchDouble();
 
-    const result = await updateOver(values, sound).execute(ENGLISH_MUTED);
+    const result = await updateOver(values, sound).execute({ language: 'en', muted: true });
 
     expect(result).toMatchObject({
       ok: false,

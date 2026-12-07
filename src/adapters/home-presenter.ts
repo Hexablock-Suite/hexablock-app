@@ -2,6 +2,7 @@ import type { CountStarsRequest, StarTotal } from '../application/levels/count-s
 import type { LevelList } from '../application/levels/level-summary';
 import type { ListLevelsRequest } from '../application/levels/list-levels';
 import { LANGUAGES, type Settings } from '../application/ports/settings';
+import type { UpdateSettingsRequest } from '../application/settings/update-settings';
 import type { LoadProgressRequest } from '../application/progress/load-progress';
 import type { ProgressSummary } from '../application/progress/progress-summary';
 import type { UseCase } from '../application/use-case';
@@ -39,7 +40,7 @@ export interface SoundControlModel {
 // What the controls of the settings need (#163, #50): the settings in use and `UpdateSettings`.
 export interface SettingsControl {
   readonly settings: Settings;
-  readonly updateSettings: UseCase<Settings, Settings>;
+  readonly updateSettings: UseCase<UpdateSettingsRequest, Settings>;
 }
 
 // The view model of the home screen (MVP, layers.md). It holds plain texts and flags only.
@@ -216,8 +217,8 @@ export class HomePresenter {
     private readonly levels?: LevelLister,
   ) {}
 
-  // Saves the settings in use with the language `id` through `UpdateSettings`. The muted flag
-  // does not change. A failed save changes nothing, and the `LoggingAspect` of the root logs it.
+  // Saves the language `id` through `UpdateSettings`, which keeps the saved muted flag (#645).
+  // A failed save changes nothing, and the `LoggingAspect` of the root logs it.
   // A presenter with no control of the settings saves nothing.
   // A text that names no language rejects with a RangeError.
   async onChooseLanguage(id: string): Promise<void> {
@@ -225,16 +226,16 @@ export class HomePresenter {
     if (language === undefined) throw new RangeError('The app has no language with this id.');
     const control = this.settingsControl;
     if (control === undefined) return;
-    await control.updateSettings.execute(control.settings.withLanguage(language));
+    await control.updateSettings.execute({ language });
   }
 
-  // Saves the settings in use with the muted flag `muted` through `UpdateSettings`, which also
-  // sets the sound. The language does not change. A failed save changes nothing.
+  // Saves the muted flag `muted` through `UpdateSettings`, which keeps the saved language and
+  // also sets the sound (#645). A failed save changes nothing.
   // A presenter with no control of the settings saves nothing.
   async onChooseSound(muted: boolean): Promise<void> {
     const control = this.settingsControl;
     if (control === undefined) return;
-    await control.updateSettings.execute(control.settings.withMuted(muted));
+    await control.updateSettings.execute({ muted });
   }
 
   // The view sees the current view model of the map at once, and each later one.

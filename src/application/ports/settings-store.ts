@@ -5,6 +5,8 @@ import type { Settings } from './settings';
 // `LocalSettingsStore` of layer 3 implements it over `KeyValueStore`.
 export interface SettingsStore {
   // The saved settings, or `undefined` when the device has none.
+  // A saved text that this app cannot read throws a `SyntaxError` or a `RangeError`: `UpdateSettings`
+  // replaces such a text, and any other failure of the read gives up its save.
   load(): Promise<Settings | undefined>;
   // Saves the settings in place of the saved ones.
   save(settings: Settings): Promise<void>;
