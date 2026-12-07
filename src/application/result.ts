@@ -28,6 +28,7 @@ export const FailureCode = Object.freeze({
   tooManyAttempts: 'too-many-attempts',
   registerFailed: 'register-failed',
   loginFailed: 'login-failed',
+  sessionNotKept: 'session-not-kept',
   signInAfterSignUpFailed: 'sign-in-after-sign-up-failed',
   signOutFailed: 'sign-out-failed',
   sessionExpired: 'session-expired',

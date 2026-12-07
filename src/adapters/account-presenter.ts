@@ -40,8 +40,8 @@ export interface AccountView {
 
 // The text of each failure code (issue #322, classes.md decision 62). The table is a `Record`
 // over the closed set of codes, so a new code with no text fails the type check.
-// The six failures of the account have their own text. Every other failure shows the general
-// text `account.error`, `register-failed` and `login-failed` too.
+// The failures of the account have their own text, `session-not-kept` included. Every other
+// failure shows the general text `account.error`, `register-failed` and `login-failed` too.
 const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'start-failed': 'account.error',
   'no-running-game': 'account.error',
@@ -67,6 +67,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'too-many-attempts': 'account.error.too-many-attempts',
   'register-failed': 'account.error',
   'login-failed': 'account.error',
+  'session-not-kept': 'account.error.session-not-kept',
   'sign-in-after-sign-up-failed': 'account.error.sign-in-after-sign-up-failed',
   'session-expired': 'account.error.session-expired',
   'sign-out-failed': 'account.error',

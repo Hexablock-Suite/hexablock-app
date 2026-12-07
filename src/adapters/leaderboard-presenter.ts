@@ -99,6 +99,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'too-many-attempts': 'leaderboard.error',
   'register-failed': 'leaderboard.error',
   'login-failed': 'leaderboard.error',
+  'session-not-kept': 'leaderboard.error',
   'sign-in-after-sign-up-failed': 'leaderboard.error',
   'session-expired': 'leaderboard.sign-in-needed',
   'sign-out-failed': 'leaderboard.error',

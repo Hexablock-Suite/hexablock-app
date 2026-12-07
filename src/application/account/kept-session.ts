@@ -27,7 +27,9 @@ export interface KeptSession {
 // only after it saves the merged progress.
 // An `AccountFailure` gives its own code. Any other thrown value, from the gateway, from the store
 // or from the previous owner, gives `failed`, the code of the use case. A failure of the gateway
-// keeps no session. A failed merge into the previous owner keeps no new session and keeps the
+// keeps no session. A rejected `write()` of the new session gives `session-not-kept` (#464): the
+// credentials work and the device did not keep the session. After a sign-up the account exists, so
+// the player must sign in again and never sign up again. A failed merge into the previous owner keeps no new session and keeps the
 // anonymous progress. A failed merge into the new user does not fail the sign-in (#473, ACC-04):
 // the session stays, the answer is a success, and `failedDeliveries` lists each failed merge. Each
 // game merges in its own `try`, so one failed game stops no other. The anonymous progress of a
@@ -42,7 +44,8 @@ export async function keptSession(
   try {
     const signedIn = await ask();
     if (merge !== undefined) await mergeIntoPreviousOwner(session, merge);
-    await session.write(signedIn);
+    const notKept = await rejectedWrite(session, signedIn);
+    if (notKept !== undefined) return Result.failure(notKept);
     const failedDeliveries = merge === undefined ? [] : await mergeIntoNewOwner(signedIn, merge);
     return Result.success({
       session: signedIn,
@@ -55,6 +58,20 @@ export async function keptSession(
       return Result.failure(new UseCaseError(thrown.code, thrown.message, thrown));
     }
     return Result.failure(caughtError(failed, thrown));
+  }
+}
+
+// Writes the new session. A rejected write gives a `session-not-kept` error, and a kept session
+// gives `undefined`.
+async function rejectedWrite(
+  session: SessionStore,
+  signedIn: Session,
+): Promise<UseCaseError | undefined> {
+  try {
+    await session.write(signedIn);
+    return undefined;
+  } catch (thrown) {
+    return caughtError(FailureCode.sessionNotKept, thrown);
   }
 }
 

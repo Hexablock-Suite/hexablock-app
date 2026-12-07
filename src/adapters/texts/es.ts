@@ -206,6 +206,8 @@ export const es = {
   'account.error.sign-in-after-sign-up-failed':
     'Tu cuenta se creó, pero no se pudo iniciar sesión. Inicia sesión.',
   'account.error.session-expired': 'Tu sesión venció. Inicia sesión otra vez.',
+  'account.error.session-not-kept':
+    'Tu cuenta funciona, pero este dispositivo no pudo guardar la sesión. Inicia sesión otra vez.',
   'account.error': 'No se pudo completar. Inténtalo otra vez.',
   'leaderboard.open': 'Clasificación',
   'leaderboard.title': 'Clasificación global',

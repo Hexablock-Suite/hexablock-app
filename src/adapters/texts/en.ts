@@ -200,6 +200,8 @@ export const en = {
   'account.error.sign-in-after-sign-up-failed':
     'Your account was created, but the sign-in did not finish. Sign in.',
   'account.error.session-expired': 'Your session expired. Sign in again.',
+  'account.error.session-not-kept':
+    'Your account works, but this device could not keep the session. Sign in again.',
   'account.error': 'That did not work. Try again.',
   'leaderboard.open': 'Leaderboard',
   'leaderboard.title': 'Global leaderboard',
