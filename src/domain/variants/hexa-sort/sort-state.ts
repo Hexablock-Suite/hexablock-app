@@ -11,6 +11,7 @@ import { type CascadeStep, ClearStep, TransferStep } from './cascade-step';
 import { ClearedStacks } from './cleared-stacks';
 import { ColorStack } from './color-stack';
 import type { GoalCount } from './goal-count';
+import type { GoalRun } from './goal-run';
 import type { PlaceStack } from './place-stack';
 import { StackPlaced } from './stack-placed';
 import type { TileCount } from './tile-count';
@@ -270,11 +271,18 @@ export class SortState<TCoord> implements BoardState<ColorStack, TCoord> {
   // Removes the whole stack at `at` and counts one goal. The cell keeps an empty stack,
   // `clearedTiles` keeps the tile count of the stack for the scoring (#98), and `cascade`
   // keeps its cell and its height for the event of the clear (issues #361 and #293).
-  // A cell with no tile throws a RangeError.
-  clearStack(at: TCoord): void {
+  // The rules give `goal`, the goal run of SOR-12, and the state checks it again (#629).
+  // A cell with no tile, or a top run that does not reach `goal`, throws a RangeError
+  // before any change.
+  clearStack(at: TCoord, goal: GoalRun): void {
     const stack = this.board.occupantAt(at);
     if (stack === undefined || stack.isEmpty()) {
       throw new RangeError('The cell has no stack to clear.', { cause: this.board.key(at) });
+    }
+    if (!stack.topRunReaches(goal)) {
+      throw new RangeError('The top run of the stack does not reach the goal run.', {
+        cause: this.board.key(at),
+      });
     }
     this.board.occupy(at, ColorStack.empty());
     this.goalsDone = this.goalsDone.plusOne();

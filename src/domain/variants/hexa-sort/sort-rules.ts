@@ -109,9 +109,10 @@ function targetOf<TCoord>(
 
 // The accepted rule of issue #56: a top run of `GOAL_RUN` or more removes
 // the whole stack and counts one goal. The stack answers whether its top run reaches the goal.
-// `SortState.clearStack()` keeps an empty stack on the cell and the size for the scoring (#98).
+// `SortState.clearStack()` takes `GOAL_RUN` and checks the top run again (#629).
+// It keeps an empty stack on the cell and the size for the scoring (#98).
 function clearIfGoal<TCoord>(state: SortState<TCoord>, at: TCoord): void {
   const cell = state.snapshot().boardCopy().occupantAt(at);
   if (cell === undefined || !cell.topRunReaches(GOAL_RUN)) return;
-  state.clearStack(at);
+  state.clearStack(at, GOAL_RUN);
 }
