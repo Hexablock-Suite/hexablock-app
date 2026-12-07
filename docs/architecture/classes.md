@@ -313,7 +313,7 @@ MoveMapper and the four move mappers of #405 stand in their own group of layer 3
 
 ![Presenting a game: GameScreen, which stands for the route and the GameStage that it renders, and the board in layer 4, where BoardView keeps the CellRenderer of the variant and the BoardLayout of the figure and, since #291, gives a BoardTarget through its ref; GamePresenter, which since #530 keeps the SavedGameUseCases, asks the player about a saved game, since #531 writes it again and since #291 asks the rules about a dragged piece with onPreview(), GameViewModel, the state mappers and BoardLayout, which HexLayout, SquareLayout and TriangleLayout implement, in layer 3, where ResultPresenter keeps the UseCase port of FinishGame](classes/views/ad-1-presenter.png)
 
-Since #295 `GamePresenter` also keeps `PauseUseCases`, the ports of `PauseGame` and `ResumeGame`, and `GameStage` renders `PauseSign` over the stage while the view model holds `pauseSign`. The image does not draw them yet, and decision 55 describes them. The second pull request of #295 adds no use case and no port: `GameStage` renders `EntryCard` of layer 4 with the `entry` of `GameChoice`, and the curtain between two routes lives in `CurtainProvider` of layer 4, so no class of this view changes.
+Since #295 `GamePresenter` also keeps `PauseUseCases`, the ports of `PauseGame` and `ResumeGame`, and `GameStage` renders `PauseSign` over the stage while the view model holds `pauseSign`. The image does not draw them yet, and decision 55 describes them. The second pull request of #295 adds no use case and no port: `GameStage` renders `EntryCard` of layer 4 with the `entry` of `GameChoice`, and the curtain between two routes lives in `CurtainProvider` of layer 4. `GameChoice` gains `entry`, an `EntryModel` of layer 3 with the `verb` and the `line` of the game, which `HomePresenter` reads from the keys `game.<id>.verb` and `game.<id>.line`. The image of this view draws neither `GameChoice` nor `EntryModel`.
 
 Since #678 `GamePresenter` of a game with no levels also keeps `BestScoreSource`, the one `LoadProgress` of the root and the id of its game. It reads the high score after a game starts and after each accepted move, undo and redo, so the use case gives the higher of the stored and the pending score (SAV-06) and the presenter compares no scores. `GameStage` shows it as `best` in its `ScoreSign`. The view model also gives `moves`, the move count of `MoveResult`, only for a game that counts its moves, Hexa Fit and Hexa Sort (decision of #321), and the sign shows it with the time in place of the score. The image does not draw them yet.
 
@@ -2019,11 +2019,12 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A tap on a world opens `app/game/[gameId].tsx` with the text of the id and of the figure, and that route shows `GameScreen` (decision 55).
     Since #173 a tap on Fit or Sort opens the level selector `app/levels/[gameId].tsx` instead (decision 63): `RegisteredGame.hasLevels` tells a game with levels, and `useGameLevels(figure)` reads it, so the map does not branch on the game id.
     Since #298 the stone of a world takes the colors of its game, not of its place in the list.
-    Each entry of the registry declares them: `RegisteredGame.tone: WorldTone`, a required argument of `registered(gameId, factory, screen, tone, levels?)`, so the type checker makes a fifth variant declare its colors in its one registry entry.
-    `registeredGames()` gives Lines, Fit, Sort and Merge the four colors of the prototype, `worldTone(0)` to `worldTone(3)`, on every figure.
-    `useGameTones(figure)` in `src/infrastructure/ui/use-home-presenter.ts` reads the colors of a `GameChoice` from the entry of its id in the registry of the figure, and the map passes them to the stone.
+    Each entry of the registry declares them: `RegisteredGame.tone: WorldLook`, a required argument of `registered(gameId, factory, screen, tone, levels?)`, so the type checker makes a fifth variant declare its colors in its one registry entry.
+    Since #679 a `WorldLook` extends the two colors of `WorldTone` with the `landmark` of the world, a `LandmarkKind` (`'train'`, `'hive'`, `'towers'` or `'fountain'`), and an optional `nervousBelow`, the share of free spaces below which Hexi turns nervous.
+    `registeredGames()` gives Lines, Fit, Sort and Merge the four colors of the prototype, `worldTone(0)` to `worldTone(3)`, and each one its landmark, on every figure.
+    `useGameTones(figure)` in `src/infrastructure/ui/use-home-presenter.ts` reads the `WorldLook` of a `GameChoice` from the entry of its id in the registry of the figure, and the map passes the colors to the stone and the landmark to the world.
     So Hexa Sort and Hexa Merge keep their colors on the square and on the triangle, where Fit has no entry.
-    The colors stay in layer 4: `GameChoice`, `HomePresenter` and the domain hold no color, and no code branches on the game id.
+    The colors and the landmark stay in layer 4: `GameChoice`, `HomePresenter` and the domain hold no color and no landmark, and no code branches on the game id.
     `worldTone(position)` keeps its signature for the parts that name no game: the stones of the home screen, the Fit pieces and the Merge tiles.
     The side of a world on the path still follows its place in the list, so the path keeps its zig-zag when a figure has no entry for a game.
     The map of Part 4 and the footnote of view 4.1.
@@ -2245,7 +2246,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #172 `levelOf(gameId: GameId, levelId: LevelId): Promise<LevelDefinition | undefined>` gives the definition of one level of a game, or `undefined` when the game has no level with that id.
     Until #523 `LevelGameFactories` asked it when a game started. Since #523 `StartGame` takes the chosen copy from `list()` (decision 59).
     `BundledLevelRepository` finds the level in its own `list()`.
-    Since #307 the port also has `unavailable(gameId: GameId): Promise<LevelId[]>`, and `LevelList` in `src/application/levels/level-summary.ts`, the response of `ListLevels`, holds the summaries of the figure in `levels` and the unavailable levels of the game in `unavailable` (decision 68).
+    Since #307 the port also has `unavailable(gameId: GameId): Promise<LevelId[]>`, and `LevelList` in `src/application/levels/level-summary.ts`, the response of `ListLevels`, holds the summaries of the figure in `levels` and the unavailable levels of the game in `unavailable` (decision 68). Since #679 it also holds `stars`, the sum of the stars of those levels, and `completed`, the count of the completed levels.
     The team confirms S3-12, S3-08 and S3-04 of #151, «Propuesta, pendiente del equipo».
     Views 4, 5 and 3.3 and the map of Part 3.
 59. **A level starts from its `levelId`: the `GameFactories` port and `LevelGameFactories` (#172, proposal).**
@@ -2463,7 +2464,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A root with no local store throws a `RangeError` from `saveProgress()`, as `loadProgress()` throws one, and `FinishGame` answers the failure `save-failed`.
     After a won level, `FinishGame` asks `ListLevels` for the levels of its game on its figure and offers the level after the won level when that level exists and is not locked, so it holds no copy of the rule of `LevelStatus.ofFigure()` (#326, #524, RES-01).
     After a lost level it offers a retry of the same level, and after each end of a game with no levels it offers a new start (RES-02).
-    Its answer `FinishedGame` holds that choice, the failure of a failed save or of a failed list, and the pending sync of the game (decision 66).
+    Its answer `FinishedGame` holds that choice, the failure of a failed save or of a failed list, and the pending sync of the game (decision 66). Since #679 it also holds the `stars` that a won level keeps and the `highScore` of a game with no levels, and since #294 `newRecord` for a result that the progress keeps as a record.
     A failed save or list is a part of a successful answer, because the result of the game stays valid (decision 29).
     The presenter maps the failure codes with its own `Record<FailureCode, TextKey>` (decision 62).
     `VictoryScreen` and `DefeatScreen` in `src/infrastructure/ui/result-screens.tsx` open as a modal over the game route, not as routes of their own: the result needs the session of the running game, which a route parameter cannot carry.
@@ -2806,7 +2807,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The cases of the rule enter through the service in `test/domain/progress/choose-level-copies.test.ts`.
     **The unavailable levels (#307).**
     The answer names each stored level that breaks a rule in `unavailable` (hexablock-api#147).
-    `LevelStatus` stays a closed set of three, so the port has `unavailable(gameId)`, and `ListLevels` returns `LevelList`: the summaries of the figure in `levels`, and apart from them the `LevelId` of each unavailable level of the game in `unavailable`.
+    `LevelStatus` stays a closed set of three, so the port has `unavailable(gameId)`, and `ListLevels` returns `LevelList`: the summaries of the figure in `levels`, and apart from them the `LevelId` of each unavailable level of the game in `unavailable`. Since #679 the list also holds `stars` and `completed`.
     An unavailable level has no figure and no order, so it is in no chain.
     `ChooseLevelCopies` drops an unavailable level that has a bundled copy: the bundled copy wins, and the player plays it (the decision of 2026-11-27 on #307).
     The level selector shows each other unavailable level in a section at the end of the list of the game, by its id and with the text `levels.status.unavailable` («No disponible», «Not available»), with no button of a leaderboard, and a press does not start it.

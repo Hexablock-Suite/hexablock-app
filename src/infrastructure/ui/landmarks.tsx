@@ -80,17 +80,20 @@ export function Landmark({ kind, size = LANDMARK_WIDE }: { kind: LandmarkKind; s
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {kind === 'train' ? (
-        <Train size={size} />
-      ) : kind === 'towers' ? (
-        <Towers size={size} />
-      ) : kind === 'fountain' ? (
-        <Fountain size={size} />
-      ) : (
-        <Hive size={size} />
-      )}
+      <Drawing kind={kind} size={size} />
     </View>
   );
+}
+
+// The drawing of `kind`. The last branch checks that `kind` is `never`, so a new member of
+// `LandmarkKind` with no drawing fails `pnpm typecheck` until a branch draws it.
+function Drawing({ kind, size }: { readonly kind: LandmarkKind; readonly size: number }) {
+  if (kind === 'train') return <Train size={size} />;
+  if (kind === 'towers') return <Towers size={size} />;
+  if (kind === 'fountain') return <Fountain size={size} />;
+  if (kind === 'hive') return <Hive size={size} />;
+  const unknown: never = kind;
+  throw new RangeError(`No drawing for the landmark ${String(unknown)}.`);
 }
 
 // The scale of the motion of a drawing `size` points wide, for a shift given in drawing points.

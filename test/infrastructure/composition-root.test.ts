@@ -75,6 +75,19 @@ describe('CompositionRoot', () => {
     expect(played).toEqual(FOUR_VARIANTS);
   });
 
+  // Issue #713: the entry card of a game needs the keys `game.<id>.verb` and `game.<id>.line`.
+  // `HomePresenter` leaves the card out when one key is missing, and nothing else fails. So a
+  // fifth variant that forgets the keys fails here and not in the demo.
+  it('should_give_every_registered_game_its_entry_line_when_the_root_builds_the_home_presenter', () => {
+    const root = testRoot();
+
+    const games = root.homePresenter().gameSelector().games;
+    const withoutEntry = games.filter((game) => game.entry === undefined).map((game) => game.id);
+
+    expect(games.map((game) => game.id)).toEqual(FOUR_VARIANTS);
+    expect(withoutEntry).toEqual([]);
+  });
+
   it('should_log_each_call_when_the_root_wraps_the_use_cases_in_the_logging_aspect', async () => {
     const logger = new RecordingLogger();
     const { startGame, undoMove } = testRoot(logger).gameUseCases(GameId.of('hexa-lines'));

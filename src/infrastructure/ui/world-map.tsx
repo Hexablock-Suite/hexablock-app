@@ -21,7 +21,8 @@ const CANVAS_WIDE = 360;
 const CANVAS_HIGH = 700;
 
 // The place of each world on the canvas, from the bottom: the left corner of its landmark.
-// A fifth world takes the place of the first one again, one row higher.
+// A fifth world takes the place of the first one again, 4 x 112 = 448 points higher: the four
+// places times `ROW`.
 const WORLDS: readonly (readonly [number, number])[] = [
   [14, 488],
   [204, 378],
