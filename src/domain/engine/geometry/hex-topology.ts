@@ -81,7 +81,8 @@ export function hex(q: number, r: number): HexCoord {
 // An axis of the hex grid. Three axes exist. Each axis gives two slide directions,
 // so the board has six.
 // It is a value object with a closed set of instances (classes.md decision 45, issue #207).
-// Each axis has one shared instance, which is frozen, so `equals()` compares by identity.
+// Each axis has one shared instance, which is frozen. `equals()` compares the name,
+// so it holds without the one instance.
 // An axis holds its step forward: the axis `q` keeps `r`, the axis `r` keeps `q`,
 // and the axis `s` keeps `s`. It steps along itself from a cell with `forward()` and `backward()`.
 export class HexAxis implements GridAxis {
@@ -102,9 +103,9 @@ export class HexAxis implements GridAxis {
     Object.freeze(this);
   }
 
-  // Two axes are equal when they are the same instance.
+  // Two axes are equal when the other is also a HexAxis and holds the same name.
   equals(other: GridAxis): boolean {
-    return this === other;
+    return other instanceof HexAxis && this.name === other.name;
   }
 
   // The next cell along this axis.

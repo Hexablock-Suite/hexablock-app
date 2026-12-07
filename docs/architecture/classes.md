@@ -1703,12 +1703,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The domain and the use cases never call it (rule R-no-delivery-call), and they still compare with `equals()` and key with `GridTopology.key()`.
     View 6.
 45. **Closed unions are classes (#207).**
-    Six closed unions of texts are classes with a closed set of instances: `Outcome` (`playing`, `victory`, `gameOver`) in `outcome.ts`, `TopologyId` (`hex`, `square`, `triangle`) in `topology-id.ts`, `SlideSense` (`forward`, `backward`) in `slide.ts`, and the axis of each topology in the file of that topology: `HexAxis`, `SquareAxis` and `TriangleAxis`.
+    Seven closed unions of texts are classes with a closed set of instances: `Outcome` (`playing`, `victory`, `gameOver`) in `outcome.ts`, `TopologyId` (`hex`, `square`, `triangle`) in `topology-id.ts`, `LevelStatus` (`completed`, `open`, `locked`) in `level-status.ts`, `SlideSense` (`forward`, `backward`) in `slide.ts`, and the axis of each topology in the file of that topology: `HexAxis`, `SquareAxis` and `TriangleAxis`.
     Until #416 the direction of each topology, `HexDirection`, `SquareDirection` and `TriangleDirection`, was a class of this kind too.
     Since #416 (option A, decided on 2026-11-26) each direction class is private to the file of its topology, holds only its step, and serves only `neighbors()`, because no caller asks a topology for a direction (decision 16).
     Each class has a private constructor and one shared, frozen instance per value in a static member.
     The constructor throws a `RangeError` after the last instance, because `private` holds only at compile time, so no instance exists outside the set.
-    `equals()` compares by identity, because each value has one instance.
+    `equals()` compares the private name of the value (`this.name === other.name`), so it holds without the one instance (#703).
+    An axis also checks that the other value is an axis of the same class, because the `GridAxis` interface names no field.
+    The set stays closed and the instances stay unique, and the two `Map` lookups by `TopologyId` in `composition-root.ts` still work through the unique instance, not through `equals()`.
     `Resolution.equals()` and `Slide.equals()` call the `equals()` of their parts.
     Each class has an operation of its own.
     `Outcome.endsTheGame()` is true for `victory` and `gameOver`, and `GameEngine` and `TimedRulesDecorator` ask it.
@@ -2251,7 +2253,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `LevelSummary` in `src/application/levels/level-summary.ts` is the plain response model of the use case, in the form of `MoveResult` (decision 29): `levelId: LevelId`, `status: LevelStatus` and, only for a completed level, `stars: Stars`.
     Since #576 it also holds `offersLeaderboard: boolean`, row LEA-05 of section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md): `ListLevels` sets it only for a completed level, also for a level won with zero stars, because the use case already knows the status of each level.
     It carries the value objects, and a presenter receives their values with `deliverTo()`.
-    `LevelStatus` has a closed set of three instances, `completed`, `open` and `locked`, in the form of decision 45: a private constructor that refuses every call after the last instance, one frozen instance per value and `equals()` by identity.
+    `LevelStatus` has a closed set of three instances, `completed`, `open` and `locked`, in the form of decision 45: a private constructor that refuses every call after the last instance, one frozen instance per value and `equals()` by name.
     It has no `of()` and no `deliverTo()`, because no file names a status and no reader needs its text yet.
     Since #326 it lives in layer 1, in `src/domain/progress/level-status.ts`, with the one rule of a won, open and locked level: `LevelStatus.ofEach(levels: readonly LevelDefinition[], progress: GameProgress | undefined)` gives each level with its status, in the order of the caller.
     A level is won when the progress keeps its stars, the first level is open, the level after a won level is open, and every other level is locked.

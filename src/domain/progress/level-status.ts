@@ -5,8 +5,8 @@ import type { LevelDefinition } from './level-definition';
 // The status of one level of a game (S3-12 in #151, issues #168 and #326).
 // It is a value object with a closed set of three instances, in the form of `Outcome`
 // (classes.md decision 45): `completed`, `open` and `locked`.
-// Each value has one shared instance, which is frozen. So `equals()` compares two statuses
-// by identity, and no code compares a text to know a status.
+// Each value has one shared instance, which is frozen. `equals()` compares two statuses
+// by name, so it holds without the one instance. No code compares a text to know a status.
 // - `completed`: the progress keeps a result of the level, so the player won it.
 // - `open`: the player can play the level. The first level of the list is open,
 //   and the level after a completed level is open.
@@ -96,8 +96,8 @@ export class LevelStatus {
     return LevelStatus.locked;
   }
 
-  // Two statuses are equal when they are the same instance.
+  // Two statuses are equal when they hold the same name.
   equals(other: LevelStatus): boolean {
-    return this === other;
+    return this.name === other.name;
   }
 }
