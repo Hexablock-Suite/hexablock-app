@@ -2071,6 +2071,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #524 the goal run of the Sort rules is the value object `GoalRun`, not a `TileCount`: a threshold is not a height, so it gives no points and no stack keeps it as its height.
     `GoalRun.of()` refuses a value below 1, `equals()` compares two goal runs, and `isReachedBy(run: TileCount)` tells if a top run reaches the goal; `SortRules` keeps `GOAL_RUN = GoalRun.of(10)`.
     `ColorStack.topRunReaches(goal: GoalRun)` asks the goal run, so `SortRules` compares no length (SOR-12).
+    Since #629 `SortState.clearStack(at, goal: GoalRun)` asks the same method and throws a `RangeError` before any change when the top run does not reach `goal`. `SortRules` keeps the one `GOAL_RUN` and passes it, so the value has one home.
     In Hexa Merge, a draw is one number of the tile source, from 0 up to 1 with 1 left out. #232 made it the Merge class `Draw`, and #243 replaced that class with the engine `RandomDraw`, which `RandomSource.next()` gives, so one concept has one type (decision 48): `NewTile.of(place, tile)` takes it as the place, `pick(items)` picks the empty cell, and `Chance.hits(draw)` compares it with the chance.
     The chance of a 4 can be 1, and a draw is always below 1.
     The Merge `Draw` therefore compared as a `Chance` with `isBelow(chance)`.
