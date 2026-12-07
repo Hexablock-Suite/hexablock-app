@@ -255,6 +255,20 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
     api.thenTheStoredHighScoreIs(pending).thenTheSavedGameTextIs(undefined);
   });
 
+  // Issue #619: one owner read picks the record and the progress that saves its score.
+  it('should_save_the_left_score_in_the_progress_of_the_record_owner_when_a_later_owner_read_answers_the_anonymous_owner', async () => {
+    const api = merge().givenASignedInPlayer().givenTheSavedGameTextOfAda(savedGameTextOf(900));
+    await api.whenTheGameStarts();
+
+    await api.givenTheSessionReadFailsAfterOneMoreRead().whenTheLeftGameIsEnded();
+
+    api
+      .thenItSucceeds()
+      .thenTheStoredHighScoreIs(900, SessionMother.adaId())
+      .thenTheStoredHighScoreIs(undefined)
+      .thenAdaHasNoSavedGame();
+  });
+
   it('should_keep_the_record_of_the_running_game_when_no_game_was_left', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();

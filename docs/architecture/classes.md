@@ -2176,6 +2176,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It changes one boundary, the progress (decision 52).
     A `GameResult` keeps its game id private, so `SaveProgress` takes the `GameId` of its game in its constructor, as `GameFactory` takes the id of its game (decision 40).
     Since #523 it takes the model from the played copy of the running game, through the `PlayedCopies` port (decision 61).
+    Since #619 `saveFor(owner, result)` saves in the progress of an owner that the caller read already, and `SaveOwnedProgress` implements `UseCase<OwnedResult, SavedProgress>` over it: `SavedGameScore` reads the owner once per step and gives it to the save of a left score, so the record and the progress that gets its score belong to one owner.
     Its response is empty: `record()` returns nothing, so the use case has no record to return.
     `LoadProgress` in `src/application/progress/load-progress.ts` gives the read of the saved progress back (S3-16 of #151, #181): it implements `UseCase<LoadProgressRequest, ProgressSummary | undefined>`, its request names the `GameId` of the game, as the request of `ListLevels` does (#410), it takes the `ProgressRepository` port in its constructor, and `execute({ gameId })` returns the `ProgressSummary` of the saved progress, or `undefined` when the game has none; it starts no progress.
     `ProgressSummary` in `src/application/progress/progress-summary.ts` is the plain read record of one game (#519), in the form of `LevelSummary` (decision 58).

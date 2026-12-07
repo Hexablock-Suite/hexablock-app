@@ -205,6 +205,16 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.arrange(() => void (this.tokenRefused = true));
   }
 
+  givenTheBackendAcceptsTheToken(): this {
+    return this.arrange(() => void (this.tokenRefused = false));
+  }
+
+  // The kept session reads once more, and the read after it fails: the owner of the progress then
+  // answers the anonymous owner (#619).
+  givenTheSessionReadFailsAfterOneMoreRead(): this {
+    return this.arrange(() => this.secrets.refuseReadAfter(1));
+  }
+
   givenTheSavedGamesCannotBeRead(): this {
     return this.arrange(() => this.store.refuseReadsOf('saved-game:'));
   }
@@ -392,6 +402,31 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     throw new RangeError('No slide of the screen scored.');
   }
 
+  // A slide of the screen waits for the disk to write its record, and a redo that finds no move
+  // answers with its error first (#619). The write ends, and the slide answers last.
+  async whenARedoFindsNothingWhileTheWriteOfASlideIsSlow(): Promise<this> {
+    await this.arranged();
+    const { presenter } = this.opened();
+    const held = this.store.holdNextWriteOf('saved-game:');
+    let writing = false;
+    void held.reached.then(() => (writing = true));
+    let slide: Promise<void> | undefined;
+    for (const toward of ['east', 'north-east', 'north-west', 'west', 'south-west', 'south-east']) {
+      const call = presenter.onMove({ toward } as never);
+      await settle();
+      if (writing) {
+        slide = call;
+        break;
+      }
+      await call;
+    }
+    if (slide === undefined) throw new RangeError('The screen accepts no slide.');
+    await presenter.onRedo();
+    await this.release(held);
+    await slide;
+    return this;
+  }
+
   async whenThePlayerSignsIn(): Promise<this> {
     await this.arranged();
     await this.root.accountPresenter().onLogin(SessionMother.credentials());
@@ -576,6 +611,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
       text: texts['result.session-expired'],
       label: texts['result.sign-in'],
     });
+    return this;
+  }
+
+  // The game screen shows the text of the failure `key` as its error.
+  thenTheScreenShowsTheError(key: 'play.error.nothing-to-redo'): this {
+    expect(this.opened().presenter.viewModel().error).toBe(textCatalog.es[key]);
     return this;
   }
 
