@@ -48,9 +48,9 @@ export class SessionStoreDouble implements SessionStore {
     return Promise.resolve();
   }
 
-  clear(): Promise<void> {
+  clear(refused: Session): Promise<void> {
     if (this.clearsFail) return Promise.reject(new Error(LOCKED));
-    this.session = undefined;
+    if (this.session?.equals(refused)) this.session = undefined;
     return Promise.resolve();
   }
 
