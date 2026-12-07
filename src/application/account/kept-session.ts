@@ -1,18 +1,27 @@
 import { AccountFailure } from '../ports/account-gateway';
 import type { AnonymousMerge } from '../ports/anonymous-progress';
+import { ProgressOwner } from '../ports/progress-owner';
 import type { Session } from '../ports/session';
 import type { SessionStore } from '../ports/session-store';
 import { caughtError, FailureCode, Result, UseCaseError } from '../result';
 
 // The answer of `Register` and `Login` (APP-FR-12, view 3.4). `ask` asks the gateway for the
 // session, and `session` keeps it, so its user becomes the owner of the progress (#46).
-// With `merge`, the anonymous progress of each game then merges into the progress of that user,
-// locally and before any request of the sync (D27, classes.md decision 66). The repository forgets
-// the anonymous progress of a game only after it saves the merged progress.
+// With `merge`, the anonymous progress of each game merges locally and before any request of the
+// sync (D27, classes.md decision 66). The order is fixed (MRG-05, #476): the previous owner first,
+// then the new session, then the new owner.
+// The previous owner is the owner that the store holds before the new session. When one exists,
+// the anonymous progress goes to it, so another account never gets it. A kept session that the store
+// cannot parse throws a `SyntaxError` or a `RangeError`, and it counts as no owner, because no later
+// read can parse it. A failed read of the store fails the sign-in, because the next read can work
+// and find the previous owner (as `readableOwner()` does, SAV-15). With no previous owner, the
+// anonymous progress goes to the new user. The repository forgets the anonymous progress of a game
+// only after it saves the merged progress.
 // An `AccountFailure` gives its own code. Any other thrown value, from the gateway, from the store
-// or from the merge, gives `failed`, the code of the use case. A failure of the gateway keeps no
-// session. A failed merge keeps the session and the anonymous progress, and the next sync merges
-// again. No exception leaves this function (decision 28).
+// or from a merge, gives `failed`, the code of the use case. A failure of the gateway keeps no
+// session. A failed merge into the previous owner keeps no new session and keeps the anonymous
+// progress. A failed merge into the new user keeps the session and the anonymous progress, and the
+// next sync merges again. No exception leaves this function (decision 28).
 export async function keptSession(
   ask: () => Promise<Session>,
   session: SessionStore,
@@ -21,6 +30,7 @@ export async function keptSession(
 ): Promise<Result<Session>> {
   try {
     const signedIn = await ask();
+    if (merge !== undefined) await mergeIntoPreviousOwner(session, merge);
     await session.write(signedIn);
     const owner = signedIn.owner();
     for (const gameId of merge?.gameIds ?? []) {
@@ -33,4 +43,21 @@ export async function keptSession(
     }
     return Result.failure(caughtError(failed, thrown));
   }
+}
+
+// Merges the anonymous progress of each game into the previous owner of the device, when there is
+// one. Only a kept session that cannot be parsed counts as no owner. Any other failure rejects.
+async function mergeIntoPreviousOwner(session: SessionStore, merge: AnonymousMerge): Promise<void> {
+  const userId = await session.owner().catch(unlessUnparsed);
+  if (userId === undefined) return;
+  const previous = ProgressOwner.of(userId);
+  for (const gameId of merge.gameIds) {
+    await merge.anonymous.mergeAnonymousInto(previous, gameId);
+  }
+}
+
+// Gives no owner for a kept session that cannot be parsed, and rethrows any other failure.
+function unlessUnparsed(error: unknown): undefined {
+  if (error instanceof SyntaxError || error instanceof RangeError) return undefined;
+  throw error;
 }

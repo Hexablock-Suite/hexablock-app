@@ -4,8 +4,9 @@ import type { ProgressOwner } from './progress-owner';
 // The anonymous space of the local progress (D27, issue #46, classes.md decision 66): the progress
 // that the player saves with no account. It is a second role of the one progress
 // repository, `LocalProgressRepository`, so `SaveProgress` and `ListLevels` do not see it (ISP).
-// `Login`, `Register` and `SyncProgress` merge it into the progress of the account. So the
-// progress merges into the first account that signs in.
+// `Login`, `Register` and `SyncProgress` merge it into the progress of the account. A sign-in
+// merges it into the previous owner of the device first, when one exists, and else into the new
+// account (MRG-05, #476).
 export interface AnonymousProgress {
   // Merges the anonymous progress of the game into the progress of `owner` with
   // `GameProgress.mergeWith()` (DS-12), then forgets the anonymous progress. It forgets it only

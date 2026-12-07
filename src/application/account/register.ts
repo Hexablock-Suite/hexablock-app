@@ -9,8 +9,9 @@ import { signedInWith, type SignInSync, type SignedIn } from './signed-in';
 
 // Signs the player up (APP-FR-12, view 3.4). It follows the path of `Login` (flows.md use case 5):
 // it asks the `AccountGateway` port to create the account and to sign it in, and it keeps the
-// session through the `SessionStore` port. With `merge`, it then merges the progress played with no
-// account into the progress of the user (#46).
+// session through the `SessionStore` port. With `merge`, it merges the progress played with no
+// account into the previous owner of the device first, when one exists, and else into the progress
+// of the user (#46, MRG-05).
 // The answer holds the session and the pending sync of each game of `sync` (#518, SYN-08), as
 // the answer of `Login` does.
 // A refused sign-up gives the code of the `AccountFailure` of the gateway, such as

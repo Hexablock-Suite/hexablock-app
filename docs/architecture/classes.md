@@ -2697,7 +2697,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `LocalProgressRepository` takes the one `SessionManager` of the root, and `owner()` reads the owner from it.
     The key of a user is `progress:<user id>:<game id>`, and the key of the anonymous owner is `progress:<game id>`, the key of every progress saved before #46.
     An owner that cannot be read gives the anonymous owner: the web build has no secure storage (decision 65).
-    At sign-in, `keptSession()` merges the anonymous progress of each registered game into the new owner, locally and before any request.
+    At sign-in, `keptSession()` merges the anonymous progress of each registered game, locally and before any request, in this order (MRG-05, #476): into the previous owner, then the new session is written, then into the new owner.
+    The previous owner is `SessionStore.owner()` before the write. When one exists, the anonymous progress goes to it, also when its key already holds progress, so the rule does not depend on the saved version of the session. The merge into the previous owner is the one that keeps another account from getting it.
+    A failed merge into the previous owner fails the sign-in with the code of its use case and writes no session, because the next sync would give the rest to the new user. After a sign-up the account exists, and the player signs in.
+    Only a kept session that cannot be parsed (a `SyntaxError` or a `RangeError`) counts as no owner, because no later read can parse it. A failed read of the secure storage fails the sign-in and writes no session, because the next read can find the previous owner (as `readableOwner()` does, SAV-15). The risk is the case of a sign-out above: with no owner, the anonymous progress goes to the new account.
+    With no previous owner, the merge into the new owner stays as in D27.
     A device that signed in under #45 kept its progress in the anonymous space, so the first `load()` or `update()` of a user whose key is empty merges it into that key.
     **The place of the adoption (#558).**
     Today `LocalProgressRepository.load()` and `update()`, layer 3, adopt the anonymous progress: a user with no stored progress adopts it, and a user with stored progress adopts nothing (MRG-04 in section 12 of [REQUIREMENTS.md](../REQUIREMENTS.md)).
