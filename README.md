@@ -660,7 +660,7 @@ The composition root creates one `SessionManager` and injects it, here into `Loc
     const local =
       drivers.store === undefined
         ? undefined
-        : new LocalProgressRepository(drivers.store, sessions);
+        : new LocalProgressRepository(drivers.store, sessions, drivers.logger);
 ```
 
 ### Considered and not used
