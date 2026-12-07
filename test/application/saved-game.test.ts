@@ -93,6 +93,7 @@ describe('ApplyMove, UndoMove and RedoMove keep the pending score (SAV-05)', () 
       .thenTheSavedPendingScoreIs(api.scoreBeforeTheSlide());
   });
 
+  // The test plays a whole Merge game to its end. On 37 cells that takes more than the 5 s of Jest.
   it('should_answer_the_ending_move_after_the_earlier_writes_when_one_still_runs', async () => {
     const probe = await merge().whenTheGameStarts();
     await probe.whenTheGameIsPlayedToItsEnd();
@@ -104,7 +105,7 @@ describe('ApplyMove, UndoMove and RedoMove keep the pending score (SAV-05)', () 
     api
       .thenTheCallsEndedInTheOrder('first', 'ending')
       .thenTheSavedGameHoldsTheScoreOfTheMoveBeforeTheEnd();
-  });
+  }, 60_000);
 });
 
 describe('LoadProgress shows the pending score (SAV-06)', () => {

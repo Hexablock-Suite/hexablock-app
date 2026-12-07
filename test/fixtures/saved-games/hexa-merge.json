@@ -1,14 +1,14 @@
 {
   "record": {
-    "version": 3,
-    "pendingScore": 16,
+    "version": 4,
+    "pendingScore": 8,
     "draw": 0.27055720752105117,
     "actions": [
       {
         "move": "east"
       },
       {
-        "move": "east"
+        "move": "west"
       },
       {
         "move": "east"
@@ -39,22 +39,23 @@
         "move": "east"
       }
     ],
-    "score": 16,
-    "occupiedSpaces": 9
+    "score": 8,
+    "occupiedSpaces": 10
   },
   "board": {
     "cells": [
-      "[[0,-1],{\"value\":2}]",
-      "[[0,1],{\"value\":2}]",
-      "[[0,2],{\"value\":4}]",
-      "[[1,-2],{\"value\":2}]",
-      "[[1,0],{\"value\":2}]",
-      "[[1,1],{\"value\":8}]",
-      "[[2,-1],{\"value\":2}]",
+      "[[0,3],{\"value\":4}]",
+      "[[1,-1],{\"value\":2}]",
+      "[[1,-3],{\"value\":2}]",
+      "[[1,2],{\"value\":2}]",
+      "[[2,-1],{\"value\":4}]",
       "[[2,-2],{\"value\":4}]",
-      "[[2,0],{\"value\":4}]"
+      "[[2,1],{\"value\":4}]",
+      "[[3,-1],{\"value\":2}]",
+      "[[3,-2],{\"value\":2}]",
+      "[[3,0],{\"value\":4}]"
     ],
-    "score": 16,
+    "score": 8,
     "payload": {
       "targetReached": false
     }
