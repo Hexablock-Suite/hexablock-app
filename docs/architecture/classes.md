@@ -2704,6 +2704,16 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     By the layer rules, a business rule does not live in a repository of layer 3.
     The repository adopts the anonymous progress for now, because the adoption runs inside the same order of writes as the progress of the user: its merge goes through the queues of the keys, as each `update()` does.
     The target is an application service, and #565 moves the adoption there, after the fixes of #474 and #476.
+    **The anonymous record that cannot be read (#474, MRG-06).**
+    A record of the anonymous owner that cannot be parsed or validated, a text that is no JSON, a version that the app does not read or a value that a value object refuses, never blocks a player: `load()`, `update()` and `mergeAnonymousInto()` all read it through one private step, `loadAt()`.
+    That step moves the text to the key `unreadable-progress:<game id>`, writes that copy first, removes the old key after, logs one `failure` entry through the `Logger` port, and goes on as if the record did not exist.
+    So the player is unblocked and no data is destroyed: the adapter still never writes over a progress that it cannot read.
+    There is one slot for each game, so the last record set aside stays.
+    An error of the store itself, on a read, a write or a remove, is no broken record: it fails as before, and a failed write of the copy keeps the record where it was.
+    A broken record under the key of a user is out of scope: it still throws and stays as it is.
+    The log entry has `useCase: 'LocalProgressRepository'`, the name of the adapter class, the code `load-failed`, and the `RangeError` or `SyntaxError` as its cause.
+    The root gives the repository the one `Logger` of its drivers, and #484 names the entry of `ApiLevelRepository` in the same way.
+    A load of the anonymous key joins the queue of that key, so it never removes a record that a queued save wrote at once.
     `KeyValueStore` and `SecretStore` gain `remove(key)`.
     **The adapters.**
     `ApiProgressGateway` in `src/adapters/api/` implements `ProgressGateway` over the transport interface `ProgressApi` (decision 22): `POST /v1/progress` with the token in the `Authorization` header.

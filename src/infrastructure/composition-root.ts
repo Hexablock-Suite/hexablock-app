@@ -371,7 +371,7 @@ export class CompositionRoot implements ScreenServices {
     const local =
       drivers.store === undefined
         ? undefined
-        : new LocalProgressRepository(drivers.store, sessions);
+        : new LocalProgressRepository(drivers.store, sessions, drivers.logger);
     this.progress = local;
     this.savedGameOwner = local === undefined ? undefined : { owner: () => local.readableOwner() };
     this.store = drivers.store;
