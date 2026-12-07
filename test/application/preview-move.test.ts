@@ -76,11 +76,7 @@ describe('PreviewMove', () => {
   it('should_answer_false_when_the_game_has_ended', async () => {
     const api = await new PreviewMoveTestingApi()
       .givenAStartedFitLevelOfThreeDominoes()
-      .givenTheThreeDominoesArePlaced([
-        GameMoveMother.placeA(),
-        GameMoveMother.placeB(),
-        GameMoveMother.placeC(),
-      ])
+      .givenTheThreeDominoesArePlaced()
       .whenTheMoveIsPreviewed(GameMoveMother.removeA());
 
     api.thenItSucceedsWith(false);

@@ -21,6 +21,7 @@ import { saveIn } from '../../adapters/saved-progress';
 import { valueOf } from '../../application/game-use-cases';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { LevelMother } from '../../mothers/level-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { fitViewData } from '../../variants/view-data';
@@ -69,6 +70,11 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
       const won = ProgressMother.won(this.gameId, 1, ...levelIds);
       await saveIn(repository, won, await repository.owner());
     });
+  }
+
+  // The progress keeps a result of each bundled Sort level, so each of them is open.
+  givenTheBundledSortLevelsAreWon(): this {
+    return this.givenTheWonLevels(...LevelFileMother.bundledSortIds());
   }
 
   givenALevelInProgress(levelId: string): this {

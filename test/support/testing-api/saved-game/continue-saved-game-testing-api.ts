@@ -1,8 +1,8 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import { textCatalog } from '../../../../src/adapters/texts/text-catalog';
 import { FailureCode, type Result } from '../../../../src/application/result';
-import type { LevelId } from '../../../../src/domain/progress/level-id';
 import { delivered } from '../../engine/value-receiver';
+import { LevelMother } from '../../mothers/level-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { savedGameKeyOf, SavedGameTestingApi } from './saved-game-testing-api';
 
@@ -172,11 +172,11 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   async whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(
     input: ScreenInput,
     intent: unknown,
-    levelId?: LevelId,
+    levelId?: string,
   ): Promise<this> {
     await this.arranged();
     const held = this.store.holdNextReadOf('saved-game:');
-    await this.openScreen(levelId);
+    await this.openScreen(levelId === undefined ? undefined : LevelMother.id(levelId));
     const sent = this.send(input, intent);
     await settle();
     held.release();
