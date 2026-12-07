@@ -620,11 +620,6 @@ export class CompositionRoot implements ScreenServices {
     return new AccountPresenter(register, login, loadAccount, signOut, this.texts);
   }
 
-  // A new presenter of the leaderboard screen of the game `gameId` (#47): the board of the level
-  // `levelId`, or the global board of the game with no level. `levelNumber` is the number of the
-  // level on the level selector, for the title (#482). It reads the boards through
-  // `GetGlobalLeaderboard` and `GetLevelLeaderboard` of the root. A root with no transport or no
-  // secure storage among its drivers throws a RangeError.
   tap(): void {
     this.audio?.tap();
   }
@@ -637,6 +632,11 @@ export class CompositionRoot implements ScreenServices {
     this.audio?.dropMoveSounds();
   }
 
+  // A new presenter of the leaderboard screen of the game `gameId` (#47): the board of the level
+  // `levelId`, or the global board of the game with no level. `levelNumber` is the number of the
+  // level on the level selector, for the title (#482). It reads the boards through
+  // `GetGlobalLeaderboard` and `GetLevelLeaderboard` of the root. A root with no transport or no
+  // secure storage among its drivers throws a RangeError.
   leaderboardPresenter(
     gameId: GameId,
     levelId?: LevelId,

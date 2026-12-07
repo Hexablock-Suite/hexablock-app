@@ -578,7 +578,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `toView(cell)` gives the view of a space that a cell occupies, `freeView()` gives the view of a free space, and `toPayload(payload)` gives the view of the `payload`.
     The optional `messageOf(events)` gives the key of the text of a move message from the events of the turn in `MoveResult.events`, or nothing: `LinesStateMapper` gives the combo of a placement of two lines or more (#189), and the other games leave it out.
     The optional `animationOf(events)` gives the steps of the animation of a move from the same events, and the fifth type parameter `TCoord` types their spaces: `LinesStateMapper` gives a snap and a wave (#293, decision 71), `SortStateMapper` a snap, bumps and waves, and `MergeStateMapper` a slide, a pop and a bump (slice 2). `FitStateMapper` leaves it out.
-    The mapper repeats no rule: each payload field is a value that the variant state already computed.
+    The mapper repeats no rule of the game: each payload field is a value that the variant state already computed.
+    It does pick the words and the steps of the screen from the events of the turn: the key of a message and the kind of each animation step.
+    `LinesStateMapper` gives the combo message in three tiers, «Doble» for two lines, «Triple» for three and «Increíble» for four or more (#675), and the count of lines from which the combo shakes the screen is its choice too (#294).
+    Each mapper picks `snap`, `wave`, `bump`, `slide`, `pop` or `shake` for its events.
+    These choices say what the screen shows. No rule of the game and no score reads them.
     The payload is a closed view, so `toPayload()` receives its data through `deliverTo(receiver)` (decision 7, #245).
     `GamePresenter` holds one mapper and builds `GameViewModel` (decision 55).
     `GameViewModel.cells` holds one pair of a coordinate and a cell view for each space of the board, free or occupied: the occupied cells of `MoveResult.cells`, then the coordinates of `MoveResult.freeSpaces`.
@@ -643,31 +647,30 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Hexa Merge registers its own parts since #177.
     `MergeStateMapper` in `src/adapters/merge-state-mapper.ts` maps a tile to a `MergeCellView` with its number, which `MergeTile.deliverTo()` gives, a free space to a view with no number, and the `MergeView` to a `MergePayloadView` with the target flag, which `MergeView.deliverTo()` gives.
     `MergeCellRenderer` in `src/infrastructure/board/merge-cell-renderer.tsx` draws a free space as the socket of `SpaceCellRenderer` and a tile as a stone in the outline of the cell, in the tone of its value with its number on the circle inside the cell (#296).
-    `MergeControls<TCoord>` in `src/infrastructure/ui/merge-controls.tsx` draw the board and, below it, one slide button for each way of the figure, and a press on a space plays nothing.
+    `MergeControls<TCoord>` in `src/infrastructure/ui/merge-controls.tsx` draw the board, and a press on a space plays nothing. The player plays a slide with a swipe, a key or an accessibility action of the board.
     `slideWays()` in `src/adapters/merge-slide-ways.ts` gives one `Slide` for each axis and sense of the topology, with the way of its tiles on the screen of the figure: from the last to the first cell of its longest line, in the order of `Slide.fromLeadingEdge()`.
     Since #409 the file lives next to the Merge mappers, not in `src/adapters/board/`: it names the `Slide` of Hexa Merge, and the board folder serves every variant (rule `board-layouts-no-variants`).
-    So the hexagon has six slide buttons and the square four, and each button names its way with a compass text.
+    So the hexagon has six ways and the square four, and each way has a compass name.
     The controls read only the compass name and the angle of each way, a `ScreenWay`.
-    A press sends a `MergeIntent` with the compass name, and `MergeMoveMapper` keeps the `SlideWay` pairs and gives the `Slide` of that name (#405).
+    A slide sends a `MergeIntent` with the compass name, and `MergeMoveMapper` keeps the `SlideWay` pairs and gives the `Slide` of that name (#405).
     When a slide makes the target tile, a prompt offers to continue, as in 2048 (A3).
     The rules never answer a victory for Merge, so `ApplyMove` computes the offer, an application rule (MER-13, #578, decision 29).
     The registered game of Merge gives its `ContinueOffer` over `MergeSnapshot.hasReachedTarget()` in `registered-games.ts`, and no other game has one.
     The view model carries the offer of the answer, the prompt opens when it is there, and the controls keep only whether the player closed it.
     A continued game shows no prompt, because only the answer of a new move carries the offer (#530).
     While the prompt is open, the controls play no slide, so a key of the web page cannot answer the offer for the player.
-    Since #179 an undo button below the ring takes back the last slide through `undo()`, and it takes no press while no slide can go back.
+    Since #179 an undo button takes back the last slide through `undo()`, and since #678 it is a small icon in the bar of the game. It takes no press while no slide can go back.
     The controls draw no redo button, because Merge never redoes (decision 4).
     An undo of the slide that made the target gives the flag back as false, and `UndoMove` never offers: the game is again before its first target, so the same slide offers again with no stored value.
     `registeredGames()` gives the Merge parts with `mergeScreen(figure)`.
     Since #292 a swipe anywhere on the board plays a slide too, and on the web the arrow keys and the keys Q, E, Z and C play one.
     `nearestWay(ways, angle)` in `merge-slide-ways.ts` gives the way whose angle on the screen is nearest to an angle, the first of two equally near ways clockwise from the north, so each figure answers with its own ways and no code branches on the figure.
     `MergeControls` wrap the board in a pan gesture of `react-native-gesture-handler` 3.3: when the finger lifts, `swipedWay(ways, dx, dy)` in `src/infrastructure/ui/slide-input.ts` plays the way nearest to the angle of the swipe, and a swipe shorter than 24 px plays nothing.
-    The gesture area holds the board only, so a press that starts on a slide button or on the undo button is a press, not a swipe.
+    The gesture area holds the board only, so a press that starts on the undo button is a press, not a swipe.
     `useSlideKeys(ways, play)` in the same file listens to the key events of the page only when `Platform.OS` is `web`: the right arrow has 0°, the left arrow 180°, the up arrow -90°, the down arrow 90°, E -60°, Q -120°, Z 120° and C 60°, and a key that the system repeats plays nothing more.
     Only layer 4 reads the platform, and no presenter or use case knows the input.
     This choice by `Platform.OS` is the one exception of rule R-platform-layer of `AGENTS.md` to an interface with one adapter per platform.
-    The ring of slide buttons stays, so a screen reader can still play.
-    Since #678 the ring is gone, as in the team prototype: the swipe area of the board is one accessible element, named by the board text of the view model, with one accessibility action for each way of the figure, named by its compass name and labeled with its `play.merge.slide.<way>` text, so a screen reader still plays every slide.
+    Since #678, as in the team prototype, the swipe area of the board is one accessible element, named by the board text of the view model, with one accessibility action for each way of the figure, named by its compass name and labeled with its `play.merge.slide.<way>` text, so a screen reader plays every slide.
     `app/_layout.tsx` wraps the app in `GestureHandlerRootView`, which the gesture needs.
     Since #291 the player can also drag a tray piece of Hexa Lines onto the board, and the press input stays.
     The second part of #291 gives the same drag to a Hexa Fit piece, at the rotation step that the tray shows, and to a Hexa Sort stack. `usePieceDrag()` of `piece-drag.tsx` keeps the drag of the parts of one tray for the three controls, and each control gives a `DragPart`: its copy at the cell size of the board and the intent of a release on a space. So the hook names no game, and the controls keep their own intents.
@@ -821,8 +824,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #417 the root draws no seed when it builds a registry: each match draws its own seed, in the order of the matches of the app session.
     With the native player of its drivers, `RootDrivers.sounds`, the root also builds one `AudioManager` of layer 4, subscribes it to the bus and gives it to `LoadSettings` and `UpdateSettings` as their `SoundSwitch` (#50).
     `AudioManager` starts muted, so nothing plays before the stored settings arrive.
-    It plays one effect for each `LinesCleared`, `TileMerged`, `StackCleared` and `GameEnded`, with one for a victory and one for a defeat, and the music in a loop; it adds no domain event.
-    It plays through the `SoundPlayer` interface, which `DeviceSoundPlayer` implements with `expo-audio`. It plays seven WAV files that the team synthesized ([ASSETS.md](../ASSETS.md)). The buttons of the screens play `tap` through `tap()` of `ScreenServices`, which calls `AudioManager.tap()` under the same mute; the hook `useTap()` of `src/infrastructure/ui/use-tap.ts` wraps a press handler.
+    It plays one effect for each `LinesCleared`, `TileMerged`, `StackCleared` and `GameEnded`, with one for a victory and one for a defeat, `place` for the first event of a move that places a piece or a stack, `invalid` for a move that the game refuses (decision 71), and the music in a loop; it adds no domain event.
+    It plays through the `SoundPlayer` interface, which `DeviceSoundPlayer` implements with `expo-audio`. It plays the audio files that the team synthesized ([ASSETS.md](../ASSETS.md) lists each one). The buttons of the screens play `tap` through `tap()` of `ScreenServices`, which calls `AudioManager.tap()` under the same mute; the hook `useTap()` of `src/infrastructure/ui/use-tap.ts` wraps a press handler.
     A root with no player takes a `SoundSwitch` that does nothing, and it subscribes no sound listener.
     Since #45 the root builds one `SessionManager` in layer 3 over the `SecretStore` of its drivers, and gives it to `Register` and `Login` (decision 65), and since #462 to `LoadAccount` and `SignOut`.
     `RootDrivers` takes the transport `api` and the secure storage `secrets` for them: the app gets `ApiClient` and `DeviceSecretStore`.
@@ -838,7 +841,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The root builds the presenter of each screen: `homePresenter(figure)`, `achievementsPresenter()`, `levelSelectorPresenter(gameId, figure)`, `accountPresenter()` (#45) and `gameSession(gameId, figure)`, whose `GamePresenter` takes the four game use cases of `gameUseCases()` and the state mapper and the move mapper (#405) of the registry entry of the game.
     The root knows every piece that a presenter takes, so the root is the one place that builds it, as it builds the use cases.
     Each call builds a new presenter, because a presenter keeps the state of one screen: the hook of the screen keeps it in React state for the life of that screen, and the hook keeps no other state.
-    `ScreenServices` in `src/infrastructure/ui/screen-services.ts` is the closed interface of the screens: these five operations, `gameIds(figure)`, `gameTone(figure, gameId)`, `hasLevels(figure, gameId)` and `figureShape(figure, size)`.
+    `ScreenServices` in `src/infrastructure/ui/screen-services.ts` is the closed interface of the screens: the operations that a hook or a route reads, such as `gameIds(figure)`, `gameTone(figure, gameId)`, `hasLevels(figure, gameId)` and `figureShape(figure, size)`. The file lists them all.
     Since #519 `homePresenter(figure)` gives the presenter the one `LoadProgress` of the root, or none for a root with no store, and the presenter calls it when the map opens (decision 53).
     So `ScreenServices` has no `loadProgress()`, and no hook runs a use case.
     `CompositionRoot` implements it.
@@ -2865,9 +2868,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Command, State and Observer are patterns that statement §3.3 already asks for, so their classes exist, and the book gives them a reason in terms of games.
     A new layer or class for the citation would have no work to do: no rule of the game needs work between two moves, and the timer of a level only reads the `Clock` (decision 19).
     The app uses three patterns of the book: Command (view 3), State (view 1) and Observer (views 1, 5 and 4.3).
-    It has no Game Loop and no Update Method, because it has no game time apart from the moves.
-    The animation of a move (#293, decision 71) plays after the move, in layer 4, and changes no game state, so it needs neither.
-    It has no Event Queue, because `ApplyMove` publishes the events of a turn in the same call (decision 29).
+    Layers 1 to 3 have no Game Loop and no Update Method, because the app has no game time apart from the moves.
+    They have no Event Queue, because `ApplyMove` publishes the events of a turn in the same call (decision 29).
+    Layer 4 has frames and timers, and a library or a timer drives each one: Reanimated plays the animation of a move (#293, decision 71), the sound player plays the music in a loop (#50), `usePlayClock()` reads the level clock once a second (#685), and `AudioManager` delays the sound of each step of a move with a timer (decision 71).
+    None of them changes the state of a game, and no class of the team is a game loop.
     The section «Game architecture» of [layers.md](layers.md#game-architecture) gives the reason for each chapter.
     Option rejected: an Entity Component System, because a board of a few dozen cells needs no speed of many objects, and its plain data breaks the private fields of the domain.
     Option rejected: the framework boardgame.io, because it would own the game state and the turns, and layer 1 would depend on a package.
@@ -2910,8 +2914,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The spaces of the preview come from `coveredBy()` of layer 3: the space under the center of each cell of the part, with the origin of the part on the space under the point. It reads only `BoardLayout`, so it serves every figure.
     `BoardView` draws each space of the preview with a piece of its outline, green when the rules accept the place and red when they reject it, at 55 % opacity, as the team prototype does. The color is its only branch: it asks no figure and no game. `BoardMotion.preview()` shakes a red preview with the shake of a rejected move, and with the reduced motion of the system on it does not shake.
     While the preview shows, the copy of the part hides, as in the prototype, so the player sees where the part goes. With reduced motion on, `DragLayer` draws no copy, and the preview still shows its color.
-    A release plays the intent of the place that the rules accepted. A release on a red place plays nothing, and the red shake has already told why; a release where the screen could not tell plays the intent, and the rules decide it, as with no preview.
-    The release plays no sound: the sounds of a placed and of a refused piece belong to #294.
+    A release plays the intent of the place that the rules accepted. A release on a red place plays no move, and the red shake has already told why; a release where the screen could not tell plays the intent, and the rules decide it, as with no preview.
+    A release on a red place plays the sound `invalid` through `ScreenServices.invalid()` (#294, decision 71), and the sound of a placed piece comes from the events of its move.
     **The two limits of the first part (#291, the reviews of its pull request).**
     Two fingers: `usePieceDrag()` holds one drag at a time. While a finger drags a part, a second finger takes no part, and its moves and its release change nothing, so the copy never jumps between two fingers and no second drag plays a move with no copy.
     The triangle board: a press on a down triangle plays on the up triangle at its left, through the step of the figure in the move mapper, while the copy of a Lines piece put its origin on the down triangle. Since this part the preview decides the place. Each part names its anchor, the cell that the space of a press takes: the origin of the figure for Lines, and the origin turned by the rotation step for Fit, which `fitAnchorAt()` of the registry gives. `placesNear()` of layer 3 gives the spaces that can take the anchor near the point of the copy: a space whose outline is the outline of the anchor. On hexagons and squares that is the space under the point. On triangles a space that points the other way gives its neighbors that can take it, the nearest first, and the drag asks `PreviewMove` about each one in turn. The first that the rules accept is green, and a release plays there; with none, the first is red, and a release plays nothing. `coveredBy()` moves the cells of the part by the step from the anchor to that space, which moves each cell onto a cell of the same shape. So the spaces of the preview are the spaces that the move covers, and the move plays where the player sees it. A Sort stack has no anchor: a stack takes any space, so it covers the space under the point.
