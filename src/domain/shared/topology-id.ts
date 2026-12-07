@@ -2,8 +2,8 @@ import type { ValueReceiver } from './value-receiver';
 
 // The id of one geometry family. A level names its family with this id in `topology` (DS-6).
 // It is a value object with a closed set of three instances (classes.md decision 45, issue #207).
-// Each value has one shared instance, which is frozen. So `equals()` compares two ids
-// by identity, and no code compares a text to know a family.
+// Each value has one shared instance, which is frozen. `equals()` compares two ids
+// by name, so it holds without the one instance. No code compares a text to know a family.
 // A level file keeps the text. `of()` turns a text into its id and refuses an unknown text.
 // The text is private (issue #237). `deliverTo()` gives it to a receiver, and no operation
 // returns it. An error that names a family carries the id as its `cause`.
@@ -32,9 +32,9 @@ export class TopologyId {
     return found;
   }
 
-  // Two ids are equal when they are the same instance.
+  // Two ids are equal when they hold the same name.
   equals(other: TopologyId): boolean {
-    return this === other;
+    return this.name === other.name;
   }
 
   // Gives the text of the id, as a level file holds it, to `receiver`. It returns nothing.

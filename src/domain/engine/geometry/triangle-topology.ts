@@ -151,7 +151,8 @@ function follow(c: TriangleCoord, step: OrientedStep): TriangleCoord {
 // An axis of the triangle grid. Three axes exist. The `row` axis is a straight strip,
 // and the two diagonal axes zigzag.
 // It is a value object with a closed set of instances (classes.md decision 45, issue #207).
-// Each axis has one shared instance, which is frozen, so `equals()` compares by identity.
+// Each axis has one shared instance, which is frozen. `equals()` compares the name,
+// so it holds without the one instance.
 // An axis holds its step forward and its step backward. Each step depends on the orientation
 // of the triangle. It steps along itself from a cell with `forward()` and `backward()`.
 export class TriangleAxis implements GridAxis {
@@ -191,9 +192,9 @@ export class TriangleAxis implements GridAxis {
     Object.freeze(this);
   }
 
-  // Two axes are equal when they are the same instance.
+  // Two axes are equal when the other is also a TriangleAxis and holds the same name.
   equals(other: GridAxis): boolean {
-    return this === other;
+    return other instanceof TriangleAxis && this.name === other.name;
   }
 
   // The next cell along this axis.
