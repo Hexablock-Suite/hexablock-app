@@ -1,13 +1,16 @@
 /** @jest-environment node */
 import { LocalSettingsStore } from '../../src/adapters/local-settings-store';
+import { LoggingAspect } from '../../src/application/aspects/logging-aspect';
 import type { Settings } from '../../src/application/ports/settings';
 import type { Result } from '../../src/application/result';
 import { LoadSettings } from '../../src/application/settings/load-settings';
 import { UpdateSettings } from '../../src/application/settings/update-settings';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
+import { RecordingLogger } from '../support/application/recording-logger';
 import { KeyValueStoreDouble } from '../support/doubles/key-value-store-double';
 import { SoundSwitchDouble } from '../support/doubles/sound-switch-double';
 
+// Issue #644: a failed read of the saved settings is a `load-failed` failure that the log keeps.
 // Issue #163: `UpdateSettings` saves the settings of the player, and `LoadSettings` reads them
 // (rules SET-01 to SET-03 of `docs/REQUIREMENTS.md`). Issue #50: both set the sound through the
 // `SoundSwitch` port (rule SET-04).
@@ -144,11 +147,22 @@ describe('Settings', () => {
     expect(await loadedFrom(new InMemoryKeyValueStore())).toEqual(SPANISH_NOT_MUTED);
   });
 
-  it('should_load_spanish_and_not_muted_when_the_store_cannot_be_read', async () => {
-    expect(await loadedFrom(new UnreadableStore())).toEqual(SPANISH_NOT_MUTED);
+  it('should_fail_with_load_failed_and_unmute_the_sound_when_the_store_cannot_be_read', async () => {
+    const sound = new SoundSwitchDouble();
+
+    const result = await new LoadSettings(
+      new LocalSettingsStore(new UnreadableStore()),
+      sound,
+    ).execute();
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: 'load-failed', message: 'The storage is not available.' },
+    });
+    expect(sound.received()).toEqual([false]);
   });
 
-  it('should_load_spanish_and_not_muted_when_the_saved_text_is_not_valid', async () => {
+  it('should_fail_with_load_failed_and_unmute_the_sound_when_the_saved_text_is_not_valid', async () => {
     const texts = [
       'not JSON',
       '{"version":9,"language":"en","muted":true}',
@@ -159,9 +173,56 @@ describe('Settings', () => {
     for (const text of texts) {
       const values = new InMemoryKeyValueStore();
       await values.set('settings', text);
+      const sound = new SoundSwitchDouble();
 
-      expect(await loadedFrom(values)).toEqual(SPANISH_NOT_MUTED);
+      const result = await new LoadSettings(new LocalSettingsStore(values), sound).execute();
+
+      expect(result).toMatchObject({ ok: false, error: { code: 'load-failed' } });
+      expect(sound.received()).toEqual([false]);
     }
+  });
+
+  it('should_keep_the_saved_text_when_the_saved_text_is_not_valid_and_load_settings_fails', async () => {
+    const values = new InMemoryKeyValueStore();
+    await values.set('settings', 'not JSON');
+
+    await new LoadSettings(new LocalSettingsStore(values), new SoundSwitchDouble()).execute();
+
+    expect(await values.get('settings')).toBe('not JSON');
+  });
+
+  it('should_log_a_load_failed_failure_with_its_cause_when_the_store_cannot_be_read', async () => {
+    const log = new RecordingLogger();
+    const logged = new LoggingAspect(
+      new LoadSettings(new LocalSettingsStore(new UnreadableStore()), new SoundSwitchDouble()),
+      log,
+      'LoadSettings',
+    );
+
+    await logged.execute(undefined);
+
+    expect(log.entries).toHaveLength(1);
+    expect(log.entries[0]).toMatchObject({
+      useCase: 'LoadSettings',
+      outcome: 'failure',
+      error: { code: 'load-failed', message: 'The storage is not available.' },
+    });
+  });
+
+  it('should_log_a_success_when_nothing_is_saved', async () => {
+    const log = new RecordingLogger();
+    const logged = new LoggingAspect(
+      new LoadSettings(
+        new LocalSettingsStore(new InMemoryKeyValueStore()),
+        new SoundSwitchDouble(),
+      ),
+      log,
+      'LoadSettings',
+    );
+
+    await logged.execute(undefined);
+
+    expect(log.entries).toMatchObject([{ useCase: 'LoadSettings', outcome: 'success' }]);
   });
 
   it('should_save_a_later_choice_when_the_sound_switch_threw_on_an_earlier_choice', async () => {

@@ -431,7 +431,9 @@ export class CompositionRoot implements ScreenServices {
   }
 
   // Reads the saved settings of the device through `LoadSettings` (#163). The provider calls it
-  // once, before the first screen. A root with no local store reads nothing.
+  // once, before the first screen. A root with no local store reads nothing. A failed read keeps
+  // `Settings.initial`, Spanish and not muted (SET-01), and `LoadSettings` already set the sound
+  // from it. The log of the aspect keeps the cause (#644).
   async loadSettings(): Promise<void> {
     const result = await this.settingsUseCases?.load.execute();
     if (result?.ok) this.settings = result.value;
