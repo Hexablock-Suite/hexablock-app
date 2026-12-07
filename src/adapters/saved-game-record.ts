@@ -32,8 +32,8 @@ import {
 // `saved-game:<figure>:<game id>` for the anonymous owner, and
 // `saved-game:<user id>:<figure>:<game id>` for a user. No part of a key of the progress starts
 // with `saved-game:`, so no sync and no merge ever reads a saved game (SAV-07).
-// The text of version 3 is
-// `{"version":3,"pendingScore":n,"draw":n,"actions":[...],"score":n,"occupiedSpaces":n}`,
+// The text of a record is
+// `{"version":n,"pendingScore":n,"draw":n,"actions":[...],"score":n,"occupiedSpaces":n}`,
 // with `"moves":n` for a game that counts its moves. Each action is `"undo"`, `"redo"` or
 // `{"move":data}`, with the data of the move codec of the game.
 // The record of a game with levels holds no `pendingScore`, because a level has no pending high
@@ -41,11 +41,12 @@ import {
 // `"level":{"levelId":s,"order":n,"version":n,"topology":s,"section":any}`, the copy that the
 // player played in the shared level format.
 // A later version keeps `pendingScore` with this name and this meaning.
-// An old record would replay to another board after a change of a rule, of a draw or of the data
-// of a move. So that change raises `VERSION`. The fixture record of each variant in
-// `test/fixtures/saved-games/` fails first.
+// The version `n` is the `version` of the move codec of the game (#705). An old record would replay
+// to another board after a change of a rule, of a draw or of the data of a move. So that change
+// raises the version of the codec of that variant only. The fixture record of that variant in
+// `test/fixtures/saved-games/` fails first, and the records of the other variants stay readable.
+// `pendingScore` and `levelNamedIn()` read no codec, so they read a record of any version.
 
-const VERSION = 3;
 const INVALID = 'The saved game is not valid.';
 const OTHER_VERSION = 'The saved game has a version that this app cannot continue.';
 const UNDO = 'undo';
@@ -68,7 +69,7 @@ export function savedGameText<TMove>(
   const moves = optionalValueOf<number>(play.moves);
   const elapsedMs = optionalValueOf<number>(play.elapsedTime);
   return JSON.stringify({
-    version: VERSION,
+    version: codec.version,
     ...(score === undefined ? {} : { pendingScore: score }),
     draw: valueOf(play.draw),
     actions: play.actions.map((action) => actionData(action, codec)),
@@ -81,13 +82,13 @@ export function savedGameText<TMove>(
 }
 
 // The saved play of the text of a record. A text that is not JSON throws a `SyntaxError`.
-// A record of another version, a part of the wrong shape, a value that the domain refuses
+// A record of another version than `codec.version`, a part of the wrong shape, a value that the domain refuses
 // or a move that `codec` does not know throws a `RangeError`. The section reader of the variant
 // checks the section of a level copy later, when the game is built.
 export function savedPlayIn<TMove>(text: string, codec: MoveCodec<TMove>): SavedPlay<TMove> {
   const data: unknown = JSON.parse(text);
   if (!isObject(data)) throw new RangeError(INVALID);
-  if (data.version !== VERSION) throw new RangeError(OTHER_VERSION);
+  if (data.version !== codec.version) throw new RangeError(OTHER_VERSION);
   if (!Array.isArray(data.actions)) throw new RangeError(INVALID);
   const occupiedSpaces = numberIn(data, 'occupiedSpaces', INVALID);
   const moves = optionalOf(optionalNumberIn(data, 'moves', INVALID), (count) => Moves.of(count));

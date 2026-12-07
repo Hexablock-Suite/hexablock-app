@@ -121,8 +121,8 @@ const altered = (change: (record: RecordData) => Partial<RecordData>) => (record
 // Each kind of record that cannot be continued, and whether it still holds its pending score.
 const BAD_RECORDS: readonly (readonly [string, (record: RecordData) => string, boolean])[] = [
   ['a text that is not JSON', () => 'not json', false],
-  ['an older version', altered(() => ({ version: 2 })), true],
-  ['an unknown version', altered(() => ({ version: 4 })), true],
+  ['an older version', altered((r) => ({ version: r.version - 1 })), true],
+  ['an unknown version', altered((r) => ({ version: r.version + 1 })), true],
   ['a move that names no way', altered((r) => ({ actions: [...r.actions, { move: 'up' }] })), true],
   ['a refused action', altered((r) => ({ actions: [...r.actions, 'undo', 'undo'] })), true],
   ['another score', altered((r) => ({ score: r.score + 1 })), true],
@@ -267,8 +267,8 @@ describe('EndSavedGame and a new game over a saved one', () => {
 });
 
 // One saved record of each variant that can be continued. A change of a rule or of a draw makes
-// an old record replay to another board: then raise the version of the record and write the
-// fixture again.
+// an old record replay to another board: then raise the version of the move codec of that variant
+// and write its fixture again. The other fixtures stay as they are (#705).
 describe('the fixture record of each variant', () => {
   it.each([
     [GameIdMother.lines(), linesFixture as SavedGameFixture],

@@ -12,6 +12,10 @@ const INVALID = 'The saved data names no move of Hexa Lines.';
 // so one codec serves every figure. The offset is the offset of the domain move, so the codec
 // applies no step of the figure.
 export class LinesMoveCodec<TCoord> implements MoveCodec<PlacePiece<TCoord>> {
+  // The version of the saved record of Hexa Lines (#705). Raise it with a change that makes an old
+  // saved game of this game replay to another board.
+  readonly version = 3;
+
   constructor(private readonly geometry: GeometryFactory<TCoord>) {}
 
   toData(move: PlacePiece<TCoord>): unknown {

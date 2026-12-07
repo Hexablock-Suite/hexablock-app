@@ -1,4 +1,5 @@
 import { ConsoleLogger } from '../../../../src/adapters/console-logger';
+import { MergeMoveCodec } from '../../../../src/adapters/merge-move-codec';
 import { SessionManager } from '../../../../src/adapters/session-manager';
 import type { UseCaseLogEntry } from '../../../../src/application/aspects/logger';
 import type { EndedSavedGame } from '../../../../src/application/game/end-saved-game';
@@ -62,10 +63,12 @@ export function savedGameTextOf(score: number): string {
   return `{"version":1,"pendingScore":${score}}`;
 }
 
-// The text of a saved game that the screen can offer to continue, with the pending score `score`
-// (#530). A new game replays none of it, so it holds no action.
+// The text of a saved game of Hexa Merge that the screen can offer to continue, with the pending
+// score `score` (#530). It holds the version of the Merge codec (#705). A new game replays none of
+// it, so it holds no action.
 export function continuableSavedGameTextOf(score: number): string {
-  return `{"version":3,"pendingScore":${score},"draw":0.5,"actions":[],"score":${score},"occupiedSpaces":0}`;
+  const { version } = new MergeMoveCodec([]);
+  return `{"version":${version},"pendingScore":${score},"draw":0.5,"actions":[],"score":${score},"occupiedSpaces":0}`;
 }
 
 // A logger that keeps each entry and the line that `ConsoleLogger` writes for it.

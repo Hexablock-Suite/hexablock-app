@@ -23,6 +23,7 @@ import { savedScoreOver } from '../wiring/saved-game-wiring';
 // and no test here reads a record back.
 function writeOnlyCodec<TMove>(): MoveCodec<TMove> {
   return {
+    version: 1,
     toData: () => 'a move',
     toMove: () => {
       throw new RangeError('The test codec reads no move.');
