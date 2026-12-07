@@ -1,8 +1,9 @@
-import { Settings } from '../ports/settings';
+import type { Settings } from '../ports/settings';
 import type { SettingsStore } from '../ports/settings-store';
 import type { SoundSwitch } from '../ports/sound-switch';
 import { Result } from '../result';
 import type { UseCase } from '../use-case';
+import { savedSettings } from './saved-settings';
 
 // Reads the settings of the device (APP-FR-10, APP-FR-11, #163, #50). The composition root calls
 // it before the first screen. It sets the sound from the muted flag that it reads, so the stored
@@ -17,16 +18,8 @@ export class LoadSettings implements UseCase<void, Settings> {
   ) {}
 
   async execute(): Promise<Result<Settings>> {
-    const settings = await this.saved();
+    const settings = await savedSettings(this.settings);
     settings.applyTo(this.sound);
     return Result.success(settings);
-  }
-
-  private async saved(): Promise<Settings> {
-    try {
-      return (await this.settings.load()) ?? Settings.initial;
-    } catch {
-      return Settings.initial;
-    }
   }
 }

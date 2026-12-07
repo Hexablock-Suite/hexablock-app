@@ -103,7 +103,10 @@ import { StartGame, type StartGameRequest } from '../application/game/start-game
 import { Settings } from '../application/ports/settings';
 import type { SettingsStore } from '../application/ports/settings-store';
 import { LoadSettings } from '../application/settings/load-settings';
-import { UpdateSettings } from '../application/settings/update-settings';
+import {
+  UpdateSettings,
+  type UpdateSettingsRequest,
+} from '../application/settings/update-settings';
 import { UndoMove, type UndoMoveRequest } from '../application/game/undo-move';
 import { PauseGame, type PauseGameRequest } from '../application/game/pause-game';
 import { PreviewMove, type PreviewMoveRequest } from '../application/game/preview-move';
@@ -776,7 +779,7 @@ const NO_SOUND: SoundSwitch = { setMuted: () => undefined };
 // The use cases of the settings, each inside its aspects (#163).
 interface SettingsUseCases {
   readonly load: UseCase<void, Settings>;
-  readonly update: UseCase<Settings, Settings>;
+  readonly update: UseCase<UpdateSettingsRequest, Settings>;
 }
 
 // Builds one aspect around the use case that it gets.

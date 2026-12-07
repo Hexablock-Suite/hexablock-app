@@ -568,6 +568,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `Settings.initial`, Spanish and not muted, is the default, and it does not read the language of the device.
     `LoadSettings` answers it when nothing is saved, when the store cannot be read and when the saved text is not valid, so the app always starts.
     `UpdateSettings` answers `save-failed` when the store cannot be written, and the settings in use stay.
+    Since #645 its request is the choice of the player, an `UpdateSettingsRequest` with an optional language and an optional muted flag, not a whole `Settings`.
+    The use case reads the saved settings, applies the choice and saves the result, and it runs its calls one after the other, so two choices that arrive before the first save ends both stay (SET-02).
+    A store that cannot be read gives `save-failed`, and the use case writes nothing, so the saved settings keep the field that the choice leaves out. A device with nothing saved starts from `Settings.initial`, and so does a device whose saved text is not valid: the choice replaces that text.
+    A failed call answers `save-failed` and does not stop the later calls.
     `CompositionRootProvider` calls `loadSettings()` of the root before the first render of a route.
     The root gives the texts of the language in use to each presenter and each game session that it creates.
     The language control of the home screen belongs to `HomePresenter`, and only the home screen redraws on a choice: its hook asks the root for a new presenter.

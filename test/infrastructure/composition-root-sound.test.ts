@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import { LocalSettingsStore } from '../../src/adapters/local-settings-store';
-import { Settings } from '../../src/application/ports/settings';
 import { UpdateSettings } from '../../src/application/settings/update-settings';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
@@ -16,9 +15,9 @@ import { ManualClock } from '../support/engine/manual-clock';
 // A root over a store that holds the settings with the muted flag `muted`, after its `loadSettings()`.
 async function loadedRoot(muted: boolean) {
   const store = new InMemoryKeyValueStore();
-  await new UpdateSettings(new LocalSettingsStore(store), new SoundSwitchDouble()).execute(
-    Settings.initial.withMuted(muted),
-  );
+  await new UpdateSettings(new LocalSettingsStore(store), new SoundSwitchDouble()).execute({
+    muted,
+  });
   const player = new RecordingSoundPlayer();
   const root = new CompositionRoot({
     clock: new ManualClock(),
