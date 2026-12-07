@@ -566,7 +566,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `LocalSettingsStore` in layer 3 implements it over `KeyValueStore`, as one versioned text under the key `settings`.
     `Settings`, the value object of `src/application/ports/settings.ts`, keeps both fields private.
     `Settings.initial`, Spanish and not muted, is the default, and it does not read the language of the device.
-    `LoadSettings` answers it when nothing is saved, when the store cannot be read and when the saved text is not valid, so the app always starts.
+    `LoadSettings` answers it when nothing is saved.
+    When the store cannot be read, or the saved text is not valid, it answers `load-failed` with the cause (#644), so the log keeps it and a lost choice differs from a device with nothing saved.
+    The sound still takes `Settings.initial`, and the root keeps `Settings.initial`, so the app always starts in Spanish and not muted (SET-01, SET-04).
     `UpdateSettings` answers `save-failed` when the store cannot be written, and the settings in use stay.
     Since #645 its request is the choice of the player, an `UpdateSettingsRequest` with an optional language and an optional muted flag, not a whole `Settings`.
     The use case reads the saved settings, applies the choice and saves the result, and it runs its calls one after the other, so two choices that arrive before the first save ends both stay (SET-02).
@@ -577,7 +579,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The language control of the home screen belongs to `HomePresenter`, and only the home screen redraws on a choice: its hook asks the root for a new presenter.
     So `ScreenServices` gains no operation.
     Since #50 `LoadSettings` and `UpdateSettings` also take the `SoundSwitch` port of `src/application/ports/sound-switch.ts`, and `Settings.applyTo()` sets it from the muted flag.
-    `LoadSettings` sets it on each read, so the stored value is in use before any sound plays, and `UpdateSettings` sets it only after a successful save.
+    `LoadSettings` sets it on each read, also from `Settings.initial` after a failed read, so the stored value is in use before any sound plays, and `UpdateSettings` sets it only after a successful save.
     `SoundSwitch.setMuted()` never throws.
     `HomePresenter` also saves the choice of the sound control, with `onChooseSound()`.
 13. **Singleton in the composition root.**
@@ -1266,7 +1268,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A known failure of a gateway port carries its own code, and the use case takes that code (decisions 65, 66 and 67).
     A value that no `catch` of the use case takes reaches `UseCaseAspect`, which answers `unexpected-failure` with the same `cause`.
     So a `GameResult` that `FinishGame` cannot build ends there.
-    Some steps drop the thrown value on purpose: `LoadSettings` answers `Settings.initial` (SET-01), `LoadProgress` adds no pending score when the saved games cannot be read (decision 57), `SessionAspect` lets a call with an unreadable session pass and ignores a failed clear (SES-02, decision 69), the pending sync passes over a sync that throws, with no request to sign in (decision 66), and `LoggingAspect` drops a failure of the log.
+    Some steps drop the thrown value on purpose: `LoadProgress` adds no pending score when the saved games cannot be read (decision 57), `SessionAspect` lets a call with an unreadable session pass and ignores a failed clear (SES-02, decision 69), the pending sync passes over a sync that throws, with no request to sign in (decision 66), and `LoggingAspect` drops a failure of the log.
     **What this choice cannot tell apart.**
     The code names the step that failed, not the reason.
     In `StartGame` a level id that the list does not hold and a port or a factory that throws both give `start-failed`, so the screen shows one text for them.

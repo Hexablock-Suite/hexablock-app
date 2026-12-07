@@ -29,7 +29,33 @@ async function loadedRoot(muted: boolean) {
   return { root, player };
 }
 
+// Issue #644: a root whose saved settings cannot be read.
+class UnreadableStore extends InMemoryKeyValueStore {
+  override get(): Promise<string | undefined> {
+    return Promise.reject(new Error('The storage is not available.'));
+  }
+}
+
 describe('CompositionRoot sound', () => {
+  it('should_play_the_sound_and_log_the_failure_when_the_saved_settings_cannot_be_read', async () => {
+    const player = new RecordingSoundPlayer();
+    const logger = new RecordingLogger();
+    const root = new CompositionRoot({
+      clock: new ManualClock(),
+      logger,
+      store: new UnreadableStore(),
+      sounds: player,
+    });
+
+    await root.loadSettings();
+    root.tap();
+
+    expect(player.effects()).toEqual(['tap']);
+    expect(logger.entries).toMatchObject([
+      { useCase: 'LoadSettings', outcome: 'failure', error: { code: 'load-failed' } },
+    ]);
+  });
+
   it('should_play_no_sound_when_a_button_is_pressed_with_the_sound_off', async () => {
     const on = await loadedRoot(false);
     const off = await loadedRoot(true);
