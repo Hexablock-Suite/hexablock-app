@@ -1,4 +1,5 @@
 import { ApiLevelRepository } from '../../../../src/adapters/api/api-level-repository';
+import { ApiFailure } from '../../../../src/adapters/api/api-failure';
 import type { LevelsDto } from '../../../../src/adapters/api/levels-api';
 import { BundledLevelRepository } from '../../../../src/adapters/bundled-level-repository';
 import { CombinedLevelRepository } from '../../../../src/adapters/combined-level-repository';
@@ -21,6 +22,7 @@ import {
 } from '../../adapters/levels-api-double';
 import { valueOf } from '../../application/game-use-cases';
 import type { LevelData } from '../../contracts/level-repository-contract';
+import { RecordingLogger } from '../../application/recording-logger';
 import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
@@ -48,6 +50,7 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   private deferred: DeferredLevelsApi | undefined;
   private started: ListedAndStarted | undefined;
   private refusal: string[] | undefined;
+  private readonly logger = new RecordingLogger();
 
   // The bundled files `fit-01` of the version `bundledVersion`, `fit-02` and `fit-03`, joined with
   // a backend that has answered a copy of `fit-01` of the version `backendVersion`. The copy holds
@@ -55,10 +58,22 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   givenABackendCopyOfFit01(bundledVersion: number, backendVersion: number): this {
     return this.arrange(async () => {
       const backendCopy = { ...fit02, levelId: 'fit-01', order: 16, version: backendVersion };
-      const backend = new ApiLevelRepository(new AnsweringLevelsApi([backendCopy]));
+      const backend = new ApiLevelRepository(new AnsweringLevelsApi([backendCopy]), this.logger);
       await backend.refresh();
       this.levels = new CombinedLevelRepository(
         new BundledLevelRepository([{ ...fit01, version: bundledVersion }, fit02, fit03]),
+        backend,
+      );
+    });
+  }
+
+  // The bundled files `fit-01` to `fit-03` joined with a backend that has answered `levels`.
+  givenTheBundledFit01To03AndTheBackendLevels(levels: readonly LevelData[]): this {
+    return this.arrange(async () => {
+      const backend = new ApiLevelRepository(new AnsweringLevelsApi(levels), this.logger);
+      await backend.refresh();
+      this.levels = new CombinedLevelRepository(
+        new BundledLevelRepository([fit01, fit02, fit03]),
         backend,
       );
     });
@@ -70,7 +85,10 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     unavailable: readonly UnavailableData[] = [],
   ): this {
     return this.arrange(async () => {
-      const backend = new ApiLevelRepository(new AnsweringLevelsApi(levels, unavailable));
+      const backend = new ApiLevelRepository(
+        new AnsweringLevelsApi(levels, unavailable),
+        this.logger,
+      );
       await backend.refresh();
       this.levels = backend;
     });
@@ -82,7 +100,7 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     const api = new DeferredLevelsApi();
     this.deferred = api;
     return this.arrange(async () => {
-      const backend = new ApiLevelRepository(api);
+      const backend = new ApiLevelRepository(api, this.logger);
       this.levels = backend;
       const first = backend.refresh();
       api.answer(levelsAnswer(levels));
@@ -94,6 +112,14 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   givenTheNextRefreshAnswers(body: unknown): this {
     return this.arrange(async () => {
       this.pendingApi().answer(body as LevelsDto);
+      await flushPromises();
+    });
+  }
+
+  // Rejects the pending refresh, as a request that gets no answer does.
+  givenTheNextRefreshFails(): this {
+    return this.arrange(async () => {
+      this.pendingApi().fail(new ApiFailure(undefined, 'GET /v1/levels got no answer.'));
       await flushPromises();
     });
   }
@@ -153,6 +179,15 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   // The listed ids of every list, in call order. Each list must succeed.
   thenTheListedIdsOfEachListAre(...expected: string[][]): this {
     expect(this.results().map((result) => idsOf(valueOf(result)))).toEqual(expected);
+    return this;
+  }
+
+  // The log holds one entry, and it is the entry of `useCase` with `outcome` and `code`.
+  thenTheLogHoldsOnlyThe(useCase: string, outcome: string, code: string): this {
+    const { entries } = this.logger;
+    expect(entries.map((entry) => [entry.useCase, entry.outcome, entry.error?.code])).toEqual([
+      [useCase, outcome, code],
+    ]);
     return this;
   }
 

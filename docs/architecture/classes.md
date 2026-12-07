@@ -2813,7 +2813,16 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `list()`, `levelOf()` and `unavailable()` answer from that answer at once, and before the first good answer the adapter holds no backend level.
     Each call also starts one refresh when none is in flight, and one request serves every call that comes while it is in flight.
     So `ListLevels` sends one request for `list()` and `unavailable()`.
-    A failed refresh keeps the last good answer, and an answer with a level that `levelDefinitionOf()` or `LevelId.of()` refuses counts as a failed refresh, so the adapter never keeps a part of an answer.
+    A failed refresh keeps the last good answer: a request that fails and a whole answer that the app cannot read, such as a body with no list of levels, both count, and each writes one `failure` entry through the `Logger` port (#484, LVL-17).
+    The entry has `useCase: 'ApiLevelRepository'`, the name of the adapter class, the code `load-failed` and the caught value as its cause, as the entry of `LocalProgressRepository` has (#474).
+    The root gives the adapter the one `Logger` of its drivers, and `orNone()` of `CombinedLevelRepository` writes no entry, because the adapter catches the failures of its own refresh.
+    The log tells a backend with no level from a refresh that fails. The player sees no new text, and the bundled levels still come.
+    A row of the answer that `levelDefinitionOf()` or `LevelId.of()` refuses no longer fails the refresh (#484, option changed from #48).
+    The adapter leaves that row out, writes one entry for it in each refresh, and keeps the other rows, so one row that this build cannot read never hides the other backend levels and the unavailable section.
+    It keeps no older copy of the row, because each good answer replaces the last one.
+    When the `gameId` and the `levelId` of the row are readable, the adapter lists the level as unavailable, the state that the port defines for a level that the source names and cannot give, and a bundled copy of the same level still wins through `ChooseLevelCopies`.
+    An entry of `unavailable` that cannot be read is left out and logged too.
+    The adapter keeps its copy in memory only, so after a restart with no network the backend levels are gone and the bundled levels play.
     The composition root starts one refresh when it builds the adapter.
     So no use case waits for the network, and D27 stays true as written: a new backend level appears on the next open of a screen, not on the first.
     A level of the answer is in the shared level format of a level file, so the adapter reads it with `levelDefinitionOf()`, as `BundledLevelRepository` reads a file, and `ApiDtoMapper` maps no level.
