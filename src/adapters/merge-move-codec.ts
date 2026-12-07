@@ -7,6 +7,10 @@ import type { MoveCodec } from './move-codec';
 // It matches the slide against the ways of the board figure that `MergeMoveMapper` keeps,
 // so the slide needs no new member.
 export class MergeMoveCodec implements MoveCodec<Slide<GridAxis>> {
+  // The version of the saved record of Hexa Merge (#705). Raise it with a change that makes an old
+  // saved game of this game replay to another board.
+  readonly version = 3;
+
   constructor(private readonly ways: readonly SlideWay[]) {}
 
   toData(move: Slide<GridAxis>): unknown {

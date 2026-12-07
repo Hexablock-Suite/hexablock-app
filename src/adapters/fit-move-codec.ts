@@ -18,6 +18,10 @@ const INVALID = 'The saved data names no move of Hexa Fit.';
 // class. The geometry of the board figure builds the offset again, so one codec serves every
 // figure.
 export class FitMoveCodec<TCoord> implements MoveCodec<FitMove<TCoord>> {
+  // The version of the saved record of Hexa Fit (#705). Raise it with a change that makes an old
+  // saved game of this game replay to another board.
+  readonly version = 3;
+
   constructor(private readonly geometry: GeometryFactory<TCoord>) {}
 
   toData(move: FitMove<TCoord>): unknown {
