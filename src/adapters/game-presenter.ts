@@ -176,6 +176,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'too-many-attempts': 'play.error',
   'register-failed': 'play.error',
   'login-failed': 'play.error',
+  'session-not-kept': 'play.error',
   'sign-in-after-sign-up-failed': 'play.error',
   'session-expired': 'play.error',
   'sign-out-failed': 'play.error',

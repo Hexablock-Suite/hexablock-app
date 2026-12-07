@@ -55,14 +55,34 @@ describe.each<{ name: AccountAction; call: string; failed: FailureCode }>([
       .thenTheFailureMessageIs('GET /v1/auth/me answered 500.')
       .thenTheWrittenSessionsAre();
   });
+});
 
-  it('should_give_its_own_failure_code_when_the_session_store_cannot_keep_the_session', async () => {
-    const api = await new AccountTestingApi(name)
+// Issue #464: the gateway gives a session and the session store rejects the write. The account
+// works, so the player must sign in again. A sign-up must not send the player to sign up again,
+// because the name is taken by the own account.
+describe('Login and Register when the session store cannot keep the session', () => {
+  it('should_give_session_not_kept_when_the_sign_in_succeeds_and_the_session_store_rejects_the_write', async () => {
+    const api = await new AccountTestingApi('Login')
       .givenTheBackendSignsIn(SESSION)
       .givenASessionStoreThatCannotKeepASession()
       .whenThePlayerAsks(ADA);
 
-    api.thenItFailsWith(failed).thenTheFailureMessageIs('The secure storage is locked.');
+    api
+      .thenItFailsWith(FailureCode.sessionNotKept)
+      .thenTheFailureMessageIs('The secure storage is locked.')
+      .thenTheWrittenSessionsAre();
+  });
+
+  it('should_give_session_not_kept_when_the_sign_up_succeeds_and_the_session_store_rejects_the_write', async () => {
+    const api = await new AccountTestingApi('Register')
+      .givenTheBackendSignsIn(SESSION)
+      .givenASessionStoreThatCannotKeepASession()
+      .whenThePlayerAsks(ADA);
+
+    api
+      .thenItFailsWith(FailureCode.sessionNotKept)
+      .thenTheFailureMessageIs('The secure storage is locked.')
+      .thenTheWrittenSessionsAre();
   });
 });
 

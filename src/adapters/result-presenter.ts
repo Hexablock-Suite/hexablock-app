@@ -82,6 +82,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'too-many-attempts': 'result.error',
   'register-failed': 'result.error',
   'login-failed': 'result.error',
+  'session-not-kept': 'result.error',
   'sign-in-after-sign-up-failed': 'result.error',
   'session-expired': 'result.session-expired',
   'sign-out-failed': 'result.error',
