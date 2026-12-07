@@ -3,6 +3,7 @@ import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import { valueOf } from '../../application/game-use-cases';
 import { UnreadableGameRepositoryDouble } from '../../doubles/move-unreadable-games-double';
 import { ManualClock } from '../../engine/manual-clock';
+import { GameMoveMother } from '../../mothers/game-move-mother';
 import { threeDominoFitFactory } from '../../variants/hexa-fit/fit-game';
 import { TestingApi } from '../testing-api';
 import { previewMoveOver } from '../wiring/play-wiring';
@@ -31,9 +32,15 @@ export class PreviewMoveTestingApi extends TestingApi<boolean> {
   }
 
   // The three dominoes fill the row of six cells, so the player wins and the game ends.
-  givenTheThreeDominoesArePlaced(moves: readonly unknown[]): this {
+  givenTheThreeDominoesArePlaced(): this {
     return this.arrange(async () => {
-      for (const move of moves) valueOf(await this.handle().play(move));
+      for (const move of [
+        GameMoveMother.placeA(),
+        GameMoveMother.placeB(),
+        GameMoveMother.placeC(),
+      ]) {
+        valueOf(await this.handle().play(move));
+      }
     });
   }
 

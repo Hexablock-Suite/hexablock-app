@@ -1,7 +1,6 @@
 /** @jest-environment node */
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { GameIdMother } from '../support/mothers/game-id-mother';
-import { LevelMother } from '../support/mothers/level-mother';
 import {
   ContinueSavedGameTestingApi,
   type ScreenInput,
@@ -430,11 +429,7 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
     async (input) => {
       const { api, record } = await fitWithAHistory();
 
-      await api.whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(
-        input,
-        REMOVE,
-        LevelMother.id('fit-01'),
-      );
+      await api.whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(input, REMOVE, 'fit-01');
 
       api
         .thenTheSavedGameTextIs(record)
