@@ -2618,7 +2618,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It keeps the session as one versioned JSON text under the key `session` of the driver interface `SecretStore` of layer 3.
     `DeviceSecretStore` of layer 4 implements that interface with `expo-secure-store`: the Keychain of iOS and the Keystore of Android.
     So the token never goes to the plain storage of the progress, and the rule of layers 3 and 4 holds with no exception for the session (#437).
-    `SessionStore` offers `read()` and `write()`, and since #46 `owner()` and `clear()`: the token of hexablock-api lives 24 hours and has no refresh, so the token is cleared when the backend refuses it (since #481 by `SessionAspect`, decision 69), and `owner()` keeps the user as the owner of the local progress (decision 66).
+    `SessionStore` offers `read()` and `write()`, and since #46 `owner()` and `clear(refused)`: the token of hexablock-api lives 24 hours and has no refresh, so the token is cleared when the backend refuses it and the store still holds the refused session (since #481 by `SessionAspect`, decision 69, and since #479 only for that session), and `owner()` keeps the user as the owner of the local progress (decision 66).
     Since #462 `signOut()` forgets the whole kept record (decision 66).
     `write()`, `clear()` and `signOut()` of `SessionManager` change the record in turn, so a `clear()` that read the record never writes the owner back over a sign-out.
     The web build of the team has no native secure storage, so there the write of the session fails and the screen shows the general failure text.
@@ -2653,7 +2653,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     **The owner (judgment-day round 1, option A).**
     The progress belongs to `ProgressOwner`, a value object in `src/application/ports/progress-owner.ts`: the last signed-in user, or the anonymous owner.
     Its user id is private (#520): a use case compares two owners with `equals()`, `Session.owner()` gives the owner of a session, and `LocalProgressRepository` receives the user id for its key with `deliverTo(receiver)`.
-    `SessionStore` keeps the user id apart from the token: `owner()` gives it, `clear()` forgets the token only, and `write()` of another session changes the owner.
+    `SessionStore` keeps the user id apart from the token: `owner()` gives it, `clear(refused)` forgets the token only, and only of the session that it names, and `write()` of another session changes the owner.
     So a 401 keeps the levels of the player open.
     Since #462 `SessionManager` writes the version 3 shape `{version, userId, token?, username?}` and still reads version 2, `{version, userId, token?}`, and version 1 of #45, both with no username.
     **The sign-out (#462, OWN-03).**
@@ -2692,7 +2692,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A `SyncFailure` gives its code, `session-expired` among them.
     Any other failure gives `sync-failed` (decision 62).
     `SyncProgress` reads the session itself because the gateway needs its token.
-    Since #481 `SessionAspect` wraps it and calls `SessionStore.clear()` on `session-expired`, which keeps the owner (decision 69).
+    Since #481 `SessionAspect` wraps it and calls `SessionStore.clear(refused)` on `session-expired`, which keeps the owner (decision 69).
     **The saved game (#529).**
     The pending score of a saved game stays out of the progress (decision 61). `SyncProgress`, the gateway and the merge of the anonymous progress read only the progress keys, so no saved game, its pending score included, goes to the backend (SAV-07). A score goes up only after `SaveProgress` records it.
     The key of a saved game carries the owner too, and a saved game of the anonymous owner stays with that owner at a sign-in (#532).
@@ -2774,7 +2774,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Both routes of the API need a token, so the use case reads the session through `SessionStore`, as `SyncProgress` does (decision 66).
     Since #481 `SessionAspect` requires the session before both use cases (decision 69).
     With no session it calls no backend and gives `sign-in-required`.
-    A `LeaderboardFailure` of the `LeaderboardGateway` port gives its code: `session-expired` for a refused token, on which `SessionAspect` clears the token through `SessionStore.clear()` and keeps the owner of the progress, `backend-unreachable` for no answer, and `level-has-no-board` for a level that the backend does not hold (hexablock-api#134).
+    A `LeaderboardFailure` of the `LeaderboardGateway` port gives its code: `session-expired` for a refused token, on which `SessionAspect` clears the token through `SessionStore.clear(refused)` and keeps the owner of the progress, `backend-unreachable` for no answer, and `level-has-no-board` for a level that the backend does not hold (hexablock-api#134).
     A session that cannot be read, a session that is gone at the read of the use case and any other thrown value give `leaderboard-failed` (decision 62, #517).
     **The model.**
     `Leaderboard` is the plain response model of both use cases: its `LeaderboardRow` values keep the order and the `rank` of the backend, so a full tie shares a rank (1, 1, 3), and the app never sorts and never computes a rank.
@@ -2872,7 +2872,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SessionAspect` in `src/application/aspects/session-aspect.ts` extends `UseCaseAspect` and keeps the `SessionStore` port and a `SessionNeed`, `required` or `optional`.
     With `required`, a call with no session gives `sign-in-required`, and the use case and its backend do not run.
     A session that cannot be read lets the call through, so the use case gives its own failure, for example `leaderboard-failed`.
-    With either need, a result with `session-expired` calls `SessionStore.clear()`, which keeps the owner of the progress (decision 66).
+    With either need, `SessionAspect` reads the session before the call, and a result with `session-expired` calls `SessionStore.clear(refused)` with that session (#479, SES-04).
+    `clear()` keeps the owner of the progress (decision 66), and it forgets the token only when the store still holds the refused session, compared with `Session.equals()`.
+    So a late 401 never removes the token of a player who signed in again during the call.
+    The store owns the state, so the comparison and the removal stay in one place.
+    When the first read fails, the aspect holds no refused session and clears nothing: the backend refuses the token again at the next request.
+    **The limit of the comparison (#479).** A store with no queue would keep a small window between its read and its write.
+    `SessionManager` has none: since #658 `write()`, `clear()` and `signOut()` run in turn, and `clear()` compares and forgets inside one turn.
+    A request that answers after a sign-out of the same session still finds no session and changes nothing.
     A clear that throws still gives `session-expired`, because the backend refuses the token again at the next request.
     **The aspect chain of each use case, from the outside in (#344).**
     The composition root builds each chain through `decorate()`, and `wrapInAspects()` puts the first aspect outside.

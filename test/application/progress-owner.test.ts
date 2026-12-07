@@ -52,7 +52,7 @@ describe('the progress that a signed-in user sees', () => {
     const api = await new ProgressOwnerTestingApi()
       .givenASignedInPlayer(SessionMother.ada())
       .givenTheSavedProgressOfTheUser(ADA_ID, wonFit(2, 'fit-01'))
-      .givenTheTokenIsRemoved()
+      .givenTheTokenIsRemoved(SessionMother.ada())
       .whenTheDeviceShowsHexaFit();
 
     api.thenItShows({ loaded: true, listed: [2, undefined] });

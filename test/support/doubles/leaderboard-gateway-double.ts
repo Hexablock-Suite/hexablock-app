@@ -8,13 +8,20 @@ import { delivered } from '../engine/value-receiver';
 import { LeaderboardMother } from '../mothers/leaderboard-mother';
 
 // A double of the `LeaderboardGateway` port (issue #495). It records each call and gives the boards
-// of `LeaderboardMother`. After `failWith()`, it rejects.
+// of `LeaderboardMother`. After `failWith()`, it rejects. After `meanwhile()`, it waits for an
+// action before it answers, as a slow request does.
 export class LeaderboardGatewayDouble implements LeaderboardGateway {
   private readonly asked: string[] = [];
   private failure: { thrown: unknown } | undefined;
+  private slowAction: (() => Promise<void>) | undefined;
 
   failWith(thrown: unknown): void {
     this.failure = { thrown };
+  }
+
+  // Runs `action` after each call arrives and before the double answers.
+  meanwhile(action: () => Promise<void>): void {
+    this.slowAction = action;
   }
 
   globalBoard(session: Session, gameId: GameId): Promise<Leaderboard> {
@@ -33,10 +40,10 @@ export class LeaderboardGatewayDouble implements LeaderboardGateway {
     return this.asked;
   }
 
-  private answer(call: string, board: Leaderboard): Promise<Leaderboard> {
+  private async answer(call: string, board: Leaderboard): Promise<Leaderboard> {
     this.asked.push(call);
-    return this.failure === undefined
-      ? Promise.resolve(board)
-      : Promise.reject(this.failure.thrown);
+    await this.slowAction?.();
+    if (this.failure !== undefined) throw this.failure.thrown;
+    return board;
   }
 }

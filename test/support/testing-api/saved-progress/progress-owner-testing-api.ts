@@ -50,8 +50,8 @@ export class ProgressOwnerTestingApi extends TestingApi {
     return this.arrange(() => this.sessions.write(session));
   }
 
-  givenTheTokenIsRemoved(): this {
-    return this.arrange(() => this.sessions.clear());
+  givenTheTokenIsRemoved(session: Session): this {
+    return this.arrange(() => this.sessions.clear(session));
   }
 
   // The text that the device keeps as its session.
