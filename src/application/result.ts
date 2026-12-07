@@ -21,6 +21,7 @@ export const FailureCode = Object.freeze({
   readFailed: 'read-failed',
   listFailed: 'list-failed',
   levelLocked: 'level-locked',
+  levelNotFound: 'level-not-found',
   usernameTaken: 'username-taken',
   wrongCredentials: 'wrong-credentials',
   invalidCredentials: 'invalid-credentials',

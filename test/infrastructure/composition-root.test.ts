@@ -319,7 +319,7 @@ describe('CompositionRoot', () => {
     });
 
     // Hexa Lines has no levels. `sort-01` is a hex level, so the square refuses it (S3-08).
-    it('should_answer_start_failed_when_the_game_on_the_figure_has_no_level_with_the_id', async () => {
+    it('should_answer_level_not_found_or_start_failed_when_the_game_on_the_figure_has_no_level_with_the_id', async () => {
       const root = testRoot();
 
       const errors = [
@@ -336,7 +336,7 @@ describe('CompositionRoot', () => {
       ];
 
       expect(errors.map((error) => [error.code, error.message])).toEqual([
-        ['start-failed', 'The game has no level with this id.'],
+        ['level-not-found', 'The game has no level with this id.'],
         ['start-failed', 'A Sort level builder cannot build the board of another topology.'],
       ]);
     });

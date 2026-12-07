@@ -50,9 +50,9 @@ describe('StartGame with a level id', () => {
     api.thenTheStartsAreThoseOfTheFitLevels(LevelFileMother.fit01());
   });
 
-  // The port rejects a level that the game does not have, and `StartGame` answers `start-failed`.
+  // The list of the game does not hold the level, and `StartGame` answers `level-not-found` (#706).
   // A failed start keeps the running game (classes.md decision 40).
-  it('should_return_a_start_failed_failure_and_keep_the_running_game_when_the_game_has_no_level_with_the_id', async () => {
+  it('should_fail_with_level_not_found_when_the_level_id_does_not_exist', async () => {
     const fit = await new LevelStartTestingApi().givenAFitGame().whenTheLevelStarts('fit-02');
     fit.thenItSucceeds();
 
@@ -60,11 +60,11 @@ describe('StartGame with a level id', () => {
     const lines = await new LevelStartTestingApi().givenALinesGame().whenTheLevelStarts('fit-01');
 
     fit
-      .thenItFailsWith('start-failed')
+      .thenItFailsWith('level-not-found')
       .thenTheFailureMessageIs('The game has no level with this id.')
       .thenTheRunningGameIsKept();
     lines
-      .thenItFailsWith('start-failed')
+      .thenItFailsWith('level-not-found')
       .thenTheFailureMessageIs('The game has no level with this id.')
       .thenNoGameRuns();
   });

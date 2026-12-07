@@ -1271,7 +1271,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Some steps drop the thrown value on purpose: `LoadProgress` adds no pending score when the saved games cannot be read (decision 57), `SessionAspect` lets a call with an unreadable session pass and ignores a failed clear (SES-02, decision 69), the pending sync passes over a sync that throws, with no request to sign in (decision 66), and `LoggingAspect` drops a failure of the log.
     **What this choice cannot tell apart.**
     The code names the step that failed, not the reason.
-    In `StartGame` a level id that the list does not hold and a port or a factory that throws both give `start-failed`, so the screen shows one text for them.
+    `StartGame` is the one case where the player and the log can use the reason, so a level id that the list of the game does not hold has its own code, `level-not-found` (#706).
+    A port or a factory that throws still gives `start-failed`.
     Only the kept `cause`, and the message that `caughtError()` copies from it, tell them apart.
     `ConsoleLogger` writes the code and the message, never the `cause` or its class.
     A `RangeError` also says nothing about its origin: layer 3 throws it for a saved text of an unknown version, and the language throws it for a stack that overflows.
@@ -2112,7 +2113,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It asks the `Score` for its number with `deliverTo()`, because a presenter is an adapter of the edge, and it compares the `Outcome` with `equals()` to find its text.
     The presenter gives each view model to its view: `GameStage` attaches as a `GameView` with `attach(view)`, sees the current view model at once and each later one, and detaches with `detach()`.
     A failed `Result` never throws (decision 28): the presenter keeps the last board and puts the text of the failure in `GameViewModel.error`.
-    A rejected move has its own text, so do `nothing-to-undo` and `nothing-to-redo` (#178) and `level-locked` (#397), every other failure has one general text, and the next success clears it.
+    A rejected move has its own text, so do `nothing-to-undo` and `nothing-to-redo` (#178) , `level-locked` (#397) and `level-not-found` (#706), every other failure has one general text, and the next success clears it.
     `GameViewModel` holds the label of the back button, the accessible name of the board, the pairs of `cells`, the score label and its number, the text of the outcome, the optional error, the optional payload view and, since #529, the optional request to sign in, `signIn`.
     Since #178 the presenter also keeps `UndoMove` and `RedoMove` behind the `UseCase` port: `onUndo()` and `onRedo()` call them, and the view model of a variant with undo holds `undo` and `redo`, each with the label of the catalog and `enabled`, from `MoveResult.hasUndo`, `canUndo` and `canRedo`.
     A variant with no undo has neither.
@@ -2289,7 +2290,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The lock check and the factory take the chosen copy from that one list, so a newer copy that arrives during a start changes nothing in that start, and the next start uses it (STA-06, #523).
     A locked level gives the failure `level-locked`, and the repository keeps its old game.
     A completed level and an open level start, as on the level selector (decision 63).
-    A level that the list of the figure does not hold passes the lock check. A level id that the list of the game does not hold gives `start-failed`, and a level of another figure fails in its level builder with the same code.
+    A level that the list of the figure does not hold passes the lock check. A level id that the list of the game does not hold gives `level-not-found` (#706), and `StartGame` throws nothing to reach it. A level of another figure fails in its level builder and gives `start-failed`.
     A root with no store gives `StartGame` no progress repository: the game has no saved progress, so only the first level of each figure is open.
     A port that throws during the check gives `start-failed`.
     A request with no level id reads no level and no progress.
@@ -2495,13 +2496,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The next level opens the game route with the id of that level, and a retry or a new game closes the result and starts the game again at the same level.
     Views 1 and 4 of the engine, view 3.5, view 4.1, the class views of flows 1 to 4 and the sequence diagram of flow 2 show the change: the level of the root and `levelOfMatch()`, the two new members of `MoveResult`, `GameEndListener` and `ResultPresenter`, which gives the last `MoveResult` to `FinishGame`. Since #518 view 4.1 and the class view and the sequence diagram of flow 2 draw `FinishGame`, which builds the `GameResult`. Since #523 views 4 and 5 of the engine, views 3.2, 3.3 and 4.4, the map of Part 3, the class views of flows 1 to 4 and the sequence diagrams of flows 2 and 3 show the played copy.
 62. **The failure codes are one closed list (#322).**
-    `FailureCode` in `src/application/result.ts` lists every code of a failed use case: `start-failed`, `no-running-game`, `move-rejected`, `move-failed`, `publish-failed`, `no-undo`, `nothing-to-undo`, `undo-failed`, `nothing-to-redo`, `redo-failed`, `pause-failed`, `resume-failed`, `save-failed`, `load-failed`, `read-failed` (#620), `list-failed`, `level-locked` (#397), the seven codes of the account of #45, `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `register-failed`, `login-failed` and `sign-in-after-sign-up-failed` (decision 65), `session-not-kept` of a rejected write of the session (#464), `too-many-attempts` of a throttled sign-up or sign-in (#521), `sign-out-failed` of the sign-out (#462), the two codes of the sync of #46, `session-expired` and `sync-failed` (decision 66), the three codes of the leaderboards of #47, `sign-in-required`, `level-has-no-board` and `leaderboard-failed` (decision 67), and `unexpected-failure`.
+    `FailureCode` in `src/application/result.ts` lists every code of a failed use case: `start-failed`, `no-running-game`, `move-rejected`, `move-failed`, `publish-failed`, `no-undo`, `nothing-to-undo`, `undo-failed`, `nothing-to-redo`, `redo-failed`, `pause-failed`, `resume-failed`, `save-failed`, `load-failed`, `read-failed` (#620), `list-failed`, `level-locked` (#397), `level-not-found` (#706), the seven codes of the account of #45, `username-taken`, `wrong-credentials`, `invalid-credentials`, `backend-unreachable`, `register-failed`, `login-failed` and `sign-in-after-sign-up-failed` (decision 65), `session-not-kept` of a rejected write of the session (#464), `too-many-attempts` of a throttled sign-up or sign-in (#521), `sign-out-failed` of the sign-out (#462), the two codes of the sync of #46, `session-expired` and `sync-failed` (decision 66), the three codes of the leaderboards of #47, `sign-in-required`, `level-has-no-board` and `leaderboard-failed` (decision 67), and `unexpected-failure`.
     It is a frozen object of texts and a union type with the same name.
     A use case writes `FailureCode.noRunningGame`, never the text `'no-running-game'`.
     `UseCaseError.code` and `caughtError(code, thrown)` take a `FailureCode`, so a typo fails the type check.
     The constructor still refuses a blank code, because a cast or a JavaScript caller can pass one (decision 28).
     A presenter maps the codes to its texts with a `Readonly<Record<FailureCode, TextKey>>`.
-    `GamePresenter` gives `move-rejected`, `nothing-to-undo`, `nothing-to-redo` and `level-locked` their own texts, and it maps every other code to `play.error` by name.
+    `GamePresenter` gives `move-rejected`, `nothing-to-undo`, `nothing-to-redo`, `level-locked` and `level-not-found` their own texts, and it maps every other code to `play.error` by name.
     So a new code goes into `FailureCode` in one place, and the type check then asks every presenter table for its text.
     A table with no fallback cannot hide a typo or a new code behind the general text.
     `AchievementsPresenter` reads no code: it shows one text for every failure of `ListAchievements`, so it has no table.
@@ -2868,7 +2869,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     An unavailable level has no figure and no order, so it is in no chain.
     `ChooseLevelCopies` drops an unavailable level that has a bundled copy: the bundled copy wins, and the player plays it (the decision of 2026-11-27 on #307).
     The level selector shows each other unavailable level in a section at the end of the list of the game, by its id and with the text `levels.status.unavailable` («No disponible», «Not available»), with no button of a leaderboard, and a press does not start it.
-    `StartGame` cannot start it either: no repository gives its definition, so the call gives `start-failed`.
+    `StartGame` cannot start it either: no repository gives its definition, so the call gives `level-not-found` (#706).
     The app shows no code of the broken rule.
     Option rejected: a fourth `LevelStatus`, because it changes `ofEach()`, `ListLevels` and the goals of the achievements (notes of #307).
     **The contract.**

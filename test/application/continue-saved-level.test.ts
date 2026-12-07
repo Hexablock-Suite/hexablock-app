@@ -163,7 +163,7 @@ describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
     await gone.whenTheMovesPlayedAheadArePlayed();
     gone.thenTheMovesAnswerAsTheyDidWithNoRestart();
     await gone.whenTheLevelStarts('sort-90');
-    gone.thenItFailsWith('start-failed');
+    gone.thenItFailsWith('level-not-found');
   });
 });
 

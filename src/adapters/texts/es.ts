@@ -65,6 +65,7 @@ export const es = {
   'play.error.nothing-to-undo': 'No hay jugada para deshacer',
   'play.error.nothing-to-redo': 'No hay jugada para rehacer',
   'play.error.level-locked': 'Ese nivel está bloqueado. Gana el nivel anterior para abrirlo.',
+  'play.error.level-not-found': 'Ese nivel no existe. Vuelve al mapa y elige otro.',
   'play.saved.question': '¿Continuar la partida guardada?',
   'play.saved.continue': 'Continuar',
   'play.saved.new-game': 'Partida nueva',
