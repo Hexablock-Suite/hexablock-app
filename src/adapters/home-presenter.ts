@@ -1,3 +1,4 @@
+import type { CountStarsRequest, StarTotal } from '../application/levels/count-stars';
 import type { LevelList } from '../application/levels/level-summary';
 import type { ListLevelsRequest } from '../application/levels/list-levels';
 import { LANGUAGES, type Settings } from '../application/ports/settings';
@@ -5,7 +6,6 @@ import type { LoadProgressRequest } from '../application/progress/load-progress'
 import type { ProgressSummary } from '../application/progress/progress-summary';
 import type { UseCase } from '../application/use-case';
 import { GameId } from '../domain/shared/game-id';
-import { Stars } from '../domain/progress/stars';
 import type { TopologyId } from '../domain/shared/topology-id';
 import { onlyValue, valueOf } from './delivered';
 import { numberText } from './number-text';
@@ -139,7 +139,8 @@ export interface GameSelectorViewModel {
   readonly close: string;
   // The label of the stars of the map and of a zone, «Estrellas» (#679).
   readonly starsLabel: string;
-  // The sum of the stars of every world of the map, for the counter at its top (#679).
+  // The total of the stars of every world of the map, for the counter at its top (#679). It comes
+  // from `CountStars` (#712).
   readonly totalStars: number;
   // The registered games, in the order of the registry.
   readonly games: readonly GameChoice[];
@@ -151,10 +152,11 @@ const GAME_NAME = /^game\.([a-z0-9-]+)\.name$/;
 // The key of one step of the tutorial of a game in the text catalog: `tutorial.<id>.step.<n>`.
 const TUTORIAL_STEP = /^tutorial\.([a-z0-9-]+)\.step\.([0-9]+)$/;
 
-// What the map needs to list the levels of each game (#679): `ListLevels` and the board figure
-// of the map.
+// What the map needs to list the levels of each game (#679): `ListLevels`, `CountStars` for the
+// total of the map (#712) and the board figure of the map.
 export interface LevelLister {
   readonly listLevels: UseCase<ListLevelsRequest, LevelList>;
+  readonly countStars: UseCase<CountStarsRequest, StarTotal>;
   readonly figure: TopologyId;
 }
 
@@ -189,8 +191,8 @@ export interface GameSelectorView {
 // With `levels`, `onOpen()` also lists the levels of each game on the figure of the map through
 // `ListLevels` (#679). The choice of a game with levels on that figure then carries the ribbon
 // «Niveles N / M», from the count of completed levels that the list gives, and the stars that the
-// list adds. The counter of the map adds the stars of the worlds with `Stars.plus()`. A failed
-// list shows no levels and no stars for its game.
+// list adds. The counter of the map shows the total that `CountStars` gives (#712), so the
+// presenter adds no stars. A failed list shows no levels and no stars for its game.
 // The settings sign of the home screen and of the map holds the controls of the settings: the
 // language (#163) and the sound (#50), since #679.
 // `onChooseLanguage()` and `onChooseSound()` save the choice through `UpdateSettings`.
@@ -201,6 +203,8 @@ export class HomePresenter {
   private summaries: readonly (readonly [GameId, ProgressSummary])[] = [];
   // The list of the levels of each game whose list succeeded, after `onOpen()` (#679).
   private lists: readonly (readonly [GameId, LevelList])[] = [];
+  // The total of the stars of the map, after `onOpen()` (#712). A failed count gives zero.
+  private total = 0;
   private view: GameSelectorView | undefined;
 
   constructor(
@@ -248,9 +252,14 @@ export class HomePresenter {
   // the map with the record of each game. A presenter with no `LoadProgress` reads nothing.
   // With `levels`, it also lists the levels of each game on the figure of the map (#679).
   async onOpen(): Promise<void> {
-    const [summaries, lists] = await Promise.all([this.readSummaries(), this.readLists()]);
+    const [summaries, lists, total] = await Promise.all([
+      this.readSummaries(),
+      this.readLists(),
+      this.readTotal(),
+    ]);
     this.summaries = summaries;
     this.lists = lists;
+    this.total = total;
     this.view?.show(this.gameSelector());
   }
 
@@ -283,6 +292,18 @@ export class HomePresenter {
     );
   }
 
+  // The total of the stars of the map from `CountStars` (#712). A presenter with no `levels`, or a
+  // failed count, gives zero.
+  private async readTotal(): Promise<number> {
+    const lister = this.levels;
+    if (lister === undefined) return 0;
+    const result = await lister.countStars.execute({
+      gameIds: this.games,
+      figure: lister.figure,
+    });
+    return result.ok ? valueOf(result.value.stars) : 0;
+  }
+
   // A figure that the catalog does not name throws a RangeError.
   home(): HomeViewModel {
     return {
@@ -312,7 +333,7 @@ export class HomePresenter {
       play: this.texts['map.play'],
       close: this.texts['sign.close'],
       starsLabel: this.texts['map.stars'],
-      totalStars: this.totalStars(),
+      totalStars: this.total,
       games: this.games.map((gameId) => this.choiceOf(gameId)),
     };
   }
@@ -365,12 +386,6 @@ export class HomePresenter {
     const line = `game.${id}.line`;
     if (!holds(this.texts, verb) || !holds(this.texts, line)) return undefined;
     return { verb: this.texts[verb], line: this.texts[line] };
-  }
-
-  // The stars of every world of the map (#679): the domain adds the stars of the lists with
-  // `Stars.plus()`, and the presenter receives the sum once with `valueOf()`.
-  private totalStars(): number {
-    return valueOf(this.lists.reduce((sum, [, list]) => sum.plus(list.stars), Stars.of(0)));
   }
 
   // The ribbon of the completed levels of `gameId` and the stars that its list adds (#679), or

@@ -1,6 +1,8 @@
 import type { ValueReceiver } from '../shared/value-receiver';
 
-// The stars of one won level (classes.md decision 42, issue #204).
+// The stars of one won level, or the sum of the stars of many levels (classes.md decision 42,
+// issues #204 and #712). A sum of stars is one more star count. `ListLevels` adds the kept stars
+// of the levels of one figure (STA-07). `CountStars` adds those sums for the games of the map (STA-08).
 // It is a value object: it never changes, and two star counts are equal when their values are equal.
 // A star count is a safe integer of 0 or more. It is the rule of the backend `Stars`
 // (hexablock-api#88), so the app never keeps a star count that the backend refuses.
@@ -32,7 +34,7 @@ export class Stars {
   }
 
   // The star count that holds this count and `other` together. `ListLevels` adds the stars of
-  // the levels of one figure with it, so the map shows the stars of a world (#679).
+  // the levels of one figure with it (#679), and `CountStars` adds the sums of the games (#712).
   plus(other: Stars): Stars {
     return Stars.of(this.value + other.value);
   }

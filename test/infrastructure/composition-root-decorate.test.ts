@@ -161,6 +161,7 @@ describe('CompositionRoot decorate', () => {
     await previewMove.execute({ move: undefined });
     await saveProgress().execute(wonFitLevel(fit01));
     await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex });
+    await root.countStars().execute({ gameIds: [FIT], figure: TopologyId.hex });
     await root.loadProgress().execute({ gameId: FIT });
     await root.listAchievements().execute({});
     await root.accountPresenter().onRegister(CREDENTIALS);
@@ -181,6 +182,7 @@ describe('CompositionRoot decorate', () => {
       'PreviewMove',
       'SaveProgress',
       'ListLevels',
+      'CountStars',
       'LoadProgress',
       'ListAchievements',
       'Register',
