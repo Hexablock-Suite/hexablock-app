@@ -50,9 +50,9 @@ export class RedoMoveTestingApi extends HistoryTestingApi {
     return this;
   }
 
-  // A redo carries no events (#189), so the events of the move are left out.
+  // A redo carries no events (#189) and no points of a turn (#294), so both are left out.
   thenTheAnswerIsThatOfTheLastMove(): this {
-    const { events: _events, ...move } = this.appliedAnswers().at(-1)!;
+    const { events: _events, points: _points, ...move } = this.appliedAnswers().at(-1)!;
     expect(this.value()).toEqual(move);
     return this;
   }

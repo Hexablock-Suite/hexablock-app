@@ -18,6 +18,11 @@ const COLORS = new Map<string, string>([
 export class LinesCellRenderer implements CellRenderer<LinesCellView> {
   private readonly spaces = new SpaceCellRenderer();
 
+  // The color of the piece on the space, for the pieces of a cleared line (#294).
+  colorOf(cell: LinesCellView): string | undefined {
+    return cell.color === undefined ? undefined : (COLORS.get(cell.color) ?? pieceColors.orange);
+  }
+
   render(cell: LinesCellView, shape: CellShape) {
     return cell.color === undefined ? (
       this.spaces.render({ occupied: false }, shape)

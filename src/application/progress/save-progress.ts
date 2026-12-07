@@ -5,6 +5,11 @@ import type { ProgressRepository } from '../ports/progress-repository';
 import { caughtError, FailureCode, Result } from '../result';
 import type { UseCase } from '../use-case';
 
+// The answer of `SaveProgress` (#294): whether the progress keeps the saved result as a new record.
+export interface SavedProgress {
+  readonly newRecord: boolean;
+}
+
 // Saves the result of a finished game in the local progress of its game
 // (APP-FR-09, docs/architecture/flows.md use case 2, issue #164).
 // It reads the owner of the progress once through the `ProgressRepository` port (#46, classes.md
@@ -21,25 +26,28 @@ import type { UseCase } from '../use-case';
 // The use case changes one boundary, the progress, and never the game (decision 52).
 // A result keeps its game id private, so the composition root gives `gameId`,
 // the id of the game of the repository, as it gives the id of a game to `GameFactory`.
-// The response is empty: nothing in the use case produces a record, and `LoadProgress`
+// The response says whether the progress keeps the result as a new record, `newRecord`, as the
+// progress model answers it (#294): a higher score than the stored high score, or the first or a
+// better result of a level. The result sign shows «¡Nuevo récord!» with it. `LoadProgress` still
 // reads the saved progress (S3-16 in #151).
 // No exception leaves `execute()`. A result with no played copy, a port or a model that throws
 // gives a `save-failed` failure. The repository then keeps its saved progress.
-export class SaveProgress implements UseCase<GameResult, void> {
+export class SaveProgress implements UseCase<GameResult, SavedProgress> {
   constructor(
     private readonly repository: ProgressRepository,
     private readonly games: PlayedCopies,
     private readonly gameId: GameId,
   ) {}
 
-  async execute(request: GameResult): Promise<Result<void>> {
+  async execute(request: GameResult): Promise<Result<SavedProgress>> {
     try {
       const model = this.playedModelOf(request);
       const owner = await this.repository.owner();
-      await this.repository.update(owner, this.gameId, (progress) =>
-        model.record(request, progress),
-      );
-      return Result.success(undefined);
+      let newRecord = false;
+      await this.repository.update(owner, this.gameId, (progress) => {
+        newRecord = model.record(request, progress);
+      });
+      return Result.success({ newRecord });
     } catch (thrown) {
       return Result.failure(caughtError(FailureCode.saveFailed, thrown));
     }

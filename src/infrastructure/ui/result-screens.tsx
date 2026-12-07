@@ -3,6 +3,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { ResultViewModel } from '../../adapters/result-presenter';
 import { numberText } from '../../adapters/number-text';
+import { Confetti } from './confetti';
 import { useCountUp } from './count-up';
 import { Hexi } from './hexi';
 import { Ribbon } from './ribbon';
@@ -83,7 +84,9 @@ export function DefeatScreen({
 // defeat, beside the buttons: the one yellow action of the screen, `main`, and the way back to
 // the map below it. With no main action, the way back is the yellow action. The text of a failed
 // save and the request to sign in show in the sign. With reduced motion on, every value shows at
-// once. The ribbon «¡Nuevo récord!» waits for the new record answer of #294.
+// once. Since #294 a new record of a game with no levels shows the ribbon «¡Nuevo récord!» in place
+// of «Tu mejor N», and a victory or a new record lets confetti fall over the screen, as in the
+// prototype (`Confetti`, which draws nothing with reduced motion on).
 function ResultSign({
   model,
   main,
@@ -146,6 +149,7 @@ function ResultSign({
           </View>
         </View>
       </ScrollView>
+      {model.celebrate === true ? <Confetti /> : null}
     </Modal>
   );
 }

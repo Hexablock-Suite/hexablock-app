@@ -43,6 +43,16 @@ const fitRecord = (stars: number, moves: number, ms: number) =>
 const linesPlay = (score: number) =>
   GameResult.of({ gameId: LINES, score: Score.of(score), moves: Moves.of(4) });
 const linesRecord = (score: number) => ProgressMother.highScore(score);
+const mergePlay = (score: number) =>
+  GameResult.of({ gameId: MERGE, score: Score.of(score), moves: Moves.of(4) });
+// The result of one won play of the Sort level `sort-01`: its stars count the moves only.
+const sortPlay = (moves: number) =>
+  GameResult.of({
+    gameId: SORT,
+    score: Score.of(0),
+    moves: Moves.of(moves),
+    levelId: LevelId.of('sort-01'),
+  });
 
 describe('SaveProgress', () => {
   // Done when of issue #164: a test saves a Fit level result and a Lines high score,
@@ -59,7 +69,7 @@ describe('SaveProgress', () => {
     await api.whenTheProgressIsReadAfterARestart();
 
     api
-      .thenTheAnswersAre(Result.success(undefined), Result.success(undefined))
+      .thenTheAnswersAre(Result.success({ newRecord: true }), Result.success({ newRecord: true }))
       .thenTheFitProgressKeeps(fitRecord(1, 1, 3000))
       .thenTheLinesProgressKeeps(linesRecord(36))
       .thenTheFitProgressIs(expectedFit)
@@ -75,7 +85,7 @@ describe('SaveProgress', () => {
     await api.whenTheProgressIsReadAfterARestart();
 
     api
-      .thenTheAnswersAre(Result.success(undefined), Result.success(undefined))
+      .thenTheAnswersAre(Result.success({ newRecord: false }), Result.success({ newRecord: false }))
       // Two moves win no star, so the stored play with one star stays.
       .thenTheFitProgressKeeps(fitRecord(1, 1, 3000))
       .thenTheFitProgressDoesNotKeep(fitRecord(0, 2, 1000))
@@ -95,6 +105,72 @@ describe('SaveProgress', () => {
       .thenTheFitProgressDoesNotKeep(fitRecord(1, 1, 3000))
       .thenTheLinesProgressKeeps(linesRecord(40))
       .thenTheLinesProgressDoesNotKeep(linesRecord(36));
+  });
+
+  // RES-03, issue #294: the answer says when the progress keeps the result as a new record, so the
+  // result sign shows «¡Nuevo récord!» and its confetti. One more star wins a level, and a higher
+  // score wins the high score.
+  it('should_answer_new_record_true_when_save_progress_saves_a_better_result', async () => {
+    const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 3000), linesPlay(36));
+
+    await api.whenAFitResultIsSaved(fitPlay(1, 1000));
+    await api.whenALinesResultIsSaved(linesPlay(40));
+
+    api.thenTheNewRecordAnswersAre(true, true);
+  });
+
+  // RES-03, issue #294: a worse result and a tie keep the stored record, so neither is a new
+  // record.
+  it('should_answer_new_record_false_when_save_progress_saves_a_worse_result', async () => {
+    const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 3000), linesPlay(36));
+
+    await api.whenAFitResultIsSaved(fitPlay(2, 1000));
+    await api.whenALinesResultIsSaved(linesPlay(20));
+    await api.whenALinesResultIsSaved(linesPlay(36));
+
+    api.thenTheNewRecordAnswersAre(false, false, false);
+  });
+
+  // RES-03, issue #294: the score sign shows a best of 0 when nothing is stored (#678), so a first
+  // game that scores nothing is no new record, in Lines and in Merge. A first score above 0 is one.
+  it('should_answer_new_record_false_when_save_progress_saves_a_first_score_of_zero', async () => {
+    const api = new SaveProgressTestingApi();
+
+    await api.whenALinesResultIsSaved(linesPlay(0));
+    await api.whenAMergeResultIsSaved(mergePlay(0));
+    await api.whenAMergeResultIsSaved(mergePlay(8));
+
+    api.thenTheNewRecordAnswersAre(false, false, true);
+  });
+
+  // RES-03, issue #294: Merge keeps its high score as Lines does. A lower score and a tie are no
+  // record.
+  it('should_answer_new_record_only_for_a_higher_score_when_save_progress_saves_merge_results', async () => {
+    const api = new SaveProgressTestingApi();
+
+    await api.whenAMergeResultIsSaved(mergePlay(50));
+    await api.whenAMergeResultIsSaved(mergePlay(30));
+    await api.whenAMergeResultIsSaved(mergePlay(50));
+    await api.whenAMergeResultIsSaved(mergePlay(80));
+
+    api.thenTheNewRecordAnswersAre(true, false, false, true);
+  });
+
+  // RES-03, issue #294: a level result is a new record by the order of DS-4 and DS-12. The first
+  // result is one; then more stars, or fewer moves on equal stars, or less time on equal moves
+  // (Fit). A tie and a worse result are not.
+  it('should_answer_new_record_by_stars_moves_and_time_when_save_progress_saves_level_results', async () => {
+    const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 3000), linesPlay(36));
+
+    await api.whenASortResultIsSaved(sortPlay(5));
+    await api.whenASortResultIsSaved(sortPlay(4));
+    await api.whenASortResultIsSaved(sortPlay(4));
+    await api.whenASortResultIsSaved(sortPlay(6));
+    await api.whenASortResultIsSaved(sortPlay(3));
+    await api.whenAFitResultIsSaved(fitPlay(1, 2500));
+    await api.whenAFitResultIsSaved(fitPlay(1, 2500));
+
+    api.thenTheNewRecordAnswersAre(true, true, false, false, true, true, false);
   });
 
   // No exception leaves `execute()` (decision 28).

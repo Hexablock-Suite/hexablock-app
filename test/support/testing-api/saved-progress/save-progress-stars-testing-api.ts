@@ -14,6 +14,7 @@ import { GameIdMother } from '../../mothers/game-id-mother';
 import { TestingApi } from '../testing-api';
 import { listLevelsOver, saveProgressOver } from '../wiring/progress-wiring';
 import { fitModelOfFile, sortModelOfFile, type LevelFile } from './level-models';
+import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 
 // One won play of a level: its moves, and its time for a timed level.
 export interface WonPlay {
@@ -25,7 +26,7 @@ export interface WonPlay {
 // The Testing API of `SaveProgress` of one won level (issue #495). It saves over the real local
 // repository on a store in memory, and `ListLevels` reads the stored stars back over the bundled
 // levels of the hexagon.
-export class SaveProgressStarsTestingApi extends TestingApi<void> {
+export class SaveProgressStarsTestingApi extends TestingApi<SavedProgress> {
   private readonly repository = new LocalProgressRepository(new InMemoryKeyValueStore());
   private level: { gameId: GameId; model: IProgressModel } | undefined;
   private play: WonPlay | undefined;

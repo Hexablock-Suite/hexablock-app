@@ -7,6 +7,7 @@ import type { SavedGame, SavedGameTurn } from '../ports/saved-game';
 import { pendingSyncOf } from '../progress/pending-sync';
 import type { SyncProgressRequest } from '../progress/sync-progress';
 import { caughtError, FailureCode, Result } from '../result';
+import type { SavedProgress } from '../progress/save-progress';
 import type { UseCase } from '../use-case';
 import {
   removeAfterSave,
@@ -29,7 +30,7 @@ export class SavedGameScore implements SavedGameKeeper {
   constructor(
     private readonly savedGame: SavedGame,
     private readonly progress: Pick<ProgressRepository, 'owner'>,
-    private readonly saveProgress: UseCase<GameResult, void>,
+    private readonly saveProgress: UseCase<GameResult, SavedProgress>,
     private readonly gameId: GameId,
     private readonly syncProgress?: UseCase<SyncProgressRequest, void>,
   ) {}
@@ -57,7 +58,7 @@ export class SavedGameScore implements SavedGameKeeper {
   }
 
   // The record of a left game that still waits for its score stays after the end of another game.
-  saveEnded(save: () => Promise<Result<void>>): Promise<SavedEnd> {
+  saveEnded(save: () => Promise<Result<SavedProgress>>): Promise<SavedEnd> {
     return removeAfterSave(this.savedGame, this.progress, save);
   }
 

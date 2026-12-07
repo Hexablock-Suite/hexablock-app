@@ -10,6 +10,9 @@ import type { CellShape } from '../../adapters/board/board-layout';
 // `TCellView` is the data of one cell for the screen. By S3-07 in #151 («Propuesta, pendiente
 // del equipo»), the game registry of the composition root chooses the renderer of each game.
 // `FitCellRenderer` (#175) and `MergeCellRenderer` (#177) are the renderers of their variants.
+// Since #294 a renderer may give `colorOf()`, the color of the stone of a cell, so the pieces of a
+// cleared space jump in that color. A free space and a renderer with no clear give none.
 export interface CellRenderer<TCellView> {
   render(cell: TCellView, shape: CellShape): ReactNode;
+  colorOf?(cell: TCellView): string | undefined;
 }

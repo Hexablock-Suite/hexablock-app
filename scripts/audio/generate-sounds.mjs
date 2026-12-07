@@ -103,6 +103,20 @@ const defeat = () =>
 // `tap`: the press of a button.
 const tap = () => effect(0.1, [[880, 0, 0.05, 'square', 0.05]]);
 
+// `place`: a piece, a fitted piece or a stack that lands on the board (#294).
+const place = () =>
+  effect(0.2, [
+    [196, 0, 0.12, 'triangle', 0.22],
+    [294, 0.02, 0.08, 'sine', 0.1],
+  ]);
+
+// `invalid`: a drop on a red place or a move that the rules reject (#294).
+const invalid = () =>
+  effect(0.25, [
+    [150, 0, 0.12, 'square', 0.06],
+    [130, 0.08, 0.12, 'square', 0.06],
+  ]);
+
 // The `MELODY` loop: 16 notes, one every 420 ms, with the low note on every fourth one.
 const MELODY = [0, 4, 7, 9, 7, 4, 2, 4, 0, 4, 7, 12, 9, 7, 4, 2];
 const NOTE_MS = 420;
@@ -143,6 +157,8 @@ const sounds = {
   victory: victory(),
   defeat: defeat(),
   tap: tap(),
+  place: place(),
+  invalid: invalid(),
   'music-loop': musicLoop(),
 };
 

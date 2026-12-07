@@ -49,7 +49,7 @@ describe('ListLevels', () => {
     await api.whenTheLevelsAreListed(onHex);
 
     api
-      .thenTheSaveSucceeds(Result.success(undefined))
+      .thenTheSaveSucceeds(Result.success({ newRecord: true }))
       .thenTheRowsBeforeTheLockedLaterLevelsAre(
         { level: 'fit-01', status: 'completed', stars: 3 },
         { level: 'fit-02', status: 'open' },

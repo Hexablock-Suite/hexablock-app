@@ -550,7 +550,10 @@ describe('GameEngine review findings', () => {
     const turn = engine.tryPlay(place(0, 0));
 
     expect(turn).toBeInstanceOf(Resolution);
-    expect(turn.equals(Resolution.resolved().evaluated(Outcome.gameOver))).toBe(true);
+    // The resolution also carries the point of the placed cell, which the scoring added (#294).
+    expect(turn.equals(Resolution.resolved().evaluated(Outcome.gameOver).scored(Score.of(1)))).toBe(
+      true,
+    );
     expect(summary(engine)).toEqual({ ...afterOneMove, phase: 'game-over' });
     expect(engine.takeEvents().map(dataOf)).toEqual([
       {

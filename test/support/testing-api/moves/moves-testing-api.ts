@@ -69,6 +69,12 @@ export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
     return this;
   }
 
+  // The points of the turn of the answer of every `when...` call, in call order (#294).
+  thenThePointsOfTheTurnAre(...points: Score[]): this {
+    expect(this.values().map((value) => value.points)).toEqual(points);
+    return this;
+  }
+
   // The error code of the answer of every `when...` call, in call order.
   thenTheRefusalCodesAre(codes: FailureCode[]): this {
     expect(this.results().map((result) => errorOf(result).code)).toEqual(codes);

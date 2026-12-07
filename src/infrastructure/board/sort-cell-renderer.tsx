@@ -25,6 +25,12 @@ const PIECE_COLORS = Object.values(pieceColors);
 export class SortCellRenderer implements CellRenderer<SortCellView> {
   private readonly spaces = new SpaceCellRenderer();
 
+  // The color of the top tile of the stack, for the pieces of a cleared stack (#294).
+  colorOf(cell: SortCellView): string | undefined {
+    const top = cell.colors.at(-1);
+    return top === undefined ? undefined : sortColor(top);
+  }
+
   render(cell: SortCellView, shape: CellShape): ReactNode {
     return cell.colors.length === 0 ? (
       this.spaces.render({ occupied: false }, shape)

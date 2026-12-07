@@ -81,6 +81,9 @@ export interface BoardMotion<TCoord> {
   space(at: TCoord, size: number, children: ReactNode): ReactNode;
   raised(at: TCoord): boolean;
   preview(turn: number, fits: boolean, children: ReactNode): ReactNode;
+  // The score effects of the last move over the board (#294), with `spotOf`, the center of a
+  // space in the box of the board. A board with no effects leaves it out.
+  effects?(spotOf: (at: TCoord) => ScreenPoint): ReactNode;
 }
 
 // The motion of a board that does not move.
@@ -190,6 +193,10 @@ export function BoardView<TCellView, TCoord>({
           {motion.space(at, size, renderer.render(cell, shape))}
         </Pressable>
       ))}
+      {motion.effects?.((at) => {
+        const center = layout.centerOf(at);
+        return { x: center.x - left, y: center.y - top };
+      })}
       {preview === undefined || previewed.size === 0 ? null : (
         <View
           pointerEvents="none"

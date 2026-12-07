@@ -17,6 +17,7 @@ import { mergeFactory, mergeStateOf } from '../../variants/hexa-merge/merge-game
 import { TestingApi } from '../testing-api';
 import { saveProgressOver } from '../wiring/progress-wiring';
 import { FIRST_MATCH } from './undo-move-testing-api';
+import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 
 // The id of Hexa Merge, which `SaveProgress` takes from the composition root.
 const MERGE = GameId.of('hexa-merge');
@@ -65,7 +66,7 @@ type Playthrough = Awaited<ReturnType<typeof playToTheEnd>>;
 
 // The score that `SaveProgress` keeps after a Merge game with one undone slide (issue #495).
 // The saved progress is real: a `LocalProgressRepository` over the in-memory store (APP-NFR-15).
-export class MergeUndoneScoreTestingApi extends TestingApi<void> {
+export class MergeUndoneScoreTestingApi extends TestingApi<SavedProgress> {
   private readonly factory = mergeFactory();
   private readonly store = new InMemoryKeyValueStore();
   private withUndo: Playthrough | undefined;

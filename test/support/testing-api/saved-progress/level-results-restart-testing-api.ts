@@ -21,6 +21,7 @@ import { delivered } from '../../engine/value-receiver';
 import { rowOf, type Row } from '../levels/level-rows';
 import { TestingApi } from '../testing-api';
 import { listLevelsOver, saveProgressOver } from '../wiring/progress-wiring';
+import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 
 // One play of a level: its moves, its time for a timed level, and the stars that the
 // thresholds of the level file give to it.
@@ -75,7 +76,7 @@ function runOf(game: LevelGame, store: InMemoryKeyValueStore) {
   return {
     progress,
     // Saves `play` of the first level with `SaveProgress` and the progress model of that level.
-    async save(play: Play): Promise<Result<void>> {
+    async save(play: Play): Promise<Result<SavedProgress>> {
       const first = LevelId.of(game.levelIds[0]);
       const level = (await levels.list(game.gameId)).find((each) => each.levelId().equals(first));
       if (level === undefined) throw new RangeError('The first level is not bundled.');
@@ -119,7 +120,7 @@ interface Restarted {
 // The Testing API of the level results of one game across restarts (issue #495). It runs the real
 // bundled levels and the real local repository over one store in memory. The store keeps only
 // texts, so only the saved text crosses a restart.
-export class LevelResultsRestartTestingApi extends TestingApi<void> {
+export class LevelResultsRestartTestingApi extends TestingApi<SavedProgress> {
   private readonly store = new InMemoryKeyValueStore();
   private restarted: Restarted | undefined;
 
@@ -154,7 +155,7 @@ export class LevelResultsRestartTestingApi extends TestingApi<void> {
     return this;
   }
 
-  thenTheSaveAnswersAre(...answers: Result<void>[]): this {
+  thenTheSaveAnswersAre(...answers: Result<SavedProgress>[]): this {
     expect(this.results()).toEqual(answers);
     return this;
   }

@@ -21,6 +21,9 @@ export interface StateMapper<TCell, TView, TCellView, TPayloadView, TCoord = unk
   // The key of the text of the message of a move, from the events of its turn, or `undefined`
   // when the move has no message (#189). A game with no move message leaves the method out.
   messageOf?(events: readonly GameEvent[]): TextKey | undefined;
+  // Whether the move shakes the screen with its message, from the events of its turn (#294): the
+  // combo of 3 lines or more of Hexa Lines. A game with no such move leaves the method out.
+  shakesScreen?(events: readonly GameEvent[]): boolean;
   // The steps of the animation of a move, from the events of its turn, in the order of the
   // events (#293). No step compares two boards: each one reads an event. A game with no animation
   // leaves the method out, and its board shows the end of each move at once.

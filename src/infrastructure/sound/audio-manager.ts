@@ -31,9 +31,11 @@ function timeout(ms: number, run: () => void): () => void {
 // It starts muted, so nothing plays before the stored settings arrive. The music starts when the
 // sound is set on, and a mute stops the music and every effect.
 // Each of these events plays one effect: `LinesCleared`, `TileMerged`, `StackCleared` and
-// `GameEnded`, with one effect for a victory and one for a defeat. Another event plays nothing.
-// So Hexa Fit, whose only event of a move is `PieceFitted`, sounds only when its game ends.
-// `tap()` plays the press of a button, under the same mute.
+// `GameEnded`, with one effect for a victory and one for a defeat. Since #294 `PiecePlaced`,
+// `PieceFitted` and `StackPlaced` play `place`, as the piece or the stack lands, so every move of
+// Hexa Lines, Hexa Fit and Hexa Sort sounds. Another event plays nothing.
+// `tap()` plays the press of a button, and `invalid()` a move that the game refuses (#294): a drop
+// on a red place and the sign of a rejected move. Both play under the same mute.
 // Since #293 the effect of a move plays when its step of the animation shows: the clear of a
 // Lines wave after the snap, the clear of a Sort stack after the transfers before it, and a Merge
 // merge after the slide. `move-timing.ts` gives the times that the board uses too. The first event
@@ -73,12 +75,13 @@ export class AudioManager implements SoundSwitch, GameEventListener {
 
   // The press of a button. A player that fails stops here, so the button still acts.
   tap(): void {
-    if (this.muted) return;
-    try {
-      this.player.play('tap');
-    } catch {
-      // A sound that fails has no place to report to. The app goes on.
-    }
+    this.playNow('tap');
+  }
+
+  // A move that the game refuses (#294): a drop on a red place, or a move that the rules reject.
+  // A player that fails stops here, so the screen still shows the refusal.
+  invalid(): void {
+    this.playNow('invalid');
   }
 
   // Drops the effects of the last move that still wait for their step. The stage calls it when the
@@ -119,6 +122,16 @@ export class AudioManager implements SoundSwitch, GameEventListener {
       }
     });
     this.waiting.push(cancel);
+  }
+
+  // Plays `effect` at once, under the mute. A player that fails stops here.
+  private playNow(effect: SoundEffect): void {
+    if (this.muted) return;
+    try {
+      this.player.play(effect);
+    } catch {
+      // A sound that fails has no place to report to. The app goes on.
+    }
   }
 
   private dropWaiting(): void {
@@ -164,6 +177,13 @@ function clearedCells(event: LinesCleared<unknown>): readonly unknown[] {
 }
 
 function effectOf(event: GameEvent): SoundEffect | undefined {
+  if (
+    event instanceof PiecePlaced ||
+    event instanceof PieceFitted ||
+    event instanceof StackPlaced
+  ) {
+    return 'place';
+  }
   if (event instanceof LinesCleared) return 'lines-cleared';
   if (event instanceof TileMerged) return 'tile-merged';
   if (event instanceof StackCleared) return 'stack-cleared';

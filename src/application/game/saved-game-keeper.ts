@@ -4,6 +4,7 @@ import type { Score } from '../../domain/shared/score';
 import type { ProgressRepository } from '../ports/progress-repository';
 import type { SavedGame } from '../ports/saved-game';
 import type { PendingSync } from '../progress/pending-sync';
+import type { SavedProgress } from '../progress/save-progress';
 import { caughtError, FailureCode, type Result, type UseCaseError } from '../result';
 
 // What a step of the saved game adds to the answer of a use case (#529).
@@ -17,7 +18,7 @@ export interface SavedGameNotes {
 
 // The answer of the save of a finished game, with the failure of the removal of its record.
 export interface SavedEnd {
-  readonly saved: Result<void>;
+  readonly saved: Result<SavedProgress>;
   readonly saveFailure?: UseCaseError;
 }
 
@@ -40,7 +41,7 @@ export interface SavedGameKeeper {
   endLeftGame(): Promise<Result<SavedGameNotes>>;
   // Runs `save`, the save of the result of the running game that ended, and removes the record of
   // that game after a success.
-  saveEnded(save: () => Promise<Result<void>>): Promise<SavedEnd>;
+  saveEnded(save: () => Promise<Result<SavedProgress>>): Promise<SavedEnd>;
 }
 
 // The step `saveEnded()` of both kinds of game. It removes the record of the ended game after a
@@ -49,7 +50,7 @@ export interface SavedGameKeeper {
 export async function removeAfterSave(
   savedGame: SavedGame,
   progress: Pick<ProgressRepository, 'owner'>,
-  save: () => Promise<Result<void>>,
+  save: () => Promise<Result<SavedProgress>>,
 ): Promise<SavedEnd> {
   const saving = save();
   try {

@@ -95,8 +95,8 @@ class CellValue implements IScoringPolicy<SourceState> {
 // Dummy progress models. The fields of a result are private (issue #240),
 // so a model asks the result for its record and gives the stars that it counts.
 class ScoreProgress implements IProgressModel {
-  record(result: GameResult, progress: GameProgress): void {
-    progress.recordScore(result.recordWith());
+  record(result: GameResult, progress: GameProgress): boolean {
+    return progress.recordScore(result.recordWith());
   }
 }
 
@@ -107,8 +107,8 @@ type FakeProgressModel = IProgressModel & { readonly level?: LevelId };
 // A dummy level model that gives three stars to every result.
 class ThreeStarsProgress implements IProgressModel {
   readonly level = LevelId.of('fake-level');
-  record(result: GameResult, progress: GameProgress): void {
-    progress.recordLevel(result.recordWith(Stars.of(3)));
+  record(result: GameResult, progress: GameProgress): boolean {
+    return progress.recordLevel(result.recordWith(Stars.of(3)));
   }
 }
 

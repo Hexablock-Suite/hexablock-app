@@ -14,6 +14,7 @@ import { GameIdMother } from '../../mothers/game-id-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { TestingApi } from '../testing-api';
 import { saveProgressOver, syncProgressOver } from '../wiring/progress-wiring';
+import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 
 // A progress model that records `record` for each result, as the model of a variant does.
 // A record of Hexa Lines is a high score, and a record of Hexa Fit is a level result.
@@ -36,7 +37,7 @@ export class SyncProgressOwnerTestingApi extends TestingApi<void> {
     progress: this.progress,
     gateway: this.backend,
   });
-  private save: Result<void> | undefined;
+  private save: Result<SavedProgress> | undefined;
 
   givenASignedInPlayer(session: Session): this {
     this.sessions.keep(session);

@@ -15,7 +15,9 @@ import { useBoardMotion } from '../board/board-motion';
 import { lengthOf } from '../board/move-timing';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
+import { ComboSticker, ShakingScreen } from './combo-sticker';
 import { ContinueQuestion } from './continue-question';
+import { useCountTo } from './count-up';
 import { useCurtain } from './curtain';
 import { EntryCard, type EntryCardModel } from './entry-card';
 import type { MoveControls } from './move-controls';
@@ -23,6 +25,7 @@ import type { GameScene } from './game-scenes';
 import { Hexi } from './hexi';
 import { useHexiMood } from './hexi-mood';
 import { PauseSign } from './pause-sign';
+import { RefusalSign } from './refusal-sign';
 import { clockRunsFor, usePlayClock } from './play-clock';
 import { IconButton } from './icon-button';
 import { useMotion } from './motion';
@@ -114,9 +117,17 @@ export interface GameStageProps<TCellView> {
 // which have no points (decision of #321, #175). The screen reader reads the sign as one header
 // with the name of the game, its number, its lines and the outcome. The board takes the widest
 // cell size that fits the content column.
-// The message of a move, such as the combo of Hexa Lines (#189), shows as a sticker over the top of
-// the board until the next answer. A screen reader reads it as it comes.
+// The message of a move, such as the combo of Hexa Lines (#189), shows as a sticker over the board.
+// A screen reader reads it as it comes. Since #294 it pops in and leaves by itself, and it shakes
+// the screen when the view model says so (`ComboSticker`, `ShakingScreen`). The number of the score
+// sign counts up to each new value (`useCountTo`), and the board draws the pieces of each cleared
+// space and the floating «+N» of the points of the move (`useBoardMotion`). With reduced motion on,
+// nothing moves: the score and the texts show at once.
 // A failed use case shows its text below the board. It names no variant, so it serves every game.
+// Since #294 a rejected move shows its text on `RefusalSign` instead, a small wood sign over the
+// foot of the board that leaves by itself after 1.5 s, while the board shakes, and plays the sound
+// `invalid` through `ScreenServices.invalid()`. The stage knows the rejected move by the shake of
+// its animation, which only a rejected move has, so it repeats no rule.
 // A request to sign in of the view model (#529, SYN-07) shows its text and a button below the board,
 // as the result screens show it. The button calls `onSignIn`.
 // The move controls of the game lay out the board with their own parts (#175): the stage gives
@@ -180,13 +191,27 @@ export function GameStage<TCellView>({
   const coords = view.cells.map(([at]) => at);
   const size = fittedCellSize(coords, layoutOf, boardWidthIn(width), LARGEST_CELL);
   const layout = layoutOf(size);
-  const motion = useBoardMotion(view.animation, layout);
+  const motion = useBoardMotion(view.animation, layout, {
+    cells: view.cells,
+    colorOf: renderer.colorOf?.bind(renderer),
+    points: view.points,
+  });
+  const turn = view.animation?.turn ?? 0;
+  // A rejected move shakes the board (#293). Its failure text shows on the refusal sign, with the
+  // sound `invalid`, in place of the line below the board (#294).
+  const refused = view.animation?.steps.some((step) => step.kind === 'shake') === true;
+  const refusal = refused ? view.error : undefined;
+  useEffect(() => {
+    if (refused) services.invalid();
+  }, [turn, refused, services]);
   // The large number of the score sign (#678): the move count of a game that counts its moves,
   // Hexa Fit and Hexa Sort, which have no points, and the score of the others (decision of #321).
   // The view model gives each value only for the games that have it, so the stage compares none.
   // Before the first answer of a use case, the board has no space and the view model has no move
   // count yet, so the sign waits for that answer: a game with no points never shows «Puntos».
   const head = view.moves ?? { label: view.scoreLabel, value: view.score };
+  // The number of the sign counts up to each new value, as in the prototype (#294).
+  const counted = useCountTo(head.value);
   // The small lines of the score sign: the best score and the time of a timed game.
   const lines = [
     ...(view.best === undefined ? [] : [`${view.best.label} ${numberText(view.best.value)}`]),
@@ -201,98 +226,94 @@ export function GameStage<TCellView>({
     >
       <StatusBar style="dark" />
       <Scene />
-      <View style={styles.column}>
-        <View style={styles.hud}>
-          <View style={styles.hudSide}>
-            {view.pause === undefined ? (
-              <IconButton icon="back" label={view.back} round onPress={onBack} />
-            ) : (
-              <IconButton
-                icon="pause"
-                label={view.pause.label}
-                round
-                onPress={() => void presenter.onPause()}
+      <ShakingScreen turn={turn} shake={view.shake === true}>
+        <View style={styles.column}>
+          <View style={styles.hud}>
+            <View style={styles.hudSide}>
+              {view.pause === undefined ? (
+                <IconButton icon="back" label={view.back} round onPress={onBack} />
+              ) : (
+                <IconButton
+                  icon="pause"
+                  label={view.pause.label}
+                  round
+                  onPress={() => void presenter.onPause()}
+                />
+              )}
+            </View>
+            {view.cells.length > 0 && (
+              <ScoreSign
+                label={[title, head.label, head.value, ...lines, view.outcome].join(', ')}
+                scoreLabel={head.label}
+                score={counted}
+                lines={lines}
               />
             )}
-          </View>
-          {view.cells.length > 0 && (
-            <ScoreSign
-              label={[title, head.label, head.value, ...lines, view.outcome].join(', ')}
-              scoreLabel={head.label}
-              score={head.value}
-              lines={lines}
-            />
-          )}
-          <View style={[styles.hudSide, styles.hudRight]}>
-            {controls.actions?.({
-              model: view,
-              undo,
-              redo,
-            })}
-          </View>
-        </View>
-        {controls.render({
-          model: view,
-          texts,
-          layoutOf,
-          // The entry card takes every touch, and a key of the web plays nothing while it shows,
-          // as in the prototype.
-          play: (intent) => {
-            if (!entryCard.shown) void presenter.onMove(intent);
-          },
-          // The preview of a drag asks the rules through the presenter (#291). While the entry card
-          // shows, no drag reaches the board, so the stage asks nothing.
-          preview: async (intent) => (entryCard.shown ? undefined : presenter.onPreview(intent)),
-          undo,
-          redo,
-          board: (onPressSpace, target, preview) => (
-            <View style={styles.boardArea}>
-              <BoardView
-                cells={view.cells}
-                layout={layout}
-                renderer={renderer}
-                label={view.board}
-                onPressSpace={onPressSpace}
-                ref={target}
-                motion={motion}
-                base
-                preview={preview}
-              />
-              {view.message === undefined ? null : (
-                <Text
-                  accessibilityLiveRegion="polite"
-                  testID="play-message"
-                  pointerEvents="none"
-                  style={styles.message}
-                >
-                  {view.message}
-                </Text>
-              )}
-              <View pointerEvents="none" style={styles.hexi}>
-                <Hexi mood={mood} size={HEXI} />
-              </View>
+            <View style={[styles.hudSide, styles.hudRight]}>
+              {controls.actions?.({
+                model: view,
+                undo,
+                redo,
+              })}
             </View>
-          ),
-        })}
-        {view.error === undefined ? null : (
-          <View
-            accessible
-            accessibilityRole="alert"
-            accessibilityLiveRegion="assertive"
-            style={styles.error}
-          >
-            <Text style={styles.errorText}>{view.error}</Text>
           </View>
-        )}
-        {view.signIn === undefined ? null : (
-          <View style={styles.error}>
-            <Text accessibilityRole="alert" style={styles.errorText}>
-              {view.signIn.text}
-            </Text>
-            <LipButton label={view.signIn.label} look="panel" onPress={onSignIn} />
-          </View>
-        )}
-      </View>
+          {controls.render({
+            model: view,
+            texts,
+            layoutOf,
+            // The entry card takes every touch, and a key of the web plays nothing while it shows,
+            // as in the prototype.
+            play: (intent) => {
+              if (!entryCard.shown) void presenter.onMove(intent);
+            },
+            // The preview of a drag asks the rules through the presenter (#291). While the entry card
+            // shows, no drag reaches the board, so the stage asks nothing.
+            preview: async (intent) => (entryCard.shown ? undefined : presenter.onPreview(intent)),
+            undo,
+            redo,
+            board: (onPressSpace, target, preview) => (
+              <View style={styles.boardArea}>
+                <BoardView
+                  cells={view.cells}
+                  layout={layout}
+                  renderer={renderer}
+                  label={view.board}
+                  onPressSpace={onPressSpace}
+                  ref={target}
+                  motion={motion}
+                  base
+                  preview={preview}
+                />
+                {view.message === undefined ? null : (
+                  <ComboSticker turn={turn} text={view.message} />
+                )}
+                {refusal === undefined ? null : <RefusalSign key={turn} text={refusal} />}
+                <View pointerEvents="none" style={styles.hexi}>
+                  <Hexi mood={mood} size={HEXI} />
+                </View>
+              </View>
+            ),
+          })}
+          {view.error === undefined || refused ? null : (
+            <View
+              accessible
+              accessibilityRole="alert"
+              accessibilityLiveRegion="assertive"
+              style={styles.error}
+            >
+              <Text style={styles.errorText}>{view.error}</Text>
+            </View>
+          )}
+          {view.signIn === undefined ? null : (
+            <View style={styles.error}>
+              <Text accessibilityRole="alert" style={styles.errorText}>
+                {view.signIn.text}
+              </Text>
+              <LipButton label={view.signIn.label} look="panel" onPress={onSignIn} />
+            </View>
+          )}
+        </View>
+      </ShakingScreen>
       {entry === undefined || !entryCard.shown ? null : (
         <EntryCard model={entry} waitMs={curtain.revealDelay()} onDone={entryCard.close} />
       )}
@@ -419,21 +440,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     bottom: 0,
-  },
-  // The message of a move, as the combo sticker of the prototype: large sun-yellow letters with a
-  // wood shadow, tilted a little, over the top of the board. It takes no press.
-  message: {
-    position: 'absolute',
-    top: space.sm,
-    alignSelf: 'center',
-    color: palette.sun,
-    ...display,
-    fontSize: 34,
-    textAlign: 'center',
-    textShadowColor: palette.woodDark,
-    textShadowOffset: { width: 0, height: 4 },
-    textShadowRadius: 1,
-    transform: [{ rotate: '-4deg' }],
   },
   error: {
     alignSelf: 'stretch',

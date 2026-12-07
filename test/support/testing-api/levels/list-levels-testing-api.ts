@@ -25,6 +25,7 @@ import { listLevelsOver, saveProgressOver } from '../wiring/progress-wiring';
 import { rowOf, type Row } from './level-rows';
 import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
 import { FitSectionReader } from '../../../../src/adapters/fit-section-reader';
+import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 
 type LevelFiles = NonNullable<ConstructorParameters<typeof BundledLevelRepository>[0]>;
 
@@ -85,7 +86,7 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
   private readonly save = saveProgressOver(this.progress, fit01Model(), GameIdMother.fit());
   private levels: LevelRepository = new BundledLevelRepository();
   private listedProgress: ProgressRepository = this.progress;
-  private readonly saves: Result<void>[] = [];
+  private readonly saves: Result<SavedProgress>[] = [];
   private later: string[] = [];
 
   givenOnlyTheLevelFiles(...files: LevelFiles): this {
@@ -133,7 +134,7 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
     this.later = await laterFitIds();
   }
 
-  thenTheSaveSucceeds(answer: Result<void>): this {
+  thenTheSaveSucceeds(answer: Result<SavedProgress>): this {
     expect(this.saves.at(-1)).toEqual(answer);
     return this;
   }

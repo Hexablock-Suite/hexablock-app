@@ -76,6 +76,7 @@ export const es = {
   'result.defeat': 'Fin del juego',
   'result.score': 'Puntuación final',
   'result.best': 'Tu mejor',
+  'result.new-record': '¡Nuevo récord!',
   'result.stars': 'Estrellas',
   'result.next-level': 'Siguiente nivel',
   'result.new-game': 'Nueva partida',

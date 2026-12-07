@@ -28,7 +28,7 @@ describe.each([
     await api.whenARestartedRunLoads(game);
 
     api
-      .thenTheSaveAnswersAre(Result.success(undefined))
+      .thenTheSaveAnswersAre(Result.success({ newRecord: true }))
       .thenTheLoadOfIsExactly(game, Result.success({ highScore: Score.of(high) }));
   });
 
@@ -41,7 +41,7 @@ describe.each([
     await api.whenARestartedRunLoads(game);
 
     api
-      .thenTheSaveAnswersAre(Result.success(undefined))
+      .thenTheSaveAnswersAre(Result.success({ newRecord: false }))
       .thenTheLoadOfIsExactly(game, Result.success({ highScore: Score.of(high) }));
   });
 });

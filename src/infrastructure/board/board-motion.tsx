@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -16,6 +16,7 @@ import type { BoardAnimation } from '../../adapters/state-mapper';
 import { easeBounce, easeOut } from '../ui/motion';
 import { palette } from '../ui/theme';
 import type { BoardMotion } from './board-view';
+import { MoveEffects } from './move-effects';
 import {
   BUMP_MS,
   FLASH_IN_MS,
@@ -106,11 +107,24 @@ function spaceMotionsOf<TCoord>(
   return motions;
 }
 
+// What the score effects of a move need (#294): the cells of the board now, the color of the stone
+// of a cell, which the cell renderer gives, and the points of the move.
+export interface EffectsSource<TCoord, TCellView> {
+  readonly cells: readonly (readonly [TCoord, TCellView])[];
+  readonly colorOf?: (cell: TCellView) => string | undefined;
+  readonly points?: number;
+}
+
 // The motion of a board of the layout `layout` for `animation`, the animation of the last answer.
-// It reads the reduced-motion setting of the system.
-export function useBoardMotion<TCoord>(
+// It reads the reduced-motion setting of the system. With `effects`, it also draws the score
+// effects of the move over the board (#294): the pieces of each cleared space take the color of
+// the stone that stood there in the turn before, because the board shows the end of the move, and
+// a space that was free then, such as the placed piece of Hexa Lines, takes the color of a placed
+// space that stays. With reduced motion on, it draws no effect.
+export function useBoardMotion<TCoord, TCellView = unknown>(
   animation: BoardAnimation<TCoord> | undefined,
   layout: BoardLayout<TCoord>,
+  effects?: EffectsSource<TCoord, TCellView>,
 ): BoardMotion<TCoord> {
   const reduced = useReducedMotion();
   const turn = animation?.turn ?? 0;
@@ -119,7 +133,21 @@ export function useBoardMotion<TCoord>(
     return `${center.x},${center.y}`;
   };
   const motions = spaceMotionsOf(animation, keyOf, (at) => layout.centerOf(at));
+  const before = useCellsBefore(turn, effects?.cells ?? []);
+  const colorOf = stoneColors(animation, keyOf, before, effects);
   return {
+    effects:
+      effects === undefined || reduced || animation === undefined
+        ? undefined
+        : (spotOf) => (
+            <MoveEffects
+              turn={turn}
+              steps={animation.steps}
+              points={effects.points}
+              spotOf={spotOf}
+              colorOf={colorOf}
+            />
+          ),
     board: (children) => (
       <ShakingBoard turn={turn} shake={shakes(animation)} reduced={reduced}>
         {children}
@@ -138,6 +166,40 @@ export function useBoardMotion<TCoord>(
       </ShakingBoard>
     ),
   };
+}
+
+// The cells of the board in the turn before `turn`. Each new answer has a new turn, so the cells
+// of the last turn are the board before the move. It keeps them as state of the render.
+function useCellsBefore<TCoord, TCellView>(
+  turn: number,
+  cells: readonly (readonly [TCoord, TCellView])[],
+): readonly (readonly [TCoord, TCellView])[] {
+  const [kept, setKept] = useState({ turn, cells, before: cells });
+  if (kept.turn !== turn) {
+    setKept({ turn, cells, before: kept.cells });
+    return kept.cells;
+  }
+  return kept.before;
+}
+
+// The color of the stone of each space before the move. A space that was free takes the color of
+// a placed space of the move that still holds its stone, or none, so its pieces take the colors of
+// the prototype in turn.
+function stoneColors<TCoord, TCellView>(
+  animation: BoardAnimation<TCoord> | undefined,
+  keyOf: (at: TCoord) => string,
+  before: readonly (readonly [TCoord, TCellView])[],
+  effects: EffectsSource<TCoord, TCellView> | undefined,
+): (at: TCoord) => string | undefined {
+  const paint = effects?.colorOf;
+  if (effects === undefined || paint === undefined) return () => undefined;
+  const colors = new Map(before.map(([at, cell]) => [keyOf(at), paint(cell)]));
+  const now = new Map(effects.cells.map(([at, cell]) => [keyOf(at), paint(cell)]));
+  const placed = animation?.steps
+    .flatMap((step) => (step.kind === 'snap' ? step.spaces : []))
+    .map((at) => now.get(keyOf(at)))
+    .find((color) => color !== undefined);
+  return (at) => colors.get(keyOf(at)) ?? placed;
 }
 
 // Whether `animation` shakes the board.
