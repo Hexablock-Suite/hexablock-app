@@ -365,7 +365,7 @@ export class CompositionRoot implements ScreenServices {
       drivers.store === undefined
         ? undefined
         : this.settingsOver(new LocalSettingsStore(drivers.store), audio ?? NO_SOUND);
-    this.levels = levelRepositoryOf(drivers.api);
+    this.levels = levelRepositoryOf(drivers.api, drivers.logger);
     const sessions =
       drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
     const local =
@@ -966,10 +966,10 @@ function leaderboardUseCases(
 // levels and the levels of the backend, and it starts the first refresh of the backend levels.
 // The refresh never rejects, and no caller waits for it. With no transport, it gives the bundled
 // levels.
-function levelRepositoryOf(api: LevelsApi | undefined): LevelRepository {
+function levelRepositoryOf(api: LevelsApi | undefined, logger: Logger): LevelRepository {
   const bundled = new BundledLevelRepository();
   if (api === undefined) return bundled;
-  const backend = new ApiLevelRepository(api);
+  const backend = new ApiLevelRepository(api, logger);
   void backend.refresh();
   return new CombinedLevelRepository(bundled, backend);
 }
