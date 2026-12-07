@@ -1,6 +1,7 @@
 import type { Achievement } from '../../../../src/application/achievements/achievement';
 import { ListAchievements } from '../../../../src/application/achievements/list-achievements';
 import { SessionAspect } from '../../../../src/application/aspects/session-aspect';
+import { CountStars } from '../../../../src/application/levels/count-stars';
 import { ListLevels } from '../../../../src/application/levels/list-levels';
 import type { AchievementCounterRepository } from '../../../../src/application/ports/achievement-counter-repository';
 import type { AnonymousProgress } from '../../../../src/application/ports/anonymous-progress';
@@ -62,6 +63,11 @@ export function loadProgressOver(progress: ProgressRepository): LoadProgress {
 
 export function listLevelsOver(levels: LevelRepository, progress: ProgressRepository): ListLevels {
   return new ListLevels(levels, progress);
+}
+
+// `CountStars` over a `ListLevels` of the same repositories, as the composition root builds it.
+export function countStarsOver(levels: LevelRepository, progress: ProgressRepository): CountStars {
+  return new CountStars(listLevelsOver(levels, progress));
 }
 
 export function listAchievementsOver(

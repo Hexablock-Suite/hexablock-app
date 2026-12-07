@@ -73,6 +73,11 @@ import {
 } from '../application/achievements/list-achievements';
 import type { LevelRepository } from '../application/ports/level-repository';
 import type { LevelList } from '../application/levels/level-summary';
+import {
+  CountStars,
+  type CountStarsRequest,
+  type StarTotal,
+} from '../application/levels/count-stars';
 import { ListLevels, type ListLevelsRequest } from '../application/levels/list-levels';
 import type { Logger } from '../application/aspects/logger';
 import { LoggingAspect } from '../application/aspects/logging-aspect';
@@ -236,7 +241,8 @@ interface AccountUseCases {
 // `LoadProgress` once (#181, #410): its request names the game, so it reads every game. It also
 // takes `LocalPendingScores` over the same store and every board figure (#529).
 // Over the same two repositories, it builds `ListLevels` once for the level selector
-// (#173). The store is optional: a root with no store offers none of the three, and asking for
+// (#173), and over that `ListLevels` it builds `CountStars` once for the total of the map (#712).
+// The store is optional: a root with no store offers none of the four, and asking for
 // one throws a `RangeError`, as for a board figure that the root does not offer.
 // For each game and figure, the root also builds `SaveProgress` once, over the same progress
 // repository and the game repository of that game. `StartGame` saves there the played copy of the
@@ -308,6 +314,7 @@ export class CompositionRoot implements ScreenServices {
   private readonly wired = new Map<RegisteredGame, GameUseCases>();
   private readonly achievements: UseCase<ListAchievementsRequest, AchievementSummary[]> | undefined;
   private readonly levelList: UseCase<ListLevelsRequest, LevelList> | undefined;
+  private readonly starCount: UseCase<CountStarsRequest, StarTotal> | undefined;
   private settings: Settings = Settings.initial;
   private readonly settingsUseCases: SettingsUseCases | undefined;
   private readonly progressLoad:
@@ -372,6 +379,10 @@ export class CompositionRoot implements ScreenServices {
       this.progress === undefined
         ? undefined
         : this.decorate(new ListLevels(this.levels, this.progress), 'ListLevels');
+    this.starCount =
+      this.levelList === undefined
+        ? undefined
+        : this.decorate(new CountStars(this.levelList), 'CountStars');
     this.progressLoad =
       this.progress === undefined || drivers.store === undefined
         ? undefined
@@ -496,6 +507,16 @@ export class CompositionRoot implements ScreenServices {
     return this.levelList;
   }
 
+  // `CountStars` over the one `ListLevels` of the root (STA-08, #712). The map gives it the games
+  // of its figure and gets the total of their stars. Each call gives the same use case. A root with
+  // no local store does not offer it, so it throws a `RangeError`, as `listLevels()` does.
+  countStars(): UseCase<CountStarsRequest, StarTotal> {
+    if (this.starCount === undefined) {
+      throw new RangeError('The root has no local store, so it counts no stars.');
+    }
+    return this.starCount;
+  }
+
   // `LoadProgress` over the saved progress of the device (S3-16 in #151, #181). Its request
   // names the game (#410), so each call gives the same use case for every game. A root with
   // no local store does not offer it, so it throws a RangeError, as for a board figure that
@@ -514,8 +535,8 @@ export class CompositionRoot implements ScreenServices {
   // home screen still opens and the map shows no record.
   // It also holds the settings in use and `UpdateSettings` for the controls of the settings:
   // the language (#163) and the sound (#50).
-  // With a local store it also holds the one `ListLevels` of the root and the figure, so the map
-  // shows the levels and the stars of each world (#679).
+  // With a local store it also holds the one `ListLevels` and the one `CountStars` of the root and
+  // the figure, so the map shows the levels and the stars of each world and their total (#679, #712).
   homePresenter(figure: TopologyId = TopologyId.hex): HomePresenter {
     return new HomePresenter(
       this.registry(figure).gameIds(),
@@ -525,7 +546,9 @@ export class CompositionRoot implements ScreenServices {
       this.settingsUseCases === undefined
         ? undefined
         : { settings: this.settings, updateSettings: this.settingsUseCases.update },
-      this.levelList === undefined ? undefined : { listLevels: this.levelList, figure },
+      this.levelList === undefined || this.starCount === undefined
+        ? undefined
+        : { listLevels: this.levelList, countStars: this.starCount, figure },
     );
   }
 
