@@ -1,10 +1,12 @@
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
+import { SessionManager } from '../../../../src/adapters/session-manager';
 import { ProgressOwner } from '../../../../src/application/ports/progress-owner';
 import type { Result } from '../../../../src/application/result';
 import { Piece } from '../../../../src/domain/engine/board/piece';
 import { BoardShape } from '../../../../src/domain/engine/geometry/board-shape';
 import { CellNode, ShapeGroup } from '../../../../src/domain/engine/geometry/shape-node';
 import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
+import type { Session } from '../../../../src/application/ports/session';
 import type { GameProgress } from '../../../../src/domain/progress/game-progress';
 import type { GameResult, ProgressRecord } from '../../../../src/domain/progress/progress-model';
 import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
@@ -20,6 +22,7 @@ import { SortLevel } from '../../../../src/domain/variants/hexa-sort/sort-level'
 import { SortFactory } from '../../../../src/domain/variants/hexa-sort/sort-factory';
 import { SortStarThreshold } from '../../../../src/domain/variants/hexa-sort/sort-stars';
 import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
+import { SecretStoreDouble } from '../../doubles/secret-store-double';
 import { ManualClock } from '../../engine/manual-clock';
 import { sameContent } from '../../engine/progress-content';
 import { square } from '../../engine/square-topology';
@@ -71,7 +74,8 @@ function sortWithStars(): SortFactory<ReturnType<typeof square>> {
 // the real `LocalProgressRepository` over one store in memory.
 export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
   private readonly store = new KeyValueStoreDouble();
-  private readonly repository = new LocalProgressRepository(this.store);
+  private readonly sessions = new SessionManager(new SecretStoreDouble());
+  private readonly repository = new LocalProgressRepository(this.store, this.sessions);
   private readonly saveFit = saveProgressOver(
     this.repository,
     fitWithStars().createProgressModel(),
@@ -101,8 +105,13 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
     return this;
   }
 
-  givenTheSavedText(gameId: GameId, text: string): this {
-    return this.arrange(() => this.store.set(progressKeyOf(gameId), text));
+  // The text that the device stores as the progress of `gameId`: of the player with no account, or
+  // of the account of `session`, who is then the signed-in player.
+  givenTheSavedText(gameId: GameId, text: string, session?: Session): this {
+    return this.arrange(async () => {
+      if (session !== undefined) await this.sessions.write(session);
+      await this.store.set(progressKeyOf(gameId, session), text);
+    });
   }
 
   // Saves one result of each game, and notes the two saved texts.
@@ -184,8 +193,8 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
     return this;
   }
 
-  thenTheSavedTextIs(gameId: GameId, text: string): this {
-    expect(this.store.saved(progressKeyOf(gameId))).toBe(text);
+  thenTheSavedTextIs(gameId: GameId, text: string, session?: Session): this {
+    expect(this.store.saved(progressKeyOf(gameId, session))).toBe(text);
     return this;
   }
 

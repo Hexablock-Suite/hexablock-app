@@ -1,7 +1,9 @@
+import type { Logger } from '../application/aspects/logger';
 import type { AnonymousProgress } from '../application/ports/anonymous-progress';
 import { ProgressOwner } from '../application/ports/progress-owner';
 import type { ProgressRepository } from '../application/ports/progress-repository';
 import type { SessionStore } from '../application/ports/session-store';
+import { FailureCode, UseCaseError } from '../application/result';
 import { ElapsedTime } from '../domain/shared/elapsed-time';
 import type { GameId } from '../domain/shared/game-id';
 import { GameProgress } from '../domain/progress/game-progress';
@@ -19,6 +21,9 @@ import { isObject, numberIn, optionalNumberIn, optionalOf, optionalTextIn } from
 const VERSION = 1;
 const INVALID = 'The saved progress of a game is not valid.';
 const UNKNOWN_VERSION = 'The saved progress of a game has a version that this app does not read.';
+// The name that the log entry of this adapter carries in `useCase` (#474). An adapter that logs a
+// failure that it survives names itself, as its class is called.
+const LOG_NAME = 'LocalProgressRepository';
 
 // One saved record: plain numbers and texts. `JSON.stringify()` drops a missing value,
 // so the record of a game with no levels has only its score.
@@ -66,7 +71,13 @@ interface SavedProgress {
 // A saved text that is not JSON throws a `SyntaxError`. A saved progress of another version
 // or of the wrong shape throws a `RangeError`, and so does a value that its value object
 // refuses, or a record that the progress refuses, such as a level entry with no level id.
-// The adapter never writes over a saved progress that it cannot read.
+// The adapter never writes over a saved progress that it cannot read, with one exception (MRG-06, #474).
+// An anonymous record that cannot be parsed or validated never blocks a player. `loadAt()` moves its
+// text to `unreadable-progress:<game id>`, writes that copy first and removes the old key after,
+// logs one `failure` entry through the `Logger` port, and goes on as if the record did not exist.
+// So no data is destroyed. The copy is one slot per game: the last record set aside stays. A failure of
+// the store itself, on a read, a write or a remove, is no broken record and still fails. A broken
+// record under the key of a user is out of scope: it still throws and the adapter keeps it.
 export class LocalProgressRepository implements ProgressRepository, AnonymousProgress {
   // The last write of each key. A new write of a key waits for it.
   private readonly queues = new Map<string, Promise<void>>();
@@ -74,6 +85,7 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
   constructor(
     private readonly store: KeyValueStore,
     private readonly sessions?: SessionStore,
+    private readonly logger?: Logger,
   ) {}
 
   async owner(): Promise<ProgressOwner> {
@@ -86,7 +98,11 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
 
   async load(owner: ProgressOwner, gameId: GameId): Promise<GameProgress | undefined> {
     await this.adoptAnonymous(owner, gameId);
-    return this.loadAt(keyOf(owner, gameId), gameId);
+    const key = keyOf(owner, gameId);
+    // A load that sets a broken record aside waits for the writes of its key, so it never removes
+    // a record that a queued save wrote at once.
+    if (!owner.equals(ProgressOwner.anonymous)) return this.loadAt(key, gameId, owner);
+    return this.queued(key, () => this.loadAt(key, gameId, owner));
   }
 
   async update(
@@ -95,16 +111,16 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
     change: (progress: GameProgress) => void,
   ): Promise<void> {
     await this.adoptAnonymous(owner, gameId);
-    await this.changeAt(keyOf(owner, gameId), gameId, change);
+    await this.changeAt(keyOf(owner, gameId), gameId, owner, change);
   }
 
   mergeAnonymousInto(owner: ProgressOwner, gameId: GameId): Promise<void> {
     if (owner.equals(ProgressOwner.anonymous)) return Promise.resolve();
     const anonymousKey = keyOf(ProgressOwner.anonymous, gameId);
     return this.queued(anonymousKey, async () => {
-      const anonymous = await this.loadAt(anonymousKey, gameId);
+      const anonymous = await this.loadAt(anonymousKey, gameId, ProgressOwner.anonymous);
       if (anonymous === undefined) return;
-      await this.changeAt(keyOf(owner, gameId), gameId, (progress) =>
+      await this.changeAt(keyOf(owner, gameId), gameId, owner, (progress) =>
         progress.mergeWith(anonymous),
       );
       await this.store.remove(anonymousKey);
@@ -119,24 +135,28 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
     await this.mergeAnonymousInto(owner, gameId);
   }
 
-  // Loads the progress under `key`, or starts one, gives it to `change` and saves it, in the
-  // queue of `key`.
+  // Loads the progress under `key` of `owner`, or starts one, gives it to `change` and saves it, in
+  // the queue of `key`.
   private changeAt(
     key: string,
     gameId: GameId,
+    owner: ProgressOwner,
     change: (progress: GameProgress) => void,
   ): Promise<void> {
     return this.queued(key, async () => {
-      const progress = (await this.loadAt(key, gameId)) ?? GameProgress.start(gameId);
+      const progress = (await this.loadAt(key, gameId, owner)) ?? GameProgress.start(gameId);
       change(progress);
       await this.store.set(key, JSON.stringify(savedOf(progress)));
     });
   }
 
   // Runs `work` after the last work of `key` ends, whatever its result.
-  private queued(key: string, work: () => Promise<void>): Promise<void> {
+  private queued<T>(key: string, work: () => Promise<T>): Promise<T> {
     const run = (this.queues.get(key) ?? Promise.resolve()).then(work);
-    const settled = run.catch(() => undefined);
+    const settled = run.then(
+      () => undefined,
+      () => undefined,
+    );
     this.queues.set(key, settled);
     void settled.then(() => {
       if (this.queues.get(key) === settled) this.queues.delete(key);
@@ -144,17 +164,55 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
     return run;
   }
 
-  // The progress of the game `gameId` saved under `key`, or `undefined` when the key holds none.
-  private async loadAt(key: string, gameId: GameId): Promise<GameProgress | undefined> {
+  // The progress of the game `gameId` saved under `key` of `owner`, or `undefined` when the key
+  // holds none. A record of the anonymous owner that cannot be read is set aside (MRG-06) and gives
+  // `undefined`. A record of a user that cannot be read throws.
+  private async loadAt(
+    key: string,
+    gameId: GameId,
+    owner: ProgressOwner,
+  ): Promise<GameProgress | undefined> {
     const text = await this.store.get(key);
     if (text === undefined) return undefined;
-    return progressOf(gameId, JSON.parse(text));
+    try {
+      return progressOf(gameId, JSON.parse(text));
+    } catch (thrown) {
+      if (!owner.equals(ProgressOwner.anonymous) || !isUnreadable(thrown)) throw thrown;
+      await this.setAside(key, text, gameId, thrown);
+      return undefined;
+    }
+  }
+
+  // Moves the unreadable text under `key` to the slot of its game, and logs it. The copy comes first,
+  // so a failed write loses nothing, and a failed remove leaves the record where it was.
+  private async setAside(key: string, text: string, gameId: GameId, cause: Error): Promise<void> {
+    const apart = `unreadable-progress:${valueOf(gameId)}`;
+    await this.store.set(apart, text);
+    await this.store.remove(key);
+    const message = `The saved progress under ${key} cannot be read, so its text moved to ${apart}.`;
+    try {
+      this.logger?.log(
+        Object.freeze({
+          useCase: LOG_NAME,
+          outcome: 'failure',
+          error: new UseCaseError(FailureCode.loadFailed, message, cause),
+        }),
+      );
+    } catch {
+      // The record is set aside already. A failed log entry never blocks the player.
+    }
   }
 }
 
 // The owner of the user id `userId`, or the anonymous owner with none.
 function ownerOf(userId: string | undefined): ProgressOwner {
   return userId === undefined ? ProgressOwner.anonymous : ProgressOwner.of(userId);
+}
+
+// Whether `thrown` says that a saved text is no progress: a `SyntaxError` of `JSON.parse()` or a
+// `RangeError` of the checks of `progressOf()` and of the domain. Any other failure is a bug.
+function isUnreadable(thrown: unknown): thrown is Error {
+  return thrown instanceof SyntaxError || thrown instanceof RangeError;
 }
 
 // No owner for a kept session that cannot be parsed: a `SyntaxError` or a `RangeError` of

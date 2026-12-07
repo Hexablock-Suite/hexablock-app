@@ -13,12 +13,23 @@ export function progressKeyOf(gameId: GameId, session?: Session): string {
 
 // A double of the `KeyValueStore` (issue #495). It keeps values in memory. A Testing API reads a
 // saved value with no `await`, and it can make each write reject, as a full disk does.
+// It can also make each read reject (#474), as a store that cannot be opened does.
 export class KeyValueStoreDouble extends InMemoryKeyValueStore {
   private readonly mirror = new Map<string, string>();
   private failure: Error | undefined;
+  private readFailure: Error | undefined;
 
   failWrites(error: Error = new Error('The disk is full.')): void {
     this.failure = error;
+  }
+
+  failReads(error: Error = new Error('The store cannot be read.')): void {
+    this.readFailure = error;
+  }
+
+  override get(key: string): Promise<string | undefined> {
+    if (this.readFailure !== undefined) return Promise.reject(this.readFailure);
+    return super.get(key);
   }
 
   override async set(key: string, value: string): Promise<void> {
