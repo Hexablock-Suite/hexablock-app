@@ -47,7 +47,8 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     super();
     const variant = fitLevels(new SquareGeometry(), new ManualClock());
     this.useCases = finishGameOver({
-      game: { gameId, figure: TopologyId.square, hasLevels: gameId.equals(GameIdMother.fit()) },
+      game: { gameId, figure: TopologyId.square },
+      hasLevels: gameId.equals(GameIdMother.fit()),
       levels: new BundledLevelRepository(),
       progress: new LocalProgressRepository(this.store, this.sessions),
       sessions: this.sessions,
@@ -197,6 +198,12 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
   // Whether every end of a game answers a new record, in call order (#294).
   thenTheNewRecordAnswersAre(...expected: boolean[]): this {
     expect(this.results().map((result) => valueOf(result).newRecord === true)).toEqual(expected);
+    return this;
+  }
+
+  // Whether every end of a game asks the sign for the ribbon of a record, in call order (#704).
+  thenTheRecordRibbonAnswersAre(...expected: boolean[]): this {
+    expect(this.results().map((result) => valueOf(result).recordRibbon === true)).toEqual(expected);
     return this;
   }
 

@@ -59,6 +59,8 @@ import {
 } from '../application/game/keep-saved-game';
 import type { SavedGameKeeper } from '../application/game/saved-game-keeper';
 import { SavedGameScore } from '../application/game/saved-game-score';
+import { EndlessGameEnd } from '../application/game/endless-game-end';
+import { LevelGameEnd } from '../application/game/level-game-end';
 import { SavedLevelGame } from '../application/game/saved-level-game';
 import { GetGlobalLeaderboard } from '../application/leaderboard/get-global-leaderboard';
 import { GetLevelLeaderboard } from '../application/leaderboard/get-level-leaderboard';
@@ -661,9 +663,9 @@ export class CompositionRoot implements ScreenServices {
 
   // `FinishGame` of the game `gameId` on the board figure `figure`, through `decorate()` (#518).
   // It saves through `saveProgress()` of the game, lists the levels through `listLevels()` and
-  // syncs through the one decorated `SyncProgress`. It reads the high score of the result sign
-  // through the one `LoadProgress` of the root (#679). The registry entry says whether the game
-  // has levels. A root with no local store throws its RangeError from `saveProgress()` and
+  // syncs through the one decorated `SyncProgress`. The registry entry says whether the game has
+  // levels, and that picks its `GameEnd`: a game with no levels also reads the high score of the
+  // result sign through the one `LoadProgress` of the root (#679, #704). A root with no local store throws its RangeError from `saveProgress()` and
   // `listLevels()` at each call, so `FinishGame` answers `save-failed` and `list-failed`.
   private finishGame(
     gameId: GameId,
@@ -680,12 +682,15 @@ export class CompositionRoot implements ScreenServices {
     };
     return this.decorate(
       new FinishGame(
-        { gameId, figure, hasLevels: this.hasLevels(figure, gameId) },
+        { gameId, figure },
+        // The one place that picks the end of the game by its kind (#704, decision 61).
+        this.hasLevels(figure, gameId)
+          ? new LevelGameEnd(gameId)
+          : new EndlessGameEnd(gameId, this.progressLoad),
         save,
         listLevels,
         this.sync,
         savedGame,
-        this.progressLoad,
       ),
       'FinishGame',
     );
