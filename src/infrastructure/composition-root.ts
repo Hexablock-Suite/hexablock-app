@@ -28,6 +28,7 @@ import { LevelGameFactories } from '../adapters/level-game-factories';
 import { LeaderboardPresenter, type LeaderboardBoards } from '../adapters/leaderboard-presenter';
 import { LevelSelectorPresenter } from '../adapters/level-selector-presenter';
 import { ResultPresenter } from '../adapters/result-presenter';
+import type { AnimationStep } from '../adapters/state-mapper';
 import type { SecretStore } from '../adapters/secret-store';
 import { SessionManager } from '../adapters/session-manager';
 import { languageOf, textCatalog, type Texts } from '../adapters/texts/text-catalog';
@@ -630,6 +631,10 @@ export class CompositionRoot implements ScreenServices {
 
   dropMoveSounds(): void {
     this.audio?.dropMoveSounds();
+  }
+
+  playCues(steps: readonly AnimationStep<unknown>[]): void {
+    this.audio?.playCues(steps);
   }
 
   // A new presenter of the leaderboard screen of the game `gameId` (#47): the board of the level

@@ -150,8 +150,10 @@ export interface GameStageProps<TCellView> {
 // while the player drags a piece, and draws the preview that the controls give on `BoardView`.
 // Since #293 the stage gives `onMotion` how long the board moves for each new answer, as the answer
 // shows, so the route holds the result sign until the last move ends: no wait with the reduced
-// motion of the system on. Undo and redo end the motion of the board at once, so the stage also
-// drops the sounds of the move that still wait for their step (`dropMoveSounds()`).
+// motion of the system on. It also hands the same steps to `ScreenServices.playCues()` (#699), so
+// the sound of each step plays when the step starts, as the state mapper of the game names it.
+// Undo and redo end the motion of the board at once, so the stage also drops the sounds of the
+// move that still wait for their step (`dropMoveSounds()`).
 export function GameStage<TCellView>({
   title,
   presenter,
@@ -170,9 +172,10 @@ export function GameStage<TCellView>({
 }: GameStageProps<TCellView>) {
   const services = useScreenServices();
   const moving = useMotion();
-  const view = useGameViewModel(presenter, levelId, (steps) =>
-    onMotion?.(moving ? lengthOf(steps) : 0),
-  );
+  const view = useGameViewModel(presenter, levelId, (steps) => {
+    onMotion?.(moving ? lengthOf(steps) : 0);
+    services.playCues(steps);
+  });
   const undo = () => {
     services.dropMoveSounds();
     void presenter.onUndo();

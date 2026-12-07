@@ -32,20 +32,33 @@ export interface StateMapper<TCell, TView, TCellView, TPayloadView, TCoord = unk
   animationOf?(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[];
 }
 
+// The sound that a step of the animation plays when it starts (#699). The state mapper of a game
+// names it on the step, so one place says what moves and what sounds, and the sound cannot drift
+// from the step. The names are a closed set of layer 3. Each one is the name of a sound effect of
+// `SoundEffect` in layer 4, which `AudioManager` plays under its one mute. `audio-manager.ts`
+// assigns a cue to `SoundEffect`, so a name that the player does not know fails the typecheck.
+// `place`: a piece or a stack lands. `lines-cleared`: a wave of Hexa Lines. `tile-merged`: the
+// merged tiles of Hexa Merge bump. `stack-cleared`: a stack of Hexa Sort clears.
+export type StepCue = 'place' | 'lines-cleared' | 'tile-merged' | 'stack-cleared';
+
 // One step of the animation of a move (#293). It says what moves and in which order, and the board
 // of layer 4 chooses the motion and its timing. `snap`: a placed piece snaps into `spaces`.
 // `wave`: the cleared `spaces` go one after the other, in the order of the list. `shake`: the
 // board shakes and does not change, after a rejected move. Slice 2 added the steps of Sort and
 // Merge: `bump`: the `spaces` grow and come back, for a stack that receives tiles or a merged tile.
 // `slide`: each tile slides from its space `from` to its space `to`. `pop`: a new tile pops in
-// on each of the `spaces`, with the step after it.
-export type AnimationStep<TCoord> =
+// on each of the `spaces`, with the step after it. Each step may carry a `cue` (#699): the sound
+// that plays when the step starts. A step with no cue plays no sound.
+export type AnimationStep<TCoord> = {
+  readonly cue?: StepCue;
+} & (
   | { readonly kind: 'snap'; readonly spaces: readonly TCoord[] }
   | { readonly kind: 'wave'; readonly spaces: readonly TCoord[] }
   | { readonly kind: 'shake' }
   | { readonly kind: 'bump'; readonly spaces: readonly TCoord[] }
   | { readonly kind: 'slide'; readonly moves: readonly SlideMove<TCoord>[] }
-  | { readonly kind: 'pop'; readonly spaces: readonly TCoord[] };
+  | { readonly kind: 'pop'; readonly spaces: readonly TCoord[] }
+);
 
 // One tile of a `slide` step: it leaves the space `from` and ends on the space `to` (#293).
 export interface SlideMove<TCoord> {

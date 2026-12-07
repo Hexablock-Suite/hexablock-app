@@ -57,10 +57,13 @@ export class FitStateMapper<TCoord> implements StateMapper<
     return FREE;
   }
 
-  // One `snap` of the spaces of each `PieceFitted` event. A remove move gives no event, so no step.
+  // One `snap` of the spaces of each `PieceFitted` event, which plays `place` when it starts
+  // (#699). A remove move gives no event, so no step.
   animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
     return events.flatMap((event): AnimationStep<TCoord>[] =>
-      event instanceof PieceFitted ? [{ kind: 'snap', spaces: fittedSpaces(event) }] : [],
+      event instanceof PieceFitted
+        ? [{ kind: 'snap', spaces: fittedSpaces(event), cue: 'place' }]
+        : [],
     );
   }
 
