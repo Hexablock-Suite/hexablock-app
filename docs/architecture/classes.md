@@ -843,7 +843,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It plays through the `SoundPlayer` interface, which `DeviceSoundPlayer` implements with `expo-audio`. It plays the audio files that the team synthesized ([ASSETS.md](../ASSETS.md) lists each one). The buttons of the screens play `tap` through `tap()` of `ScreenServices`, which calls `AudioManager.tap()` under the same mute; the hook `useTap()` of `src/infrastructure/ui/use-tap.ts` wraps a press handler.
     A root with no player takes a `SoundSwitch` that does nothing, and it subscribes no sound listener.
     Since #45 the root builds one `SessionManager` in layer 3 over the `SecretStore` of its drivers, and gives it to `Register` and `Login` (decision 65), and since #462 to `LoadAccount` and `SignOut`.
-    `RootDrivers` takes the transport `api` and the secure storage `secrets` for them: the app gets `ApiClient` and `DeviceSecretStore`.
+    `RootDrivers` takes the transport `api` and the secure storage `secrets` for them: the app gets `ApiClient` and `DeviceSecretStore`, and the web build gets no `secrets` (#466, decision 65).
     **The saved progress (#181).**
     With the local store of its drivers, the root builds one `LocalProgressRepository` and keeps it as `progress` for every consumer of the saved progress (#323).
     Two saves of Hexa Fit on two figures at the same time go through the one queue of that repository, so the progress keeps both results.
@@ -2684,9 +2684,18 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SessionStore` offers `read()` and `write()`, and since #46 `owner()` and `clear(refused)`: the token of hexablock-api lives 24 hours and has no refresh, so the token is cleared when the backend refuses it and the store still holds the refused session (since #481 by `SessionAspect`, decision 69, and since #479 only for that session), and `owner()` keeps the user as the owner of the local progress (decision 66).
     Since #462 `signOut()` forgets the whole kept record (decision 66).
     `write()`, `clear()` and `signOut()` of `SessionManager` change the record in turn, so a `clear()` that read the record never writes the owner back over a sign-out.
-    The web build of the team has no native secure storage, so there the write of the session fails and the screen shows the general failure text.
+    The web build of the team has no native secure storage.
+    A token in `localStorage` is open to the scripts of the page, and a player must not create an account that the device cannot keep.
+    Before #466 a sign-up there created the account in the backend, then the write of the session failed and the screen showed the general failure text, and the leaderboard showed its general failure text too.
+    Since #466 (the decision of 2026-11-28, option A) the web build has no session.
+    `CompositionRootProvider` gives the root no `secrets` when `Platform.OS` is `'web'`, in layer 4 as rule R-platform-layer asks, so the root builds no `SessionManager`, no account use case, no leaderboard use case and no `SyncProgress`.
+    `accountPresenter()` and `leaderboardPresenter()` then give a presenter that holds no use case and the notice `account.web-none`: «The web version has no accounts, because the browser has no secure storage for the session.»
+    The account screen shows the notice in place of the form and its buttons, and the leaderboard screen shows it in place of the board, with no sign-in button.
+    Both presenters call no backend and write no log entry.
+    A player on the web still plays and saves in the anonymous space (D27), and no sync runs, because `ResultPresenter` already saves and syncs only when the root has a `SyncProgress`.
     **The screen and the address.**
     `AccountPresenter` in `src/adapters/account-presenter.ts` calls `Register`, `Login`, `LoadAccount` and `SignOut` through the `UseCase` port, so neither the screen nor the presenter calls a port.
+    Since #466 its constructor takes the four use cases as one `AccountUseCases` value, or `undefined` for a root with no secure storage, and then its view model has the `notice` and no form labels (`form` is absent), and no action does anything.
     `LoadAccount` answers the kept session, or `undefined` with no signed-in player, and a store that cannot be read gives `load-failed`.
     When the screen opens, `onOpen()` shows the signed-in player of that session: «Signed in as» and the username, or «Signed in» for a session saved with no username.
     With no session, or after `load-failed`, the screen shows the form.
@@ -2762,7 +2771,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     **The key with the owner.**
     `LocalProgressRepository` takes the one `SessionManager` of the root, and `owner()` reads the owner from it.
     The key of a user is `progress:<user id>:<game id>`, and the key of the anonymous owner is `progress:<game id>`, the key of every progress saved before #46.
-    An owner that cannot be read gives the anonymous owner: the web build has no secure storage (decision 65).
+    An owner that cannot be read gives the anonymous owner. Since #466 the web build has no session manager at all, so its owner is always the anonymous owner (decision 65).
     At sign-in, `keptSession()` asks `AnonymousAdoption` (#565) to merge the anonymous progress of each registered game, locally and before any request, in this order (MRG-05, #476): into the previous owner with `intoThePreviousOwner()`, then the new session is written, then into the new owner with `whenASessionOpens()`.
     The previous owner is `SessionStore.owner()` before the write. When one exists, the anonymous progress goes to it, also when its key already holds progress, so the rule does not depend on the saved version of the session. The merge into the previous owner is the one that keeps another account from getting it.
     A failed merge into the previous owner fails the sign-in with the code of its use case and writes no session, because the next sync would give the rest to the new user. After a sign-up the account exists, and the player signs in.
@@ -2880,7 +2889,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     With no positive whole number the title is the catalog text alone, and it never shows the level id.
     Since #478 the hook calls `onOpen()` each time the screen gains the focus, with `useFocusEffect` of Expo Router, and `onOpen()` shows the loading state before it asks for the board, so a player who comes back from the sign-in sees the rows.
     `attach()` and `detach()` stay tied to the life of the screen.
-    A root with no transport or no secure storage throws a `RangeError`.
+    A root with no secure storage, the web build (#466), gives a `LeaderboardPresenter` with no boards: its view model has the `notice` of decision 65 and no loading text, no error and no `signIn`, and `onOpen()` reads no board.
+    A root with the secure storage and no transport throws a `RangeError`.
     **The contract.**
     The pact holds `the global leaderboard of a game` and `the leaderboard of a level`, with the provider state `several accounts have results on a stored level` of hexablock-api#151, `a leaderboard with a refused token`, which answers 401, and `the leaderboard of a level that is not stored`, which answers 404.
     View 3.7, the maps of Parts 3 and 4, views 3.1, 3.4, 4.2 and 4.4 and the layer view `layers-1-clean` of [layers.md](layers.md) draw the classes of #47.

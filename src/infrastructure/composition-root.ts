@@ -1,4 +1,4 @@
-import { AccountPresenter } from '../adapters/account-presenter';
+import { AccountPresenter, type AccountUseCases } from '../adapters/account-presenter';
 import { AchievementCounterListener } from '../adapters/achievement-counter-listener';
 import { AchievementsPresenter } from '../adapters/achievements-presenter';
 import type { AccountApi } from '../adapters/api/account-api';
@@ -35,7 +35,6 @@ import { languageOf, textCatalog, type Texts } from '../adapters/texts/text-cata
 import { CountMoveEvent } from '../application/achievements/count-move-event';
 import { ApplyMove, type ApplyMoveRequest } from '../application/game/apply-move';
 import type { ContinueOffer } from '../application/ports/continue-offer';
-import type { Credentials } from '../application/ports/credentials';
 import type { GameEventPublisher } from '../application/ports/game-event-publisher';
 import {
   EndSavedGame,
@@ -88,7 +87,6 @@ import { Login } from '../application/account/login';
 import type { MoveResult, ViewOf } from '../application/game/move-result';
 import type { ProgressRepository } from '../application/ports/progress-repository';
 import type { SavedGame } from '../application/ports/saved-game';
-import type { Session } from '../application/ports/session';
 import { RedoMove, type RedoMoveRequest } from '../application/game/redo-move';
 import { Register } from '../application/account/register';
 import {
@@ -105,7 +103,7 @@ import {
   type FinishGameRequest,
 } from '../application/game/finish-game';
 import { SignOut } from '../application/account/sign-out';
-import type { SignedIn, SignInSync } from '../application/account/signed-in';
+import type { SignInSync } from '../application/account/signed-in';
 import { StartGame, type StartGameRequest } from '../application/game/start-game';
 import { StartNewGame } from '../application/game/start-new-game';
 import { Settings } from '../application/ports/settings';
@@ -193,7 +191,8 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
 // so it lists no achievements and loads no progress.
 // `api` is the transport of the auth, the progress, the leaderboard and the levels resources of
 // hexablock-api, and `secrets` the secure storage of the session (#45, #46, #47, #48): the app
-// takes `ApiClient` and `DeviceSecretStore`. Both stay optional. A root that lacks one signs no
+// takes `ApiClient` and, on a phone, `DeviceSecretStore`. The web build has no secure storage, so its
+// provider gives no `secrets` (#466). Both stay optional. A root that lacks one signs no
 // player in, syncs no progress and shows no leaderboard. A root with no `api` plays the bundled
 // levels only.
 // `sounds` is the native sound player (#50): the app takes `DeviceSoundPlayer`. It stays optional,
@@ -205,16 +204,6 @@ export interface RootDrivers {
   readonly api?: AccountApi & ProgressApi & LeaderboardApi & LevelsApi;
   readonly secrets?: SecretStore;
   readonly sounds?: SoundPlayer;
-}
-
-// The account use cases of the root (#45, #462) behind the `UseCase` port. `Register` and `Login`
-// answer the session and the pending sync of every game (#518). `LoadAccount` answers the kept
-// session, and `SignOut` forgets it.
-interface AccountUseCases {
-  readonly register: UseCase<Credentials, SignedIn>;
-  readonly login: UseCase<Credentials, SignedIn>;
-  readonly loadAccount: UseCase<void, Session | undefined>;
-  readonly signOut: UseCase<void, void>;
 }
 
 // The composition root (layers.md, Q9, S3-06 in #151, issue #162). It is the only place
@@ -291,7 +280,9 @@ interface AccountUseCases {
 // scope of decision 18. Over them it builds `Register` and `Login` once, and over the session
 // manager `LoadAccount` and `SignOut` (#462), each through `decorate()`, and `accountPresenter()`
 // gives a new `AccountPresenter` over the four.
-// A root with no transport or no secure storage throws a `RangeError` from `accountPresenter()`.
+// A root with no secure storage has no session (#466): `accountPresenter()` gives a presenter with the
+// notice that says why and no use case. A root with the secure storage and no transport throws a
+// `RangeError` from it.
 // The sync (#46, APP-FR-13, D27): the root gives the one `SessionManager` to the
 // `LocalProgressRepository`, so the key of the local progress carries the owner: the last
 // signed-in user, which a refused token does not clear (classes.md decision 66). With the local
@@ -310,8 +301,10 @@ interface AccountUseCases {
 // The leaderboards (#47, APP-FR-14): with the transport and the secure storage, the root builds
 // one `ApiLeaderboardGateway` with the same `ApiDtoMapper`, and over it and the one
 // `SessionManager` it builds `GetGlobalLeaderboard` and `GetLevelLeaderboard` once, each through
-// `decorate()` with a `SessionAspect` that requires the session. `leaderboardPresenter()` gives a new `LeaderboardPresenter` over both. A root that
-// lacks one of the two drivers throws a `RangeError` from `leaderboardPresenter()`.
+// `decorate()` with a `SessionAspect` that requires the session. `leaderboardPresenter()` gives a
+// new `LeaderboardPresenter` over both. A root with no secure storage gives one with the notice
+// and no board (#466). A root with the secure storage and no transport throws a `RangeError` from
+// `leaderboardPresenter()`.
 // The settings (#163, APP-FR-11): with a local store, the root builds one `LocalSettingsStore` over
 // it, and `LoadSettings` and `UpdateSettings` once, each through `decorate()`. `loadSettings()`
 // reads the saved settings, and the provider waits for it before the first screen. The root keeps
@@ -353,6 +346,8 @@ export class CompositionRoot implements ScreenServices {
   private readonly adoptionAtStart: UseCase<void, void> | undefined;
   private readonly sync: UseCase<SyncProgressRequest, void> | undefined;
   private readonly leaderboards: LeaderboardBoards | undefined;
+  // Whether the drivers hold a secure storage for the session. The web build has none (#466).
+  private readonly keepsSession: boolean;
 
   constructor(drivers: RootDrivers = { clock: new SystemClock(), logger: new ConsoleLogger() }) {
     const random = SeededRandomSource.fromClock(drivers.clock);
@@ -369,6 +364,7 @@ export class CompositionRoot implements ScreenServices {
     this.clock = drivers.clock;
     this.ids = new SequentialMatchIds(drivers.clock);
     const events = new GameEventBus();
+    this.keepsSession = drivers.secrets !== undefined;
     const sessions =
       drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
     const local =
@@ -691,13 +687,15 @@ export class CompositionRoot implements ScreenServices {
   }
 
   // A new presenter of the account screen over the account use cases of the root (#45, #462).
-  // A root with no transport or no secure storage among its drivers throws a RangeError.
+  // A root with no secure storage among its drivers has no session, so the presenter holds the
+  // notice that says why and no use case (#466). A root with the secure storage and no transport
+  // throws a RangeError.
   accountPresenter(): AccountPresenter {
+    if (!this.keepsSession) return new AccountPresenter(undefined, this.texts);
     if (this.account === undefined) {
-      throw new RangeError('The root has no backend or no secure store, so it signs no player in.');
+      throw new RangeError('The root has no backend, so it signs no player in.');
     }
-    const { register, login, loadAccount, signOut } = this.account;
-    return new AccountPresenter(register, login, loadAccount, signOut, this.texts);
+    return new AccountPresenter(this.account, this.texts);
   }
 
   tap(): void {
@@ -719,23 +717,20 @@ export class CompositionRoot implements ScreenServices {
   // A new presenter of the leaderboard screen of the game `gameId` (#47): the board of the level
   // `levelId`, or the global board of the game with no level. `levelNumber` is the number of the
   // level on the level selector, for the title (#482). It reads the boards through
-  // `GetGlobalLeaderboard` and `GetLevelLeaderboard` of the root. A root with no transport or no
-  // secure storage among its drivers throws a RangeError.
+  // `GetGlobalLeaderboard` and `GetLevelLeaderboard` of the root. A root with no secure storage
+  // among its drivers has no session, so the presenter holds the notice that says why and reads no
+  // board (#466). A root with the secure storage and no transport throws a RangeError.
   leaderboardPresenter(
     gameId: GameId,
     levelId?: LevelId,
     levelNumber?: number,
   ): LeaderboardPresenter {
+    const request = levelId === undefined ? { gameId } : { gameId, levelId, levelNumber };
+    if (!this.keepsSession) return new LeaderboardPresenter(undefined, request, this.texts);
     if (this.leaderboards === undefined) {
-      throw new RangeError(
-        'The root has no backend or no secure store, so it shows no leaderboard.',
-      );
+      throw new RangeError('The root has no backend, so it shows no leaderboard.');
     }
-    return new LeaderboardPresenter(
-      this.leaderboards,
-      levelId === undefined ? { gameId } : { gameId, levelId, levelNumber },
-      this.texts,
-    );
+    return new LeaderboardPresenter(this.leaderboards, request, this.texts);
   }
 
   // `FinishGame` of the game `gameId` on the board figure `figure`, through `decorate()` (#518).
