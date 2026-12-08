@@ -6,6 +6,12 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+### Added
+
+- Two steps of the CI job `verify`, on pull requests ([#514](https://github.com/Hexablock-Suite/hexablock-app/issues/514)): one runs `commitlint` over the whole range of the pull request, from the base SHA to `HEAD`, so a message that the `commit-msg` hook never saw fails the job too, and the checkout reads the whole history for it (`fetch-depth: 0`); the other fails when the body of the pull request names no issue with «Closes», «Fixes», «Resolves» or «Refs», or says «No issue» on its own, and it reads the untrusted body through an environment variable, never interpolated into the script.
+- One rule of `pnpm arch` per row of the folder READMEs ([#514](https://github.com/Hexablock-Suite/hexablock-app/issues/514)): the eight `engine-row-*` rules check the «May import» columns of each row of `src/domain/engine/`, the ten `application-row-*` ones of `src/application/`, and the root rows are `engine-row-root` and `application-row-root`. The comments of `engine-folders-no-cycle` and `application-folders-no-cycle` now say only that they refuse cycles between folders, and the row rules of the two folder READMEs and of `README.md` name what `pnpm arch` runs. The turn row of the engine README gains `random/`, which `GameEngine` already imports for `RandomDraw`. No code changes.
+- Every no-gate rule of `AGENTS.md` names its reason in place ([#514](https://github.com/Hexablock-Suite/hexablock-app/issues/514)): the six rules whose gate said «no gate» with no reason, from R-requirements to R-rule-gates, now say which reviewer check covers them, and every rule of the file names a gate or a reason.
+
 ### Removed
 
 - `LevelRepository.levelOf()` and the exported function `isUp()` of `triangle-topology.ts` ([#628](https://github.com/Hexablock-Suite/hexablock-app/issues/628)): no code of `src/` or `app/` called either, since `StartGame` reads `list()` (#523) and the code uses the method `TriangleCoord.isUp()`. The port keeps `list()` and `unavailable()`; the test support that asked `levelOf()` reads `list()`. Decision 26 of `classes.md` now gives the reason that each member with no production caller stays (`currentPhase()`, `keeps()`, `isSeededWith()`, `HealthApi.getHealth()`), and decision 33 gives the reason for `Board.ring()`. The views `uc-3-progress` and `ad-2-repositories` follow, with their PNG; `classes.drawio` waits for the next generation.
