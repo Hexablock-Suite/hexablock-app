@@ -1,5 +1,5 @@
 import { AccountFailure } from '../ports/account-gateway';
-import type { AnonymousMerge } from '../ports/anonymous-progress';
+import type { AnonymousAdoption } from '../progress/anonymous-adoption';
 import { ProgressOwner } from '../ports/progress-owner';
 import type { Session } from '../ports/session';
 import type { SessionStore } from '../ports/session-store';
@@ -15,9 +15,10 @@ export interface KeptSession {
 
 // The answer of `Register` and `Login` (APP-FR-12, view 3.4). `ask` asks the gateway for the
 // session, and `session` keeps it, so its user becomes the owner of the progress (#46).
-// With `merge`, the anonymous progress of each game merges locally and before any request of the
-// sync (D27, classes.md decision 66). The order is fixed (MRG-05, #476): the previous owner first,
-// then the new session, then the new owner.
+// With `adoption`, the anonymous progress of each game merges locally and before any request of the
+// sync (D27, classes.md decision 66). `AnonymousAdoption` holds the merge (#565): this function
+// only picks the moment. The order is fixed (MRG-05, #476): the previous owner first, then the new
+// session, then the new owner.
 // The previous owner is the owner that the store holds before the new session. When one exists,
 // the anonymous progress goes to it, so another account never gets it. A kept session that the store
 // cannot parse throws a `SyntaxError` or a `RangeError`, and it counts as no owner, because no later
@@ -39,14 +40,15 @@ export async function keptSession(
   ask: () => Promise<Session>,
   session: SessionStore,
   failed: FailureCode,
-  merge?: AnonymousMerge,
+  adoption?: AnonymousAdoption,
 ): Promise<Result<KeptSession>> {
   try {
     const signedIn = await ask();
-    if (merge !== undefined) await mergeIntoPreviousOwner(session, merge);
+    if (adoption !== undefined) await mergeIntoPreviousOwner(session, adoption);
     const notKept = await rejectedWrite(session, signedIn);
     if (notKept !== undefined) return Result.failure(notKept);
-    const failedDeliveries = merge === undefined ? [] : await mergeIntoNewOwner(signedIn, merge);
+    const failedDeliveries =
+      adoption === undefined ? [] : await adoption.whenASessionOpens(signedIn.owner());
     return Result.success({
       session: signedIn,
       ...(failedDeliveries.length === 0
@@ -77,31 +79,13 @@ async function rejectedWrite(
 
 // Merges the anonymous progress of each game into the previous owner of the device, when there is
 // one. Only a kept session that cannot be parsed counts as no owner. Any other failure rejects.
-async function mergeIntoPreviousOwner(session: SessionStore, merge: AnonymousMerge): Promise<void> {
+async function mergeIntoPreviousOwner(
+  session: SessionStore,
+  adoption: AnonymousAdoption,
+): Promise<void> {
   const userId = await session.owner().catch(unlessUnparsed);
   if (userId === undefined) return;
-  const previous = ProgressOwner.of(userId);
-  for (const gameId of merge.gameIds) {
-    await merge.anonymous.mergeAnonymousInto(previous, gameId);
-  }
-}
-
-// Merges the anonymous progress of each game into the owner of the new session. A failed merge of
-// a game gives a `save-failed` error and stops no other game. The session is already written.
-async function mergeIntoNewOwner(
-  signedIn: Session,
-  merge: AnonymousMerge,
-): Promise<UseCaseError[]> {
-  const owner = signedIn.owner();
-  const failed: UseCaseError[] = [];
-  for (const gameId of merge.gameIds) {
-    try {
-      await merge.anonymous.mergeAnonymousInto(owner, gameId);
-    } catch (thrown) {
-      failed.push(caughtError(FailureCode.saveFailed, thrown));
-    }
-  }
-  return failed;
+  await adoption.intoThePreviousOwner(ProgressOwner.of(userId));
 }
 
 // Gives no owner for a kept session that cannot be parsed, and rethrows any other failure.

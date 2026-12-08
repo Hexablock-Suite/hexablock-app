@@ -10,6 +10,7 @@ import type { LevelRepository } from '../../../../src/application/ports/level-re
 import type { ProgressGateway } from '../../../../src/application/ports/progress-gateway';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
 import type { SessionStore } from '../../../../src/application/ports/session-store';
+import { AnonymousAdoption } from '../../../../src/application/progress/anonymous-adoption';
 import { LoadProgress } from '../../../../src/application/progress/load-progress';
 import { SaveProgress } from '../../../../src/application/progress/save-progress';
 import { SyncProgress } from '../../../../src/application/progress/sync-progress';
@@ -55,6 +56,15 @@ export function saveProgressOver(
     { playedCopyOf: () => ({ progressModel: model }) },
     gameId,
   );
+}
+
+// `AnonymousAdoption` of one repository in its two roles and the games `gameIds`, as the composition
+// root builds it (#565).
+export function adoptionOver(
+  progress: ProgressRepository & AnonymousProgress,
+  gameIds: readonly GameId[],
+): AnonymousAdoption {
+  return new AnonymousAdoption(progress, progress, gameIds);
 }
 
 export function loadProgressOver(progress: ProgressRepository): LoadProgress {

@@ -34,7 +34,6 @@ import { SessionManager } from '../adapters/session-manager';
 import { languageOf, textCatalog, type Texts } from '../adapters/texts/text-catalog';
 import { CountMoveEvent } from '../application/achievements/count-move-event';
 import { ApplyMove, type ApplyMoveRequest } from '../application/game/apply-move';
-import type { AnonymousMerge } from '../application/ports/anonymous-progress';
 import type { ContinueOffer } from '../application/ports/continue-offer';
 import type { Credentials } from '../application/ports/credentials';
 import type { GameEventPublisher } from '../application/ports/game-event-publisher';
@@ -97,6 +96,7 @@ import {
   type SavedProgress,
 } from '../application/progress/save-progress';
 import type { SessionStore } from '../application/ports/session-store';
+import { AnonymousAdoption } from '../application/progress/anonymous-adoption';
 import { SyncProgress, type SyncProgressRequest } from '../application/progress/sync-progress';
 import {
   FinishGame,
@@ -293,8 +293,11 @@ interface AccountUseCases {
 // The sync (#46, APP-FR-13, D27): the root gives the one `SessionManager` to the
 // `LocalProgressRepository`, so the key of the local progress carries the owner: the last
 // signed-in user, which a refused token does not clear (classes.md decision 66). With the local
-// store, `Register` and `Login` also take the repository in its anonymous role and the id of each
-// registered game, so a sign-in merges the progress played with no account into the account.
+// store, the root builds one `AnonymousAdoption` over the repository in its two roles and the id of
+// each registered game (#565). `Register` and `Login` take it, so a sign-in merges the progress
+// played with no account into the account. `adoptAnonymousProgress()` runs its app start operation
+// through `decorate()`, and the provider calls it once before the first screen, next to
+// `loadSettings()`. A failed adoption gives a failed result that the log keeps, and the app starts.
 // With the transport, the secure storage and the local store, it builds `SyncProgress` once
 // through `decorate()` with a `SessionAspect` that clears a refused session, over the session manager, the local repository in its two roles and one
 // `ApiProgressGateway` with the same `ApiDtoMapper`. It gives that one decorated use case, with its
@@ -343,6 +346,7 @@ export class CompositionRoot implements ScreenServices {
     | UseCase<LoadProgressRequest, ProgressSummary | undefined>
     | undefined;
   private readonly account: AccountUseCases | undefined;
+  private readonly adoptionAtStart: UseCase<void, void> | undefined;
   private readonly sync: UseCase<SyncProgressRequest, void> | undefined;
   private readonly leaderboards: LeaderboardBoards | undefined;
 
@@ -388,6 +392,12 @@ export class CompositionRoot implements ScreenServices {
         ? undefined
         : new LocalProgressRepository(drivers.store, sessions, drivers.logger);
     this.progress = local;
+    const adoption =
+      local === undefined ? undefined : new AnonymousAdoption(local, local, this.allGameIds());
+    this.adoptionAtStart =
+      adoption === undefined
+        ? undefined
+        : this.decorate({ execute: () => adoption.atAppStart() }, 'AnonymousAdoption');
     this.savedGameOwner = local === undefined ? undefined : { owner: () => local.readableOwner() };
     this.store = drivers.store;
     this.achievements =
@@ -432,7 +442,7 @@ export class CompositionRoot implements ScreenServices {
             sessions,
             mapper,
             (useCase, name) => this.decorate(useCase, name),
-            local === undefined ? undefined : { anonymous: local, gameIds: this.allGameIds() },
+            adoption,
             this.sync === undefined
               ? undefined
               : { syncProgress: this.sync, gameIds: this.allGameIds() },
@@ -452,6 +462,15 @@ export class CompositionRoot implements ScreenServices {
   async loadSettings(): Promise<void> {
     const result = await this.settingsUseCases?.load.execute();
     if (result?.ok) this.settings = result.value;
+  }
+
+  // Gives the anonymous progress to the signed-in owner of the device through `AnonymousAdoption`
+  // (MRG-04, #565). The provider calls it once, before the first screen, so the first screen reads
+  // the adopted progress. A root with no local store adopts nothing. It never rejects: a failed
+  // adoption gives a failed result, the log of the aspect keeps it, and the anonymous progress
+  // stays.
+  async adoptAnonymousProgress(): Promise<void> {
+    await this.adoptionAtStart?.execute();
   }
 
   // The board figures that the player can choose, in the order of the figure selector (#171).
@@ -967,20 +986,20 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
 // `Register` and `Login` over one gateway of the transport `api` with `mapper` and the one session
 // store `session` of the root, and `LoadAccount` and `SignOut` over that store, each through
 // `decorate` (#45, #462). The four use cases share the store, so the app keeps one session. With
-// `merge`, each sign-in merges the anonymous progress of every game into the progress of the user
+// `adoption`, each sign-in merges the anonymous progress of every game into the progress of the user
 // (#46). With `sync`, each answer holds the pending sync of every game (#518).
 function accountUseCases(
   api: AccountApi,
   session: SessionStore,
   mapper: ApiDtoMapper,
   decorate: Decorate,
-  merge: AnonymousMerge | undefined,
+  adoption: AnonymousAdoption | undefined,
   sync: SignInSync | undefined,
 ): AccountUseCases {
   const accounts = new ApiAccountGateway(api, mapper);
   return {
-    register: decorate(new Register(accounts, session, merge, sync), 'Register'),
-    login: decorate(new Login(accounts, session, merge, sync), 'Login'),
+    register: decorate(new Register(accounts, session, adoption, sync), 'Register'),
+    login: decorate(new Login(accounts, session, adoption, sync), 'Login'),
     loadAccount: decorate(new LoadAccount(session), 'LoadAccount'),
     signOut: decorate(new SignOut(session), 'SignOut'),
   };

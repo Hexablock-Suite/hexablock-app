@@ -14,7 +14,7 @@ import { ProgressGatewayDouble } from '../../doubles/progress-gateway-double';
 import { SessionStoreDouble } from '../../doubles/session-store-double';
 import { TestingApi } from '../testing-api';
 import { accountUseCasesOver, type AccountAction } from '../wiring/account-wiring';
-import { syncProgressOver } from '../wiring/progress-wiring';
+import { adoptionOver, syncProgressOver } from '../wiring/progress-wiring';
 
 // The Testing API of `Login` and `Register` over doubles of the backend and of the session store
 // (issues #45 and #495). The merge of the progress runs the real `LocalProgressRepository`.
@@ -76,11 +76,9 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
   }
 
   whenThePlayerAsks(credentials: Credentials): Promise<this> {
-    const merge =
-      this.mergedGames === undefined
-        ? undefined
-        : { anonymous: this.progress, gameIds: this.mergedGames };
-    const useCase = accountUseCasesOver(this.backend, this.sessions, merge)[this.action];
+    const adoption =
+      this.mergedGames === undefined ? undefined : adoptionOver(this.progress, this.mergedGames);
+    const useCase = accountUseCasesOver(this.backend, this.sessions, adoption)[this.action];
     return this.act(() => useCase.execute(credentials));
   }
 
