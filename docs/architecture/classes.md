@@ -271,7 +271,7 @@ Since D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325), `SaveProgress` and `L
 ### View 3.3: progress and levels
 
 ![Progress and levels: SaveProgress, LoadProgress and ListLevels over their repository ports; SaveProgress also takes the PlayedCopy of the running game from the PlayedCopies port (#523); LoadProgress reads the progress of the game of its request, with the pending scores of the optional PendingScores port (#529), and returns its ProgressSummary, a plain read record with the score of the high score [0..1], or undefined when the game has none (#181, #410, #519); ListLevels, LevelList and LevelSummary are reference boxes of view 3.8, which draws them (#503), and ListLevels keeps LevelRepository, which also names the unavailable levels with unavailable() (#307);
-LevelStatus in layer 1 gives the levels of one figure with their status with ofFigure(), gives the completed levels with completedOf() (#524) and reads GameProgress; LevelRepository also finds one level of a game by its id and names its unavailable levels with unavailable() (#307);
+LevelStatus in layer 1 gives the levels of one figure with their status with ofFigure(), gives the completed levels with completedOf() (#524) and reads GameProgress; LevelRepository lists the levels of a game with list() and names its unavailable levels with unavailable() (#307);
 ProgressRepository gives the ProgressOwner with owner(), the last signed-in user or the anonymous owner, and loads and updates GameProgress of that owner in one queue per key, the one object of a game with the high score and the best result of each level, which gives the stars of a level and, with bestScore(), the score of the high score (#519);
 AchievementCounterRepository loads and saves AchievementCounters, the counters of the achievements of one game, saved apart from the progress, with a best count and a total, each an AchievementCount (#363);
 SyncProgress (#46) reads the session through SessionStore, merges the anonymous progress into the owner of the session through mergeAnonymousInto() of AnonymousProgress, loads the progress and merges the answer through load() and update() of ProgressRepository, and sends the progress through ProgressGateway, which throws a SyncFailure;
@@ -1161,10 +1161,16 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `keeps(record)` is the one query that tells whether a progress keeps a record, so every attribute of the progress stays private (rule R-domain-private-fields).
     `starsOf()` gives only stars, and `deliverTo()` serves only an adapter of the edge.
     To remove them, a test would need a new query with another name, or a getter, which that rule forbids.
-    #295 gives `currentPhase()` a caller if the screen reads the phase.
+    #295 gave the pause its callers, `PauseGame` and `ResumeGame`, and no screen reads the phase: since #628 the only mentions of `currentPhase()` in `src/` are its definition and one comment, and `test/` has 59.
+    The other option removes it. It costs those mentions: each test would ask what the phase allows (`canPlay()`) or read the outcome of its move. The team keeps the member (the proposal of #628). If #634 changes how the engine names its phases, the same pull request changes this member.
     Since #519 `LoadProgress` returns a read record, and no caller in `src/` uses `keeps()`; the tests still use it.
     `BoardShape.first()` and `Chance.isAbove()` had no caller in `src/` either.
     They are gone with their test cases: `BoardShape.coordinates()` gives the first coordinate too, and `Chance.hits()` makes the one comparison that the game needs.
+    Three more members with no production caller stay, with their reasons (#628).
+    `IRandomSeeded.isSeededWith(seed)` has one caller, `merge-tiles.test.ts`: the seed of a source stays private (decision 48), so a test asks the source whether it draws from a seed.
+    `HealthApi.getHealth()` has one caller, `test/contract/health-contract.test.ts`: the pact of the health route of the backend runs through it, and `ApiClient` implements the interface, so `pnpm arch` finds no orphan.
+    `Board.ring()` and the `ring()` of the three topologies stay for the Iterator pattern: decision 33 gives the reason.
+    `GameEnded` is no member of this list: `AudioManager` reads it, and `GameEngine.pause()` and `resume()` have their callers in `PauseGame` and `ResumeGame` (#295).
     `snapshot(): SnapshotOf<TState>` returns the immutable photo of the state (decision 34), so no caller changes the board outside the root.
     The root takes no publisher (#233).
     When it saves a turn that ends the game, it records one `GameEnded` event in a private list and tells nobody.
@@ -1384,6 +1390,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The protected step `isValid(state, move)` of `BaseGameRules` checks one move, and `validMoves(state: TState): Iterable<TMove>` gives the valid moves.
     Each variant writes it as a lazy generator that yields one valid move at a time.
     `Board` offers `line()`, `ring()` and `neighborhood()` to walk its cells; no code of `src/` calls `Board.ring()` today.
+    `ring()` stays (#628): statement §3.3 names axes, rings and neighborhood for the Iterator pattern, and the pattern table cites the three. No game uses the rings today, so the pattern shows the walk by ring, and removing `ring()` would leave the table with two of its three walks.
     The end condition «no valid move» of Lines, Sort and Merge asks for the first move and stops there, so it never builds the full list.
     A hint or a test can read more moves from the same generator.
     `BaseGameRules` leaves the method abstract, and `TimedRulesDecorator` passes it to its inner rules.
@@ -1668,7 +1675,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SquareCoord` has `plus(other)`, `opposite()`, `distanceTo(other)` and `turned()`, a quarter turn.
     `SquareCoord.distanceTo()` exists since #243: it counts the steps through the four neighbors.
     `TriangleCoord` has other operations, because a sum of one value at a time flips its orientation (decision 16): `isUp()`, the four steps `left()`, `right()`, `above()` and `below()`, `translated(offset)`, which counts lattice cells, and `turned()`.
-    The exported function `isUp(c)` stays as the short name of `TriangleCoord.isUp()`.
+    Until #628 the exported function `isUp(c)` was a second name for `TriangleCoord.isUp()`. It had no caller, so it is gone, and the method is the one name of the question.
     Each coordinate has `key()`, its two values as a `CoordKey`, and no `toString()` (#237).
     Its topology gives that key to the engine in its own `key()` and reads no text, and another topology can build another key (`coord-key.ts`).
     Does a branded text count as a primitive?
@@ -2267,9 +2274,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The goals of the counters of #364 read no level (decision 60).
     `LevelSummary` stays in layer 2 as the plain response model.
     Since #173 the composition root builds `ListLevels` once, and the level selector calls it through `listLevels()` (decision 63).
-    Since #172 `levelOf(gameId: GameId, levelId: LevelId): Promise<LevelDefinition | undefined>` gives the definition of one level of a game, or `undefined` when the game has no level with that id.
-    Until #523 `LevelGameFactories` asked it when a game started. Since #523 `StartGame` takes the chosen copy from `list()` (decision 59).
-    `BundledLevelRepository` finds the level in its own `list()`.
+    Since #172 the port also had `levelOf(gameId: GameId, levelId: LevelId)`, which gave the definition of one level of a game, or `undefined`.
+    Until #523 `LevelGameFactories` asked it when a game started. Since #523 `StartGame` takes the chosen copy from `list()` (decision 59), and no code of `src/` or `app/` called it after that.
+    #628 removed it from the port and from its three adapters, so the port holds `list()` and `unavailable()`. A test that needs one level reads `list()` and picks it by its level id.
     Since #307 the port also has `unavailable(gameId: GameId): Promise<LevelId[]>`, and `LevelList` in `src/application/levels/level-summary.ts`, the response of `ListLevels`, holds the summaries of the figure in `levels` and the unavailable levels of the game in `unavailable` (decision 68). Since #679 it also holds `stars`, the sum of the stars of those levels, and `completed`, the count of the completed levels.
     The team confirms S3-12, S3-08 and S3-04 of #151, «Propuesta, pendiente del equipo».
     Views 4, 5 and 3.3 and the map of Part 3.
@@ -2814,7 +2821,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ApiLevelRepository` in `src/adapters/api/api-level-repository.ts` implements `LevelRepository` over the transport interface `LevelsApi`, whose `getLevels()` gives the answer of `GET /v1/levels` (decision 22).
     The route has no guard, so the request sends no token.
     The adapter keeps the last good answer in memory and writes nothing to the device.
-    `list()`, `levelOf()` and `unavailable()` answer from that answer at once, and before the first good answer the adapter holds no backend level.
+    `list()` and `unavailable()` answer from that answer at once, and before the first good answer the adapter holds no backend level.
     Each call also starts one refresh when none is in flight, and one request serves every call that comes while it is in flight.
     So `ListLevels` sends one request for `list()` and `unavailable()`.
     A failed refresh keeps the last good answer: a request that fails and a whole answer that the app cannot read, such as a body with no list of levels, both count, and each writes one `failure` entry through the `Logger` port (#484, LVL-17).
