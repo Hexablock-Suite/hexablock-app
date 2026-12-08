@@ -6,6 +6,7 @@ const generated = [
   'src/adapters/api/dto.d.ts',
   'pacts/**',
   'docs/architecture/classes/text/**',
+  'docs/architecture/classes/d2/**',
 ];
 
 // Test titles follow should_<expected_result>_when_<condition>. Describe titles are free.
