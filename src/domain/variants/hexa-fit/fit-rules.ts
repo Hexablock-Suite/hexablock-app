@@ -28,7 +28,8 @@ export class FitRules<TCoord> extends BaseGameRules<FitMove<TCoord>, FitState<TC
   // Remove and rotate moves of the placed pieces first, then the place moves of the tray.
   // A place move takes each figure cell as its offset. That covers every placement when
   // the topology adds coordinates and each piece holds its origin, as on hexagons and squares.
-  // The generator takes one photo, and every check of a move reads it.
+  // The generator takes one photo, and each move reads its board to build a placement.
+  // The state answers whether the placement fits.
   *validMoves(state: FitState<TCoord>): Iterable<FitMove<TCoord>> {
     const photo = state.snapshot();
     const board = photo.boardCopy();
