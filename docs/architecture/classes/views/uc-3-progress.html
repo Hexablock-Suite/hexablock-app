@@ -60,7 +60,7 @@
   </head>
   <body>
     <div class="frame">
-      <p class="eyebrow">Class diagram · Part 3 · View 3 of 8</p>
+      <p class="eyebrow">Class diagram · Part 3 · View 3 of 9</p>
       <h1>Progress and levels: use cases over output ports</h1>
 
       <svg
@@ -720,7 +720,7 @@
           + execute(request: GameResult):
         </text>
         <text x="96" y="456" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;void&gt;&gt;
+          Promise&lt;Result&lt;SavedProgress&gt;&gt;
         </text>
         <!-- Class: LoadProgress (use case) -->
         <rect
@@ -1784,7 +1784,7 @@
             font-size="9"
             font-family="'IBM Plex Mono', monospace"
           >
-            + recordScore(record: ProgressRecord): void
+            + recordScore(record: ProgressRecord): boolean
           </text>
           <text
             x="632"
@@ -1793,7 +1793,7 @@
             font-size="9"
             font-family="'IBM Plex Mono', monospace"
           >
-            + recordLevel(record: ProgressRecord): void
+            + recordLevel(record: ProgressRecord): boolean
           </text>
           <text
             x="632"
