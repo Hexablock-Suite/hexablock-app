@@ -88,16 +88,17 @@ import { MergeControls } from './ui/merge-controls';
 import { SortControls } from './ui/sort-controls';
 import { worldTone } from './ui/theme';
 
-// The hexagon of radius 4 of Hexa Lines (61 cells), and of radius 2 of Sort and Merge
-// (19 cells), as docs/REQUIREMENTS.md §1 gives them. A hex region of size n has radius n - 1.
-// The square and the triangle take the same region sizes: 25 squares or 50 triangles
-// for Lines, and 9 squares or 18 triangles for Sort and Merge (#171).
+// The hexagon of radius 4 of Hexa Lines (61 cells), of radius 2 of Sort (19 cells) and
+// of radius 3 of Merge (37 cells), as docs/REQUIREMENTS.md §1 gives them. A hex region
+// of size n has radius n - 1. The square and the triangle take the same region sizes:
+// 25 squares or 50 triangles for Lines, 9 squares or 18 triangles for Sort, and
+// 16 squares or 32 triangles for Merge (#171).
 // Each game has its own value, so a new board size of one game changes one line here
 // (the jury variation «a new board size» of APP-NFR-06, issue #369).
 // The Merge value goes to `MergeSettings` and to the slide controls of the Merge screen.
 const LINES_BOARD = RegionSize.of(5);
 const SORT_BOARD = RegionSize.of(3);
-const MERGE_BOARD = RegionSize.of(3);
+const MERGE_BOARD = RegionSize.of(4);
 
 // The tile that a Merge player tries to make, as in 2048 (A3).
 const MERGE_TARGET = MergeTile.of(2048);

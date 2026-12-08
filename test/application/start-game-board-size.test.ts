@@ -13,11 +13,11 @@ describe('StartGame board size on the hexagon', () => {
     api.thenTheBoardOffersSpaces(61);
   });
 
-  // A hexagon of radius 2 holds 19 spaces.
-  it('should_offer_19_spaces_when_a_merge_game_starts_on_the_hexagon', async () => {
+  // A hexagon of radius 3 holds 37 spaces.
+  it('should_offer_37_spaces_when_a_merge_game_starts_on_the_hexagon', async () => {
     const api = await new RootStartTestingApi().whenAGameStarts(GameIdMother.merge());
 
-    api.thenTheBoardOffersSpaces(19);
+    api.thenTheBoardOffersSpaces(37);
   });
 
   // A start with no level id starts the default Sort game, not a level file.

@@ -40,7 +40,7 @@ Since #679 the app follows the prototype on the home screen, the map, the zone s
 - Hexa Lines: both boards have 61 cells, and both show a wood tray of three pieces below the board.
 - Hexa Fit: the first level of the prototype has 7 cells and 3 pieces, with the counter «Nivel 1, 0 / 3 piezas» and a progress bar at the top. The first level of the app has 3 cells and 2 pieces, with «TIEMPO» and «MOVIMIENTOS».
 - Hexa Sort: both boards have 19 cells. The prototype shows «Nivel 1, 0 / 2 metas» and a «SIGUIENTE» panel with three stacks. The app shows the board alone.
-- Hexa Merge: both boards have 19 cells and start with two tiles of 2. The prototype shows the next tile, «NUEVA FICHA», and takes a swipe. The app takes a swipe too, and on the web the keyboard (#292). Since #678 it shows no ring of slide buttons, as the prototype, and gives each slide as an accessibility action of the board for a screen reader.
+- Hexa Merge: the board of the prototype has 19 cells and the board of the app has 37, and both start with two tiles of 2. The prototype shows the next tile, «NUEVA FICHA», and takes a swipe. The app takes a swipe too, and on the web the keyboard (#292). Since #678 it shows no ring of slide buttons, as the prototype, and gives each slide as an accessibility action of the board for a screen reader.
 
 ## Not compared
 
