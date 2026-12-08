@@ -2761,7 +2761,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The session is written by then, the device is signed in, and later syncs run as that user, so a failure answer would say what is not true.
     `AnonymousAdoption.whenASessionOpens()` merges game by game, each in its own `try`, and `keptSession()` answers `KeptSession`: the session and `failedDeliveries`, one `save-failed` `UseCaseError` for each failed merge.
     `Register` and `Login` pass them on in `SignedIn.failedDeliveries`, as `MoveResult.failedDeliveries` does (#342), and `LoggingAspect` writes them, so no use case calls the logger.
-    The anonymous progress of a failed merge stays, and the next `SyncProgress` merges it again before it sends.
+    The anonymous progress of a failed merge stays, and the next sign-in or a successful `SyncProgress` merges it again before it sends. The app start does so too, but only while the key of the user holds no progress (the limit of #565 below).
     The presenter shows the signed-in player and runs the pending sync, as for any success.
     A device that signed in under #45 kept its progress in the anonymous space, so the app start merges it into the key of the user when that key holds no progress.
     **The place of the adoption (#558, #565).**
@@ -2770,10 +2770,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The service is explicit, and no aspect runs it. An aspect holds a concern that crosses the use cases, and the adoption is a business rule with two callers that the code shows.
     It has two moments. When a session opens, `keptSession()` calls `intoThePreviousOwner()` before the new session is written (MRG-05) and `whenASessionOpens()` after it (#473). At app start, `CompositionRoot.adoptAnonymousProgress()` calls `atAppStart()` through `decorate()`: for a signed-in owner and each registered game whose key holds no progress, it merges the anonymous progress into that key. An anonymous owner adopts nothing.
     The root provider runs the app start call once, next to `loadSettings()` and before it shows the screens, so the first screen reads the adopted progress.
-    A failure gives a failed result and the log keeps it as it keeps a use case. The app starts all the same, the anonymous progress stays, a failed game stops no other game, and the next start tries again.
+    A failure gives a failed result and the log keeps it as it keeps a use case. The app starts all the same, the anonymous progress stays, a failed game stops no other game, and the next start tries again while the key of the owner still holds no progress of that game.
     `SyncProgress` keeps its own merge step, so a failed adoption is not lost.
     The merge keeps the order of the writes of one key that the repository holds: `mergeAnonymousInto()` runs through the queues of the anonymous key and of the key of the user, as before.
-    The cost: the anonymous record that cannot be read (MRG-06) is set aside by the first merge that reads it, so a signed-in player gets it set aside at the next app start, sign-in or sync, no longer at the first `load()` or `update()`.
+    The cost: the anonymous record that cannot be read (MRG-06) is set aside by the first merge that reads it, so a signed-in player gets it set aside at the next sign-in, at a sync, or at an app start while the key of the owner holds no progress, no longer at the first `load()` or `update()`.
+    **A limit.** The app start adopts only while the key of the owner holds no progress of the game. After a failed merge at sign-in, a save of the owner fills that key, so a later app start adopts nothing, and the anonymous progress waits for the next sign-in or for a successful sync, which needs the network. Nothing is lost.
     **The anonymous record that cannot be read (#474, MRG-06).**
     A record of the anonymous owner that cannot be parsed or validated, a text that is no JSON, a version that the app does not read or a value that a value object refuses, never blocks a player: `load()`, `update()` and `mergeAnonymousInto()` all read it through one private step, `loadAt()`.
     That step moves the text to the key `unreadable-progress:<game id>`, writes that copy first, removes the old key after, logs one `failure` entry through the `Logger` port, and goes on as if the record did not exist.
