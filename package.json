@@ -62,7 +62,6 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@pact-foundation/pact": "17.1.4",
-    "@testing-library/react-native": "^14.1.0",
     "@types/jest": "30.0.0",
     "@types/node": "~26.6.5",
     "@types/react": "~19.3.0",
