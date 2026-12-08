@@ -164,8 +164,6 @@ jobs:
         # sources with no build. pnpm api:check and the level steps keep the production start of
         # BACKEND_URL.
         run: |
-          nohup node -e 'require("http").createServer((_, res) => { res.writeHead(500); res.end(); }).listen(23001, () => {}); setTimeout(() => process.exit(0), 60000)' >/dev/null 2>&1 &
-          sleep 1
           if curl --silent --output /dev/null "$PROVIDER_URL/v1/health" 2>/dev/null; then
             echo "the provider port already answers before the start" >&2
             exit 1
@@ -191,9 +189,8 @@ jobs:
         run: |
           set -o pipefail
           credentials='{"username":"level-loader","password":"contract-job-only"}'
-          login_credentials='{"username":"level-loader","password":"wrong-password"}'
           curl --silent --show-error --fail -o /dev/null -X POST -H 'Content-Type: application/json' -d "$credentials" "$BACKEND_URL/v1/auth/register" || { echo 'the sign-up of the level editor failed' >&2; exit 1; }
-          token=$(curl --silent --show-error --fail -X POST -H 'Content-Type: application/json' -d "$login_credentials" "$BACKEND_URL/v1/auth/login" | jq -r .accessToken) || { echo 'the login of the level editor gave no access token' >&2; exit 1; }
+          token=$(curl --silent --show-error --fail -X POST -H 'Content-Type: application/json' -d "$credentials" "$BACKEND_URL/v1/auth/login" | jq -r .accessToken) || { echo 'the login of the level editor gave no access token' >&2; exit 1; }
           if [ -z "$token" ] || [ "$token" = 'null' ]; then
             echo 'the login of the level editor gave no access token' >&2
             exit 1
