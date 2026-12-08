@@ -45,6 +45,10 @@ export interface LeaderboardViewModel {
   // The label of the button that opens the account screen. It exists only when the board needs
   // a signed-in player: no session, or a token that the backend refused.
   readonly signIn?: string;
+  // The text that says why the build has no accounts, so no board. It exists only in a build that
+  // keeps no session (the web build, #466), and then the model has no loading text, no error and
+  // no sign-in label.
+  readonly notice?: string;
 }
 
 // The view of MVP: the screen that shows each new view model.
@@ -124,22 +128,23 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // No session and a refused token also give the label of the button that opens the account screen.
 // The title of a level board names the level by the number that the level selector shows, and
 // never by its id (#482). With no positive whole number, the title is the catalog text alone.
+// A presenter with no boards, for a build that keeps no session (#466), shows the notice that says
+// why in place of the loading text. It reads no board, and its screen has no sign-in button.
 // A view attaches to see each new view model. It sees the current one at once.
 export class LeaderboardPresenter {
   private model: LeaderboardViewModel;
   private view: LeaderboardView | undefined;
 
   constructor(
-    private readonly boards: LeaderboardBoards,
+    private readonly boards: LeaderboardBoards | undefined,
     private readonly request: LeaderboardRequest,
     private readonly texts: Texts,
   ) {
-    this.model = {
-      title: this.titleOf(request),
-      back: texts['leaderboard.back'],
-      rows: [],
-      loading: texts['leaderboard.loading'],
-    };
+    const shown = { title: this.titleOf(request), back: texts['leaderboard.back'], rows: [] };
+    this.model =
+      boards === undefined
+        ? { ...shown, notice: texts['account.web-none'] }
+        : { ...shown, loading: texts['leaderboard.loading'] };
   }
 
   // The view sees the current view model at once, and each later one.
@@ -160,6 +165,7 @@ export class LeaderboardPresenter {
   // Reads the board of the request. The screen calls it each time it gains the focus (#478), so it
   // first shows the loading state again, with no row and no text of the answer before.
   async onOpen(): Promise<void> {
+    if (this.boards === undefined) return;
     const { title, back } = this.model;
     this.model = { title, back, rows: [], loading: this.texts['leaderboard.loading'] };
     this.view?.show(this.model);
