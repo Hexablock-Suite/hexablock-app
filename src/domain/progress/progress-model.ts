@@ -273,6 +273,14 @@ function ranked<T>(
 
 // Strategy (statement §3.3, §5.1): how a game turns a result into progress.
 // The variant factory picks the model (classes.md decision 31).
+// One contract serves both models, and a model takes any `GameResult` (issue #635). The reason:
+// the engine, `StartGame`, `PlayedCopy` and `SaveProgress` serve every variant through one type, so
+// no one of them names a kind of result, and `GameResult` is one value object with two builders
+// (`of()` and `endless()`). A result that does not fit the model fails when it is saved: a level
+// model throws a RangeError for a result with no moves or no time, and `GameProgress` throws one
+// for a high score with a level id. `SaveProgress` turns that error into a `save-failed` failure
+// and writes nothing. The root pairs the kinds: the variant factory gives the model, and
+// `RegisteredGame.hasLevels` picks the end of the game that builds the result.
 // `record()` records `result` in `progress`, the progress of the game of the result.
 // The progress has identity, so `record()` changes it in place.
 // The protected step `apply()` of `BaseGameRules` also changes a state in place.

@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import type { Delivers } from '../../src/adapters/delivered';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
+import { textCatalog, type TextKey } from '../../src/adapters/texts/text-catalog';
 import { GameId } from '../../src/domain/shared/game-id';
 import { GameProgress } from '../../src/domain/progress/game-progress';
 import { TopologyId } from '../../src/domain/shared/topology-id';
@@ -86,6 +87,22 @@ describe('CompositionRoot', () => {
 
     expect(games.map((game) => game.id)).toEqual(FOUR_VARIANTS);
     expect(withoutEntry).toEqual([]);
+  });
+
+  // Issue #635: the presenter takes the text id of each game from its `GameId`, so the name and the
+  // place of each game come from the catalog keys of that id, in the order of the registry.
+  it('should_name_each_registered_game_with_its_catalog_texts_when_the_root_builds_the_home_presenter', () => {
+    const root = testRoot();
+
+    const games = root.homePresenter().gameSelector().games;
+
+    expect(games.map((game) => [game.id, game.name, game.place])).toEqual(
+      FOUR_VARIANTS.map((id) => [
+        id,
+        textCatalog.es[`game.${id}.name` as TextKey],
+        textCatalog.es[`game.${id}.place` as TextKey],
+      ]),
+    );
   });
 
   it('should_log_each_call_when_the_root_wraps_the_use_cases_in_the_logging_aspect', async () => {
