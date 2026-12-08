@@ -2,6 +2,8 @@
 import { AchievementCounterListener } from '../../src/adapters/achievement-counter-listener';
 import { GameEventBus } from '../../src/adapters/game-event-bus';
 import { LocalAchievementCounterRepository } from '../../src/adapters/local-achievement-counter-repository';
+import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
+import { ProgressOwner } from '../../src/application/ports/progress-owner';
 import type { Logger, UseCaseLogEntry } from '../../src/application/aspects/logger';
 import { LoggingAspect } from '../../src/application/aspects/logging-aspect';
 import { GameId } from '../../src/domain/shared/game-id';
@@ -57,7 +59,11 @@ async function playThrough(bus: GameEventBus, engine: unknown, move: unknown): P
 function counting(store = new InMemoryKeyValueStore(), logger: Logger = new RecordingLogger()) {
   const counters = new LocalAchievementCounterRepository(store);
   const listener = new AchievementCounterListener(
-    new LoggingAspect(countMoveEventOver(counters), logger, 'CountMoveEvent'),
+    new LoggingAspect(
+      countMoveEventOver(counters, new LocalProgressRepository(store)),
+      logger,
+      'CountMoveEvent',
+    ),
   );
   const bus = new GameEventBus();
   bus.subscribe(listener);
@@ -147,9 +153,18 @@ describe('AchievementCounterListener', () => {
     );
     await listener.saved();
 
-    expect(countsOf(await counters.load(LINES))).toEqual({ best: 3, total: 0 });
-    expect(countsOf(await counters.load(MERGE))).toEqual({ best: 8, total: 0 });
-    expect(countsOf(await counters.load(SORT))).toEqual({ best: 0, total: 1 });
+    expect(countsOf(await counters.load(ProgressOwner.anonymous, LINES))).toEqual({
+      best: 3,
+      total: 0,
+    });
+    expect(countsOf(await counters.load(ProgressOwner.anonymous, MERGE))).toEqual({
+      best: 8,
+      total: 0,
+    });
+    expect(countsOf(await counters.load(ProgressOwner.anonymous, SORT))).toEqual({
+      best: 0,
+      total: 1,
+    });
   });
 
   it('should_keep_the_best_count_and_add_to_the_total_when_the_app_restarts_between_two_games', async () => {
@@ -167,8 +182,14 @@ describe('AchievementCounterListener', () => {
     await second.listener.saved();
 
     const restarted = new LocalAchievementCounterRepository(first.store);
-    expect(countsOf(await restarted.load(LINES))).toEqual({ best: 3, total: 0 });
-    expect(countsOf(await restarted.load(SORT))).toEqual({ best: 0, total: 3 });
+    expect(countsOf(await restarted.load(ProgressOwner.anonymous, LINES))).toEqual({
+      best: 3,
+      total: 0,
+    });
+    expect(countsOf(await restarted.load(ProgressOwner.anonymous, SORT))).toEqual({
+      best: 0,
+      total: 3,
+    });
   });
 
   // Issue #384: a saved text that the repository cannot read stays in the store. Each failed
@@ -192,7 +213,10 @@ describe('AchievementCounterListener', () => {
     expect(afterTheSaves).toEqual([UNREADABLE, COUNTED, UNREADABLE]);
     expect(logged(logger.entries)).toEqual([UNREADABLE, COUNTED, UNREADABLE]);
     await expect(store.get('achievement-counters:hexa-lines')).resolves.toBe('{"version":9}');
-    expect(countsOf(await counters.load(SORT))).toEqual({ best: 0, total: 1 });
+    expect(countsOf(await counters.load(ProgressOwner.anonymous, SORT))).toEqual({
+      best: 0,
+      total: 1,
+    });
   });
 
   // Issue #581: a saved text that is not JSON stays in the store too, and the save fails.
@@ -225,6 +249,9 @@ describe('AchievementCounterListener', () => {
 
     await expect(listener.saved()).resolves.toBeUndefined();
     await expect(store.get('achievement-counters:hexa-lines')).resolves.toBe('{"version":9}');
-    expect(countsOf(await counters.load(SORT))).toEqual({ best: 0, total: 1 });
+    expect(countsOf(await counters.load(ProgressOwner.anonymous, SORT))).toEqual({
+      best: 0,
+      total: 1,
+    });
   });
 });

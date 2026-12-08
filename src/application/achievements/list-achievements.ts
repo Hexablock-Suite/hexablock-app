@@ -23,7 +23,7 @@ export interface AchievementSummary {
 
 // Lists the achievements of the player with their status (issue #188).
 // It writes nothing. It reads the owner of the progress once per `execute()` (#46), and it loads the
-// levels, the saved progress of that owner and the saved counters of the game
+// levels, the saved progress and the saved counters of that owner for the game
 // of each goal, once per game, through `LevelRepository`, `ProgressRepository` and
 // `AchievementCounterRepository`, and passes them to the goal. A goal of the domain decides with
 // them and calls no repository (issues #326 and #364). The saved progress keeps each won level,
@@ -82,7 +82,7 @@ export class ListAchievements implements UseCase<ListAchievementsRequest, Achiev
     if (loaded !== undefined) return loaded;
     const levels = await this.levels.list(gameId);
     const progress = await this.progress.load(owner, gameId);
-    const counters = (await this.counters.load(gameId)) ?? AchievementCounters.start(gameId);
+    const counters = (await this.counters.load(owner, gameId)) ?? AchievementCounters.start(gameId);
     const game = { gameId, levels, progress, counters };
     games.push(game);
     return game;

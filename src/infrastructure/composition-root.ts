@@ -249,9 +249,10 @@ interface AccountUseCases {
 // The root subscribes the listeners to it once: `AchievementCounterListener` (#362) and, with a
 // native sound player, `AudioManager` (#50).
 // With the local store of its drivers, the root builds one `LocalAchievementCounterRepository`
-// and, over it, one `CountMoveEvent` through `decorate()` (#557). It gives that use case to the
-// listener, which saves the counters of the achievements through it (#363). So `LoggingAspect`
-// writes each failed save of the counters to the log (#384).
+// and, over it and the one `LocalProgressRepository`, one `CountMoveEvent` through `decorate()`
+// (#557). It gives that use case to the listener, which saves the counters of the achievements
+// through it (#363). `CountMoveEvent` reads the owner of the counters from the progress repository
+// (ACH-11, #467). So `LoggingAspect` writes each failed save of the counters to the log (#384).
 // A root with no store has no place for the counters, so it subscribes no counter listener.
 // Every use case of the root goes through `decorate()`, which gives it its aspects (#323).
 // Each use case has its own chain: `LoggingAspect` first, then the aspects of that use case.
@@ -293,8 +294,8 @@ interface AccountUseCases {
 // The sync (#46, APP-FR-13, D27): the root gives the one `SessionManager` to the
 // `LocalProgressRepository`, so the key of the local progress carries the owner: the last
 // signed-in user, which a refused token does not clear (classes.md decision 66). With the local
-// store, the root builds one `AnonymousAdoption` over the repository in its two roles and the id of
-// each registered game (#565). `Register` and `Login` take it, so a sign-in merges the progress
+// store, the root builds one `AnonymousAdoption` over the repository in its two roles, the counter
+// repository in its anonymous role and the id of each registered game (#565, #467). `Register` and `Login` take it, so a sign-in merges the progress
 // played with no account into the account. `adoptAnonymousProgress()` runs its app start operation
 // through `decorate()`, and the provider calls it once before the first screen, next to
 // `loadSettings()`. A failed adoption gives a failed result that the log keeps, and the app starts.
@@ -365,14 +366,20 @@ export class CompositionRoot implements ScreenServices {
     this.clock = drivers.clock;
     this.ids = new SequentialMatchIds(drivers.clock);
     const events = new GameEventBus();
+    const sessions =
+      drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
+    const local =
+      drivers.store === undefined
+        ? undefined
+        : new LocalProgressRepository(drivers.store, sessions, drivers.logger);
     const counters =
       drivers.store === undefined
         ? undefined
         : new LocalAchievementCounterRepository(drivers.store);
-    if (counters !== undefined) {
+    if (counters !== undefined && local !== undefined) {
       events.subscribe(
         new AchievementCounterListener(
-          this.decorate(new CountMoveEvent(counters), 'CountMoveEvent'),
+          this.decorate(new CountMoveEvent(counters, local), 'CountMoveEvent'),
         ),
       );
     }
@@ -385,15 +392,11 @@ export class CompositionRoot implements ScreenServices {
         ? undefined
         : this.settingsOver(new LocalSettingsStore(drivers.store), audio ?? NO_SOUND);
     this.levels = levelRepositoryOf(drivers.api, drivers.logger);
-    const sessions =
-      drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
-    const local =
-      drivers.store === undefined
-        ? undefined
-        : new LocalProgressRepository(drivers.store, sessions, drivers.logger);
     this.progress = local;
     const adoption =
-      local === undefined ? undefined : new AnonymousAdoption(local, local, this.allGameIds());
+      local === undefined || counters === undefined
+        ? undefined
+        : new AnonymousAdoption(local, local, counters, this.allGameIds());
     this.adoptionAtStart =
       adoption === undefined
         ? undefined
