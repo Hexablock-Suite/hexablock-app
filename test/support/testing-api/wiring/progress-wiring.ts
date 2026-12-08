@@ -1,9 +1,11 @@
+import { LocalAchievementCounterRepository } from '../../../../src/adapters/local-achievement-counter-repository';
 import type { Achievement } from '../../../../src/application/achievements/achievement';
 import { ListAchievements } from '../../../../src/application/achievements/list-achievements';
 import { SessionAspect } from '../../../../src/application/aspects/session-aspect';
 import { CountStars } from '../../../../src/application/levels/count-stars';
 import { ListLevels } from '../../../../src/application/levels/list-levels';
 import type { AchievementCounterRepository } from '../../../../src/application/ports/achievement-counter-repository';
+import type { AnonymousCounters } from '../../../../src/application/ports/anonymous-counters';
 import type { AnonymousProgress } from '../../../../src/application/ports/anonymous-progress';
 import type { PlayedCopies } from '../../../../src/application/ports/game-repository';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
@@ -16,6 +18,7 @@ import { SaveProgress } from '../../../../src/application/progress/save-progress
 import { SyncProgress } from '../../../../src/application/progress/sync-progress';
 import type { IProgressModel } from '../../../../src/domain/progress/progress-model';
 import type { GameId } from '../../../../src/domain/shared/game-id';
+import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 
 // The one place of test/ that constructs the use cases of the progress and the levels, and
 // `ListAchievements` (issue #495). A new constructor argument changes this file only.
@@ -63,8 +66,9 @@ export function saveProgressOver(
 export function adoptionOver(
   progress: ProgressRepository & AnonymousProgress,
   gameIds: readonly GameId[],
+  counters: AnonymousCounters = new LocalAchievementCounterRepository(new InMemoryKeyValueStore()),
 ): AnonymousAdoption {
-  return new AnonymousAdoption(progress, progress, gameIds);
+  return new AnonymousAdoption(progress, progress, counters, gameIds);
 }
 
 export function loadProgressOver(progress: ProgressRepository): LoadProgress {

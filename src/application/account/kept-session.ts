@@ -15,7 +15,8 @@ export interface KeptSession {
 
 // The answer of `Register` and `Login` (APP-FR-12, view 3.4). `ask` asks the gateway for the
 // session, and `session` keeps it, so its user becomes the owner of the progress (#46).
-// With `adoption`, the anonymous progress of each game merges locally and before any request of the
+// With `adoption`, the anonymous progress and the anonymous achievement counters of each game merge
+// locally (ACH-11, #467) and before any request of the
 // sync (D27, classes.md decision 66). `AnonymousAdoption` holds the merge (#565): this function
 // only picks the moment. The order is fixed (MRG-05, #476): the previous owner first, then the new
 // session, then the new owner.
@@ -33,8 +34,9 @@ export interface KeptSession {
 // the player must sign in again and never sign up again. A failed merge into the previous owner keeps no new session and keeps the
 // anonymous progress. A failed merge into the new user does not fail the sign-in (#473, ACC-04):
 // the session stays, the answer is a success, and `failedDeliveries` lists each failed merge. Each
-// game merges in its own `try`, so one failed game stops no other. The anonymous progress of a
-// failed merge stays, and the next sync merges again. No exception leaves this function
+// merge of a game runs in its own `try`, so one failed merge stops no other. The anonymous progress
+// of a failed merge stays, and the next sync merges again. The anonymous counters of a failed merge
+// stay, and the next sign-in merges them again. No exception leaves this function
 // (decision 28).
 export async function keptSession(
   ask: () => Promise<Session>,

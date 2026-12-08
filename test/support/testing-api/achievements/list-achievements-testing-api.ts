@@ -6,6 +6,7 @@ import { LocalProgressRepository } from '../../../../src/adapters/local-progress
 import type { Achievement } from '../../../../src/application/achievements/achievement';
 import type { AchievementSummary } from '../../../../src/application/achievements/list-achievements';
 import type { AchievementCounterRepository } from '../../../../src/application/ports/achievement-counter-repository';
+import { ProgressOwner } from '../../../../src/application/ports/progress-owner';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
 import type { Result } from '../../../../src/application/result';
@@ -79,7 +80,7 @@ export class ListAchievementsTestingApi extends TestingApi<AchievementSummary[]>
   }
 
   givenTheSavedCounters(counters: AchievementCounters): this {
-    return this.arrange(() => this.counters.save(counters));
+    return this.arrange(() => this.counters.save(ProgressOwner.anonymous, counters));
   }
 
   givenACounterStoreThatCannotBeRead(): this {
