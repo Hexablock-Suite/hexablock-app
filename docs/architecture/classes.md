@@ -151,7 +151,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
   Since #416 `GridTopology` names no direction: `TDirection`, `GridDirection`, `neighbor()` and `directions()` are gone, and each topology keeps its direction class private (decision 16).
   The README table «Primitive types» gives the reason for each primitive that stays.
   `GamePhase.resume(): GamePhase` ends a pause.
-  A phase keeps its name private: `GamePhase.checkAcceptsMove(): void` and `checkAcceptsUndo(): void` throw the `RangeError` that names the phase when the phase refuses a move or an undo, so `GameEngine` does not read the name.
+  A phase keeps its name private: `GamePhase.beginTurn(): GamePhase` and `checkAcceptsUndo(): void` throw the `RangeError` that names the phase when the phase refuses a move or an undo, so `GameEngine` does not read the name. Since #634 the phase also gives the two changes of a turn that the engine stored by itself: `beginTurn()` gives the resolving phase in the playing phase, and `abandonTurn(): GamePhase` gives the playing phase back in the resolving phase when a move is rejected or the turn throws.
   `Resolution` is a value object that holds an `accepted` flag and the `Outcome`, and no state: `equals()` compares both values (decision 26), and `Outcome` is a value object with the closed set of instances `playing`, `victory` and `gameOver` (decision 45).
   `GameEngine` takes its `MatchId` and its `GameId` in the constructor, answers its phase through `currentPhase()`, has `resume()`, and takes an optional history, an `IUndoable`, for undo (APP-FR-08, decisions 3 and 27) and an optional timer (decision 19, #234).
   It takes no `GameEventPublisher`: it records its events, and `ApplyMove` takes them with `takeEvents()` and delivers them (#233).
@@ -476,7 +476,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    They assign no field of a state, and the engine assigns none either (rule R-state-writes; a reviewer checks it).
    A refused input throws a `RangeError` and leaves the whole state as it was.
    Since #522 three of these methods refuse what breaks a rule of their state, also when their caller has no check.
-   `FitState.place()` refuses a piece that is already on the figure and a cell that another piece holds.
+   `FitState.place()` refuses a piece that is already on the figure and a placement that does not fit, which `FitState.fits()` tells (#634).
+   `fits()` is the one home of «inside the figure» and «no overlap» (FIT-01, FIT-02): it accepts a free cell and a cell that the piece itself holds, so `PlaceFitPiece` and `RotateFitPiece` ask it with the piece still on the figure, and `place()` asks it after `remove()`, when no cell holds the piece, so there it refuses any held cell.
    `LinesState.clearLines()` refuses a line that is not a full line of the board, and a list that names one line twice; a list with no line is valid.
    `fullLines()`, the one full-line rule, lives in `lines-state.ts`, and `LinesRules` calls it to choose the lines.
    `SortState.moveRun()` refuses two cells that are not neighbors, which it asks `Board.neighborhood()` as `SortRules` does, and a receiver whose top color differs; a neighbor with no tile takes the run.
@@ -1149,6 +1150,12 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `takeEvents()` runs at any time: it gives the recorded events and empties the list.
     `accepts(move)` changes nothing (#291, decision 72): on a started game it answers whether the phase takes a move and the rules accept `move`, through `IGameRules.accepts()` on a copy of the state, so the state, the history, the events and the timer stay as they were.
     Its invariant: only a turn, an undo and a redo are limited to the playing phase, so they change a game only while `currentPhase().canPlay()` is true; `replay()` plays its actions through those three, `start()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` follow the rules above, and no public method outside these nine changes a game.
+    **The phase gives the transitions of a turn, and `start()` keeps the first phase (#634).**
+    `tryPlay()` stores what the phase answers: `beginTurn()` gives the resolving phase, `abandonTurn()` gives the playing phase back when the rules reject the move or the turn throws, and `phaseAfter()` of the `Resolution` gives the phase of an accepted turn (State pattern, decision 2).
+    So no line of a turn or of its rollback names a concrete phase, and `currentPhase()` keeps its name, because the engine names its phases as before.
+    `start()` and the first value of the field still name `PlayingPhase`, and this decision is the reason: `start()` runs in any phase, a paused or an ended one included, and a new game always plays.
+    No phase can answer that, because each phase would give the same class, and the engine would only move the name into three more methods.
+    The engine names one phase, the one of a game that begins.
     **One entry for a turn (#415, option A, decided on 2026-11-27).**
     `tryPlay(move): Resolution` is the only entry of a turn: `ApplyMove` calls it, and the `Resolution` says whether the rules accepted the move.
     Until #415 the root also had `play(move): Outcome`, which returned `tryPlay(move).leadsTo()`.
@@ -2086,7 +2093,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Until #427 `Streak.comboBonus(lines)` gave its length to `LineCount` as a count of the same kind, and `LineCount.comboBonus(streak)` gave the line bonus `lines + streak - 2` more times, so no class named the multiplier, and a streak was typed as a count of lines.
     Since #427 the value object `ComboFactor` in `src/domain/variants/hexa-lines/combo-factor.ts` is the multiplier, with one private number of 0 or more.
     A clearing placement has a streak of 1 or more, so its factor is 1 or more.
-    Only a photo that no game makes, one line with a streak of 0, gives 0, and `LineCount.comboBonus()` refuses it with the `RangeError` of `Score.of()`, as before #427.
+    Only a photo that no game makes, one line with a streak of 0, gives 0, and, since #634, `LineCount.comboBonus()` refuses it with a `RangeError` of its own that names the factor, in place of the negative `Score` that made `Score.of()` throw. No move through `ApplyMove` reaches that branch, so it has no test case (rule R-rule-tests).
     `Streak.comboFactor(lines)` builds it from the lines: `LineCount.comboFactor()` gives the factor of the combo in a streak of 1, the count of lines, `ComboFactor.of(streak)` is the factor of one line in the streak, and `inStreak()` joins the two into `lines + streak - 1`.
     Each count gives its number only to the factory of `ComboFactor`, as `Radius.measures()` gives its number to `Distance.of()`.
     `LineCount.comboBonus(factor)` applies it: `ComboFactor.extraOn(bonus)` adds the line bonus `factor - 1` more times, because a `Score` has no product with a number.
