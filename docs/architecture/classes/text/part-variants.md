@@ -878,6 +878,9 @@ namespace Layer_1_Entities {
     +fromLeadingEdge(line: readonly TCoord[]) TCoord[]
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
+  class TargetBonusDecorator["TargetBonusDecorator#lt;TCoord#gt;"] {
+    +score(before: MergeSnapshot#lt;MergeTile, TCoord, GridAxis#gt;, after: MergeSnapshot#lt;MergeTile, TCoord, GridAxis#gt;) Score
+  }
   class TileAdded["TileAdded#lt;TCell, TCoord#gt;"] {
     -matchId: MatchId
     -at: TCoord
@@ -923,6 +926,7 @@ MergeFactory --> MergeState : «create»
 MergeFactory --> MergeTile : «bind», createRules(), createScoring(), …
 MergeFactory --> NewTile : «bind», createPieceSource()
 MergeFactory --> Slide : «bind», createRules(), createHistory()
+MergeFactory --> TargetBonusDecorator : «create»
 MergeRules --> MergeState : «bind», isValid(), validMoves(), …
 MergeRules --> Slide : «bind», isValid(), validMoves(), …
 MergeRules --> SlideSense : validMoves()
@@ -950,6 +954,9 @@ Slide --> SlideSense : toward 1
 SlideRecord --> TileAdded : «create»
 SlideRecord --> TileMove : moves 0..*
 SlideRecord --> TilesSlid : «create»
+TargetBonusDecorator --> MergeSnapshot : score()
+TargetBonusDecorator --> MergeState : «bind»
+TargetBonusDecorator --> MergeTile : «bind», score()
 TileAdded --> TileAddedReceiver : deliverTo()
 TileMerged --> IMergeable : tile 1
 TileMerged --> TileMergedReceiver : deliverTo()
@@ -1009,6 +1016,9 @@ Lines from these types to a type of another diagram:
 - `SlideRecord` use `GameId`: `slideEvent(), addedTileEvents()`
 - `SlideRecord` use `MatchId`: `slideEvent(), addedTileEvents()`
 - `SlideSense` use `ValueReceiver`: `deliverTo()`
+- `TargetBonusDecorator` use `GridAxis`: `«bind», score()`
+- `TargetBonusDecorator` use `Score`: `score()`
+- `TargetBonusDecorator` extends `ScoringDecorator`
 - `TileAdded` extends `GameEvent`
 - `TileAdded` use `GameId`: `constructor()`
 - `TileAdded` use `MatchId`: `matchId 1`
@@ -1044,6 +1054,7 @@ Lines from these types to a type of another diagram:
 | `SlideRecord` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/slide-record.ts` | |
 | `Slide` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
 | `SlideSense` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
+| `TargetBonusDecorator` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/target-bonus-decorator.ts` | |
 | `TileAdded` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/tile-added.ts` | |
 | `TileAddedReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-merge/tile-added.ts` | |
 | `TileMerged` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/tile-merged.ts` | |

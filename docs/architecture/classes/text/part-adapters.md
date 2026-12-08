@@ -1085,7 +1085,7 @@ namespace Layer_3_Interface_adapters {
     +move: Slide#lt;GridAxis#gt;
   }
   class MergeMoveCodec {
-    +version: 3
+    +version: 4
     -ways: readonly MergeCodecWay[]
     +constructor(ways: readonly MergeCodecWay[])
     +toData(move: Slide#lt;GridAxis#gt;) unknown

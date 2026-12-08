@@ -354,6 +354,7 @@ A placement scores its placed cells and a bonus for each line that it clears. Th
 A slide scores the sum of the values that its merges make (statement §1.4).
 
 - Policy: [`MergeScoring`](src/domain/variants/hexa-merge/merge-scoring.ts) adds the values of the tiles that `mergedTiles()` of the photo after the turn gives (`MergeSnapshot`). The policy has no constant.
+- Bonus: [`TargetBonusDecorator`](src/domain/variants/hexa-merge/target-bonus-decorator.ts) wraps the policy and adds `TARGET_BONUS` = 1000 points to the slide that first makes the target tile.
 - The new tile of the turn adds nothing, and a slide that merges no tile gives 0.
 - Example from [`merge-points.test.ts`](test/domain/variants/hexa-merge/merge-points.test.ts): the row `2 2 4 4` slides into a 4 and an 8, so the slide gives `4 + 8` = 12.
 
