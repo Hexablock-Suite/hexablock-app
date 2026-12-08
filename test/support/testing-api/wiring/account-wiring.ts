@@ -4,8 +4,8 @@ import { Register } from '../../../../src/application/account/register';
 import { SignOut } from '../../../../src/application/account/sign-out';
 import type { SignInSync } from '../../../../src/application/account/signed-in';
 import type { AccountGateway } from '../../../../src/application/ports/account-gateway';
-import type { AnonymousMerge } from '../../../../src/application/ports/anonymous-progress';
 import type { SessionStore } from '../../../../src/application/ports/session-store';
+import type { AnonymousAdoption } from '../../../../src/application/progress/anonymous-adoption';
 
 // The one place of test/ that constructs the use cases of the account (issue #495).
 
@@ -14,12 +14,12 @@ export type AccountAction = 'Login' | 'Register';
 export function accountUseCasesOver(
   accounts: AccountGateway,
   sessions: SessionStore,
-  merge?: AnonymousMerge,
+  adoption?: AnonymousAdoption,
   sync?: SignInSync,
 ) {
   return {
-    Login: new Login(accounts, sessions, merge, sync),
-    Register: new Register(accounts, sessions, merge, sync),
+    Login: new Login(accounts, sessions, adoption, sync),
+    Register: new Register(accounts, sessions, adoption, sync),
   };
 }
 

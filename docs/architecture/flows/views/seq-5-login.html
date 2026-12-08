@@ -78,12 +78,13 @@
           for currentUser() with the token, and ApiClient sends GET /v1/auth/me with the bearer
           token. ApiDtoMapper turns the TokenDto and the CurrentUserDto into a Session, and Login
           writes it to SessionManager in layer 3 through the SessionStore port, so its user becomes
-          the owner of the progress. Then it merges the progress played with no account into that
-          user through the AnonymousProgress port, for each registered game (#46), and returns a
-          successful Result with SignedIn, the session and the pending sync of each registered game,
-          which AccountPresenter runs after it shows the signed-in player (#518). On a rejected
-          sign-in the backend answers 401, the gateway rejects with an AccountFailure, and Login
-          returns a failed Result with the code wrong-credentials.
+          the owner of the progress. Then AnonymousAdoption merges the progress, the counters and
+          the saved games played with no account into the previous owner of the device, or into that
+          user, for each registered game with whenASessionOpens() (#46, #565, #467, #532), and Login
+          returns a successful Result with SignedIn, the session and the pending sync of each
+          registered game, which AccountPresenter runs after it shows the signed-in player (#518).
+          On a rejected sign-in the backend answers 401, the gateway rejects with an AccountFailure,
+          and Login returns a failed Result with the code wrong-credentials.
         </desc>
         <defs>
           <marker
@@ -839,7 +840,7 @@
         >
           signIn() · flow 2
         </text>
-        <!-- Interaction use: ref AnonymousProgress, the merge at sign-in (#46, decision 66) -->
+        <!-- Interaction use: ref AnonymousAdoption, the merge at sign-in (#46, #565, decision 66) -->
         <rect
           x="452"
           y="742"
@@ -869,7 +870,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          AnonymousProgress · each game
+          AnonymousAdoption · each game
         </text>
         <text
           x="590"
@@ -879,7 +880,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          mergeAnonymousInto() · flow 2
+          whenASessionOpens() · view 3.3
         </text>
         <!-- Messages, top to bottom -->
         <!-- Message: player to screen -->
@@ -1498,7 +1499,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Since #46 the written session makes its user the owner of the progress, and the ref merges
-          the progress played with no account into that user, before any request (decision 66).
+          what the player did with no account into the previous owner or into that user (decision
+          66, SAV-17).
         </text>
         <!-- Legend -->
         <line

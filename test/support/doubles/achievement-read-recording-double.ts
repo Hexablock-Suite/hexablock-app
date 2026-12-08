@@ -22,7 +22,6 @@ export class AchievementReadRecordingDouble {
       this.read.push(`levels ${delivered(gameId)}`);
       return this.bundled.list(gameId);
     },
-    levelOf: (gameId, levelId) => this.bundled.levelOf(gameId, levelId),
     unavailable: (gameId) => this.bundled.unavailable(gameId),
   };
 
@@ -36,11 +35,11 @@ export class AchievementReadRecordingDouble {
   };
 
   readonly counters: AchievementCounterRepository = {
-    load: (gameId) => {
+    load: (owner, gameId) => {
       this.counterRead.push(delivered(gameId));
-      return this.saved.load(gameId);
+      return this.saved.load(owner, gameId);
     },
-    save: (counted) => this.saved.save(counted),
+    save: (owner, counted) => this.saved.save(owner, counted),
   };
 
   reads(): readonly string[] {

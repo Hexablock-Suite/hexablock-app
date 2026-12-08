@@ -20,7 +20,8 @@ describe('the progress of the player with no account that the device cannot read
   it('should_save_and_read_the_user_progress_when_the_anonymous_record_is_not_json', async () => {
     const api = new UnreadableProgressTestingApi()
       .givenASignedInPlayer(ADA)
-      .givenTheStoredText(LINES, NOT_JSON);
+      .givenTheStoredText(LINES, NOT_JSON)
+      .givenTheAppHasStarted();
 
     await api.whenAScoreIsSaved(LINES, 36);
     api.thenItSucceeds();

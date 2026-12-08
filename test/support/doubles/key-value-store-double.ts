@@ -19,6 +19,7 @@ export class KeyValueStoreDouble extends InMemoryKeyValueStore {
   private failure: Error | undefined;
   private failingKey: string | undefined;
   private readFailure: Error | undefined;
+  private readonly writeLog: string[] = [];
 
   // Each write rejects, or only the writes of `key` when it is given (#473).
   failWrites(error: Error = new Error('The disk is full.'), key?: string): void {
@@ -47,11 +48,22 @@ export class KeyValueStoreDouble extends InMemoryKeyValueStore {
     }
     await super.set(key, value);
     this.mirror.set(key, value);
+    this.writeLog.push(key);
   }
 
   override async remove(key: string): Promise<void> {
     await super.remove(key);
     this.mirror.delete(key);
+    this.writeLog.push(key);
+  }
+
+  // The key of each write and each remove that worked since the last `forgetWrites()` (#565).
+  writtenKeys(): readonly string[] {
+    return this.writeLog;
+  }
+
+  forgetWrites(): void {
+    this.writeLog.length = 0;
   }
 
   saved(key: string): string | undefined {
