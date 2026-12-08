@@ -8,7 +8,7 @@ Every rule ends with an HTML comment marker (`rule: R-<id>`) and names its gate:
 
 ```bash
 pnpm install          # dependencies and git hooks
-pnpm verify           # lint, format:check, typecheck, test, pact:check, arch (CI runs this)
+pnpm verify           # lint, format:check, typecheck, test, pact:check, arch (CI adds pnpm exec expo export --platform android)
 pnpm test             # every Jest project: behavior, gates and contract
 pnpm test:behavior    # domain, application, adapters, infrastructure: 87 files, 817 tests (2026-12-03)
 pnpm test:gates       # gate and document tests: 9 files, 91 tests (2026-12-03)
@@ -29,7 +29,7 @@ Expo changes every SDK. Read the docs for the installed major version (`https://
 ## Rules
 
 - Read `docs/REQUIREMENTS.md` before you change behavior. When a requirement, assumption or professor answer changes, update it in the same pull request. Gate: no gate. <!-- rule: R-requirements -->
-- Run `pnpm verify` before you declare a task done. Gate: `.github/workflows/ci.yml` (job verify). <!-- rule: R-verify -->
+- Run `pnpm verify` before you declare a task done. Gate: `.github/workflows/ci.yml` (job verify, which adds `pnpm exec expo export --platform android` after `pnpm verify`). <!-- rule: R-verify -->
 - Write code, comments, docs and commit messages in English. Gate: no gate (commitlint checks the format, not the language). <!-- rule: R-english -->
 - Commit messages follow Conventional Commits. Gate: `.vite-hooks/commit-msg`. <!-- rule: R-conventional-commits -->
 - Never bypass a git hook with `--no-verify`. Gate: no gate (CI repeats lint, typecheck and arch, not the hook). <!-- rule: R-no-hook-bypass -->

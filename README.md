@@ -826,7 +826,7 @@ pnpm format:check     # Oxfmt through Vite+
 pnpm typecheck        # tsc --noEmit
 pnpm arch             # dependency-cruiser layer rules
 pnpm pact:check       # fails when pnpm test rewrote a pact file that is not committed
-pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; CI job verify
+pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; the CI job verify adds pnpm exec expo export --platform android
 ```
 
 `jest.config.js` splits the tests into three Jest projects by folder ([#493](https://github.com/Hexablock-Suite/hexablock-app/issues/493)). Each `test:*` script selects one project, and `pnpm test` runs all of them.
