@@ -87,21 +87,23 @@
           LoadAccount, SignOut, GetGlobalLeaderboard, GetLevelLeaderboard, LoadSettings,
           UpdateSettings, FindSavedGame, ContinueSavedGame, KeepSavedGame, EndSavedGame,
           StartNewGame, ContinueOrStartGame and OpenGame, and SavedGameKeeper with SavedGameScore
-          and SavedLevelGame, which implement no UseCase, keeps the saved game for them. The HTTP
-          adapters implement AccountGateway, ProgressGateway and LeaderboardGateway, and
-          SessionManager implements SessionStore. LocalAchievementCounterRepository implements
-          AchievementCounterRepository and keeps the counters through KeyValueStore.
-          AchievementCounterListener implements GameEventListener, the interface through which
-          GameEventBus calls its listeners, and it calls the input port UseCase: the use case
-          CountMoveEvent uses AchievementCounterRepository (#557). In layer 3,
-          InMemoryGameRepository, LocalGameRepository, which inherits from it, and
-          LocalPendingScores stand in one box that implements GameRepository and the saved game
-          ports and keeps the saved games through the KeyValueStore interface. LevelGameFactories,
-          CombinedLevelRepository, BundledLevelRepository, GameEventBus, LocalProgressRepository and
-          ConsoleLogger implement the output ports, LocalProgressRepository keeps its data through
-          the KeyValueStore interface, and the board components of layer 4 use the board layouts of
-          layer 3. The HTTP adapters of layer 3 hold the transport interfaces HealthApi, AccountApi,
-          ProgressApi, LeaderboardApi and LevelsApi, ApiAccountGateway, ApiProgressGateway,
+          and SavedLevelGame, which implement no UseCase, keeps the saved game for them, and GameEnd
+          with EndlessGameEnd and LevelGameEnd, which implement no UseCase either, gives FinishGame
+          the steps that depend on the kind of game (#704). The HTTP adapters implement
+          AccountGateway, ProgressGateway and LeaderboardGateway, and SessionManager implements
+          SessionStore. LocalAchievementCounterRepository implements AchievementCounterRepository
+          and keeps the counters through KeyValueStore. AchievementCounterListener implements
+          GameEventListener, the interface through which GameEventBus calls its listeners, and it
+          calls the input port UseCase: the use case CountMoveEvent uses
+          AchievementCounterRepository (#557). In layer 3, InMemoryGameRepository,
+          LocalGameRepository, which inherits from it, and LocalPendingScores stand in one box that
+          implements GameRepository and the saved game ports and keeps the saved games through the
+          KeyValueStore interface. LevelGameFactories, CombinedLevelRepository,
+          BundledLevelRepository, GameEventBus, LocalProgressRepository and ConsoleLogger implement
+          the output ports, LocalProgressRepository keeps its data through the KeyValueStore
+          interface, and the board components of layer 4 use the board layouts of layer 3. The HTTP
+          adapters of layer 3 hold the transport interfaces HealthApi, AccountApi, ProgressApi,
+          LeaderboardApi and LevelsApi, ApiAccountGateway, ApiProgressGateway,
           ApiLeaderboardGateway, ApiLevelRepository, ApiDtoMapper and the DTO types, and ApiClient
           of layer 4 implements the transport interfaces (decision 22). Since #46 ApiProgressGateway
           implements the ProgressGateway port, and LocalProgressRepository also implements the
@@ -2644,8 +2646,9 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          SavedGameKeeper · SavedGameScore · SavedLevelGame: they keep the saved game for those use
-          cases and implement no UseCase
+          SavedGameKeeper · SavedGameScore · SavedLevelGame keep the saved game, and GameEnd ·
+          EndlessGameEnd · LevelGameEnd end each kind of game, for those use cases: none implements
+          UseCase
         </text>
         <!-- Component: request and response models -->
         <rect
