@@ -64,7 +64,7 @@
       <h1>Presenting a game: presenter, view model, state mapper and board</h1>
 
       <svg
-        viewBox="0 0 1040 1757"
+        viewBox="0 0 1040 1913"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adpresenter-title adpresenter-desc"
@@ -93,7 +93,10 @@
           ContinueOrStartGame and KeepSavedGame, takes StartNewGame as its startGame, asks the
           player about a saved game and answers with onContinue() or onNewGame() (issue 530), and it
           writes the saved game again with onKeep() (issue 531). It calls one use case for each
-          answer of the player and chains none (issue 627).
+          answer of the player and chains none (issue 627). Its optional PauseUseCases, pauseGame
+          and resumeGame, serve the pause sign with onPause() and onResume() (#295). BoardView keeps
+          an optional BoardMotion, an interface of layer 4 that wraps the board and each space with
+          the motion of a move (#293).
         </desc>
         <defs>
           <marker
@@ -160,7 +163,7 @@
           x="24"
           y="552"
           width="992"
-          height="752"
+          height="928"
           rx="8"
           fill="#e2ebf8"
           stroke="rgba(29,78,216,0.40)"
@@ -180,7 +183,7 @@
 
         <rect
           x="24"
-          y="1312"
+          y="1488"
           width="992"
           height="92"
           rx="8"
@@ -190,7 +193,7 @@
         />
         <text
           x="40"
-          y="1332"
+          y="1508"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -205,7 +208,7 @@
           x="400"
           y="60"
           width="600"
-          height="204"
+          height="350"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -250,7 +253,7 @@
           x="32"
           y="844"
           width="256"
-          height="452"
+          height="628"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -273,7 +276,7 @@
           x="328"
           y="844"
           width="672"
-          height="452"
+          height="628"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -332,7 +335,7 @@
         <!-- BoardView keeps the BoardLayout of the figure: use with role and multiplicity -->
         <line
           x1="640"
-          y1="262"
+          y1="290"
           x2="640"
           y2="620"
           stroke="#5b6873"
@@ -395,9 +398,9 @@
         <!-- GamePresenter keeps the UseCase input port it receives as applyMove: use with role and multiplicity, down from layer 3 to layer 2 -->
         <line
           x1="528"
-          y1="1090"
+          y1="1142"
           x2="528"
-          y2="1348"
+          y2="1524"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
@@ -405,9 +408,9 @@
         <!-- ResultPresenter keeps the UseCase input port of FinishGame as finishGame (#518): use with role and multiplicity, down from layer 3 to layer 2 -->
         <line
           x1="580"
-          y1="1280"
+          y1="1456"
           x2="580"
-          y2="1348"
+          y2="1524"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
@@ -436,7 +439,7 @@
         <!-- FitStateMapper implements StateMapper: realization with binding -->
         <line
           x1="252"
-          y1="1228"
+          y1="1248"
           x2="252"
           y2="996"
           stroke="#17212a"
@@ -456,7 +459,7 @@
         />
         <!-- MergeStateMapper implements StateMapper: realization with binding -->
         <path
-          d="M200 1146 H238 V996"
+          d="M200 1166 H238 V996"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -628,10 +631,10 @@
         >
           TIntent → FitIntent‹TCoord›
         </text>
-        <rect x="70" y="1179" width="176" height="46" rx="2" fill="#e2ebf8" />
+        <rect x="70" y="1199" width="176" height="46" rx="2" fill="#e2ebf8" />
         <text
           x="158"
-          y="1188"
+          y="1208"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -642,7 +645,7 @@
         </text>
         <text
           x="158"
-          y="1199"
+          y="1219"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -653,7 +656,7 @@
         </text>
         <text
           x="158"
-          y="1210"
+          y="1230"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -664,7 +667,7 @@
         </text>
         <text
           x="158"
-          y="1221"
+          y="1241"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -719,7 +722,7 @@
         >
           TIntent → MergeIntent
         </text>
-        <rect x="58" y="1074" width="176" height="46" rx="2" fill="#e2ebf8" />
+        <rect x="58" y="1074" width="176" height="66" rx="2" fill="#e2ebf8" />
         <text
           x="146"
           y="1083"
@@ -733,7 +736,7 @@
         </text>
         <text
           x="146"
-          y="1094"
+          y="1114"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -744,7 +747,7 @@
         </text>
         <text
           x="146"
-          y="1105"
+          y="1125"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -755,7 +758,7 @@
         </text>
         <text
           x="146"
-          y="1116"
+          y="1136"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -788,10 +791,10 @@
         >
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="582" y="1282" width="62" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="582" y="1458" width="62" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="584"
-          y="1291"
+          y="1467"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -801,10 +804,10 @@
           <tspan font-weight="600">1</tspan>
         </text>
 
-        <rect x="465" y="1331" width="61" height="12" rx="2" fill="#efe7f8" />
+        <rect x="465" y="1507" width="61" height="12" rx="2" fill="#efe7f8" />
         <text
           x="526"
-          y="1340"
+          y="1516"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -888,12 +891,19 @@
           x="424"
           y="88"
           width="240"
-          height="174"
+          height="202"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
+        <text x="440" y="270" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + motion?: BoardMotion&lt;TCoord&gt;
+        </text>
+        <text x="440" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + base?: boolean
+        </text>
+
         <line x1="424" y1="144" x2="664" y2="144" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="544"
@@ -1095,16 +1105,104 @@
           x="336"
           y="876"
           width="424"
-          height="214"
+          height="266"
           rx="6"
           fill="rgba(15,111,116,0.05)"
           stroke="#0f6f74"
           stroke-width="1"
         />
+        <line x1="336" y1="1004" x2="760" y2="1004" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="352" y="932" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - applyMove: UseCase&lt;ApplyMoveRequest&lt;TMove&gt;, MoveResult&lt;TCell, TCoord&gt;&gt;
+        </text>
+        <text x="352" y="948" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - mapper: StateMapper&lt;TCell, TView, TCellView, TPayloadView&gt;
+        </text>
+        <text x="352" y="964" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - ended: GameEndListener [0..1]
+        </text>
+        <text x="352" y="980" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - savedGame: SavedGameUseCases&lt;TCell, TCoord, TView&gt; [0..1]
+        </text>
+        <text x="352" y="996" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - pauseUseCases: PauseUseCases [0..1]
+        </text>
+        <text
+          x="352"
+          y="1020"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + onOpen(levelId: LevelId [0..1]): Promise&lt;void&gt;
+        </text>
+        <text
+          x="352"
+          y="1036"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + onStart(levelId: LevelId [0..1]): Promise&lt;void&gt;
+        </text>
+        <text
+          x="352"
+          y="1052"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + onContinue(), onNewGame(), onKeep(): Promise&lt;void&gt;
+        </text>
+        <text
+          x="352"
+          y="1068"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + onMove(intent: TIntent), onUndo(), onRedo(): Promise&lt;void&gt;
+        </text>
+        <text
+          x="352"
+          y="1084"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + onPreview(intents: readonly TIntent[]): Promise&lt;MovePreview |
+        </text>
+        <text
+          x="368"
+          y="1100"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          undefined&gt;
+        </text>
+        <text
+          x="352"
+          y="1116"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + onPause(), onResume(): Promise&lt;void&gt;
+        </text>
+        <text
+          x="352"
+          y="1132"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + viewModel(): GameViewModel
+        </text>
+
         <rect x="336" y="876" width="424" height="40" rx="6" fill="rgba(15,111,116,0.10)" />
         <rect x="336" y="908" width="424" height="8" fill="rgba(15,111,116,0.10)" />
         <line x1="336" y1="916" x2="760" y2="916" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="336" y1="996" x2="760" y2="996" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text
           x="548"
           y="901"
@@ -1116,90 +1214,20 @@
         >
           GamePresenter
         </text>
-        <text x="352" y="930" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - applyMove: UseCase&lt;ApplyMoveRequest&lt;TMove&gt;,
-        </text>
-        <text x="360" y="945" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          MoveResult&lt;TCell, TCoord&gt;&gt;
-        </text>
-        <text x="352" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - mapper: StateMapper&lt;TCell, TView, TCellView, TPayloadView&gt;
-        </text>
-        <text x="352" y="975" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - ended: GameEndListener [0..1]
-        </text>
-        <text x="352" y="990" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - savedGame: SavedGameUseCases&lt;TCell, TCoord, TView&gt; [0..1]
-        </text>
-        <text
-          x="352"
-          y="1024"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          + onStart(levelId: LevelId [0..1]): Promise&lt;void&gt;
-        </text>
-        <text
-          x="352"
-          y="1009"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          + onOpen(levelId: LevelId [0..1]): Promise&lt;void&gt;
-        </text>
-        <text
-          x="352"
-          y="1054"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          + onMove(intent: TIntent), onUndo(), onRedo(): Promise&lt;void&gt;
-        </text>
-        <text
-          x="352"
-          y="1069"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          + onPreview(intent: TIntent): Promise&lt;boolean | undefined&gt;
-        </text>
-        <text
-          x="352"
-          y="1039"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          + onContinue(), onNewGame(), onKeep(): Promise&lt;void&gt;
-        </text>
-        <text
-          x="352"
-          y="1084"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          + viewModel(): GameViewModel
-        </text>
-
         <!-- GamePresenter keeps the GameEndListener it receives as ended: use with role and multiplicity (#180) -->
         <line
           x1="428"
-          y1="1090"
+          y1="1142"
           x2="428"
-          y2="1112"
+          y2="1288"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <rect x="432" y="1093" width="58" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="432" y="1269" width="58" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="434"
-          y="1102"
+          y="1278"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1211,9 +1239,9 @@
         <!-- ResultPresenter implements GameEndListener: realization (#180) -->
         <line
           x1="552"
-          y1="1184"
+          y1="1360"
           x2="520"
-          y2="1184"
+          y2="1360"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -1222,7 +1250,7 @@
         <!-- Class: GameEndListener (interface, #180) -->
         <rect
           x="344"
-          y="1112"
+          y="1288"
           width="176"
           height="84"
           rx="6"
@@ -1232,7 +1260,7 @@
         />
         <text
           x="432"
-          y="1128"
+          y="1304"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1243,7 +1271,7 @@
         </text>
         <text
           x="432"
-          y="1145"
+          y="1321"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1252,10 +1280,10 @@
         >
           GameEndListener
         </text>
-        <line x1="344" y1="1156" x2="520" y2="1156" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="344" y1="1332" x2="520" y2="1332" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="352"
-          y="1172"
+          y="1348"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1264,7 +1292,7 @@
         </text>
         <text
           x="352"
-          y="1186"
+          y="1362"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1274,7 +1302,7 @@
         <!-- Class: ResultPresenter (#180): the presenter of VictoryScreen and DefeatScreen; FinishGame saves the result since #518 (flow 2) -->
         <rect
           x="552"
-          y="1144"
+          y="1320"
           width="300"
           height="136"
           rx="6"
@@ -1284,7 +1312,7 @@
         />
         <text
           x="702"
-          y="1168"
+          y="1344"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1293,10 +1321,10 @@
         >
           ResultPresenter
         </text>
-        <line x1="552" y1="1180" x2="852" y2="1180" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="552" y1="1356" x2="852" y2="1356" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="568"
-          y="1196"
+          y="1372"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1305,17 +1333,17 @@
         </text>
         <text
           x="584"
-          y="1212"
+          y="1388"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           FinishedGame›
         </text>
-        <line x1="552" y1="1220" x2="852" y2="1220" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="552" y1="1396" x2="852" y2="1396" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="568"
-          y="1236"
+          y="1412"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1324,7 +1352,7 @@
         </text>
         <text
           x="568"
-          y="1252"
+          y="1428"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1333,7 +1361,7 @@
         </text>
         <text
           x="568"
-          y="1268"
+          y="1444"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1346,7 +1374,7 @@
           x="808"
           y="876"
           width="184"
-          height="264"
+          height="284"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1455,7 +1483,7 @@
         </text>
         <text
           x="824"
-          y="1105"
+          y="1125"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1464,7 +1492,7 @@
         </text>
         <text
           x="824"
-          y="1119"
+          y="1139"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1473,7 +1501,7 @@
         </text>
         <text
           x="824"
-          y="1133"
+          y="1153"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1590,7 +1618,7 @@
         <!-- Class: FitStateMapper (the state mapper of Hexa Fit, #175) -->
         <rect
           x="44"
-          y="1228"
+          y="1248"
           width="236"
           height="40"
           rx="6"
@@ -1600,7 +1628,7 @@
         />
         <text
           x="162"
-          y="1253"
+          y="1273"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1635,7 +1663,7 @@
         <!-- Class: MergeStateMapper (the state mapper of Hexa Merge, #177) -->
         <rect
           x="44"
-          y="1126"
+          y="1146"
           width="156"
           height="40"
           rx="6"
@@ -1645,7 +1673,7 @@
         />
         <text
           x="122"
-          y="1151"
+          y="1171"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1658,7 +1686,7 @@
         <!-- Reference box: UseCase, detailed in view 3.1 -->
         <rect
           x="448"
-          y="1348"
+          y="1524"
           width="160"
           height="40"
           rx="6"
@@ -1669,7 +1697,7 @@
         />
         <text
           x="528"
-          y="1362"
+          y="1538"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1681,7 +1709,7 @@
         </text>
         <text
           x="528"
-          y="1378"
+          y="1554"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1914,7 +1942,7 @@
         </text>
         <rect
           x="258"
-          y="1218"
+          y="1238"
           width="44"
           height="18"
           rx="2"
@@ -1925,7 +1953,7 @@
         />
         <text
           x="280"
-          y="1230"
+          y="1250"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1933,10 +1961,187 @@
         >
           TCoord
         </text>
+        <!-- GamePresenter keeps the PauseUseCases it receives as pauseUseCases: use with role and multiplicity (#295) -->
+        <line
+          x1="680"
+          y1="1142"
+          x2="680"
+          y2="1166"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adpresenter-open)"
+        />
+        <rect x="684" y="1147" width="108" height="12" rx="2" fill="#e2ebf8" />
+        <text
+          x="686"
+          y="1156"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          pauseUseCases
+          <tspan font-weight="600">0..1</tspan>
+        </text>
+        <!-- Class: PauseUseCases (the use cases of the pause sign, #295) -->
+        <rect
+          x="560"
+          y="1166"
+          width="240"
+          height="122"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="680"
+          y="1184"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="680"
+          y="1202"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          PauseUseCases
+        </text>
+        <line x1="560" y1="1214" x2="800" y2="1214" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="576"
+          y="1230"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + pauseGame: UseCase&lt;PauseGameRequest,
+        </text>
+        <text
+          x="592"
+          y="1246"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          void&gt;
+        </text>
+        <text
+          x="576"
+          y="1262"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + resumeGame:
+        </text>
+        <text
+          x="592"
+          y="1278"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          UseCase&lt;ResumeGameRequest, void&gt;
+        </text>
+
+        <!-- BoardView keeps the BoardMotion it receives as motion: use with role and multiplicity (#293) -->
+        <line
+          x1="664"
+          y1="300"
+          x2="728"
+          y2="300"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adpresenter-open)"
+        />
+        <rect x="668" y="286" width="56" height="12" rx="2" fill="#cfdcf3" />
+        <text
+          x="670"
+          y="295"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          motion
+          <tspan font-weight="600">0..1</tspan>
+        </text>
+        <!-- Class: BoardMotion (#293, #294) -->
+        <rect
+          x="728"
+          y="196"
+          width="240"
+          height="202"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="848"
+          y="214"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="848"
+          y="232"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          BoardMotion
+        </text>
+        <line x1="728" y1="244" x2="968" y2="244" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="744" y="260" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + board(children: ReactNode):
+        </text>
+        <text x="760" y="276" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          ReactNode
+        </text>
+        <text x="744" y="292" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + space(at: TCoord, size: number,
+        </text>
+        <text x="760" y="308" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          children: ReactNode): ReactNode
+        </text>
+        <text x="744" y="324" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + raised(at: TCoord): boolean
+        </text>
+        <text x="744" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + preview(turn: number, fits: boolean,
+        </text>
+        <text x="760" y="356" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          children: ReactNode): ReactNode
+        </text>
+        <text x="744" y="372" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + effects?(spotOf: (at: TCoord) =&gt;
+        </text>
+        <text x="760" y="388" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          ScreenPoint): ReactNode
+        </text>
+
         <!-- Footnote: classes the budget leaves out -->
         <text
           x="24"
-          y="1428"
+          y="1604"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1946,7 +2151,7 @@
         </text>
         <text
           x="24"
-          y="1444"
+          y="1620"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1956,7 +2161,7 @@
         </text>
         <text
           x="24"
-          y="1460"
+          y="1636"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1966,7 +2171,7 @@
         </text>
         <text
           x="24"
-          y="1476"
+          y="1652"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1977,7 +2182,7 @@
         </text>
         <text
           x="24"
-          y="1492"
+          y="1668"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1988,7 +2193,7 @@
         </text>
         <text
           x="24"
-          y="1508"
+          y="1684"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1998,7 +2203,7 @@
         </text>
         <text
           x="24"
-          y="1524"
+          y="1700"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2008,7 +2213,7 @@
         </text>
         <text
           x="24"
-          y="1540"
+          y="1716"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2018,7 +2223,7 @@
         </text>
         <text
           x="24"
-          y="1556"
+          y="1732"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2028,7 +2233,7 @@
         </text>
         <text
           x="24"
-          y="1572"
+          y="1748"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2038,7 +2243,7 @@
         </text>
         <text
           x="24"
-          y="1588"
+          y="1764"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2048,7 +2253,7 @@
         </text>
         <text
           x="24"
-          y="1604"
+          y="1780"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2059,27 +2264,29 @@
 
         <text
           x="24"
-          y="1620"
+          y="1796"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
           BoardView gives a BoardTarget to a drag of Lines, Fit and Sort, and preview colors the
-          place that onPreview() asks the rules about (#291).
+          place that onPreview() asks the rules about (#291). BoardMotion, an interface of layer 4,
+          wraps the board and each space for the motion of a move (#293); its board stays still when
+          it is missing.
         </text>
 
         <!-- Legend -->
         <line
           x1="24"
-          y1="1644"
+          y1="1820"
           x2="1016"
-          y2="1644"
+          y2="1820"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1662"
+          y="1838"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2090,9 +2297,9 @@
 
         <line
           x1="24"
-          y1="1680"
+          y1="1856"
           x2="52"
-          y2="1680"
+          y2="1856"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -2100,7 +2307,7 @@
         />
         <text
           x="60"
-          y="1684"
+          y="1860"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2109,16 +2316,16 @@
         </text>
         <line
           x1="144"
-          y1="1680"
+          y1="1856"
           x2="172"
-          y2="1680"
+          y2="1856"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
         <text
           x="180"
-          y="1684"
+          y="1860"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2128,7 +2335,7 @@
 
         <rect
           x="24"
-          y="1700"
+          y="1876"
           width="28"
           height="12"
           rx="2"
@@ -2138,7 +2345,7 @@
         />
         <text
           x="60"
-          y="1709"
+          y="1885"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2147,7 +2354,7 @@
         </text>
         <rect
           x="184"
-          y="1700"
+          y="1876"
           width="28"
           height="12"
           rx="2"
@@ -2157,7 +2364,7 @@
         />
         <text
           x="220"
-          y="1709"
+          y="1885"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2166,7 +2373,7 @@
         </text>
         <rect
           x="344"
-          y="1700"
+          y="1876"
           width="28"
           height="12"
           rx="2"
@@ -2176,7 +2383,7 @@
         />
         <text
           x="380"
-          y="1709"
+          y="1885"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2185,7 +2392,7 @@
         </text>
         <rect
           x="504"
-          y="1700"
+          y="1876"
           width="28"
           height="12"
           rx="2"
@@ -2196,7 +2403,7 @@
         />
         <text
           x="540"
-          y="1709"
+          y="1885"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2205,7 +2412,7 @@
         </text>
         <rect
           x="744"
-          y="1700"
+          y="1876"
           width="28"
           height="12"
           rx="2"
@@ -2216,7 +2423,7 @@
         />
         <text
           x="780"
-          y="1709"
+          y="1885"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2226,7 +2433,7 @@
 
         <rect
           x="24"
-          y="1724"
+          y="1900"
           width="28"
           height="12"
           rx="2"
@@ -2237,7 +2444,7 @@
         />
         <text
           x="60"
-          y="1734"
+          y="1910"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2246,7 +2453,7 @@
         </text>
         <rect
           x="280"
-          y="1724"
+          y="1900"
           width="28"
           height="12"
           rx="2"
@@ -2256,7 +2463,7 @@
         />
         <text
           x="316"
-          y="1734"
+          y="1910"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
