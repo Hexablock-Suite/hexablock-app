@@ -567,7 +567,8 @@
             "StepCue",
             "AnimationStep",
             "SlideMove",
-            "BoardAnimation"
+            "BoardAnimation",
+            "CompleteStateMapper"
           ]
         },
         {
@@ -1725,7 +1726,8 @@
             "StepCue",
             "AnimationStep",
             "SlideMove",
-            "BoardAnimation"
+            "BoardAnimation",
+            "CompleteStateMapper"
           ]
         },
         {
