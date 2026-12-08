@@ -196,7 +196,7 @@
         />
         <!-- ApiClient implements AccountApi: realization, down from layer 4 to layer 3 (decision 22) -->
         <path
-          d="M930 168 V232"
+          d="M930 196 V232"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -640,18 +640,18 @@
         </text>
         <!-- Class: ApiClient (HTTP client, a type alias: the driver of the transport interfaces of layer 3, decision 22) -->
         <rect
-          x="800"
+          x="790"
           y="56"
-          width="260"
-          height="112"
+          width="276"
+          height="140"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="800" y1="112" x2="1060" y2="112" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="790" y1="112" x2="1066" y2="112" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
-          x="930"
+          x="928"
           y="74"
           fill="#5b6873"
           font-size="8"
@@ -662,7 +662,7 @@
           «driver»
         </text>
         <text
-          x="930"
+          x="928"
           y="92"
           fill="#17212a"
           font-size="12"
@@ -673,7 +673,7 @@
           ApiClient
         </text>
         <text
-          x="930"
+          x="928"
           y="106"
           fill="#5b6873"
           font-size="8"
@@ -682,14 +682,20 @@
         >
           api/client.ts
         </text>
-        <text x="816" y="128" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="806" y="128" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + getHealth(): Promise&lt;HealthDto&gt;
         </text>
-        <text x="816" y="144" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + signUp(), signIn(), currentUser()
+        <text x="806" y="144" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + signUp(body: CredentialsDto): Promise&lt;void&gt;
         </text>
-        <text x="816" y="160" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          as AccountApi declares them
+        <text x="806" y="160" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + signIn(body: LoginDto): Promise&lt;TokenDto&gt;
+        </text>
+        <text x="806" y="176" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + currentUser(token: string):
+        </text>
+        <text x="822" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;CurrentUserDto&gt;
         </text>
         <!-- Class: AccountApi (transport interface of layer 3, decision 22) -->
         <rect

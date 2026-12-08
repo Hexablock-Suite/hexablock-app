@@ -392,7 +392,7 @@
           RETURNS
         </text>
         <!-- Role names and multiplicities at the part end -->
-        <rect x="708" y="109" width="43" height="12" rx="2" fill="#efe7f8" />
+        <rect x="693" y="109" width="58" height="12" rx="2" fill="#efe7f8" />
         <text
           x="749"
           y="118"
@@ -402,7 +402,7 @@
           text-anchor="end"
         >
           levels
-          <tspan font-weight="600">*</tspan>
+          <tspan font-weight="600">0..*</tspan>
         </text>
 
         <rect x="764" y="2064" width="70" height="12" rx="2" fill="#f9f4dc" />
@@ -1753,7 +1753,7 @@
             font-size="9"
             font-family="'IBM Plex Mono', monospace"
           >
-            - levels: ProgressRecord [*]
+            - levels: ProgressRecord [0..*]
           </text>
           <line
             x1="616"
@@ -1930,7 +1930,7 @@
             font-family="'IBM Plex Mono', monospace"
             text-decoration="underline"
           >
-            + completedOf(levels: LevelDefinition[*],
+            + completedOf(levels: LevelDefinition[0..*],
           </text>
           <text
             x="592"
@@ -1950,7 +1950,7 @@
             font-family="'IBM Plex Mono', monospace"
             text-decoration="underline"
           >
-            LevelDefinition[*]
+            LevelDefinition[0..*]
           </text>
           <text
             x="576"
@@ -1960,7 +1960,7 @@
             font-family="'IBM Plex Mono', monospace"
             text-decoration="underline"
           >
-            + ofFigure(levels: LevelDefinition[*],
+            + ofFigure(levels: LevelDefinition[0..*],
           </text>
           <text
             x="592"
@@ -1980,7 +1980,7 @@
             font-family="'IBM Plex Mono', monospace"
             text-decoration="underline"
           >
-            [LevelDefinition, LevelStatus][*]
+            [LevelDefinition, LevelStatus][0..*]
           </text>
           <text
             x="576"
@@ -2007,18 +2007,7 @@
         <line x1="64" y1="1616" x2="304" y2="1616" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="184"
-          y="1518"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «service»
-        </text>
-        <text
-          x="184"
-          y="1536"
+          y="1530"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -2029,7 +2018,7 @@
         </text>
         <text
           x="184"
-          y="1550"
+          y="1546"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2045,7 +2034,7 @@
           - anonymous: AnonymousProgress
         </text>
         <text x="80" y="1608" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - gameIds: GameId [*]
+          - gameIds: GameId [0..*]
         </text>
         <text x="80" y="1632" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + intoThePreviousOwner(owner:

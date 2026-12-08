@@ -1116,8 +1116,16 @@
         >
           GameStateId, boardId: BoardId, draw: RandomDraw): TState
         </text>
-        <text x="80" y="824" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + createHistory(): IUndoable [0..1]
+        <text
+          textLength="280"
+          lengthAdjust="spacingAndGlyphs"
+          x="80"
+          y="824"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + createHistory(): IUndoable&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
         </text>
         <rect
           x="228"
@@ -2208,7 +2216,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           This view abbreviates: members drop their type arguments (IGameRules for IGameRules‹TMove,
-          TState›) except createBoard(), IVariantFactory leaves out isFor() and createTimer(),
+          TState›) except createBoard() and createHistory(), IVariantFactory leaves out isFor() and
         </text>
         <text
           x="24"
@@ -2217,8 +2225,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          and the GameEngine corner box leaves out the bound of TState. Part 1 of the class diagram
-          shows them in full (view 1 and view 5).
+          createTimer(), and the GameEngine corner box leaves out the bound of TState. Part 1 of the
+          class diagram shows them in full (view 1 and view 5).
         </text>
         <text
           x="24"
