@@ -332,6 +332,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.act(() => this.endSavedGame().execute({}));
   }
 
+  // A new game starts through `StartNewGame`, which ends the saved game that it replaces.
+  whenANewGameStarts(): Promise<this> {
+    return this.act(async () => this.keep((await this.startNewGame().execute({})) as Answer));
+  }
+
   // The new game moves while the disk holds the progress write of the left game.
   async whenAMoveIsPlayedWhileTheLeftScoreIsSavedSlowly(): Promise<this> {
     await this.arranged();
@@ -533,6 +538,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.thenTheSavedPendingScoreIs(this.secondLastScore!);
   }
 
+  thenTheScoreShownIs(score: number): this {
+    expect(this.scoreShown()).toBe(score);
+    return this;
+  }
+
   thenTheCallsEndedInTheOrder(...names: string[]): this {
     expect(this.settledInOrder).toEqual(names);
     return this;
@@ -668,6 +678,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   protected opened(): GameSession {
     if (this.screen === undefined) throw new RangeError('No game screen is open.');
     return this.screen;
+  }
+
+  protected startNewGame(): NonNullable<Game['startNewGame']> {
+    const { startNewGame } = this.game();
+    if (startNewGame === undefined) throw new RangeError('The game has no saved game.');
+    return startNewGame;
   }
 
   protected endSavedGame(): NonNullable<Game['endSavedGame']> {

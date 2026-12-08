@@ -244,6 +244,52 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
     api.thenItSucceeds().thenNoPendingSyncIsHandedBack();
   });
 
+  it('should_save_the_score_of_the_left_game_when_a_new_game_starts', async () => {
+    const api = merge().givenASignedInPlayer().givenAGameInProgress();
+    await api.whenAMoveIsPlayed();
+    const pending = api.scoreShown();
+    await api.whenTheAppRestarts();
+
+    await api.whenANewGameStarts();
+
+    api
+      .thenItSucceeds()
+      .thenTheScoreShownIs(0)
+      .thenTheStoredHighScoreIs(pending, SessionMother.adaId())
+      .thenAdaHasNoSavedGame()
+      .thenAPendingSyncIsHandedBack();
+    await api.whenThePendingSyncRuns();
+    api.thenTheSentHighScoresAre(pending);
+  });
+
+  it('should_keep_the_record_and_start_the_new_game_when_the_left_score_cannot_be_saved', async () => {
+    const api = merge().givenAGameInProgress();
+    await api.whenAMoveIsPlayed();
+    await api.whenTheAppRestarts();
+    api.givenTheStoreRefusesTheWritesOf('progress:');
+
+    await api.whenANewGameStarts();
+
+    api.thenItSucceeds().thenTheScoreShownIs(0).thenTheStoredHighScoreIs(undefined);
+    api.thenASavedGameIsKept();
+  });
+
+  it('should_write_the_next_move_when_the_store_cannot_read_the_record_that_the_running_game_wrote', async () => {
+    const api = merge().givenAGameInProgress().givenTheSavedGamesCannotBeRead();
+
+    await api.whenAMoveIsPlayed();
+
+    api.thenItSucceeds().thenNoSaveFailureIsAnswered().thenASavedGameIsKept();
+  });
+
+  it('should_remove_the_record_when_the_game_ends_and_the_store_cannot_read_the_record_that_it_wrote', async () => {
+    const api = merge().givenAGameInProgress().givenTheSavedGamesCannotBeRead();
+
+    await api.whenTheGameEnds();
+
+    api.thenTheSavedGameTextIs(undefined);
+  });
+
   it('should_record_the_score_when_the_player_opens_the_game_again_in_the_same_run', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
