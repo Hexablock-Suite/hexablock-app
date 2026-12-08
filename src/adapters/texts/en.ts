@@ -65,6 +65,8 @@ export const en = {
   'play.error.nothing-to-undo': 'There is no move to undo',
   'play.error.nothing-to-redo': 'There is no move to redo',
   'play.error.level-locked': 'That level is locked. Win the level before it to open it.',
+  'play.error.level-not-found':
+    'That level does not exist. Go back to the map and pick another one.',
   'play.saved.question': 'Continue your saved game?',
   'play.saved.continue': 'Continue',
   'play.saved.new-game': 'New game',
@@ -200,7 +202,11 @@ export const en = {
   'account.error.sign-in-after-sign-up-failed':
     'Your account was created, but the sign-in did not finish. Sign in.',
   'account.error.session-expired': 'Your session expired. Sign in again.',
+  'account.error.session-not-kept':
+    'Your account works, but this device could not keep the session. Sign in again.',
   'account.error': 'That did not work. Try again.',
+  'account.web-none':
+    'The web version has no accounts, because the browser has no secure storage for the session.',
   'leaderboard.open': 'Leaderboard',
   'leaderboard.title': 'Global leaderboard',
   'leaderboard.level': 'Leaderboard of level',

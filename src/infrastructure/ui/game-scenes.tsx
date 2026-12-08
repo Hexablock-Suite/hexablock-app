@@ -1,15 +1,8 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  Platform,
-  StyleSheet,
-  View,
-  type LayoutChangeEvent,
-} from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
 
+import { useReducedMotion } from '../reduced-motion';
 import { palette, pieceColors, tones } from './theme';
 
 // The scenes behind the game screen (#678), one for each game, as the Scene component of the
@@ -27,7 +20,8 @@ import { palette, pieceColors, tones } from './theme';
 // They move with `Animated` of React Native, so the tests of the composition root, which read
 // the registry, load no animation library.
 // Source: AI (Claude Code) drew these scenes after the Scene component of the prototype design
-// system (`design-system/components/Scene/README.md`). No code of the prototype carried over.
+// system (`design-system/components/Scene/README.md`). No code of the prototype carried over
+// (AI_USAGE.md, row of 2026-12-05, #678).
 
 // The canvas of every scene.
 const WIDTH = 360;
@@ -62,23 +56,6 @@ type Motion =
   | { readonly kind: 'wave' }
   // Grows in and fades out, starting at the share `phase` of the loop.
   | { readonly kind: 'twinkle'; readonly phase: number };
-
-// Whether the reduced-motion setting of the system is on. It follows a later change.
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((on) => {
-      if (live) setReduced(on);
-    });
-    const change = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
-    return () => {
-      live = false;
-      change.remove();
-    };
-  }, []);
-  return reduced;
-}
 
 // A value that goes from 0 to 1 in `ms` and starts again, or stays at 0 when `still`.
 function useLoop(ms: number, still: boolean, smooth: boolean): Animated.Value {

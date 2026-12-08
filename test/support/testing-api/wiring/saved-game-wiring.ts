@@ -2,6 +2,7 @@ import { SavedGameScore } from '../../../../src/application/game/saved-game-scor
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
 import type { SavedGame } from '../../../../src/application/ports/saved-game';
 import type { GameId } from '../../../../src/domain/shared/game-id';
+import { SaveOwnedProgress } from '../../../../src/application/progress/save-progress';
 import { saveProgressOver } from './progress-wiring';
 import type { IProgressModel } from '../../../../src/domain/progress/progress-model';
 
@@ -16,5 +17,6 @@ export interface SavedScoreParts {
 
 export function savedScoreOver(parts: SavedScoreParts): SavedGameScore {
   const { savedGame, progress, model, gameId } = parts;
-  return new SavedGameScore(savedGame, progress, saveProgressOver(progress, model, gameId), gameId);
+  const save = new SaveOwnedProgress(saveProgressOver(progress, model, gameId));
+  return new SavedGameScore(savedGame, progress, save, gameId);
 }

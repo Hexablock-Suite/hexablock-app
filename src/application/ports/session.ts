@@ -26,6 +26,14 @@ export class Session {
     return ProgressOwner.of(this.userId);
   }
 
+  // True when `other` has the same token, user id and username. A store compares the session that
+  // it holds with the session that the backend refused (#479).
+  equals(other: Session): boolean {
+    return (
+      this.token === other.token && this.userId === other.userId && this.username === other.username
+    );
+  }
+
   // Gives the token, the user id and the username to an adapter of the edge. No code of
   // `src/domain/` or `src/application/` calls it (rule R-no-delivery-call).
   deliverTo(receiver: SessionReceiver): void {

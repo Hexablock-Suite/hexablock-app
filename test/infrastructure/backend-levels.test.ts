@@ -165,7 +165,7 @@ describe('backend levels in the composition root', () => {
       ],
     });
     expect(presenter.viewModel().levels.map(({ id }) => id)).not.toContain('fit-16');
-    expect(start.ok ? 'started' : start.error.code).toBe('start-failed');
+    expect(start.ok ? 'started' : start.error.code).toBe('level-not-found');
   });
 
   // Issue #307: a bundled copy of a level that the backend lists as unavailable wins. It lists

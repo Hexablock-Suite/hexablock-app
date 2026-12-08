@@ -21,6 +21,7 @@ import { saveIn } from '../../adapters/saved-progress';
 import { valueOf } from '../../application/game-use-cases';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { LevelMother } from '../../mothers/level-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { fitViewData } from '../../variants/view-data';
@@ -71,6 +72,11 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     });
   }
 
+  // The progress keeps a result of each bundled Sort level, so each of them is open.
+  givenTheBundledSortLevelsAreWon(): this {
+    return this.givenTheWonLevels(...LevelFileMother.bundledSortIds());
+  }
+
   givenALevelInProgress(levelId: string): this {
     return this.arrange(async () => {
       await this.whenTheLevelStarts(levelId);
@@ -85,6 +91,15 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     return this.act(async () =>
       this.keep(
         (await this.game().startGame.execute({ levelId: LevelMother.id(levelId) })) as Answer,
+      ),
+    );
+  }
+
+  // A new game of the level starts through `StartNewGame`, which ends the saved game that it replaces.
+  whenTheLevelStartsOverTheSavedGame(levelId: string): Promise<this> {
+    return this.act(async () =>
+      this.keep(
+        (await this.startNewGame().execute({ levelId: LevelMother.id(levelId) })) as Answer,
       ),
     );
   }

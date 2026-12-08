@@ -13,7 +13,7 @@ import { valueOf } from '../../application/game-use-cases';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { TestingApi } from '../testing-api';
-import { listLevelsOver, loadProgressOver } from '../wiring/progress-wiring';
+import { adoptionOver, listLevelsOver, loadProgressOver } from '../wiring/progress-wiring';
 
 // What the device shows of Hexa Fit: whether `LoadProgress` reads a saved progress, and the
 // stars of the first two levels of the hexagon in the list of `ListLevels`. Since #519
@@ -33,6 +33,12 @@ export class ProgressOwnerTestingApi extends TestingApi {
     new InMemoryKeyValueStore(),
     this.sessions,
   );
+  private readonly adoption = adoptionOver(this.progress, [
+    GameIdMother.lines(),
+    GameIdMother.fit(),
+    GameIdMother.sort(),
+    GameIdMother.merge(),
+  ]);
   private readonly loadProgress = loadProgressOver(this.progress);
   private readonly listLevels = listLevelsOver(new BundledLevelRepository(), this.progress);
   private shown: Shown | undefined;
@@ -50,13 +56,26 @@ export class ProgressOwnerTestingApi extends TestingApi {
     return this.arrange(() => this.sessions.write(session));
   }
 
-  givenTheTokenIsRemoved(): this {
-    return this.arrange(() => this.sessions.clear());
+  givenTheTokenIsRemoved(session: Session): this {
+    return this.arrange(() => this.sessions.clear(session));
   }
 
   // The text that the device keeps as its session.
   givenTheDeviceKeepsTheSessionText(text: string): this {
     return this.arrange(() => this.secrets.set('session', text));
+  }
+
+  // The app starts: `AnonymousAdoption` runs its app start operation, as the root provider does (#565).
+  givenTheAppHasStarted(): this {
+    return this.arrange(async () => {
+      valueOf(await this.adoption.atAppStart());
+    });
+  }
+
+  async whenTheAppStarts(): Promise<this> {
+    await this.arranged();
+    valueOf(await this.adoption.atAppStart());
+    return this;
   }
 
   async whenTheDeviceShowsHexaFit(): Promise<this> {

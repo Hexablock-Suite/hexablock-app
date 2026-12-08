@@ -11,6 +11,10 @@ const INVALID = 'The saved data names no move of Hexa Sort.';
 // `{"slot":0,"at":[1,2]}`. The geometry of the board figure builds the cell again, so one codec
 // serves every figure.
 export class SortMoveCodec<TCoord> implements MoveCodec<PlaceStack<TCoord>> {
+  // The version of the saved record of Hexa Sort (#705). Raise it with a change that makes an old
+  // saved game of this game replay to another board.
+  readonly version = 3;
+
   constructor(private readonly geometry: GeometryFactory<TCoord>) {}
 
   toData(move: PlaceStack<TCoord>): unknown {

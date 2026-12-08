@@ -1,9 +1,16 @@
 import type { GameId } from '../../domain/shared/game-id';
 import type { GameResult, IProgressModel } from '../../domain/progress/progress-model';
 import type { PlayedCopies } from '../ports/game-repository';
+import type { ProgressOwner } from '../ports/progress-owner';
 import type { ProgressRepository } from '../ports/progress-repository';
 import { caughtError, FailureCode, Result } from '../result';
 import type { UseCase } from '../use-case';
+
+// A result and the owner whose progress saves it (#619): the request of `SaveOwnedProgress`.
+export interface OwnedResult {
+  readonly owner: ProgressOwner;
+  readonly result: GameResult;
+}
 
 // The answer of `SaveProgress` (#294): whether the progress keeps the saved result as a new record.
 export interface SavedProgress {
@@ -23,6 +30,9 @@ export interface SavedProgress {
 // when a newer copy arrived during the play (STA-06, #523). So the save reads no level.
 // It reads the copy before its first `await`, so a game that starts after the call changes
 // nothing. A result of a level that the running game does not play has no copy.
+// `saveFor()` saves a result in the progress of an owner that the caller read already, with no
+// second read of the owner (#619). The saved game of a game with no levels uses it, so the record
+// that it picks and the progress that gets its score belong to one owner.
 // The use case changes one boundary, the progress, and never the game (decision 52).
 // A result keeps its game id private, so the composition root gives `gameId`,
 // the id of the game of the repository, as it gives the id of a game to `GameFactory`.
@@ -39,10 +49,22 @@ export class SaveProgress implements UseCase<GameResult, SavedProgress> {
     private readonly gameId: GameId,
   ) {}
 
-  async execute(request: GameResult): Promise<Result<SavedProgress>> {
+  execute(request: GameResult): Promise<Result<SavedProgress>> {
+    return this.save(request, () => this.repository.owner());
+  }
+
+  // Saves `request` in the progress of `owner`. It reads the played copy before its first `await`.
+  saveFor(owner: ProgressOwner, request: GameResult): Promise<Result<SavedProgress>> {
+    return this.save(request, async () => owner);
+  }
+
+  private async save(
+    request: GameResult,
+    ownerOf: () => Promise<ProgressOwner>,
+  ): Promise<Result<SavedProgress>> {
     try {
       const model = this.playedModelOf(request);
-      const owner = await this.repository.owner();
+      const owner = await ownerOf();
       let newRecord = false;
       await this.repository.update(owner, this.gameId, (progress) => {
         newRecord = model.record(request, progress);
@@ -60,5 +82,16 @@ export class SaveProgress implements UseCase<GameResult, SavedProgress> {
       throw new RangeError('The running game did not play the level of this result.');
     }
     return played.progressModel;
+  }
+}
+
+// The use case of the save of a result in the progress of a given owner (#619). It is the one
+// step of `SaveProgress` that skips the read of the owner, as a use case with its own request, so
+// the root logs it as `SaveProgress` too.
+export class SaveOwnedProgress implements UseCase<OwnedResult, SavedProgress> {
+  constructor(private readonly saveProgress: SaveProgress) {}
+
+  execute({ owner, result }: OwnedResult): Promise<Result<SavedProgress>> {
+    return this.saveProgress.saveFor(owner, result);
   }
 }

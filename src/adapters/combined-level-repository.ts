@@ -27,12 +27,6 @@ export class CombinedLevelRepository implements LevelRepository {
     return levels;
   }
 
-  // The level of the game whose level id is `levelId` in the joined list, or `undefined`.
-  async levelOf(gameId: GameId, levelId: LevelId): Promise<LevelDefinition | undefined> {
-    const levels = await this.list(gameId);
-    return levels.find((level) => level.levelId().equals(levelId));
-  }
-
   // The unavailable levels of the bundled repository, then the unavailable backend levels that
   // the service keeps.
   async unavailable(gameId: GameId): Promise<LevelId[]> {

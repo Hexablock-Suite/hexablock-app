@@ -65,6 +65,7 @@ export const es = {
   'play.error.nothing-to-undo': 'No hay jugada para deshacer',
   'play.error.nothing-to-redo': 'No hay jugada para rehacer',
   'play.error.level-locked': 'Ese nivel está bloqueado. Gana el nivel anterior para abrirlo.',
+  'play.error.level-not-found': 'Ese nivel no existe. Vuelve al mapa y elige otro.',
   'play.saved.question': '¿Continuar la partida guardada?',
   'play.saved.continue': 'Continuar',
   'play.saved.new-game': 'Partida nueva',
@@ -206,7 +207,11 @@ export const es = {
   'account.error.sign-in-after-sign-up-failed':
     'Tu cuenta se creó, pero no se pudo iniciar sesión. Inicia sesión.',
   'account.error.session-expired': 'Tu sesión venció. Inicia sesión otra vez.',
+  'account.error.session-not-kept':
+    'Tu cuenta funciona, pero este dispositivo no pudo guardar la sesión. Inicia sesión otra vez.',
   'account.error': 'No se pudo completar. Inténtalo otra vez.',
+  'account.web-none':
+    'La versión web no tiene cuentas, porque el navegador no tiene almacenamiento seguro para la sesión.',
   'leaderboard.open': 'Clasificación',
   'leaderboard.title': 'Clasificación global',
   'leaderboard.level': 'Clasificación del nivel',

@@ -2,8 +2,8 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 
 // The result of a turn for the game as a whole (classes.md decision 45, issue #207).
 // It is a value object with a closed set of three instances: `playing`, `victory` and `gameOver`.
-// Each value has one shared instance, which is frozen. So `equals()` compares two outcomes
-// by identity, and no code compares a text to know an outcome.
+// Each value has one shared instance, which is frozen. `equals()` compares two outcomes
+// by name, so it holds without the one instance. No code compares a text to know an outcome.
 // A JSON body keeps the text. `of()` turns a text into its outcome and refuses an unknown text.
 // The text is private (issue #237). `deliverTo()` gives it to a receiver, and no operation
 // returns it. Only an adapter of the edge calls `deliverTo()`: the domain and the use cases
@@ -33,9 +33,9 @@ export class Outcome {
     return found;
   }
 
-  // Two outcomes are equal when they are the same instance.
+  // Two outcomes are equal when they hold the same name.
   equals(other: Outcome): boolean {
-    return this === other;
+    return this.name === other.name;
   }
 
   // Tells if the game ends with this outcome. Only `playing` keeps the game.

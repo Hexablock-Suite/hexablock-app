@@ -1,4 +1,5 @@
 import { ConsoleLogger } from '../../../../src/adapters/console-logger';
+import { MergeMoveCodec } from '../../../../src/adapters/merge-move-codec';
 import { SessionManager } from '../../../../src/adapters/session-manager';
 import type { UseCaseLogEntry } from '../../../../src/application/aspects/logger';
 import type { EndedSavedGame } from '../../../../src/application/game/end-saved-game';
@@ -34,6 +35,7 @@ import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { fakeFetch, requestsBesideLevels, useFakeFetch } from '../../fake-fetch';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelMother } from '../../mothers/level-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
@@ -62,10 +64,12 @@ export function savedGameTextOf(score: number): string {
   return `{"version":1,"pendingScore":${score}}`;
 }
 
-// The text of a saved game that the screen can offer to continue, with the pending score `score`
-// (#530). A new game replays none of it, so it holds no action.
+// The text of a saved game of Hexa Merge that the screen can offer to continue, with the pending
+// score `score` (#530). It holds the version of the Merge codec (#705). A new game replays none of
+// it, so it holds no action.
 export function continuableSavedGameTextOf(score: number): string {
-  return `{"version":3,"pendingScore":${score},"draw":0.5,"actions":[],"score":${score},"occupiedSpaces":0}`;
+  const { version } = new MergeMoveCodec([]);
+  return `{"version":${version},"pendingScore":${score},"draw":0.5,"actions":[],"score":${score},"occupiedSpaces":0}`;
 }
 
 // A logger that keeps each entry and the line that `ConsoleLogger` writes for it.
@@ -99,6 +103,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   protected backendLevels: readonly unknown[] = [];
   private readonly backend = fakeFetch({
     '/v1/levels': () => ({ status: 200, body: { levels: this.backendLevels } }),
+    '/v1/auth/register': { status: 201, body: {} },
     '/v1/auth/login': { status: 200, body: { accessToken: 'token-of-ada' } },
     '/v1/auth/me': { status: 200, body: { userId: SessionMother.adaId() } },
     '/v1/progress': (request) =>
@@ -203,6 +208,16 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   // The backend answers 401 to each sync: it refuses the token of the session.
   givenTheBackendRefusesTheToken(): this {
     return this.arrange(() => void (this.tokenRefused = true));
+  }
+
+  givenTheBackendAcceptsTheToken(): this {
+    return this.arrange(() => void (this.tokenRefused = false));
+  }
+
+  // The kept session reads once more, and the read after it fails: the owner of the progress then
+  // answers the anonymous owner (#619).
+  givenTheSessionReadFailsAfterOneMoreRead(): this {
+    return this.arrange(() => this.secrets.refuseReadAfter(1));
   }
 
   givenTheSavedGamesCannotBeRead(): this {
@@ -319,6 +334,18 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.act(() => this.endSavedGame().execute({}));
   }
 
+  // A new game starts through `StartNewGame`, which ends the saved game that it replaces.
+  // A new game of a level that the game does not hold: `StartGame` answers `level-not-found`.
+  whenANewGameOfAMissingLevelStarts(): Promise<this> {
+    return this.act(() =>
+      this.startNewGame().execute({ levelId: LevelMother.id('missing') }),
+    ) as Promise<this>;
+  }
+
+  whenANewGameStarts(): Promise<this> {
+    return this.act(async () => this.keep((await this.startNewGame().execute({})) as Answer));
+  }
+
   // The new game moves while the disk holds the progress write of the left game.
   async whenAMoveIsPlayedWhileTheLeftScoreIsSavedSlowly(): Promise<this> {
     await this.arranged();
@@ -390,6 +417,31 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
       if (this.scoreOnTheScreen() > 0) return this;
     }
     throw new RangeError('No slide of the screen scored.');
+  }
+
+  // A slide of the screen waits for the disk to write its record, and a redo that finds no move
+  // answers with its error first (#619). The write ends, and the slide answers last.
+  async whenARedoFindsNothingWhileTheWriteOfASlideIsSlow(): Promise<this> {
+    await this.arranged();
+    const { presenter } = this.opened();
+    const held = this.store.holdNextWriteOf('saved-game:');
+    let writing = false;
+    void held.reached.then(() => (writing = true));
+    let slide: Promise<void> | undefined;
+    for (const toward of ['east', 'north-east', 'north-west', 'west', 'south-west', 'south-east']) {
+      const call = presenter.onMove({ toward } as never);
+      await settle();
+      if (writing) {
+        slide = call;
+        break;
+      }
+      await call;
+    }
+    if (slide === undefined) throw new RangeError('The screen accepts no slide.');
+    await presenter.onRedo();
+    await this.release(held);
+    await slide;
+    return this;
   }
 
   async whenThePlayerSignsIn(): Promise<this> {
@@ -495,6 +547,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.thenTheSavedPendingScoreIs(this.secondLastScore!);
   }
 
+  thenTheScoreShownIs(score: number): this {
+    expect(this.scoreShown()).toBe(score);
+    return this;
+  }
+
   thenTheCallsEndedInTheOrder(...names: string[]): this {
     expect(this.settledInOrder).toEqual(names);
     return this;
@@ -579,6 +636,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
+  // The game screen shows the text of the failure `key` as its error.
+  thenTheScreenShowsTheError(key: 'play.error.nothing-to-redo'): this {
+    expect(this.opened().presenter.viewModel().error).toBe(textCatalog.es[key]);
+    return this;
+  }
+
   thenAPendingSyncIsHandedBack(): this {
     expect((this.value() as EndedSavedGame).sync).toBeDefined();
     return this;
@@ -592,11 +655,15 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   // The high score of each sync request that the backend received, in the order of arrival.
   // A request with no high score gives `undefined`.
   thenTheSentHighScoresAre(...scores: (number | undefined)[]): this {
-    const sent = requestsBesideLevels(this.backend)
+    expect(this.sentHighScores()).toEqual(scores);
+    return this;
+  }
+
+  // The high score of each sync request that the backend received, in the order of arrival.
+  protected sentHighScores(): (number | undefined)[] {
+    return requestsBesideLevels(this.backend)
       .filter(({ url }) => url === '/v1/progress')
       .map(({ body }) => (JSON.parse(body) as { score?: number }).score);
-    expect(sent).toEqual(scores);
-    return this;
   }
 
   // --- Parts
@@ -624,6 +691,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   protected opened(): GameSession {
     if (this.screen === undefined) throw new RangeError('No game screen is open.');
     return this.screen;
+  }
+
+  protected startNewGame(): NonNullable<Game['startNewGame']> {
+    const { startNewGame } = this.game();
+    if (startNewGame === undefined) throw new RangeError('The game has no saved game.');
+    return startNewGame;
   }
 
   protected endSavedGame(): NonNullable<Game['endSavedGame']> {

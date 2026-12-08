@@ -48,7 +48,9 @@ export class MergeStateMapper<TCoord> implements StateMapper<
   // The animation of a slide (#293): the tiles slide to their new spaces, as the `TilesSlid` event
   // gives them. Then the new tile of the `TileAdded` event pops in while the merged tiles bump,
   // as in the prototype: the pop holds no step, so it comes before the bump. It reads each event
-  // with `deliverTo()`, so no code compares two boards. Another event gives no step.
+  // with `deliverTo()`, so no code compares two boards. Another event gives no step. The bump of
+  // the merged tiles plays `tile-merged` when the slide ends (#699): one sound for the slide, also
+  // for a slide with several merges.
   animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
     const steps: AnimationStep<TCoord>[] = [];
     const merged: TCoord[] = [];
@@ -61,7 +63,7 @@ export class MergeStateMapper<TCoord> implements StateMapper<
         steps.push({ kind: 'pop', spaces: [addedAt<TCoord>(event)] });
       }
     }
-    if (merged.length > 0) steps.push({ kind: 'bump', spaces: merged });
+    if (merged.length > 0) steps.push({ kind: 'bump', spaces: merged, cue: 'tile-merged' });
     return steps;
   }
 }

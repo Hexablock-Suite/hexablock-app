@@ -28,7 +28,6 @@ const SORT_LEVELS = [
   [TopologyId.triangle, 'sort-triangle-01', 1],
 ] as const;
 
-const SORT_IDS = LevelFileMother.bundledSortIds();
 const SEEDED = LevelFileMother.seededSort('sort-90');
 
 describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
@@ -56,7 +55,7 @@ describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
     'should_answer_the_same_state_when_a_fit_or_sort_level_is_continued_after_a_restart',
     async (figure, levelId, ahead) => {
       const api = new SavedLevelTestingApi(GameIdMother.sort(), figure)
-        .givenTheWonLevels(...SORT_IDS)
+        .givenTheBundledSortLevelsAreWon()
         .givenTheBackendLevels(SEEDED);
       await api.whenTheLevelStarts(levelId);
       await api.whenAMoveIsPlayed();
@@ -103,9 +102,7 @@ describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
       goals: 2,
       stacks: [Array<string>(10).fill('red'), ['green'], ['blue'], ['green']],
     });
-    const api = sort()
-      .givenTheWonLevels(...SORT_IDS)
-      .givenTheBackendLevels(level);
+    const api = sort().givenTheBundledSortLevelsAreWon().givenTheBackendLevels(level);
     await api.whenTheLevelStarts('sort-90');
     await api.whenAMoveCountsForAnAchievement();
 
@@ -150,9 +147,7 @@ describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
     // The region of the radius 1 has 7 cells, and the saved copy has 19.
     api.thenItSucceeds().thenTheFreeSpacesShownAre(7);
 
-    const gone = sort()
-      .givenTheWonLevels(...SORT_IDS)
-      .givenTheBackendLevels(BACKEND_ONLY);
+    const gone = sort().givenTheBundledSortLevelsAreWon().givenTheBackendLevels(BACKEND_ONLY);
     await gone.whenTheLevelStarts('sort-90');
     await gone.whenAMoveIsPlayed();
     await gone.whenTheGameIsNotedAndPlayedAhead(1);
@@ -163,7 +158,7 @@ describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
     await gone.whenTheMovesPlayedAheadArePlayed();
     gone.thenTheMovesAnswerAsTheyDidWithNoRestart();
     await gone.whenTheLevelStarts('sort-90');
-    gone.thenItFailsWith('start-failed');
+    gone.thenItFailsWith('level-not-found');
   });
 });
 
@@ -330,6 +325,25 @@ describe('one saved level for each owner, game and figure (SAV-14)', () => {
     api.thenASavedGameIsFound(false);
   });
 
+  it('should_keep_the_record_of_another_level_when_a_level_is_started_again', async () => {
+    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
+    await api.whenTheRecordIsNoted();
+    await api.whenTheAppRestarts();
+
+    await api.whenTheLevelStartsOverTheSavedGame('fit-02');
+
+    api.thenItSucceeds().thenTheRecordIsAsNoted();
+  });
+
+  it('should_remove_the_record_of_the_level_when_the_same_level_is_started_again', async () => {
+    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
+    await api.whenTheAppRestarts();
+
+    await api.whenTheLevelStartsOverTheSavedGame('fit-01');
+
+    api.thenItSucceeds().thenNoRecordIsSaved();
+  });
+
   it('should_remove_the_saved_level_at_once_when_the_player_chooses_a_new_game', async () => {
     const api = fit().givenALevelInProgress('fit-01');
     await api.whenTheAppRestarts();
@@ -358,7 +372,7 @@ describe('the end of a saved level', () => {
     async (_end, stacks) => {
       const level = LevelFileMother.fixedSort({ levelId: 'sort-90', stacks });
       const api = sort()
-        .givenTheWonLevels(...SORT_IDS)
+        .givenTheBundledSortLevelsAreWon()
         .givenTheBackendLevels(level)
         .givenALevelInProgress('sort-01');
       await api.whenTheRecordIsNoted();
@@ -373,9 +387,7 @@ describe('the end of a saved level', () => {
 
   it('should_remove_the_saved_game_when_the_level_that_wrote_it_is_lost', async () => {
     const level = LevelFileMother.fixedSort({ levelId: 'sort-90', stacks: [['red'], ['green']] });
-    const api = sort()
-      .givenTheWonLevels(...SORT_IDS)
-      .givenTheBackendLevels(level);
+    const api = sort().givenTheBundledSortLevelsAreWon().givenTheBackendLevels(level);
     await api.whenTheLevelStarts('sort-90');
     await api.whenAMoveIsPlayed();
     api.thenTheSavedLevelIs('sort-90');

@@ -6,8 +6,6 @@ const contractTests = '<rootDir>/test/contract/';
 const appProject = (displayName, roots) => ({
   displayName,
   preset: 'jest-expo',
-  // Jest runs the setup files of the preset first, then this one.
-  setupFiles: ['<rootDir>/jest.setup.js'],
   roots,
 });
 

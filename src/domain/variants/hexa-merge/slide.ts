@@ -4,8 +4,8 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 // The way a slide goes along the line that `Board.line()` gives: toward its last
 // coordinate (`forward`) or toward its first coordinate (`backward`).
 // It is a value object with a closed set of two instances (classes.md decision 45, issue #207).
-// Each sense has one shared instance, which is frozen. So `equals()` compares two senses
-// by identity, and no code compares a text to know a sense.
+// Each sense has one shared instance, which is frozen. `equals()` compares two senses
+// by name, so it holds without the one instance. No code compares a text to know a sense.
 // A sense orders a line from its leading edge with `fromLeadingEdge()`.
 // The name is private (issue #237). `deliverTo()` gives it to a receiver.
 export class SlideSense {
@@ -26,9 +26,9 @@ export class SlideSense {
     Object.freeze(this);
   }
 
-  // Two senses are equal when they are the same instance.
+  // Two senses are equal when they hold the same name.
   equals(other: SlideSense): boolean {
-    return this === other;
+    return this.name === other.name;
   }
 
   // The cells of `line` in the order of this sense: the leading edge comes first.

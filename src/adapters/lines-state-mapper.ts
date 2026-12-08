@@ -68,11 +68,16 @@ export class LinesStateMapper<TCoord> implements StateMapper<
   // The animation of a placement (#293): the placed piece snaps into the spaces of its
   // `PiecePlaced` event, then the cells of its `LinesCleared` event go in a wave, in the order
   // in which the rules found the lines. It reads each event with `deliverTo()`, so no code
-  // compares two boards. Another event gives no step.
+  // compares two boards. Another event gives no step. The snap plays `place` and the wave plays
+  // `lines-cleared` when it starts (#699).
   animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
     return events.flatMap((event): AnimationStep<TCoord>[] => {
-      if (event instanceof PiecePlaced) return [{ kind: 'snap', spaces: placedSpaces(event) }];
-      if (event instanceof LinesCleared) return [{ kind: 'wave', spaces: clearedCells(event) }];
+      if (event instanceof PiecePlaced) {
+        return [{ kind: 'snap', spaces: placedSpaces(event), cue: 'place' }];
+      }
+      if (event instanceof LinesCleared) {
+        return [{ kind: 'wave', spaces: clearedCells(event), cue: 'lines-cleared' }];
+      }
       return [];
     });
   }

@@ -121,8 +121,8 @@ const altered = (change: (record: RecordData) => Partial<RecordData>) => (record
 // Each kind of record that cannot be continued, and whether it still holds its pending score.
 const BAD_RECORDS: readonly (readonly [string, (record: RecordData) => string, boolean])[] = [
   ['a text that is not JSON', () => 'not json', false],
-  ['an older version', altered(() => ({ version: 2 })), true],
-  ['an unknown version', altered(() => ({ version: 4 })), true],
+  ['an older version', altered((r) => ({ version: r.version - 1 })), true],
+  ['an unknown version', altered((r) => ({ version: r.version + 1 })), true],
   ['a move that names no way', altered((r) => ({ actions: [...r.actions, { move: 'up' }] })), true],
   ['a refused action', altered((r) => ({ actions: [...r.actions, 'undo', 'undo'] })), true],
   ['another score', altered((r) => ({ score: r.score + 1 })), true],
@@ -148,6 +148,25 @@ describe('a saved game that cannot be continued (SAV-11)', () => {
       api.thenItSucceeds().thenTheScoreShownIs(0);
       await api.whenTheLeftGameIsEnded();
       api.thenItSucceeds().thenTheStoredHighScoreIs(keepsTheScore ? pending : STORED);
+    },
+  );
+
+  it.each(BAD_RECORDS)(
+    'should_start_a_new_game_when_the_saved_game_cannot_be_continued',
+    async (_kind, alter, keepsTheScore) => {
+      const api = merge().givenAStoredHighScore(STORED).givenAGameInProgress();
+      await api.whenAMoveIsPlayed();
+      const pending = api.scoreShown();
+      await api.whenTheAppRestarts();
+      await api.whenTheRecordIsAltered(alter);
+
+      await api.whenTheSavedGameIsContinuedOrANewGameStarts();
+
+      api
+        .thenItSucceeds()
+        .thenTheScoreShownIs(0)
+        .thenTheLogKeepsTheFailureOf('ContinueSavedGame')
+        .thenTheStoredHighScoreIs(keepsTheScore ? pending : STORED);
     },
   );
 
@@ -211,6 +230,77 @@ describe('a saved game that cannot be read (SAV-15)', () => {
   });
 });
 
+describe('OpenGame and ContinueOrStartGame over a saved game that cannot be read (SAV-15)', () => {
+  it('should_start_no_game_and_keep_the_record_when_the_search_for_the_saved_game_fails', async () => {
+    const api = merge().givenAGameInProgress();
+    await api.whenAMoveIsPlayed();
+    const record = api.recordText();
+    await api.whenTheNextReadOfTheSavedGameFails();
+
+    await api.whenTheGameIsOpened();
+
+    api
+      .thenItFailsWith('read-failed')
+      .thenTheLogKeepsTheFailureOf('FindSavedGame', 'read-failed')
+      .thenTheSavedGameTextIs(record);
+  });
+
+  it('should_start_no_game_and_keep_the_record_when_the_read_of_the_game_to_continue_fails', async () => {
+    const api = merge().givenAGameInProgress();
+    await api.whenAMoveIsPlayed();
+    const record = api.recordText();
+    await api.whenTheNextReadOfTheSavedGameFails();
+
+    await api.whenTheSavedGameIsContinuedOrANewGameStarts();
+
+    api
+      .thenItFailsWith('read-failed')
+      .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed')
+      .thenTheSavedGameTextIs(record);
+  });
+});
+
+describe('OpenGame opens a game (SAV-09, SAV-11)', () => {
+  it('should_start_a_new_game_when_no_saved_game_waits', async () => {
+    const api = merge();
+
+    await api.whenTheGameIsOpened();
+
+    api.thenItSucceeds().thenTheOpeningWaitsForTheAnswerOfThePlayer(false).thenTheScoreShownIs(0);
+  });
+
+  it('should_start_nothing_and_change_nothing_when_a_saved_game_waits', async () => {
+    const api = merge().givenAGameInProgress();
+    await api.whenAMoveIsPlayed();
+    const record = api.recordText();
+    await api.whenTheAppRestarts();
+
+    await api.whenTheGameIsOpened();
+
+    api
+      .thenItSucceeds()
+      .thenTheOpeningWaitsForTheAnswerOfThePlayer(true)
+      .thenTheSavedGameTextIs(record);
+  });
+
+  it('should_start_a_new_game_when_the_saved_game_that_is_found_cannot_be_continued', async () => {
+    const api = merge().givenAStoredHighScore(STORED).givenAGameInProgress();
+    await api.whenAMoveIsPlayed();
+    const pending = api.scoreShown();
+    await api.whenTheAppRestarts();
+    await api.whenTheRecordIsAltered((record) => JSON.stringify({ ...record, version: 99 }));
+
+    await api.whenTheGameIsOpened();
+
+    api
+      .thenItSucceeds()
+      .thenTheOpeningWaitsForTheAnswerOfThePlayer(false)
+      .thenTheScoreShownIs(0)
+      .thenTheLogKeepsTheFailureOf('FindSavedGame')
+      .thenTheStoredHighScoreIs(pending);
+  });
+});
+
 describe('the question of the game screen', () => {
   it('should_play_nothing_when_a_move_arrives_while_the_question_is_open', async () => {
     const api = merge().givenAGameInProgress();
@@ -267,8 +357,8 @@ describe('EndSavedGame and a new game over a saved one', () => {
 });
 
 // One saved record of each variant that can be continued. A change of a rule or of a draw makes
-// an old record replay to another board: then raise the version of the record and write the
-// fixture again.
+// an old record replay to another board: then raise the version of the move codec of that variant
+// and write its fixture again. The other fixtures stay as they are (#705).
 describe('the fixture record of each variant', () => {
   it.each([
     [GameIdMother.lines(), linesFixture as SavedGameFixture],

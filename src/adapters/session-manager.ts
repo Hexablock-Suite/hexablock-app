@@ -40,12 +40,13 @@ interface Kept {
 // `DeviceSecretStore`, holds the storage package. The composition root builds one manager
 // and gives it to `Register`, `Login`, `LoadAccount`, `SignOut`, `SyncProgress` and
 // `LocalProgressRepository` (single scope, decision 18). `clear()` forgets the token when the
-// backend refuses it (#46). It keeps the user id as the owner of the local progress (classes.md
+// backend refuses it and the record still holds that session (#46, #479). It keeps the user id as the owner of the local progress (classes.md
 // decision 66), so the player keeps the levels of the account. `write()` of another session changes
 // the owner, and `signOut()` forgets the session and the owner (#462).
 // A kept text that is not JSON throws a `SyntaxError` with a fixed message. The message of
 // `JSON.parse` can quote the text, and so the token, so the manager does not pass it on.
 // `write()`, `clear()` and `signOut()` change the record in turn, so two of them never overlap.
+// `clear()` compares and forgets inside one turn, so no window stays between its read and its write.
 // A kept session of another version or of the wrong shape throws a `RangeError`, and so does a
 // blank token, user id or username. A session kept by #45 (version 1) or #46 (version 2) still
 // reads, with no username.
@@ -75,10 +76,11 @@ export class SessionManager implements SessionStore {
     await this.inTurn(() => this.secrets.set(KEY, JSON.stringify(saved)));
   }
 
-  // Forgets the token and keeps the owner (#46). `SessionAspect` calls it when the backend refuses
-  // the token. A kept text that the manager cannot read holds no owner, so the manager forgets it.
-  clear(): Promise<void> {
-    return this.inTurn(() => this.forgetToken());
+  // Forgets the token and keeps the owner (#46), only when the record still holds `refused` (#479).
+  // `SessionAspect` calls it when the backend refuses the token. A record with no token, with
+  // another session or with a text that the manager cannot read stays as it is.
+  clear(refused: Session): Promise<void> {
+    return this.inTurn(() => this.forgetToken(refused));
   }
 
   // Forgets the whole record, so the device has no session and no owner (#462, OWN-03).
@@ -94,17 +96,10 @@ export class SessionManager implements SessionStore {
     return run;
   }
 
-  private async forgetToken(): Promise<void> {
-    const text = await this.secrets.get(KEY);
-    if (text === undefined) return;
-    let owner: string;
-    try {
-      owner = keptOf(parsed(text)).owner;
-    } catch {
-      await this.secrets.remove(KEY);
-      return;
-    }
-    const saved: SavedSession = { version: VERSION, userId: owner };
+  private async forgetToken(refused: Session): Promise<void> {
+    const kept = await this.kept().catch(() => undefined);
+    if (kept?.session === undefined || !kept.session.equals(refused)) return;
+    const saved: SavedSession = { version: VERSION, userId: kept.owner };
     await this.secrets.set(KEY, JSON.stringify(saved));
   }
 

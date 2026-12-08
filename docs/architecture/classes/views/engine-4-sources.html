@@ -64,7 +64,7 @@
       <h1>Piece sources, scoring and progress: Strategy and Decorator</h1>
 
       <svg
-        viewBox="0 0 1040 1569"
+        viewBox="0 0 1040 1585"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="sources-title sources-desc"
@@ -99,7 +99,8 @@
           no stars. ProgressRecord tells with hasTime() whether it holds the time of its play, so a
           GameProgress keeps only the timed level results in withTimedResultsOnly() (SYN-05).
           ProgressRecord gives the stars of its level with starsOf(), the score of its play with
-          scoreOfPlay() and its value objects to a repository of the edge with deliverTo().
+          scoreOfPlay() and its value objects to a repository of the edge with deliverTo(). A
+          footnote says why one IProgressModel contract serves both models (issue 635).
         </desc>
         <defs>
           <marker
@@ -2121,18 +2122,29 @@
           IStarThreshold‹TPlay› that a play meets, for Fit and for Sort (#424).
         </text>
 
+        <text
+          x="24"
+          y="1484"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          One IProgressModel serves both models: the engine and SaveProgress name no kind of result,
+          and a result that fits no model fails as save-failed (decision 31, #635).
+        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1488"
+          y1="1504"
           x2="1016"
-          y2="1488"
+          y2="1504"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1506"
+          y="1522"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2143,9 +2155,9 @@
 
         <line
           x1="24"
-          y1="1524"
+          y1="1540"
           x2="52"
-          y2="1524"
+          y2="1540"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -2153,7 +2165,7 @@
         />
         <text
           x="60"
-          y="1528"
+          y="1544"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2162,16 +2174,16 @@
         </text>
         <line
           x1="144"
-          y1="1524"
+          y1="1540"
           x2="172"
-          y2="1524"
+          y2="1540"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#sources-open)"
         />
         <text
           x="180"
-          y="1528"
+          y="1544"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2180,16 +2192,16 @@
         </text>
         <line
           x1="424"
-          y1="1524"
+          y1="1540"
           x2="452"
-          y2="1524"
+          y2="1540"
           stroke="#17212a"
           stroke-width="1"
           marker-start="url(#sources-diamond-hollow)"
         />
         <text
           x="460"
-          y="1528"
+          y="1544"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2198,7 +2210,7 @@
         </text>
         <rect
           x="704"
-          y="1518"
+          y="1534"
           width="28"
           height="12"
           rx="2"
@@ -2209,7 +2221,7 @@
         />
         <text
           x="740"
-          y="1528"
+          y="1544"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2218,7 +2230,7 @@
         </text>
         <rect
           x="24"
-          y="1544"
+          y="1560"
           width="28"
           height="12"
           rx="2"
@@ -2228,7 +2240,7 @@
         />
         <text
           x="60"
-          y="1553"
+          y="1569"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2237,7 +2249,7 @@
         </text>
         <rect
           x="184"
-          y="1544"
+          y="1560"
           width="28"
           height="12"
           rx="2"
@@ -2248,7 +2260,7 @@
         />
         <text
           x="220"
-          y="1553"
+          y="1569"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2257,7 +2269,7 @@
         </text>
         <rect
           x="424"
-          y="1544"
+          y="1560"
           width="28"
           height="12"
           rx="2"
@@ -2268,7 +2280,7 @@
         />
         <text
           x="460"
-          y="1553"
+          y="1569"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2277,7 +2289,7 @@
         </text>
         <rect
           x="600"
-          y="1544"
+          y="1560"
           width="28"
           height="12"
           rx="2"
@@ -2287,18 +2299,18 @@
         />
         <text
           x="636"
-          y="1553"
+          y="1569"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Teal · focal class
         </text>
-        <line x1="776" y1="1550" x2="792" y2="1550" stroke="#17212a" stroke-width="1" />
-        <circle cx="797" cy="1550" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="776" y1="1566" x2="792" y2="1566" stroke="#17212a" stroke-width="1" />
+        <circle cx="797" cy="1566" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="812"
-          y="1553"
+          y="1569"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"

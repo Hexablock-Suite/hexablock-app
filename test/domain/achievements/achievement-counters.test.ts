@@ -43,6 +43,46 @@ describe('AchievementCounters', () => {
     expect(counters.totalReaches(count(4))).toBe(false);
   });
 
+  // ACH-11 (issue #467): the merge of the anonymous counters into the counters of an account.
+  it.each([
+    { mine: [5, 2], other: [7, 4], merged: [7, 6] },
+    { mine: [5, 2], other: [3, 4], merged: [5, 6] },
+  ])(
+    'should_keep_the_higher_best_and_add_the_totals_when_counters_of_one_game_merge',
+    ({ mine, other, merged }) => {
+      const counters = AchievementCounters.start(LINES);
+      counters.recordBest(count(mine[0]));
+      counters.addToTotal(count(mine[1]));
+      const anonymous = AchievementCounters.start(LINES);
+      anonymous.recordBest(count(other[0]));
+      anonymous.addToTotal(count(other[1]));
+
+      counters.mergeWith(anonymous);
+
+      expect(countersContentOf(counters)).toEqual({
+        gameId: LINES,
+        best: merged[0],
+        total: merged[1],
+      });
+      expect(countersContentOf(anonymous)).toEqual({
+        gameId: LINES,
+        best: other[0],
+        total: other[1],
+      });
+    },
+  );
+
+  it('should_refuse_the_merge_when_the_counters_belong_to_another_game', () => {
+    const counters = AchievementCounters.start(LINES);
+    const other = AchievementCounters.start(GameId.of('hexa-merge'));
+    other.addToTotal(count(4));
+
+    expect(() => counters.mergeWith(other)).toThrow(
+      new RangeError('Counters merge only counters of their own game.'),
+    );
+    expect(countersContentOf(counters)).toEqual({ gameId: LINES, best: 0, total: 0 });
+  });
+
   it('should_be_equal_when_two_counters_belong_to_one_game', () => {
     const first = AchievementCounters.start(LINES);
     first.recordBest(count(3));

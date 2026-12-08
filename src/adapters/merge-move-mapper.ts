@@ -4,7 +4,7 @@ import type { Compass, SlideWay } from './merge-slide-ways';
 import type { MoveMapper } from './move-mapper';
 
 // The intent of the Merge controls: the compass name of the way that the player chose
-// with a slide button, a swipe or a key.
+// with a swipe, a key or an accessibility action of the board.
 export interface MergeIntent {
   readonly toward: Compass;
 }

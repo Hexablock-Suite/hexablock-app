@@ -12,6 +12,7 @@ import {
   isPrivate,
   nameOf,
 } from './domain-source';
+import { storedValueReaders, type StoredReaderEntry } from './stored-value-readers';
 
 // Rule R-domain-private-fields (issue #231): every attribute of a class of `src/domain/` is private,
 // and no class has a getter (class of 2026-11-09, design decisions of 2026-11-12 and 2026-11-15).
@@ -29,6 +30,10 @@ import {
 // `src/application/`: a public `readonly` field counts as a getter there too. It reads no interface
 // there, because an interface of a request or an answer is a plain record. A class of
 // `publicFieldClasses` keeps its public fields, and each entry gives its reason.
+// Since issue #716 the gate also fails on a stored-value reader: a method of `src/domain/` that
+// is not private and has only `return this.<field>;` as its body. A reader may exist only in the
+// photo of a state and in the answer of a use case, and `stored-value-readers.ts` lists the
+// readers that exist today, each with its reason. A reader that has no entry there fails.
 
 type Rule = 'field' | 'get';
 type FieldBreak = { rule: Rule; where: string };
@@ -116,6 +121,51 @@ function applicationBreaksIn(files: Record<string, string>): FieldBreak[] {
 function unlisted(breaks: FieldBreak[]): FieldBreak[] {
   const owners = new Set(publicFieldClasses.map((entry) => entry.owner));
   return breaks.filter((found) => !owners.has(ownerOf(found)));
+}
+
+// Removes the parentheses and the casts around an expression, such as `(this.items as Items)!`.
+function unwrapped(expression: ts.Expression): ts.Expression {
+  return ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isNonNullExpression(expression) ||
+    ts.isSatisfiesExpression(expression)
+    ? unwrapped(expression.expression)
+    : expression;
+}
+
+// A method whose body is only `return this.<field>;`.
+function returnsStoredField(method: ts.MethodDeclaration): boolean {
+  const [only, ...rest] = method.body?.statements ?? [];
+  if (only === undefined || rest.length > 0 || !ts.isReturnStatement(only)) return false;
+  const value = only.expression === undefined ? undefined : unwrapped(only.expression);
+  return (
+    value !== undefined &&
+    ts.isPropertyAccessExpression(value) &&
+    value.expression.kind === ts.SyntaxKind.ThisKeyword
+  );
+}
+
+// The place of a stored-value reader of an exported class, as `Class.method`.
+// A reader is a method that is not private and has only `return this.<field>;` as its body.
+// The return may sit in parentheses or carry a cast, such as `return (this.items as Items);`.
+function storedReadersIn(files: Record<string, string>): string[] {
+  const readers = Object.entries(files).flatMap(([file, text]) =>
+    exportedTypes(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true))
+      .filter(ts.isClassDeclaration)
+      .flatMap((type) =>
+        type.members
+          .filter(ts.isMethodDeclaration)
+          .filter((method) => !isPrivate(method) && returnsStoredField(method))
+          .map((method) => `${type.name?.text ?? 'default'}.${nameOf(method)}`),
+      ),
+  );
+  return [...new Set(readers)];
+}
+
+// The readers of a scan that the list does not name.
+function unlistedReaders(readers: string[], list: readonly StoredReaderEntry[]): string[] {
+  const named = new Set(list.map((entry) => entry.where));
+  return readers.filter((where) => !named.has(where));
 }
 
 // The scan of `src/domain/` and `src/application/` is the same for every test, so it runs once.
@@ -244,6 +294,104 @@ describe('private fields of the domain and the application', () => {
     expect(unexcused(fieldBreaksIn(opened), fieldBaseline)).toEqual([
       { rule: 'field', where: 'Opened.streak' },
     ]);
+  });
+
+  it('should_fail_when_a_domain_method_returns_a_stored_field_and_is_not_in_the_list', () => {
+    const source = [
+      'export class Ledger {',
+      '  private total: Score;',
+      '  private readonly items: Items;',
+      '  leadsTo(): Outcome {',
+      '    return this.outcome;',
+      '  }',
+      '  itemsOf(): Items {',
+      '    return (this.items as Items);',
+      '  }',
+      '  hiddenCode(): Code {',
+      '    return this.#code;',
+      '  }',
+      '  protected scoreSoFar(): Score {',
+      '    return this.total;',
+      '  }',
+      '}',
+    ].join('\n');
+
+    expect(unlistedReaders(storedReadersIn(fixture(source)), storedValueReaders)).toEqual([
+      'Ledger.leadsTo',
+      'Ledger.itemsOf',
+      'Ledger.hiddenCode',
+      'Ledger.scoreSoFar',
+    ]);
+  });
+
+  it('should_pass_when_a_domain_method_does_more_than_return_a_stored_field', () => {
+    const source = [
+      'export class Ledger {',
+      '  private total: Score;',
+      '  private static kept: Score;',
+      '  private hidden(): Score {',
+      '    return this.total;',
+      '  }',
+      '  doubled(): Score {',
+      '    return this.total.plus(this.total);',
+      '  }',
+      '  part(): Score {',
+      '    return this.total.part;',
+      '  }',
+      '  remember(): Score {',
+      '    this.touched = true;',
+      '    return this.total;',
+      '  }',
+      '  fresh(): Score {',
+      '    return Ledger.kept;',
+      '  }',
+      '  noReturn(): void {',
+      '    this.total;',
+      '  }',
+      '  bare(): void {',
+      '    return;',
+      '  }',
+      '}',
+      'export interface LedgerPhoto {',
+      '  scoreSoFar(): Score;',
+      '}',
+      'class Hidden {',
+      '  leadsTo(): Outcome {',
+      '    return this.outcome;',
+      '  }',
+      '}',
+    ].join('\n');
+
+    expect(storedReadersIn(fixture(source))).toEqual([]);
+  });
+
+  it('should_pass_when_a_stored_reader_has_an_entry_in_the_list', () => {
+    const source = [
+      'export class Resolution {',
+      '  leadsTo(): Outcome {',
+      '    return this.outcome;',
+      '  }',
+      '}',
+    ].join('\n');
+
+    expect(storedReadersIn(fixture(source))).toEqual(['Resolution.leadsTo']);
+    expect(unlistedReaders(storedReadersIn(fixture(source)), storedValueReaders)).toEqual([]);
+  });
+
+  it('should_list_every_stored_reader_of_the_domain_when_the_list_is_read', () => {
+    expect(unlistedReaders(storedReadersIn(domainSources()), storedValueReaders)).toEqual([]);
+  });
+
+  it('should_keep_no_entry_that_the_code_lacks_when_the_stored_reader_list_is_read', () => {
+    const inCode = new Set(storedReadersIn(domainSources()));
+    const names = storedValueReaders.map((entry) => entry.where);
+
+    expect(storedValueReaders.filter((entry) => !inCode.has(entry.where))).toEqual([]);
+    expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
+    expect(storedValueReaders.filter((entry) => entry.reason.trim() === '')).toEqual([]);
+    expect(
+      storedValueReaders.filter((entry) => !['photo', 'answer', 'other'].includes(entry.place)),
+    ).toEqual([]);
   });
 
   it('should_list_every_break_of_the_domain_and_the_application_when_the_baseline_is_read', () => {

@@ -1,9 +1,11 @@
 import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { GestureDetector, PointerType, usePanGesture } from 'react-native-gesture-handler';
 
 import type { ScreenPoint } from '../../adapters/board/board-layout';
+import type { MovePreview } from '../../adapters/game-presenter';
 import type { BoardPreview, BoardTarget, MeasuredBoard } from '../board/board-view';
+import { useReducedMotion } from '../reduced-motion';
 import { ScreenServicesContext } from './screen-services';
 
 // A drag starts after the pointer moves this length, so a shorter move stays a press (#291,
@@ -105,21 +107,23 @@ interface Spot<TCoord> {
   readonly place: Promise<TCoord | undefined>;
 }
 
-// The answer of the rules about the places of a spot, in their order (#291).
+// The answer of the rules about the places of a spot (#291, #715). The rules choose the place in
+// one call: the screen only reads the position that they give. It asks nothing for a point off the
+// board.
 async function placeOf<TCoord>(
   places: readonly TCoord[],
-  ask: (at: TCoord) => Promise<boolean | undefined>,
+  ask: (places: readonly TCoord[]) => Promise<MovePreview | undefined>,
 ): Promise<{
   readonly place: TCoord | undefined;
   readonly shown?: TCoord;
   readonly fits: boolean;
 }> {
-  for (const at of places) {
-    const fits = await ask(at);
-    if (fits === undefined) return { place: at, fits: false };
-    if (fits) return { place: at, shown: at, fits: true };
-  }
-  return { place: undefined, shown: places[0], fits: false };
+  if (places.length === 0) return { place: undefined, fits: false };
+  const answer = await ask(places);
+  if (answer === undefined) return { place: places[0], fits: false };
+  if (answer.accepted === undefined) return { place: undefined, shown: places[0], fits: false };
+  const at = places[answer.accepted];
+  return { place: at, shown: at, fits: true };
 }
 
 // True when two lists name the same spaces in the same order.
@@ -136,12 +140,13 @@ function samePlaces<TCoord>(one: readonly TCoord[], other: readonly TCoord[]): b
 // One drag at a time: while a finger drags a part, a second finger takes no part, and its moves
 // and its release change nothing. So the copy never jumps between two fingers.
 // The drag measures the board once, when it starts. When the spaces near the point of the copy
-// change, and only then, it asks `ask` whether the game would accept the intent of the part on
-// them. The board shows the spaces of the part in green on the first place that the rules accept,
-// or in red on the first guess when they accept none. On hexagons and squares the first guess is
-// the space under the anchor of the part. On triangles a space that points the other way cannot
-// take the anchor, so the drag tries the neighbors of that space that can (`placesNear()`). So the
-// place of a release is the place of the preview, and the move plays where the preview shows it.
+// change, and only then, it asks `ask` which of the intents of the part on them the game would
+// accept first, with one call for all of them. The board shows the spaces of the part in green on
+// the place that the rules chose, or in red on the first guess when they accept none. On hexagons
+// and squares the first guess is the space under the anchor of the part. On triangles a space that
+// points the other way cannot take the anchor, so the drag offers the neighbors of that space that
+// can (`placesNear()`), and the rules choose the first that they accept (`PreviewMove`, #715). So
+// the place of a release is the place of the preview, and the move plays where the preview shows it.
 // A release plays the intent through `play` on the green place, and nothing on a red place or off
 // the board. When the screen cannot tell (`ask` answers `undefined`), a release plays the first
 // place, and the rules decide, as with no preview. Since #294 a release on a red place plays the
@@ -150,7 +155,7 @@ function samePlaces<TCoord>(one: readonly TCoord[], other: readonly TCoord[]): b
 export function usePieceDrag<TCoord, TIntent>(
   version: unknown,
   play: (intent: TIntent) => void,
-  ask: (intent: TIntent) => Promise<boolean | undefined>,
+  ask: (intents: readonly TIntent[]) => Promise<MovePreview | undefined>,
 ) {
   const services = useContext(ScreenServicesContext);
   const target = useRef<BoardTarget<TCoord>>(null);
@@ -178,7 +183,9 @@ export function usePieceDrag<TCoord, TIntent>(
     if (drag.spot !== undefined && samePlaces(drag.spot.places, places)) return drag.spot;
     const shown = ++turn.current;
     if (places.length === 0) setPreview(undefined);
-    const place = placeOf(places, (space) => ask(part.intentAt(space))).then((answer) => {
+    const place = placeOf(places, (spaces) =>
+      ask(spaces.map((space) => part.intentAt(space))),
+    ).then((answer) => {
       // An answer that came after a newer question, or after the release, paints nothing.
       if (held.current !== drag || shown !== turn.current) return answer.place;
       // With no answer of the rules, the board shows no color, not the color of the last space.
@@ -317,21 +324,3 @@ const styles = StyleSheet.create({
     opacity: 0,
   },
 });
-
-// Whether the reduced motion of the system is on. It reads React Native, not Reanimated, so the
-// controls of the composition root load no animation library.
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((on) => {
-      if (live) setReduced(on);
-    });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
-    return () => {
-      live = false;
-      subscription.remove();
-    };
-  }, []);
-  return reduced;
-}

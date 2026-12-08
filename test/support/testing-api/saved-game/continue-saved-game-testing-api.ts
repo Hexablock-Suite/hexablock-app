@@ -1,8 +1,8 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import { textCatalog } from '../../../../src/adapters/texts/text-catalog';
-import { FailureCode, type Result } from '../../../../src/application/result';
-import type { LevelId } from '../../../../src/domain/progress/level-id';
+import { FailureCode, Result } from '../../../../src/application/result';
 import { delivered } from '../../engine/value-receiver';
+import { LevelMother } from '../../mothers/level-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { savedGameKeyOf, SavedGameTestingApi } from './saved-game-testing-api';
 
@@ -75,6 +75,24 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
 
   whenTheSavedGameIsContinued(): Promise<this> {
     return this.act(async () => this.keep((await this.continueSavedGame().execute({})) as Answer));
+  }
+
+  // The player answers «continue» through `ContinueOrStartGame`.
+  whenTheSavedGameIsContinuedOrANewGameStarts(): Promise<this> {
+    return this.act(async () =>
+      this.keep((await this.continueOrStartGame().execute({})) as Answer),
+    );
+  }
+
+  // The screen of the game opens through `OpenGame`, with the level of `levelId` if it has one.
+  whenTheGameIsOpened(levelId?: string): Promise<this> {
+    return this.act(async () => {
+      const opened = await this.openGame().execute(
+        levelId === undefined ? {} : { levelId: LevelMother.id(levelId) },
+      );
+      if (opened.ok && !opened.value.saved) this.keep(Result.success(opened.value.started));
+      return opened;
+    });
   }
 
   // Notes the state of the running game, plays `count` moves with no restart, notes each state
@@ -172,11 +190,11 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   async whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(
     input: ScreenInput,
     intent: unknown,
-    levelId?: LevelId,
+    levelId?: string,
   ): Promise<this> {
     await this.arranged();
     const held = this.store.holdNextReadOf('saved-game:');
-    await this.openScreen(levelId);
+    await this.openScreen(levelId === undefined ? undefined : LevelMother.id(levelId));
     const sent = this.send(input, intent);
     await settle();
     held.release();
@@ -253,6 +271,19 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this;
   }
 
+  thenTheScreenShowsTheMissingLevel(): this {
+    expect(this.opened().presenter.viewModel().error).toBe(
+      textCatalog.es['play.error.level-not-found'],
+    );
+    return this;
+  }
+
+  // `OpenGame` answered that a saved game waits, and it started no game.
+  thenTheOpeningWaitsForTheAnswerOfThePlayer(waits: boolean): this {
+    expect(this.value()).toEqual(expect.objectContaining({ saved: waits }));
+    return this;
+  }
+
   thenASavedGameIsFound(found: boolean): this {
     expect(this.value()).toEqual({ saved: found });
     return this;
@@ -282,11 +313,6 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   thenNoAchievementCounterIsWrittenAgain(): this {
     expect(this.counted.writes).toBeGreaterThan(0);
     expect(this.counters()).toEqual(this.counted);
-    return this;
-  }
-
-  thenTheScoreShownIs(score: number): this {
-    expect(this.scoreShown()).toBe(score);
     return this;
   }
 
@@ -340,6 +366,18 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     const { findSavedGame } = this.game();
     if (findSavedGame === undefined) throw new RangeError('The game has no saved game.');
     return findSavedGame;
+  }
+
+  private continueOrStartGame() {
+    const { continueOrStartGame } = this.game();
+    if (continueOrStartGame === undefined) throw new RangeError('The game has no saved game.');
+    return continueOrStartGame;
+  }
+
+  private openGame() {
+    const { openGame } = this.game();
+    if (openGame === undefined) throw new RangeError('The game has no saved game.');
+    return openGame;
   }
 
   private continueSavedGame() {

@@ -11,18 +11,33 @@ export interface AccountViewModel {
   readonly title: string;
   // The label of the button that goes back.
   readonly back: string;
-  // The labels of the two fields of the form.
-  readonly username: string;
-  readonly password: string;
-  // The labels of the two buttons that send the form.
-  readonly signUp: string;
-  readonly signIn: string;
+  // The labels of the form. A model with the notice has none.
+  readonly form?: AccountFormLabels;
   // The text of a request that runs. The screen sends no second request while it shows it.
   readonly busy?: string;
   // The signed-in player. The screen shows it in place of the form.
   readonly signedIn?: SignedInPlayerView;
   // The text of a failed sign-up, sign-in or sign-out.
   readonly error?: string;
+  // The text that says why the build has no accounts. The model has no form labels then, and the
+  // screen shows the notice in place of the form and its buttons (#466).
+  readonly notice?: string;
+}
+
+// The labels of the two fields and of the two buttons of the form.
+export interface AccountFormLabels {
+  readonly username: string;
+  readonly password: string;
+  readonly signUp: string;
+  readonly signIn: string;
+}
+
+// The four use cases of the account screen, behind the `UseCase` input port (decision 9).
+export interface AccountUseCases {
+  readonly register: UseCase<Credentials, SignedIn>;
+  readonly login: UseCase<Credentials, SignedIn>;
+  readonly loadAccount: UseCase<void, Session | undefined>;
+  readonly signOut: UseCase<void, void>;
 }
 
 // What the account screen shows to a signed-in player (#462).
@@ -40,8 +55,8 @@ export interface AccountView {
 
 // The text of each failure code (issue #322, classes.md decision 62). The table is a `Record`
 // over the closed set of codes, so a new code with no text fails the type check.
-// The six failures of the account have their own text. Every other failure shows the general
-// text `account.error`, `register-failed` and `login-failed` too.
+// The failures of the account have their own text, `session-not-kept` included. Every other
+// failure shows the general text `account.error`, `register-failed` and `login-failed` too.
 const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'start-failed': 'account.error',
   'no-running-game': 'account.error',
@@ -60,6 +75,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'read-failed': 'account.error',
   'list-failed': 'account.error',
   'level-locked': 'account.error',
+  'level-not-found': 'account.error',
   'username-taken': 'account.error.username-taken',
   'wrong-credentials': 'account.error.wrong-credentials',
   'invalid-credentials': 'account.error.invalid-credentials',
@@ -67,6 +83,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'too-many-attempts': 'account.error.too-many-attempts',
   'register-failed': 'account.error',
   'login-failed': 'account.error',
+  'session-not-kept': 'account.error.session-not-kept',
   'sign-in-after-sign-up-failed': 'account.error.sign-in-after-sign-up-failed',
   'session-expired': 'account.error.session-expired',
   'sign-out-failed': 'account.error',
@@ -81,6 +98,9 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // It lives in layer 3 and imports no React. It calls `Register`, `Login`, `LoadAccount` and
 // `SignOut` through the `UseCase` input port (decision 9), so it never sees a concrete use case and
 // calls no port. Of a `Session` it reads the username only: the token goes nowhere from here.
+// With no use cases, a build that keeps no session (the web build, #466), its view model holds
+// the title, the back label and the notice that says why, with no form labels. Every action does
+// nothing then.
 // When the screen opens, `onOpen()` shows the signed-in player of a kept session. With no session,
 // or with one that cannot be read, the form stays.
 // While a request runs, the view model holds the busy text. A success shows the signed-in player
@@ -100,13 +120,17 @@ export class AccountPresenter {
   private actions = 0;
 
   constructor(
-    private readonly register: UseCase<Credentials, SignedIn>,
-    private readonly login: UseCase<Credentials, SignedIn>,
-    private readonly loadAccount: UseCase<void, Session | undefined>,
-    private readonly signOut: UseCase<void, void>,
+    private readonly account: AccountUseCases | undefined,
     private readonly texts: Texts,
   ) {
-    this.model = this.form();
+    this.model =
+      account === undefined
+        ? {
+            title: texts['account.title'],
+            back: texts['account.back'],
+            notice: texts['account.web-none'],
+          }
+        : this.form();
   }
 
   // The view sees the current view model at once, and each later one.
@@ -126,17 +150,19 @@ export class AccountPresenter {
 
   // Reads the account state through `LoadAccount` when the screen opens.
   async onOpen(): Promise<void> {
+    if (this.account === undefined) return;
     const action = this.actions;
-    const result = await this.loadAccount.execute();
+    const result = await this.account.loadAccount.execute();
     if (action !== this.actions || !result.ok || result.value === undefined) return;
     this.present(this.playerOf(usernameOf(result.value)));
   }
 
   // Signs the player out through `SignOut`.
   async onSignOut(): Promise<void> {
+    if (this.account === undefined) return;
     const action = ++this.actions;
     const shown = this.model;
-    const result = await this.signOut.execute();
+    const result = await this.account.signOut.execute();
     if (action !== this.actions) return;
     this.present(
       result.ok ? this.form() : { ...shown, error: this.texts[ERROR_TEXTS[result.error.code]] },
@@ -145,12 +171,16 @@ export class AccountPresenter {
 
   // Signs the player up with the credentials of the form, through `Register`.
   onRegister(credentials: Credentials): Promise<void> {
-    return this.send(this.register, credentials);
+    return this.account === undefined
+      ? Promise.resolve()
+      : this.send(this.account.register, credentials);
   }
 
   // Signs the player in with the credentials of the form, through `Login`.
   onLogin(credentials: Credentials): Promise<void> {
-    return this.send(this.login, credentials);
+    return this.account === undefined
+      ? Promise.resolve()
+      : this.send(this.account.login, credentials);
   }
 
   private async send(
@@ -177,10 +207,12 @@ export class AccountPresenter {
     return {
       title: this.texts['account.title'],
       back: this.texts['account.back'],
-      username: this.texts['account.username'],
-      password: this.texts['account.password'],
-      signUp: this.texts['account.sign-up'],
-      signIn: this.texts['account.sign-in'],
+      form: {
+        username: this.texts['account.username'],
+        password: this.texts['account.password'],
+        signUp: this.texts['account.sign-up'],
+        signIn: this.texts['account.sign-in'],
+      },
     };
   }
 

@@ -55,14 +55,34 @@ describe.each<{ name: AccountAction; call: string; failed: FailureCode }>([
       .thenTheFailureMessageIs('GET /v1/auth/me answered 500.')
       .thenTheWrittenSessionsAre();
   });
+});
 
-  it('should_give_its_own_failure_code_when_the_session_store_cannot_keep_the_session', async () => {
-    const api = await new AccountTestingApi(name)
+// Issue #464: the gateway gives a session and the session store rejects the write. The account
+// works, so the player must sign in again. A sign-up must not send the player to sign up again,
+// because the name is taken by the own account.
+describe('Login and Register when the session store cannot keep the session', () => {
+  it('should_give_session_not_kept_when_the_sign_in_succeeds_and_the_session_store_rejects_the_write', async () => {
+    const api = await new AccountTestingApi('Login')
       .givenTheBackendSignsIn(SESSION)
       .givenASessionStoreThatCannotKeepASession()
       .whenThePlayerAsks(ADA);
 
-    api.thenItFailsWith(failed).thenTheFailureMessageIs('The secure storage is locked.');
+    api
+      .thenItFailsWith(FailureCode.sessionNotKept)
+      .thenTheFailureMessageIs('The secure storage is locked.')
+      .thenTheWrittenSessionsAre();
+  });
+
+  it('should_give_session_not_kept_when_the_sign_up_succeeds_and_the_session_store_rejects_the_write', async () => {
+    const api = await new AccountTestingApi('Register')
+      .givenTheBackendSignsIn(SESSION)
+      .givenASessionStoreThatCannotKeepASession()
+      .whenThePlayerAsks(ADA);
+
+    api
+      .thenItFailsWith(FailureCode.sessionNotKept)
+      .thenTheFailureMessageIs('The secure storage is locked.')
+      .thenTheWrittenSessionsAre();
   });
 });
 
@@ -71,6 +91,7 @@ describe.each<{ name: AccountAction; call: string; failed: FailureCode }>([
 // merged progress is saved.
 describe('Login and the progress played with no account', () => {
   const FIT = GameIdMother.fit();
+  const LINES = GameIdMother.lines();
   const ANONYMOUS = '{"version":1,"levels":[{"score":0,"levelId":"fit-01","stars":3,"moves":3}]}';
 
   const signingIn = () =>
@@ -88,12 +109,63 @@ describe('Login and the progress played with no account', () => {
       .thenTheSavedProgressWithNoAccountIs(FIT, undefined);
   });
 
-  it('should_keep_the_anonymous_progress_and_give_login_failed_when_the_merged_progress_cannot_be_saved', async () => {
+  it('should_succeed_and_list_the_failed_merge_when_the_merged_progress_cannot_be_saved', async () => {
     const api = await signingIn().givenAFullDisk().whenThePlayerAsks(ADA);
 
     api
-      .thenItFailsWith(FailureCode.loginFailed)
+      .thenItGivesTheSession(SESSION)
+      .thenTheWrittenSessionsAre(SESSION)
+      .thenTheFailedMergesAre(1)
       .thenTheSavedProgressWithNoAccountIs(FIT, ANONYMOUS);
+  });
+
+  it('should_succeed_and_list_no_failed_merge_when_the_merged_progress_is_saved', async () => {
+    const api = await signingIn().whenThePlayerAsks(ADA);
+
+    api.thenItGivesTheSession(SESSION).thenTheFailedMergesAre(0);
+  });
+
+  it('should_succeed_and_list_the_failed_merge_when_a_sign_up_cannot_save_the_merged_progress', async () => {
+    const api = await new AccountTestingApi('Register')
+      .givenTheBackendSignsIn(SESSION)
+      .givenASavedProgressWithNoAccount(FIT, ANONYMOUS)
+      .givenAMergeAtSignIn(FIT)
+      .givenAFullDisk()
+      .whenThePlayerAsks(ADA);
+
+    api
+      .thenItGivesTheSession(SESSION)
+      .thenTheWrittenSessionsAre(SESSION)
+      .thenTheFailedMergesAre(1)
+      .thenTheSavedProgressWithNoAccountIs(FIT, ANONYMOUS);
+  });
+
+  it('should_merge_the_other_games_when_the_merge_of_one_game_fails', async () => {
+    const api = await new AccountTestingApi('Login')
+      .givenTheBackendSignsIn(SESSION)
+      .givenASavedProgressWithNoAccount(FIT, ANONYMOUS)
+      .givenASavedProgressWithNoAccount(LINES, ANONYMOUS)
+      .givenAMergeAtSignIn(FIT, LINES)
+      .givenAFullDiskForTheProgressOf(SESSION, FIT)
+      .whenThePlayerAsks(ADA);
+
+    api
+      .thenItGivesTheSession(SESSION)
+      .thenTheFailedMergesAre(1)
+      .thenTheSavedProgressWithNoAccountIs(FIT, ANONYMOUS)
+      .thenTheSavedProgressOfTheAccountIs(SESSION, LINES, ANONYMOUS)
+      .thenTheSavedProgressWithNoAccountIs(LINES, undefined);
+  });
+
+  it('should_merge_the_anonymous_progress_when_the_next_sync_runs_after_a_failed_merge', async () => {
+    const api = await signingIn().givenAFullDisk().whenThePlayerAsks(ADA);
+    api.thenTheFailedMergesAre(1);
+    await api.givenTheDiskWorksAgain().whenTheNextSyncRuns(FIT);
+
+    api
+      .thenTheNextSyncSucceeds()
+      .thenTheSavedProgressOfTheAccountIs(SESSION, FIT, ANONYMOUS)
+      .thenTheSavedProgressWithNoAccountIs(FIT, undefined);
   });
 });
 

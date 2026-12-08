@@ -171,6 +171,23 @@ describe('FinishGame and the result sign (#679)', () => {
     api.thenTheFailureOfTheEndIs('save-failed').thenTheNewRecordAnswersAre(false);
   });
 
+  // #704: the end of the game says what the sign shows for a record, so the presenter infers no
+  // kind of game from a missing `stars`.
+  it('should_answer_the_record_ribbon_when_a_game_with_no_levels_makes_a_new_record', async () => {
+    const api = new FinishGameTestingApi(LINES);
+
+    await api.whenTheGameEnds(ending(Outcome.gameOver, 130));
+    await api.whenTheGameEnds(ending(Outcome.gameOver, 90));
+
+    api.thenTheNewRecordAnswersAre(true, false).thenTheRecordRibbonAnswersAre(true, false);
+  });
+
+  it('should_answer_no_record_ribbon_when_a_won_level_makes_a_new_record', async () => {
+    const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(won('fit-square-01'));
+
+    api.thenTheNewRecordAnswersAre(true).thenTheRecordRibbonAnswersAre(false);
+  });
+
   it('should_answer_no_high_score_when_a_game_with_levels_ends', async () => {
     const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(won('fit-square-01'));
 

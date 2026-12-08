@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import type { Delivers } from '../../src/adapters/delivered';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
+import { textCatalog, type TextKey } from '../../src/adapters/texts/text-catalog';
 import { GameId } from '../../src/domain/shared/game-id';
 import { GameProgress } from '../../src/domain/progress/game-progress';
 import { TopologyId } from '../../src/domain/shared/topology-id';
@@ -73,6 +74,35 @@ describe('CompositionRoot', () => {
     }
 
     expect(played).toEqual(FOUR_VARIANTS);
+  });
+
+  // Issue #713: the entry card of a game needs the keys `game.<id>.verb` and `game.<id>.line`.
+  // `HomePresenter` leaves the card out when one key is missing, and nothing else fails. So a
+  // fifth variant that forgets the keys fails here and not in the demo.
+  it('should_give_every_registered_game_its_entry_line_when_the_root_builds_the_home_presenter', () => {
+    const root = testRoot();
+
+    const games = root.homePresenter().gameSelector().games;
+    const withoutEntry = games.filter((game) => game.entry === undefined).map((game) => game.id);
+
+    expect(games.map((game) => game.id)).toEqual(FOUR_VARIANTS);
+    expect(withoutEntry).toEqual([]);
+  });
+
+  // Issue #635: the presenter takes the text id of each game from its `GameId`, so the name and the
+  // place of each game come from the catalog keys of that id, in the order of the registry.
+  it('should_name_each_registered_game_with_its_catalog_texts_when_the_root_builds_the_home_presenter', () => {
+    const root = testRoot();
+
+    const games = root.homePresenter().gameSelector().games;
+
+    expect(games.map((game) => [game.id, game.name, game.place])).toEqual(
+      FOUR_VARIANTS.map((id) => [
+        id,
+        textCatalog.es[`game.${id}.name` as TextKey],
+        textCatalog.es[`game.${id}.place` as TextKey],
+      ]),
+    );
   });
 
   it('should_log_each_call_when_the_root_wraps_the_use_cases_in_the_logging_aspect', async () => {
@@ -306,7 +336,7 @@ describe('CompositionRoot', () => {
     });
 
     // Hexa Lines has no levels. `sort-01` is a hex level, so the square refuses it (S3-08).
-    it('should_answer_start_failed_when_the_game_on_the_figure_has_no_level_with_the_id', async () => {
+    it('should_answer_level_not_found_or_start_failed_when_the_game_on_the_figure_has_no_level_with_the_id', async () => {
       const root = testRoot();
 
       const errors = [
@@ -323,7 +353,7 @@ describe('CompositionRoot', () => {
       ];
 
       expect(errors.map((error) => [error.code, error.message])).toEqual([
-        ['start-failed', 'The game has no level with this id.'],
+        ['level-not-found', 'The game has no level with this id.'],
         ['start-failed', 'A Sort level builder cannot build the board of another topology.'],
       ]);
     });

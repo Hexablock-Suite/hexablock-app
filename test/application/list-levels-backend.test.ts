@@ -49,35 +49,109 @@ describe('ListLevels with a backend refresh that fails', () => {
 
     api.thenTheListedIdsOfEachListAre(['fit-16'], ['fit-16']).thenTheBackendWasAskedTimes(3);
   });
-});
 
-// Issue #496: the backend answer comes from outside the app. An answer with one level or one
-// unavailable id that breaks the common part of the level format counts as a failed refresh,
-// so the adapter keeps no part of it and `ListLevels` lists no backend level.
-describe('ListLevels with a backend answer that breaks the level format', () => {
-  const good = { ...fitLevelFile(), levelId: 'fit-16', order: 16 };
-  const { section: _section, ...noSection } = { ...fitLevelFile(), levelId: 'fit-17' };
-
+  // The refresh that the first list starts fails. The third request stays pending.
   it.each([
-    { levels: [good, noSection], unavailable: [] },
-    { levels: [good, { ...good, levelId: 'fit-17', order: 0 }], unavailable: [] },
-    { levels: [good, { ...good, levelId: 'fit-17', version: 0 }], unavailable: [] },
-    { levels: [good, { ...good, levelId: ' ' }], unavailable: [] },
-    { levels: [good, { ...good, levelId: 'fit-17', topology: 'pentagon' }], unavailable: [] },
     {
-      levels: [good],
-      unavailable: [{ gameId: 'hexa-fit', levelId: ' ', reason: 'witness-not-exact' }],
+      cause: 'the request is rejected',
+      fail: (api: ListLevelsBackendTestingApi) => api.givenTheNextRefreshFails(),
+    },
+    {
+      cause: 'the body cannot be read',
+      fail: (api: ListLevelsBackendTestingApi) => api.givenTheNextRefreshAnswers('<!doctype html>'),
     },
   ])(
-    'should_list_no_backend_level_when_the_answer_holds_a_level_that_breaks_the_format',
-    async ({ levels, unavailable }) => {
-      const api = await new ListLevelsBackendTestingApi()
-        .givenOnlyTheBackendLevels(levels as unknown as LevelData[], unavailable)
-        .whenTheLevelsAreListed();
+    'should_write_one_log_entry_and_keep_the_last_good_levels_when_a_refresh_fails',
+    async ({ fail }) => {
+      const api = new ListLevelsBackendTestingApi().givenABackendWhoseFirstAnswerHolds({
+        ...fitLevelFile(),
+        levelId: 'fit-16',
+        order: 16,
+      });
+      await api.whenTheLevelsAreListed();
 
-      api.thenNoLevelIsListed();
+      await fail(api).whenTheLevelsAreListed();
+
+      api
+        .thenTheListedIdsOfEachListAre(['fit-16'], ['fit-16'])
+        .thenTheLogHoldsOnlyThe('ApiLevelRepository', 'failure', 'load-failed');
     },
   );
+});
+
+// Issues #496 and #484: the backend answer comes from outside the app. A row that breaks the
+// common part of the level format is left out, and the app lists the other rows. The row is
+// listed as unavailable when its game id and its level id are readable. A bundled copy of the
+// same level still wins. Each bad row writes one log entry.
+describe('ListLevels with a backend answer that holds a row that cannot be read', () => {
+  const good = { ...fitLevelFile(), levelId: 'fit-16', order: 16 };
+  const { section: _section, ...noSection } = { ...fitLevelFile(), levelId: 'fit-17' };
+  const bad = { ...good, levelId: 'fit-17' };
+  const rows = [
+    { name: 'a row with no section', row: noSection, unavailable: ['fit-17'] },
+    { name: 'a row with the order 0', row: { ...bad, order: 0 }, unavailable: ['fit-17'] },
+    { name: 'a row with the version 0', row: { ...bad, version: 0 }, unavailable: ['fit-17'] },
+    { name: 'a row with a blank level id', row: { ...bad, levelId: ' ' }, unavailable: [] },
+    {
+      name: 'a row with an unknown topology',
+      row: { ...bad, topology: 'pentagon' },
+      unavailable: ['fit-17'],
+    },
+    { name: 'a row with no readable game id', row: { ...bad, gameId: 7 }, unavailable: [] },
+  ];
+
+  it.each(rows)(
+    'should_list_the_good_backend_levels_when_one_row_of_the_answer_cannot_be_read',
+    async ({ row }) => {
+      const api = await new ListLevelsBackendTestingApi()
+        .givenOnlyTheBackendLevels([good, row] as unknown as LevelData[])
+        .whenTheLevelsAreListed();
+
+      api.thenTheListedIdsAre('fit-16');
+    },
+  );
+
+  it.each(rows)(
+    'should_list_the_bad_level_as_unavailable_when_its_game_id_and_level_id_are_readable',
+    async ({ row, unavailable }) => {
+      const api = await new ListLevelsBackendTestingApi()
+        .givenOnlyTheBackendLevels([good, row] as unknown as LevelData[])
+        .whenTheLevelsAreListed();
+
+      api.thenTheUnavailableIdsAre(...unavailable);
+    },
+  );
+
+  it('should_leave_out_the_entry_and_list_the_good_levels_when_an_unavailable_entry_cannot_be_read', async () => {
+    const api = await new ListLevelsBackendTestingApi()
+      .givenOnlyTheBackendLevels(
+        [good],
+        [
+          { gameId: 'hexa-fit', levelId: ' ', reason: 'witness-not-exact' },
+          { gameId: 'hexa-fit', levelId: 'fit-18', reason: 'witness-not-exact' },
+        ],
+      )
+      .whenTheLevelsAreListed();
+
+    api.thenTheListedIdsAre('fit-16').thenTheUnavailableIdsAre('fit-18');
+  });
+
+  it('should_write_one_log_entry_when_a_row_cannot_be_read', async () => {
+    const api = await new ListLevelsBackendTestingApi()
+      .givenABackendWhoseFirstAnswerHolds(good, noSection as unknown as LevelData)
+      .whenTheLevelsAreListed();
+
+    api.thenTheLogHoldsOnlyThe('ApiLevelRepository', 'failure', 'load-failed');
+  });
+
+  it('should_keep_the_bundled_level_when_the_backend_row_of_the_same_level_cannot_be_read', async () => {
+    const { section: _bundledSection, ...noFit01Section } = fitLevelFile();
+    const api = await new ListLevelsBackendTestingApi()
+      .givenTheBundledFit01To03AndTheBackendLevels([good, noFit01Section as unknown as LevelData])
+      .whenTheLevelsAreListed();
+
+    api.thenTheListedIdsAre('fit-01', 'fit-02', 'fit-03', 'fit-16').thenTheUnavailableIdsAre();
+  });
 });
 
 // Issue #525: a list reads only the common part of a level, and a start reads its section.

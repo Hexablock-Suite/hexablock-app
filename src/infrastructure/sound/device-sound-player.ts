@@ -18,12 +18,14 @@ const PLAYERS_PER_EFFECT = 3;
 // `CompositionRootProvider` builds this driver during that render (#690). The first call comes
 // from `loadSettings()` in an effect, so on the phone, with the sound on, each file is loaded
 // before the first move. A muted app builds them when the sound is set on.
-// So the first `playMusic()` builds the music player and asks it to play at once, before
-// `expo-audio` has loaded the file, and the phone lost that play (#695). The music therefore
-// plays only on a loaded player: a player still loading plays when its status says it has
-// loaded, unless a `silence()` came first. In the browser the music starts after the first touch.
+// The music plays only on a loaded player: a player still loading plays when its status says it
+// has loaded, unless a `silence()` came first. In the browser the music starts after the first
+// touch.
 // A sound with no file plays nothing. The players live as long as the app, so nothing releases
 // them. It keeps the default audio mode of `expo-audio`, which plays no sound in the background.
+// Source: AI (Claude Code) wrote the players of an effect, used in turn, and the wait for
+// `seekTo(0)`, after a check on an iPhone found the effects silent. The record names no outside
+// source (AI_USAGE.md, row of 2026-12-06, #50).
 export class DeviceSoundPlayer implements SoundPlayer {
   private players: Players | undefined;
   // Each `silence()` adds one. A play whose rewind ends after a silence then stays silent.

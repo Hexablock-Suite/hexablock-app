@@ -1,7 +1,6 @@
 /** @jest-environment node */
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { GameIdMother } from '../support/mothers/game-id-mother';
-import { LevelMother } from '../support/mothers/level-mother';
 import {
   ContinueSavedGameTestingApi,
   type ScreenInput,
@@ -127,6 +126,34 @@ describe('the game presenter and a left game', () => {
 
     api.thenTheScreenShowsABoard().thenAdaHasNoSavedGame();
     await api.whenTheNetworkDropsTheHeldSync();
+  });
+
+  // Issue #619: the request to sign in goes away when the player signed in again.
+  it('should_stop_asking_the_player_to_sign_in_when_the_player_signed_in_and_the_screen_shows_the_next_answer', async () => {
+    const api = new ContinueSavedGameTestingApi()
+      .givenASignedInPlayer()
+      .givenTheSavedGameTextOfAda(continuableSavedGameTextOf(900))
+      .givenTheStoreRefusesTheWritesOf('progress:')
+      .givenTheBackendRefusesTheToken();
+    await api.whenTheGameScreenOpens();
+    await api.whenThePlayerChoosesANewGameOnTheScreen();
+    await api.givenTheStoreAcceptsTheWritesAgain().whenTheScreenSlides();
+    api.thenTheScreenAsksToSignIn();
+
+    await api.givenTheBackendAcceptsTheToken().whenThePlayerSignsIn();
+    await api.whenTheScreenSlides();
+
+    api.thenTheScreenDoesNotAskToSignIn();
+  });
+
+  // Issue #619: a slide waits for the write of its record, and a rejected input answers at once.
+  it('should_keep_the_error_of_a_later_input_when_an_earlier_slide_answers_after_it', async () => {
+    const api = new SavedGameTestingApi();
+    await api.whenTheGameScreenOpens();
+
+    await api.whenARedoFindsNothingWhileTheWriteOfASlideIsSlow();
+
+    api.thenTheScreenShowsTheError('play.error.nothing-to-redo');
   });
 
   it('should_sync_when_a_later_move_of_the_screen_records_the_left_score', async () => {
@@ -402,11 +429,7 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
     async (input) => {
       const { api, record } = await fitWithAHistory();
 
-      await api.whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(
-        input,
-        REMOVE,
-        LevelMother.id('fit-01'),
-      );
+      await api.whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(input, REMOVE, 'fit-01');
 
       api
         .thenTheSavedGameTextIs(record)
@@ -439,6 +462,14 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
       api.thenTheSavedGameTextIsNot(record).thenTheScreenShowsNoError();
     },
   );
+
+  it('should_show_the_text_of_a_missing_level_when_start_game_answers_level_not_found', async () => {
+    const { api } = await fitWithAHistory();
+
+    await api.whenTheScreenOfTheLevelOpens('fit-99');
+
+    api.thenTheScreenShowsTheMissingLevel();
+  });
 
   it('should_play_nothing_when_a_move_arrives_on_a_screen_whose_start_is_refused', async () => {
     const { api, record } = await fitWithAHistory();

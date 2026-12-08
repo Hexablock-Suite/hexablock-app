@@ -43,12 +43,17 @@ export class SortStateMapper<TCoord> implements StateMapper<
   // The animation of a placement (#293): the placed stack snaps into its cell, then each step of
   // the cascade in its order. A transfer bumps the stack that receives the tiles, and a cleared
   // stack flashes as a wave of one space. It reads each event with `deliverTo()`, so no code
-  // compares two boards. Another event gives no step.
+  // compares two boards. Another event gives no step. The snap plays `place` and the clear plays
+  // `stack-cleared` when it starts (#699). A transfer plays no sound.
   animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
     return events.flatMap((event): AnimationStep<TCoord>[] => {
-      if (event instanceof StackPlaced) return [{ kind: 'snap', spaces: [placedAt(event)] }];
+      if (event instanceof StackPlaced) {
+        return [{ kind: 'snap', spaces: [placedAt(event)], cue: 'place' }];
+      }
       if (event instanceof RunTransferred) return [{ kind: 'bump', spaces: [receiverOf(event)] }];
-      if (event instanceof StackCleared) return [{ kind: 'wave', spaces: [clearedAt(event)] }];
+      if (event instanceof StackCleared) {
+        return [{ kind: 'wave', spaces: [clearedAt(event)], cue: 'stack-cleared' }];
+      }
       return [];
     });
   }
