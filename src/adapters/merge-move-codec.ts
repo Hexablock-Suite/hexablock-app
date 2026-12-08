@@ -17,7 +17,7 @@ export interface MergeCodecWay {
 export class MergeMoveCodec implements MoveCodec<Slide<GridAxis>> {
   // The version of the saved record of Hexa Merge (#705). Raise it with a change that makes an old
   // saved game of this game replay to another board.
-  readonly version = 3;
+  readonly version = 4;
 
   constructor(private readonly ways: readonly MergeCodecWay[]) {}
 

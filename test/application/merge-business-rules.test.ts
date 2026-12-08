@@ -328,14 +328,14 @@ describe('MER-13 the app offers to continue when a slide reaches the target', ()
           [0, 0, 1024],
           [1, 0, 1024],
         ],
-        3,
+        4,
       ),
     );
 
   it('should_offer_to_continue_when_a_slide_makes_the_target_for_the_first_time', async () => {
     const api = await oneSlideBeforeTheTarget().whenAMoveIsPlayed(forward(HexAxis.q));
 
-    api.thenTheTilesAre([[2, 0, 2048]]).thenTheOffersToContinueAre([true]);
+    api.thenTheTilesAre([[3, 0, 2048]]).thenTheOffersToContinueAre([true]);
   });
 
   it('should_offer_nothing_when_a_later_slide_keeps_the_target', async () => {
@@ -344,7 +344,7 @@ describe('MER-13 the app offers to continue when a slide reaches the target', ()
     await api.whenAMoveIsPlayed(forward(HexAxis.q));
     await api.whenAMoveIsPlayed(backward(HexAxis.q));
 
-    api.thenTheTilesAre([[-2, 0, 2048]]).thenTheOffersToContinueAre([true, false]);
+    api.thenTheTilesAre([[-3, 0, 2048]]).thenTheOffersToContinueAre([true, false]);
   });
 
   it('should_offer_to_continue_again_when_the_slide_that_made_the_target_is_undone_and_played_again', async () => {
@@ -354,7 +354,7 @@ describe('MER-13 the app offers to continue when a slide reaches the target', ()
     await api.whenTheSlideIsUndone();
     await api.whenAMoveIsPlayed(forward(HexAxis.q));
 
-    api.thenTheTilesAre([[2, 0, 2048]]).thenTheOffersToContinueAre([true, false, true]);
+    api.thenTheTilesAre([[3, 0, 2048]]).thenTheOffersToContinueAre([true, false, true]);
   });
 
   it('should_clear_the_target_flag_when_the_slide_that_made_the_target_is_undone', async () => {
@@ -391,21 +391,21 @@ describe('MER-14 the target of the registered game is 2048', () => {
           [0, 0, 512],
           [1, 0, 512],
         ],
-        3,
+        4,
       ),
     );
 
     await api.whenAMoveIsPlayed(forward(HexAxis.q));
     api.thenTheTilesAndTheTargetFlagAre(
       [
-        [1, 0, 1024],
         [2, 0, 1024],
+        [3, 0, 1024],
       ],
       false,
     );
     await api.whenAMoveIsPlayed(forward(HexAxis.q));
 
-    api.thenTheTilesAndTheTargetFlagAre([[2, 0, 2048]], true);
+    api.thenTheTilesAndTheTargetFlagAre([[3, 0, 2048]], true);
   });
 });
 
