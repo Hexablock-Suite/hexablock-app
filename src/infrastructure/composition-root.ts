@@ -43,6 +43,7 @@ import {
   type EndedSavedGame,
   type EndSavedGameRequest,
 } from '../application/game/end-saved-game';
+import { ContinueOrStartGame } from '../application/game/continue-or-start-game';
 import {
   ContinueSavedGame,
   type ContinueSavedGameRequest,
@@ -57,6 +58,7 @@ import {
   type KeepSavedGameRequest,
   type KeptSavedGame,
 } from '../application/game/keep-saved-game';
+import { OpenGame, type OpenedGame } from '../application/game/open-game';
 import type { SavedGameKeeper } from '../application/game/saved-game-keeper';
 import { SavedGameScore } from '../application/game/saved-game-score';
 import { EndlessGameEnd } from '../application/game/endless-game-end';
@@ -104,6 +106,7 @@ import {
 import { SignOut } from '../application/account/sign-out';
 import type { SignedIn, SignInSync } from '../application/account/signed-in';
 import { StartGame, type StartGameRequest } from '../application/game/start-game';
+import { StartNewGame } from '../application/game/start-new-game';
 import { Settings } from '../application/ports/settings';
 import type { SettingsStore } from '../application/ports/settings-store';
 import { LoadSettings } from '../application/settings/load-settings';
@@ -159,6 +162,10 @@ import type { WorldLook } from './ui/theme';
 // only on a root with a local store, for a game with a move codec (#529 to #531): the steps of the
 // saved game of its running game, the search of its saved game, the continue of it, the end of a
 // saved game that a new game replaces and the write of it again.
+// `startNewGame`, `continueOrStartGame` and `openGame` exist on the same roots (#627): they chain
+// those use cases for each answer of the player, so no screen chains them. `startNewGame` starts a
+// game and ends the saved game that it replaces, `continueOrStartGame` is the answer «continue»,
+// and `openGame` is the open of a screen.
 export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown, TView = unknown> {
   readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>;
@@ -174,6 +181,9 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
   readonly continueSavedGame?: UseCase<ContinueSavedGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly endSavedGame?: UseCase<EndSavedGameRequest, EndedSavedGame>;
   readonly keepSavedGame?: UseCase<KeepSavedGameRequest, KeptSavedGame>;
+  readonly startNewGame?: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
+  readonly continueOrStartGame?: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
+  readonly openGame?: UseCase<StartGameRequest, OpenedGame<TCell, TCoord, TView>>;
 }
 
 // The drivers and the logger that a test may replace. The app takes the system clock, the console
@@ -622,10 +632,11 @@ export class CompositionRoot implements ScreenServices {
       previewMove,
     } = game;
     const savedGame = savedGameUseCasesOf(game);
+    // A root with a local store starts each game through `StartNewGame`, which ends the left one.
     const result = new ResultPresenter(this.finishGame(gameId, figure, game), this.texts);
     return {
       presenter: new GamePresenter(
-        startGame,
+        game.startNewGame ?? startGame,
         applyMove,
         undoMove,
         redoMove,
@@ -836,18 +847,46 @@ interface SavedGameDrivers {
 
 // The use cases of the saved game of `game` for `GamePresenter`, or `undefined` for a game with
 // no saved game.
-function savedGameUseCasesOf({
-  findSavedGame,
-  continueSavedGame,
-  endSavedGame,
-  keepSavedGame,
-}: GameUseCases) {
-  return findSavedGame === undefined ||
-    continueSavedGame === undefined ||
-    endSavedGame === undefined ||
-    keepSavedGame === undefined
+function savedGameUseCasesOf({ openGame, continueOrStartGame, keepSavedGame }: GameUseCases) {
+  return openGame === undefined || continueOrStartGame === undefined || keepSavedGame === undefined
     ? undefined
-    : { findSavedGame, continueSavedGame, endSavedGame, keepSavedGame };
+    : { openGame, continueOrStartGame, keepSavedGame };
+}
+
+// The use cases of the saved game of one game: the steps of its keeper, the search, the continue,
+// the end and the write of it, and the three use cases that chain them (#627). `startGame` is the
+// decorated `StartGame` of the game.
+function savedGameUseCases<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
+  parts: {
+    readonly local: LocalGameRepository<unknown, unknown, unknown, TState>;
+    readonly factories: LevelGameFactories<unknown, unknown, unknown, TState>;
+    readonly savedGame: SavedGameKeeper;
+    readonly readableOwner: Pick<ProgressRepository, 'owner'>;
+  },
+  startGame: UseCase<StartGameRequest, MoveResult<unknown, unknown, ViewOf<TState>>>,
+  decorate: Decorate,
+) {
+  const { local, factories, savedGame, readableOwner } = parts;
+  const findSavedGame = decorate(new FindSavedGame(local, readableOwner), 'FindSavedGame');
+  const continueSavedGame = decorate(
+    new ContinueSavedGame(local, factories, readableOwner),
+    'ContinueSavedGame',
+  );
+  const endSavedGame = decorate(new EndSavedGame(savedGame), 'EndSavedGame');
+  const startNewGame = decorate(new StartNewGame(startGame, endSavedGame), 'StartNewGame');
+  return {
+    savedGame,
+    findSavedGame,
+    continueSavedGame,
+    endSavedGame,
+    keepSavedGame: decorate(new KeepSavedGame(local, savedGame), 'KeepSavedGame'),
+    startNewGame,
+    continueOrStartGame: decorate(
+      new ContinueOrStartGame(continueSavedGame, startNewGame),
+      'ContinueOrStartGame',
+    ),
+    openGame: decorate(new OpenGame(findSavedGame, startNewGame), 'OpenGame'),
+  };
 }
 
 // The game use cases of the game of `factories` over one new repository, each through
@@ -857,7 +896,9 @@ function savedGameUseCasesOf({
 // `ApplyMove` takes `offer`, the offer to continue of the registered game, if it has one (#578).
 // `StartGame` takes `random`, the one random source of the root, and draws each new match (#530).
 // With `saved`, the drivers of a saved game, the game repository is a `LocalGameRepository`, and
-// the game use cases keep, find, continue and end its saved game (#529 to #531).
+// the game use cases keep, find, continue and end its saved game (#529 to #531). `StartNewGame`,
+// `ContinueOrStartGame` and `OpenGame` chain them for the presenter (#627). Each one calls the
+// decorated use cases below it, so the log keeps every step.
 // `SaveProgress` takes the progress repository of `lock` and the game repository, where
 // `StartGame` saves the played copy with its progress model (#180, #523). With no progress
 // repository, `saveProgress()` throws a RangeError.
@@ -891,26 +932,22 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
     // `SaveProgress` too.
     const saveLeftScore = decorate(new SaveOwnedProgress(plainSave), 'SaveProgress');
     savedGame = saved?.hasLevels
-      ? new SavedLevelGame(local, lock.progress)
+      ? new SavedLevelGame(local, lock.progress, local)
       : new SavedGameScore(local, lock.progress, saveLeftScore, lock.gameId, saved?.syncProgress);
   }
+  const startGame = decorate(
+    new StartGame(factories, games, lock.levels, lock.progress, lock.gameId, lock.figure, random),
+    'StartGame',
+  );
   return {
     ...(saved === undefined || local === undefined || savedGame === undefined
       ? {}
-      : {
-          savedGame,
-          findSavedGame: decorate(new FindSavedGame(local, saved.readableOwner), 'FindSavedGame'),
-          continueSavedGame: decorate(
-            new ContinueSavedGame(local, factories, saved.readableOwner),
-            'ContinueSavedGame',
-          ),
-          endSavedGame: decorate(new EndSavedGame(savedGame), 'EndSavedGame'),
-          keepSavedGame: decorate(new KeepSavedGame(games, savedGame), 'KeepSavedGame'),
-        }),
-    startGame: decorate(
-      new StartGame(factories, games, lock.levels, lock.progress, lock.gameId, lock.figure, random),
-      'StartGame',
-    ),
+      : savedGameUseCases(
+          { local, factories, savedGame, readableOwner: saved.readableOwner },
+          startGame,
+          decorate,
+        )),
+    startGame,
     applyMove: decorate(new ApplyMove(games, events, offer, savedGame), 'ApplyMove'),
     undoMove: decorate(new UndoMove(games, savedGame), 'UndoMove'),
     redoMove: decorate(new RedoMove(games, savedGame), 'RedoMove'),

@@ -4,6 +4,7 @@ import type { PlayedAction } from '../../domain/engine/turn/played-action';
 import type { RandomDraw } from '../../domain/engine/random/random-draw';
 import type { GameEngine } from '../../domain/engine/turn/game-engine';
 import type { LevelDefinition } from '../../domain/progress/level-definition';
+import type { LevelId } from '../../domain/progress/level-id';
 import type { ElapsedTime } from '../../domain/shared/elapsed-time';
 import type { GameId } from '../../domain/shared/game-id';
 import type { Moves } from '../../domain/shared/moves';
@@ -28,25 +29,36 @@ export interface SavedGame {
   inTurn<T>(work: (turn: SavedGameTurn) => Promise<T>): Promise<T>;
 }
 
-// What one turn can do with the record of an owner.
+// What one turn can do with the record of an owner. The port only stores and translates: layer 2
+// decides which record is the record of a left game and which record goes (#627, SAV-08, SAV-14).
 export interface SavedGameTurn {
-  // The pending score of a record that the game of the turn did not write: the score of a left
-  // game, which can be missing from the progress. It gives `undefined` when no record exists,
-  // when the game of the turn wrote it, or when it holds no valid pending score.
+  // Whether the game of the turn wrote the record of `owner`, or continues it, in this run of the
+  // app. A record of no such game is the record of a left game, also each record that an earlier
+  // run wrote. It reads no store, so a record that the game wrote needs no read to be known.
+  wroteRecordOf(owner: ProgressOwner): boolean;
+  // What the record of `owner` holds, or `undefined` when no record exists.
   // It rejects when the record cannot be read, so no caller writes over a score that it cannot see.
-  leftScore(owner: ProgressOwner): Promise<Score | undefined>;
+  recordOf(owner: ProgressOwner): Promise<StoredRecord | undefined>;
   // Writes the record of the game of the turn: how that game was played until the call, the copy
   // of its level and its time of play at the call, and `pendingScore` for a game with no levels.
   // It rejects when no game ran at the call.
   keep(owner: ProgressOwner, pendingScore?: Score): Promise<void>;
   // Removes the record.
   remove(owner: ProgressOwner): Promise<void>;
-  // Removes the record only when the game of the turn wrote it.
-  removeOwn(owner: ProgressOwner): Promise<void>;
-  // Removes the record only when it holds the level of the game of the turn and that game did not
-  // write it: the player starts that level again (#531). A record of another level stays, and so
-  // does a record that names no readable level. It rejects when the record cannot be read.
-  removeRestarted(owner: ProgressOwner): Promise<void>;
+}
+
+// The parts of a record that a rule of layer 2 reads, whatever the version of the record.
+export interface StoredRecord {
+  // The pending score. It is missing when the record holds no valid pending score.
+  readonly pendingScore?: Score;
+  // The level that the record names. It is missing when the record names no readable level.
+  readonly level?: RecordedLevel;
+}
+
+// The level of a record. A record with no level copy, the record of a game with no levels, has no
+// level id.
+export interface RecordedLevel {
+  readonly levelId?: LevelId;
 }
 
 // How a saved game was played, as its record holds it (#530): the draw that started the game,

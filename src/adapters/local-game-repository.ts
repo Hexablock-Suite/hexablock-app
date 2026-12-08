@@ -6,6 +6,7 @@ import type {
   SavedGame,
   SavedGameTurn,
   SavedPlay,
+  StoredRecord,
 } from '../application/ports/saved-game';
 import type { BoardSnapshot, BoardState } from '../domain/engine/board/board-state';
 import type { Cloneable } from '../domain/engine/cloneable';
@@ -34,9 +35,9 @@ import {
 // the moves of the game into the data of the record, so this class names no variant.
 // The record of a level holds the played copy that the repository keeps with the running game.
 // The turns run in one queue, one after the other, so no write passes an earlier one.
-// It remembers in memory which game wrote or continues each record. So a record of no game of
-// that memory for the running game, also each record that an earlier run of the app wrote and no
-// game continues, is the record of a left game.
+// It remembers in memory which game wrote or continues each record, and a turn tells it with
+// `wroteRecordOf()`. It decides nothing else: layer 2 reads that fact with the record and says
+// which record is the record of a left game and which record goes (#627).
 export class LocalGameRepository<
   TCell,
   TCoord,
@@ -98,17 +99,11 @@ export class LocalGameRepository<
   private turnOf(game: GameEngine<TCell, TCoord, TMove, TState> | undefined): SavedGameTurn {
     const play =
       game === undefined ? undefined : playOf(game, this.playedCopyOf(game.levelOfMatch())?.level);
-    const wrote = (key: string) => game !== undefined && this.writers.get(key) === game;
-    const remove = async (key: string) => {
-      await this.store.remove(key);
-      this.writers.delete(key);
-    };
     return {
-      leftScore: async (owner) => {
-        const key = this.keyOf(owner);
-        if (wrote(key)) return undefined;
-        const text = await this.store.get(key);
-        return text === undefined ? undefined : pendingScoreIn(text);
+      wroteRecordOf: (owner) => game !== undefined && this.writers.get(this.keyOf(owner)) === game,
+      recordOf: async (owner) => {
+        const text = await this.store.get(this.keyOf(owner));
+        return text === undefined ? undefined : storedRecordIn(text);
       },
       keep: async (owner: ProgressOwner, pendingScore?: Score) => {
         if (game === undefined || play === undefined) {
@@ -118,33 +113,24 @@ export class LocalGameRepository<
         await this.store.set(key, savedGameText(play(), this.codec, pendingScore));
         this.writers.set(key, game);
       },
-      remove: (owner) => remove(this.keyOf(owner)),
-      removeOwn: async (owner) => {
+      remove: async (owner) => {
         const key = this.keyOf(owner);
-        if (wrote(key)) await remove(key);
-      },
-      removeRestarted: async (owner) => {
-        const key = this.keyOf(owner);
-        if (game === undefined || wrote(key)) return;
-        const text = await this.store.get(key);
-        if (text !== undefined && namesLevelOf(text, game)) await remove(key);
+        await this.store.remove(key);
+        this.writers.delete(key);
       },
     };
   }
 }
 
-// Whether the record `text` holds the level of `game`, or no level when `game` plays none.
-function namesLevelOf<
-  TCell,
-  TCoord,
-  TMove,
-  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
->(text: string, game: GameEngine<TCell, TCoord, TMove, TState>): boolean {
-  const named = levelNamedIn(text);
-  if (named === undefined) return false;
-  const playing = game.levelOfMatch();
-  if (named.levelId === undefined) return playing === undefined;
-  return playing !== undefined && named.levelId.equals(playing);
+// What the record `text` holds, whatever its version: the readers take only the parts that they can
+// read.
+function storedRecordIn(text: string): StoredRecord {
+  const pendingScore = pendingScoreIn(text);
+  const level = levelNamedIn(text);
+  return {
+    ...(pendingScore === undefined ? {} : { pendingScore }),
+    ...(level === undefined ? {} : { level }),
+  };
 }
 
 // How `game` of the level copy `level` was played until now, with its time and the check values
