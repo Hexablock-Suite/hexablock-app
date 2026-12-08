@@ -39,7 +39,6 @@ Add Expo and React Native packages with `npx expo install` (rule R-expo-install)
 - `@commitlint/cli` — the `commitlint` of the commit-message hook `.vite-hooks/commit-msg` (rule R-conventional-commits).
 - `@commitlint/config-conventional` — the Conventional Commits preset that `commitlint.config.cjs` extends.
 - `@pact-foundation/pact` — both sides of the contract: `PactV4` in `test/contract/` writes the pact of `pacts/`, and the `Verifier` of `scripts/contract/verify-provider.mjs` runs `pnpm contract:verify` in the CI job contract (rule R-api-contract).
-- `@testing-library/react-native` — no source file or test imports it since [#582](https://github.com/Hexablock-Suite/hexablock-app/issues/582) deleted the interface tests. Keeping or removing it is a separate team decision.
 - `@types/jest` — the types of the Jest globals: the `types` entry `jest` of `tsconfig.json` loads them, so `pnpm typecheck` checks the tests.
 - `@types/node` — the Node types of the `types` entry `node` of `tsconfig.json`, for the `node:fs` and `node:path` imports of the tests and the gates.
 - `@types/react` — the types of the `react` imports: the `react` package ships no types of its own.
@@ -49,3 +48,5 @@ Add Expo and React Native packages with `npx expo install` (rule R-expo-install)
 - `openapi-typescript` — `scripts/contract/api-types.mjs`: `pnpm api:generate` writes `src/infrastructure/api/schema.d.ts` and `src/adapters/api/dto.d.ts` from the backend OpenAPI document, and `pnpm api:check` compares both in the CI job contract.
 - `typescript` — the compiler of the `typecheck` script (`tsc --noEmit`), and the parser with which gate and docs tests read the code, such as `test/gates/engine-game-id-gate.test.ts` and `test/docs/primitive-types.test.ts`.
 - `vite-plus` — the `defineConfig` of `vite.config.ts`, the `vp` linter and formatter of the `lint`, `format` and `format:check` scripts, the `vp staged` of the pre-commit hook, the `prepare` script that installs the git hooks, and the plugin API of `scripts/lint/hexablock-plugin.mjs`.
+
+`pnpm-lock.yaml` lists one package that no entry of `package.json` asks for and no file imports: `@testing-library/react-native`. It is an optional peer of `expo-router`, and pnpm resolves an optional peer when a version fits. Issue [#709](https://github.com/Hexablock-Suite/hexablock-app/issues/709) removed it from `devDependencies`.

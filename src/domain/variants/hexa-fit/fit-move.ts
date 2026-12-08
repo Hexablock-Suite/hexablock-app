@@ -1,4 +1,3 @@
-import type { ReadonlyBoard } from '../../engine/board/board';
 import type { CoordKey } from '../../engine/geometry/coord-key';
 import { Turns } from '../../engine/geometry/turns';
 import type { FitSnapshot, FitState } from './fit-state';
@@ -22,8 +21,9 @@ export interface FitMoveReceiver<TCoord> {
 // Each move holds its own check and its own change (issue #244). `isValidOn()` tells whether
 // the move is valid on a state and its photo, and `applyTo()` changes the state.
 // `FitRules` calls these two operations, so no code tells the moves apart by their class.
-// A move asks the photo of the state for its board. It changes the state only through
-// the business methods `place()` and `remove()` of `FitState`.
+// A move asks the photo of the state for its board, which builds the placement of the piece.
+// The state answers whether that placement fits: `FitState.fits()` is the one query (#634).
+// A move changes the state only through the business methods `place()` and `remove()`.
 // Each class names its piece with a query that says what the move does with it:
 // `pieceToPlace()`, `pieceToRemove()` and `pieceToRotate()` (issue #234).
 // A rotation counts steps of the topology, never degrees (A5, D4).
@@ -54,7 +54,7 @@ export class PlaceFitPiece<TCoord> {
     const board = photo.boardCopy();
     return (
       state.placementOf(this.pieceId) === undefined &&
-      fits(state, board, this.pieceId, this.placement(board))
+      state.fits(this.pieceId, this.placement(board))
     );
   }
 
@@ -140,7 +140,7 @@ export class RotateFitPiece {
     return (
       placement !== undefined &&
       !this.steps.normalized(board).equals(NO_TURN) &&
-      fits(state, board, this.pieceId, this.turn(placement, board))
+      state.fits(this.pieceId, this.turn(placement, board))
     );
   }
 
@@ -183,21 +183,4 @@ function isOfClassOf<TMove>(move: TMove, other: unknown): other is TMove {
     other !== null &&
     Object.getPrototypeOf(other) === Object.getPrototypeOf(move)
   );
-}
-
-// True when every cell of the placed piece lies inside the figure and is free or
-// already holds this piece. The second case lets a placed piece turn over its own cells.
-function fits<TCoord>(
-  state: FitState<TCoord>,
-  board: ReadonlyBoard<PieceId, TCoord>,
-  id: PieceId,
-  placement: Placement<TCoord>,
-): boolean {
-  const piece = state.piece(id);
-  if (piece === undefined) return false;
-  return placement.cells(piece, board).every((c) => {
-    if (!board.contains(c)) return false;
-    const cell = board.occupantAt(c);
-    return cell === undefined || cell.equals(id);
-  });
 }

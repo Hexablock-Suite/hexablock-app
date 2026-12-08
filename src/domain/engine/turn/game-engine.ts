@@ -3,7 +3,7 @@ import type { Cloneable } from '../cloneable';
 import type { ElapsedTime } from '../../shared/elapsed-time';
 import { GameEnded, type GameEvent } from '../events/game-events';
 import type { GameId } from '../../shared/game-id';
-import { PlayingPhase, ResolvingPhase, type GamePhase } from './game-phase';
+import { PlayingPhase, type GamePhase } from './game-phase';
 import type { MatchId } from '../match-id';
 import { MoveCommand } from '../history/move-command';
 import type { Outcome } from '../events/outcome';
@@ -90,7 +90,8 @@ export class GameEngine<
   }
 
   // Tells which phase the game is in.
-  // No code of `src/` calls it. classes.md decision 26 records this exception.
+  // No code of `src/` calls it. The tests ask the phase of the root.
+  // classes.md decision 26 records this exception.
   // It is the one public query of the phase, and the phase stays private.
   // The written invariant of a game uses it.
   currentPhase(): GamePhase {
@@ -102,6 +103,8 @@ export class GameEngine<
   // The state is a part of this game, and it keeps the `MatchId` of the game.
   // A state of another match throws a RangeError, and the game stays as it was.
   // The game is in the playing phase again, so a paused timer resumes (issue #428).
+  // This method and the first value of `current` are the only places where the engine names a
+  // phase: a game starts from any phase, so no phase gives the first one (classes.md decision 26).
   start(initial: TState): void {
     if (!initial.belongsTo(this.matchId)) {
       throw new RangeError('The first state belongs to another match.');
@@ -191,20 +194,21 @@ export class GameEngine<
   // (AI_USAGE.md, row of 2026-11-04, #71).
   tryPlay(move: TMove): Resolution {
     const state = this.started();
-    this.current.checkAcceptsMove();
-    this.current = ResolvingPhase.instance;
+    // The phase gives the next phase: it refuses a move outside the playing phase, and it gives the
+    // resolving phase in the playing phase. The engine stores what the phase answers.
+    this.current = this.current.beginTurn();
     // The rules and the scoring work on copies. The engine keeps its state until the turn
     // and the next phase are known, so an exception leaves the board, the score and the phase.
     let turn;
     try {
       turn = this.resolveTurn(state, move);
     } catch (error) {
-      this.current = PlayingPhase.instance;
+      this.current = this.current.abandonTurn();
       throw error;
     }
     // A rejected move ends no game, whatever outcome the rules give it.
     if (turn === undefined) {
-      this.current = PlayingPhase.instance;
+      this.current = this.current.abandonTurn();
       return Resolution.rejected();
     }
     this.state = turn.next;

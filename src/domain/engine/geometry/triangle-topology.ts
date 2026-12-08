@@ -125,11 +125,6 @@ export function triangle(col: number, row: number): TriangleCoord {
   return TriangleCoord.of(col, row);
 }
 
-// Tells if a triangle points up. It is the short name of `TriangleCoord.isUp()`.
-export function isUp(c: TriangleCoord): boolean {
-  return c.isUp();
-}
-
 // One step from a triangle to the next one.
 type Step = (from: TriangleCoord) => TriangleCoord;
 

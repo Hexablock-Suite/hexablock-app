@@ -64,7 +64,7 @@
       <h1>Game events and sound: Observer and Facade</h1>
 
       <svg
-        viewBox="0 0 1040 1044"
+        viewBox="0 0 1040 1144"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adevents-title adevents-desc"
@@ -78,8 +78,10 @@
           event that counts records its own count through CountsForAchievements, #406), and
           AudioManager, the audio facade of layer 4, implementing GameEventListener and the
           SoundSwitch port of layer 2, and playing through the SoundPlayer interface of layer 4,
-          which DeviceSoundPlayer implements with expo-audio (#50). GamePresenter is a planned
-          listener, and GameEventPublisher publishes GameEvent of layer 1.
+          which DeviceSoundPlayer implements with expo-audio (#50). Its playCues() plays the cues of
+          the steps of a move (#699), and tap() and invalid() play the press of a button and a
+          refused move (#294). GamePresenter is a planned listener, and GameEventPublisher publishes
+          GameEvent of layer 1.
         </desc>
         <defs>
           <marker
@@ -124,7 +126,7 @@
           x="24"
           y="24"
           width="992"
-          height="232"
+          height="332"
           rx="8"
           fill="#cfdcf3"
           stroke="rgba(30,58,138,0.50)"
@@ -145,7 +147,7 @@
         <!-- Layer zone: layer 3, interface adapters -->
         <rect
           x="24"
-          y="264"
+          y="364"
           width="992"
           height="320"
           rx="8"
@@ -155,7 +157,7 @@
         />
         <text
           x="40"
-          y="284"
+          y="384"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -168,7 +170,7 @@
         <!-- Layer zone: layer 2, use cases -->
         <rect
           x="24"
-          y="592"
+          y="692"
           width="992"
           height="120"
           rx="8"
@@ -178,7 +180,7 @@
         />
         <text
           x="40"
-          y="612"
+          y="712"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -190,7 +192,7 @@
         <!-- Layer zone: layer 1, entities -->
         <rect
           x="24"
-          y="720"
+          y="820"
           width="992"
           height="104"
           rx="8"
@@ -200,7 +202,7 @@
         />
         <text
           x="40"
-          y="740"
+          y="840"
           fill="#b45309"
           font-size="8"
           font-weight="500"
@@ -215,7 +217,7 @@
           x="304"
           y="64"
           width="560"
-          height="176"
+          height="276"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -236,7 +238,7 @@
 
         <rect
           x="304"
-          y="304"
+          y="404"
           width="688"
           height="276"
           rx="8"
@@ -247,7 +249,7 @@
         />
         <text
           x="316"
-          y="320"
+          y="420"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -279,7 +281,7 @@
 
         <!-- AudioManager implements SoundSwitch: realization, down from layer 4 to layer 2, left of every box -->
         <path
-          d="M320 120 H32 V664 H64"
+          d="M320 120 H32 V764 H64"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -290,9 +292,9 @@
         <!-- AudioManager implements GameEventListener: realization, down from layer 4 to layer 3 -->
         <line
           x1="440"
-          y1="220"
+          y1="310"
           x2="440"
-          y2="348"
+          y2="448"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -301,9 +303,9 @@
         <!-- GamePresenter implements GameEventListener: realization -->
         <line
           x1="244"
-          y1="384"
+          y1="484"
           x2="320"
-          y2="384"
+          y2="484"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -312,9 +314,9 @@
         <!-- GameEventBus keeps the GameEventListener objects it receives as listeners: use with role and multiplicity (decision 23) -->
         <line
           x1="656"
-          y1="384"
+          y1="484"
           x2="560"
-          y2="384"
+          y2="484"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adevents-open)"
@@ -322,9 +324,9 @@
         <!-- GameEventBus implements GameEventPublisher: realization, down from layer 3 to layer 2 -->
         <line
           x1="816"
-          y1="436"
+          y1="536"
           x2="816"
-          y2="624"
+          y2="724"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -332,7 +334,7 @@
         />
         <!-- GameEventPublisher publishes GameEvent: use, down from layer 2 to layer 1 -->
         <path
-          d="M760 696 V780 H620"
+          d="M760 796 V880 H620"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -344,7 +346,7 @@
         <text
           data-requirement="APP-FR-10"
           x="270"
-          y="377"
+          y="477"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -364,10 +366,10 @@
         >
           PLAYS WITH
         </text>
-        <rect x="640" y="760" width="56" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="640" y="860" width="56" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="668"
-          y="769"
+          y="869"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -378,10 +380,10 @@
         </text>
 
         <!-- Role names and multiplicities at the part end -->
-        <rect x="562" y="369" width="72" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="562" y="469" width="72" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="564"
-          y="378"
+          y="478"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -396,14 +398,45 @@
           x="320"
           y="92"
           width="240"
-          height="128"
+          height="218"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
+        <line x1="320" y1="188" x2="560" y2="188" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="336" y="148" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - player: SoundPlayer
+        </text>
+        <text x="336" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - muted: boolean
+        </text>
+        <text x="336" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - motion: ReducedMotion
+        </text>
+        <text x="336" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + setMuted(muted: boolean): void
+        </text>
+        <text x="336" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + tap(): void
+        </text>
+        <text x="336" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + invalid(): void
+        </text>
+        <text x="336" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + playCues(steps: readonly
+        </text>
+        <text x="352" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          AnimationStep&lt;unknown&gt;[]): void
+        </text>
+        <text x="336" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + dropMoveSounds(): void
+        </text>
+        <text x="336" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + onEvent(event: GameEvent): void
+        </text>
+
         <line x1="320" y1="132" x2="560" y2="132" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="320" y1="180" x2="560" y2="180" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="440"
           y="117"
@@ -415,19 +448,6 @@
         >
           AudioManager
         </text>
-        <text x="336" y="150" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - player: SoundPlayer
-        </text>
-        <text x="336" y="168" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - muted: boolean
-        </text>
-        <text x="336" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + setMuted(muted: boolean): void
-        </text>
-        <text x="336" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + onEvent(event: GameEvent): void
-        </text>
-
         <!-- Class: SoundPlayer (interface, the driver of the native player) -->
         <rect
           x="640"
@@ -509,7 +529,7 @@
         <!-- Class: SoundSwitch (interface, output port of layer 2, #50) -->
         <rect
           x="64"
-          y="636"
+          y="736"
           width="220"
           height="60"
           rx="6"
@@ -517,10 +537,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="64" y1="672" x2="284" y2="672" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="772" x2="284" y2="772" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="174"
-          y="650"
+          y="750"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -531,7 +551,7 @@
         </text>
         <text
           x="174"
-          y="666"
+          y="766"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -540,14 +560,14 @@
         >
           SoundSwitch
         </text>
-        <text x="76" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="76" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + setMuted(muted: boolean): void
         </text>
 
         <!-- Class: GameEventListener (interface) -->
         <rect
           x="320"
-          y="348"
+          y="448"
           width="240"
           height="72"
           rx="6"
@@ -555,10 +575,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="320" y1="396" x2="560" y2="396" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="320" y1="496" x2="560" y2="496" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="440"
-          y="366"
+          y="466"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -569,7 +589,7 @@
         </text>
         <text
           x="440"
-          y="384"
+          y="484"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -578,16 +598,16 @@
         >
           GameEventListener
         </text>
-        <text x="336" y="412" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + onEvent(event: GameEvent): void
         </text>
 
         <!-- AchievementCounterListener implements GameEventListener: realization (#362) -->
         <line
           x1="440"
-          y1="444"
+          y1="544"
           x2="440"
-          y2="420"
+          y2="520"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -596,17 +616,17 @@
         <!-- AchievementCounterListener counts the events of a move: use, down from layer 3 to layer 1 -->
         <line
           x1="500"
-          y1="572"
+          y1="672"
           x2="500"
-          y2="760"
+          y2="860"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adevents-open)"
         />
-        <rect x="506" y="640" width="44" height="12" rx="2" fill="#efe7f8" />
+        <rect x="506" y="740" width="44" height="12" rx="2" fill="#efe7f8" />
         <text
           x="528"
-          y="649"
+          y="749"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -619,7 +639,7 @@
         <!-- Class: AchievementCounterListener (the first listener of the bus, #362) -->
         <rect
           x="320"
-          y="444"
+          y="544"
           width="320"
           height="128"
           rx="6"
@@ -627,11 +647,11 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="320" y1="476" x2="640" y2="476" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="320" y1="532" x2="640" y2="532" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="320" y1="576" x2="640" y2="576" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="320" y1="632" x2="640" y2="632" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="480"
-          y="465"
+          y="565"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -640,26 +660,26 @@
         >
           AchievementCounterListener
         </text>
-        <text x="336" y="492" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - countMoveEvent:
         </text>
-        <text x="348" y="508" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="348" y="608" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           UseCase&lt;CountMoveEventRequest, void&gt;
         </text>
-        <text x="336" y="524" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - queue: Promise&lt;void&gt;
         </text>
-        <text x="336" y="548" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + onEvent(event: GameEvent): void
         </text>
-        <text x="336" y="564" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="664" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + saved(): Promise&lt;void&gt;
         </text>
 
         <!-- Class: GameEventBus (focal) -->
         <rect
           x="656"
-          y="332"
+          y="432"
           width="328"
           height="104"
           rx="6"
@@ -667,13 +687,13 @@
           stroke="#0f6f74"
           stroke-width="1"
         />
-        <rect x="656" y="332" width="328" height="40" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="656" y="364" width="328" height="8" fill="rgba(15,111,116,0.10)" />
-        <line x1="656" y1="372" x2="984" y2="372" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="656" y1="396" x2="984" y2="396" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <rect x="656" y="432" width="328" height="40" rx="6" fill="rgba(15,111,116,0.10)" />
+        <rect x="656" y="464" width="328" height="8" fill="rgba(15,111,116,0.10)" />
+        <line x1="656" y1="472" x2="984" y2="472" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <line x1="656" y1="496" x2="984" y2="496" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text
           x="820"
-          y="357"
+          y="457"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -682,20 +702,20 @@
         >
           GameEventBus
         </text>
-        <text x="672" y="388" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="672" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - listeners: GameEventListener[]
         </text>
-        <text x="672" y="412" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="672" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + subscribe(listener: GameEventListener): () =&gt; void
         </text>
-        <text x="672" y="428" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="672" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + publish(event: GameEvent): void
         </text>
 
         <!-- Reference box: GamePresenter, detailed in view 4.1 -->
         <rect
           x="64"
-          y="364"
+          y="464"
           width="180"
           height="40"
           rx="6"
@@ -706,7 +726,7 @@
         />
         <text
           x="154"
-          y="378"
+          y="478"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -718,7 +738,7 @@
         </text>
         <text
           x="154"
-          y="394"
+          y="494"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -731,7 +751,7 @@
         <!-- Class: GameEventPublisher (interface, output port of layer 2, issue 233) -->
         <rect
           x="716"
-          y="624"
+          y="724"
           width="220"
           height="72"
           rx="6"
@@ -739,10 +759,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="716" y1="672" x2="936" y2="672" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="716" y1="772" x2="936" y2="772" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="816"
-          y="642"
+          y="742"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -753,7 +773,7 @@
         </text>
         <text
           x="816"
-          y="660"
+          y="760"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -762,14 +782,14 @@
         >
           GameEventPublisher
         </text>
-        <text x="728" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + publish(event: GameEvent): void
         </text>
 
         <!-- Reference box: GameEvent (abstract), detailed in Part 1 view 5 -->
         <rect
           x="440"
-          y="760"
+          y="860"
           width="180"
           height="40"
           rx="6"
@@ -780,7 +800,7 @@
         />
         <text
           x="530"
-          y="774"
+          y="874"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -792,7 +812,7 @@
         </text>
         <text
           x="530"
-          y="790"
+          y="890"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -806,7 +826,7 @@
         <!-- Footnote -->
         <text
           x="24"
-          y="848"
+          y="948"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -816,17 +836,18 @@
         </text>
         <text
           x="24"
-          y="864"
+          y="964"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          AudioManager, the audio facade, starts muted and plays one effect per event and the music
-          (APP-FR-10, #50). The root creates it once (decision 18). No audio file is bundled yet.
+          AudioManager, the audio facade, starts muted and plays the cue of each animation step, the
+          end of a game and the music (APP-FR-10, #50, #294, #699). The root creates it once
+          (decision 18).
         </text>
         <text
           x="24"
-          y="880"
+          y="980"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -837,7 +858,7 @@
         </text>
         <text
           x="24"
-          y="896"
+          y="996"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -847,7 +868,7 @@
         </text>
         <text
           x="24"
-          y="912"
+          y="1012"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -856,8 +877,8 @@
           records its own count, so the listener names no event class (#406).
         </text>
 
-        <!-- The legend sits 32 lower than before: the footnote has one more line since #384 and one more since #406. -->
-        <g transform="translate(0 32)">
+        <!-- The legend sits 132 lower than before: the footnote has one more line since #384 and one more since #406. -->
+        <g transform="translate(0 132)">
           <!-- Legend -->
           <line
             x1="24"
