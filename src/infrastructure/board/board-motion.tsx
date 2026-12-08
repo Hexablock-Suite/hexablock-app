@@ -68,6 +68,10 @@ interface SpaceMotion {
 // The motion of each space of `animation`, by the key that `keyOf` gives to a coordinate.
 // Each step starts when `startsOf()` says, so the steps keep their order. `centerOf` gives the
 // center of a space, for the offset of a slide.
+// Source: AI (Claude Code) wrote this scheduling of the steps, `playScale()` and `stoneColors()`.
+// The values of the bump, the pop and the snap come from the keyframes `hx-bump`, `hx-pop` and
+// `hx-snap` of the team prototype. The record names no other outside source (AI_USAGE.md, rows
+// of 2026-12-05, #293, and of 2026-12-06, #293 and #294).
 function spaceMotionsOf<TCoord>(
   animation: BoardAnimation<TCoord> | undefined,
   keyOf: (at: TCoord) => string,

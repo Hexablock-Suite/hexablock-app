@@ -98,6 +98,8 @@ export function frameOf<TCoord>(
 // is on no cell (issue #291). The nearest center gives the cell, because the side that two
 // neighbors share lies halfway between their centers on each figure. The point must also be
 // inside the outline of that cell, so a point outside the board gives no cell.
+// Source: AI (Claude Code) wrote `coordAt()`, `coveredBy()` and `placesNear()`. The record names no
+// outside source (AI_USAGE.md, rows of 2026-12-04 and 2026-12-06, #291).
 export function coordAt<TCoord>(
   layout: BoardLayout<TCoord>,
   coords: readonly TCoord[],
