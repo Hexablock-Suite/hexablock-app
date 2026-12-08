@@ -716,7 +716,7 @@
         </text>
         <line x1="60" y1="104" x2="320" y2="104" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="76" y="120" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - model: ResultViewModel
+          + model: ResultViewModel
         </text>
         <text x="76" y="136" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           ui/result-screens.tsx, DefeatScreen alike
@@ -1402,7 +1402,7 @@
           + execute(request: GameResult):
         </text>
         <text x="72" y="972" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;void&gt;&gt;
+          Promise&lt;Result&lt;SavedProgress&gt;&gt;
         </text>
         <!-- Class: SyncProgress (focal, use case) -->
         <rect
@@ -1588,7 +1588,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + clear(): Promise&lt;void&gt;
+          + clear(refused: Session): Promise&lt;void&gt;
         </text>
         <text
           x="796"
@@ -1637,7 +1637,7 @@
           + record(result: GameResult,
         </text>
         <text x="72" y="1328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          progress: GameProgress): void
+          progress: GameProgress): boolean
         </text>
         <!-- Class: GameProgress (the progress of one game) -->
         <rect
@@ -1697,7 +1697,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + recordScore(record: ProgressRecord): void
+          + recordScore(record: ProgressRecord): boolean
         </text>
         <text
           x="416"
@@ -1706,7 +1706,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + recordLevel(record: ProgressRecord): void
+          + recordLevel(record: ProgressRecord): boolean
         </text>
         <text
           x="416"

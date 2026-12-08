@@ -64,7 +64,7 @@
       <h1>Wiring a variant: Abstract Factory, Builder, Observer and injected interfaces</h1>
 
       <svg
-        viewBox="0 0 1040 1736"
+        viewBox="0 0 1040 1768"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="factory-title factory-desc"
@@ -128,7 +128,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0 0 L9 4 L0 8" fill="none" stroke="#5b6873" stroke-width="1" />
           </marker>
         </defs>
 
@@ -139,7 +139,7 @@
           x="24"
           y="24"
           width="992"
-          height="1484"
+          height="1516"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -208,7 +208,7 @@
           x="40"
           y="380"
           width="432"
-          height="480"
+          height="512"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -253,7 +253,7 @@
         <!-- Pattern group: the factory of the game -->
         <rect
           x="40"
-          y="868"
+          y="900"
           width="432"
           height="196"
           rx="8"
@@ -264,7 +264,7 @@
         />
         <text
           x="52"
-          y="884"
+          y="916"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -276,7 +276,7 @@
         <!-- Pattern group: the identity of a match -->
         <rect
           x="496"
-          y="868"
+          y="900"
           width="496"
           height="620"
           rx="8"
@@ -287,7 +287,7 @@
         />
         <text
           x="508"
-          y="884"
+          y="916"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -299,7 +299,7 @@
         <!-- Pattern group: the section of a level and its reader (decision 24, #525) -->
         <rect
           x="40"
-          y="1068"
+          y="1100"
           width="376"
           height="304"
           rx="8"
@@ -310,7 +310,7 @@
         />
         <text
           x="60"
-          y="1084"
+          y="1116"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -322,7 +322,7 @@
         <!-- Relationships (drawn before boxes) -->
         <!-- LevelDefinition keeps its section as an ILevelSection: use with role and multiplicity (#525) -->
         <path
-          d="M 52 532 H 30 V 1276 H 96"
+          d="M52 532 H30 V1308 H96"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -330,7 +330,7 @@
         />
         <text
           x="92"
-          y="1272"
+          y="1304"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -341,7 +341,7 @@
         </text>
         <!-- LevelDefinition takes an ILevelReader in buildWith() and calls read(): use with a verb (#525) -->
         <path
-          d="M 52 616 H 46 V 1148 H 96"
+          d="M52 616 H46 V1180 H96"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -349,7 +349,7 @@
         />
         <text
           x="72"
-          y="1144"
+          y="1176"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -360,7 +360,7 @@
         </text>
         <!-- ILevelReader takes the ILevelSection that it reads: use with a verb (#525) -->
         <path
-          d="M 252 1196 V 1232"
+          d="M252 1228 V1264"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -368,7 +368,7 @@
         />
         <text
           x="260"
-          y="1218"
+          y="1250"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -379,7 +379,7 @@
         <!-- GameFactory keeps the IVariantFactory it receives as variant: use with role and multiplicity -->
         <line
           x1="440"
-          y1="896"
+          y1="928"
           x2="440"
           y2="308"
           stroke="#5b6873"
@@ -389,9 +389,9 @@
         <!-- GameFactory keeps the MatchIdGenerator it receives as ids: use with role and multiplicity -->
         <line
           x1="456"
-          y1="932"
+          y1="964"
           x2="512"
-          y2="932"
+          y2="964"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#factory-open)"
@@ -399,9 +399,9 @@
         <!-- MatchIdGenerator gives a MatchId in next(): use with a verb -->
         <line
           x1="712"
-          y1="932"
+          y1="964"
           x2="776"
-          y2="932"
+          y2="964"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#factory-open)"
@@ -430,10 +430,10 @@
           variant
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="466" y="916" width="31" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="466" y="948" width="31" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="468"
-          y="925"
+          y="957"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -442,10 +442,10 @@
           ids
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="726.5" y="912" width="35" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="726.5" y="944" width="35" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="744"
-          y="921"
+          y="953"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -457,16 +457,16 @@
 
         <!-- GameEnded keeps the MatchId of its match: use with role and multiplicity (decision 23) -->
         <path
-          d="M 976 340 L 996 340 L 996 880 L 940 880 L 940 896"
+          d="M976 340 L996 340 L996 912 L940 912 L940 928"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#factory-open)"
         />
-        <rect x="947" y="856" width="47" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="947" y="888" width="47" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="992"
-          y="865"
+          y="897"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -478,23 +478,23 @@
         <!-- Note: the order of the build steps that buildWith() calls (decision 24, #527) -->
         <line
           x1="222"
-          y1="730"
+          y1="762"
           x2="448"
-          y2="730"
+          y2="762"
           stroke="#7d8a94"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <path
-          d="M448 678 H730 L740 688 V742 H448 Z"
+          d="M448 710 H730 L740 720 V774 H448 Z"
           fill="#fffdf4"
           stroke="#7d8a94"
           stroke-width="1"
         />
-        <path d="M730 678 V688 H740" fill="none" stroke="#7d8a94" stroke-width="1" />
+        <path d="M730 710 V720 H740" fill="none" stroke="#7d8a94" stroke-width="1" />
         <text
           x="458"
-          y="694"
+          y="726"
           fill="#5b6873"
           font-size="9"
           font-family="'IBM Plex Sans', sans-serif"
@@ -503,7 +503,7 @@
         </text>
         <text
           x="458"
-          y="708"
+          y="740"
           fill="#5b6873"
           font-size="9"
           font-family="'IBM Plex Sans', sans-serif"
@@ -512,7 +512,7 @@
         </text>
         <text
           x="458"
-          y="722"
+          y="754"
           fill="#5b6873"
           font-size="9"
           font-family="'IBM Plex Sans', sans-serif"
@@ -521,7 +521,7 @@
         </text>
         <text
           x="458"
-          y="736"
+          y="768"
           fill="#5b6873"
           font-size="9"
           font-family="'IBM Plex Sans', sans-serif"
@@ -815,16 +815,16 @@
         <!-- LevelDefinition gives the topology to the ILevelBuilder in buildWith(), and its reader gives it each part: use with a verb -->
         <line
           x1="220"
-          y1="712"
+          y1="744"
           x2="220"
-          y2="748"
+          y2="780"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#factory-open)"
         />
         <text
           x="228"
-          y="725"
+          y="757"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -834,7 +834,7 @@
         </text>
         <!-- ChooseLevelCopies chooses from the bundled and the backend LevelDefinition copies: use with a verb (decision 68, #564) -->
         <path
-          d="M 760 748 V 620 H 412"
+          d="M760 780 V620 H412"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -857,7 +857,7 @@
           x="52"
           y="408"
           width="360"
-          height="304"
+          height="336"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -945,19 +945,25 @@
           + isPlayedOn(figure: TopologyId): boolean
         </text>
         <text x="68" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + comesBefore(), replaces(), equals(): boolean
+          + comesBefore(other: LevelDefinition): boolean
         </text>
         <text x="68" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + replaces(other: LevelDefinition): boolean
+        </text>
+        <text x="68" y="704" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + equals(other: LevelDefinition): boolean
+        </text>
+        <text x="68" y="720" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver: ValueReceiver&lt;readonly [LevelId,
         </text>
-        <text x="79" y="704" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="79" y="736" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           number, number, TopologyId, ILevelSection]&gt;): void
         </text>
 
         <!-- Class: ChooseLevelCopies (service of layer 1, decisions 52 and 68, #564). It chooses the copy of each level by the rule of DS-11. -->
         <rect
           x="496"
-          y="748"
+          y="780"
           width="488"
           height="108"
           rx="6"
@@ -965,10 +971,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="496" y1="796" x2="984" y2="796" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="496" y1="828" x2="984" y2="828" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="740"
-          y="777"
+          y="809"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -977,20 +983,20 @@
         >
           ChooseLevelCopies
         </text>
-        <text x="512" y="812" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="512" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + choose(bundled: readonly LevelDefinition[], backend: readonly
         </text>
-        <text x="523" y="828" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="523" y="860" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           LevelDefinition[], unavailableOnBackend: readonly LevelId[]):
         </text>
-        <text x="523" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="523" y="876" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           { levels: LevelDefinition[]; unavailable: LevelId[] }
         </text>
 
         <!-- Class: ILevelBuilder (interface of the Builder: only «interface», decision 23) -->
         <rect
           x="52"
-          y="748"
+          y="780"
           width="360"
           height="104"
           rx="6"
@@ -998,10 +1004,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="52" y1="796" x2="412" y2="796" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="52" y1="828" x2="412" y2="828" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="232"
-          y="766"
+          y="798"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1012,7 +1018,7 @@
         </text>
         <text
           x="232"
-          y="784"
+          y="816"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1021,13 +1027,13 @@
         >
           ILevelBuilder
         </text>
-        <text x="68" y="812" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="68" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + withTopology(topology: TopologyId):
         </text>
-        <text x="76" y="828" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="76" y="860" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ILevelBuilder&lt;TLevel&gt;
         </text>
-        <text x="68" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="68" y="876" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + build(): TLevel
         </text>
 
@@ -1145,7 +1151,7 @@
         <!-- Class: MatchIdGenerator (interface of the engine) -->
         <rect
           x="512"
-          y="896"
+          y="928"
           width="200"
           height="72"
           rx="6"
@@ -1153,10 +1159,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="512" y1="944" x2="712" y2="944" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="512" y1="976" x2="712" y2="976" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="612"
-          y="914"
+          y="946"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1167,7 +1173,7 @@
         </text>
         <text
           x="612"
-          y="932"
+          y="964"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1176,13 +1182,13 @@
         >
           MatchIdGenerator
         </text>
-        <text x="528" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="528" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + next(): MatchId
         </text>
         <!-- Class: MatchId (value object) -->
         <rect
           x="776"
-          y="896"
+          y="928"
           width="200"
           height="128"
           rx="6"
@@ -1190,10 +1196,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="776" y1="944" x2="976" y2="944" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="776" y1="976" x2="976" y2="976" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="876"
-          y="914"
+          y="946"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1204,7 +1210,7 @@
         </text>
         <text
           x="876"
-          y="932"
+          y="964"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1213,13 +1219,13 @@
         >
           MatchId
         </text>
-        <text x="792" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="792" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - value: string
         </text>
-        <line x1="776" y1="968" x2="976" y2="968" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="776" y1="1000" x2="976" y2="1000" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="792"
-          y="984"
+          y="1016"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1229,7 +1235,7 @@
         </text>
         <text
           x="792"
-          y="1000"
+          y="1032"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1238,7 +1244,7 @@
         </text>
         <text
           x="800"
-          y="1016"
+          y="1048"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1247,16 +1253,16 @@
         </text>
         <!-- GameFactory builds the GameStateId of the first state from the MatchId: use with a verb -->
         <path
-          d="M 440 1056 V 1068 H 512"
+          d="M440 1088 V1100 H512"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#factory-open)"
         />
-        <rect x="456.5" y="1048" width="39" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="456.5" y="1080" width="39" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="476"
-          y="1057"
+          y="1089"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1267,16 +1273,16 @@
         </text>
         <!-- GameFactory builds the BoardId of its board from the MatchId: use with a verb -->
         <path
-          d="M 424 1056 V 1228 H 512"
+          d="M424 1088 V1260 H512"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#factory-open)"
         />
-        <rect x="456.5" y="1208" width="39" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="456.5" y="1240" width="39" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="476"
-          y="1217"
+          y="1249"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1286,19 +1292,19 @@
           BUILDS
         </text>
         <!-- Each local id keeps the MatchId of its match: use with role and multiplicity, one shared end -->
-        <path d="M 712 1068 H 876" fill="none" stroke="#5b6873" stroke-width="1" />
-        <path d="M 728 1228 H 876" fill="none" stroke="#5b6873" stroke-width="1" />
+        <path d="M712 1100 H876" fill="none" stroke="#5b6873" stroke-width="1" />
+        <path d="M728 1260 H876" fill="none" stroke="#5b6873" stroke-width="1" />
         <path
-          d="M 712 1356 H 876 V 1024"
+          d="M712 1388 H876 V1056"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#factory-open)"
         />
-        <rect x="880" y="1030" width="43" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="880" y="1062" width="43" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="882"
-          y="1039"
+          y="1071"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1310,7 +1316,7 @@
         <!-- Class: GameStateId (value object, local id) -->
         <rect
           x="512"
-          y="1032"
+          y="1064"
           width="200"
           height="144"
           rx="6"
@@ -1318,10 +1324,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="512" y1="1080" x2="712" y2="1080" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="512" y1="1112" x2="712" y2="1112" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="612"
-          y="1050"
+          y="1082"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1332,7 +1338,7 @@
         </text>
         <text
           x="612"
-          y="1068"
+          y="1100"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1343,17 +1349,17 @@
         </text>
         <text
           x="528"
-          y="1096"
+          y="1128"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           - matchId: MatchId
         </text>
-        <line x1="512" y1="1104" x2="712" y2="1104" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="512" y1="1136" x2="712" y2="1136" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="528"
-          y="1120"
+          y="1152"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1363,7 +1369,7 @@
         </text>
         <text
           x="536"
-          y="1136"
+          y="1168"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1373,7 +1379,7 @@
         </text>
         <text
           x="528"
-          y="1152"
+          y="1184"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1382,7 +1388,7 @@
         </text>
         <text
           x="536"
-          y="1168"
+          y="1200"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1392,7 +1398,7 @@
         <!-- Class: BoardId (value object, local id) -->
         <rect
           x="512"
-          y="1192"
+          y="1224"
           width="216"
           height="112"
           rx="6"
@@ -1400,10 +1406,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="512" y1="1240" x2="728" y2="1240" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="512" y1="1272" x2="728" y2="1272" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="620"
-          y="1210"
+          y="1242"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1414,7 +1420,7 @@
         </text>
         <text
           x="620"
-          y="1228"
+          y="1260"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1425,17 +1431,17 @@
         </text>
         <text
           x="528"
-          y="1256"
+          y="1288"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           - matchId: MatchId
         </text>
-        <line x1="512" y1="1264" x2="728" y2="1264" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="512" y1="1296" x2="728" y2="1296" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="528"
-          y="1280"
+          y="1312"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1445,7 +1451,7 @@
         </text>
         <text
           x="528"
-          y="1296"
+          y="1328"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1455,7 +1461,7 @@
         <!-- Class: LevelTimerId (value object, local id) -->
         <rect
           x="512"
-          y="1320"
+          y="1352"
           width="200"
           height="144"
           rx="6"
@@ -1463,10 +1469,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="512" y1="1368" x2="712" y2="1368" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="512" y1="1400" x2="712" y2="1400" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="612"
-          y="1338"
+          y="1370"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1477,7 +1483,7 @@
         </text>
         <text
           x="612"
-          y="1356"
+          y="1388"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1488,17 +1494,17 @@
         </text>
         <text
           x="528"
-          y="1384"
+          y="1416"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           - matchId: MatchId
         </text>
-        <line x1="512" y1="1392" x2="712" y2="1392" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="512" y1="1424" x2="712" y2="1424" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="528"
-          y="1408"
+          y="1440"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1508,7 +1514,7 @@
         </text>
         <text
           x="536"
-          y="1424"
+          y="1456"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1518,7 +1524,7 @@
         </text>
         <text
           x="528"
-          y="1440"
+          y="1472"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1527,7 +1533,7 @@
         </text>
         <text
           x="536"
-          y="1456"
+          y="1488"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1537,7 +1543,7 @@
         <!-- Class: GameFactory (factory of the game) -->
         <rect
           x="56"
-          y="896"
+          y="928"
           width="400"
           height="160"
           rx="6"
@@ -1545,10 +1551,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="56" y1="944" x2="456" y2="944" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="56" y1="976" x2="456" y2="976" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="256"
-          y="914"
+          y="946"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1559,7 +1565,7 @@
         </text>
         <text
           x="256"
-          y="932"
+          y="964"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1568,26 +1574,26 @@
         >
           GameFactory
         </text>
-        <text x="72" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="72" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - gameId: GameId
         </text>
-        <text x="72" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="72" y="1008" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - variant: IVariantFactory&lt;TCell, TCoord, TMove, TState&gt;
         </text>
-        <text x="72" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="72" y="1024" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - ids: MatchIdGenerator
         </text>
-        <line x1="56" y1="1000" x2="456" y2="1000" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="72" y="1016" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="56" y1="1032" x2="456" y2="1032" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="72" y="1048" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createGame(draw: RandomDraw):
         </text>
-        <text x="88" y="1032" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="88" y="1064" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           GameEngine&lt;TCell, TCoord, TMove, TState&gt;
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
           x="303"
-          y="886"
+          y="918"
           width="165"
           height="18"
           rx="2"
@@ -1598,7 +1604,7 @@
         />
         <text
           x="385.5"
-          y="898"
+          y="930"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1629,7 +1635,7 @@
         </text>
         <rect
           x="376"
-          y="738"
+          y="770"
           width="48"
           height="18"
           rx="2"
@@ -1640,7 +1646,7 @@
         />
         <text
           x="400"
-          y="750"
+          y="782"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1652,7 +1658,7 @@
         <!-- Class: ILevelReader (interface of layer 1 that layer 3 implements, decision 24, #525) -->
         <rect
           x="96"
-          y="1100"
+          y="1132"
           width="316"
           height="96"
           rx="6"
@@ -1660,10 +1666,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="96" y1="1148" x2="412" y2="1148" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="96" y1="1180" x2="412" y2="1180" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="252"
-          y="1118"
+          y="1150"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1674,7 +1680,7 @@
         </text>
         <text
           x="252"
-          y="1136"
+          y="1168"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1685,7 +1691,7 @@
         </text>
         <text
           x="112"
-          y="1164"
+          y="1196"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1694,7 +1700,7 @@
         </text>
         <text
           x="123"
-          y="1180"
+          y="1212"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1703,7 +1709,7 @@
         </text>
         <rect
           x="348"
-          y="1090"
+          y="1122"
           width="64"
           height="18"
           rx="2"
@@ -1714,7 +1720,7 @@
         />
         <text
           x="380"
-          y="1102"
+          y="1134"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1725,7 +1731,7 @@
         <!-- Class: ILevelSection (value object contract of layer 1, decision 24, #525) -->
         <rect
           x="96"
-          y="1232"
+          y="1264"
           width="316"
           height="104"
           rx="6"
@@ -1733,10 +1739,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="96" y1="1280" x2="412" y2="1280" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="96" y1="1312" x2="412" y2="1312" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="252"
-          y="1250"
+          y="1282"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1747,7 +1753,7 @@
         </text>
         <text
           x="252"
-          y="1268"
+          y="1300"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1758,7 +1764,7 @@
         </text>
         <text
           x="112"
-          y="1296"
+          y="1328"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1767,7 +1773,7 @@
         </text>
         <text
           x="112"
-          y="1312"
+          y="1344"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1776,7 +1782,7 @@
         </text>
         <text
           x="123"
-          y="1328"
+          y="1360"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1785,7 +1791,7 @@
         </text>
         <text
           x="60"
-          y="1358"
+          y="1390"
           fill="#5b6873"
           font-size="9"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1981,7 +1987,7 @@
           />
           <text
             x="460"
-            y="681"
+            y="713"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1990,7 +1996,7 @@
           </text>
           <rect
             x="600"
-            y="672"
+            y="704"
             width="28"
             height="12"
             rx="2"
@@ -2000,7 +2006,7 @@
           />
           <text
             x="636"
-            y="681"
+            y="713"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -2008,7 +2014,7 @@
             Teal · focal class
           </text>
         </g>
-        <text x="72" y="1048" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="72" y="1080" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + createProgressModel(): IProgressModel
         </text>
       </svg>

@@ -205,7 +205,7 @@
           stroke-dasharray="5,4"
           marker-end="url(#flowlogin-triangle)"
         />
-        <!-- AccountScreen keeps the AccountPresenter it receives as the presenter prop: use with role and multiplicity, down from layer 4 to layer 3 -->
+        <!-- AccountScreen keeps the AccountPresenter of its hook as presenter: use with role and multiplicity, down from layer 4 to layer 3 -->
         <path
           d="M480 144 V388"
           fill="none"
@@ -1383,8 +1383,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          AccountScreen is a React component of layer 4, not a class. Since #46 the signed-in user
-          becomes the owner of the local progress (decision 66).
+          AccountScreen is a React component of layer 4, not a class: its presenter comes from the
+          useAccount() hook. Since #46 the signed-in user becomes the owner of the local progress
+          (decision 66).
         </text>
         <text
           x="24"

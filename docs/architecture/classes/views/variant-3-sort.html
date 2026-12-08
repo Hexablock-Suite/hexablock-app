@@ -110,7 +110,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0 0 L9 4 L0 8" fill="none" stroke="#5b6873" stroke-width="1" />
           </marker>
           <marker
             id="sort-triangle"
@@ -289,7 +289,7 @@
 
         <!-- SortRules keeps its GoalRun in the constant GOAL_RUN of its file: use (issue 524) -->
         <path
-          d="M 840 296 L 900 296"
+          d="M840 296 L900 296"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -374,7 +374,7 @@
 
         <!-- SortState keeps each ColorStack of its tray: use with role and multiplicity (decision 23) -->
         <path
-          d="M 740 460 L 916 460"
+          d="M740 460 L916 460"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -405,7 +405,7 @@
         </text>
         <!-- SortState keeps its GoalCount as goalsNeeded: use -->
         <path
-          d="M 740 600 L 844 600"
+          d="M740 600 L844 600"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -425,7 +425,7 @@
         </text>
         <!-- SortLevel keeps its GoalCount as goalsNeeded: use -->
         <path
-          d="M 472 364 L 880 364 L 880 540"
+          d="M472 364 L880 364 L880 540"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -433,7 +433,7 @@
         />
         <!-- SortLevelBuilder keeps an optional GoalCount as goalsNeeded: use -->
         <path
-          d="M 472 650 L 496 650 L 496 378 L 862 378 L 862 540"
+          d="M472 650 L496 650 L496 378 L862 378 L862 540"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -442,16 +442,16 @@
 
         <!-- SortState keeps one TileCount for each stack that the last turn cleared -->
         <path
-          d="M 725 918 L 725 980"
+          d="M725 934 L725 996"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#sort-open)"
         />
-        <rect x="637" y="963" width="86" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="637" y="979" width="86" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="721"
-          y="972"
+          y="988"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -462,7 +462,7 @@
         </text>
         <!-- SortState keeps its ClearedStacks as goalsDone: use -->
         <path
-          d="M 520 900 L 500 900 L 500 1148"
+          d="M520 916 L500 916 L500 1164"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -471,7 +471,7 @@
         <rect x="449" y="1131" width="57" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="504"
-          y="1140"
+          y="1156"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -482,7 +482,7 @@
         </text>
         <!-- SortLevel keeps each SortStarThreshold in stars: use. The line of the builder shares the end of this line -->
         <path
-          d="M 64 560 L 40 560 L 40 940 L 290 940 L 290 976"
+          d="M64 560 L40 560 L40 940 L290 940 L290 976"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -490,7 +490,7 @@
         />
         <!-- SortLevelBuilder keeps each SortStarThreshold of its level in stars: use -->
         <path
-          d="M 290 890 L 290 976"
+          d="M290 890 L290 976"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -649,7 +649,7 @@
           x="520"
           y="392"
           width="220"
-          height="526"
+          height="542"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -702,7 +702,7 @@
           - moves: Moves
         </text>
         <text x="536" y="610" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - clearedAt: TCoord[]
+          - clearedTiles: TileCount[]
         </text>
         <text
           x="536"
@@ -783,31 +783,34 @@
           void
         </text>
         <text x="536" y="800" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + clearStack(at: TCoord): void
+          + clearStack(at: TCoord,
         </text>
-        <text x="536" y="814" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="547" y="816" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          goal: GoalRun): void
+        </text>
+        <text x="536" y="830" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + addPoints(points: Score): void
         </text>
-        <text x="536" y="828" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + belongsTo(match: MatchId): boolean
         </text>
-        <text x="536" y="842" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="858" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: BoardState&lt;
         </text>
-        <text x="544" y="856" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="544" y="872" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ColorStack, TCoord&gt;): boolean
         </text>
-        <text x="536" y="870" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="886" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + snapshot(): SortSnapshot&lt;TCoord&gt;
         </text>
-        <text x="536" y="884" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="900" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + clone(): SortState&lt;TCoord&gt;
         </text>
 
-        <text x="536" y="898" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="914" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + restore(snapshot:
         </text>
-        <text x="544" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="544" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           SortSnapshot&lt;TCoord&gt;): void
         </text>
 
@@ -1077,11 +1080,11 @@
           IGameRules‹PlaceStack, SortState›
         </text>
         <!-- The BoardState lollipop sits on the bottom edge of SortState since #353, so PlaceStack can grow. -->
-        <line x1="630" y1="918" x2="630" y2="934" stroke="#17212a" stroke-width="1" />
-        <circle cx="630" cy="939" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="630" y1="934" x2="630" y2="950" stroke="#17212a" stroke-width="1" />
+        <circle cx="630" cy="955" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="630"
-          y="958"
+          y="974"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1118,7 +1121,7 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="240" y1="1196" x2="504" y2="1196" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="240" y1="1196" x2="504" y2="1212" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="372"
           y="1166"
@@ -1150,7 +1153,7 @@
         >
           - value: number
         </text>
-        <line x1="240" y1="1220" x2="504" y2="1220" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="240" y1="1220" x2="504" y2="1236" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="256"
           y="1236"
@@ -1627,7 +1630,7 @@
         <!-- Class: TileCount (value object, issue 232). It sits below SortState since #353. -->
         <rect
           x="520"
-          y="980"
+          y="996"
           width="220"
           height="176"
           rx="6"
@@ -1635,10 +1638,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="520" y1="1028" x2="740" y2="1028" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="520" y1="1044" x2="740" y2="1044" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="630"
-          y="998"
+          y="1014"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1649,7 +1652,7 @@
         </text>
         <text
           x="630"
-          y="1016"
+          y="1032"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1660,17 +1663,17 @@
         </text>
         <text
           x="536"
-          y="1044"
+          y="1060"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           - value: number
         </text>
-        <line x1="520" y1="1052" x2="740" y2="1052" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="520" y1="1068" x2="740" y2="1068" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="536"
-          y="1068"
+          y="1084"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1680,7 +1683,7 @@
         </text>
         <text
           x="536"
-          y="1084"
+          y="1100"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1689,7 +1692,7 @@
         </text>
         <text
           x="544"
-          y="1100"
+          y="1116"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1698,7 +1701,7 @@
         </text>
         <text
           x="536"
-          y="1116"
+          y="1132"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1707,7 +1710,7 @@
         </text>
         <text
           x="544"
-          y="1132"
+          y="1148"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1716,7 +1719,7 @@
         </text>
         <text
           x="536"
-          y="1148"
+          y="1164"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -2129,11 +2132,11 @@
             >
               Teal · focal class
             </text>
-            <line x1="584" y1="990" x2="600" y2="990" stroke="#17212a" stroke-width="1" />
-            <circle cx="605" cy="990" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <line x1="584" y1="1006" x2="600" y2="1006" stroke="#17212a" stroke-width="1" />
+            <circle cx="605" cy="1006" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
             <text
               x="620"
-              y="993"
+              y="1009"
               fill="#5b6873"
               font-size="8.5"
               font-family="'IBM Plex Sans', sans-serif"
