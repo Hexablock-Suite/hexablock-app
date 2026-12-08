@@ -164,6 +164,10 @@ jobs:
         # sources with no build. pnpm api:check and the level steps keep the production start of
         # BACKEND_URL.
         run: |
+          if curl --silent --output /dev/null "$PROVIDER_URL/v1/health" 2>/dev/null; then
+            echo "the provider port already answers before the start" >&2
+            exit 1
+          fi
           PORT=23001 nohup node --env-file=.env.example scripts/contract/start-provider.js > "$RUNNER_TEMP/provider.log" 2>&1 &
           for _ in $(seq 1 30); do
             if curl --silent --fail "$PROVIDER_URL/v1/health"; then exit 0; fi
