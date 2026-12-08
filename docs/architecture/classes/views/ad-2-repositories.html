@@ -64,7 +64,7 @@
       <h1>Repositories: Adapter over storage and HTTP</h1>
 
       <svg
-        viewBox="0 0 1100 1872"
+        viewBox="0 0 1100 1946"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adrepos-title adrepos-desc"
@@ -81,20 +81,21 @@
           store, under a key with the owner, the last signed-in user that SessionStore keeps, or
           under the anonymous key for the anonymous owner (decision 66).
           LocalAchievementCounterRepository in layer 3 holds the same KeyValueStore and implements
-          the AchievementCounterRepository port of layer 2: it keeps the AchievementCounters of each
-          game as plain JSON with a version under its own key (#363). DeviceKeyValueStore implements
-          KeyValueStore over AsyncStorage. ApiClient also implements LevelsApi, and getLevels()
-          stops after LEVELS_TIMEOUT_MS. ApiLevelRepository in layer 3 holds LevelsApi and the last
-          good answer of GET /v1/levels, answers from it at once and starts one refresh() at a time
-          (decision 68, #48). CombinedLevelRepository holds two sources of the LevelRepository port,
-          the bundled one and the backend one, and joins their levels; the domain service
-          ChooseLevelCopies of layer 1 applies the rule of DS-11 (#564). CombinedLevelRepository,
-          BundledLevelRepository and ApiLevelRepository implement LevelRepository, whose
-          unavailable() names the backend levels that break a rule (#307). Below them,
-          LocalGameRepository inherits from InMemoryGameRepository and implements the SavedGame
-          port, and LocalPendingScores implements PendingScores, both over KeyValueStore (#529).
-          LocalGameRepository also implements ContinuableSavedGame and keeps the MoveCodec of its
-          game (issue 530).
+          the AchievementCounterRepository port of layer 2 and, since #467, the AnonymousCounters
+          port: it keeps the AchievementCounters of each game and owner as plain JSON with a version
+          under its own key (#363), and mergeAnonymousInto() merges the anonymous counters into a
+          user. DeviceKeyValueStore implements KeyValueStore over AsyncStorage. ApiClient also
+          implements LevelsApi, and getLevels() stops after LEVELS_TIMEOUT_MS. ApiLevelRepository in
+          layer 3 holds LevelsApi and the last good answer of GET /v1/levels, answers from it at
+          once and starts one refresh() at a time (decision 68, #48). CombinedLevelRepository holds
+          two sources of the LevelRepository port, the bundled one and the backend one, and joins
+          their levels; the domain service ChooseLevelCopies of layer 1 applies the rule of DS-11
+          (#564). CombinedLevelRepository, BundledLevelRepository and ApiLevelRepository implement
+          LevelRepository, whose unavailable() names the backend levels that break a rule (#307).
+          Below them, LocalGameRepository inherits from InMemoryGameRepository and implements the
+          SavedGame port, and LocalPendingScores implements PendingScores, both over KeyValueStore
+          (#529). LocalGameRepository also implements ContinuableSavedGame and keeps the MoveCodec
+          of its game (issue 530).
         </desc>
         <defs>
           <marker
@@ -157,7 +158,7 @@
           x="24"
           y="250"
           width="1052"
-          height="758"
+          height="832"
           rx="8"
           fill="#e2ebf8"
           stroke="rgba(29,78,216,0.40)"
@@ -176,7 +177,7 @@
         </text>
         <rect
           x="24"
-          y="1016"
+          y="1090"
           width="1052"
           height="152"
           rx="8"
@@ -186,7 +187,7 @@
         />
         <text
           x="40"
-          y="1036"
+          y="1110"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -244,7 +245,7 @@
           x="368"
           y="282"
           width="692"
-          height="714"
+          height="788"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -315,7 +316,7 @@
         />
         <!-- LocalProgressRepository implements ProgressRepository: realization, down from layer 3 to layer 2 -->
         <path
-          d="M700 566 V1028 Q700 1036 692 1036 H620 Q612 1036 612 1044 V1084"
+          d="M700 566 V1102 Q700 1110 692 1110 H620 Q612 1110 612 1118 V1158"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -324,7 +325,7 @@
         />
         <!-- LocalProgressRepository implements AnonymousProgress, the second role of the one repository of the progress (#46, decision 66) -->
         <path
-          d="M714 566 V1084"
+          d="M714 566 V1158"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -333,7 +334,7 @@
         />
         <!-- LocalProgressRepository keeps the SessionStore it receives as sessions: the key carries the owner (#46, decision 66) -->
         <path
-          d="M728 566 V1016 Q728 1024 736 1024 H876 Q884 1024 884 1032 V1084"
+          d="M728 566 V1090 Q728 1098 736 1098 H876 Q884 1098 884 1106 V1158"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -341,7 +342,7 @@
         />
         <!-- ApiProgressGateway implements ProgressGateway: realization, down from layer 3 to layer 2 (#46, decision 66) -->
         <path
-          d="M1044 492 H1048 Q1052 492 1052 496 V1084"
+          d="M1044 492 H1048 Q1052 492 1052 496 V1158"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -350,7 +351,7 @@
         />
         <!-- LocalAchievementCounterRepository implements AchievementCounterRepository: realization, down from layer 3 to layer 2 (#363) -->
         <path
-          d="M438 698 V1084"
+          d="M438 698 V1158"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -359,7 +360,7 @@
         />
         <!-- ApiClient implements LevelsApi: realization, down from layer 4 to layer 3 (decision 22, #48) -->
         <path
-          d="M760 204 H748 V774 H772"
+          d="M760 204 H748 V848 H772"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -369,7 +370,7 @@
 
         <!-- ApiLevelRepository keeps the LevelsApi it receives as api: use with role and multiplicity (#48) -->
         <path
-          d="M860 838 V810"
+          d="M860 912 V884"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -378,7 +379,7 @@
 
         <!-- CombinedLevelRepository implements LevelRepository: realization, down from layer 3 to layer 2 (decision 68) -->
         <path
-          d="M304 906 V1084"
+          d="M304 980 V1158"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -388,7 +389,7 @@
 
         <!-- CombinedLevelRepository keeps the bundled LevelRepository as bundled: use with role and multiplicity (decision 68) -->
         <path
-          d="M284 906 V1084"
+          d="M284 980 V1158"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -397,7 +398,7 @@
 
         <!-- CombinedLevelRepository keeps the backend LevelRepository as backend: use with role and multiplicity (decision 68) -->
         <path
-          d="M324 906 V1084"
+          d="M324 980 V1158"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -406,7 +407,7 @@
 
         <!-- BundledLevelRepository implements LevelRepository: realization, below the reference boxes of layer 2 (#307) -->
         <path
-          d="M542 880 V1140 Q542 1148 534 1148 H244 Q236 1148 236 1140 V1124"
+          d="M542 954 V1214 Q542 1222 534 1222 H244 Q236 1222 236 1214 V1198"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -416,7 +417,7 @@
 
         <!-- ApiLevelRepository implements LevelRepository: realization, below the reference boxes of layer 2 (decision 68) -->
         <path
-          d="M938 984 V1148 Q938 1156 930 1156 H220 Q212 1156 212 1148 V1124"
+          d="M938 1058 V1222 Q938 1230 930 1230 H220 Q212 1230 212 1222 V1198"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -473,10 +474,10 @@
           mapper
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="811" y="1069" width="69" height="12" rx="2" fill="#efe7f8" />
+        <rect x="811" y="1143" width="69" height="12" rx="2" fill="#efe7f8" />
         <text
           x="813"
-          y="1078"
+          y="1152"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -485,10 +486,10 @@
           sessions
           <tspan font-weight="600">0..1</tspan>
         </text>
-        <rect x="864" y="818" width="30" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="864" y="892" width="30" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="866"
-          y="827"
+          y="901"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -497,10 +498,10 @@
           api
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="230" y="1046" width="52" height="12" rx="2" fill="#efe7f8" />
+        <rect x="230" y="1120" width="52" height="12" rx="2" fill="#efe7f8" />
         <text
           x="232"
-          y="1055"
+          y="1129"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -509,10 +510,10 @@
           bundled
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="328" y="1062" width="52" height="12" rx="2" fill="#efe7f8" />
+        <rect x="328" y="1136" width="52" height="12" rx="2" fill="#efe7f8" />
         <text
           x="330"
-          y="1071"
+          y="1145"
           fill="#17212a"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -877,14 +878,46 @@
           x="384"
           y="574"
           width="304"
-          height="124"
+          height="194"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="384" y1="622" x2="688" y2="622" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="400"
+          y="758"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          fill-opacity="0.75"
+        >
+          implements AnonymousCounters (#467): view 3.3
+        </text>
         <line x1="384" y1="646" x2="688" y2="646" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="400" y="638" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - store: KeyValueStore
+        </text>
+        <text x="400" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + load(owner: ProgressOwner, gameId: GameId):
+        </text>
+        <text x="416" y="678" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;AchievementCounters | undefined&gt;
+        </text>
+        <text x="400" y="694" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + save(owner: ProgressOwner, counters:
+        </text>
+        <text x="416" y="710" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          AchievementCounters): Promise&lt;void&gt;
+        </text>
+        <text x="400" y="726" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + mergeAnonymousInto(owner: ProgressOwner, gameId:
+        </text>
+        <text x="416" y="742" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          GameId): Promise&lt;void&gt;
+        </text>
+
+        <line x1="384" y1="622" x2="688" y2="622" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="536"
           y="592"
@@ -907,22 +940,10 @@
         >
           LocalAchievementCounterRepository
         </text>
-        <text x="400" y="638" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - store: KeyValueStore
-        </text>
-        <text x="400" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + load(gameId: GameId):
-        </text>
-        <text x="416" y="674" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;AchievementCounters | undefined&gt;
-        </text>
-        <text x="400" y="690" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + save(counters: AchievementCounters): Promise&lt;void&gt;
-        </text>
         <!-- Frame: CombinedLevelRepository joins two sources of its own port (decision 68) -->
         <rect
           x="40"
-          y="730"
+          y="804"
           width="316"
           height="216"
           rx="8"
@@ -933,7 +954,7 @@
         />
         <text
           x="52"
-          y="746"
+          y="820"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -946,7 +967,7 @@
         <!-- Class: CombinedLevelRepository (joins two LevelRepository sources, decision 68, #48, #307) -->
         <rect
           x="48"
-          y="754"
+          y="828"
           width="300"
           height="152"
           rx="6"
@@ -954,11 +975,11 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="48" y1="802" x2="348" y2="802" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="48" y1="842" x2="348" y2="842" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="876" x2="348" y2="876" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="48" y1="916" x2="348" y2="916" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="198"
-          y="772"
+          y="846"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -969,7 +990,7 @@
         </text>
         <text
           x="198"
-          y="790"
+          y="864"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -978,29 +999,29 @@
         >
           CombinedLevelRepository
         </text>
-        <text x="64" y="818" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="892" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - bundled: LevelRepository
         </text>
-        <text x="64" y="834" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="908" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - backend: LevelRepository
         </text>
-        <text x="64" y="858" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="932" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + list(gameId: GameId):
         </text>
-        <text x="80" y="870" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;LevelDefinition[]&gt;
         </text>
-        <text x="64" y="886" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + unavailable(gameId: GameId):
         </text>
-        <text x="80" y="898" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="972" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;LevelId[]&gt;
         </text>
 
         <!-- Class: BundledLevelRepository (the level files of the app; a piece of the Adapter pattern: the frame names it) -->
         <rect
           x="452"
-          y="754"
+          y="828"
           width="236"
           height="126"
           rx="6"
@@ -1008,11 +1029,11 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="452" y1="802" x2="688" y2="802" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="452" y1="826" x2="688" y2="826" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="452" y1="876" x2="688" y2="876" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="452" y1="900" x2="688" y2="900" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="570"
-          y="772"
+          y="846"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1023,7 +1044,7 @@
         </text>
         <text
           x="570"
-          y="790"
+          y="864"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1032,23 +1053,23 @@
         >
           BundledLevelRepository
         </text>
-        <text x="468" y="818" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="468" y="892" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - files: LevelFile[0..*]
         </text>
-        <text x="468" y="842" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="468" y="916" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + unavailable(gameId: GameId):
         </text>
-        <text x="484" y="854" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="484" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;LevelId[]&gt;
         </text>
-        <text x="468" y="870" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="468" y="944" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
           list(): view 3.3
         </text>
 
         <!-- Class: LevelsApi (transport interface of layer 3, decision 22, #48) -->
         <rect
           x="772"
-          y="738"
+          y="812"
           width="272"
           height="72"
           rx="6"
@@ -1056,10 +1077,10 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="772" y1="786" x2="1044" y2="786" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="772" y1="860" x2="1044" y2="860" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="908"
-          y="756"
+          y="830"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1070,7 +1091,7 @@
         </text>
         <text
           x="908"
-          y="774"
+          y="848"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1079,14 +1100,14 @@
         >
           LevelsApi
         </text>
-        <text x="788" y="802" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="788" y="876" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + getLevels(): Promise&lt;LevelsDto&gt;
         </text>
 
         <!-- Class: ApiLevelRepository (keeps the last good answer of GET /v1/levels, decision 68, #48; a piece of the Adapter pattern: the frame names it) -->
         <rect
           x="772"
-          y="838"
+          y="912"
           width="272"
           height="146"
           rx="6"
@@ -1094,11 +1115,18 @@
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="772" y1="886" x2="1044" y2="886" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="772" y1="942" x2="1044" y2="942" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="772" y1="960" x2="1044" y2="960" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line
+          x1="772"
+          y1="1016"
+          x2="1044"
+          y2="1016"
+          stroke="rgba(23,33,42,0.22)"
+          stroke-width="1"
+        />
         <text
           x="908"
-          y="856"
+          y="930"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1109,7 +1137,7 @@
         </text>
         <text
           x="908"
-          y="874"
+          y="948"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1118,26 +1146,44 @@
         >
           ApiLevelRepository
         </text>
-        <text x="788" y="902" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="788" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - api: LevelsApi
         </text>
-        <text x="788" y="918" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="788" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - answer: ReadAnswer
         </text>
-        <text x="788" y="934" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="788"
+          y="1008"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - inFlight: Promise&lt;void&gt; [0..1]
         </text>
-        <text x="788" y="958" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="788"
+          y="1032"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + refresh(): Promise&lt;void&gt;
         </text>
-        <text x="788" y="974" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="788"
+          y="1048"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           list(), unavailable(): view 3.3
         </text>
 
         <!-- Reference box: LevelRepository, detailed in view 3.3 (#48, #307) -->
         <rect
           x="188"
-          y="1084"
+          y="1158"
           width="144"
           height="40"
           rx="6"
@@ -1148,7 +1194,7 @@
         />
         <text
           x="260"
-          y="1098"
+          y="1172"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1160,7 +1206,7 @@
         </text>
         <text
           x="260"
-          y="1114"
+          y="1188"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1173,7 +1219,7 @@
         <!-- Reference box: AchievementCounterRepository, detailed in view 3.3 (#363) -->
         <rect
           x="340"
-          y="1084"
+          y="1158"
           width="196"
           height="40"
           rx="6"
@@ -1184,7 +1230,7 @@
         />
         <text
           x="438"
-          y="1098"
+          y="1172"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1196,7 +1242,7 @@
         </text>
         <text
           x="438"
-          y="1114"
+          y="1188"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1208,7 +1254,7 @@
         <!-- Reference box: ProgressRepository, detailed in view 3.3 -->
         <rect
           x="548"
-          y="1084"
+          y="1158"
           width="128"
           height="40"
           rx="6"
@@ -1219,7 +1265,7 @@
         />
         <text
           x="612"
-          y="1098"
+          y="1172"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1231,7 +1277,7 @@
         </text>
         <text
           x="612"
-          y="1114"
+          y="1188"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1243,7 +1289,7 @@
         <!-- Reference box: AnonymousProgress, detailed in view 3.3 (#46) -->
         <rect
           x="688"
-          y="1084"
+          y="1158"
           width="136"
           height="40"
           rx="6"
@@ -1254,7 +1300,7 @@
         />
         <text
           x="756"
-          y="1098"
+          y="1172"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1266,7 +1312,7 @@
         </text>
         <text
           x="756"
-          y="1114"
+          y="1188"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1278,7 +1324,7 @@
         <!-- Reference box: SessionStore, detailed in view 3.4 (#45, #46) -->
         <rect
           x="836"
-          y="1084"
+          y="1158"
           width="96"
           height="40"
           rx="6"
@@ -1289,7 +1335,7 @@
         />
         <text
           x="884"
-          y="1098"
+          y="1172"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1301,7 +1347,7 @@
         </text>
         <text
           x="884"
-          y="1114"
+          y="1188"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1313,7 +1359,7 @@
         <!-- Reference box: ProgressGateway, detailed in view 3.3 (#46) -->
         <rect
           x="948"
-          y="1084"
+          y="1158"
           width="120"
           height="40"
           rx="6"
@@ -1324,7 +1370,7 @@
         />
         <text
           x="1008"
-          y="1098"
+          y="1172"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1336,7 +1382,7 @@
         </text>
         <text
           x="1008"
-          y="1114"
+          y="1188"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1348,7 +1394,7 @@
         <!-- The adapters of the saved game of a game with no levels (#529) -->
         <rect
           x="24"
-          y="1176"
+          y="1250"
           width="1052"
           height="236"
           rx="8"
@@ -1358,7 +1404,7 @@
         />
         <text
           x="40"
-          y="1196"
+          y="1270"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -1369,7 +1415,7 @@
         </text>
         <rect
           x="24"
-          y="1432"
+          y="1506"
           width="1052"
           height="96"
           rx="8"
@@ -1379,7 +1425,7 @@
         />
         <text
           x="40"
-          y="1452"
+          y="1526"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -1389,14 +1435,14 @@
           LAYER 2 · USE CASES · src/application/
         </text>
         <path
-          d="M280 1236 H40 Q32 1236 32 1228 V388 Q32 380 40 380 H48"
+          d="M280 1310 H40 Q32 1310 32 1302 V388 Q32 380 40 380 H48"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adrepos-open)"
         />
         <path
-          d="M880 1214 V1208 Q880 1204 876 1204 H260 Q256 1204 256 1208 V1236"
+          d="M880 1288 V1282 Q880 1278 876 1278 H260 Q256 1278 256 1282 V1310"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -1413,14 +1459,14 @@
           <tspan font-weight="600">1</tspan>
         </text>
         <path
-          d="M280 1286 H220"
+          d="M280 1360 H220"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#adrepos-triangle)"
         />
         <path
-          d="M468 1404 V1460"
+          d="M468 1478 V1534"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -1428,7 +1474,7 @@
           marker-end="url(#adrepos-triangle)"
         />
         <path
-          d="M880 1340 V1460"
+          d="M880 1414 V1534"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -1437,7 +1483,7 @@
         />
         <rect
           x="56"
-          y="1266"
+          y="1340"
           width="164"
           height="40"
           rx="6"
@@ -1448,7 +1494,7 @@
         />
         <text
           x="138"
-          y="1280"
+          y="1354"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1460,7 +1506,7 @@
         </text>
         <text
           x="138"
-          y="1297"
+          y="1371"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1471,7 +1517,7 @@
         </text>
         <rect
           x="398"
-          y="1460"
+          y="1534"
           width="140"
           height="40"
           rx="6"
@@ -1482,7 +1528,7 @@
         />
         <text
           x="468"
-          y="1474"
+          y="1548"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1494,7 +1540,7 @@
         </text>
         <text
           x="468"
-          y="1491"
+          y="1565"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1505,7 +1551,7 @@
         </text>
         <rect
           x="810"
-          y="1460"
+          y="1534"
           width="140"
           height="40"
           rx="6"
@@ -1516,7 +1562,7 @@
         />
         <text
           x="880"
-          y="1474"
+          y="1548"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -1528,7 +1574,7 @@
         </text>
         <text
           x="880"
-          y="1491"
+          y="1565"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1539,7 +1585,7 @@
         </text>
         <rect
           x="280"
-          y="1214"
+          y="1288"
           width="376"
           height="190"
           rx="6"
@@ -1549,7 +1595,7 @@
         />
         <text
           x="468"
-          y="1232"
+          y="1306"
           fill="#5b6873"
           font-size="8"
           text-anchor="middle"
@@ -1560,7 +1606,7 @@
         </text>
         <text
           x="468"
-          y="1250"
+          y="1324"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1569,10 +1615,10 @@
         >
           LocalGameRepository
         </text>
-        <line x1="280" y1="1260" x2="656" y2="1260" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="280" y1="1334" x2="656" y2="1334" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="296"
-          y="1276"
+          y="1350"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1581,7 +1627,7 @@
         </text>
         <text
           x="296"
-          y="1292"
+          y="1366"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1590,7 +1636,7 @@
         </text>
         <text
           x="296"
-          y="1308"
+          y="1382"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1599,17 +1645,17 @@
         </text>
         <text
           x="296"
-          y="1324"
+          y="1398"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           - codec: MoveCodec&lt;TMove&gt;
         </text>
-        <line x1="280" y1="1332" x2="656" y2="1332" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="280" y1="1406" x2="656" y2="1406" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="296"
-          y="1348"
+          y="1422"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1618,7 +1664,7 @@
         </text>
         <text
           x="312"
-          y="1364"
+          y="1438"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1629,7 +1675,7 @@
           textLength="352"
           lengthAdjust="spacingAndGlyphs"
           x="296"
-          y="1396"
+          y="1470"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1640,7 +1686,7 @@
           textLength="352"
           lengthAdjust="spacingAndGlyphs"
           x="296"
-          y="1380"
+          y="1454"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1649,7 +1695,7 @@
         </text>
         <rect
           x="700"
-          y="1214"
+          y="1288"
           width="360"
           height="126"
           rx="6"
@@ -1659,7 +1705,7 @@
         />
         <text
           x="880"
-          y="1232"
+          y="1306"
           fill="#5b6873"
           font-size="8"
           text-anchor="middle"
@@ -1670,7 +1716,7 @@
         </text>
         <text
           x="880"
-          y="1250"
+          y="1324"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1681,15 +1727,15 @@
         </text>
         <line
           x1="700"
-          y1="1260"
+          y1="1334"
           x2="1060"
-          y2="1260"
+          y2="1334"
           stroke="rgba(23,33,42,0.22)"
           stroke-width="1"
         />
         <text
           x="716"
-          y="1276"
+          y="1350"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1698,7 +1744,7 @@
         </text>
         <text
           x="716"
-          y="1292"
+          y="1366"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1707,15 +1753,15 @@
         </text>
         <line
           x1="700"
-          y1="1300"
+          y1="1374"
           x2="1060"
-          y2="1300"
+          y2="1374"
           stroke="rgba(23,33,42,0.22)"
           stroke-width="1"
         />
         <text
           x="716"
-          y="1316"
+          y="1390"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1724,7 +1770,7 @@
         </text>
         <text
           x="732"
-          y="1332"
+          y="1406"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1732,7 +1778,7 @@
           gameId: GameId): Promise&lt;readonly Score[]&gt;
         </text>
 
-        <g transform="translate(0, 360)">
+        <g transform="translate(0 434)">
           <!-- Footnote: classes the budget leaves out -->
           <text
             x="24"
@@ -1844,8 +1890,10 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             LocalAchievementCounterRepository saves the AchievementCounters of each game with a
-            version under achievement-counters:&lt;game id&gt;, so the saved progress keeps its
-            shape (#363).
+            version, under achievement-counters:&lt;user id&gt;:&lt;game id&gt; for a user and
+            achievement-counters:&lt;game id&gt; for the anonymous owner (#363, #467). As
+            AnonymousCounters it merges the anonymous counters into a user with mergeAnonymousInto()
+            and sets an unreadable text aside.
           </text>
           <text
             x="24"
@@ -2063,7 +2111,7 @@
         </g>
         <rect
           x="552"
-          y="1460"
+          y="1534"
           width="168"
           height="40"
           rx="6"
@@ -2074,7 +2122,7 @@
         />
         <text
           x="636"
-          y="1474"
+          y="1548"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -2086,7 +2134,7 @@
         </text>
         <text
           x="636"
-          y="1491"
+          y="1565"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -2096,7 +2144,7 @@
           ContinuableSavedGame
         </text>
         <path
-          d="M620 1404 V1460"
+          d="M620 1478 V1534"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -2105,7 +2153,7 @@
         />
         <rect
           x="56"
-          y="1340"
+          y="1414"
           width="164"
           height="40"
           rx="6"
@@ -2116,7 +2164,7 @@
         />
         <text
           x="138"
-          y="1354"
+          y="1428"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -2128,7 +2176,7 @@
         </text>
         <text
           x="138"
-          y="1371"
+          y="1445"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -2138,7 +2186,7 @@
           MoveCodec
         </text>
         <path
-          d="M280 1360 H220"
+          d="M280 1434 H220"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"

@@ -96,11 +96,12 @@
           through the GameRepository port, with the played copy: the LevelDefinition and that model.
           It then reads the photo of the state, the occupied cells and the free spaces of its board,
           and returns a Result with a MoveResult. GamePresenter maps the cells as in flow 1 and
-          GameScreen renders the board. A footnote says that GamePresenter of a game with a saved
-          game calls EndSavedGame after a successful start (#529, #531). Since issue 530 StartGame
-          gives createGame() the next draw of its RandomSource, createInitialState() receives the
-          draw, and the footnote tells how a screen asks about a saved game. GamePresenter pushes
-          the view model to GameScreen, which attaches as its view, with show().
+          GameScreen renders the board. A footnote says that a game with a saved game opens through
+          OpenGame, which calls StartNewGame, and that StartNewGame ends the left game through
+          EndSavedGame before it calls StartGame (#529, #531, #627). Since issue 530 StartGame gives
+          createGame() the next draw of its RandomSource, createInitialState() receives the draw,
+          and the footnote tells how a screen asks about a saved game. GamePresenter pushes the view
+          model to GameScreen, which attaches as its view, with show().
         </desc>
         <defs>
           <marker
@@ -2932,8 +2933,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A saved game of what opens: onOpen() asks FindSavedGame with the level. With one,
-          GamePresenter shows a question: onContinue() calls ContinueSavedGame, which builds
+          A saved game of what opens: onOpen() calls OpenGame, which asks FindSavedGame with the
+          level. With one, OpenGame answers saved and GamePresenter shows a question: onContinue()
+          calls ContinueOrStartGame,
         </text>
         <text
           x="24"
@@ -2942,9 +2944,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          the saved level copy and replays the saved actions. onNewGame() starts as above and calls
-          execute() on EndSavedGame (SAV-08, SAV-12, SAV-14, view 3.2). A failed read starts no game
-          (SAV-15).
+          which builds the saved level copy and replays the saved actions. With none, OpenGame calls
+          StartNewGame, which ends the left game through EndSavedGame and then calls StartGame as
+          above (SAV-08, SAV-12, SAV-14, #627, view 3.2). A failed read starts no game (SAV-15).
         </text>
         <text
           x="24"

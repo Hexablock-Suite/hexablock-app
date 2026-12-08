@@ -99,18 +99,20 @@
           SyncProgress once through decorate() over SessionManager, LocalProgressRepository and the
           gateway. It gives SyncProgress to the FinishGame of each game session, which the
           ResultPresenter of gameSession() keeps, and to Register and Login, which the
-          AccountPresenter of accountPresenter() keeps (#518). Each of these use cases hands back
-          the pending sync, and its presenter runs it. CompositionRoot implements ScreenServices,
-          the closed interface of the screens, and builds the presenter of each screen (#411). For
-          the leaderboards (#47) it creates ApiLeaderboardGateway over the transport and the same
-          mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over
-          SessionManager and that gateway, and gives both to each LeaderboardPresenter of
-          leaderboardPresenter(). Since #529 and issue 531 the root builds a LocalGameRepository, an
-          EndSavedGame and a SavedGameKeeper, SavedGameScore or SavedLevelGame, for each game and
-          figure, and a LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes
-          the one SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and,
-          since issue 531, KeepSavedGame for each game and figure. Since issue 627 it also builds
-          StartNewGame, ContinueOrStartGame and OpenGame over them.
+          AccountPresenter of accountPresenter() keeps through its AccountUseCases (#518, #466).
+          AnonymousAdoption of view 3.3 is a reference box here: the root creates it and gives it to
+          Register and Login (#565). Each of these use cases hands back the pending sync, and its
+          presenter runs it. CompositionRoot implements ScreenServices, the closed interface of the
+          screens, and builds the presenter of each screen (#411). For the leaderboards (#47) it
+          creates ApiLeaderboardGateway over the transport and the same mapper, builds
+          GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over SessionManager
+          and that gateway, and gives both to each LeaderboardPresenter of leaderboardPresenter().
+          Since #529 and issue 531 the root builds a LocalGameRepository, an EndSavedGame and a
+          SavedGameKeeper, SavedGameScore or SavedLevelGame, for each game and figure, and a
+          LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes the one
+          SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and, since issue
+          531, KeepSavedGame for each game and figure. Since issue 627 it also builds StartNewGame,
+          ContinueOrStartGame and OpenGame over them.
         </desc>
         <defs>
           <marker
@@ -406,6 +408,47 @@
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
+        <!-- CompositionRoot creates AnonymousAdoption over LocalProgressRepository in its two roles, LocalAchievementCounterRepository and the saved games of the device: use «create», down from layer 4 to layer 2 (#565, #467, #532) -->
+        <path
+          d="M728 470 H1044 Q1052 470 1052 478 V1518 Q1052 1526 1044 1526 H760"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adwiring-open)"
+        />
+        <rect x="836" y="1512" width="46" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="840"
+          y="1521"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+          letter-spacing="0.06em"
+        >
+          «create»
+        </text>
+
+        <!-- GameRegistry keeps the WorldLook of each RegisteredGame as tone: use with role and multiplicity (#720) -->
+        <path
+          d="M908 434 V700 H820 V724"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#adwiring-open)"
+        />
+        <rect x="824" y="706" width="24" height="12" rx="2" fill="#cfdcf3" />
+        <text
+          x="826"
+          y="715"
+          fill="#17212a"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+        >
+          tone
+          <tspan font-weight="600">1</tspan>
+        </text>
         <!-- Arrow labels -->
         <rect x="132" y="304" width="46" height="12" rx="2" fill="#cfdcf3" />
         <text
@@ -1325,12 +1368,58 @@
           x="272"
           y="1274"
           width="200"
-          height="156"
+          height="130"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
+        <text
+          x="288"
+          y="1330"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - model: AccountViewModel
+        </text>
+        <text
+          x="288"
+          y="1346"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - view: AccountView [0..1]
+        </text>
+        <text
+          x="288"
+          y="1362"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - account: AccountUseCases
+        </text>
+        <text
+          x="304"
+          y="1378"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          [0..1]
+        </text>
+        <text
+          x="288"
+          y="1394"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - texts: Texts
+        </text>
+
         <line x1="272" y1="1314" x2="472" y2="1314" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="372"
@@ -1342,69 +1431,6 @@
           text-anchor="middle"
         >
           AccountPresenter
-        </text>
-        <text
-          x="288"
-          y="1330"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          - register: UseCase‹Credentials,
-        </text>
-        <text
-          x="304"
-          y="1344"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          SignedIn›
-        </text>
-        <text
-          x="288"
-          y="1358"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          - login: UseCase‹Credentials,
-        </text>
-        <text
-          x="304"
-          y="1372"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          SignedIn›
-        </text>
-        <text
-          x="288"
-          y="1386"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          - loadAccount: UseCase‹void,
-        </text>
-        <text
-          x="304"
-          y="1400"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          Session | undefined›
-        </text>
-        <text
-          x="288"
-          y="1414"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          - signOut: UseCase‹void, void›
         </text>
         <!-- Class: ApiDtoMapper (the one mapper of the DTOs, #45, #46) -->
         <rect
@@ -1624,7 +1650,16 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          AchievementCounterRepository
+          AchievementCounterRepository,
+        </text>
+        <text
+          x="323"
+          y="1178"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          AnonymousCounters
         </text>
         <!-- LocalProgressRepository implements ProgressRepository and AnonymousProgress, two roles of one repository (decision 66) -->
         <line x1="568" y1="1174" x2="568" y2="1182" stroke="#17212a" stroke-width="1" />
@@ -1661,6 +1696,89 @@
         >
           ProgressGateway
         </text>
+        <!-- Reference box: AnonymousAdoption -->
+        <rect
+          x="560"
+          y="1506"
+          width="200"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="660"
+          y="1520"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          VIEW 3.3
+        </text>
+        <text
+          x="660"
+          y="1537"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          AnonymousAdoption
+        </text>
+        <!-- Class: WorldLook (src/infrastructure/ui/theme.ts, #720) -->
+        <rect
+          x="720"
+          y="724"
+          width="200"
+          height="90"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="820"
+          y="742"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="820"
+          y="760"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          WorldLook
+        </text>
+        <line x1="720" y1="772" x2="920" y2="772" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="736" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + landmark: LandmarkKind
+        </text>
+        <text
+          x="736"
+          y="804"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          fill-opacity="0.75"
+        >
+          extends WorldTone
+        </text>
+
         <!-- Footnote -->
         <text
           x="24"
@@ -1680,7 +1798,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Not drawn: SystemClock, and DeviceSoundPlayer, the drivers.sounds of AudioManager (#50).
-          Only registered-games.ts names a variant factory. Q9 can move the root.
+          WorldLook, the tone and the landmark of a registered game, extends WorldTone (#720). Only
+          registered-games.ts names a variant factory. Q9 can move the root.
         </text>
         <text
           x="24"
@@ -1825,8 +1944,10 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          With the store, Register and Login also take LocalProgressRepository in its anonymous role
-          and the id of each game, so a sign-in merges the anonymous progress.
+          With the store, the root builds one AnonymousAdoption over LocalProgressRepository in its
+          two roles, LocalAchievementCounterRepository as AnonymousCounters, the id of each game and
+          the saved games of the device, and gives it to Register and Login, so a sign-in merges the
+          anonymous progress, counters and saved games (#565, #467, #532).
         </text>
         <text
           x="24"
