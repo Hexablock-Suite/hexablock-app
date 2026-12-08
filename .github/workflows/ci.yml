@@ -32,6 +32,11 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: audit production dependencies
+        # Fails the job on high or critical vulnerabilities of a production dependency (#516).
+        # The level never goes below high. A team-accepted exception for an unfixable
+        # finding is written next to this step and noted in the recording pull request.
+        run: pnpm audit --prod --audit-level high
       # app.json configures the native behavior, so git tracks no file of a hand-made
       # native folder (rule R-no-native-folders, issue #327).
       - name: no native folder is tracked
