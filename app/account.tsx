@@ -20,6 +20,8 @@ import { LipButton, WoodSign } from '../src/infrastructure/ui/wood';
 // clears it, so the late end of an older request never erases text typed after it. A sign-out
 // clears the username and the password at once, so the form shows nothing of the player who
 // signed out, also while the sync of the sign-in still runs.
+// A build that keeps no session, the web build, shows the notice that says why in place of the form
+// and the buttons (#466).
 // The back button goes to the screen before, or home when the route opened first.
 // Every visible text comes from the text catalog through the presenter (APP-FR-11).
 export default function AccountScreen() {
@@ -57,75 +59,85 @@ export default function AccountScreen() {
         ]}
       >
         <TopBar title={model.title} back={{ label: model.back, onPress: goBack }} />
-        {model.signedIn === undefined ? (
+        {model.notice !== undefined ? (
           <WoodSign style={styles.formSign}>
-            <View style={styles.form}>
-              <Text style={styles.label}>{model.username}</Text>
-              <TextInput
-                accessibilityLabel={model.username}
-                autoCapitalize="none"
-                autoComplete="username"
-                autoCorrect={false}
-                editable={!busy}
-                onChangeText={setUsername}
-                style={styles.field}
-                textContentType="username"
-                value={username}
-              />
-              <Text style={styles.label}>{model.password}</Text>
-              <TextInput
-                accessibilityLabel={model.password}
-                autoCapitalize="none"
-                autoComplete="password"
-                autoCorrect={false}
-                editable={!busy}
-                onChangeText={setPassword}
-                secureTextEntry
-                style={styles.field}
-                textContentType="password"
-                value={password}
-              />
-            </View>
+            <Text accessibilityLiveRegion="polite" style={styles.notice}>
+              {model.notice}
+            </Text>
           </WoodSign>
         ) : (
-          <Text accessibilityLiveRegion="polite" style={styles.status}>
-            {model.signedIn.text}
-          </Text>
-        )}
-        {model.busy === undefined ? null : (
-          <Text accessibilityLiveRegion="polite" style={styles.status}>
-            {model.busy}
-          </Text>
-        )}
-        {model.error === undefined ? null : (
-          <View
-            accessible
-            accessibilityRole="alert"
-            accessibilityLiveRegion="assertive"
-            style={styles.error}
-          >
-            <Text style={styles.errorText}>{model.error}</Text>
-          </View>
-        )}
-        {model.signedIn === undefined ? (
-          <View style={styles.actions}>
-            <LipButton
-              label={model.signIn}
-              look="sun"
-              disabled={busy}
-              onPress={() => send(signIn)}
-            />
-            <LipButton
-              label={model.signUp}
-              look="panel"
-              disabled={busy}
-              onPress={() => send(signUp)}
-            />
-          </View>
-        ) : (
-          <View style={styles.actions}>
-            <LipButton label={model.signedIn.signOut} look="panel" onPress={leave} />
-          </View>
+          <>
+            {model.signedIn === undefined ? (
+              <WoodSign style={styles.formSign}>
+                <View style={styles.form}>
+                  <Text style={styles.label}>{model.username}</Text>
+                  <TextInput
+                    accessibilityLabel={model.username}
+                    autoCapitalize="none"
+                    autoComplete="username"
+                    autoCorrect={false}
+                    editable={!busy}
+                    onChangeText={setUsername}
+                    style={styles.field}
+                    textContentType="username"
+                    value={username}
+                  />
+                  <Text style={styles.label}>{model.password}</Text>
+                  <TextInput
+                    accessibilityLabel={model.password}
+                    autoCapitalize="none"
+                    autoComplete="password"
+                    autoCorrect={false}
+                    editable={!busy}
+                    onChangeText={setPassword}
+                    secureTextEntry
+                    style={styles.field}
+                    textContentType="password"
+                    value={password}
+                  />
+                </View>
+              </WoodSign>
+            ) : (
+              <Text accessibilityLiveRegion="polite" style={styles.status}>
+                {model.signedIn.text}
+              </Text>
+            )}
+            {model.busy === undefined ? null : (
+              <Text accessibilityLiveRegion="polite" style={styles.status}>
+                {model.busy}
+              </Text>
+            )}
+            {model.error === undefined ? null : (
+              <View
+                accessible
+                accessibilityRole="alert"
+                accessibilityLiveRegion="assertive"
+                style={styles.error}
+              >
+                <Text style={styles.errorText}>{model.error}</Text>
+              </View>
+            )}
+            {model.signedIn === undefined ? (
+              <View style={styles.actions}>
+                <LipButton
+                  label={model.signIn}
+                  look="sun"
+                  disabled={busy}
+                  onPress={() => send(signIn)}
+                />
+                <LipButton
+                  label={model.signUp}
+                  look="panel"
+                  disabled={busy}
+                  onPress={() => send(signUp)}
+                />
+              </View>
+            ) : (
+              <View style={styles.actions}>
+                <LipButton label={model.signedIn.signOut} look="panel" onPress={leave} />
+              </View>
+            )}
+          </>
         )}
       </ScrollView>
     </View>
@@ -156,6 +168,11 @@ const styles = StyleSheet.create({
   form: {
     alignSelf: 'stretch',
     gap: space.sm,
+  },
+  notice: {
+    color: palette.woodDark,
+    ...display,
+    fontSize: 17,
   },
   label: {
     color: palette.woodDark,

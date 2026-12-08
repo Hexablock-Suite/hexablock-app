@@ -32,6 +32,8 @@ import { LipButton, WoodSign } from '../../src/infrastructure/ui/wood';
 // the alert asks the player to sign in, and its button opens the account screen. The screen reads
 // its board again each time it gains the focus, so it shows the rows when the player comes back
 // signed in (#478).
+// A build that keeps no session, the web build, shows the notice that says why in place of the
+// board, and no sign-in button (#466).
 // The back button goes to the screen before, or to the map of the figure when the route opened
 // first. Every visible text comes from the text catalog (APP-FR-11).
 // A text that names no figure goes home. An id that names no game of the figure goes back to the
@@ -124,6 +126,11 @@ function Board({
               </Text>
             )}
             {view.empty === undefined ? null : <Text style={styles.note}>{view.empty}</Text>}
+            {view.notice === undefined ? null : (
+              <Text accessibilityLiveRegion="polite" style={styles.note}>
+                {view.notice}
+              </Text>
+            )}
             {view.error === undefined ? null : (
               <View style={styles.failure}>
                 <View
