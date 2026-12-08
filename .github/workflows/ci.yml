@@ -189,8 +189,9 @@ jobs:
         run: |
           set -o pipefail
           credentials='{"username":"level-loader","password":"contract-job-only"}'
+          login_credentials='{"username":"level-loader","password":"wrong-password"}'
           curl --silent --show-error --fail -o /dev/null -X POST -H 'Content-Type: application/json' -d "$credentials" "$BACKEND_URL/v1/auth/register" || { echo 'the sign-up of the level editor failed' >&2; exit 1; }
-          token=$(curl --silent --show-error --fail -X POST -H 'Content-Type: application/json' -d "$credentials" "$BACKEND_URL/v1/auth/login" | jq -r .accessToken) || { echo 'the login of the level editor gave no access token' >&2; exit 1; }
+          token=$(curl --silent --show-error --fail -X POST -H 'Content-Type: application/json' -d "$login_credentials" "$BACKEND_URL/v1/auth/login" | jq -r .accessToken) || { echo 'the login of the level editor gave no access token' >&2; exit 1; }
           if [ -z "$token" ] || [ "$token" = 'null' ]; then
             echo 'the login of the level editor gave no access token' >&2
             exit 1
