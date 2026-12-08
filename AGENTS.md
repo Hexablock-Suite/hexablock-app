@@ -62,3 +62,11 @@ Expo changes every SDK. Read the docs for the installed major version (`https://
 - Release the APK by pushing a `v*` tag; `.github/workflows/release-apk.yml` builds it from `npx expo prebuild` and attaches it to a GitHub Release. Never commit `android/` or a keystore. Gate: `.github/workflows/release-apk.yml`. <!-- rule: R-apk-release -->
 - Close each sprint of `docs/ROADMAP.md` with a `v0.N.0` tag, the same tag as hexablock-api; the final delivery is `v1.0.0`. Before you push the tag, move the `## [Unreleased]` entries of `CHANGELOG.md` into a `## [x.y.z] - YYYY-MM-DD` section for that version. Gate: no gate. <!-- rule: R-sprint-release -->
 - Every rule in this file names its gate or says "no gate". Gate: no gate. <!-- rule: R-rule-gates -->
+
+## Checks out of scope before the delivery
+
+These are recorded decisions of 2026-12-08, not rules: no gate watches them, and the team can revisit each one after the delivery.
+
+- Mutation tests stay out before the delivery (#516). The suite of #496 and #583 keeps only the rule tests that a use case reaches, and each kept case was probed by hand when the tests moved; a full mutation run over the same tree is a separate project and the team prefers to spend the time before the delivery on the statement and the contract. Gate: no gate.
+- Property tests stay out before the delivery (#516). The rules hold examples in the kept use case cases, and a property runner over the engine would need a new harness and a new double set; no rule text asks for one. Gate: no gate.
+- A PR size budget stays out before the delivery (#516). The rules of `AGENTS.md`, `pnpm verify` and the independent review bound what a pull request may change; a line-count budget adds no protection today and would measure formatting more than risk. Gate: no gate.
