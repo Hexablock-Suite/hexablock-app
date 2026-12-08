@@ -64,7 +64,7 @@
       <h1>Presenting a game: presenter, view model, state mapper and board</h1>
 
       <svg
-        viewBox="0 0 1040 1757"
+        viewBox="0 0 1040 1789"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adpresenter-title adpresenter-desc"
@@ -93,7 +93,9 @@
           ContinueOrStartGame and KeepSavedGame, takes StartNewGame as its startGame, asks the
           player about a saved game and answers with onContinue() or onNewGame() (issue 530), and it
           writes the saved game again with onKeep() (issue 531). It calls one use case for each
-          answer of the player and chains none (issue 627).
+          answer of the player and chains none (issue 627). Since issue 707 every collaborator of
+          GamePresenter is required: a game that lacks one gives a null object, and
+          withDefaultAnswers() gives the optional methods of StateMapper their default answer.
         </desc>
         <defs>
           <marker
@@ -1126,10 +1128,10 @@
           - mapper: StateMapper&lt;TCell, TView, TCellView, TPayloadView&gt;
         </text>
         <text x="352" y="975" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - ended: GameEndListener [0..1]
+          - ended: GameEndListener
         </text>
         <text x="352" y="990" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - savedGame: SavedGameUseCases&lt;TCell, TCoord, TView&gt; [0..1]
+          - savedGame: SavedGameUseCases&lt;TCell, TCoord, TView&gt;
         </text>
         <text
           x="352"
@@ -1196,7 +1198,7 @@
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <rect x="432" y="1093" width="58" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="432" y="1093" width="34" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="434"
           y="1102"
@@ -1206,7 +1208,6 @@
           text-anchor="start"
         >
           ended
-          <tspan font-weight="600">0..1</tspan>
         </text>
         <!-- ResultPresenter implements GameEndListener: realization (#180) -->
         <line
@@ -2068,18 +2069,38 @@
           place that onPreview() asks the rules about (#291).
         </text>
 
+        <text
+          x="24"
+          y="1636"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Since #707 every collaborator of GamePresenter is required: a part that a game lacks is a
+          null object of absent-collaborators.ts, such as NO_END and noSavedGame().
+        </text>
+        <text
+          x="24"
+          y="1652"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          withDefaultAnswers() of state-mapper.ts gives the optional messageOf(), shakesScreen() and
+          animationOf() of StateMapper one default answer: no message, no shake, no step.
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1644"
+          y1="1676"
           x2="1016"
-          y2="1644"
+          y2="1676"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1662"
+          y="1694"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -2090,9 +2111,9 @@
 
         <line
           x1="24"
-          y1="1680"
+          y1="1712"
           x2="52"
-          y2="1680"
+          y2="1712"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -2100,7 +2121,7 @@
         />
         <text
           x="60"
-          y="1684"
+          y="1716"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2109,16 +2130,16 @@
         </text>
         <line
           x1="144"
-          y1="1680"
+          y1="1712"
           x2="172"
-          y2="1680"
+          y2="1712"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
         <text
           x="180"
-          y="1684"
+          y="1716"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2128,7 +2149,7 @@
 
         <rect
           x="24"
-          y="1700"
+          y="1732"
           width="28"
           height="12"
           rx="2"
@@ -2138,7 +2159,7 @@
         />
         <text
           x="60"
-          y="1709"
+          y="1741"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2147,7 +2168,7 @@
         </text>
         <rect
           x="184"
-          y="1700"
+          y="1732"
           width="28"
           height="12"
           rx="2"
@@ -2157,7 +2178,7 @@
         />
         <text
           x="220"
-          y="1709"
+          y="1741"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2166,7 +2187,7 @@
         </text>
         <rect
           x="344"
-          y="1700"
+          y="1732"
           width="28"
           height="12"
           rx="2"
@@ -2176,7 +2197,7 @@
         />
         <text
           x="380"
-          y="1709"
+          y="1741"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2185,7 +2206,7 @@
         </text>
         <rect
           x="504"
-          y="1700"
+          y="1732"
           width="28"
           height="12"
           rx="2"
@@ -2196,7 +2217,7 @@
         />
         <text
           x="540"
-          y="1709"
+          y="1741"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2205,7 +2226,7 @@
         </text>
         <rect
           x="744"
-          y="1700"
+          y="1732"
           width="28"
           height="12"
           rx="2"
@@ -2216,7 +2237,7 @@
         />
         <text
           x="780"
-          y="1709"
+          y="1741"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2226,7 +2247,7 @@
 
         <rect
           x="24"
-          y="1724"
+          y="1756"
           width="28"
           height="12"
           rx="2"
@@ -2237,7 +2258,7 @@
         />
         <text
           x="60"
-          y="1734"
+          y="1766"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2246,7 +2267,7 @@
         </text>
         <rect
           x="280"
-          y="1724"
+          y="1756"
           width="28"
           height="12"
           rx="2"
@@ -2256,7 +2277,7 @@
         />
         <text
           x="316"
-          y="1734"
+          y="1766"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
