@@ -142,4 +142,50 @@ describe('Achievement counters per owner', () => {
       .thenTheCountersWithNoAccountAre({ best: 5, total: 9 })
       .thenTheCountersOfTheAccountAre(ADA, { best: 1, total: 1 });
   });
+
+  // MRG-06 for the counters (#467): an anonymous text that the app cannot read never blocks a
+  // sign-in. The merge moves it to `unreadable-achievement-counters:<game id>` and has nothing to merge.
+  it('should_sign_in_and_set_the_unreadable_counters_aside_when_a_previous_owner_exists', async () => {
+    const api = await new AchievementOwnersTestingApi()
+      .givenUnreadableCountersWithNoAccount('{"version":9}')
+      .givenASignedInPlayer(GRACE)
+      .whenThePlayerLogsInAs(ADA);
+
+    api
+      .thenItSucceeds()
+      .thenTheFailedMergesAre(0)
+      .thenTheSetAsideCountersAre('{"version":9}')
+      .thenTheCountersWithNoAccountAre(undefined)
+      .thenTheCountersOfTheAccountAre(GRACE, undefined)
+      .thenTheCountersOfTheAccountAre(ADA, undefined);
+  });
+
+  it('should_sign_in_with_no_failed_merge_and_set_the_unreadable_counters_aside_when_no_previous_owner_exists', async () => {
+    const api = await new AchievementOwnersTestingApi()
+      .givenUnreadableCountersWithNoAccount('not json')
+      .whenThePlayerLogsInAs(ADA);
+
+    api
+      .thenItSucceeds()
+      .thenTheFailedMergesAre(0)
+      .thenTheSetAsideCountersAre('not json')
+      .thenTheCountersWithNoAccountAre(undefined)
+      .thenTheCountersOfTheAccountAre(ADA, undefined);
+  });
+
+  // As for the progress, only the anonymous record is set aside: the unreadable counters of an
+  // account stay where they are, the merge fails and the anonymous counters stay too.
+  it('should_keep_both_counters_and_report_a_failed_merge_when_the_counters_of_the_account_cannot_be_read', async () => {
+    const api = await new AchievementOwnersTestingApi()
+      .givenCountersWithNoAccount(5, 9)
+      .givenUnreadableCountersOfTheAccount(ADA, '{"version":9}')
+      .whenThePlayerLogsInAs(ADA);
+
+    api
+      .thenItSucceeds()
+      .thenTheFailedMergesAre(1)
+      .thenTheStoredCountersOfTheAccountAre(ADA, '{"version":9}')
+      .thenTheCountersWithNoAccountAre({ best: 5, total: 9 })
+      .thenTheSetAsideCountersAre(undefined);
+  });
 });

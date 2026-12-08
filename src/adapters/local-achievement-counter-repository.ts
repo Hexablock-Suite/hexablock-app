@@ -36,6 +36,10 @@ interface SavedCounters {
 // save. The repository never calls it: `AnonymousAdoption` decides when the merge runs. So `load()`
 // only reads, and `save()` writes only the key of its owner.
 // If the removal fails after the save, a later merge adds the total twice (classes.md, decision 66).
+// An anonymous text that cannot be read never blocks a sign-in (ACH-12, #467, as MRG-06 does for the
+// progress): the merge moves it to `unreadable-achievement-counters:<game id>`, one slot for each
+// game, and goes on with nothing to merge. `load()` still throws on it, and the counters of a user
+// that cannot be read are never set aside.
 // It follows `LocalProgressRepository` and shares its helpers (`saved-json.ts` and
 // `delivered.ts`): it reads each value of the domain with `valueOf()`, which calls
 // `deliverTo(receiver)` (rule R-no-delivery-call), and on a load it
@@ -70,13 +74,43 @@ export class LocalAchievementCounterRepository
 
   async mergeAnonymousInto(owner: ProgressOwner, gameId: GameId): Promise<void> {
     if (owner.equals(ProgressOwner.anonymous)) return;
-    const anonymous = await this.load(ProgressOwner.anonymous, gameId);
+    const anonymous = await this.loadAnonymousOrSetAside(gameId);
     if (anonymous === undefined) return;
     const merged = (await this.load(owner, gameId)) ?? AchievementCounters.start(gameId);
     merged.mergeWith(anonymous);
     await this.save(owner, merged);
     await this.store.remove(keyOf(ProgressOwner.anonymous, gameId));
   }
+
+  // The anonymous counters of the game, or `undefined` when it has none. A text that cannot be read
+  // moves to `unreadable-achievement-counters:<game id>`: the copy is written first, and the
+  // anonymous key goes after, so a failed write loses nothing. Then the merge has nothing to merge
+  // (MRG-06 for the counters, #467). A failure of the store itself still rejects. `load()` never
+  // does this, and the counters of a user are never set aside, as the progress of a user is not.
+  private async loadAnonymousOrSetAside(gameId: GameId): Promise<AchievementCounters | undefined> {
+    const key = keyOf(ProgressOwner.anonymous, gameId);
+    const text = await this.store.get(key);
+    if (text === undefined) return undefined;
+    try {
+      return countersOf(gameId, JSON.parse(text));
+    } catch (thrown) {
+      if (!isUnreadable(thrown)) throw thrown;
+      await this.store.set(setAsideKeyOf(gameId), text);
+      await this.store.remove(key);
+      return undefined;
+    }
+  }
+}
+
+// The key of the counters of the game `gameId` that were set aside because no code could read them.
+function setAsideKeyOf(gameId: GameId): string {
+  return `unreadable-achievement-counters:${valueOf(gameId)}`;
+}
+
+// Whether `thrown` says that a saved text is no counters: a `SyntaxError` of `JSON.parse()` or a
+// `RangeError` of `countersOf()` and of the domain. Any other failure is a bug or a failed store.
+function isUnreadable(thrown: unknown): boolean {
+  return thrown instanceof SyntaxError || thrown instanceof RangeError;
 }
 
 // The key of the counters of the game `gameId` of `owner` in the store.
