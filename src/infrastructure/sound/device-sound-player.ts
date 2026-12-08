@@ -23,6 +23,9 @@ const PLAYERS_PER_EFFECT = 3;
 // touch.
 // A sound with no file plays nothing. The players live as long as the app, so nothing releases
 // them. It keeps the default audio mode of `expo-audio`, which plays no sound in the background.
+// Source: AI (Claude Code) wrote the players of an effect, used in turn, and the wait for
+// `seekTo(0)`, after a check on an iPhone found the effects silent. The record names no outside
+// source (AI_USAGE.md, row of 2026-12-06, #50).
 export class DeviceSoundPlayer implements SoundPlayer {
   private players: Players | undefined;
   // Each `silence()` adds one. A play whose rewind ends after a silence then stays silent.
