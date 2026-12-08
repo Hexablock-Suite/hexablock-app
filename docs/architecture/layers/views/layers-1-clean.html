@@ -84,9 +84,10 @@
           use cases are StartGame, ApplyMove, UndoMove, RedoMove, FinishGame, SaveProgress,
           SyncProgress, ListLevels, ListAchievements, CountMoveEvent, Register, Login,
           GetGlobalLeaderboard, GetLevelLeaderboard, LoadSettings, UpdateSettings, FindSavedGame,
-          ContinueSavedGame, KeepSavedGame, EndSavedGame, LoadProgress, LoadAccount and SignOut, and
-          SavedGameKeeper with SavedGameScore and SavedLevelGame keeps the saved game for them. The
-          HTTP adapters implement AccountGateway, ProgressGateway and LeaderboardGateway, and
+          ContinueSavedGame, KeepSavedGame, EndSavedGame, StartNewGame, ContinueOrStartGame,
+          OpenGame, LoadProgress, LoadAccount and SignOut, and SavedGameKeeper with SavedGameScore
+          and SavedLevelGame, which implement no UseCase, keeps the saved game for them. The HTTP
+          adapters implement AccountGateway, ProgressGateway and LeaderboardGateway, and
           SessionManager implements SessionStore. LocalAchievementCounterRepository implements
           AchievementCounterRepository and keeps the counters through KeyValueStore.
           AchievementCounterListener implements GameEventListener, the interface through which
@@ -2610,8 +2611,8 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          FindSavedGame · ContinueSavedGame · KeepSavedGame · EndSavedGame · LoadProgress ·
-          LoadAccount · SignOut
+          FindSavedGame · ContinueSavedGame · KeepSavedGame · EndSavedGame · StartNewGame ·
+          ContinueOrStartGame · OpenGame · LoadProgress · LoadAccount · SignOut
         </text>
         <text
           x="296"
@@ -2630,7 +2631,7 @@
           font-family="'IBM Plex Mono', monospace"
         >
           SavedGameKeeper · SavedGameScore · SavedLevelGame: they keep the saved game for those use
-          cases
+          cases and implement no UseCase
         </text>
         <!-- Component: request and response models -->
         <rect

@@ -83,28 +83,27 @@
           ListLevels sets only for a completed level (LEA-05, #576). The leaderboard use cases of
           #47 and their port LeaderboardGateway live in view 3.7. Apart from the summaries, the
           LevelList holds the LevelId of each unavailable level of the game, which LevelRepository
-          names with unavailable(): a level that breaks a rule (#307). LevelRepository also finds
-          the one level of a game by its id (#172). SaveProgress takes the played copy of the level
-          of a result from the PlayedCopies port, which gives a PlayedCopy: the LevelDefinition and
-          the progress model that the running game keeps (STA-06, #523). SaveProgress keeps the
-          GameId of its game and returns no value; LoadProgress takes the GameId in its request, as
-          ListLevels does (#410), and answers a ProgressSummary, a plain read record with the score
-          of the high score (#519). ProgressRepository gives the ProgressOwner, the last signed-in
-          user or the anonymous owner, with owner(), and loads and updates the GameProgress of one
-          game of that owner in one queue per key in layer 1: one object with the high score and the
-          best result of each level, which gives the stars of a level with starsOf() and the score
-          of the high score with bestScore(), and delivers its data to a repository of the edge with
-          deliverTo(). AchievementCounterRepository loads and saves the AchievementCounters of one
-          game in layer 1 (#363): its own object, apart from GameProgress, with a best count and a
-          total, each an AchievementCount. SyncProgress (#46) uses SessionStore, ProgressRepository,
-          AnonymousProgress and ProgressGateway: the session gives its owner with owner(), it merges
-          the anonymous progress into that owner with mergeAnonymousInto(), sends
-          withTimedResultsOnly() of the progress, with only the level results that hold a time
-          (#574), through ProgressGateway, which throws a SyncFailure for a known failure, and
-          merges the answer through update(). LoadProgress also keeps the optional PendingScores
-          port of the saved games, and the high score of its summary is the higher of the stored one
-          and each pending score (SAV-06, #529). View 3.8 details ListLevels, LevelList and
-          LevelSummary, which this view draws as reference boxes.
+          names with unavailable(): a level that breaks a rule (#307). SaveProgress takes the played
+          copy of the level of a result from the PlayedCopies port, which gives a PlayedCopy: the
+          LevelDefinition and the progress model that the running game keeps (STA-06, #523).
+          SaveProgress keeps the GameId of its game and returns no value; LoadProgress takes the
+          GameId in its request, as ListLevels does (#410), and answers a ProgressSummary, a plain
+          read record with the score of the high score (#519). ProgressRepository gives the
+          ProgressOwner, the last signed-in user or the anonymous owner, with owner(), and loads and
+          updates the GameProgress of one game of that owner in one queue per key in layer 1: one
+          object with the high score and the best result of each level, which gives the stars of a
+          level with starsOf() and the score of the high score with bestScore(), and delivers its
+          data to a repository of the edge with deliverTo(). AchievementCounterRepository loads and
+          saves the AchievementCounters of one game in layer 1 (#363): its own object, apart from
+          GameProgress, with a best count and a total, each an AchievementCount. SyncProgress (#46)
+          uses SessionStore, ProgressRepository, AnonymousProgress and ProgressGateway: the session
+          gives its owner with owner(), it merges the anonymous progress into that owner with
+          mergeAnonymousInto(), sends withTimedResultsOnly() of the progress, with only the level
+          results that hold a time (#574), through ProgressGateway, which throws a SyncFailure for a
+          known failure, and merges the answer through update(). LoadProgress also keeps the
+          optional PendingScores port of the saved games, and the high score of its summary is the
+          higher of the stored one and each pending score (SAV-06, #529). View 3.8 details
+          ListLevels, LevelList and LevelSummary, which this view draws as reference boxes.
         </desc>
         <defs>
           <marker
@@ -948,7 +947,7 @@
           x="472"
           y="236"
           width="432"
-          height="104"
+          height="88"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -980,18 +979,7 @@
         <text x="488" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + list(gameId: GameId): Promise&lt;LevelDefinition[]&gt;
         </text>
-        <text
-          x="488"
-          y="316"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-          textLength="400"
-          lengthAdjust="spacingAndGlyphs"
-        >
-          + levelOf(gameId: GameId, levelId: LevelId): Promise&lt;LevelDefinition | undefined&gt;
-        </text>
-        <text x="488" y="332" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="488" y="316" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + unavailable(gameId: GameId): Promise&lt;LevelId[]&gt;
         </text>
         <!-- Class: ProgressRepository (interface, port: the owner is explicit since the judgment-day round 1 of #46, decision 66) -->

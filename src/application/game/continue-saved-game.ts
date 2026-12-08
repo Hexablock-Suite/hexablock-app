@@ -29,10 +29,11 @@ export type ContinueSavedGameRequest = Readonly<Record<string, never>>;
 // A continued game never offers to continue past a target: only a new move offers it (MER-13).
 // A record that cannot be continued gives `load-failed`: no record, a record that cannot be
 // understood, a level copy that the builder refuses, an action that the game refuses, or a
-// check value that differs. The running game then stays as it was, and the screen starts a new
-// game (SAV-11). The record stays, so the score rule of #529 keeps its pending score (SAV-08).
-// An owner or a record that cannot be read gives `read-failed`. The screen then starts no game,
-// so the record stays as it is (SAV-15, #620).
+// check value that differs. The running game then stays as it was, and `ContinueOrStartGame`, its
+// caller, starts a new game (SAV-11). The record stays, so the score rule of #529 keeps its pending
+// score (SAV-08).
+// An owner or a record that cannot be read gives `read-failed`. `ContinueOrStartGame` then starts no
+// game, so the record stays as it is (SAV-15, #620).
 // No exception leaves `execute()` (decision 28).
 export class ContinueSavedGame<
   TCell,

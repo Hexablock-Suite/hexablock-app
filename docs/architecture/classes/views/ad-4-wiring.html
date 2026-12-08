@@ -109,7 +109,8 @@
           EndSavedGame and a SavedGameKeeper, SavedGameScore or SavedLevelGame, for each game and
           figure, and a LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes
           the one SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and,
-          since issue 531, KeepSavedGame for each game and figure.
+          since issue 531, KeepSavedGame for each game and figure. Since issue 627 it also builds
+          StartNewGame, ContinueOrStartGame and OpenGame over them.
         </desc>
         <defs>
           <marker
@@ -1905,8 +1906,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          The root gives the MoveCodec of each game to its LocalGameRepository and builds its
-          FindSavedGame, ContinueSavedGame and KeepSavedGame (#530, #531).
+          The root gives the MoveCodec of each game to its LocalGameRepository and builds its saved
+          game use cases, the chains of #627 included (#530, #531).
         </text>
         <!-- Legend -->
         <line
