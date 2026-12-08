@@ -6,7 +6,7 @@ import type { UpdateSettingsRequest } from '../application/settings/update-setti
 import type { LoadProgressRequest } from '../application/progress/load-progress';
 import type { ProgressSummary } from '../application/progress/progress-summary';
 import type { UseCase } from '../application/use-case';
-import { GameId } from '../domain/shared/game-id';
+import type { GameId } from '../domain/shared/game-id';
 import type { TopologyId } from '../domain/shared/topology-id';
 import { onlyValue, valueOf } from './delivered';
 import { numberText } from './number-text';
@@ -147,9 +147,6 @@ export interface GameSelectorViewModel {
   readonly games: readonly GameChoice[];
 }
 
-// The key of the name of a game in the text catalog: `game.<id>.name`.
-const GAME_NAME = /^game\.([a-z0-9-]+)\.name$/;
-
 // The key of one step of the tutorial of a game in the text catalog: `tutorial.<id>.step.<n>`.
 const TUTORIAL_STEP = /^tutorial\.([a-z0-9-]+)\.step\.([0-9]+)$/;
 
@@ -172,10 +169,10 @@ export interface GameSelectorView {
 // the saved progress of each game, so a test builds it without a screen.
 // The selector lists the games in the order of the registry. So a fifth variant adds one entry
 // to the registry and its texts to the catalog, and this presenter does not change.
-// `GameId` keeps its text private. The presenter finds the texts of a game with `GameId.equals()`:
-// it compares the id of each game that the catalog names with the registered id.
-// `TopologyId` delivers its text to a receiver (issue #237). A presenter is an adapter of the
-// edge, so it takes that text as the id of a figure and finds its name under `figure.<id>`.
+// `GameId` and `TopologyId` keep their text private and deliver it to a receiver (issues #237,
+// #635). A presenter is an adapter of the edge, so it takes that text as the id of a game and finds
+// its texts under `game.<id>.name`, and it takes the text of a figure and finds its name under
+// `figure.<id>`. No code reads a game id out of a key of the catalog.
 // When the map opens, `onOpen()` calls `LoadProgress` through the `UseCase` input port
 // (decision 9) once for each registered game (#181, #519). It reads only the plain
 // `ProgressSummary` of each game. The choice of a game whose summary has a high score also
@@ -363,9 +360,10 @@ export class HomePresenter {
     };
   }
 
+  // The id text of the game comes from its `GameId`, as the id text of a figure comes from its
+  // `TopologyId`. A game that the catalog has no name for throws a RangeError.
   private choiceOf(gameId: GameId): GameChoice {
-    const id = this.namedIds().find((candidate) => GameId.of(candidate).equals(gameId));
-    if (id === undefined) throw new RangeError('The text catalog names no game with this id.');
+    const id = valueOf(gameId);
     const name = this.text(`game.${id}.name`);
     const choice = { id, name, place: this.text(`game.${id}.place`) };
     const best = this.bestOf(gameId);
@@ -431,14 +429,6 @@ export class HomePresenter {
     const highScore = this.summaries.find(([game]) => game.equals(gameId))?.[1].highScore;
     if (highScore === undefined) return undefined;
     return { label: this.texts['map.best'], value: numberText(valueOf(highScore)) };
-  }
-
-  // The id of each game that the catalog names, from its keys `game.<id>.name`.
-  private namedIds(): string[] {
-    return Object.keys(this.texts).flatMap((key) => {
-      const match = GAME_NAME.exec(key);
-      return match === null ? [] : [match[1]];
-    });
   }
 
   // A key that the catalog does not hold throws a RangeError.

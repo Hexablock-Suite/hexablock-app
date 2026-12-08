@@ -53,14 +53,14 @@ export class ListAchievements implements UseCase<ListAchievementsRequest, Achiev
   async execute(_request: ListAchievementsRequest): Promise<Result<AchievementSummary[]>> {
     try {
       const owner = await this.progress.owner();
-      const games: SavedGame[] = [];
+      const games: GameGoalData[] = [];
       const summaries: AchievementSummary[] = [];
       for (const { id, goal } of this.achievements) {
         if (goal === undefined) {
           summaries.push({ id, completed: false });
           continue;
         }
-        const { levels, progress, counters } = await this.savedGame(owner, goal.gameId(), games);
+        const { levels, progress, counters } = await this.goalDataOf(owner, goal.gameId(), games);
         summaries.push({ id, completed: goal.isReachedBy(levels, progress, counters) });
       }
       return Result.success(summaries);
@@ -73,11 +73,11 @@ export class ListAchievements implements UseCase<ListAchievementsRequest, Achiev
   // per `execute()`:
   // `games` keeps each game that this call already loaded. A game with no saved counters gets
   // new counters, with a best count and a total of 0.
-  private async savedGame(
+  private async goalDataOf(
     owner: ProgressOwner,
     gameId: GameId,
-    games: SavedGame[],
-  ): Promise<SavedGame> {
+    games: GameGoalData[],
+  ): Promise<GameGoalData> {
     const loaded = games.find((game) => game.gameId.equals(gameId));
     if (loaded !== undefined) return loaded;
     const levels = await this.levels.list(gameId);
@@ -90,7 +90,8 @@ export class ListAchievements implements UseCase<ListAchievementsRequest, Achiev
 }
 
 // The data of one game that the goals read: its levels, its saved progress and its counters.
-interface SavedGame {
+// It is no saved game of the player: the port `SavedGame` of `src/application/ports/` keeps that.
+interface GameGoalData {
   readonly gameId: GameId;
   readonly levels: readonly LevelDefinition[];
   readonly progress: GameProgress | undefined;
