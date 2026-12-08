@@ -1,8 +1,9 @@
 import type { Outcome } from '../../domain/engine/events/outcome';
 import type { LevelId } from '../../domain/progress/level-id';
 import type { Score } from '../../domain/shared/score';
+import type { ProgressOwner } from '../ports/progress-owner';
 import type { ProgressRepository } from '../ports/progress-repository';
-import type { SavedGame } from '../ports/saved-game';
+import type { SavedGame, SavedGameTurn } from '../ports/saved-game';
 import type { PendingSync } from '../progress/pending-sync';
 import type { SavedProgress } from '../progress/save-progress';
 import { caughtError, FailureCode, type Result, type UseCaseError } from '../result';
@@ -44,6 +45,12 @@ export interface SavedGameKeeper {
   saveEnded(save: () => Promise<Result<SavedProgress>>): Promise<SavedEnd>;
 }
 
+// Removes the record of `owner` only when the game of the turn wrote it. The record of another game
+// stays: it holds a left game that nobody saved yet (SAV-08, SAV-14).
+export async function removeOwnRecord(turn: SavedGameTurn, owner: ProgressOwner): Promise<void> {
+  if (turn.wroteRecordOf(owner)) await turn.remove(owner);
+}
+
 // The step `saveEnded()` of both kinds of game. It removes the record of the ended game after a
 // successful save. A refused save keeps it, and the record of another game stays too. `save`
 // runs before the first `await`, so `SaveProgress` takes the played copy of the ended game.
@@ -55,7 +62,7 @@ export async function removeAfterSave(
   const saving = save();
   try {
     await savedGame.inTurn(async (turn) => {
-      if ((await saving).ok) await turn.removeOwn(await progress.owner());
+      if ((await saving).ok) await removeOwnRecord(turn, await progress.owner());
     });
   } catch (thrown) {
     return { saved: await saving, saveFailure: caughtError(FailureCode.saveFailed, thrown) };
