@@ -30,6 +30,9 @@ const FONT_FILE = require('../../assets/fonts/YoungSerif-Regular.ttf') as number
 // It loads the saved settings before the first render of a screen (#163): until then it renders
 // no route, so no presenter takes the texts of another language. The same load sets the sound,
 // so the stored mute is in use before any sound plays (#50). `loadSettings()` never rejects.
+// It also gives the anonymous progress to a signed-in owner before the first screen, so that screen
+// reads the adopted progress (MRG-04, #565). `adoptAnonymousProgress()` never rejects: a failed
+// adoption is logged as a use case is, and the app starts all the same.
 // It also loads Young Serif with `expo-font` before the first screen (#678), so no text draws first
 // in the face of the system and then jumps. A font that fails to load leaves that face.
 export function CompositionRootProvider({ children }: { readonly children: ReactNode }) {
@@ -47,7 +50,9 @@ export function CompositionRootProvider({ children }: { readonly children: React
   const [loaded, setLoaded] = useState(false);
   const [fontLoaded, fontError] = useFonts({ [FONT_FAMILY]: FONT_FILE });
   useEffect(() => {
-    void root.loadSettings().then(() => setLoaded(true));
+    void Promise.all([root.loadSettings(), root.adoptAnonymousProgress()]).then(() =>
+      setLoaded(true),
+    );
   }, [root]);
   if (!loaded || (!fontLoaded && fontError === null)) return null;
   return <ScreenServicesContext value={root}>{children}</ScreenServicesContext>;

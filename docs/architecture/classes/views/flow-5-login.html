@@ -78,7 +78,7 @@
           AccountApi and implements the AccountGateway port of layer 2; SessionManager keeps
           SecretStore and implements the SessionStore port of layer 2. In layer 2, Login implements
           UseCase, takes Credentials and keeps the AccountGateway and SessionStore ports, an
-          optional AnonymousMerge and an optional SignInSync; AccountGateway returns a Session,
+          optional AnonymousAdoption and an optional SignInSync; AccountGateway returns a Session,
           which keeps its token and user id private: Login asks it for the owner of the progress
           with owner(), and SessionManager receives both with deliverTo() (#520). Login answers
           SignedIn, the session and the pending sync of each game, and AccountPresenter runs that
@@ -1002,7 +1002,7 @@
           - session: SessionStore
         </text>
         <text x="396" y="892" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - merge: AnonymousMerge [0..1]
+          - adoption: AnonymousAdoption [0..1]
         </text>
         <text x="396" y="908" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - sync: SignInSync [0..1]
@@ -1267,8 +1267,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          With merge, an AnonymousMerge, Login then merges the progress played with no account into
-          that user through the AnonymousProgress port of view 3.3.
+          With adoption, an AnonymousAdoption (#565), Login then merges the progress played with no
+          account into that user through the AnonymousProgress port of view 3.3.
         </text>
         <text
           x="24"

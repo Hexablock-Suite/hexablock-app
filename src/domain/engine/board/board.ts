@@ -89,6 +89,8 @@ export interface ReadonlyBoard<TCell, TCoord, TAxis extends GridAxis = GridAxis>
 
 // The generic board: the `HexBoard<TCell>` of statement §3.1 with a generic coordinate.
 // Iterator: `line()`, `ring()` and `neighborhood()` walk the board lazily.
+// No game of `src/` walks a ring today. `ring()` stays for the Iterator pattern of statement §3.3,
+// which names axes, rings and neighborhood (classes.md decision 33).
 // Prototype: `clone()` takes the snapshot for undo (classes.md decision 7).
 // Only the state that owns the board calls it, because `ReadonlyBoard` has no `clone()`.
 // The board asks its topology for every coordinate (classes.md decision 16).

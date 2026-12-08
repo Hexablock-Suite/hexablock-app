@@ -125,6 +125,27 @@ describe('CompositionRoot with no secure store', () => {
     expect(logger.entries).toEqual([]);
   });
 
+  it('should_keep_the_anonymous_progress_where_it_is_when_the_app_starts_with_no_secure_store', async () => {
+    const logger = new RecordingLogger();
+    const store = new InMemoryKeyValueStore();
+    const saved =
+      '{"version":1,"levels":[{"score":0,"levelId":"fit-01","stars":3,"moves":3,"elapsedMs":9000}]}';
+    await store.set('progress:hexa-fit', saved);
+    const root = new CompositionRoot({
+      clock: new ManualClock(),
+      logger,
+      store,
+      api: backendOf([]),
+    });
+
+    await root.adoptAnonymousProgress();
+
+    await expect(store.get('progress:hexa-fit')).resolves.toBe(saved);
+    expect(logger.entries.map(({ useCase, outcome }) => `${useCase} ${outcome}`)).toEqual([
+      'AnonymousAdoption success',
+    ]);
+  });
+
   it('should_keep_the_failure_of_a_missing_backend_when_the_root_has_a_secure_store_and_no_backend', () => {
     const root = new CompositionRoot({
       clock: new ManualClock(),

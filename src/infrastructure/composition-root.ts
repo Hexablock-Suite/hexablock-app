@@ -34,7 +34,6 @@ import { SessionManager } from '../adapters/session-manager';
 import { languageOf, textCatalog, type Texts } from '../adapters/texts/text-catalog';
 import { CountMoveEvent } from '../application/achievements/count-move-event';
 import { ApplyMove, type ApplyMoveRequest } from '../application/game/apply-move';
-import type { AnonymousMerge } from '../application/ports/anonymous-progress';
 import type { ContinueOffer } from '../application/ports/continue-offer';
 import type { GameEventPublisher } from '../application/ports/game-event-publisher';
 import {
@@ -42,6 +41,7 @@ import {
   type EndedSavedGame,
   type EndSavedGameRequest,
 } from '../application/game/end-saved-game';
+import { ContinueOrStartGame } from '../application/game/continue-or-start-game';
 import {
   ContinueSavedGame,
   type ContinueSavedGameRequest,
@@ -56,6 +56,7 @@ import {
   type KeepSavedGameRequest,
   type KeptSavedGame,
 } from '../application/game/keep-saved-game';
+import { OpenGame, type OpenedGame } from '../application/game/open-game';
 import type { SavedGameKeeper } from '../application/game/saved-game-keeper';
 import { SavedGameScore } from '../application/game/saved-game-score';
 import { EndlessGameEnd } from '../application/game/endless-game-end';
@@ -93,6 +94,7 @@ import {
   type SavedProgress,
 } from '../application/progress/save-progress';
 import type { SessionStore } from '../application/ports/session-store';
+import { AnonymousAdoption } from '../application/progress/anonymous-adoption';
 import { SyncProgress, type SyncProgressRequest } from '../application/progress/sync-progress';
 import {
   FinishGame,
@@ -102,6 +104,7 @@ import {
 import { SignOut } from '../application/account/sign-out';
 import type { SignInSync } from '../application/account/signed-in';
 import { StartGame, type StartGameRequest } from '../application/game/start-game';
+import { StartNewGame } from '../application/game/start-new-game';
 import { Settings } from '../application/ports/settings';
 import type { SettingsStore } from '../application/ports/settings-store';
 import { LoadSettings } from '../application/settings/load-settings';
@@ -157,6 +160,10 @@ import type { WorldLook } from './ui/theme';
 // only on a root with a local store, for a game with a move codec (#529 to #531): the steps of the
 // saved game of its running game, the search of its saved game, the continue of it, the end of a
 // saved game that a new game replaces and the write of it again.
+// `startNewGame`, `continueOrStartGame` and `openGame` exist on the same roots (#627): they chain
+// those use cases for each answer of the player, so no screen chains them. `startNewGame` starts a
+// game and ends the saved game that it replaces, `continueOrStartGame` is the answer «continue»,
+// and `openGame` is the open of a screen.
 export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown, TView = unknown> {
   readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>;
@@ -172,6 +179,9 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
   readonly continueSavedGame?: UseCase<ContinueSavedGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly endSavedGame?: UseCase<EndSavedGameRequest, EndedSavedGame>;
   readonly keepSavedGame?: UseCase<KeepSavedGameRequest, KeptSavedGame>;
+  readonly startNewGame?: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
+  readonly continueOrStartGame?: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
+  readonly openGame?: UseCase<StartGameRequest, OpenedGame<TCell, TCoord, TView>>;
 }
 
 // The drivers and the logger that a test may replace. The app takes the system clock, the console
@@ -228,9 +238,10 @@ export interface RootDrivers {
 // The root subscribes the listeners to it once: `AchievementCounterListener` (#362) and, with a
 // native sound player, `AudioManager` (#50).
 // With the local store of its drivers, the root builds one `LocalAchievementCounterRepository`
-// and, over it, one `CountMoveEvent` through `decorate()` (#557). It gives that use case to the
-// listener, which saves the counters of the achievements through it (#363). So `LoggingAspect`
-// writes each failed save of the counters to the log (#384).
+// and, over it and the one `LocalProgressRepository`, one `CountMoveEvent` through `decorate()`
+// (#557). It gives that use case to the listener, which saves the counters of the achievements
+// through it (#363). `CountMoveEvent` reads the owner of the counters from the progress repository
+// (ACH-11, #467). So `LoggingAspect` writes each failed save of the counters to the log (#384).
 // A root with no store has no place for the counters, so it subscribes no counter listener.
 // Every use case of the root goes through `decorate()`, which gives it its aspects (#323).
 // Each use case has its own chain: `LoggingAspect` first, then the aspects of that use case.
@@ -274,8 +285,11 @@ export interface RootDrivers {
 // The sync (#46, APP-FR-13, D27): the root gives the one `SessionManager` to the
 // `LocalProgressRepository`, so the key of the local progress carries the owner: the last
 // signed-in user, which a refused token does not clear (classes.md decision 66). With the local
-// store, `Register` and `Login` also take the repository in its anonymous role and the id of each
-// registered game, so a sign-in merges the progress played with no account into the account.
+// store, the root builds one `AnonymousAdoption` over the repository in its two roles, the counter
+// repository in its anonymous role and the id of each registered game (#565, #467). `Register` and `Login` take it, so a sign-in merges the progress
+// played with no account into the account. `adoptAnonymousProgress()` runs its app start operation
+// through `decorate()`, and the provider calls it once before the first screen, next to
+// `loadSettings()`. A failed adoption gives a failed result that the log keeps, and the app starts.
 // With the transport, the secure storage and the local store, it builds `SyncProgress` once
 // through `decorate()` with a `SessionAspect` that clears a refused session, over the session manager, the local repository in its two roles and one
 // `ApiProgressGateway` with the same `ApiDtoMapper`. It gives that one decorated use case, with its
@@ -326,6 +340,7 @@ export class CompositionRoot implements ScreenServices {
     | UseCase<LoadProgressRequest, ProgressSummary | undefined>
     | undefined;
   private readonly account: AccountUseCases | undefined;
+  private readonly adoptionAtStart: UseCase<void, void> | undefined;
   private readonly sync: UseCase<SyncProgressRequest, void> | undefined;
   private readonly leaderboards: LeaderboardBoards | undefined;
   // Whether the drivers hold a secure storage for the session. The web build has none (#466).
@@ -346,14 +361,21 @@ export class CompositionRoot implements ScreenServices {
     this.clock = drivers.clock;
     this.ids = new SequentialMatchIds(drivers.clock);
     const events = new GameEventBus();
+    this.keepsSession = drivers.secrets !== undefined;
+    const sessions =
+      drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
+    const local =
+      drivers.store === undefined
+        ? undefined
+        : new LocalProgressRepository(drivers.store, sessions, drivers.logger);
     const counters =
       drivers.store === undefined
         ? undefined
         : new LocalAchievementCounterRepository(drivers.store);
-    if (counters !== undefined) {
+    if (counters !== undefined && local !== undefined) {
       events.subscribe(
         new AchievementCounterListener(
-          this.decorate(new CountMoveEvent(counters), 'CountMoveEvent'),
+          this.decorate(new CountMoveEvent(counters, local), 'CountMoveEvent'),
         ),
       );
     }
@@ -366,14 +388,15 @@ export class CompositionRoot implements ScreenServices {
         ? undefined
         : this.settingsOver(new LocalSettingsStore(drivers.store), audio ?? NO_SOUND);
     this.levels = levelRepositoryOf(drivers.api, drivers.logger);
-    this.keepsSession = drivers.secrets !== undefined;
-    const sessions =
-      drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
-    const local =
-      drivers.store === undefined
-        ? undefined
-        : new LocalProgressRepository(drivers.store, sessions, drivers.logger);
     this.progress = local;
+    const adoption =
+      local === undefined || counters === undefined
+        ? undefined
+        : new AnonymousAdoption(local, local, counters, this.allGameIds());
+    this.adoptionAtStart =
+      adoption === undefined
+        ? undefined
+        : this.decorate({ execute: () => adoption.atAppStart() }, 'AnonymousAdoption');
     this.savedGameOwner = local === undefined ? undefined : { owner: () => local.readableOwner() };
     this.store = drivers.store;
     this.achievements =
@@ -418,7 +441,7 @@ export class CompositionRoot implements ScreenServices {
             sessions,
             mapper,
             (useCase, name) => this.decorate(useCase, name),
-            local === undefined ? undefined : { anonymous: local, gameIds: this.allGameIds() },
+            adoption,
             this.sync === undefined
               ? undefined
               : { syncProgress: this.sync, gameIds: this.allGameIds() },
@@ -438,6 +461,15 @@ export class CompositionRoot implements ScreenServices {
   async loadSettings(): Promise<void> {
     const result = await this.settingsUseCases?.load.execute();
     if (result?.ok) this.settings = result.value;
+  }
+
+  // Gives the anonymous progress to the signed-in owner of the device through `AnonymousAdoption`
+  // (MRG-04, #565). The provider calls it once, before the first screen, so the first screen reads
+  // the adopted progress. A root with no local store adopts nothing. It never rejects: a failed
+  // adoption gives a failed result, the log of the aspect keeps it, and the anonymous progress
+  // stays.
+  async adoptAnonymousProgress(): Promise<void> {
+    await this.adoptionAtStart?.execute();
   }
 
   // The board figures that the player can choose, in the order of the figure selector (#171).
@@ -618,10 +650,11 @@ export class CompositionRoot implements ScreenServices {
       previewMove,
     } = game;
     const savedGame = savedGameUseCasesOf(game);
+    // A root with a local store starts each game through `StartNewGame`, which ends the left one.
     const result = new ResultPresenter(this.finishGame(gameId, figure, game), this.texts);
     return {
       presenter: new GamePresenter(
-        startGame,
+        game.startNewGame ?? startGame,
         applyMove,
         undoMove,
         redoMove,
@@ -831,18 +864,46 @@ interface SavedGameDrivers {
 
 // The use cases of the saved game of `game` for `GamePresenter`, or `undefined` for a game with
 // no saved game.
-function savedGameUseCasesOf({
-  findSavedGame,
-  continueSavedGame,
-  endSavedGame,
-  keepSavedGame,
-}: GameUseCases) {
-  return findSavedGame === undefined ||
-    continueSavedGame === undefined ||
-    endSavedGame === undefined ||
-    keepSavedGame === undefined
+function savedGameUseCasesOf({ openGame, continueOrStartGame, keepSavedGame }: GameUseCases) {
+  return openGame === undefined || continueOrStartGame === undefined || keepSavedGame === undefined
     ? undefined
-    : { findSavedGame, continueSavedGame, endSavedGame, keepSavedGame };
+    : { openGame, continueOrStartGame, keepSavedGame };
+}
+
+// The use cases of the saved game of one game: the steps of its keeper, the search, the continue,
+// the end and the write of it, and the three use cases that chain them (#627). `startGame` is the
+// decorated `StartGame` of the game.
+function savedGameUseCases<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
+  parts: {
+    readonly local: LocalGameRepository<unknown, unknown, unknown, TState>;
+    readonly factories: LevelGameFactories<unknown, unknown, unknown, TState>;
+    readonly savedGame: SavedGameKeeper;
+    readonly readableOwner: Pick<ProgressRepository, 'owner'>;
+  },
+  startGame: UseCase<StartGameRequest, MoveResult<unknown, unknown, ViewOf<TState>>>,
+  decorate: Decorate,
+) {
+  const { local, factories, savedGame, readableOwner } = parts;
+  const findSavedGame = decorate(new FindSavedGame(local, readableOwner), 'FindSavedGame');
+  const continueSavedGame = decorate(
+    new ContinueSavedGame(local, factories, readableOwner),
+    'ContinueSavedGame',
+  );
+  const endSavedGame = decorate(new EndSavedGame(savedGame), 'EndSavedGame');
+  const startNewGame = decorate(new StartNewGame(startGame, endSavedGame), 'StartNewGame');
+  return {
+    savedGame,
+    findSavedGame,
+    continueSavedGame,
+    endSavedGame,
+    keepSavedGame: decorate(new KeepSavedGame(local, savedGame), 'KeepSavedGame'),
+    startNewGame,
+    continueOrStartGame: decorate(
+      new ContinueOrStartGame(continueSavedGame, startNewGame),
+      'ContinueOrStartGame',
+    ),
+    openGame: decorate(new OpenGame(findSavedGame, startNewGame), 'OpenGame'),
+  };
 }
 
 // The game use cases of the game of `factories` over one new repository, each through
@@ -852,7 +913,9 @@ function savedGameUseCasesOf({
 // `ApplyMove` takes `offer`, the offer to continue of the registered game, if it has one (#578).
 // `StartGame` takes `random`, the one random source of the root, and draws each new match (#530).
 // With `saved`, the drivers of a saved game, the game repository is a `LocalGameRepository`, and
-// the game use cases keep, find, continue and end its saved game (#529 to #531).
+// the game use cases keep, find, continue and end its saved game (#529 to #531). `StartNewGame`,
+// `ContinueOrStartGame` and `OpenGame` chain them for the presenter (#627). Each one calls the
+// decorated use cases below it, so the log keeps every step.
 // `SaveProgress` takes the progress repository of `lock` and the game repository, where
 // `StartGame` saves the played copy with its progress model (#180, #523). With no progress
 // repository, `saveProgress()` throws a RangeError.
@@ -886,26 +949,22 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
     // `SaveProgress` too.
     const saveLeftScore = decorate(new SaveOwnedProgress(plainSave), 'SaveProgress');
     savedGame = saved?.hasLevels
-      ? new SavedLevelGame(local, lock.progress)
+      ? new SavedLevelGame(local, lock.progress, local)
       : new SavedGameScore(local, lock.progress, saveLeftScore, lock.gameId, saved?.syncProgress);
   }
+  const startGame = decorate(
+    new StartGame(factories, games, lock.levels, lock.progress, lock.gameId, lock.figure, random),
+    'StartGame',
+  );
   return {
     ...(saved === undefined || local === undefined || savedGame === undefined
       ? {}
-      : {
-          savedGame,
-          findSavedGame: decorate(new FindSavedGame(local, saved.readableOwner), 'FindSavedGame'),
-          continueSavedGame: decorate(
-            new ContinueSavedGame(local, factories, saved.readableOwner),
-            'ContinueSavedGame',
-          ),
-          endSavedGame: decorate(new EndSavedGame(savedGame), 'EndSavedGame'),
-          keepSavedGame: decorate(new KeepSavedGame(games, savedGame), 'KeepSavedGame'),
-        }),
-    startGame: decorate(
-      new StartGame(factories, games, lock.levels, lock.progress, lock.gameId, lock.figure, random),
-      'StartGame',
-    ),
+      : savedGameUseCases(
+          { local, factories, savedGame, readableOwner: saved.readableOwner },
+          startGame,
+          decorate,
+        )),
+    startGame,
     applyMove: decorate(new ApplyMove(games, events, offer, savedGame), 'ApplyMove'),
     undoMove: decorate(new UndoMove(games, savedGame), 'UndoMove'),
     redoMove: decorate(new RedoMove(games, savedGame), 'RedoMove'),
@@ -925,20 +984,20 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
 // `Register` and `Login` over one gateway of the transport `api` with `mapper` and the one session
 // store `session` of the root, and `LoadAccount` and `SignOut` over that store, each through
 // `decorate` (#45, #462). The four use cases share the store, so the app keeps one session. With
-// `merge`, each sign-in merges the anonymous progress of every game into the progress of the user
+// `adoption`, each sign-in merges the anonymous progress of every game into the progress of the user
 // (#46). With `sync`, each answer holds the pending sync of every game (#518).
 function accountUseCases(
   api: AccountApi,
   session: SessionStore,
   mapper: ApiDtoMapper,
   decorate: Decorate,
-  merge: AnonymousMerge | undefined,
+  adoption: AnonymousAdoption | undefined,
   sync: SignInSync | undefined,
 ): AccountUseCases {
   const accounts = new ApiAccountGateway(api, mapper);
   return {
-    register: decorate(new Register(accounts, session, merge, sync), 'Register'),
-    login: decorate(new Login(accounts, session, merge, sync), 'Login'),
+    register: decorate(new Register(accounts, session, adoption, sync), 'Register'),
+    login: decorate(new Login(accounts, session, adoption, sync), 'Login'),
     loadAccount: decorate(new LoadAccount(session), 'LoadAccount'),
     signOut: decorate(new SignOut(session), 'SignOut'),
   };

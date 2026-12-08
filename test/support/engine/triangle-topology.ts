@@ -7,7 +7,6 @@ import {
 import { withOwnMethods } from './own-methods';
 
 export {
-  isUp,
   triangle,
   TriangleAxis,
   type TriangleCoord,
