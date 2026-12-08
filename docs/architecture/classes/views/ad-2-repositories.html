@@ -378,7 +378,7 @@
 
         <!-- CombinedLevelRepository implements LevelRepository: realization, down from layer 3 to layer 2 (decision 68) -->
         <path
-          d="M304 934 V1084"
+          d="M304 906 V1084"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -388,7 +388,7 @@
 
         <!-- CombinedLevelRepository keeps the bundled LevelRepository as bundled: use with role and multiplicity (decision 68) -->
         <path
-          d="M284 934 V1084"
+          d="M284 906 V1084"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -397,7 +397,7 @@
 
         <!-- CombinedLevelRepository keeps the backend LevelRepository as backend: use with role and multiplicity (decision 68) -->
         <path
-          d="M324 934 V1084"
+          d="M324 906 V1084"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -948,7 +948,7 @@
           x="48"
           y="754"
           width="300"
-          height="180"
+          height="152"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -991,15 +991,9 @@
           Promise&lt;LevelDefinition[]&gt;
         </text>
         <text x="64" y="886" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + levelOf(gameId: GameId, levelId: LevelId):
-        </text>
-        <text x="80" y="898" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;LevelDefinition | undefined&gt;
-        </text>
-        <text x="64" y="914" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + unavailable(gameId: GameId):
         </text>
-        <text x="80" y="926" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="898" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;LevelId[]&gt;
         </text>
 
@@ -1048,7 +1042,7 @@
           Promise&lt;LevelId[]&gt;
         </text>
         <text x="468" y="870" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          list(), levelOf(): view 3.3
+          list(): view 3.3
         </text>
 
         <!-- Class: LevelsApi (transport interface of layer 3, decision 22, #48) -->
@@ -1137,7 +1131,7 @@
           + refresh(): Promise&lt;void&gt;
         </text>
         <text x="788" y="974" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
-          list(), levelOf(), unavailable(): view 3.3
+          list(), unavailable(): view 3.3
         </text>
 
         <!-- Reference box: LevelRepository, detailed in view 3.3 (#48, #307) -->

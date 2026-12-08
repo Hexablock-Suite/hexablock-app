@@ -1,7 +1,5 @@
 import type { LevelRepository } from '../../../src/application/ports/level-repository';
 import type { LevelDefinition } from '../../../src/domain/progress/level-definition';
-import type { LevelId } from '../../../src/domain/progress/level-id';
-import type { GameId } from '../../../src/domain/shared/game-id';
 import type { LevelFile } from '../mothers/level-file-mother';
 import { levelDefinitionOf } from '../../../src/adapters/level-file-section';
 
@@ -33,10 +31,6 @@ export class ArrivingLevelRepositoryDouble implements LevelRepository {
 
   async list(): Promise<LevelDefinition[]> {
     return this.read();
-  }
-
-  async levelOf(_gameId: GameId, levelId: LevelId): Promise<LevelDefinition | undefined> {
-    return this.read().find((level) => level.levelId().equals(levelId));
   }
 
   async unavailable(): Promise<never[]> {

@@ -22,7 +22,6 @@ export class AchievementReadRecordingDouble {
       this.read.push(`levels ${delivered(gameId)}`);
       return this.bundled.list(gameId);
     },
-    levelOf: (gameId, levelId) => this.bundled.levelOf(gameId, levelId),
     unavailable: (gameId) => this.bundled.unavailable(gameId),
   };
 
