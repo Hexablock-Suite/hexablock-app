@@ -412,7 +412,11 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
 
 describe('SyncProgress sends no pending score (SAV-07)', () => {
   it('should_send_no_pending_score_when_a_sign_in_or_another_finished_game_syncs', async () => {
-    const api = merge().givenAStoredHighScore(50).givenTheSavedGameText(savedGameTextOf(900));
+    // The record of no account is on another figure than the game that plays, so only the sync
+    // is under test. A record of the same figure moves to the user at the sign-in (SAV-17, #532).
+    const api = merge()
+      .givenAStoredHighScore(50)
+      .givenTheSavedGameText(savedGameTextOf(900), TopologyId.square);
     await api.whenThePlayerSignsIn();
     // The three games with no local progress send an empty progress (SYN-03, #468).
     const signIn = [undefined, undefined, undefined, 50];

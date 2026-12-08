@@ -103,6 +103,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   protected backendLevels: readonly unknown[] = [];
   private readonly backend = fakeFetch({
     '/v1/levels': () => ({ status: 200, body: { levels: this.backendLevels } }),
+    '/v1/auth/register': { status: 201, body: {} },
     '/v1/auth/login': { status: 200, body: { accessToken: 'token-of-ada' } },
     '/v1/auth/me': { status: 200, body: { userId: SessionMother.adaId() } },
     '/v1/progress': (request) =>
@@ -654,11 +655,15 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   // The high score of each sync request that the backend received, in the order of arrival.
   // A request with no high score gives `undefined`.
   thenTheSentHighScoresAre(...scores: (number | undefined)[]): this {
-    const sent = requestsBesideLevels(this.backend)
+    expect(this.sentHighScores()).toEqual(scores);
+    return this;
+  }
+
+  // The high score of each sync request that the backend received, in the order of arrival.
+  protected sentHighScores(): (number | undefined)[] {
+    return requestsBesideLevels(this.backend)
       .filter(({ url }) => url === '/v1/progress')
       .map(({ body }) => (JSON.parse(body) as { score?: number }).score);
-    expect(sent).toEqual(scores);
-    return this;
   }
 
   // --- Parts

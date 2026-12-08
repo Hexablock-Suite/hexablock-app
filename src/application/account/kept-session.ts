@@ -7,7 +7,7 @@ import { caughtError, FailureCode, Result, UseCaseError } from '../result';
 
 // The answer of `keptSession()`: the session that the store keeps. `failedDeliveries` exists only
 // when a merge into the new user failed. It holds one `save-failed` error for each failed merge
-// (#473), as `MoveResult.failedDeliveries` does (#342).
+// (#473) and each failed move of a saved game (#532), as `MoveResult.failedDeliveries` does (#342).
 export interface KeptSession {
   readonly session: Session;
   readonly failedDeliveries?: readonly UseCaseError[];
@@ -36,8 +36,10 @@ export interface KeptSession {
 // the session stays, the answer is a success, and `failedDeliveries` lists each failed merge. Each
 // merge of a game runs in its own `try`, so one failed merge stops no other. The anonymous progress
 // of a failed merge stays, and the next sync merges again. The anonymous counters of a failed merge
-// stay, and the next sign-in merges them again. No exception leaves this function
-// (decision 28).
+// stay, and the next sign-in merges them again. The saved games that the player played with no account
+// move after the merges, to the previous owner when one exists, and else to the new user (SAV-17,
+// #532). A failed move is one more `save-failed` error in `failedDeliveries`, it never fails the
+// sign-in, and the anonymous saved game stays. No exception leaves this function (decision 28).
 export async function keptSession(
   ask: () => Promise<Session>,
   session: SessionStore,
@@ -46,11 +48,12 @@ export async function keptSession(
 ): Promise<Result<KeptSession>> {
   try {
     const signedIn = await ask();
-    if (adoption !== undefined) await mergeIntoPreviousOwner(session, adoption);
+    const previous =
+      adoption === undefined ? undefined : await mergeIntoPreviousOwner(session, adoption);
     const notKept = await rejectedWrite(session, signedIn);
     if (notKept !== undefined) return Result.failure(notKept);
     const failedDeliveries =
-      adoption === undefined ? [] : await adoption.whenASessionOpens(signedIn.owner());
+      adoption === undefined ? [] : await adoption.whenASessionOpens(signedIn.owner(), previous);
     return Result.success({
       session: signedIn,
       ...(failedDeliveries.length === 0
@@ -80,14 +83,17 @@ async function rejectedWrite(
 }
 
 // Merges the anonymous progress of each game into the previous owner of the device, when there is
-// one. Only a kept session that cannot be parsed counts as no owner. Any other failure rejects.
+// one, and gives that owner. Only a kept session that cannot be parsed counts as no owner. Any other
+// failure rejects.
 async function mergeIntoPreviousOwner(
   session: SessionStore,
   adoption: AnonymousAdoption,
-): Promise<void> {
+): Promise<ProgressOwner | undefined> {
   const userId = await session.owner().catch(unlessUnparsed);
-  if (userId === undefined) return;
-  await adoption.intoThePreviousOwner(ProgressOwner.of(userId));
+  if (userId === undefined) return undefined;
+  const previous = ProgressOwner.of(userId);
+  await adoption.intoThePreviousOwner(previous);
+  return previous;
 }
 
 // Gives no owner for a kept session that cannot be parsed, and rethrows any other failure.
