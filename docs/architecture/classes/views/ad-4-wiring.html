@@ -64,7 +64,7 @@
       <h1>Wiring: the drivers and the composition root</h1>
 
       <svg
-        viewBox="0 0 1100 2112"
+        viewBox="0 0 1100 2144"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adwiring-title adwiring-desc"
@@ -110,7 +110,11 @@
           figure, and a LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes
           the one SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and,
           since issue 531, KeepSavedGame for each game and figure. Since issue 627 it also builds
-          StartNewGame, ContinueOrStartGame and OpenGame over them.
+          StartNewGame, ContinueOrStartGame and OpenGame over them. Since issue 707 the root builds
+          the use cases of each game, of the account and of the leaderboards with the builder
+          functions buildGameUseCases(), buildAccountUseCases() and buildLeaderboardUseCases(), each
+          in its own file of src/infrastructure/, and keeps the list of what it offers and the order
+          of the wiring.
         </desc>
         <defs>
           <marker
@@ -1909,18 +1913,38 @@
           The root gives the MoveCodec of each game to its LocalGameRepository and builds its saved
           game use cases, the chains of #627 included (#530, #531).
         </text>
+        <text
+          x="24"
+          y="1994"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Since #707 the root builds the use cases of each game, of the account and of the
+          leaderboards with buildGameUseCases(), buildAccountUseCases() and
+        </text>
+        <text
+          x="24"
+          y="2010"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          buildLeaderboardUseCases(), each in its own file. The root keeps the list of what it
+          offers and the order of the wiring (decision 18).
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="2002"
+          y1="2034"
           x2="1076"
-          y2="2002"
+          y2="2034"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="2020"
+          y="2052"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1930,16 +1954,16 @@
         </text>
         <line
           x1="24"
-          y1="2038"
+          y1="2070"
           x2="52"
-          y2="2038"
+          y2="2070"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
         <text
           x="60"
-          y="2042"
+          y="2074"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1948,7 +1972,7 @@
         </text>
         <rect
           x="24"
-          y="2058"
+          y="2090"
           width="28"
           height="12"
           rx="2"
@@ -1958,7 +1982,7 @@
         />
         <rect
           x="56"
-          y="2058"
+          y="2090"
           width="28"
           height="12"
           rx="2"
@@ -1968,7 +1992,7 @@
         />
         <rect
           x="88"
-          y="2058"
+          y="2090"
           width="28"
           height="12"
           rx="2"
@@ -1978,7 +2002,7 @@
         />
         <text
           x="124"
-          y="2067"
+          y="2099"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1987,7 +2011,7 @@
         </text>
         <rect
           x="248"
-          y="2058"
+          y="2090"
           width="28"
           height="12"
           rx="2"
@@ -1998,7 +2022,7 @@
         />
         <text
           x="284"
-          y="2067"
+          y="2099"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2007,7 +2031,7 @@
         </text>
         <rect
           x="472"
-          y="2058"
+          y="2090"
           width="28"
           height="12"
           rx="2"
@@ -2018,7 +2042,7 @@
         />
         <text
           x="508"
-          y="2067"
+          y="2099"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2027,7 +2051,7 @@
         </text>
         <rect
           x="648"
-          y="2058"
+          y="2090"
           width="28"
           height="12"
           rx="2"
@@ -2038,7 +2062,7 @@
         />
         <text
           x="684"
-          y="2067"
+          y="2099"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2047,7 +2071,7 @@
         </text>
         <rect
           x="872"
-          y="2058"
+          y="2090"
           width="28"
           height="12"
           rx="2"
@@ -2057,18 +2081,18 @@
         />
         <text
           x="908"
-          y="2067"
+          y="2099"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Teal · focal class
         </text>
-        <line x1="24" y1="2088" x2="40" y2="2088" stroke="#17212a" stroke-width="1" />
-        <circle cx="45" cy="2088" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="24" y1="2120" x2="40" y2="2120" stroke="#17212a" stroke-width="1" />
+        <circle cx="45" cy="2120" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text
           x="60"
-          y="2092"
+          y="2124"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
