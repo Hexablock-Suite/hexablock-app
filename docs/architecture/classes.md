@@ -2246,16 +2246,17 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The engine names no variant, so the counts say nothing of what they count.
     Since #406 each event of a variant records its own count through `CountsForAchievements` (decision 60): `LinesCleared` keeps its lines and `TileMerged` its tile as a best count, and each `StackCleared`, one goal of Hexa Sort, adds one to the total.
     Since #557 the use case `CountMoveEvent` in `src/application/achievements/count-move-event.ts` loads the counters of the game of one event, or starts them with `AchievementCounters.start()`, lets the event record its count and saves them.
+    Since #467 it reads the owner of the progress once, through `ProgressRepository.owner()` as `ListAchievements` does, and loads and saves the counters of that owner (ACH-11, decision 66).
     `AchievementCounterListener` of layer 3 only calls it: the listener loads and saves no domain object.
-    `AchievementCounterRepository` in `src/application/ports/achievement-counter-repository.ts` is its port, with `load(gameId)` and `save(counters)`.
-    `LocalAchievementCounterRepository` implements it over the same `KeyValueStore`, under its own key `achievement-counters:<game id>`, for example `{"version":1,"best":3,"total":0}`.
+    `AchievementCounterRepository` in `src/application/ports/achievement-counter-repository.ts` is its port, with `load(owner, gameId)` and `save(owner, counters)` since #467.
+    `LocalAchievementCounterRepository` implements it over the same `KeyValueStore`, under its own key `achievement-counters:<user id>:<game id>` for a user and `achievement-counters:<game id>` for the anonymous owner (decision 66), for example `{"version":1,"best":3,"total":0}`.
     It shares the JSON helpers of `src/adapters/saved-json.ts` with `LocalProgressRepository`, so both read and check a saved text the same way: another `version`, a part of the wrong type and a count that `AchievementCount.of()` refuses throw a `RangeError`, a text that is not JSON throws a `SyntaxError`, and a load never writes, so the store keeps the old text.
     The counters do not go into the saved progress: the shape of `progress:<game id>` and its `version` 1 do not change, one repository serves one boundary (decision 52), and the writer of the counters and `SaveProgress` never write the same saved text.
     The listener runs after each move and the bus waits for nothing, so the listener queues each call of the use case after the call before it, and `saved()` waits for the queue.
     A failed save writes nothing, and the saves after it still run.
     A failed save gives a `save-failed` `Result` whose `UseCaseError` keeps the thrown value as its `cause`, and the `LoggingAspect` of `CountMoveEvent` writes one `"failure"` entry at once (#384, #557, decision 37).
     The listener keeps no list of failures, `saved()` never throws, and a logger that throws stops no save, because `LoggingAspect` drops that failure.
-    With the store of its drivers, the composition root builds one `LocalAchievementCounterRepository` and gives it to `CountMoveEvent`, which it wraps through `decorate()` and gives to the listener (#557), and, since #364, to `ListAchievements` (decision 60).
+    With the store of its drivers, the composition root builds one `LocalAchievementCounterRepository` and gives it, with its one `LocalProgressRepository`, to `CountMoveEvent`, which it wraps through `decorate()` and gives to the listener (#557), and, since #364, to `ListAchievements` (decision 60).
     A root with no store subscribes no counter listener.
     Views 3.3, 4 and 4.2 and flow 2.
 58. **The list of levels: `LevelRepository`, `BundledLevelRepository` and `ListLevels` (#168, proposal).**
@@ -2358,7 +2359,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Views 3.2, 3.3, 4.1 and 4.4, the maps of Parts 3 and 4, and flow 3.
 60. **The achievements screen: `ListAchievements` and its goals (#188, proposal).**
     The team prototype names the achievements, and #188 lists seven of them: clear 3 lines at once, reach 256 and reach 2048 in Hexa Merge, win 3 levels of Hexa Fit and of Hexa Sort, win every Hexa Fit level, and complete 10 goals in Hexa Sort.
-    No requirement of `docs/REQUIREMENTS.md` asks for them.
+    No requirement of `docs/REQUIREMENTS.md` asked for them until #467 added APP-FR-17, a derived requirement that a person of the team confirms after the merge.
     `ListAchievements` in `src/application/achievements/list-achievements.ts` implements `UseCase<ListAchievementsRequest, AchievementSummary[]>`.
     Its request has no member, and it gives one `AchievementSummary` per achievement, in the order of its list: the `id` of the achievement and `completed: boolean`.
     `Achievement` in `src/application/achievements/achievement.ts` is plain data: an `id` and an optional `AchievementGoal`.
@@ -2774,6 +2775,17 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SyncProgress` keeps its own merge step, so a failed adoption is not lost.
     The merge keeps the order of the writes of one key that the repository holds: `mergeAnonymousInto()` runs through the queues of the anonymous key and of the key of the user, as before.
     The cost: the anonymous record that cannot be read (MRG-06) is set aside by the first merge that reads it, so a signed-in player gets it set aside at the next app start, sign-in or sync, no longer at the first `load()` or `update()`.
+    **The achievement counters per owner (#467, ACH-11).**
+    The counters of the achievements belong to the owner of the progress, as the progress does, so two players on one device never share them and the goals agree with the progress.
+    `AchievementCounterRepository` takes the owner: `load(owner, gameId)` and `save(owner, counters)`. `CountMoveEvent` and `ListAchievements` read the owner once with `ProgressRepository.owner()` and give it to each call.
+    The key of a user is `achievement-counters:<user id>:<game id>`, and the key of the anonymous owner is `achievement-counters:<game id>`, the key of every counter saved before #467. So no migration runs and no saved text changes shape.
+    A refused token keeps the owner and its key, and after an explicit sign-out (#462) the owner is anonymous, as for the progress, because the counters read the same `owner()`.
+    `AnonymousCounters` in `src/application/ports/anonymous-counters.ts` is a second role of the one counter repository, as `AnonymousProgress` is for the progress: `mergeAnonymousInto(owner, gameId)` merges the anonymous counters of a game into the counters of the owner and forgets them only after the merged counters are saved, so a failed save keeps them.
+    `AchievementCounters.mergeWith()` is the merge rule: the best count is the higher of the two, the totals add, and counters of another game throw a `RangeError`.
+    `AnonymousAdoption` runs the merge of the counters of a game right after the merge of its progress, in both moments of a session: `intoThePreviousOwner()` before the new session is written, where a failed merge fails the sign-in as the one of the progress does (MRG-05), and `whenASessionOpens()` after it, where each failed merge adds one `save-failed` error to `failedDeliveries` and never fails the sign-in (#473). The counters adopt at no app start.
+    Limit one: counters saved before #467 are in the anonymous space. They merge at the next sign-in, and until then a signed-in player does not see them.
+    Limit two: if the removal of the anonymous counters fails after the merged counters are saved, a later merge adds the totals twice, because the anonymous counters are still there.
+    Limit three: the counters are not synced with the backend, so another device starts from zero.
     **The anonymous record that cannot be read (#474, MRG-06).**
     A record of the anonymous owner that cannot be parsed or validated, a text that is no JSON, a version that the app does not read or a value that a value object refuses, never blocks a player: `load()`, `update()` and `mergeAnonymousInto()` all read it through one private step, `loadAt()`.
     That step moves the text to the key `unreadable-progress:<game id>`, writes that copy first, removes the old key after, logs one `failure` entry through the `Logger` port, and goes on as if the record did not exist.
