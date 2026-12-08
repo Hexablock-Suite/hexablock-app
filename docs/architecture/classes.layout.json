@@ -145,7 +145,8 @@
             "ILevelSection",
             "ILevelReader",
             "ProgressRecord",
-            "HighScoreProgress"
+            "HighScoreProgress",
+            "ChooseLevelCopies"
           ]
         },
         {
@@ -184,7 +185,9 @@
             "FitStarThreshold",
             "FitPlay",
             "FitScoring",
-            "FitFactory"
+            "FitFactory",
+            "PieceFitted",
+            "PieceFittedReceiver"
           ]
         },
         {
@@ -207,7 +210,9 @@
             "LineCount",
             "PlacePiece",
             "PlacePieceReceiver",
-            "LinesClearedReceiver"
+            "LinesClearedReceiver",
+            "PiecePlaced",
+            "PiecePlacedReceiver"
           ]
         },
         {
@@ -228,7 +233,13 @@
             "MergeTile",
             "MergeSettings",
             "NewTile",
-            "TileMerged"
+            "TileMerged",
+            "SlideRecord",
+            "TileAdded",
+            "TileAddedReceiver",
+            "TileMove",
+            "TilesSlid",
+            "TilesSlidReceiver"
           ]
         },
         {
@@ -257,7 +268,14 @@
             "ClearedStacks",
             "GoalCount",
             "StackClearedReceiver",
-            "SortScoring"
+            "SortScoring",
+            "CascadeStep",
+            "TransferStep",
+            "ClearStep",
+            "RunTransferred",
+            "RunTransferredReceiver",
+            "StackPlaced",
+            "StackPlacedReceiver"
           ]
         }
       ],
@@ -296,7 +314,23 @@
             "KeptAnswer",
             "KeepSavedGame",
             "KeepSavedGameRequest",
-            "KeptSavedGame"
+            "KeptSavedGame",
+            "ContinueOrStartGame",
+            "EndlessGameEnd",
+            "GameEnd",
+            "LevelGameEnd",
+            "OpenedGame",
+            "OpenGame",
+            "PauseGameRequest",
+            "PauseGame",
+            "PreviewMoveRequest",
+            "MovePreview",
+            "PreviewMove",
+            "ReadPlayTimeRequest",
+            "ReadPlayTime",
+            "ResumeGameRequest",
+            "ResumeGame",
+            "StartNewGame"
           ]
         },
         {
@@ -308,12 +342,24 @@
             "SyncProgressRequest",
             "SyncProgress",
             "LoadProgress",
-            "PendingSync"
+            "PendingSync",
+            "SavedProgress",
+            "AnonymousAdoption",
+            "OwnedResult",
+            "SaveOwnedProgress"
           ]
         },
         {
           "group": "usecases|src/application/account",
-          "types": ["Register", "Login", "SignInSync", "SignedIn"]
+          "types": [
+            "Register",
+            "Login",
+            "SignInSync",
+            "SignedIn",
+            "KeptSession",
+            "LoadAccount",
+            "SignOut"
+          ]
         },
         {
           "group": "usecases|src/application/leaderboard",
@@ -326,7 +372,15 @@
         },
         {
           "group": "usecases|src/application/levels",
-          "types": ["ListLevels", "LevelSummary", "ListLevelsRequest", "LevelList"]
+          "types": [
+            "ListLevels",
+            "LevelSummary",
+            "ListLevelsRequest",
+            "LevelList",
+            "CountStarsRequest",
+            "StarTotal",
+            "CountStars"
+          ]
         },
         {
           "group": "usecases|src/application/achievements",
@@ -334,7 +388,9 @@
             "ListAchievements",
             "ListAchievementsRequest",
             "Achievement",
-            "AchievementSummary"
+            "AchievementSummary",
+            "CountMoveEventRequest",
+            "CountMoveEvent"
           ]
         },
         {
@@ -358,7 +414,6 @@
             "GameFactories",
             "ContinueOffer",
             "ProgressOwner",
-            "AnonymousMerge",
             "SyncFailure",
             "AnonymousProgress",
             "ProgressGateway",
@@ -375,12 +430,25 @@
             "SettingsStore",
             "Settings",
             "SettingsReceiver",
-            "SoundSwitch"
+            "SoundSwitch",
+            "AnonymousCounters",
+            "StoredRecord",
+            "RecordedLevel",
+            "ReadRecord",
+            "DeviceSavedGames",
+            "SessionReceiver"
           ]
         },
         {
           "group": "usecases|src/application/aspects",
-          "types": ["LoggingAspect", "Logger", "SessionAspect", "UseCaseAspect", "UseCaseLogEntry"]
+          "types": [
+            "LoggingAspect",
+            "Logger",
+            "SessionAspect",
+            "UseCaseAspect",
+            "UseCaseLogEntry",
+            "SessionNeed"
+          ]
         },
         {
           "group": "usecases|src/application",
@@ -388,7 +456,7 @@
         },
         {
           "group": "usecases|src/application/settings",
-          "types": ["LoadSettings", "UpdateSettings"]
+          "types": ["LoadSettings", "UpdateSettings", "UpdateSettingsRequest"]
         }
       ],
       "3": [
@@ -483,7 +551,23 @@
             "SortStateMapper",
             "ConsoleLogger",
             "LogSink",
-            "LocalSettingsStore"
+            "LocalSettingsStore",
+            "AccountFormLabels",
+            "AccountUseCases",
+            "SignedInPlayerView",
+            "BestScoreSource",
+            "PauseUseCases",
+            "LanguageChoice",
+            "SoundControlModel",
+            "SettingsControl",
+            "RibbonModel",
+            "EntryModel",
+            "TutorialModel",
+            "LevelLister",
+            "StepCue",
+            "AnimationStep",
+            "SlideMove",
+            "BoardAnimation"
           ]
         },
         {
@@ -500,7 +584,8 @@
             "HexLayout",
             "TriangleLayout",
             "SquareLayout",
-            "DeliversValues"
+            "DeliversValues",
+            "BoardFrame"
           ]
         },
         {
@@ -764,7 +849,8 @@
             "ILevelReader",
             "GameResult",
             "IStarsByMovesAndTime",
-            "IStarThreshold"
+            "IStarThreshold",
+            "ChooseLevelCopies"
           ]
         },
         {
@@ -879,7 +965,6 @@
             "ProgressSummary",
             "AnonymousProgress",
             "AchievementCounterRepository",
-            "AnonymousMerge",
             "ProgressGateway",
             "GlobalLeaderboardRequest",
             "LeaderboardRecord",
@@ -985,7 +1070,9 @@
             "FitWitnessPlacement",
             "FitFactory",
             "FitScoring",
-            "FitLevel"
+            "FitLevel",
+            "PieceFitted",
+            "PieceFittedReceiver"
           ]
         },
         {
@@ -1014,7 +1101,14 @@
             "StackClearedReceiver",
             "StackCleared",
             "TraySlot",
-            "SortPlay"
+            "SortPlay",
+            "CascadeStep",
+            "TransferStep",
+            "ClearStep",
+            "RunTransferred",
+            "RunTransferredReceiver",
+            "StackPlaced",
+            "StackPlacedReceiver"
           ]
         },
         {
@@ -1099,7 +1193,13 @@
             "MergeFactory",
             "MergeSettings",
             "NewTile",
-            "TileMerged"
+            "TileMerged",
+            "SlideRecord",
+            "TileAdded",
+            "TileAddedReceiver",
+            "TileMove",
+            "TilesSlid",
+            "TilesSlidReceiver"
           ]
         },
         {
@@ -1122,7 +1222,9 @@
             "LinesSettings",
             "ComboMultiplierDecorator",
             "ComboFactor",
-            "LinesCleared"
+            "LinesCleared",
+            "PiecePlaced",
+            "PiecePlacedReceiver"
           ]
         }
       ],
@@ -1183,7 +1285,7 @@
       "2": [
         {
           "group": "usecases|src/application/settings",
-          "types": ["LoadSettings", "UpdateSettings"]
+          "types": ["LoadSettings", "UpdateSettings", "UpdateSettingsRequest"]
         },
         {
           "group": "usecases|src/application/game",
@@ -1219,7 +1321,23 @@
             "KeptAnswer",
             "KeepSavedGame",
             "KeepSavedGameRequest",
-            "KeptSavedGame"
+            "KeptSavedGame",
+            "ContinueOrStartGame",
+            "EndlessGameEnd",
+            "GameEnd",
+            "LevelGameEnd",
+            "OpenedGame",
+            "OpenGame",
+            "PauseGameRequest",
+            "PauseGame",
+            "PreviewMoveRequest",
+            "MovePreview",
+            "PreviewMove",
+            "ReadPlayTimeRequest",
+            "ReadPlayTime",
+            "ResumeGameRequest",
+            "ResumeGame",
+            "StartNewGame"
           ]
         },
         {
@@ -1231,12 +1349,24 @@
             "ProgressSummary",
             "LoadProgress",
             "SyncProgress",
-            "PendingSync"
+            "PendingSync",
+            "SavedProgress",
+            "AnonymousAdoption",
+            "OwnedResult",
+            "SaveOwnedProgress"
           ]
         },
         {
           "group": "usecases|src/application/account",
-          "types": ["Register", "Login", "SignInSync", "SignedIn"]
+          "types": [
+            "Register",
+            "Login",
+            "SignInSync",
+            "SignedIn",
+            "KeptSession",
+            "LoadAccount",
+            "SignOut"
+          ]
         },
         {
           "group": "usecases|src/application/leaderboard",
@@ -1249,7 +1379,15 @@
         },
         {
           "group": "usecases|src/application/levels",
-          "types": ["LevelSummary", "ListLevels", "ListLevelsRequest", "LevelList"]
+          "types": [
+            "LevelSummary",
+            "ListLevels",
+            "ListLevelsRequest",
+            "LevelList",
+            "CountStarsRequest",
+            "StarTotal",
+            "CountStars"
+          ]
         },
         {
           "group": "usecases|src/application/achievements",
@@ -1257,7 +1395,9 @@
             "ListAchievements",
             "ListAchievementsRequest",
             "Achievement",
-            "AchievementSummary"
+            "AchievementSummary",
+            "CountMoveEventRequest",
+            "CountMoveEvent"
           ]
         },
         {
@@ -1279,7 +1419,6 @@
             "LeaderboardFailureCode",
             "SessionStore",
             "ProgressOwner",
-            "AnonymousMerge",
             "GameFactories",
             "ContinueOffer",
             "SyncFailure",
@@ -1298,12 +1437,25 @@
             "SettingsStore",
             "Settings",
             "SettingsReceiver",
-            "SoundSwitch"
+            "SoundSwitch",
+            "AnonymousCounters",
+            "StoredRecord",
+            "RecordedLevel",
+            "ReadRecord",
+            "DeviceSavedGames",
+            "SessionReceiver"
           ]
         },
         {
           "group": "usecases|src/application/aspects",
-          "types": ["UseCaseAspect", "UseCaseLogEntry", "LoggingAspect", "Logger", "SessionAspect"]
+          "types": [
+            "UseCaseAspect",
+            "UseCaseLogEntry",
+            "LoggingAspect",
+            "Logger",
+            "SessionAspect",
+            "SessionNeed"
+          ]
         },
         {
           "group": "usecases|src/application",
@@ -1557,7 +1709,23 @@
             "AchievementCounterListener",
             "ConsoleLogger",
             "LogSink",
-            "LocalSettingsStore"
+            "LocalSettingsStore",
+            "AccountFormLabels",
+            "AccountUseCases",
+            "SignedInPlayerView",
+            "BestScoreSource",
+            "PauseUseCases",
+            "LanguageChoice",
+            "SoundControlModel",
+            "SettingsControl",
+            "RibbonModel",
+            "EntryModel",
+            "TutorialModel",
+            "LevelLister",
+            "StepCue",
+            "AnimationStep",
+            "SlideMove",
+            "BoardAnimation"
           ]
         },
         {
@@ -1574,7 +1742,8 @@
             "TriangleLayout",
             "HexLayout",
             "SquareLayout",
-            "DeliversValues"
+            "DeliversValues",
+            "BoardFrame"
           ]
         },
         {
@@ -1700,7 +1869,6 @@
             "LoggingAspect",
             "SyncProgressRequest",
             "StartGameRequest",
-            "AnonymousMerge",
             "SessionStore",
             "RedoMove",
             "UndoMove",
