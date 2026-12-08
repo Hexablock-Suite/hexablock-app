@@ -286,9 +286,10 @@ export interface RootDrivers {
 // The leaderboards (#47, APP-FR-14): with the transport and the secure storage, the root builds
 // one `ApiLeaderboardGateway` with the same `ApiDtoMapper`, and over it and the one
 // `SessionManager` it builds `GetGlobalLeaderboard` and `GetLevelLeaderboard` once, each through
-// `decorate()` with a `SessionAspect` that requires the session. `leaderboardPresenter()` gives a new `LeaderboardPresenter` over both. A root with no secure
-// storage gives one with the notice and no board (#466), and a root with the secure storage and no
-// transport throws a `RangeError` from `leaderboardPresenter()`.
+// `decorate()` with a `SessionAspect` that requires the session. `leaderboardPresenter()` gives a
+// new `LeaderboardPresenter` over both. A root with no secure storage gives one with the notice
+// and no board (#466). A root with the secure storage and no transport throws a `RangeError` from
+// `leaderboardPresenter()`.
 // The settings (#163, APP-FR-11): with a local store, the root builds one `LocalSettingsStore` over
 // it, and `LoadSettings` and `UpdateSettings` once, each through `decorate()`. `loadSettings()`
 // reads the saved settings, and the provider waits for it before the first screen. The root keeps

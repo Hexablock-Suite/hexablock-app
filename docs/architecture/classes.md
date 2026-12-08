@@ -2638,7 +2638,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A player on the web still plays and saves in the anonymous space (D27), and no sync runs, because `ResultPresenter` already saves and syncs only when the root has a `SyncProgress`.
     **The screen and the address.**
     `AccountPresenter` in `src/adapters/account-presenter.ts` calls `Register`, `Login`, `LoadAccount` and `SignOut` through the `UseCase` port, so neither the screen nor the presenter calls a port.
-    Since #466 its constructor takes the four use cases as one `AccountUseCases` value, or `undefined` for a root with no secure storage, and then its view model has the `notice` and no action does anything.
+    Since #466 its constructor takes the four use cases as one `AccountUseCases` value, or `undefined` for a root with no secure storage, and then its view model has the `notice` and no form labels (`form` is absent), and no action does anything.
     `LoadAccount` answers the kept session, or `undefined` with no signed-in player, and a store that cannot be read gives `load-failed`.
     When the screen opens, `onOpen()` shows the signed-in player of that session: «Signed in as» and the username, or «Signed in» for a session saved with no username.
     With no session, or after `load-failed`, the screen shows the form.

@@ -32,6 +32,8 @@ export default function AccountScreen() {
   // The number of the last request that the player started.
   const requests = useRef(0);
   const busy = model.busy !== undefined;
+  // The labels of the form. A model with the notice has none (#466).
+  const { form } = model;
   // Sends the form with `action`, then clears the password when the request ends, if no newer
   // request started.
   const send = (action: (form: AccountForm) => Promise<void>) => {
@@ -59,7 +61,7 @@ export default function AccountScreen() {
         ]}
       >
         <TopBar title={model.title} back={{ label: model.back, onPress: goBack }} />
-        {model.notice !== undefined ? (
+        {form === undefined ? (
           <WoodSign style={styles.formSign}>
             <Text accessibilityLiveRegion="polite" style={styles.notice}>
               {model.notice}
@@ -70,9 +72,9 @@ export default function AccountScreen() {
             {model.signedIn === undefined ? (
               <WoodSign style={styles.formSign}>
                 <View style={styles.form}>
-                  <Text style={styles.label}>{model.username}</Text>
+                  <Text style={styles.label}>{form.username}</Text>
                   <TextInput
-                    accessibilityLabel={model.username}
+                    accessibilityLabel={form.username}
                     autoCapitalize="none"
                     autoComplete="username"
                     autoCorrect={false}
@@ -82,9 +84,9 @@ export default function AccountScreen() {
                     textContentType="username"
                     value={username}
                   />
-                  <Text style={styles.label}>{model.password}</Text>
+                  <Text style={styles.label}>{form.password}</Text>
                   <TextInput
-                    accessibilityLabel={model.password}
+                    accessibilityLabel={form.password}
                     autoCapitalize="none"
                     autoComplete="password"
                     autoCorrect={false}
@@ -120,13 +122,13 @@ export default function AccountScreen() {
             {model.signedIn === undefined ? (
               <View style={styles.actions}>
                 <LipButton
-                  label={model.signIn}
+                  label={form.signIn}
                   look="sun"
                   disabled={busy}
                   onPress={() => send(signIn)}
                 />
                 <LipButton
-                  label={model.signUp}
+                  label={form.signUp}
                   look="panel"
                   disabled={busy}
                   onPress={() => send(signUp)}

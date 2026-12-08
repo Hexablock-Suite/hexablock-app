@@ -11,21 +11,25 @@ export interface AccountViewModel {
   readonly title: string;
   // The label of the button that goes back.
   readonly back: string;
-  // The labels of the two fields of the form.
-  readonly username: string;
-  readonly password: string;
-  // The labels of the two buttons that send the form.
-  readonly signUp: string;
-  readonly signIn: string;
+  // The labels of the form. A model with the notice has none.
+  readonly form?: AccountFormLabels;
   // The text of a request that runs. The screen sends no second request while it shows it.
   readonly busy?: string;
   // The signed-in player. The screen shows it in place of the form.
   readonly signedIn?: SignedInPlayerView;
   // The text of a failed sign-up, sign-in or sign-out.
   readonly error?: string;
-  // The text that says why the build has no accounts. The screen shows it in place of the form
-  // and its buttons (#466).
+  // The text that says why the build has no accounts. The model has no form labels then, and the
+  // screen shows the notice in place of the form and its buttons (#466).
   readonly notice?: string;
+}
+
+// The labels of the two fields and of the two buttons of the form.
+export interface AccountFormLabels {
+  readonly username: string;
+  readonly password: string;
+  readonly signUp: string;
+  readonly signIn: string;
 }
 
 // The four use cases of the account screen, behind the `UseCase` input port (decision 9).
@@ -93,8 +97,10 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // The presenter of the account screen (MVP, issues #45 and #462, APP-FR-12, flows.md use case 5).
 // It lives in layer 3 and imports no React. It calls `Register`, `Login`, `LoadAccount` and
 // `SignOut` through the `UseCase` input port (decision 9), so it never sees a concrete use case and
-// calls no port. With no use cases, a build that keeps no session (the web build, #466), its view
-// model holds the notice that says why, and every action does nothing. Of a `Session` it reads the username only: the token goes nowhere from here.
+// calls no port. Of a `Session` it reads the username only: the token goes nowhere from here.
+// With no use cases, a build that keeps no session (the web build, #466), its view model holds
+// the title, the back label and the notice that says why, with no form labels. Every action does
+// nothing then.
 // When the screen opens, `onOpen()` shows the signed-in player of a kept session. With no session,
 // or with one that cannot be read, the form stays.
 // While a request runs, the view model holds the busy text. A success shows the signed-in player
@@ -118,7 +124,13 @@ export class AccountPresenter {
     private readonly texts: Texts,
   ) {
     this.model =
-      account === undefined ? { ...this.form(), notice: texts['account.web-none'] } : this.form();
+      account === undefined
+        ? {
+            title: texts['account.title'],
+            back: texts['account.back'],
+            notice: texts['account.web-none'],
+          }
+        : this.form();
   }
 
   // The view sees the current view model at once, and each later one.
@@ -195,10 +207,12 @@ export class AccountPresenter {
     return {
       title: this.texts['account.title'],
       back: this.texts['account.back'],
-      username: this.texts['account.username'],
-      password: this.texts['account.password'],
-      signUp: this.texts['account.sign-up'],
-      signIn: this.texts['account.sign-in'],
+      form: {
+        username: this.texts['account.username'],
+        password: this.texts['account.password'],
+        signUp: this.texts['account.sign-up'],
+        signIn: this.texts['account.sign-in'],
+      },
     };
   }
 

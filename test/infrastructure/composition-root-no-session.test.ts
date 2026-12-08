@@ -66,6 +66,7 @@ describe('CompositionRoot with no secure store', () => {
     const model = root.accountPresenter().viewModel();
 
     expect(model.notice).toBe(NOTICE);
+    expect(Object.keys(model).sort()).toEqual(['back', 'notice', 'title']);
     expect(model.signedIn).toBeUndefined();
     expect(model.busy).toBeUndefined();
     expect(model.error).toBeUndefined();
