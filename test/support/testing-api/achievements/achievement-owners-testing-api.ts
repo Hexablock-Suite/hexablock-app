@@ -71,6 +71,16 @@ export class AchievementOwnersTestingApi extends TestingApi<unknown> {
     return this.arrange(() => this.store.set(counterKeyOf(GAME, session), textOf(best, total)));
   }
 
+  // A saved text of the counters with no account that the app cannot read (MRG-06 for the counters).
+  givenUnreadableCountersWithNoAccount(text: string): this {
+    return this.arrange(() => this.store.set(counterKeyOf(GAME), text));
+  }
+
+  // A saved text of the counters of the account of `session` that the app cannot read.
+  givenUnreadableCountersOfTheAccount(session: Session, text: string): this {
+    return this.arrange(() => this.store.set(counterKeyOf(GAME, session), text));
+  }
+
   givenASignedInPlayer(session: Session): this {
     return this.arrange(() => this.sessions.write(session));
   }
@@ -122,6 +132,18 @@ export class AchievementOwnersTestingApi extends TestingApi<unknown> {
     counts: { best: number; total: number } | undefined,
   ): this {
     expect(countsIn(this.store.saved(counterKeyOf(GAME, session)))).toEqual(counts);
+    return this;
+  }
+
+  // The text under the key of the account, as it is saved.
+  thenTheStoredCountersOfTheAccountAre(session: Session, text: string): this {
+    expect(this.store.saved(counterKeyOf(GAME, session))).toBe(text);
+    return this;
+  }
+
+  // The text that the merge set aside, or `undefined` when it set none aside.
+  thenTheSetAsideCountersAre(text: string | undefined): this {
+    expect(this.store.saved(`unreadable-achievement-counters:${delivered(GAME)}`)).toBe(text);
     return this;
   }
 
