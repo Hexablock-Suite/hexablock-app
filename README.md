@@ -146,7 +146,7 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 
 **View 1, the turn.**
 
-[![View 1 of the class diagram, the turn: the generic GameEngine‹TCell, TCoord, TMove, TState› with the bound of TState in its corner box, in the zone of layer 1; GameEngine, the Facade of a game, joins its parts BoardState and its timer, an ITimed, with a filled diamond; the frames of the Strategy, State, Command and Observer patterns hold IGameRules and IScoringPolicy, GamePhase, IUndoable and GameEvent, and the root reaches each one with a use that names the attribute and its multiplicity](docs/architecture/classes/views/engine-1-turn.png)](docs/architecture/classes/views/engine-1-turn.png)
+[![View 1 of the class diagram, the turn: the generic GameEngine‹TCell, TCoord, TMove, TState› with the bound of TState in its corner box, in the zone of layer 1; GameEngine, the Facade of a game, joins its part BoardState with a filled diamond and receives its timer, an ITimed, with a use named timer 0..1; the frames of the Strategy, State, Command and Observer patterns hold IGameRules and IScoringPolicy, GamePhase, IUndoable and GameEvent, and the root reaches each one with a use that names the attribute and its multiplicity](docs/architecture/classes/views/engine-1-turn.png)](docs/architecture/classes/views/engine-1-turn.png)
 
 **View 2, board and pieces.**
 

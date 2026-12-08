@@ -413,7 +413,18 @@
           text-anchor="start"
         >
           sections
-          <tspan font-weight="600">*</tspan>
+        </text>
+        <rect x="776" y="307" width="28" height="12" rx="2" fill="#e2ebf8" />
+        <text
+          x="790"
+          y="316"
+          fill="#17212a"
+          font-size="8"
+          font-weight="600"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          0..*
         </text>
         <rect x="370" y="635" width="44" height="12" rx="2" fill="#efe7f8" />
         <text
@@ -437,7 +448,18 @@
           text-anchor="start"
         >
           achievements
-          <tspan font-weight="600">*</tspan>
+        </text>
+        <rect x="400" y="747" width="28" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="414"
+          y="756"
+          fill="#17212a"
+          font-size="8"
+          font-weight="600"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          0..*
         </text>
 
         <rect x="276" y="1146" width="70" height="12" rx="2" fill="#f9f4dc" />
@@ -692,7 +714,7 @@
           + back: string
         </text>
         <text x="544" y="324" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + sections: AchievementSection[*]
+          + sections: AchievementSection[0..*]
         </text>
         <text x="544" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + loading: string [0..1]
@@ -741,7 +763,7 @@
           + completed: boolean
         </text>
         <text x="824" y="324" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + items: AchievementItem[*]
+          + items: AchievementItem[0..*]
         </text>
         <text x="824" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + empty: string
@@ -839,7 +861,7 @@
           - counters: AchievementCounterRepository
         </text>
         <text x="80" y="744" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - achievements: Achievement[*]
+          - achievements: Achievement[0..*]
         </text>
         <text x="80" y="768" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: ListAchievementsRequest):
@@ -1167,7 +1189,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + isReachedBy(levels: LevelDefinition[*],
+          + isReachedBy(levels: LevelDefinition[0..*],
         </text>
         <text
           x="616"
@@ -1395,7 +1417,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          + completedOf(levels: LevelDefinition[*],
+          + completedOf(levels: LevelDefinition[0..*],
         </text>
         <text
           x="96"
@@ -1415,7 +1437,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          LevelDefinition[*]
+          LevelDefinition[0..*]
         </text>
         <text x="80" y="1320" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: LevelStatus): boolean

@@ -74,7 +74,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
 
 - The colored zone is the Clean layer, with the colors of [layers.md](layers.md). Parts 1 and 2 are layer 1, entities, so their zones are yellow.
 - In parts 3 and 4, one view can show several layers. The zones are bands, with the outer layer at the top and the inner layer at the bottom, so every dependency points down.
-- A dashed frame groups the classes of one GoF pattern or one design principle. Its label names the source, for example `STRATEGY · §3.3 · D1`. No dark frame marks the game boundary: in view 1 the filled diamonds of `GameEngine` show it and a note names `GameEngine` the Facade of a game, and the map of Part 1 gives `GameEngine` and its parts a group of their own (decisions 23, 26 and 52).
+- A dashed frame groups the classes of one GoF pattern or one design principle. Its label names the source, for example `STRATEGY · §3.3 · D1`. No dark frame marks the game boundary: in view 1 the filled diamond of `GameEngine` shows it and a note names `GameEngine` the Facade of a game, and the map of Part 1 gives `GameEngine` and its parts a group of their own (decisions 23, 26 and 52).
 - The title of a frame names its pattern, or a note of the view names it. No box carries a role label of a pattern, such as `«Strategy»` or `«Decorator»`: the interface of a pattern carries only `«interface»`, and a concrete piece of a pattern carries no role label (decision 23). Zone, frame and stereotype never carry the same information.
   `«aspect»` marks an aspect class: `UseCaseAspect` and each class that extends it, such as `LoggingAspect` and `SessionAspect`, all in `src/application/aspects/`.
   The class of 2026-11-23 draws each aspect with it.
@@ -91,14 +91,14 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
 - The teal class is the focal class of the view.
 - An italic class name or operation is abstract.
 - An underlined operation is static, for example `Score.of()`.
-- A solid line with an open arrowhead is a use: the other class is an attribute, a parameter, a return value, a local variable or a `new`. Every dependency between two layers is a use. When the class keeps the other class in an attribute, the arrow end names the attribute and its multiplicity, even when it is 1, for example `games 1`. Otherwise the line carries a verb, for example `PLAY()` or `«create»`.
+- A solid line with an open arrowhead is a use: the other class is an attribute, a parameter, a return value, a local variable or a `new`. Every dependency between two layers is a use. When the class keeps the other class in an attribute, the arrow end names the attribute and its multiplicity, even when it is 1, for example `games 1`. Otherwise the line carries a verb, for example `PLAY()` or `«create»`. A view writes «zero or more» as `0..*` in a label and in a type, as in `games 0..*` and `levels: ProgressRecord [0..*]`, and never as `*` or `[*]` (#701).
 - A view draws the line of each attribute when it has a box for the class that the attribute keeps. A view adds no box only to draw a line. For example, the Hexa Lines view draws a `Board` box and joins `LinesState` to it with the use `board 1` (decision 52). The views of Fit, Sort and Merge name `Board` in their state boxes, draw no `Board` box and draw no line to it.
   A view also leaves a line out in these three cases, because the member already shows the whole type, and each line would repeat one attribute name:
   - The class is only a type argument of a generic type: `applyMove: UseCase‹ApplyMoveRequest‹TMove›, MoveResult‹TCell, TCoord››` draws one line, to `UseCase`.
   - The class is only a part of an object type, a tuple or a function type, as in `SortLevel.supply`, `FitLevelBuilder.witness`, `PieceRegister.kept` and `LevelProgress.count`.
   - The attribute is a static instance of its own class, such as `LevelStatus.completed`.
 - Lines to one class can end in one shared arrowhead with one label when their attributes have the same name and the same multiplicity, such as `matchId 1` of the local ids in view 5. Two attributes of one class that keep the same class can share one line with two labels, such as `register 1` and `login 1` of `AccountPresenter` in flow 5.
-- A filled diamond (composition) at the end of a whole marks each part with identity that lives only inside it: `GameEngine` keeps its state and the timer of a timed game that way (decision 23).
+- A filled diamond (composition) at the end of a whole marks each part with identity that lives only inside it: `GameEngine` keeps its state that way (decision 23). The variant factory creates the timer of a timed game and the engine only receives it, so a use `timer 0..1` joins them.
   The other end names the attribute and its multiplicity.
   A hollow diamond (aggregation) at the end of a decorator joins it to the type that it wraps, with the label `decorate` and the multiplicity `1` at the other end.
   An aspect is a decorator.
@@ -176,7 +176,7 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
 
 ### View 1: the turn
 
-![The turn: GameEngine joins its parts BoardState and the timer, an ITimed, with a filled diamond, and ITimed is a reference box; BoardState declares no board member, because each variant state keeps its Board;
+![The turn: GameEngine joins its part BoardState with a filled diamond and receives the timer, an ITimed, with a use named timer 0..1, and ITimed is a reference box; BoardState declares no board member, because each variant state keeps its Board;
 GameEngine, the Facade of a game, runs each turn through IGameRules, whose playTurn() is the template method of BaseGameRules, and scores with IScoringPolicy, the two interfaces of the Strategy frame; GamePhase stands in the State frame, IUndoable in the Command frame and GameEvent in the Observer frame;
 it records the GameEvent objects of its turns, and ApplyMove takes them with takeEvents(); each turn returns a Resolution, a value object that carries an Outcome, the value object with the closed set playing, victory and gameOver;
 BoardState creates BoardSnapshot, the immutable photo of the Memento pattern that the scoring reads and the undo keeps, and IScoringPolicy reads the photos through the type alias SnapshotOf; Score is the value object of the score and of the points of a turn; GameEngine goOnFrom() takes the time of a saved game and isInProgress() tells if a player can continue it (#531); GameEngine accepts() and IGameRules accepts() ask about a move and play no turn (#291)](classes/views/engine-1-turn.png)
@@ -996,7 +996,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The same solution reaches the value objects, the Strategy and the object that the Decorator wraps with use arrows, although each one is an attribute.
     His class document of 2026-11-09 also joins a whole to its part with identity by a filled diamond.
     So on 2026-11-15 the team took one rule for the diamond: a filled diamond goes only from a whole to each part with identity that lives only inside it, with its multiplicity.
-    In the app the whole is `GameEngine`, and its parts with identity are its state and the timer of a timed game (decision 26).
+    In the app the whole is `GameEngine`, and its part with identity that only it creates and changes is its state (decision 26).
+    It receives the timer of a timed game from the variant factory (`createTimer()`, decision 3) and keeps it as an `ITimed` with a use `timer 0..1`, as it keeps the history, because the whole does not create the timer (#701).
     Until #501 this rule used the words of Domain-Driven Design: the rule and the pairs that it draws stay, and only the words changed (option C of #497).
     Every other attribute is a use with the attribute name and its multiplicity, a piece of a GoF pattern included, because the class box already shows the attribute: for example `GameEngine` with `IGameRules` and `IScoringPolicy`, `Board` with its `BoardShape`, and `Piece` with its `ShapeNode`.
     A pattern stays visible through the title of its frame.
@@ -2020,13 +2021,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
       The class diagram shows the game boundary.
       The form of the line does not matter.
       Reason (Facade, §3.3): the Facade is a pattern of the delivery, so the diagram shows which class is the one way into the game.
-      View 1 shows it with the filled diamonds of `GameEngine` (decision 23), and the text of view 1 names `GameEngine` the Facade of a game.
+      View 1 shows it with the filled diamond of `GameEngine` (decision 23), and the text of view 1 names `GameEngine` the Facade of a game.
       No box carries the role label of the Facade, by the rule on role labels (decision 23).
       Until #501, view 1 and the map of Part 1 drew a dark dashed frame around the game, and #501 removed that frame (option C of #497).
       The game boundary holds `GameEngine`, its `BoardState`, the `Board` of the state and the `LevelTimer` of a timed game.
       Each part with identity has a local id.
       View 1 shows the timer as a reference box, and the map gives the four classes a group of their own.
-      In view 1 the root joins the state and the timer with a filled diamond (decision 23).
+      In view 1 the root joins the state with a filled diamond and the timer with a use `timer 0..1`, because the factory creates the timer and the root only receives it (decision 23).
       The state keeps the board, not the root, so the Hexa Lines view joins `LinesState` to `Board` with a use `board 1`. `BoardState` declares no board member, so view 1 draws no `Board` box.
       The `GamePhase`, the optional `MoveHistory` and the two Strategies are parts of the game too (decision 26), and each one is a piece of a pattern: it stays in the frame of its pattern, and the root keeps it with a use.
     - **Services of layer 1.**
