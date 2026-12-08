@@ -1,4 +1,8 @@
 /** @jest-environment node */
+import type { AccountApi } from '../../src/adapters/api/account-api';
+import type { LeaderboardApi } from '../../src/adapters/api/leaderboard-api';
+import type { LevelsApi } from '../../src/adapters/api/levels-api';
+import type { ProgressApi } from '../../src/adapters/api/progress-api';
 import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
 import { SessionManager } from '../../src/adapters/session-manager';
 import { Session } from '../../src/application/ports/session';
@@ -28,7 +32,40 @@ async function deviceOfAda() {
   return { store, logger, root };
 }
 
+// A backend that signs Ada in and holds no progress.
+const BACKEND: AccountApi & ProgressApi & LeaderboardApi & LevelsApi = {
+  getLevels: () => Promise.resolve({ levels: [] }),
+  signUp: () => Promise.resolve(),
+  signIn: () => Promise.resolve({ accessToken: 'token-of-ada' }),
+  currentUser: () => Promise.resolve({ userId: ADA }),
+  syncProgress: (_token, body) =>
+    Promise.resolve({ gameId: body.gameId, highScore: null, updatedAt: '', results: [] }),
+  globalLeaderboard: (_token, gameId) => Promise.resolve({ gameId, highScores: [], standings: [] }),
+  levelLeaderboard: (_token, gameId, levelId) => Promise.resolve({ gameId, levelId, entries: [] }),
+};
+
 describe('CompositionRoot adoption', () => {
+  // Issue #467 (ACH-11): the root gives `AnonymousAdoption` the counter repository, so a sign-in
+  // moves the counters of the achievements saved with no account to the account.
+  it('should_move_the_anonymous_counters_to_the_account_when_the_player_signs_in', async () => {
+    const store = new KeyValueStoreDouble();
+    await store.set('achievement-counters:hexa-sort', '{"version":1,"best":0,"total":4}');
+    const root = new CompositionRoot({
+      clock: new ManualClock(),
+      logger: new RecordingLogger(),
+      store,
+      api: BACKEND,
+      secrets: new InMemorySecretStore(),
+    });
+
+    await root.accountPresenter().onLogin({ username: 'ada', password: 'correct horse battery' });
+
+    expect(store.saved(`achievement-counters:${ADA}:hexa-sort`)).toBe(
+      '{"version":1,"best":0,"total":4}',
+    );
+    expect(store.saved('achievement-counters:hexa-sort')).toBeUndefined();
+  });
+
   it('should_adopt_the_anonymous_progress_and_log_one_entry_when_the_app_starts_with_a_signed_in_player', async () => {
     const { store, logger, root } = await deviceOfAda();
 

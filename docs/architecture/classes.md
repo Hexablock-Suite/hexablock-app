@@ -843,7 +843,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It plays through the `SoundPlayer` interface, which `DeviceSoundPlayer` implements with `expo-audio`. It plays the audio files that the team synthesized ([ASSETS.md](../ASSETS.md) lists each one). The buttons of the screens play `tap` through `tap()` of `ScreenServices`, which calls `AudioManager.tap()` under the same mute; the hook `useTap()` of `src/infrastructure/ui/use-tap.ts` wraps a press handler.
     A root with no player takes a `SoundSwitch` that does nothing, and it subscribes no sound listener.
     Since #45 the root builds one `SessionManager` in layer 3 over the `SecretStore` of its drivers, and gives it to `Register` and `Login` (decision 65), and since #462 to `LoadAccount` and `SignOut`.
-    `RootDrivers` takes the transport `api` and the secure storage `secrets` for them: the app gets `ApiClient` and `DeviceSecretStore`.
+    `RootDrivers` takes the transport `api` and the secure storage `secrets` for them: the app gets `ApiClient` and `DeviceSecretStore`, and the web build gets no `secrets` (#466, decision 65).
     **The saved progress (#181).**
     With the local store of its drivers, the root builds one `LocalProgressRepository` and keeps it as `progress` for every consumer of the saved progress (#323).
     Two saves of Hexa Fit on two figures at the same time go through the one queue of that repository, so the progress keeps both results.
@@ -2247,16 +2247,17 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The engine names no variant, so the counts say nothing of what they count.
     Since #406 each event of a variant records its own count through `CountsForAchievements` (decision 60): `LinesCleared` keeps its lines and `TileMerged` its tile as a best count, and each `StackCleared`, one goal of Hexa Sort, adds one to the total.
     Since #557 the use case `CountMoveEvent` in `src/application/achievements/count-move-event.ts` loads the counters of the game of one event, or starts them with `AchievementCounters.start()`, lets the event record its count and saves them.
+    Since #467 it reads the owner of the progress once, through `ProgressRepository.owner()` as `ListAchievements` does, and loads and saves the counters of that owner (ACH-11, decision 66).
     `AchievementCounterListener` of layer 3 only calls it: the listener loads and saves no domain object.
-    `AchievementCounterRepository` in `src/application/ports/achievement-counter-repository.ts` is its port, with `load(gameId)` and `save(counters)`.
-    `LocalAchievementCounterRepository` implements it over the same `KeyValueStore`, under its own key `achievement-counters:<game id>`, for example `{"version":1,"best":3,"total":0}`.
+    `AchievementCounterRepository` in `src/application/ports/achievement-counter-repository.ts` is its port, with `load(owner, gameId)` and `save(owner, counters)` since #467.
+    `LocalAchievementCounterRepository` implements it over the same `KeyValueStore`, under its own key `achievement-counters:<user id>:<game id>` for a user and `achievement-counters:<game id>` for the anonymous owner (decision 66), for example `{"version":1,"best":3,"total":0}`.
     It shares the JSON helpers of `src/adapters/saved-json.ts` with `LocalProgressRepository`, so both read and check a saved text the same way: another `version`, a part of the wrong type and a count that `AchievementCount.of()` refuses throw a `RangeError`, a text that is not JSON throws a `SyntaxError`, and a load never writes, so the store keeps the old text.
     The counters do not go into the saved progress: the shape of `progress:<game id>` and its `version` 1 do not change, one repository serves one boundary (decision 52), and the writer of the counters and `SaveProgress` never write the same saved text.
     The listener runs after each move and the bus waits for nothing, so the listener queues each call of the use case after the call before it, and `saved()` waits for the queue.
     A failed save writes nothing, and the saves after it still run.
     A failed save gives a `save-failed` `Result` whose `UseCaseError` keeps the thrown value as its `cause`, and the `LoggingAspect` of `CountMoveEvent` writes one `"failure"` entry at once (#384, #557, decision 37).
     The listener keeps no list of failures, `saved()` never throws, and a logger that throws stops no save, because `LoggingAspect` drops that failure.
-    With the store of its drivers, the composition root builds one `LocalAchievementCounterRepository` and gives it to `CountMoveEvent`, which it wraps through `decorate()` and gives to the listener (#557), and, since #364, to `ListAchievements` (decision 60).
+    With the store of its drivers, the composition root builds one `LocalAchievementCounterRepository` and gives it, with its one `LocalProgressRepository`, to `CountMoveEvent`, which it wraps through `decorate()` and gives to the listener (#557), and, since #364, to `ListAchievements` (decision 60).
     A root with no store subscribes no counter listener.
     Views 3.3, 4 and 4.2 and flow 2.
 58. **The list of levels: `LevelRepository`, `BundledLevelRepository` and `ListLevels` (#168, proposal).**
@@ -2359,7 +2360,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Views 3.2, 3.3, 4.1 and 4.4, the maps of Parts 3 and 4, and flow 3.
 60. **The achievements screen: `ListAchievements` and its goals (#188, proposal).**
     The team prototype names the achievements, and #188 lists seven of them: clear 3 lines at once, reach 256 and reach 2048 in Hexa Merge, win 3 levels of Hexa Fit and of Hexa Sort, win every Hexa Fit level, and complete 10 goals in Hexa Sort.
-    No requirement of `docs/REQUIREMENTS.md` asks for them.
+    No requirement of `docs/REQUIREMENTS.md` asked for them until #467 added APP-FR-17, a derived requirement that a person of the team confirms after the merge.
     `ListAchievements` in `src/application/achievements/list-achievements.ts` implements `UseCase<ListAchievementsRequest, AchievementSummary[]>`.
     Its request has no member, and it gives one `AchievementSummary` per achievement, in the order of its list: the `id` of the achievement and `completed: boolean`.
     `Achievement` in `src/application/achievements/achievement.ts` is plain data: an `id` and an optional `AchievementGoal`.
@@ -2518,6 +2519,17 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The rule of the turn stays (see the costs above). None of the three calls the port. Each one awaits a decorated use case, and that use case takes its own turn and ends it before the next one starts. So a use case that chains `FindSavedGame`, `ContinueSavedGame` or `EndSavedGame` never calls one of them from inside the turn of another, and `inTurn()` stays as it is. A method of the port for each composed step is not needed: no composed step runs in a turn.
     The record does not keep the chosen tray piece or an open prompt. A saved game never goes to the server.
     A known limit: the achievement counters are saved apart, so a move whose record was not written can count twice.
+    **The saved game at a sign-in (#532, SAV-17).**
+    A saved game that the player played with no account is the record of the anonymous owner. A sign-in or a sign-up moves it to an account with the progress (MRG-05), so the player continues the game and sees its pending score after the sign-in.
+    `SavedGameTurn.copy(from, to)` is the one new method of the port. It writes the text of the record of `from` as the record of `to`, and it keeps the record of `from`. The stored format does not change.
+    `copy()` also gives the fact «this game wrote the record» to the new key. So the running game that wrote the anonymous record goes on as the writer of the moved record, and no later step takes the moved record for the record of a left game. Without that fact, the next move of that game would save the moved pending score into the progress.
+    `AnonymousAdoption.whenASessionOpens()` decides and sequences (decision 66). For each saved game of the device, it reads the anonymous record and the record of the target owner in one turn. When the target owner has a record of that game and figure, it leaves both. Else it copies the anonymous record and then removes it, so a failed copy keeps the anonymous record and a failed removal leaves both: the player never loses a record. The port only stores, as in #627.
+    The service reaches the saved games through the port `DeviceSavedGames`, which `CompositionRoot` implements: it wires the use cases of each game and figure, so the `LocalGameRepository` of each one exists, and it gives the repositories in their `SavedGame` role. The repository that a game uses is the repository that the move uses, so the one queue of a record orders the move and the writes of the running game. The work of the turn calls neither `inTurn()` nor `savedPlayOf()` (see the costs above).
+    The target is the previous owner when one exists, and else the new owner, as for the progress and the counters (MRG-05, #476, ACH-11). The move runs after the merges of the progress and the counters of every game, so it stops no merge.
+    A failed move never fails the sign-in. It adds one `save-failed` error to `failedDeliveries`, which `LoggingAspect` writes, and each saved game moves in its own `try`. This differs from the merge into the previous owner on purpose: no sync reads a saved game (SAV-07), so a record that stays anonymous gives it to no account at once, and a failed sign-in would cost the player more than the move.
+    The pending score stays in the record. Nothing of the sign-in calls `SaveProgress`, so the sync after it sends no pending score. `SavedGameScore` saves a left score only when a game is left, as before (SAV-08).
+    Another user never reads a saved game of the first user, because the key carries the owner. A refused token keeps the owner, so its saved games stay under the user key. After a sign-out the owner is anonymous, a game saved then is anonymous, and it follows this rule at the next sign-in. The saved games of an account stay under its user key after a sign-out.
+    Known limit: when the move into the previous owner fails, the anonymous record waits, and the next sign-in moves it to the owner that is then the previous owner. Without this issue, a player who signs in would lose sight of the saved games played with no account, and of their pending high scores.
     **Continue a saved level (#531, proposal).**
     The record of a level holds the whole copy of the level that the player played, its id, order, version, topology and section, and the time of play. `LocalGameRepository` takes both from the running game at each write.
     There is still one record per owner, game and board figure. `FindSavedGame` takes the opened level id and answers `saved` only for that level, so looking at another level asks nothing and changes nothing, and the first accepted action of that level writes over the record.
@@ -2673,9 +2685,18 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SessionStore` offers `read()` and `write()`, and since #46 `owner()` and `clear(refused)`: the token of hexablock-api lives 24 hours and has no refresh, so the token is cleared when the backend refuses it and the store still holds the refused session (since #481 by `SessionAspect`, decision 69, and since #479 only for that session), and `owner()` keeps the user as the owner of the local progress (decision 66).
     Since #462 `signOut()` forgets the whole kept record (decision 66).
     `write()`, `clear()` and `signOut()` of `SessionManager` change the record in turn, so a `clear()` that read the record never writes the owner back over a sign-out.
-    The web build of the team has no native secure storage, so there the write of the session fails and the screen shows the general failure text.
+    The web build of the team has no native secure storage.
+    A token in `localStorage` is open to the scripts of the page, and a player must not create an account that the device cannot keep.
+    Before #466 a sign-up there created the account in the backend, then the write of the session failed and the screen showed the general failure text, and the leaderboard showed its general failure text too.
+    Since #466 (the decision of 2026-11-28, option A) the web build has no session.
+    `CompositionRootProvider` gives the root no `secrets` when `Platform.OS` is `'web'`, in layer 4 as rule R-platform-layer asks, so the root builds no `SessionManager`, no account use case, no leaderboard use case and no `SyncProgress`.
+    `accountPresenter()` and `leaderboardPresenter()` then give a presenter that holds no use case and the notice `account.web-none`: «The web version has no accounts, because the browser has no secure storage for the session.»
+    The account screen shows the notice in place of the form and its buttons, and the leaderboard screen shows it in place of the board, with no sign-in button.
+    Both presenters call no backend and write no log entry.
+    A player on the web still plays and saves in the anonymous space (D27), and no sync runs, because `ResultPresenter` already saves and syncs only when the root has a `SyncProgress`.
     **The screen and the address.**
     `AccountPresenter` in `src/adapters/account-presenter.ts` calls `Register`, `Login`, `LoadAccount` and `SignOut` through the `UseCase` port, so neither the screen nor the presenter calls a port.
+    Since #466 its constructor takes the four use cases as one `AccountUseCases` value, or `undefined` for a root with no secure storage, and then its view model has the `notice` and no form labels (`form` is absent), and no action does anything.
     `LoadAccount` answers the kept session, or `undefined` with no signed-in player, and a store that cannot be read gives `load-failed`.
     When the screen opens, `onOpen()` shows the signed-in player of that session: «Signed in as» and the username, or «Signed in» for a session saved with no username.
     With no session, or after `load-failed`, the screen shows the form.
@@ -2747,11 +2768,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #481 `SessionAspect` wraps it and calls `SessionStore.clear(refused)` on `session-expired`, which keeps the owner (decision 69).
     **The saved game (#529).**
     The pending score of a saved game stays out of the progress (decision 61). `SyncProgress`, the gateway and the merge of the anonymous progress read only the progress keys, so no saved game, its pending score included, goes to the backend (SAV-07). A score goes up only after `SaveProgress` records it.
-    The key of a saved game carries the owner too, and a saved game of the anonymous owner stays with that owner at a sign-in (#532).
+    The key of a saved game carries the owner too. Since #532 a saved game of the anonymous owner does not stay with that owner at a sign-in: `whenASessionOpens()` moves it to the previous owner, or else to the new owner, right after the merges of the progress and the counters (SAV-17, decision 61). A saved game of that owner for the same game and figure stays. The key of the moved record is the key of its target, and the pending score goes to no progress, so the sync after the sign-in sends none.
     **The key with the owner.**
     `LocalProgressRepository` takes the one `SessionManager` of the root, and `owner()` reads the owner from it.
     The key of a user is `progress:<user id>:<game id>`, and the key of the anonymous owner is `progress:<game id>`, the key of every progress saved before #46.
-    An owner that cannot be read gives the anonymous owner: the web build has no secure storage (decision 65).
+    An owner that cannot be read gives the anonymous owner. Since #466 the web build has no session manager at all, so its owner is always the anonymous owner (decision 65).
     At sign-in, `keptSession()` asks `AnonymousAdoption` (#565) to merge the anonymous progress of each registered game, locally and before any request, in this order (MRG-05, #476): into the previous owner with `intoThePreviousOwner()`, then the new session is written, then into the new owner with `whenASessionOpens()`.
     The previous owner is `SessionStore.owner()` before the write. When one exists, the anonymous progress goes to it, also when its key already holds progress, so the rule does not depend on the saved version of the session. The merge into the previous owner is the one that keeps another account from getting it.
     A failed merge into the previous owner fails the sign-in with the code of its use case and writes no session, because the next sync would give the rest to the new user. After a sign-up the account exists, and the player signs in.
@@ -2762,6 +2783,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The session is written by then, the device is signed in, and later syncs run as that user, so a failure answer would say what is not true.
     `AnonymousAdoption.whenASessionOpens()` merges game by game, each in its own `try`, and `keptSession()` answers `KeptSession`: the session and `failedDeliveries`, one `save-failed` `UseCaseError` for each failed merge.
     `Register` and `Login` pass them on in `SignedIn.failedDeliveries`, as `MoveResult.failedDeliveries` does (#342), and `LoggingAspect` writes them, so no use case calls the logger.
+    Since #532 the same method also moves the saved games of the anonymous owner after those merges, and a failed move is one more `save-failed` error in the same list (SAV-17, decision 61).
     The anonymous progress of a failed merge stays, and the next sign-in or a successful `SyncProgress` merges it again before it sends. The app start does so too, but only while the key of the user holds no progress (the limit of #565 below).
     The presenter shows the signed-in player and runs the pending sync, as for any success.
     A device that signed in under #45 kept its progress in the anonymous space, so the app start merges it into the key of the user when that key holds no progress.
@@ -2776,6 +2798,18 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The merge keeps the order of the writes of one key that the repository holds: `mergeAnonymousInto()` runs through the queues of the anonymous key and of the key of the user, as before.
     The cost: the anonymous record that cannot be read (MRG-06) is set aside by the first merge that reads it, so a signed-in player gets it set aside at the next sign-in, at a sync, or at an app start while the key of the owner holds no progress, no longer at the first `load()` or `update()`.
     **A limit.** The app start adopts only while the key of the owner holds no progress of the game. After a failed merge at sign-in, a save of the owner fills that key, so a later app start adopts nothing, and the anonymous progress waits for the next sign-in or for a successful sync, which needs the network. Nothing is lost.
+    **The achievement counters per owner (#467, ACH-11).**
+    The counters of the achievements belong to the owner of the progress, as the progress does, so two players on one device never share them and the goals agree with the progress.
+    `AchievementCounterRepository` takes the owner: `load(owner, gameId)` and `save(owner, counters)`. `CountMoveEvent` and `ListAchievements` read the owner once with `ProgressRepository.owner()` and give it to each call.
+    The key of a user is `achievement-counters:<user id>:<game id>`, and the key of the anonymous owner is `achievement-counters:<game id>`, the key of every counter saved before #467. So no migration runs and no saved text changes shape.
+    A refused token keeps the owner and its key, and after an explicit sign-out (#462) the owner is anonymous, as for the progress, because the counters read the same `owner()`.
+    `AnonymousCounters` in `src/application/ports/anonymous-counters.ts` is a second role of the one counter repository, as `AnonymousProgress` is for the progress: `mergeAnonymousInto(owner, gameId)` merges the anonymous counters of a game into the counters of the owner and forgets them only after the merged counters are saved, so a failed save keeps them.
+    `AchievementCounters.mergeWith()` is the merge rule: the best count is the higher of the two, the totals add, and counters of another game throw a `RangeError`.
+    `AnonymousAdoption` runs the merge of the counters of a game right after the merge of its progress, in both moments of a session: `intoThePreviousOwner()` before the new session is written, where a failed merge fails the sign-in as the one of the progress does (MRG-05), and `whenASessionOpens()` after it, where each failed merge adds one `save-failed` error to `failedDeliveries` and never fails the sign-in (#473). The counters adopt at no app start.
+    Limit one: counters saved before #467 are in the anonymous space. They merge at the next sign-in, and until then a signed-in player does not see them.
+    Limit two: if the removal of the anonymous counters fails after the merged counters are saved, a later merge adds the totals twice, because the anonymous counters are still there.
+    Limit three: the counters are not synced with the backend, so another device starts from zero.
+    An anonymous counters text that cannot be read never blocks a sign-in (ACH-12, as MRG-06 does for the progress): `mergeAnonymousInto()` moves it to `unreadable-achievement-counters:<game id>`, one slot for each game, writes that copy first and removes the anonymous key after, and has nothing to merge. `load()` does not set anything aside, so `CountMoveEvent` and `ListAchievements` still fail on an unreadable text and keep it, and the counters of a user that cannot be read are never moved, as the progress of a user is not: the merge fails and both texts stay.
     **The anonymous record that cannot be read (#474, MRG-06).**
     A record of the anonymous owner that cannot be parsed or validated, a text that is no JSON, a version that the app does not read or a value that a value object refuses, never blocks a player: `load()`, `update()` and `mergeAnonymousInto()` all read it through one private step, `loadAt()`.
     That step moves the text to the key `unreadable-progress:<game id>`, writes that copy first, removes the old key after, logs one `failure` entry through the `Logger` port, and goes on as if the record did not exist.
@@ -2856,7 +2890,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     With no positive whole number the title is the catalog text alone, and it never shows the level id.
     Since #478 the hook calls `onOpen()` each time the screen gains the focus, with `useFocusEffect` of Expo Router, and `onOpen()` shows the loading state before it asks for the board, so a player who comes back from the sign-in sees the rows.
     `attach()` and `detach()` stay tied to the life of the screen.
-    A root with no transport or no secure storage throws a `RangeError`.
+    A root with no secure storage, the web build (#466), gives a `LeaderboardPresenter` with no boards: its view model has the `notice` of decision 65 and no loading text, no error and no `signIn`, and `onOpen()` reads no board.
+    A root with the secure storage and no transport throws a `RangeError`.
     **The contract.**
     The pact holds `the global leaderboard of a game` and `the leaderboard of a level`, with the provider state `several accounts have results on a stored level` of hexablock-api#151, `a leaderboard with a refused token`, which answers 401, and `the leaderboard of a level that is not stored`, which answers 404.
     View 3.7, the maps of Parts 3 and 4, views 3.1, 3.4, 4.2 and 4.4 and the layer view `layers-1-clean` of [layers.md](layers.md) draw the classes of #47.

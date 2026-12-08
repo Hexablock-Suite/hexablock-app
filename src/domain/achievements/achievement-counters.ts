@@ -9,6 +9,8 @@ import type { GameId } from '../shared/game-id';
 //   above the stored best, so a lower count never replaces it.
 // - `total` adds every count. `addToTotal()` adds a count to it.
 // Both start at 0. An undo takes no count back, because an event is a fact (decision 26).
+// `mergeWith()` joins the counters of another set of the same game, as `GameProgress.mergeWith()`
+// does for the progress (ACH-11, issue #467): the best count is the higher one and the totals add.
 // It has identity, and it is the root of its own boundary: `AchievementCounterRepository` saves
 // it whole, apart from `GameProgress` (decision 52, one repository per boundary).
 // Its identity is the id of its game, because the device keeps one set of counters per game.
@@ -38,6 +40,16 @@ export class AchievementCounters {
   // Adds `count` to the total.
   addToTotal(count: AchievementCount): void {
     this.total = this.total.plus(count);
+  }
+
+  // Merges the counters `other` of the same game into these counters: the best count becomes the
+  // higher of the two, and the total becomes the sum of the two. `other` does not change.
+  mergeWith(other: AchievementCounters): void {
+    if (!this.equals(other)) {
+      throw new RangeError('Counters merge only counters of their own game.');
+    }
+    this.recordBest(other.best);
+    this.addToTotal(other.total);
   }
 
   // Tells if the best count is `count` or above it.

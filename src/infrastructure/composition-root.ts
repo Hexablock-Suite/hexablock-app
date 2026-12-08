@@ -1,4 +1,4 @@
-import { AccountPresenter } from '../adapters/account-presenter';
+import { AccountPresenter, type AccountUseCases } from '../adapters/account-presenter';
 import { AchievementCounterListener } from '../adapters/achievement-counter-listener';
 import { AchievementsPresenter } from '../adapters/achievements-presenter';
 import type { AccountApi } from '../adapters/api/account-api';
@@ -35,7 +35,6 @@ import { languageOf, textCatalog, type Texts } from '../adapters/texts/text-cata
 import { CountMoveEvent } from '../application/achievements/count-move-event';
 import { ApplyMove, type ApplyMoveRequest } from '../application/game/apply-move';
 import type { ContinueOffer } from '../application/ports/continue-offer';
-import type { Credentials } from '../application/ports/credentials';
 import type { GameEventPublisher } from '../application/ports/game-event-publisher';
 import {
   EndSavedGame,
@@ -87,7 +86,7 @@ import { LoadAccount } from '../application/account/load-account';
 import { Login } from '../application/account/login';
 import type { MoveResult, ViewOf } from '../application/game/move-result';
 import type { ProgressRepository } from '../application/ports/progress-repository';
-import type { Session } from '../application/ports/session';
+import type { SavedGame } from '../application/ports/saved-game';
 import { RedoMove, type RedoMoveRequest } from '../application/game/redo-move';
 import { Register } from '../application/account/register';
 import {
@@ -104,7 +103,7 @@ import {
   type FinishGameRequest,
 } from '../application/game/finish-game';
 import { SignOut } from '../application/account/sign-out';
-import type { SignedIn, SignInSync } from '../application/account/signed-in';
+import type { SignInSync } from '../application/account/signed-in';
 import { StartGame, type StartGameRequest } from '../application/game/start-game';
 import { StartNewGame } from '../application/game/start-new-game';
 import { Settings } from '../application/ports/settings';
@@ -192,7 +191,8 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
 // so it lists no achievements and loads no progress.
 // `api` is the transport of the auth, the progress, the leaderboard and the levels resources of
 // hexablock-api, and `secrets` the secure storage of the session (#45, #46, #47, #48): the app
-// takes `ApiClient` and `DeviceSecretStore`. Both stay optional. A root that lacks one signs no
+// takes `ApiClient` and, on a phone, `DeviceSecretStore`. The web build has no secure storage, so its
+// provider gives no `secrets` (#466). Both stay optional. A root that lacks one signs no
 // player in, syncs no progress and shows no leaderboard. A root with no `api` plays the bundled
 // levels only.
 // `sounds` is the native sound player (#50): the app takes `DeviceSoundPlayer`. It stays optional,
@@ -204,16 +204,6 @@ export interface RootDrivers {
   readonly api?: AccountApi & ProgressApi & LeaderboardApi & LevelsApi;
   readonly secrets?: SecretStore;
   readonly sounds?: SoundPlayer;
-}
-
-// The account use cases of the root (#45, #462) behind the `UseCase` port. `Register` and `Login`
-// answer the session and the pending sync of every game (#518). `LoadAccount` answers the kept
-// session, and `SignOut` forgets it.
-interface AccountUseCases {
-  readonly register: UseCase<Credentials, SignedIn>;
-  readonly login: UseCase<Credentials, SignedIn>;
-  readonly loadAccount: UseCase<void, Session | undefined>;
-  readonly signOut: UseCase<void, void>;
 }
 
 // The composition root (layers.md, Q9, S3-06 in #151, issue #162). It is the only place
@@ -249,9 +239,10 @@ interface AccountUseCases {
 // The root subscribes the listeners to it once: `AchievementCounterListener` (#362) and, with a
 // native sound player, `AudioManager` (#50).
 // With the local store of its drivers, the root builds one `LocalAchievementCounterRepository`
-// and, over it, one `CountMoveEvent` through `decorate()` (#557). It gives that use case to the
-// listener, which saves the counters of the achievements through it (#363). So `LoggingAspect`
-// writes each failed save of the counters to the log (#384).
+// and, over it and the one `LocalProgressRepository`, one `CountMoveEvent` through `decorate()`
+// (#557). It gives that use case to the listener, which saves the counters of the achievements
+// through it (#363). `CountMoveEvent` reads the owner of the counters from the progress repository
+// (ACH-11, #467). So `LoggingAspect` writes each failed save of the counters to the log (#384).
 // A root with no store has no place for the counters, so it subscribes no counter listener.
 // Every use case of the root goes through `decorate()`, which gives it its aspects (#323).
 // Each use case has its own chain: `LoggingAspect` first, then the aspects of that use case.
@@ -289,12 +280,14 @@ interface AccountUseCases {
 // scope of decision 18. Over them it builds `Register` and `Login` once, and over the session
 // manager `LoadAccount` and `SignOut` (#462), each through `decorate()`, and `accountPresenter()`
 // gives a new `AccountPresenter` over the four.
-// A root with no transport or no secure storage throws a `RangeError` from `accountPresenter()`.
+// A root with no secure storage has no session (#466): `accountPresenter()` gives a presenter with the
+// notice that says why and no use case. A root with the secure storage and no transport throws a
+// `RangeError` from it.
 // The sync (#46, APP-FR-13, D27): the root gives the one `SessionManager` to the
 // `LocalProgressRepository`, so the key of the local progress carries the owner: the last
 // signed-in user, which a refused token does not clear (classes.md decision 66). With the local
-// store, the root builds one `AnonymousAdoption` over the repository in its two roles and the id of
-// each registered game (#565). `Register` and `Login` take it, so a sign-in merges the progress
+// store, the root builds one `AnonymousAdoption` over the repository in its two roles, the counter
+// repository in its anonymous role and the id of each registered game (#565, #467). `Register` and `Login` take it, so a sign-in merges the progress
 // played with no account into the account. `adoptAnonymousProgress()` runs its app start operation
 // through `decorate()`, and the provider calls it once before the first screen, next to
 // `loadSettings()`. A failed adoption gives a failed result that the log keeps, and the app starts.
@@ -308,8 +301,10 @@ interface AccountUseCases {
 // The leaderboards (#47, APP-FR-14): with the transport and the secure storage, the root builds
 // one `ApiLeaderboardGateway` with the same `ApiDtoMapper`, and over it and the one
 // `SessionManager` it builds `GetGlobalLeaderboard` and `GetLevelLeaderboard` once, each through
-// `decorate()` with a `SessionAspect` that requires the session. `leaderboardPresenter()` gives a new `LeaderboardPresenter` over both. A root that
-// lacks one of the two drivers throws a `RangeError` from `leaderboardPresenter()`.
+// `decorate()` with a `SessionAspect` that requires the session. `leaderboardPresenter()` gives a
+// new `LeaderboardPresenter` over both. A root with no secure storage gives one with the notice
+// and no board (#466). A root with the secure storage and no transport throws a `RangeError` from
+// `leaderboardPresenter()`.
 // The settings (#163, APP-FR-11): with a local store, the root builds one `LocalSettingsStore` over
 // it, and `LoadSettings` and `UpdateSettings` once, each through `decorate()`. `loadSettings()`
 // reads the saved settings, and the provider waits for it before the first screen. The root keeps
@@ -337,6 +332,8 @@ export class CompositionRoot implements ScreenServices {
   private readonly savedGameOwner: Pick<ProgressRepository, 'owner'> | undefined;
   private readonly store: KeyValueStore | undefined;
   private readonly wired = new Map<RegisteredGame, GameUseCases>();
+  // The saved game of each game and figure that the root wired, once each (SAV-17, #532).
+  private readonly savedGames: SavedGame[] = [];
   private readonly achievements: UseCase<ListAchievementsRequest, AchievementSummary[]> | undefined;
   private readonly levelList: UseCase<ListLevelsRequest, LevelList> | undefined;
   private readonly starCount: UseCase<CountStarsRequest, StarTotal> | undefined;
@@ -349,6 +346,8 @@ export class CompositionRoot implements ScreenServices {
   private readonly adoptionAtStart: UseCase<void, void> | undefined;
   private readonly sync: UseCase<SyncProgressRequest, void> | undefined;
   private readonly leaderboards: LeaderboardBoards | undefined;
+  // Whether the drivers hold a secure storage for the session. The web build has none (#466).
+  private readonly keepsSession: boolean;
 
   constructor(drivers: RootDrivers = { clock: new SystemClock(), logger: new ConsoleLogger() }) {
     const random = SeededRandomSource.fromClock(drivers.clock);
@@ -365,14 +364,21 @@ export class CompositionRoot implements ScreenServices {
     this.clock = drivers.clock;
     this.ids = new SequentialMatchIds(drivers.clock);
     const events = new GameEventBus();
+    this.keepsSession = drivers.secrets !== undefined;
+    const sessions =
+      drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
+    const local =
+      drivers.store === undefined
+        ? undefined
+        : new LocalProgressRepository(drivers.store, sessions, drivers.logger);
     const counters =
       drivers.store === undefined
         ? undefined
         : new LocalAchievementCounterRepository(drivers.store);
-    if (counters !== undefined) {
+    if (counters !== undefined && local !== undefined) {
       events.subscribe(
         new AchievementCounterListener(
-          this.decorate(new CountMoveEvent(counters), 'CountMoveEvent'),
+          this.decorate(new CountMoveEvent(counters, local), 'CountMoveEvent'),
         ),
       );
     }
@@ -385,15 +391,13 @@ export class CompositionRoot implements ScreenServices {
         ? undefined
         : this.settingsOver(new LocalSettingsStore(drivers.store), audio ?? NO_SOUND);
     this.levels = levelRepositoryOf(drivers.api, drivers.logger);
-    const sessions =
-      drivers.secrets === undefined ? undefined : new SessionManager(drivers.secrets);
-    const local =
-      drivers.store === undefined
-        ? undefined
-        : new LocalProgressRepository(drivers.store, sessions, drivers.logger);
     this.progress = local;
     const adoption =
-      local === undefined ? undefined : new AnonymousAdoption(local, local, this.allGameIds());
+      local === undefined || counters === undefined
+        ? undefined
+        : new AnonymousAdoption(local, local, counters, this.allGameIds(), {
+            all: () => this.everySavedGame(),
+          });
     this.adoptionAtStart =
       adoption === undefined
         ? undefined
@@ -522,6 +526,7 @@ export class CompositionRoot implements ScreenServices {
                 hasLevels: game.hasLevels,
                 syncProgress: this.sync,
                 readableOwner: this.savedGameOwner,
+                register: (savedGame) => void this.savedGames.push(savedGame),
               },
         ),
     });
@@ -682,13 +687,15 @@ export class CompositionRoot implements ScreenServices {
   }
 
   // A new presenter of the account screen over the account use cases of the root (#45, #462).
-  // A root with no transport or no secure storage among its drivers throws a RangeError.
+  // A root with no secure storage among its drivers has no session, so the presenter holds the
+  // notice that says why and no use case (#466). A root with the secure storage and no transport
+  // throws a RangeError.
   accountPresenter(): AccountPresenter {
+    if (!this.keepsSession) return new AccountPresenter(undefined, this.texts);
     if (this.account === undefined) {
-      throw new RangeError('The root has no backend or no secure store, so it signs no player in.');
+      throw new RangeError('The root has no backend, so it signs no player in.');
     }
-    const { register, login, loadAccount, signOut } = this.account;
-    return new AccountPresenter(register, login, loadAccount, signOut, this.texts);
+    return new AccountPresenter(this.account, this.texts);
   }
 
   tap(): void {
@@ -710,23 +717,20 @@ export class CompositionRoot implements ScreenServices {
   // A new presenter of the leaderboard screen of the game `gameId` (#47): the board of the level
   // `levelId`, or the global board of the game with no level. `levelNumber` is the number of the
   // level on the level selector, for the title (#482). It reads the boards through
-  // `GetGlobalLeaderboard` and `GetLevelLeaderboard` of the root. A root with no transport or no
-  // secure storage among its drivers throws a RangeError.
+  // `GetGlobalLeaderboard` and `GetLevelLeaderboard` of the root. A root with no secure storage
+  // among its drivers has no session, so the presenter holds the notice that says why and reads no
+  // board (#466). A root with the secure storage and no transport throws a RangeError.
   leaderboardPresenter(
     gameId: GameId,
     levelId?: LevelId,
     levelNumber?: number,
   ): LeaderboardPresenter {
+    const request = levelId === undefined ? { gameId } : { gameId, levelId, levelNumber };
+    if (!this.keepsSession) return new LeaderboardPresenter(undefined, request, this.texts);
     if (this.leaderboards === undefined) {
-      throw new RangeError(
-        'The root has no backend or no secure store, so it shows no leaderboard.',
-      );
+      throw new RangeError('The root has no backend, so it shows no leaderboard.');
     }
-    return new LeaderboardPresenter(
-      this.leaderboards,
-      levelId === undefined ? { gameId } : { gameId, levelId, levelNumber },
-      this.texts,
-    );
+    return new LeaderboardPresenter(this.leaderboards, request, this.texts);
   }
 
   // `FinishGame` of the game `gameId` on the board figure `figure`, through `decorate()` (#518).
@@ -783,6 +787,16 @@ export class CompositionRoot implements ScreenServices {
         },
       },
     };
+  }
+
+  // The saved game of each game on each board figure, once each (SAV-17, #532). It wires the use
+  // cases of a game that nobody opened yet, so its repository exists. A root with no local store
+  // has none.
+  private everySavedGame(): readonly SavedGame[] {
+    for (const [figure, registry] of this.games) {
+      for (const gameId of registry.gameIds()) this.gameUseCases(gameId, figure);
+    }
+    return this.savedGames;
   }
 
   // The id of each registered game of every board figure, once each, in the order of the figures.
@@ -862,6 +876,7 @@ interface SavedGameDrivers {
   readonly codec: MoveCodec<unknown>;
   readonly hasLevels: boolean;
   readonly syncProgress: UseCase<SyncProgressRequest, void> | undefined;
+  readonly register: (savedGame: SavedGame) => void;
 }
 
 // The use cases of the saved game of `game` for `GamePresenter`, or `undefined` for a game with
@@ -939,6 +954,7 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
           lock.gameId,
           saved.codec,
         );
+  if (local !== undefined) saved?.register(local);
   const games = local ?? new InMemoryGameRepository<unknown, unknown, unknown, TState>();
   const plainSave =
     lock.progress === undefined ? undefined : new SaveProgress(lock.progress, games, lock.gameId);

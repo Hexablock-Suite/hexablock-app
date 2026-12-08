@@ -21,6 +21,8 @@ import type { ProgressOwner } from './progress-owner';
 // in the shape of `AnonymousProgress`. Each repository means one game and figure, so the owner
 // finds the record, and no caller needs a `MatchId`.
 // `LocalGameRepository` of layer 3 implements it over `KeyValueStore`.
+// A sign-in moves the saved game of the anonymous owner to an account through the turn (SAV-17,
+// #532): `AnonymousAdoption` decides, and the turn only copies and removes.
 export interface SavedGame {
   // Runs `work` in the next turn of the saved game, after every earlier turn ends, whatever its
   // result. A call takes its place at once, so the writes of a record keep the order of the
@@ -45,6 +47,12 @@ export interface SavedGameTurn {
   keep(owner: ProgressOwner, pendingScore?: Score): Promise<void>;
   // Removes the record.
   remove(owner: ProgressOwner): Promise<void>;
+  // Writes the text of the record of `from` as the record of `to`, over any record of `to`, and
+  // keeps the record of `from`. The game that wrote the record of `from` in this run of the app
+  // writes the record of `to` too. It writes nothing when `from` has no record, and it reads no
+  // game, so it needs no running game. It rejects when the record cannot be read or written.
+  // Layer 2 decides when to call it and which record goes (SAV-17, #532).
+  copy(from: ProgressOwner, to: ProgressOwner): Promise<void>;
 }
 
 // The parts of a record that a rule of layer 2 reads, whatever the version of the record.
@@ -100,6 +108,14 @@ export interface ContinuableSavedGame<
     game: GameEngine<TCell, TCoord, TMove, TState>,
     played: PlayedCopy,
   ): void;
+}
+
+// The saved games of the device, one for each game and board figure (SAV-17, #532). The sign-in
+// reaches them through this port, because each one belongs to the repository of one game and one
+// figure.
+export interface DeviceSavedGames {
+  // Each saved game of the device, once. It can build the repository of a game that nobody opened.
+  all(): readonly SavedGame[];
 }
 
 // The read of the pending scores. `LoadProgress` needs no other part of the saved games (ISP).
