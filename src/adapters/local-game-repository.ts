@@ -118,6 +118,15 @@ export class LocalGameRepository<
         await this.store.remove(key);
         this.writers.delete(key);
       },
+      copy: async (from, to) => {
+        const fromKey = this.keyOf(from);
+        const text = await this.store.get(fromKey);
+        if (text === undefined) return;
+        const toKey = this.keyOf(to);
+        await this.store.set(toKey, text);
+        const writer = this.writers.get(fromKey);
+        if (writer !== undefined) this.writers.set(toKey, writer);
+      },
     };
   }
 }

@@ -12,6 +12,7 @@ import type { LevelRepository } from '../../../../src/application/ports/level-re
 import type { ProgressGateway } from '../../../../src/application/ports/progress-gateway';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
 import type { SessionStore } from '../../../../src/application/ports/session-store';
+import type { DeviceSavedGames } from '../../../../src/application/ports/saved-game';
 import { AnonymousAdoption } from '../../../../src/application/progress/anonymous-adoption';
 import { LoadProgress } from '../../../../src/application/progress/load-progress';
 import { SaveProgress } from '../../../../src/application/progress/save-progress';
@@ -62,13 +63,14 @@ export function saveProgressOver(
 }
 
 // `AnonymousAdoption` of one repository in its two roles and the games `gameIds`, as the composition
-// root builds it (#565).
+// root builds it (#565). A device with no saved game is the default (#532).
 export function adoptionOver(
   progress: ProgressRepository & AnonymousProgress,
   gameIds: readonly GameId[],
   counters: AnonymousCounters = new LocalAchievementCounterRepository(new InMemoryKeyValueStore()),
+  savedGames: DeviceSavedGames = { all: () => [] },
 ): AnonymousAdoption {
-  return new AnonymousAdoption(progress, progress, counters, gameIds);
+  return new AnonymousAdoption(progress, progress, counters, gameIds, savedGames);
 }
 
 export function loadProgressOver(progress: ProgressRepository): LoadProgress {

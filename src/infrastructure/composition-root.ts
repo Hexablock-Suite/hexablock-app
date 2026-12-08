@@ -86,6 +86,7 @@ import { LoadAccount } from '../application/account/load-account';
 import { Login } from '../application/account/login';
 import type { MoveResult, ViewOf } from '../application/game/move-result';
 import type { ProgressRepository } from '../application/ports/progress-repository';
+import type { SavedGame } from '../application/ports/saved-game';
 import { RedoMove, type RedoMoveRequest } from '../application/game/redo-move';
 import { Register } from '../application/account/register';
 import {
@@ -331,6 +332,8 @@ export class CompositionRoot implements ScreenServices {
   private readonly savedGameOwner: Pick<ProgressRepository, 'owner'> | undefined;
   private readonly store: KeyValueStore | undefined;
   private readonly wired = new Map<RegisteredGame, GameUseCases>();
+  // The saved game of each game and figure that the root wired, once each (SAV-17, #532).
+  private readonly savedGames: SavedGame[] = [];
   private readonly achievements: UseCase<ListAchievementsRequest, AchievementSummary[]> | undefined;
   private readonly levelList: UseCase<ListLevelsRequest, LevelList> | undefined;
   private readonly starCount: UseCase<CountStarsRequest, StarTotal> | undefined;
@@ -392,7 +395,9 @@ export class CompositionRoot implements ScreenServices {
     const adoption =
       local === undefined || counters === undefined
         ? undefined
-        : new AnonymousAdoption(local, local, counters, this.allGameIds());
+        : new AnonymousAdoption(local, local, counters, this.allGameIds(), {
+            all: () => this.everySavedGame(),
+          });
     this.adoptionAtStart =
       adoption === undefined
         ? undefined
@@ -521,6 +526,7 @@ export class CompositionRoot implements ScreenServices {
                 hasLevels: game.hasLevels,
                 syncProgress: this.sync,
                 readableOwner: this.savedGameOwner,
+                register: (savedGame) => void this.savedGames.push(savedGame),
               },
         ),
     });
@@ -783,6 +789,16 @@ export class CompositionRoot implements ScreenServices {
     };
   }
 
+  // The saved game of each game on each board figure, once each (SAV-17, #532). It wires the use
+  // cases of a game that nobody opened yet, so its repository exists. A root with no local store
+  // has none.
+  private everySavedGame(): readonly SavedGame[] {
+    for (const [figure, registry] of this.games) {
+      for (const gameId of registry.gameIds()) this.gameUseCases(gameId, figure);
+    }
+    return this.savedGames;
+  }
+
   // The id of each registered game of every board figure, once each, in the order of the figures.
   // The progress of a game is one for every figure, so the sync takes each game once.
   private allGameIds(): GameId[] {
@@ -860,6 +876,7 @@ interface SavedGameDrivers {
   readonly codec: MoveCodec<unknown>;
   readonly hasLevels: boolean;
   readonly syncProgress: UseCase<SyncProgressRequest, void> | undefined;
+  readonly register: (savedGame: SavedGame) => void;
 }
 
 // The use cases of the saved game of `game` for `GamePresenter`, or `undefined` for a game with
@@ -937,6 +954,7 @@ function wire<TState extends BoardState<unknown, unknown> & Cloneable<TState>>(
           lock.gameId,
           saved.codec,
         );
+  if (local !== undefined) saved?.register(local);
   const games = local ?? new InMemoryGameRepository<unknown, unknown, unknown, TState>();
   const plainSave =
     lock.progress === undefined ? undefined : new SaveProgress(lock.progress, games, lock.gameId);
