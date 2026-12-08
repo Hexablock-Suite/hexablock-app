@@ -17,12 +17,9 @@ export interface LevelRepository {
   // Gives the definition of each level of the game, in no fixed order, in a new list.
   // A game with no levels gives an empty list.
   list(gameId: GameId): Promise<LevelDefinition[]>;
-  // Gives the definition of the level `levelId` of the game.
-  // It gives `undefined` when the game has no level with this id.
-  levelOf(gameId: GameId, levelId: LevelId): Promise<LevelDefinition | undefined>;
   // Gives the id of each unavailable level of the game, in no fixed order, in a new list (#307).
   // An unavailable level is a level that the source names but cannot give, because it breaks a
-  // rule. `list()` and `levelOf()` never give it. A source that gives every level gives an
+  // rule. `list()` never gives it. A source that gives every level gives an
   // empty list.
   unavailable(gameId: GameId): Promise<LevelId[]>;
 }

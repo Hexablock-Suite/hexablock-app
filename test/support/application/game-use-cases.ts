@@ -79,7 +79,6 @@ export function factoriesOf<
 // A test double of the `LevelRepository` port for a game with no levels.
 export const noLevels: LevelRepository = {
   list: async () => [],
-  levelOf: async () => undefined,
   unavailable: async () => [],
 };
 

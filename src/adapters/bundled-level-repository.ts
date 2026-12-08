@@ -104,7 +104,6 @@ const BUNDLED: readonly LevelFile[] = [
 // It gives the levels of a game: the files whose `gameId` names that game.
 // `levelDefinitionOf()` checks the common part of each file, and `GameId.of()` checks
 // the `gameId`. A file that one of them refuses makes `list()` throw.
-// It finds one level of a game by its level id among the same files (issue #172).
 // Every bundled file is a level that the app can give, so it names no unavailable level (#307).
 // A test can give other files to the constructor, for example a square level.
 export class BundledLevelRepository implements LevelRepository {
@@ -114,12 +113,6 @@ export class BundledLevelRepository implements LevelRepository {
     return this.files
       .filter((file) => GameId.of(file.gameId).equals(gameId))
       .map((file) => levelDefinitionOf(file));
-  }
-
-  // The level of the game whose level id is `levelId`, or `undefined` when the game has none.
-  async levelOf(gameId: GameId, levelId: LevelId): Promise<LevelDefinition | undefined> {
-    const levels = await this.list(gameId);
-    return levels.find((level) => level.levelId().equals(levelId));
   }
 
   // No unavailable level: CI checks every bundled file (APP-FR-05).

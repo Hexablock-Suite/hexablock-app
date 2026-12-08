@@ -41,7 +41,9 @@ export function finishGameOver(parts: FinishGameParts) {
   const listLevels = listLevelsOver(levels, progress);
   const modelOf = async (levelId: LevelId | undefined) => {
     if (levelId === undefined) return parts.endlessModel();
-    const definition = await levels.levelOf(game.gameId, levelId);
+    const definition = (await levels.list(game.gameId)).find((level) =>
+      level.levelId().equals(levelId),
+    );
     if (definition === undefined) throw new RangeError('The game has no level with this id.');
     return parts.levelModelOf(definition);
   };
