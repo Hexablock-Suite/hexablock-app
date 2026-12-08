@@ -87,10 +87,13 @@
           SignInSync, and their answer SignedIn holds the pending sync of every game (#518).
           SessionStore also gives owner(), the user id of the last signed-in player, and clears the
           token: SessionAspect of view 3.1 calls clear() when the backend refuses the token, and the
-          owner stays (#46, #481, decision 66). signOut() forgets the token and the owner (#462).
-          LoadSettings answers Spanish and not muted when nothing is saved or the store cannot be
-          read (#163). UpdateSettings and LoadSettings also use the SoundSwitch output port and set
-          the sound from the muted flag (#50).
+          owner stays, and clear() takes the Session that the backend refused (#46, #481, decision
+          66). signOut() forgets the token and the owner (#462). LoadSettings answers Spanish and
+          not muted when nothing is saved or the store cannot be read (#163). UpdateSettings and
+          LoadSettings also use the SoundSwitch output port and set the sound from the muted flag
+          (#50). UpdateSettings takes an UpdateSettingsRequest with only the language or the muted
+          flag that the player chose, reads the saved settings, applies the choice, saves and
+          answers the whole Settings, and it runs its calls one after the other (#645).
         </desc>
         <defs>
           <marker
@@ -568,12 +571,19 @@
           x="720"
           y="288"
           width="240"
-          height="140"
+          height="172"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
+        <text x="752" y="436" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          UpdateSettingsRequest):
+        </text>
+        <text x="736" y="364" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - last: Promise&lt;unknown&gt;
+        </text>
+
         <line x1="720" y1="348" x2="960" y2="348" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="840"
@@ -608,17 +618,17 @@
         >
           APP-FR-10 · APP-FR-11
         </text>
-        <text x="736" y="364" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="736" y="380" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - settings: SettingsStore
         </text>
-        <text x="736" y="380" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="736" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - sound: SoundSwitch
         </text>
-        <line x1="720" y1="388" x2="960" y2="388" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="736" y="404" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + execute(request: Settings):
+        <line x1="720" y1="404" x2="960" y2="404" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="736" y="420" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + execute(request:
         </text>
-        <text x="752" y="420" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="752" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;Result&lt;Settings&gt;&gt;
         </text>
 
@@ -731,7 +741,7 @@
           + write(session: Session): Promise&lt;void&gt;
         </text>
         <text x="280" y="636" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + clear(): Promise&lt;void&gt;
+          + clear(refused: Session): Promise&lt;void&gt;
         </text>
         <text x="280" y="652" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + signOut(): Promise&lt;void&gt;
@@ -1075,7 +1085,7 @@
         <line x1="736" y1="288" x2="736" y2="272" stroke="#17212a" stroke-width="1" />
         <circle cx="736" cy="267" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
         <text x="747" y="270" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          UseCase‹Settings, Settings›
+          UseCase‹UpdateSettingsRequest, Settings›
         </text>
 
         <line x1="992" y1="288" x2="992" y2="272" stroke="#17212a" stroke-width="1" />
@@ -1127,6 +1137,66 @@
         <text x="816" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + code: AccountFailureCode
         </text>
+        <!-- UpdateSettings takes an UpdateSettingsRequest: use (#645) -->
+        <path
+          d="M732 460 V524"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucaccount-open)"
+        />
+        <rect x="690" y="484" width="36" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="708"
+          y="493"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          TAKES
+        </text>
+        <!-- Class: UpdateSettingsRequest (interface, value object, #645) -->
+        <rect
+          x="584"
+          y="524"
+          width="160"
+          height="90"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="664"
+          y="542"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface» «value object»
+        </text>
+        <text
+          x="664"
+          y="560"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          UpdateSettingsRequest
+        </text>
+        <line x1="584" y1="572" x2="744" y2="572" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="600" y="588" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + language?: Language
+        </text>
+        <text x="600" y="604" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + muted?: boolean
+        </text>
         <!-- Footnote: classes the budget leaves out -->
         <text
           x="24"
@@ -1146,7 +1216,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           SyncProgress, GetGlobalLeaderboard and GetLevelLeaderboard read SessionStore for the token
-          (views 3 and 7). Settings is a value object with the muted flag and the language.
+          (views 3 and 7). Settings is a value object with the muted flag and the language, and
+          UpdateSettings takes only the choice, an UpdateSettingsRequest (#645).
         </text>
         <text
           x="24"
