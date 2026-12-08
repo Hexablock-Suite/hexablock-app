@@ -84,7 +84,9 @@ export class SavedGameScore implements SavedGameKeeper {
     turn: SavedGameTurn,
     owner: ProgressOwner,
   ): Promise<Result<SavedGameNotes>> {
-    const score = await turn.leftScore(owner);
+    // A record of the running game holds no left score, and layer 2 reads no record of that game.
+    if (turn.wroteRecordOf(owner)) return Result.success({});
+    const score = (await turn.recordOf(owner))?.pendingScore;
     if (score === undefined) return Result.success({});
     const saved = await this.saveProgress.execute({
       owner,
