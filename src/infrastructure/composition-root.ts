@@ -238,12 +238,7 @@ export class CompositionRoot implements ScreenServices {
   // Whether the drivers hold a secure storage for the session. The web build has none (#466).
   private readonly keepsSession: boolean;
 
-  constructor(
-    drivers: RootDrivers = {
-      clock: new SystemClock(),
-      logger: new ConsoleLogger(),
-    },
-  ) {
+  constructor(drivers: RootDrivers = { clock: new SystemClock(), logger: new ConsoleLogger() }) {
     const random = SeededRandomSource.fromClock(drivers.clock);
     const figures = boardFigures();
     this.boards = new Map(figures.map((figure) => [figure.id, figure]));
@@ -489,10 +484,7 @@ export class CompositionRoot implements ScreenServices {
       this.progressLoad,
       this.settingsUseCases === undefined
         ? undefined
-        : {
-            settings: this.settings,
-            updateSettings: this.settingsUseCases.update,
-          },
+        : { settings: this.settings, updateSettings: this.settingsUseCases.update },
       this.levelList === undefined || this.starCount === undefined
         ? undefined
         : { listLevels: this.levelList, countStars: this.starCount, figure },

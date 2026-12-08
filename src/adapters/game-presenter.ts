@@ -137,7 +137,7 @@ export interface SavedGameUseCases<TCell, TCoord, TView> {
 // `LoadProgress` of the root with the request of the id of that game.
 export type BestScoreSource = UseCase<void, ProgressSummary | undefined>;
 
-// The use cases of the pause sign (#295). A screen with no pause sign takes `NO_PAUSE`.
+// The use cases of the pause sign (#295).
 export interface PauseUseCases {
   readonly pauseGame: UseCase<PauseGameRequest, void>;
   readonly resumeGame: UseCase<ResumeGameRequest, void>;
@@ -211,8 +211,8 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // Every text comes from the catalog of one language (APP-FR-11).
 // The move that ends a game also goes to the end listener, after the view sees it (#180).
 // The composition root gives `ResultPresenter` as the listener.
-// Every collaborator is required (#707). A part that a screen does not have is a null object of
-// `absent-collaborators.ts`, such as `NO_END` and `NO_PAUSE`, so no method tests an `undefined`. The
+// Every collaborator is required (#707). A part that a root may not have is a null object of
+// `absent-collaborators.ts`: `noSavedGame()`, `NO_BEST_SCORE` and `NO_ACCOUNT`, so no method tests an `undefined`. The
 // presenter wraps the state mapper with `withDefaultAnswers()`, so it calls its optional methods
 // as it calls the others.
 // A game on a root with a local store has a saved game (#529 to #531, #627). The presenter calls one
@@ -326,8 +326,8 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
 
   // Opens the screen of the game at the level `levelId` (#530, #531). With a saved game of it, it
   // asks the question. A saved game that cannot be read asks to try again (SAV-15). Else a new game
-  // has started: `OpenGame` starts it, and `onStart()` does the same with `levelId` when the game
-  // has no saved game.
+  // has started: `OpenGame` starts it. A game with no saved game has `OpenGame` over `noSavedGame()`,
+  // which finds none and starts the new game.
   async onOpen(levelId?: LevelId): Promise<void> {
     this.openedLevel = levelId;
     const opened = await this.savedGame.openGame.execute(requestOf(levelId));
@@ -399,7 +399,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // #715): the position of that intent, or `undefined` in `accepted` for none. It plays nothing and
   // shows no new view model. It answers `undefined` when it cannot tell: before the screen shows a
   // game of its own, while the pause sign is open, and after a failure of the use case, which the
-  // log keeps. A screen with no drag has `NO_PREVIEW`, which always fails.
+  // log keeps.
   async onPreview(intents: readonly TIntent[]): Promise<MovePreview | undefined> {
     if (!this.canAct()) return undefined;
     const result = await this.previewMove.execute({
@@ -423,7 +423,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 
   // Pauses the game through `PauseGame` and opens the pause sign (#295). It does nothing with no
-  // game of this screen in play, with the sign already open, or with no pause use cases.
+  // game of this screen in play, or with the sign already open.
   async onPause(): Promise<void> {
     if (this.model.pause === undefined || !this.canAct()) return;
     const result = await this.pauseUseCases.pauseGame.execute({});
@@ -465,7 +465,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // shows it as the time of the view model. The root reads the level clock, so a pause and the
   // end keep the time still (TIM-04) and the presenter computes no time. It asks nothing for a
   // game with no time, before the screen shows a game of its own, while the pause sign is open,
-  // or with no clock (`NO_PLAY_TIME`). A failed read keeps the time and shows no text: the log keeps it. A time
+  // A failed read keeps the time and shows no text: the log keeps it. A time
   // with the same text shows no new view model.
   async onTick(): Promise<void> {
     if (this.model.time === undefined || !this.canAct()) return;

@@ -94,7 +94,7 @@
           player about a saved game and answers with onContinue() or onNewGame() (issue 530), and it
           writes the saved game again with onKeep() (issue 531). It calls one use case for each
           answer of the player and chains none (issue 627). Since issue 707 every collaborator of
-          GamePresenter is required: a game that lacks one gives a null object, and
+          GamePresenter is required: a root that may lack one gives a null object, and
           withDefaultAnswers() gives the optional methods of StateMapper their default answer.
         </desc>
         <defs>
@@ -2076,8 +2076,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Since #707 every collaborator of GamePresenter is required: a part that a game lacks is a
-          null object of absent-collaborators.ts, such as NO_END and noSavedGame().
+          Since #707 every collaborator of GamePresenter is required: a part that a root may lack is
+          a null object of absent-collaborators.ts (noSavedGame(), NO_BEST_SCORE, NO_ACCOUNT).
         </text>
         <text
           x="24"
