@@ -270,8 +270,25 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
 
     await api.whenANewGameStarts();
 
-    api.thenItSucceeds().thenTheScoreShownIs(0).thenTheStoredHighScoreIs(undefined);
+    api
+      .thenItSucceeds()
+      .thenTheAnswerCarriesASaveFailure()
+      .thenTheScoreShownIs(0)
+      .thenTheStoredHighScoreIs(undefined);
     api.thenASavedGameIsKept();
+  });
+
+  it('should_keep_the_left_game_and_its_record_when_the_new_game_fails_to_start', async () => {
+    const api = merge().givenAGameInProgress();
+    await api.whenAMoveIsPlayed();
+    const pending = api.scoreShown();
+    await api.whenTheAppRestarts();
+    await api.whenTheGameStarts();
+
+    await api.whenANewGameOfAMissingLevelStarts();
+
+    api.thenItFailsWith('level-not-found').thenTheStoredHighScoreIs(undefined);
+    api.thenASavedGameIsKept().thenTheSavedPendingScoreIs(pending);
   });
 
   it('should_write_the_next_move_when_the_store_cannot_read_the_record_that_the_running_game_wrote', async () => {

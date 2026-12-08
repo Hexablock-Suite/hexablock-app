@@ -10,7 +10,7 @@ export type EndedSavedGame = SavedGameNotes;
 
 // Ends the saved game that a new game replaces (SAV-08, #529, #531, docs/architecture/flows.md):
 // the player chose a new game, or the saved game cannot be continued (#530). Opening a game ends
-// nothing. It runs after `StartGame`, and `GamePresenter` calls it after each start.
+// nothing. It runs after `StartGame`, and `StartNewGame` calls it after each start (#627).
 // A game with no levels records the pending score of the left game through `SaveProgress`, whose
 // progress model comes from the running game, and then removes its record. After a successful
 // save, it hands back the pending sync of the game, as `FinishGame` does.

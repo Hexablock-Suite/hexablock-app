@@ -37,7 +37,7 @@ export interface KeptAnswer {
 export interface SavedGameKeeper {
   // Keeps or removes the record after `answer`, the answer of the running game. It never rejects.
   after(answer: KeptAnswer): Promise<SavedGameNotes>;
-  // Ends the saved game that the new running game replaces. It runs after `StartGame`.
+  // Ends the saved game that the new running game replaces. `EndSavedGame` calls it, after `StartGame`.
   // It rejects when the record cannot be read.
   endLeftGame(): Promise<Result<SavedGameNotes>>;
   // Runs `save`, the save of the result of the running game that ended, and removes the record of

@@ -35,6 +35,7 @@ import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { fakeFetch, requestsBesideLevels, useFakeFetch } from '../../fake-fetch';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelMother } from '../../mothers/level-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
@@ -333,6 +334,13 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   // A new game starts through `StartNewGame`, which ends the saved game that it replaces.
+  // A new game of a level that the game does not hold: `StartGame` answers `level-not-found`.
+  whenANewGameOfAMissingLevelStarts(): Promise<this> {
+    return this.act(() =>
+      this.startNewGame().execute({ levelId: LevelMother.id('missing') }),
+    ) as Promise<this>;
+  }
+
   whenANewGameStarts(): Promise<this> {
     return this.act(async () => this.keep((await this.startNewGame().execute({})) as Answer));
   }
