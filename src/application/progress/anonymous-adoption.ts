@@ -23,8 +23,9 @@ import { caughtError, FailureCode, Result, type UseCaseError } from '../result';
 // 2. The app starts (`CompositionRoot.adoptAnonymousProgress()`). `atAppStart()` gives the
 //    anonymous progress to a signed-in owner whose key of a game holds no progress. An owner that
 //    is anonymous adopts nothing.
-// `SyncProgress` keeps its own merge step, so a failed adoption is not lost: the next sync or the
-// next start merges again.
+// `SyncProgress` keeps its own merge step, so a failed adoption is not lost: a successful sync or
+// the next sign-in merges it again. The next start does so only while the key of the owner holds no
+// progress of the game.
 // The service reads `gameIds`, the id of each registered game.
 export class AnonymousAdoption {
   constructor(
