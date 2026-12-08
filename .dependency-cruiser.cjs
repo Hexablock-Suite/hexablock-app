@@ -264,7 +264,7 @@ module.exports = {
     {
       name: 'engine-row-factory',
       comment:
-        'The factory/ row of src/domain/engine/README.md: factory/ imports only turn/, board/, history/ and random/ of the engine, the root files of src/domain/engine/, the leaves of src/domain/shared/ and the types of src/domain/progress/ that its row names (issue #514).',
+        'The factory/ row of src/domain/engine/README.md: factory/ imports only turn/, board/, history/ and random/ of the engine, the root files of src/domain/engine/, the leaves of src/domain/shared/ and all of src/domain/progress/ (the row notes that those imports are types; this rule does not enforce that qualifier) (issue #514).',
       severity: 'error',
       from: { path: layer('domain/engine/factory') },
       to: {
@@ -295,10 +295,13 @@ module.exports = {
     {
       name: 'engine-row-root',
       comment:
-        'The Root row of src/domain/engine/README.md: the root files of src/domain/engine/ import no subfolder of the engine (issue #514).',
+        'The Root row of src/domain/engine/README.md: the root files of src/domain/engine/ import no subfolder of the engine, and of the rest of src/domain/ only the leaves of src/domain/shared/ (issue #514).',
       severity: 'error',
       from: { path: engineRootFile },
-      to: { path: '(?:^|/)src/domain/engine/[^/]+/' },
+      to: {
+        path: layer('domain'),
+        pathNot: [engineRootFile, layer('domain/shared')],
+      },
     },
     {
       name: 'application-row-game',
