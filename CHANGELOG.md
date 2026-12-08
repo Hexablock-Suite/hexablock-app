@@ -246,6 +246,10 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 - The determinism lint rule now rejects `performance.now()`, `crypto.randomUUID()`, `crypto.getRandomValues()` and `Date()` in domain and application code ([#324](https://github.com/Hexablock-Suite/hexablock-app/issues/324)).
 - Keep Hexa Lines playing on a triangular board when a piece still fits. The board finds candidate placements by aligning a piece cell with a free space through the topology, rather than treating a triangle coordinate as a move offset.
 
+### Fixed
+
+- `api:generate` gives the same type files for a live API and for the committed document ([#471](https://github.com/Hexablock-Suite/hexablock-app/issues/471)): `scripts/contract/api-types.mjs` fetches the `/docs-json` document itself, checks the status, and sorts the object keys of the document at every level before `openapiTS` reads it, mirroring the `sortKeys` of the backend export (hexablock-api `scripts/openapi/export.js`): plain `sort()` on the keys of every object, the values recursed, and the order of every array kept. The error messages of a backend that does not answer stay. `pnpm api:check` passes against the live backend and against the committed `openapi/openapi.json` of hexablock-api served at `/docs-json`. The two type files were regenerated against hexablock-api main (`73c4de25`); their diff is a reordering of keys, with no type change.
+
 ## [0.3.0] - 2026-11-22
 
 ### Added
