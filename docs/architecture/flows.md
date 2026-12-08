@@ -90,7 +90,7 @@ The same endpoint is use case 2 of the API flows, in `hexablock-api/docs/archite
 
 ### Class view
 
-![Login class view: DeviceSecretStore, ApiClient, the drivers, and AccountScreen in layer 4; AccountPresenter, ApiAccountGateway, ApiDtoMapper, the transport interface AccountApi, SessionManager and the driver interface SecretStore in layer 3; UseCase, Login, which also keeps an optional AnonymousMerge (#46) and an optional SignInSync (#518), Credentials, Session and the SessionStore and AccountGateway ports in layer 2; SessionStore and SessionManager read, write, clear and sign out of the session and give owner(), AccountPresenter also keeps LoadAccount and SignOut behind UseCase (#462), and SecretStore and DeviceSecretStore also remove a key](classes/views/flow-5-login.png)
+![Login class view: DeviceSecretStore, ApiClient, the drivers, and AccountScreen in layer 4; AccountPresenter, ApiAccountGateway, ApiDtoMapper, the transport interface AccountApi, SessionManager and the driver interface SecretStore in layer 3; UseCase, Login, which also keeps an optional AnonymousAdoption (#46, #565) and an optional SignInSync (#518), Credentials, Session and the SessionStore and AccountGateway ports in layer 2; SessionStore and SessionManager read, write, clear and sign out of the session and give owner(), AccountPresenter also keeps LoadAccount and SignOut behind UseCase (#462), and SecretStore and DeviceSecretStore also remove a key](classes/views/flow-5-login.png)
 
 ### Sequence diagram
 
