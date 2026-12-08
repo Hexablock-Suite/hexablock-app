@@ -95,6 +95,15 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     );
   }
 
+  // A new game of the level starts through `StartNewGame`, which ends the saved game that it replaces.
+  whenTheLevelStartsOverTheSavedGame(levelId: string): Promise<this> {
+    return this.act(async () =>
+      this.keep(
+        (await this.startNewGame().execute({ levelId: LevelMother.id(levelId) })) as Answer,
+      ),
+    );
+  }
+
   whenTheSavedGameOfTheLevelIsLookedFor(levelId: string): Promise<this> {
     return this.act(async () => {
       const find = this.game().findSavedGame;

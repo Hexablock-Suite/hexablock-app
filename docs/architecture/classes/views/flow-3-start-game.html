@@ -84,10 +84,11 @@
           LinesFactory implements IVariantFactory and builds the board with BoardBuilder; both keep
           the GeometryFactory as geometry, and BoardBuilder creates Board. StartGame reads the
           occupied cells and the free spaces of Board. Every dependency between layers points down.
-          With a saved game, GamePresenter also keeps the UseCase port of EndSavedGame and calls it
-          after a successful start (#529). Since issue 530 StartGame keeps a RandomSource and gives
-          createGame(draw) the draw of each new game, and GamePresenter of a game with a saved game
-          keeps SavedGameUseCases and asks about a saved game with onOpen().
+          With a saved game, GamePresenter takes StartNewGame as its startGame: it starts the game
+          and calls EndSavedGame after a successful start (#529, #627). Since issue 530 StartGame
+          keeps a RandomSource and gives createGame(draw) the draw of each new game, and
+          GamePresenter of a game with a saved game keeps SavedGameUseCases and asks about a saved
+          game with onOpen(), which calls OpenGame.
         </desc>
         <defs>
           <marker
@@ -1906,8 +1907,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A saved game of what opens: onOpen() asks FindSavedGame with the level and shows a
-          question. onContinue() calls ContinueSavedGame, and onNewGame() starts
+          A saved game of what opens: onOpen() calls OpenGame, which asks FindSavedGame, and the
+          screen shows a question. onContinue() calls ContinueOrStartGame, and each start is
         </text>
         <text
           x="24"
@@ -1916,8 +1917,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          a game and then calls EndSavedGame, which ends the saved game that the new game replaces
-          (SAV-08, SAV-11, SAV-14, view 3.2).
+          StartNewGame: StartGame, then EndSavedGame, which ends the saved game that the new game
+          replaces (SAV-08, SAV-11, SAV-14, #627, view 3.2).
         </text>
         <!-- Legend -->
         <line
