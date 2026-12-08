@@ -38,10 +38,11 @@ import type { GeometryFactory } from '../domain/engine/geometry/geometry-factory
 import { TopologyId } from '../domain/shared/topology-id';
 import type { GridAxis } from '../domain/engine/geometry/grid-topology';
 import { HexGeometry } from '../domain/engine/geometry/hex-geometry';
+import { hex, type HexCoord } from '../domain/engine/geometry/hex-topology';
 import { Moves } from '../domain/shared/moves';
 import { Piece } from '../domain/engine/board/piece';
 import { RegionSize } from '../domain/engine/geometry/region-size';
-import { CellNode, ShapeGroup } from '../domain/engine/geometry/shape-node';
+import { CellNode, ShapeGroup, type ShapeNode } from '../domain/engine/geometry/shape-node';
 import { SquareGeometry } from '../domain/engine/geometry/square-geometry';
 import { TriangleGeometry } from '../domain/engine/geometry/triangle-geometry';
 import { triangle, type TriangleCoord } from '../domain/engine/geometry/triangle-topology';
@@ -116,9 +117,16 @@ const SORT_COLORS = [Color.of('red'), Color.of('blue'), Color.of('green')];
 const SORT_GOALS = GoalCount.of(3);
 const SORT_PREVIEW_SIZE = 38;
 
+// The Lines piece shapes of the hexagon beyond the shapes of `HexGeometry`: the hook of four
+// cells (the jury variation «a new piece shape» of APP-NFR-06, issue #554).
+const LINES_HEX_SHAPES: readonly (readonly HexCoord[])[] = [
+  [hex(0, 0), hex(1, 0), hex(2, 0), hex(0, 1)],
+];
+
 // One board figure that the player can choose (APP-FR-16, issue #171): the `TopologyId` of its
 // geometry family, its `GeometryFactory`, the screen layout of the figure for a cell size,
 // and the Fit level of the first content on the figure, if the figure has one.
+// A figure can also give Lines piece shapes beyond the shapes of its geometry.
 // A figure whose offsets do not count cells, as the triangle, also gives the step from a pressed
 // cell to the offset of a Lines move and of a Fit place move (#174, #365).
 // `boardFigure()` builds each one, so the geometry, the layout and the level name one coordinate type.
@@ -126,6 +134,7 @@ export interface BoardFigure<TCoord> {
   readonly id: TopologyId;
   readonly geometry: GeometryFactory<TCoord>;
   readonly fitLevel?: FitLevel<TCoord>;
+  readonly linesShapes?: readonly ShapeNode<TCoord>[];
   linesPlacementAt?(at: TCoord): TCoord;
   fitPlacementAt?(at: TCoord, rotation: Turns): TCoord;
   layoutOf(size: number): BoardLayout<TCoord>;
@@ -140,12 +149,15 @@ export function boardFigures(): BoardFigure<unknown>[] {
   const square = new SquareGeometry();
   const triangle = new TriangleGeometry();
   return [
-    boardFigure(
-      TopologyId.hex,
-      hexagon,
-      (size) => new HexLayout(size),
-      firstFitLevel(TopologyId.hex, hexagon),
-    ),
+    {
+      ...boardFigure(
+        TopologyId.hex,
+        hexagon,
+        (size) => new HexLayout(size),
+        firstFitLevel(TopologyId.hex, hexagon),
+      ),
+      linesShapes: LINES_HEX_SHAPES.map(shapeOf),
+    },
     boardFigure(
       TopologyId.square,
       square,
@@ -246,7 +258,7 @@ export function registeredGames<TCoord>(
         geometry,
         LinesSettings.of(
           LINES_BOARD,
-          nonEmpty(geometry.createPieceShapes()),
+          nonEmpty([...geometry.createPieceShapes(), ...(figure.linesShapes ?? [])]),
           nonEmpty(LINES_COLORS),
         ),
       ),
@@ -480,7 +492,12 @@ function fitStar(maxMoves: number, maxElapsedMs: number): FitStarThreshold {
 
 // A Fit piece with the id `id` over the cells `cells`, relative to the origin of the piece.
 function fitPiece<TCoord>(id: string, cells: readonly TCoord[]): Piece<PieceId, TCoord> {
-  return new Piece(new ShapeGroup(cells.map((c) => new CellNode(c))), PieceId.of(id));
+  return new Piece(shapeOf(cells), PieceId.of(id));
+}
+
+// The piece shape over the cells `cells`, relative to the origin of the piece.
+function shapeOf<TCoord>(cells: readonly TCoord[]): ShapeGroup<TCoord> {
+  return new ShapeGroup(cells.map((c) => new CellNode(c)));
 }
 
 // The list as a list of one item or more. An empty list throws a RangeError.

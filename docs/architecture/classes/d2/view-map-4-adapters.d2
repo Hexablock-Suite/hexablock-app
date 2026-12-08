@@ -233,6 +233,7 @@ layer_4: "Layer 4: Frameworks and drivers" {
     "+id": "TopologyId"
     "+geometry": "GeometryFactory<TCoord>"
     "+fitLevel?": "FitLevel<TCoord>"
+    "+linesShapes?": "readonly ShapeNode<TCoord>[]"
     "+linesPlacementAt(at: TCoord)": "TCoord"
     "+fitPlacementAt(at: TCoord, rotation: Turns)": "TCoord"
     "+layoutOf(size: number)": "BoardLayout<TCoord>"
@@ -801,7 +802,7 @@ layer_3: "Layer 3: Interface adapters" {
   }
   "LinesMoveCodec": "LinesMoveCodec<TCoord>" {
     shape: class
-    "+version": "3"
+    "+version": "4"
     "-geometry": "GeometryFactory<TCoord>"
     "+constructor(geometry: GeometryFactory<TCoord>)": ""
     "+toData(move: PlacePiece<TCoord>)": "unknown"

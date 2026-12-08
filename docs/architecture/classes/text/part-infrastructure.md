@@ -354,6 +354,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +id: TopologyId
     +geometry: GeometryFactory#lt;TCoord#gt;
     +fitLevel?: FitLevel#lt;TCoord#gt;
+    +linesShapes?: readonly ShapeNode#lt;TCoord#gt;[]
     +linesPlacementAt(at: TCoord) TCoord
     +fitPlacementAt(at: TCoord, rotation: Turns) TCoord
     +layoutOf(size: number) BoardLayout#lt;TCoord#gt;
@@ -390,6 +391,7 @@ Lines from these types to a type of another diagram:
 - `BoardFigure` use `BoardLayout`: `layoutOf()`
 - `BoardFigure` use `FitLevel`: `fitLevel 0..1`
 - `BoardFigure` use `GeometryFactory`: `geometry 1`
+- `BoardFigure` use `ShapeNode`: `linesShapes 0..*`
 - `BoardFigure` use `TopologyId`: `id 1`
 - `BoardFigure` use `Turns`: `fitPlacementAt()`
 - `CompositionRoot` use `AccountPresenter`: `«create»`

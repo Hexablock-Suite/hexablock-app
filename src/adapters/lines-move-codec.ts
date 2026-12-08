@@ -14,7 +14,7 @@ const INVALID = 'The saved data names no move of Hexa Lines.';
 export class LinesMoveCodec<TCoord> implements MoveCodec<PlacePiece<TCoord>> {
   // The version of the saved record of Hexa Lines (#705). Raise it with a change that makes an old
   // saved game of this game replay to another board.
-  readonly version = 3;
+  readonly version = 4;
 
   constructor(private readonly geometry: GeometryFactory<TCoord>) {}
 

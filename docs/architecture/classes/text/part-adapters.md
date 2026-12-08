@@ -867,7 +867,7 @@ namespace Layer_3_Interface_adapters {
     +levels: readonly LevelChoice[]
   }
   class LinesMoveCodec["LinesMoveCodec#lt;TCoord#gt;"] {
-    +version: 3
+    +version: 4
     -geometry: GeometryFactory#lt;TCoord#gt;
     +constructor(geometry: GeometryFactory#lt;TCoord#gt;)
     +toData(move: PlacePiece#lt;TCoord#gt;) unknown
