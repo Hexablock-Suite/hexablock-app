@@ -163,7 +163,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "= PlaceFitPiece<TCoord> | RemoveFitPiece | RotateFitPiece"
   }
-  "PlacePiece": "«value object»\nPlacePiece<TCoord>" {
+  "PlacePiece": "PlacePiece<TCoord>" {
     shape: class
     "-position": "TrayPosition"
     "-at": "TCoord"
@@ -176,7 +176,7 @@ layer_1: "Layer 1: Entities" {
     "+deliverTo(receiver: PlacePieceReceiver<TCoord>)": "void"
     "+equals(other: PlacePiece<TCoord>, topology: { key(c: TCoord): CoordKey })": "boolean"
   }
-  "Slide": "«value object»\nSlide<TAxis extends GridAxis>" {
+  "Slide": "Slide<TAxis extends GridAxis>" {
     shape: class
     "-axis": "TAxis"
     "-toward": "SlideSense"
@@ -187,7 +187,7 @@ layer_1: "Layer 1: Entities" {
     "+fromLeadingEdge(line: readonly TCoord[])": "TCoord[]"
     "+equals(other: Slide<TAxis>)": "boolean"
   }
-  "PlaceStack": "«value object»\nPlaceStack<TCoord>" {
+  "PlaceStack": "PlaceStack<TCoord>" {
     shape: class
     "-slot": "TraySlot"
     "-at": "TCoord"

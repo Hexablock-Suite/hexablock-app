@@ -12,7 +12,7 @@ namespace Layer_2_Use_cases {
     +log(entry: UseCaseLogEntry) void
   }
   class UseCaseLogEntry {
-    <<value object, interface>>
+    <<interface>>
     +useCase: string
     +outcome: 'success' | 'failure'
     +elapsedMs?: ElapsedTime
@@ -73,7 +73,7 @@ UseCaseAspect ..|> UseCase
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `Logger` | interface | interface, port | 2 | Use cases | `src/application/aspects/logger.ts` | |
-| `UseCaseLogEntry` | interface | value object, interface | 2 | Use cases | `src/application/aspects/logger.ts` | |
+| `UseCaseLogEntry` | interface | interface | 2 | Use cases | `src/application/aspects/logger.ts` | |
 | `LoggingAspect` | class | aspect | 2 | Use cases | `src/application/aspects/logging-aspect.ts` | |
 | `SessionAspect` | class | aspect | 2 | Use cases | `src/application/aspects/session-aspect.ts` | |
 | `UseCaseAspect` | class | abstract, aspect | 2 | Use cases | `src/application/aspects/use-case-aspect.ts` | |

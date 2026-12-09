@@ -117,7 +117,7 @@ layer_1: "Layer 1: Entities" {
     "+build()": "FitLevel<TCoord>"
     "-checkWitness(figure: BoardShape<TCoord>, pieces: readonly Piece<PieceId, TCoord>[], witness: readonly FitWitnessPlacement<TCoord>[])": "void"
   }
-  "FitLevel": "«value object»\nFitLevel<TCoord>" {
+  "FitLevel": "FitLevel<TCoord>" {
     shape: class
     "-topology": "TopologyId"
     "-figure": "BoardShape<TCoord>"
@@ -136,7 +136,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "= PlaceFitPiece<TCoord> | RemoveFitPiece | RotateFitPiece"
   }
-  "PlaceFitPiece": "«value object»\nPlaceFitPiece<TCoord>" {
+  "PlaceFitPiece": "PlaceFitPiece<TCoord>" {
     shape: class
     "-pieceId": "PieceId"
     "-rotation": "Turns"
@@ -149,7 +149,7 @@ layer_1: "Layer 1: Entities" {
     "+deliverTo(receiver: FitMoveReceiver<TCoord>)": "void"
     "+equals(other: FitMove<TCoord>, topology: { key(c: TCoord): CoordKey })": "boolean"
   }
-  "RemoveFitPiece": "«value object»\nRemoveFitPiece" {
+  "RemoveFitPiece": {
     shape: class
     "-pieceId": "PieceId"
     "+constructor(pieceId: PieceId)": ""
@@ -159,7 +159,7 @@ layer_1: "Layer 1: Entities" {
     "+deliverTo(receiver: FitMoveReceiver<TCoord>)": "void"
     "+equals(other: FitMove<unknown>)": "boolean"
   }
-  "RotateFitPiece": "«value object»\nRotateFitPiece" {
+  "RotateFitPiece": {
     shape: class
     "-pieceId": "PieceId"
     "-steps": "Turns"
@@ -183,7 +183,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+score(_before: FitSnapshot<TCoord>, _after: FitSnapshot<TCoord>)": "Score"
   }
-  "FitPlay": "«value object»\nFitPlay" {
+  "FitPlay": {
     shape: class
     "-moves": "Moves"
     "-elapsedMs": "ElapsedTime"
@@ -192,7 +192,7 @@ layer_1: "Layer 1: Entities" {
     "+equals(other: FitPlay)": "boolean"
     "+isWithin(maxMoves: Moves, maxElapsedMs: ElapsedTime)": "boolean"
   }
-  "FitStarThreshold": "«value object»\nFitStarThreshold" {
+  "FitStarThreshold": {
     shape: class
     "-maxMoves": "Moves"
     "-maxElapsedMs": "ElapsedTime"
@@ -229,7 +229,7 @@ layer_1: "Layer 1: Entities" {
     "-pieceOf(id: PieceId)": "Piece<PieceId, TCoord>"
     "+clone()": "FitState<TCoord>"
   }
-  "PieceId": "«value object»\nPieceId" {
+  "PieceId": {
     shape: class
     "-value": "string"
     "-constructor(value: string)": ""
@@ -237,7 +237,7 @@ layer_1: "Layer 1: Entities" {
     "+equals(other: PieceId)": "boolean"
     "+deliverTo(receiver: ValueReceiver<string>)": "void"
   }
-  "PieceRegister": "«value object»\nPieceRegister<TEntry>" {
+  "PieceRegister": "PieceRegister<TEntry>" {
     shape: class
     "-kept": "readonly (readonly [PieceId, TEntry])[]"
     "-constructor(kept: readonly (readonly [PieceId, TEntry])[])": ""
@@ -249,7 +249,7 @@ layer_1: "Layer 1: Entities" {
     "+entries()": "[PieceId, TEntry][]"
     "+equals(other: PieceRegister<TEntry>, sameEntry: (left: TEntry, right: TEntry) => boolean)": "boolean"
   }
-  "Placement": "«value object»\nPlacement<TCoord>" {
+  "Placement": "Placement<TCoord>" {
     shape: class
     "-rotation": "Turns"
     "-at": "TCoord"

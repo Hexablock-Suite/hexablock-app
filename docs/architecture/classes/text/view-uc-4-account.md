@@ -56,7 +56,6 @@ namespace Layer_2_Use_cases {
     +signOut() Promise#lt;void#gt;
   }
   class Session {
-    <<value object>>
     -token: string
     -userId: string
     -username?: string
@@ -92,7 +91,7 @@ namespace Layer_2_Use_cases {
     -save(request: UpdateSettingsRequest) Promise#lt;Result#lt;Settings#gt;#gt;
   }
   class UpdateSettingsRequest {
-    <<value object, interface>>
+    <<interface>>
     +language?: Language
     +muted?: boolean
   }
@@ -130,10 +129,10 @@ UpdateSettings ..|> UseCase
 | `AccountFailure` | class | error | 2 | Use cases | `src/application/ports/account-gateway.ts` | |
 | `AccountGateway` | interface | interface, port | 2 | Use cases | `src/application/ports/account-gateway.ts` | |
 | `SessionStore` | interface | interface, port | 2 | Use cases | `src/application/ports/session-store.ts` | |
-| `Session` | class | value object | 2 | Use cases | `src/application/ports/session.ts` | |
+| `Session` | class |  | 2 | Use cases | `src/application/ports/session.ts` | |
 | `SettingsStore` | interface | interface, port | 2 | Use cases | `src/application/ports/settings-store.ts` | |
 | `SoundSwitch` | interface | interface, port | 2 | Use cases | `src/application/ports/sound-switch.ts` | |
 | `LoadSettings` | class | use case | 2 | Use cases | `src/application/settings/load-settings.ts` | APP-FR-10 · APP-FR-11 |
 | `UpdateSettings` | class | use case | 2 | Use cases | `src/application/settings/update-settings.ts` | APP-FR-10 · APP-FR-11 |
-| `UpdateSettingsRequest` | interface | value object, interface | 2 | Use cases | `src/application/settings/update-settings.ts` | |
+| `UpdateSettingsRequest` | interface | interface | 2 | Use cases | `src/application/settings/update-settings.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |

@@ -164,7 +164,7 @@ namespace Layer_3_Interface_adapters {
     «Sprint 4» +onEvent(event: GameEvent) void
   }
   class GameViewModel["GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;"] {
-    <<interface, value object>>
+    <<interface>>
     +back: string
     +board: string
     +cells: readonly #40;readonly [TCoord, TCellView]#41;[]
@@ -280,7 +280,7 @@ absentCollaborators --> GamePresenter : uses · planned
 | `FitStateMapper` | class |  | 3 | Adapters | `src/adapters/fit-state-mapper.ts` | |
 | `GameEndListener` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `GamePresenter` | class |  | 3 | Adapters | `src/adapters/game-presenter.ts` | |
-| `GameViewModel` | interface | interface, value object | 3 | Adapters | `src/adapters/game-presenter.ts` | |
+| `GameViewModel` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `PauseUseCases` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `MergeStateMapper` | class |  | 3 | Adapters | `src/adapters/merge-state-mapper.ts` | |
 | `ResultPresenter` | class |  | 3 | Adapters | `src/adapters/result-presenter.ts` | |

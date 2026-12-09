@@ -46,23 +46,23 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(listLevels: UseCase<ListLevelsRequest, LevelList>)": ""
     "+execute(request: CountStarsRequest)": "Promise<Result<StarTotal>>"
   }
-  "CountStarsRequest": "«value object, interface»\nCountStarsRequest" {
+  "CountStarsRequest": "«interface»\nCountStarsRequest" {
     shape: class
     "+gameIds": "readonly GameId[]"
     "+figure": "TopologyId"
   }
-  "StarTotal": "«value object, interface»\nStarTotal" {
+  "StarTotal": "«interface»\nStarTotal" {
     shape: class
     "+stars": "Stars"
   }
-  "LevelList": "«interface, value object»\nLevelList" {
+  "LevelList": "«interface»\nLevelList" {
     shape: class
     "+levels": "LevelSummary[]"
     "+unavailable": "LevelId[]"
     "+stars": "Stars"
     "+completed": "AchievementCount"
   }
-  "LevelSummary": "«value object, interface»\nLevelSummary" {
+  "LevelSummary": "«interface»\nLevelSummary" {
     shape: class
     "+levelId": "LevelId"
     "+status": "LevelStatus"
@@ -76,7 +76,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(levels: LevelRepository, progress: ProgressRepository)": ""
     "+execute(request: ListLevelsRequest)": "Promise<Result<LevelList>>"
   }
-  "ListLevelsRequest": "«value object, interface»\nListLevelsRequest" {
+  "ListLevelsRequest": "«interface»\nListLevelsRequest" {
     shape: class
     "+gameId": "GameId"
     "+figure": "TopologyId"
@@ -99,7 +99,7 @@ layer_2: "Layer 2: Use cases" {
 }
 
 layer_1: "Layer 1: Entities" {
-  "AchievementCount": "«value object»\nAchievementCount" {
+  "AchievementCount": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -109,7 +109,7 @@ layer_1: "Layer 1: Entities" {
     "+plus(other: AchievementCount)": "AchievementCount"
     "+deliverTo(receiver: ValueReceiver<number>)": "void"
   }
-  "LevelStatus": "«value object»\nLevelStatus" {
+  "LevelStatus": {
     shape: class
     "+«static» completed": "LevelStatus"
     "+«static» open": "LevelStatus"
@@ -123,7 +123,7 @@ layer_1: "Layer 1: Entities" {
     "-«static» after(before: LevelStatus | undefined, won: boolean)": "LevelStatus"
     "+equals(other: LevelStatus)": "boolean"
   }
-  "Stars": "«value object»\nStars" {
+  "Stars": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""

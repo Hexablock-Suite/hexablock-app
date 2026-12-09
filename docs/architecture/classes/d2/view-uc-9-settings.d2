@@ -50,7 +50,7 @@ layer_2: "Layer 2: Use cases" {
     "'es'"
     "'en'"
   }
-  "Settings": "«value object»\nSettings" {
+  "Settings": {
     shape: class
     "+«static» initial": "Settings"
     "-language": "Language"
@@ -86,7 +86,7 @@ layer_2: "Layer 2: Use cases" {
     "-savedOrNothing()": "Promise<Settings | undefined>"
     "-save(request: UpdateSettingsRequest)": "Promise<Result<Settings>>"
   }
-  "UpdateSettingsRequest": "«value object, interface»\nUpdateSettingsRequest" {
+  "UpdateSettingsRequest": "«interface»\nUpdateSettingsRequest" {
     shape: class
     "+language?": "Language"
     "+muted?": "boolean"

@@ -73,8 +73,8 @@
         <desc id="rules-desc">
           Class diagram of layer 1 showing the abstract BaseGameRules, which implements the
           IGameRules strategy and holds playTurn() as a template method over abstract steps, both
-          returning a Resolution, the value object that holds whether the rules accepted the move
-          and the Outcome and no state, in private fields that a reader asks through wasAccepted(),
+          returning a Resolution, the class that holds whether the rules accepted the move and the
+          Outcome and no state, in private fields that a reader asks through wasAccepted(),
           endsTheGame(), phaseAfter() and leadsTo(), LinesRules and FitRules extending it, and
           TimedRulesDecorator, which implements IGameRules, wraps an inner IGameRules and times the
           game with a LevelTimer. IGameRules declares validMoves(), playTurn() and, since #291,
@@ -754,7 +754,7 @@
         >
           LevelTimer
         </text>
-        <!-- Class: Resolution (value object: it holds no state; private fields, queries with business names; equals() compares accepted and outcome) -->
+        <!-- Class: Resolution (it holds no state; private fields, queries with business names; equals() compares accepted and outcome) -->
         <rect
           x="32"
           y="232"
@@ -769,18 +769,7 @@
         <line x1="32" y1="320" x2="228" y2="320" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="130"
-          y="250"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="130"
-          y="268"
+          y="261"
           fill="#17212a"
           font-size="12"
           font-weight="600"

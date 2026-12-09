@@ -83,13 +83,13 @@
           TMove and FitState as TState. Each Fit move holds its own check, isValidOn(), and its own
           change, applyTo(), so FitRules asks the move and never tells the moves apart by their
           class (decision 43). Lollipops show the engine interface each variant class implements,
-          with its binding. PieceId, the cell content, and Placement, the rotation and the offset of
-          a placed piece, are value objects. PieceRegister is the value object that holds the pieces
-          and the placements of FitState and finds an entry with PieceId.equals(). FitState is a
-          part of GameEngine: its own GameStateId is its identity, it keeps the MatchId of its game,
-          and it changes in place only through its business methods. FitPlay holds the Moves and the
+          with its binding. PieceId holds the cell content, and Placement holds the rotation and the
+          offset of a placed piece. PieceRegister is the class that holds the pieces and the
+          placements of FitState and finds an entry with PieceId.equals(). FitState is a part of
+          GameEngine: its own GameStateId is its identity, it keeps the MatchId of its game, and it
+          changes in place only through its business methods. FitPlay holds the Moves and the
           ElapsedTime of one won level in private fields, and FitStarThreshold tells whether a play
-          meets its two limits: it gives them to isWithin() of the play. Both are value objects.
+          meets its two limits: it gives them to isWithin() of the play.
         </desc>
         <defs>
           <marker
@@ -534,7 +534,7 @@
         >
           READS
         </text>
-        <!-- Class: FitMove (a type alias with no kind word: a closed union of three value objects) -->
+        <!-- Class: FitMove (a type alias with no kind word: a closed union of three moves) -->
         <rect
           x="40"
           y="56"
@@ -814,7 +814,7 @@
           - clock: Clock
         </text>
 
-        <!-- Class: FitLevel (value object) -->
+        <!-- Class: FitLevel -->
         <rect
           x="696"
           y="992"
@@ -828,18 +828,7 @@
         <line x1="696" y1="1040" x2="944" y2="1040" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="820"
-          y="1010"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="820"
-          y="1028"
+          y="1021"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1209,7 +1198,7 @@
           stroke-width="1"
           marker-end="url(#fit-open)"
         />
-        <!-- Class: FitPlay (value object, decision 42, private fields) -->
+        <!-- Class: FitPlay (decision 42, private fields) -->
         <rect
           x="328"
           y="360"
@@ -1223,18 +1212,7 @@
         <line x1="328" y1="408" x2="720" y2="408" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="524"
-          y="378"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="524"
-          y="396"
+          y="389"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1266,7 +1244,7 @@
         <text x="344" y="496" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isWithin(maxMoves: Moves, maxElapsedMs: ElapsedTime): boolean
         </text>
-        <!-- Class: FitStarThreshold (value object, decision 42) -->
+        <!-- Class: FitStarThreshold (decision 42) -->
         <rect
           x="328"
           y="520"
@@ -1280,18 +1258,7 @@
         <line x1="328" y1="568" x2="720" y2="568" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="524"
-          y="538"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="524"
-          y="556"
+          y="549"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1333,7 +1300,7 @@
         <text x="344" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isMetBy(play: FitPlay): boolean
         </text>
-        <!-- Class: PieceId (value object) -->
+        <!-- Class: PieceId -->
         <rect
           x="40"
           y="1420"
@@ -1347,18 +1314,7 @@
         <line x1="40" y1="1468" x2="296" y2="1468" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="168"
-          y="1438"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="168"
-          y="1456"
+          y="1449"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1390,7 +1346,7 @@
         <text x="67" y="1556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ValueReceiver&lt;string&gt;): void
         </text>
-        <!-- Class: Placement (value object) -->
+        <!-- Class: Placement -->
         <rect
           x="336"
           y="1420"
@@ -1404,18 +1360,7 @@
         <line x1="336" y1="1468" x2="984" y2="1468" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="660"
-          y="1438"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="660"
-          y="1456"
+          y="1449"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1482,7 +1427,7 @@
         >
           + equals(other: Placement&lt;TCoord&gt;, topology: { key(c: TCoord): CoordKey }): boolean
         </text>
-        <!-- Class: PlaceFitPiece (value object, decision 43) -->
+        <!-- Class: PlaceFitPiece (decision 43) -->
         <rect
           x="40"
           y="1624"
@@ -1496,18 +1441,7 @@
         <line x1="40" y1="1672" x2="386" y2="1672" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="213"
-          y="1642"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="213"
-          y="1660"
+          y="1653"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1563,7 +1497,7 @@
           FitMoveReceiver&lt;TCoord&gt;): void
         </text>
 
-        <!-- Class: RemoveFitPiece (value object, decision 43) -->
+        <!-- Class: RemoveFitPiece (decision 43) -->
         <rect
           x="400"
           y="1624"
@@ -1577,18 +1511,7 @@
         <line x1="400" y1="1672" x2="658" y2="1672" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="529"
-          y="1642"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="529"
-          y="1660"
+          y="1653"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1689,7 +1612,7 @@
           FitMoveReceiver&lt;TCoord&gt;): void
         </text>
 
-        <!-- Class: RotateFitPiece (value object, decision 43) -->
+        <!-- Class: RotateFitPiece (decision 43) -->
         <rect
           x="662"
           y="1624"
@@ -1710,18 +1633,7 @@
         />
         <text
           x="831"
-          y="1642"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="831"
-          y="1660"
+          y="1653"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1847,7 +1759,7 @@
           FitMoveReceiver&lt;TCoord&gt;): void
         </text>
 
-        <!-- Class: PieceRegister (value object, decision 49) -->
+        <!-- Class: PieceRegister (decision 49) -->
         <rect
           x="40"
           y="758"
@@ -1861,18 +1773,7 @@
         <line x1="40" y1="806" x2="654" y2="806" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="347"
-          y="776"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="347"
-          y="794"
+          y="787"
           fill="#17212a"
           font-size="12"
           font-weight="600"

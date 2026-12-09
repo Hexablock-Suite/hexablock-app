@@ -86,7 +86,7 @@ namespace Layer_3_Interface_adapters {
     +show(model: GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;) void
   }
   class GameViewModel["GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;"] {
-    <<interface, value object>>
+    <<interface>>
     +back: string
     +board: string
     +cells: readonly #40;readonly [TCoord, TCellView]#41;[]
@@ -145,11 +145,11 @@ namespace Layer_2_Use_cases {
     -deliver(events: readonly GameEvent[]) UseCaseError[]
   }
   class ApplyMoveRequest["ApplyMoveRequest#lt;TMove#gt;"] {
-    <<value object, interface, request>>
+    <<interface, request>>
     +move: TMove
   }
   class MoveResult["MoveResult#lt;TCell, TCoord, TView = unknown#gt;"] {
-    <<value object, interface, response model, response>>
+    <<interface, response model, response>>
     +cells: [TCoord, TCell][]
     +freeSpaces: TCoord[]
     +score: Score
@@ -288,13 +288,13 @@ InMemoryGameRepository ..|> GameRepository
 | `GameScreen` | component | route, component | 4 | Infrastructure | `app/game/[gameId].tsx` | |
 | `GamePresenter` | class |  | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `GameView` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
-| `GameViewModel` | interface | interface, value object | 3 | Adapters | `src/adapters/game-presenter.ts` | |
+| `GameViewModel` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `InMemoryGameRepository` | class | repository | 3 | Adapters | `src/adapters/in-memory-game-repository.ts` | |
 | `MoveMapper` | interface | interface | 3 | Adapters | `src/adapters/move-mapper.ts` | |
 | `StateMapper` | interface | interface | 3 | Adapters | `src/adapters/state-mapper.ts` | |
 | `ApplyMove` | class | use case | 2 | Use cases | `src/application/game/apply-move.ts` | APP-FR-03 |
-| `ApplyMoveRequest` | interface | value object, interface, request | 2 | Use cases | `src/application/game/apply-move.ts` | |
-| `MoveResult` | interface | value object, interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
+| `ApplyMoveRequest` | interface | interface, request | 2 | Use cases | `src/application/game/apply-move.ts` | |
+| `MoveResult` | interface | interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
 | `ContinueOffer` | interface | interface, port | 2 | Use cases | `src/application/ports/continue-offer.ts` | |
 | `GameRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/game-repository.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |

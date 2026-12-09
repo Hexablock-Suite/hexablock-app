@@ -40,7 +40,6 @@ namespace Layer_1_Entities {
     #withGameId(deliver: #40;gameId: GameId#41; =#gt; void) void
   }
   class Outcome {
-    <<value object>>
     +playing: Outcome$
     +victory: Outcome$
     +gameOver: Outcome$
@@ -112,7 +111,6 @@ namespace Layer_1_Entities {
     +resume() GamePhase
   }
   class Resolution {
-    <<value object>>
     -accepted: boolean
     -outcome: Outcome
     -points: Score
@@ -146,7 +144,6 @@ namespace Layer_1_Entities {
     +goOnFrom(time: ElapsedTime) void
   }
   class Score {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Score
@@ -179,12 +176,12 @@ Resolution --> Outcome : outcome 1
 | `BoardState` | interface | interface | 1 | Engine | `src/domain/engine/board/board-state.ts` | |
 | `SnapshotOf` | type |  | 1 | Engine | `src/domain/engine/board/board-state.ts` | |
 | `GameEvent` | class | abstract | 1 | Engine | `src/domain/engine/events/game-events.ts` | |
-| `Outcome` | class | value object | 1 | Engine | `src/domain/engine/events/outcome.ts` | |
+| `Outcome` | class |  | 1 | Engine | `src/domain/engine/events/outcome.ts` | |
 | `IUndoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `GameEngine` | class |  | 1 | Engine | `src/domain/engine/turn/game-engine.ts` | |
 | `GamePhase` | interface | interface | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
-| `Resolution` | class | value object | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
+| `Resolution` | class |  | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
 | `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `IScoringPolicy` | interface | interface | 1 | Engine | `src/domain/engine/turn/scoring-policy.ts` | |
 | `ITimed` | interface | interface | 1 | Engine | `src/domain/engine/turn/timed.ts` | |
-| `Score` | class | value object | 1 | Engine | `src/domain/shared/score.ts` | |
+| `Score` | class |  | 1 | Engine | `src/domain/shared/score.ts` | |

@@ -14,13 +14,11 @@ namespace Layer_2_Use_cases {
     = #40;typeof FailureCode#41;[keyof typeof FailureCode]
   }
   class Result["Result#lt;T, E = UseCaseError#gt;"] {
-    <<value object>>
     = | #123; readonly ok: true; readonly value: T #125; | #123; readonly ok: false; readonly error: E #125;
     +success(value: T) Result#lt;T, E#gt;
     +failure(error: E) Result#lt;T, E#gt;
   }
   class UseCaseError {
-    <<value object>>
     +code: FailureCode
     +message: string
     +cause?: unknown
@@ -38,8 +36,8 @@ UseCaseError --> FailureCode : code 1
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `FailureCode` | type | enumeration | 2 | Use cases | `src/application/result.ts` | |
-| `Result` | type | value object | 2 | Use cases | `src/application/result.ts` | |
-| `UseCaseError` | class | value object | 2 | Use cases | `src/application/result.ts` | |
+| `Result` | type |  | 2 | Use cases | `src/application/result.ts` | |
+| `UseCaseError` | class |  | 2 | Use cases | `src/application/result.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |
 
 ## Use cases · src/application/account
@@ -48,7 +46,7 @@ UseCaseError --> FailureCode : code 1
 classDiagram
 namespace Layer_2_Use_cases {
   class KeptSession {
-    <<value object, interface>>
+    <<interface>>
     +session: Session
     +failedDeliveries?: readonly UseCaseError[]
   }
@@ -83,12 +81,12 @@ namespace Layer_2_Use_cases {
     +execute() Promise#lt;Result#lt;void#gt;#gt;
   }
   class SignInSync {
-    <<value object, interface>>
+    <<interface>>
     +syncProgress: UseCase#lt;SyncProgressRequest, void#gt;
     +gameIds: readonly GameId[]
   }
   class SignedIn {
-    <<value object, interface>>
+    <<interface>>
     +session: Session
     +sync: PendingSync
     +failedDeliveries?: readonly UseCaseError[]
@@ -138,13 +136,13 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `KeptSession` | interface | value object, interface | 2 | Use cases | `src/application/account/kept-session.ts` | |
+| `KeptSession` | interface | interface | 2 | Use cases | `src/application/account/kept-session.ts` | |
 | `LoadAccount` | class | use case | 2 | Use cases | `src/application/account/load-account.ts` | APP-FR-12 |
 | `Login` | class | use case | 2 | Use cases | `src/application/account/login.ts` | APP-FR-12 |
 | `Register` | class | use case | 2 | Use cases | `src/application/account/register.ts` | APP-FR-12 |
 | `SignOut` | class | use case | 2 | Use cases | `src/application/account/sign-out.ts` | APP-FR-12 |
-| `SignInSync` | interface | value object, interface | 2 | Use cases | `src/application/account/signed-in.ts` | |
-| `SignedIn` | interface | value object, interface | 2 | Use cases | `src/application/account/signed-in.ts` | |
+| `SignInSync` | interface | interface | 2 | Use cases | `src/application/account/signed-in.ts` | |
+| `SignedIn` | interface | interface | 2 | Use cases | `src/application/account/signed-in.ts` | |
 
 ## Use cases · src/application/achievements
 
@@ -152,7 +150,7 @@ Lines from these types to a type of another diagram:
 classDiagram
 namespace Layer_2_Use_cases {
   class Achievement {
-    <<value object, interface>>
+    <<interface>>
     +id: string
     +goal?: AchievementGoal
   }
@@ -164,17 +162,17 @@ namespace Layer_2_Use_cases {
     +execute(#123; gameId, event #125;: CountMoveEventRequest) Promise#lt;Result#lt;void#gt;#gt;
   }
   class CountMoveEventRequest {
-    <<value object, interface>>
+    <<interface>>
     +gameId: GameId
     +event: CountsForAchievements
   }
   class AchievementSummary {
-    <<value object, interface>>
+    <<interface>>
     +id: string
     +completed: boolean
   }
   class GameGoalData {
-    <<value object, interface>>
+    <<interface>>
     +gameId: GameId
     +levels: readonly LevelDefinition[]
     +progress: GameProgress | undefined
@@ -191,7 +189,6 @@ namespace Layer_2_Use_cases {
     -goalDataOf(owner: ProgressOwner, gameId: GameId, games: GameGoalData[]) Promise#lt;GameGoalData#gt;
   }
   class ListAchievementsRequest {
-    <<value object>>
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
 }
@@ -232,13 +229,13 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `Achievement` | interface | value object, interface | 2 | Use cases | `src/application/achievements/achievement.ts` | |
+| `Achievement` | interface | interface | 2 | Use cases | `src/application/achievements/achievement.ts` | |
 | `CountMoveEvent` | class | use case | 2 | Use cases | `src/application/achievements/count-move-event.ts` | |
-| `CountMoveEventRequest` | interface | value object, interface | 2 | Use cases | `src/application/achievements/count-move-event.ts` | |
-| `AchievementSummary` | interface | value object, interface | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
-| `GameGoalData` | interface | value object, interface | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
+| `CountMoveEventRequest` | interface | interface | 2 | Use cases | `src/application/achievements/count-move-event.ts` | |
+| `AchievementSummary` | interface | interface | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
+| `GameGoalData` | interface | interface | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
 | `ListAchievements` | class | use case | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
-| `ListAchievementsRequest` | type | value object | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
+| `ListAchievementsRequest` | type |  | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
 
 ## Use cases · src/application/aspects
 
@@ -250,7 +247,7 @@ namespace Layer_2_Use_cases {
     +log(entry: UseCaseLogEntry) void
   }
   class UseCaseLogEntry {
-    <<value object, interface>>
+    <<interface>>
     +useCase: string
     +outcome: 'success' | 'failure'
     +elapsedMs?: ElapsedTime
@@ -318,7 +315,7 @@ Lines from these types to a type of another diagram:
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `Logger` | interface | interface, port | 2 | Use cases | `src/application/aspects/logger.ts` | |
-| `UseCaseLogEntry` | interface | value object, interface | 2 | Use cases | `src/application/aspects/logger.ts` | |
+| `UseCaseLogEntry` | interface | interface | 2 | Use cases | `src/application/aspects/logger.ts` | |
 | `LoggingAspect` | class | aspect | 2 | Use cases | `src/application/aspects/logging-aspect.ts` | |
 | `SessionAspect` | class | aspect | 2 | Use cases | `src/application/aspects/session-aspect.ts` | |
 | `SessionNeed` | union | enumeration | 2 | Use cases | `src/application/aspects/session-aspect.ts` | |
@@ -340,7 +337,7 @@ namespace Layer_2_Use_cases {
     -deliver(events: readonly GameEvent[]) UseCaseError[]
   }
   class ApplyMoveRequest["ApplyMoveRequest#lt;TMove#gt;"] {
-    <<value object, interface, request>>
+    <<interface, request>>
     +move: TMove
   }
   class ContinueOrStartGame["ContinueOrStartGame#lt;TCell, TCoord, TView#gt;"] {
@@ -357,7 +354,6 @@ namespace Layer_2_Use_cases {
     +execute(_request: ContinueSavedGameRequest) Promise#lt;Result#lt;MoveResult#lt;TCell, TCoord, ViewOf#lt;TState#gt;#gt;#gt;#gt;
   }
   class ContinueSavedGameRequest {
-    <<value object>>
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
   class EndSavedGame {
@@ -366,11 +362,9 @@ namespace Layer_2_Use_cases {
     +execute(_request: EndSavedGameRequest) Promise#lt;Result#lt;EndedSavedGame#gt;#gt;
   }
   class EndSavedGameRequest {
-    <<value object>>
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
   class EndedSavedGame {
-    <<value object>>
     = SavedGameNotes
   }
   class EndlessGameEnd {
@@ -389,11 +383,11 @@ namespace Layer_2_Use_cases {
     +execute(request: FindSavedGameRequest) Promise#lt;Result#lt;FoundSavedGame#gt;#gt;
   }
   class FindSavedGameRequest {
-    <<value object, interface>>
+    <<interface>>
     +levelId?: LevelId
   }
   class FoundSavedGame {
-    <<value object, interface>>
+    <<interface>>
     +saved: boolean
   }
   class FinishGame {
@@ -410,11 +404,10 @@ namespace Layer_2_Use_cases {
     -nextLevel(won: LevelId | undefined) Promise#lt;#123; listed: Result#lt;LevelList#gt;; levelId?: LevelId; stars?: Stars #125; | undefined#gt;
   }
   class FinishGameRequest {
-    <<value object>>
     = Pick#lt; MoveResult#lt;unknown, unknown#gt;, 'outcome' | 'score' | 'moves' | 'levelId' | 'elapsedMs' #gt;
   }
   class FinishedGame {
-    <<value object, interface>>
+    <<interface>>
     +choice?: NextChoice
     +stars?: Stars
     +highScore?: Score
@@ -436,7 +429,7 @@ namespace Layer_2_Use_cases {
     = | #123; readonly kind: 'next-level'; readonly levelId: LevelId #125; | #123; readonly kind: 'retry' #125; | #123; readonly kind: 'new-start' #125;
   }
   class PlayedGame {
-    <<value object, interface>>
+    <<interface>>
     +gameId: GameId
     +figure: TopologyId
   }
@@ -447,11 +440,9 @@ namespace Layer_2_Use_cases {
     +execute(_request: KeepSavedGameRequest) Promise#lt;Result#lt;KeptSavedGame#gt;#gt;
   }
   class KeepSavedGameRequest {
-    <<value object>>
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
   class KeptSavedGame {
-    <<value object>>
     = SavedGameNotes
   }
   class LevelGameEnd {
@@ -463,7 +454,7 @@ namespace Layer_2_Use_cases {
     +showsRecordRibbon() boolean
   }
   class MoveResult["MoveResult#lt;TCell, TCoord, TView = unknown#gt;"] {
-    <<value object, interface, response model, response>>
+    <<interface, response model, response>>
     +cells: [TCoord, TCell][]
     +freeSpaces: TCoord[]
     +score: Score
@@ -618,28 +609,28 @@ Lines from these types to a type of another diagram:
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `ApplyMove` | class | use case | 2 | Use cases | `src/application/game/apply-move.ts` | APP-FR-03 |
-| `ApplyMoveRequest` | interface | value object, interface, request | 2 | Use cases | `src/application/game/apply-move.ts` | |
+| `ApplyMoveRequest` | interface | interface, request | 2 | Use cases | `src/application/game/apply-move.ts` | |
 | `ContinueOrStartGame` | class |  | 2 | Use cases | `src/application/game/continue-or-start-game.ts` | |
 | `ContinueSavedGame` | class |  | 2 | Use cases | `src/application/game/continue-saved-game.ts` | |
-| `ContinueSavedGameRequest` | type | value object | 2 | Use cases | `src/application/game/continue-saved-game.ts` | |
+| `ContinueSavedGameRequest` | type |  | 2 | Use cases | `src/application/game/continue-saved-game.ts` | |
 | `EndSavedGame` | class |  | 2 | Use cases | `src/application/game/end-saved-game.ts` | |
-| `EndSavedGameRequest` | type | value object | 2 | Use cases | `src/application/game/end-saved-game.ts` | |
-| `EndedSavedGame` | type | value object | 2 | Use cases | `src/application/game/end-saved-game.ts` | |
+| `EndSavedGameRequest` | type |  | 2 | Use cases | `src/application/game/end-saved-game.ts` | |
+| `EndedSavedGame` | type |  | 2 | Use cases | `src/application/game/end-saved-game.ts` | |
 | `EndlessGameEnd` | class |  | 2 | Use cases | `src/application/game/endless-game-end.ts` | |
 | `FindSavedGame` | class |  | 2 | Use cases | `src/application/game/find-saved-game.ts` | |
-| `FindSavedGameRequest` | interface | value object, interface | 2 | Use cases | `src/application/game/find-saved-game.ts` | |
-| `FoundSavedGame` | interface | value object, interface | 2 | Use cases | `src/application/game/find-saved-game.ts` | |
+| `FindSavedGameRequest` | interface | interface | 2 | Use cases | `src/application/game/find-saved-game.ts` | |
+| `FoundSavedGame` | interface | interface | 2 | Use cases | `src/application/game/find-saved-game.ts` | |
 | `FinishGame` | class | flow 2, use case | 2 | Use cases | `src/application/game/finish-game.ts` | |
-| `FinishGameRequest` | type | value object | 2 | Use cases | `src/application/game/finish-game.ts` | |
-| `FinishedGame` | interface | value object, interface | 2 | Use cases | `src/application/game/finish-game.ts` | |
+| `FinishGameRequest` | type |  | 2 | Use cases | `src/application/game/finish-game.ts` | |
+| `FinishedGame` | interface | interface | 2 | Use cases | `src/application/game/finish-game.ts` | |
 | `GameEnd` | interface | interface | 2 | Use cases | `src/application/game/finish-game.ts` | |
 | `NextChoice` | type | union | 2 | Use cases | `src/application/game/finish-game.ts` | |
-| `PlayedGame` | interface | value object, interface | 2 | Use cases | `src/application/game/finish-game.ts` | |
+| `PlayedGame` | interface | interface | 2 | Use cases | `src/application/game/finish-game.ts` | |
 | `KeepSavedGame` | class |  | 2 | Use cases | `src/application/game/keep-saved-game.ts` | |
-| `KeepSavedGameRequest` | type | value object | 2 | Use cases | `src/application/game/keep-saved-game.ts` | |
-| `KeptSavedGame` | type | value object | 2 | Use cases | `src/application/game/keep-saved-game.ts` | |
+| `KeepSavedGameRequest` | type |  | 2 | Use cases | `src/application/game/keep-saved-game.ts` | |
+| `KeptSavedGame` | type |  | 2 | Use cases | `src/application/game/keep-saved-game.ts` | |
 | `LevelGameEnd` | class |  | 2 | Use cases | `src/application/game/level-game-end.ts` | |
-| `MoveResult` | interface | value object, interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
+| `MoveResult` | interface | interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
 | `ViewOf` | type |  | 2 | Use cases | `src/application/game/move-result.ts` | |
 
 ## Use cases · src/application/game (2 of 2)
@@ -654,7 +645,6 @@ namespace Layer_2_Use_cases {
     +execute(request: StartGameRequest) Promise#lt;Result#lt;OpenedGame#lt;TCell, TCoord, TView#gt;#gt;#gt;
   }
   class OpenedGame["OpenedGame#lt;TCell, TCoord, TView#gt;"] {
-    <<value object>>
     = | #123; readonly saved: true #125; | #123; readonly saved: false; readonly started: MoveResult#lt;TCell, TCoord, TView#gt; #125;
   }
   class PauseGame["PauseGame#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
@@ -663,11 +653,10 @@ namespace Layer_2_Use_cases {
     +execute(_request: PauseGameRequest) Promise#lt;Result#lt;void#gt;#gt;
   }
   class PauseGameRequest {
-    <<value object>>
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
   class MovePreview {
-    <<value object, interface>>
+    <<interface>>
     +accepted: number | undefined
   }
   class PreviewMove["PreviewMove#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
@@ -676,7 +665,7 @@ namespace Layer_2_Use_cases {
     +execute(request: PreviewMoveRequest#lt;TMove#gt;) Promise#lt;Result#lt;MovePreview#gt;#gt;
   }
   class PreviewMoveRequest["PreviewMoveRequest#lt;TMove#gt;"] {
-    <<value object, interface>>
+    <<interface>>
     +moves: readonly TMove[]
   }
   class ReadPlayTime["ReadPlayTime#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
@@ -685,7 +674,6 @@ namespace Layer_2_Use_cases {
     +execute(_request: ReadPlayTimeRequest) Promise#lt;Result#lt;ElapsedTime | undefined#gt;#gt;
   }
   class ReadPlayTimeRequest {
-    <<value object>>
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
   class RedoMove["RedoMove#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
@@ -696,7 +684,6 @@ namespace Layer_2_Use_cases {
     +execute(_request: RedoMoveRequest) Promise#lt;Result#lt;MoveResult#lt;TCell, TCoord, ViewOf#lt;TState#gt;#gt;#gt;#gt;
   }
   class RedoMoveRequest {
-    <<value object>>
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
   class ResumeGame["ResumeGame#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
@@ -705,17 +692,16 @@ namespace Layer_2_Use_cases {
     +execute(_request: ResumeGameRequest) Promise#lt;Result#lt;void#gt;#gt;
   }
   class ResumeGameRequest {
-    <<value object>>
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
   class KeptAnswer {
-    <<value object, interface>>
+    <<interface>>
     +outcome: Outcome
     +score: Score
     +levelId?: LevelId
   }
   class SavedEnd {
-    <<value object, interface>>
+    <<interface>>
     +saved: Result#lt;SavedProgress#gt;
     +saveFailure?: UseCaseError
   }
@@ -726,7 +712,7 @@ namespace Layer_2_Use_cases {
     +saveEnded(save: #40;#41; =#gt; Promise#lt;Result#lt;SavedProgress#gt;#gt;) Promise#lt;SavedEnd#gt;
   }
   class SavedGameNotes {
-    <<value object, interface>>
+    <<interface>>
     +saveFailure?: UseCaseError
     +sync?: PendingSync
   }
@@ -766,7 +752,7 @@ namespace Layer_2_Use_cases {
     -isLocked(levels: readonly LevelDefinition[], levelId: LevelId) Promise#lt;boolean#gt;
   }
   class StartGameRequest {
-    <<value object, interface, request>>
+    <<interface, request>>
     +levelId?: LevelId
   }
   class StartNewGame["StartNewGame#lt;TCell, TCoord, TView#gt;"] {
@@ -783,7 +769,6 @@ namespace Layer_2_Use_cases {
     +execute(_request: UndoMoveRequest) Promise#lt;Result#lt;MoveResult#lt;TCell, TCoord, ViewOf#lt;TState#gt;#gt;#gt;#gt;
   }
   class UndoMoveRequest {
-    <<value object>>
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
 }
@@ -933,29 +918,29 @@ Lines from these types to a type of another diagram:
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `OpenGame` | class |  | 2 | Use cases | `src/application/game/open-game.ts` | |
-| `OpenedGame` | type | value object | 2 | Use cases | `src/application/game/open-game.ts` | |
+| `OpenedGame` | type |  | 2 | Use cases | `src/application/game/open-game.ts` | |
 | `PauseGame` | class |  | 2 | Use cases | `src/application/game/pause-game.ts` | |
-| `PauseGameRequest` | type | value object | 2 | Use cases | `src/application/game/pause-game.ts` | |
-| `MovePreview` | interface | value object, interface | 2 | Use cases | `src/application/game/preview-move.ts` | |
+| `PauseGameRequest` | type |  | 2 | Use cases | `src/application/game/pause-game.ts` | |
+| `MovePreview` | interface | interface | 2 | Use cases | `src/application/game/preview-move.ts` | |
 | `PreviewMove` | class |  | 2 | Use cases | `src/application/game/preview-move.ts` | |
-| `PreviewMoveRequest` | interface | value object, interface | 2 | Use cases | `src/application/game/preview-move.ts` | |
+| `PreviewMoveRequest` | interface | interface | 2 | Use cases | `src/application/game/preview-move.ts` | |
 | `ReadPlayTime` | class |  | 2 | Use cases | `src/application/game/read-play-time.ts` | |
-| `ReadPlayTimeRequest` | type | value object | 2 | Use cases | `src/application/game/read-play-time.ts` | |
+| `ReadPlayTimeRequest` | type |  | 2 | Use cases | `src/application/game/read-play-time.ts` | |
 | `RedoMove` | class | use case | 2 | Use cases | `src/application/game/redo-move.ts` | APP-FR-08 |
-| `RedoMoveRequest` | type | value object | 2 | Use cases | `src/application/game/redo-move.ts` | |
+| `RedoMoveRequest` | type |  | 2 | Use cases | `src/application/game/redo-move.ts` | |
 | `ResumeGame` | class |  | 2 | Use cases | `src/application/game/resume-game.ts` | |
-| `ResumeGameRequest` | type | value object | 2 | Use cases | `src/application/game/resume-game.ts` | |
-| `KeptAnswer` | interface | value object, interface | 2 | Use cases | `src/application/game/saved-game-keeper.ts` | |
-| `SavedEnd` | interface | value object, interface | 2 | Use cases | `src/application/game/saved-game-keeper.ts` | |
+| `ResumeGameRequest` | type |  | 2 | Use cases | `src/application/game/resume-game.ts` | |
+| `KeptAnswer` | interface | interface | 2 | Use cases | `src/application/game/saved-game-keeper.ts` | |
+| `SavedEnd` | interface | interface | 2 | Use cases | `src/application/game/saved-game-keeper.ts` | |
 | `SavedGameKeeper` | interface | interface | 2 | Use cases | `src/application/game/saved-game-keeper.ts` | |
-| `SavedGameNotes` | interface | value object, interface | 2 | Use cases | `src/application/game/saved-game-keeper.ts` | |
+| `SavedGameNotes` | interface | interface | 2 | Use cases | `src/application/game/saved-game-keeper.ts` | |
 | `SavedGameScore` | class |  | 2 | Use cases | `src/application/game/saved-game-score.ts` | |
 | `SavedLevelGame` | class |  | 2 | Use cases | `src/application/game/saved-level-game.ts` | |
 | `StartGame` | class | use case | 2 | Use cases | `src/application/game/start-game.ts` | APP-FR-01 · APP-FR-03 |
-| `StartGameRequest` | interface | value object, interface, request | 2 | Use cases | `src/application/game/start-game.ts` | |
+| `StartGameRequest` | interface | interface, request | 2 | Use cases | `src/application/game/start-game.ts` | |
 | `StartNewGame` | class |  | 2 | Use cases | `src/application/game/start-new-game.ts` | |
 | `UndoMove` | class | use case | 2 | Use cases | `src/application/game/undo-move.ts` | APP-FR-08 |
-| `UndoMoveRequest` | type | value object | 2 | Use cases | `src/application/game/undo-move.ts` | |
+| `UndoMoveRequest` | type |  | 2 | Use cases | `src/application/game/undo-move.ts` | |
 
 ## Use cases · src/application/leaderboard
 
@@ -970,7 +955,7 @@ namespace Layer_2_Use_cases {
     +execute(request: GlobalLeaderboardRequest) Promise#lt;Result#lt;Leaderboard#gt;#gt;
   }
   class GlobalLeaderboardRequest {
-    <<value object, interface>>
+    <<interface>>
     +gameId: GameId
   }
   class GetLevelLeaderboard {
@@ -981,7 +966,7 @@ namespace Layer_2_Use_cases {
     +execute(request: LevelLeaderboardRequest) Promise#lt;Result#lt;Leaderboard#gt;#gt;
   }
   class LevelLeaderboardRequest {
-    <<value object, interface>>
+    <<interface>>
     +gameId: GameId
     +levelId: LevelId
   }
@@ -1009,9 +994,9 @@ Lines from these types to a type of another diagram:
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `GetGlobalLeaderboard` | class | use case | 2 | Use cases | `src/application/leaderboard/get-global-leaderboard.ts` | APP-FR-14 · S3-03 |
-| `GlobalLeaderboardRequest` | interface | value object, interface | 2 | Use cases | `src/application/leaderboard/get-global-leaderboard.ts` | |
+| `GlobalLeaderboardRequest` | interface | interface | 2 | Use cases | `src/application/leaderboard/get-global-leaderboard.ts` | |
 | `GetLevelLeaderboard` | class | use case | 2 | Use cases | `src/application/leaderboard/get-level-leaderboard.ts` | APP-FR-14 · DS-4 |
-| `LevelLeaderboardRequest` | interface | value object, interface | 2 | Use cases | `src/application/leaderboard/get-level-leaderboard.ts` | |
+| `LevelLeaderboardRequest` | interface | interface | 2 | Use cases | `src/application/leaderboard/get-level-leaderboard.ts` | |
 
 ## Use cases · src/application/levels
 
@@ -1025,23 +1010,23 @@ namespace Layer_2_Use_cases {
     +execute(request: CountStarsRequest) Promise#lt;Result#lt;StarTotal#gt;#gt;
   }
   class CountStarsRequest {
-    <<value object, interface>>
+    <<interface>>
     +gameIds: readonly GameId[]
     +figure: TopologyId
   }
   class StarTotal {
-    <<value object, interface>>
+    <<interface>>
     +stars: Stars
   }
   class LevelList {
-    <<interface, value object>>
+    <<interface>>
     +levels: LevelSummary[]
     +unavailable: LevelId[]
     +stars: Stars
     +completed: AchievementCount
   }
   class LevelSummary {
-    <<value object, interface>>
+    <<interface>>
     +levelId: LevelId
     +status: LevelStatus
     +stars?: Stars
@@ -1055,7 +1040,7 @@ namespace Layer_2_Use_cases {
     +execute(request: ListLevelsRequest) Promise#lt;Result#lt;LevelList#gt;#gt;
   }
   class ListLevelsRequest {
-    <<value object, interface>>
+    <<interface>>
     +gameId: GameId
     +figure: TopologyId
   }
@@ -1101,12 +1086,12 @@ Lines from these types to a type of another diagram:
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `CountStars` | class | use case | 2 | Use cases | `src/application/levels/count-stars.ts` | APP-FR-09 · STA-08 |
-| `CountStarsRequest` | interface | value object, interface | 2 | Use cases | `src/application/levels/count-stars.ts` | |
-| `StarTotal` | interface | value object, interface | 2 | Use cases | `src/application/levels/count-stars.ts` | |
-| `LevelList` | interface | interface, value object | 2 | Use cases | `src/application/levels/level-summary.ts` | |
-| `LevelSummary` | interface | value object, interface | 2 | Use cases | `src/application/levels/level-summary.ts` | |
+| `CountStarsRequest` | interface | interface | 2 | Use cases | `src/application/levels/count-stars.ts` | |
+| `StarTotal` | interface | interface | 2 | Use cases | `src/application/levels/count-stars.ts` | |
+| `LevelList` | interface | interface | 2 | Use cases | `src/application/levels/level-summary.ts` | |
+| `LevelSummary` | interface | interface | 2 | Use cases | `src/application/levels/level-summary.ts` | |
 | `ListLevels` | class | use case | 2 | Use cases | `src/application/levels/list-levels.ts` | APP-FR-02 · STA-07 |
-| `ListLevelsRequest` | interface | value object, interface | 2 | Use cases | `src/application/levels/list-levels.ts` | |
+| `ListLevelsRequest` | interface | interface | 2 | Use cases | `src/application/levels/list-levels.ts` | |
 
 ## Use cases · src/application/ports (1 of 2)
 
@@ -1145,7 +1130,7 @@ namespace Layer_2_Use_cases {
     +isDueIn(photo: TSnapshot) boolean
   }
   class Credentials {
-    <<value object, interface>>
+    <<interface>>
     +username: string
     +password: string
   }
@@ -1167,7 +1152,7 @@ namespace Layer_2_Use_cases {
     +playedCopyOf(levelId: LevelId | undefined) PlayedCopy | undefined
   }
   class PlayedCopy {
-    <<value object, interface>>
+    <<interface>>
     +level?: LevelDefinition
     +progressModel: IProgressModel
   }
@@ -1186,7 +1171,7 @@ namespace Layer_2_Use_cases {
     +levelBoard(session: Session, gameId: GameId, levelId: LevelId) Promise#lt;Leaderboard#gt;
   }
   class Leaderboard {
-    <<value object, interface>>
+    <<interface>>
     +rows: readonly LeaderboardRow[]
   }
   class LeaderboardRecord {
@@ -1194,7 +1179,7 @@ namespace Layer_2_Use_cases {
     = | #123; readonly kind: 'score'; readonly score: Score #125; | #123; readonly kind: 'standing'; readonly stars: Stars; readonly levelsCompleted: number; readonly moves: Moves; readonly elapsed: ElapsedTime; #125; | #123; readonly kind: 'level'; readonly stars: Stars; readonly moves: Moves; readonly elapsed: ElapsedTime; #125;
   }
   class LeaderboardRow {
-    <<value object, interface>>
+    <<interface>>
     +rank: number
     +username: string
     +record: LeaderboardRecord
@@ -1218,7 +1203,6 @@ namespace Layer_2_Use_cases {
     = | typeof FailureCode.sessionExpired | typeof FailureCode.backendUnreachable
   }
   class ProgressOwner {
-    <<value object>>
     +anonymous: ProgressOwner$
     -userId: string | undefined
     -constructor(userId: string | undefined)
@@ -1283,23 +1267,23 @@ Lines from these types to a type of another diagram:
 | `AnonymousCounters` | interface | interface, port | 2 | Use cases | `src/application/ports/anonymous-counters.ts` | |
 | `AnonymousProgress` | interface | interface, port | 2 | Use cases | `src/application/ports/anonymous-progress.ts` | |
 | `ContinueOffer` | interface | interface, port | 2 | Use cases | `src/application/ports/continue-offer.ts` | |
-| `Credentials` | interface | value object, interface | 2 | Use cases | `src/application/ports/credentials.ts` | |
+| `Credentials` | interface | interface | 2 | Use cases | `src/application/ports/credentials.ts` | |
 | `GameEventPublisher` | interface | interface, port | 2 | Use cases | `src/application/ports/game-event-publisher.ts` | |
 | `GameFactories` | interface | interface, port | 2 | Use cases | `src/application/ports/game-factories.ts` | |
 | `GameRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/game-repository.ts` | |
 | `PlayedCopies` | interface | interface, port | 2 | Use cases | `src/application/ports/game-repository.ts` | |
-| `PlayedCopy` | interface | value object, interface | 2 | Use cases | `src/application/ports/game-repository.ts` | |
+| `PlayedCopy` | interface | interface | 2 | Use cases | `src/application/ports/game-repository.ts` | |
 | `LeaderboardFailure` | class | error | 2 | Use cases | `src/application/ports/leaderboard-gateway.ts` | |
 | `LeaderboardFailureCode` | type | enumeration | 2 | Use cases | `src/application/ports/leaderboard-gateway.ts` | |
 | `LeaderboardGateway` | interface | interface, port | 2 | Use cases | `src/application/ports/leaderboard-gateway.ts` | |
-| `Leaderboard` | interface | value object, interface | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
+| `Leaderboard` | interface | interface | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
 | `LeaderboardRecord` | type | union | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
-| `LeaderboardRow` | interface | value object, interface | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
+| `LeaderboardRow` | interface | interface | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
 | `LevelRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/level-repository.ts` | |
 | `ProgressGateway` | interface | interface, port | 2 | Use cases | `src/application/ports/progress-gateway.ts` | |
 | `SyncFailure` | class | error | 2 | Use cases | `src/application/ports/progress-gateway.ts` | |
 | `SyncFailureCode` | type | enumeration | 2 | Use cases | `src/application/ports/progress-gateway.ts` | |
-| `ProgressOwner` | class | value object | 2 | Use cases | `src/application/ports/progress-owner.ts` | |
+| `ProgressOwner` | class |  | 2 | Use cases | `src/application/ports/progress-owner.ts` | |
 
 ## Use cases · src/application/ports (2 of 2)
 
@@ -1330,7 +1314,7 @@ namespace Layer_2_Use_cases {
     = #40;#41; =#gt; SavedPlay#lt;TMove#gt;
   }
   class RecordedLevel {
-    <<value object, interface>>
+    <<interface>>
     +levelId?: LevelId
   }
   class SavedGame {
@@ -1346,7 +1330,7 @@ namespace Layer_2_Use_cases {
     +copy(from: ProgressOwner, to: ProgressOwner) Promise#lt;void#gt;
   }
   class SavedPlay["SavedPlay#lt;TMove#gt;"] {
-    <<value object, interface>>
+    <<interface>>
     +draw: RandomDraw
     +actions: readonly PlayedAction#lt;TMove#gt;[]
     +score: Score
@@ -1356,7 +1340,7 @@ namespace Layer_2_Use_cases {
     +elapsedTime?: ElapsedTime
   }
   class StoredRecord {
-    <<value object, interface>>
+    <<interface>>
     +pendingScore?: Score
     +level?: RecordedLevel
   }
@@ -1369,7 +1353,6 @@ namespace Layer_2_Use_cases {
     +signOut() Promise#lt;void#gt;
   }
   class Session {
-    <<value object>>
     -token: string
     -userId: string
     -username?: string
@@ -1393,7 +1376,6 @@ namespace Layer_2_Use_cases {
     'en'
   }
   class Settings {
-    <<value object>>
     +initial: Settings$
     -language: Language
     -muted: boolean
@@ -1457,17 +1439,17 @@ Lines from these types to a type of another diagram:
 | `DeviceSavedGames` | interface | interface | 2 | Use cases | `src/application/ports/saved-game.ts` | |
 | `PendingScores` | interface | interface, port | 2 | Use cases | `src/application/ports/saved-game.ts` | |
 | `ReadRecord` | type | function type | 2 | Use cases | `src/application/ports/saved-game.ts` | |
-| `RecordedLevel` | interface | value object, interface | 2 | Use cases | `src/application/ports/saved-game.ts` | |
+| `RecordedLevel` | interface | interface | 2 | Use cases | `src/application/ports/saved-game.ts` | |
 | `SavedGame` | interface | interface, port | 2 | Use cases | `src/application/ports/saved-game.ts` | |
 | `SavedGameTurn` | interface | interface | 2 | Use cases | `src/application/ports/saved-game.ts` | |
-| `SavedPlay` | interface | value object, interface | 2 | Use cases | `src/application/ports/saved-game.ts` | |
-| `StoredRecord` | interface | value object, interface | 2 | Use cases | `src/application/ports/saved-game.ts` | |
+| `SavedPlay` | interface | interface | 2 | Use cases | `src/application/ports/saved-game.ts` | |
+| `StoredRecord` | interface | interface | 2 | Use cases | `src/application/ports/saved-game.ts` | |
 | `SessionStore` | interface | interface, port | 2 | Use cases | `src/application/ports/session-store.ts` | |
-| `Session` | class | value object | 2 | Use cases | `src/application/ports/session.ts` | |
+| `Session` | class |  | 2 | Use cases | `src/application/ports/session.ts` | |
 | `SessionReceiver` | interface | interface | 2 | Use cases | `src/application/ports/session.ts` | |
 | `SettingsStore` | interface | interface, port | 2 | Use cases | `src/application/ports/settings-store.ts` | |
 | `Language` | union | enumeration | 2 | Use cases | `src/application/ports/settings.ts` | |
-| `Settings` | class | value object | 2 | Use cases | `src/application/ports/settings.ts` | |
+| `Settings` | class |  | 2 | Use cases | `src/application/ports/settings.ts` | |
 | `SettingsReceiver` | interface | interface | 2 | Use cases | `src/application/ports/settings.ts` | |
 | `SoundSwitch` | interface | interface, port | 2 | Use cases | `src/application/ports/sound-switch.ts` | |
 
@@ -1500,18 +1482,18 @@ namespace Layer_2_Use_cases {
     -pendingOf(owner: ProgressOwner, gameId: GameId) Promise#lt;readonly Score[]#gt;
   }
   class LoadProgressRequest {
-    <<value object, interface>>
+    <<interface>>
     +gameId: GameId
   }
   class PendingSync {
     = #40;#41; =#gt; Promise#lt;Result#lt;void#gt;#gt;
   }
   class ProgressSummary {
-    <<interface, value object>>
+    <<interface>>
     +highScore?: Score
   }
   class OwnedResult {
-    <<value object, interface>>
+    <<interface>>
     +owner: ProgressOwner
     +result: GameResult
   }
@@ -1532,7 +1514,7 @@ namespace Layer_2_Use_cases {
     -playedModelOf(result: GameResult) IProgressModel
   }
   class SavedProgress {
-    <<value object, interface>>
+    <<interface>>
     +newRecord: boolean
   }
   class SyncProgress {
@@ -1546,7 +1528,7 @@ namespace Layer_2_Use_cases {
     -failureOf(thrown: unknown) Result#lt;void#gt;
   }
   class SyncProgressRequest {
-    <<value object, interface>>
+    <<interface>>
     +gameId: GameId
   }
 }
@@ -1616,15 +1598,15 @@ Lines from these types to a type of another diagram:
 |---|---|---|---|---|---|---|
 | `AnonymousAdoption` | class |  | 2 | Use cases | `src/application/progress/anonymous-adoption.ts` | |
 | `LoadProgress` | class | use case | 2 | Use cases | `src/application/progress/load-progress.ts` | APP-FR-04 · SAV-06 |
-| `LoadProgressRequest` | interface | value object, interface | 2 | Use cases | `src/application/progress/load-progress.ts` | |
+| `LoadProgressRequest` | interface | interface | 2 | Use cases | `src/application/progress/load-progress.ts` | |
 | `PendingSync` | type |  | 2 | Use cases | `src/application/progress/pending-sync.ts` | |
-| `ProgressSummary` | interface | interface, value object | 2 | Use cases | `src/application/progress/progress-summary.ts` | |
-| `OwnedResult` | interface | value object, interface | 2 | Use cases | `src/application/progress/save-progress.ts` | |
+| `ProgressSummary` | interface | interface | 2 | Use cases | `src/application/progress/progress-summary.ts` | |
+| `OwnedResult` | interface | interface | 2 | Use cases | `src/application/progress/save-progress.ts` | |
 | `SaveOwnedProgress` | class |  | 2 | Use cases | `src/application/progress/save-progress.ts` | |
 | `SaveProgress` | class | use case | 2 | Use cases | `src/application/progress/save-progress.ts` | APP-FR-09 |
-| `SavedProgress` | interface | value object, interface | 2 | Use cases | `src/application/progress/save-progress.ts` | |
+| `SavedProgress` | interface | interface | 2 | Use cases | `src/application/progress/save-progress.ts` | |
 | `SyncProgress` | class | use case | 2 | Use cases | `src/application/progress/sync-progress.ts` | APP-FR-13 · D27 |
-| `SyncProgressRequest` | interface | value object, interface | 2 | Use cases | `src/application/progress/sync-progress.ts` | |
+| `SyncProgressRequest` | interface | interface | 2 | Use cases | `src/application/progress/sync-progress.ts` | |
 
 ## Use cases · src/application/settings
 
@@ -1649,7 +1631,7 @@ namespace Layer_2_Use_cases {
     -save(request: UpdateSettingsRequest) Promise#lt;Result#lt;Settings#gt;#gt;
   }
   class UpdateSettingsRequest {
-    <<value object, interface>>
+    <<interface>>
     +language?: Language
     +muted?: boolean
   }
@@ -1677,4 +1659,4 @@ Lines from these types to a type of another diagram:
 |---|---|---|---|---|---|---|
 | `LoadSettings` | class | use case | 2 | Use cases | `src/application/settings/load-settings.ts` | APP-FR-10 · APP-FR-11 |
 | `UpdateSettings` | class | use case | 2 | Use cases | `src/application/settings/update-settings.ts` | APP-FR-10 · APP-FR-11 |
-| `UpdateSettingsRequest` | interface | value object, interface | 2 | Use cases | `src/application/settings/update-settings.ts` | |
+| `UpdateSettingsRequest` | interface | interface | 2 | Use cases | `src/application/settings/update-settings.ts` | |

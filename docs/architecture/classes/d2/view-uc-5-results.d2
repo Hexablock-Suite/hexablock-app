@@ -63,7 +63,7 @@ layer_2: "Layer 2: Use cases" {
     "-save(request: FinishGameRequest, victory: boolean)": "Promise<SavedEnd | undefined>"
     "-nextLevel(won: LevelId | undefined)": "Promise<{ listed: Result<LevelList>; levelId?: LevelId; stars?: Stars } | undefined>"
   }
-  "FinishedGame": "«value object, interface»\nFinishedGame" {
+  "FinishedGame": "«interface»\nFinishedGame" {
     shape: class
     "+choice?": "NextChoice"
     "+stars?": "Stars"
@@ -74,7 +74,7 @@ layer_2: "Layer 2: Use cases" {
     "+saveFailure?": "UseCaseError"
     "+sync?": "PendingSync"
   }
-  "MoveResult": "«value object, interface, response model, response»\nMoveResult<TCell, TCoord, TView = unknown>" {
+  "MoveResult": "«interface, response model, response»\nMoveResult<TCell, TCoord, TView = unknown>" {
     shape: class
     "+cells": "[TCoord, TCell][]"
     "+freeSpaces": "TCoord[]"
@@ -98,13 +98,13 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "= (typeof FailureCode)[keyof typeof FailureCode]"
   }
-  "Result": "«value object»\nResult<T, E = UseCaseError>" {
+  "Result": "Result<T, E = UseCaseError>" {
     shape: class
     "= | { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E }"
     "+success(value: T)": "Result<T, E>"
     "+failure(error: E)": "Result<T, E>"
   }
-  "UseCaseError": "«value object»\nUseCaseError" {
+  "UseCaseError": {
     shape: class
     "+code": "FailureCode"
     "+message": "string"

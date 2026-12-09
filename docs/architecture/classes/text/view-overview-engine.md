@@ -12,9 +12,7 @@ namespace Layer_1_Entities {
   class BoardBuilder["BoardBuilder#lt;TCoord#gt;"] {
     <<factory>>
   }
-  class BoardId {
-    <<value object>>
-  }
+  class BoardId
   class BoardSnapshot["BoardSnapshot#lt;TCell, TCoord, TAxis extends GridAxis = GridAxis#gt;"] {
     <<abstract>>
   }
@@ -26,25 +24,17 @@ namespace Layer_1_Entities {
   class ReadonlyBoard["ReadonlyBoard#lt;TCell, TCoord, TAxis extends GridAxis = GridAxis#gt;"] {
     <<interface>>
   }
-  class GameStateId {
-    <<value object>>
-  }
-  class Piece["Piece#lt;TCell, TCoord#gt;"] {
-    <<value object>>
-  }
+  class GameStateId
+  class Piece["Piece#lt;TCell, TCoord#gt;"]
   class Cloneable["Cloneable#lt;T#gt;"] {
     <<interface>>
   }
-  class Color {
-    <<value object>>
-  }
+  class Color
   class GameEnded
   class GameEvent {
     <<abstract>>
   }
-  class Outcome {
-    <<value object>>
-  }
+  class Outcome
   class GameFactory["GameFactory#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
     <<factory>>
   }
@@ -54,12 +44,8 @@ namespace Layer_1_Entities {
   class IVariantFactory["IVariantFactory#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;, TPiece = Piece#lt;TCell, TCoord#gt;#gt;"] {
     <<interface, factory>>
   }
-  class BoardShape["BoardShape#lt;TCoord#gt;"] {
-    <<value object>>
-  }
-  class CoordKey {
-    <<value object>>
-  }
+  class BoardShape["BoardShape#lt;TCoord#gt;"]
+  class CoordKey
   class GeometryFactory["GeometryFactory#lt;TCoord#gt;"] {
     <<interface, factory>>
   }
@@ -69,16 +55,10 @@ namespace Layer_1_Entities {
   class HexGeometry {
     <<factory>>
   }
-  class HexCoord {
-    <<value object>>
-  }
+  class HexCoord
   class HexTopology
-  class Radius {
-    <<value object>>
-  }
-  class RegionSize {
-    <<value object>>
-  }
+  class Radius
+  class RegionSize
   class CellNode["CellNode#lt;TCoord#gt;"]
   class ShapeGroup["ShapeGroup#lt;TCoord#gt;"]
   class ShapeNode["ShapeNode#lt;TCoord#gt;"] {
@@ -87,13 +67,9 @@ namespace Layer_1_Entities {
   class SquareGeometry {
     <<factory>>
   }
-  class SquareCoord {
-    <<value object>>
-  }
+  class SquareCoord
   class SquareTopology
-  class Turns {
-    <<value object>>
-  }
+  class Turns
   class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"]
   class MoveHistory["MoveHistory#lt;TMove, TMemento#gt;"]
   class RedoableHistory["RedoableHistory#lt;TMove, TMemento#gt;"]
@@ -103,19 +79,13 @@ namespace Layer_1_Entities {
   class IUndoable["IUndoable#lt;TMove, TMemento#gt;"] {
     <<interface>>
   }
-  class MatchId {
-    <<value object>>
-  }
+  class MatchId
   class Mulberry32Random
-  class FixedListPieceSource["FixedListPieceSource#lt;TPiece#gt;"] {
-    <<value object>>
-  }
+  class FixedListPieceSource["FixedListPieceSource#lt;TPiece#gt;"]
   class IPieceSource["IPieceSource#lt;TPiece#gt;"] {
     <<interface>>
   }
-  class SeededPieceSource["SeededPieceSource#lt;TPiece#gt;"] {
-    <<value object>>
-  }
+  class SeededPieceSource["SeededPieceSource#lt;TPiece#gt;"]
   class IRandomSeeded {
     <<interface>>
   }
@@ -143,9 +113,7 @@ namespace Layer_1_Entities {
   }
   class ResolvingPhase
   class VictoryPhase
-  class LevelTimerId {
-    <<value object>>
-  }
+  class LevelTimerId
   class LevelTimer
   class ActionReceiver["ActionReceiver#lt;TMove#gt;"] {
     <<interface>>
@@ -159,9 +127,7 @@ namespace Layer_1_Entities {
   class PlayedMove["PlayedMove#lt;TMove#gt;"]
   class PlayedRedo["PlayedRedo#lt;TMove#gt;"]
   class PlayedUndo["PlayedUndo#lt;TMove#gt;"]
-  class Resolution {
-    <<value object>>
-  }
+  class Resolution
   class BaseGameRules["BaseGameRules#lt;TMove, TState#gt;"] {
     <<abstract>>
   }
@@ -183,9 +149,7 @@ namespace Layer_1_Entities {
   class ILevelBuilder["ILevelBuilder#lt;TLevel#gt;"] {
     <<interface>>
   }
-  class LevelDefinition {
-    <<value object>>
-  }
+  class LevelDefinition
   class IStarsByMoves {
     <<interface>>
   }
@@ -199,21 +163,15 @@ namespace Layer_1_Entities {
   class ILevelSection {
     <<interface>>
   }
-  class GameResult {
-    <<value object>>
-  }
+  class GameResult
   class IProgressModel {
     <<interface>>
   }
-  class ProgressRecord {
-    <<value object>>
-  }
+  class ProgressRecord
   class IStarThreshold["IStarThreshold#lt;TPlay#gt;"] {
     <<interface>>
   }
-  class GameId {
-    <<value object>>
-  }
+  class GameId
 }
 EndedPhase --|> RefusingPhase
 GameEngine --> GameEvent : recorded 0..*
@@ -236,48 +194,48 @@ VictoryPhase --|> EndedPhase
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `BoardBuilder` | class | factory | 1 | Engine | `src/domain/engine/board/board-builder.ts` | |
-| `BoardId` | class | value object | 1 | Engine | `src/domain/engine/board/board-id.ts` | |
+| `BoardId` | class |  | 1 | Engine | `src/domain/engine/board/board-id.ts` | |
 | `BoardSnapshot` | class | abstract | 1 | Engine | `src/domain/engine/board/board-state.ts` | |
 | `BoardState` | interface | interface | 1 | Engine | `src/domain/engine/board/board-state.ts` | |
 | `Board` | class |  | 1 | Engine | `src/domain/engine/board/board.ts` | |
 | `BoardSpace` | class |  | 1 | Engine | `src/domain/engine/board/board.ts` | |
 | `ReadonlyBoard` | interface | interface | 1 | Engine | `src/domain/engine/board/board.ts` | |
-| `GameStateId` | class | value object | 1 | Engine | `src/domain/engine/board/game-state-id.ts` | |
-| `Piece` | class | value object | 1 | Engine | `src/domain/engine/board/piece.ts` | |
+| `GameStateId` | class |  | 1 | Engine | `src/domain/engine/board/game-state-id.ts` | |
+| `Piece` | class |  | 1 | Engine | `src/domain/engine/board/piece.ts` | |
 | `Cloneable` | interface | interface | 1 | Engine | `src/domain/engine/cloneable.ts` | |
-| `Color` | class | value object | 1 | Engine | `src/domain/engine/color.ts` | |
+| `Color` | class |  | 1 | Engine | `src/domain/engine/color.ts` | |
 | `GameEnded` | class |  | 1 | Engine | `src/domain/engine/events/game-events.ts` | |
 | `GameEvent` | class | abstract | 1 | Engine | `src/domain/engine/events/game-events.ts` | |
-| `Outcome` | class | value object | 1 | Engine | `src/domain/engine/events/outcome.ts` | |
+| `Outcome` | class |  | 1 | Engine | `src/domain/engine/events/outcome.ts` | |
 | `GameFactory` | class | factory | 1 | Engine | `src/domain/engine/factory/game-factory.ts` | |
 | `MatchIdGenerator` | interface | interface | 1 | Engine | `src/domain/engine/factory/match-id-generator.ts` | |
 | `IVariantFactory` | interface | interface, factory | 1 | Engine | `src/domain/engine/factory/variant-factory.ts` | |
-| `BoardShape` | class | value object | 1 | Engine | `src/domain/engine/geometry/board-shape.ts` | |
-| `CoordKey` | class | value object | 1 | Engine | `src/domain/engine/geometry/coord-key.ts` | |
+| `BoardShape` | class |  | 1 | Engine | `src/domain/engine/geometry/board-shape.ts` | |
+| `CoordKey` | class |  | 1 | Engine | `src/domain/engine/geometry/coord-key.ts` | |
 | `GeometryFactory` | interface | interface, factory | 1 | Engine | `src/domain/engine/geometry/geometry-factory.ts` | |
 | `GridTopology` | interface | interface | 1 | Engine | `src/domain/engine/geometry/grid-topology.ts` | |
 | `HexGeometry` | class | factory | 1 | Engine | `src/domain/engine/geometry/hex-geometry.ts` | |
-| `HexCoord` | class | value object | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
+| `HexCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
 | `HexTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
-| `Radius` | class | value object | 1 | Engine | `src/domain/engine/geometry/radius.ts` | |
-| `RegionSize` | class | value object | 1 | Engine | `src/domain/engine/geometry/region-size.ts` | |
+| `Radius` | class |  | 1 | Engine | `src/domain/engine/geometry/radius.ts` | |
+| `RegionSize` | class |  | 1 | Engine | `src/domain/engine/geometry/region-size.ts` | |
 | `CellNode` | class |  | 1 | Engine | `src/domain/engine/geometry/shape-node.ts` | |
 | `ShapeGroup` | class |  | 1 | Engine | `src/domain/engine/geometry/shape-node.ts` | |
 | `ShapeNode` | interface | interface | 1 | Engine | `src/domain/engine/geometry/shape-node.ts` | |
 | `SquareGeometry` | class | factory | 1 | Engine | `src/domain/engine/geometry/square-geometry.ts` | |
-| `SquareCoord` | class | value object | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
+| `SquareCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `SquareTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
-| `Turns` | class | value object | 1 | Engine | `src/domain/engine/geometry/turns.ts` | |
+| `Turns` | class |  | 1 | Engine | `src/domain/engine/geometry/turns.ts` | |
 | `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/history/move-command.ts` | |
 | `MoveHistory` | class |  | 1 | Engine | `src/domain/engine/history/move-history.ts` | |
 | `RedoableHistory` | class |  | 1 | Engine | `src/domain/engine/history/redoable-history.ts` | |
 | `IRedoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `IUndoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
-| `MatchId` | class | value object | 1 | Engine | `src/domain/engine/match-id.ts` | |
+| `MatchId` | class |  | 1 | Engine | `src/domain/engine/match-id.ts` | |
 | `Mulberry32Random` | class |  | 1 | Engine | `src/domain/engine/random/mulberry32-random.ts` | |
-| `FixedListPieceSource` | class | value object | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
+| `FixedListPieceSource` | class |  | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
 | `IPieceSource` | interface | interface | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
-| `SeededPieceSource` | class | value object | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
+| `SeededPieceSource` | class |  | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
 | `IRandomSeeded` | interface | interface | 1 | Engine | `src/domain/engine/random/random-seeded.ts` | |
 | `RandomSource` | interface | interface | 1 | Engine | `src/domain/engine/random/random-source.ts` | |
 | `Clock` | interface | interface | 1 | Engine | `src/domain/engine/turn/clock.ts` | |
@@ -291,7 +249,7 @@ VictoryPhase --|> EndedPhase
 | `RefusingPhase` | class | abstract | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
 | `ResolvingPhase` | class |  | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
 | `VictoryPhase` | class |  | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
-| `LevelTimerId` | class | value object | 1 | Engine | `src/domain/engine/turn/level-timer-id.ts` | |
+| `LevelTimerId` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer-id.ts` | |
 | `LevelTimer` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer.ts` | |
 | `ActionReceiver` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `Playable` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
@@ -299,7 +257,7 @@ VictoryPhase --|> EndedPhase
 | `PlayedMove` | class |  | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `PlayedRedo` | class |  | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `PlayedUndo` | class |  | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
-| `Resolution` | class | value object | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
+| `Resolution` | class |  | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
 | `BaseGameRules` | class | abstract | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `ScoringDecorator` | class | abstract, engine | 1 | Engine | `src/domain/engine/turn/scoring-decorator.ts` | |
@@ -309,14 +267,14 @@ VictoryPhase --|> EndedPhase
 | `GameProgress` | class |  | 1 | Engine | `src/domain/progress/game-progress.ts` | |
 | `HighScoreProgress` | class |  | 1 | Engine | `src/domain/progress/high-score-progress.ts` | |
 | `ILevelBuilder` | interface | interface | 1 | Engine | `src/domain/progress/level-builder.ts` | |
-| `LevelDefinition` | class | value object | 1 | Engine | `src/domain/progress/level-definition.ts` | |
+| `LevelDefinition` | class |  | 1 | Engine | `src/domain/progress/level-definition.ts` | |
 | `IStarsByMoves` | interface | interface | 1 | Engine | `src/domain/progress/level-progress.ts` | |
 | `IStarsByMovesAndTime` | interface | interface | 1 | Engine | `src/domain/progress/level-progress.ts` | |
 | `LevelProgress` | class |  | 1 | Engine | `src/domain/progress/level-progress.ts` | |
 | `ILevelReader` | interface | interface | 1 | Engine | `src/domain/progress/level-section.ts` | |
 | `ILevelSection` | interface | interface | 1 | Engine | `src/domain/progress/level-section.ts` | |
-| `GameResult` | class | value object | 1 | Engine | `src/domain/progress/progress-model.ts` | |
+| `GameResult` | class |  | 1 | Engine | `src/domain/progress/progress-model.ts` | |
 | `IProgressModel` | interface | interface | 1 | Engine | `src/domain/progress/progress-model.ts` | |
-| `ProgressRecord` | class | value object | 1 | Engine | `src/domain/progress/progress-model.ts` | |
+| `ProgressRecord` | class |  | 1 | Engine | `src/domain/progress/progress-model.ts` | |
 | `IStarThreshold` | interface | interface | 1 | Engine | `src/domain/progress/star-count.ts` | |
-| `GameId` | class | value object | 1 | Engine | `src/domain/shared/game-id.ts` | |
+| `GameId` | class |  | 1 | Engine | `src/domain/shared/game-id.ts` | |

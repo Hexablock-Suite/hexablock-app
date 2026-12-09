@@ -86,7 +86,7 @@ namespace Layer_3_Interface_adapters {
   class AchievementCounterListener
   class AchievementsPresenter
   class AchievementsViewModel {
-    <<value object, interface>>
+    <<interface>>
   }
   class AccountApi {
     <<interface>>
@@ -138,7 +138,7 @@ namespace Layer_3_Interface_adapters {
   }
   class GamePresenter["GamePresenter#lt;TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent#gt;"]
   class GameViewModel["GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;"] {
-    <<interface, value object>>
+    <<interface>>
   }
   class SavedGameUseCases["SavedGameUseCases#lt;TCell, TCoord, TView#gt;"] {
     <<interface>>
@@ -152,16 +152,16 @@ namespace Layer_3_Interface_adapters {
   }
   class LeaderboardPresenter
   class LeaderboardViewModel {
-    <<value object, interface>>
+    <<interface>>
   }
   class LevelFileSection
   class LevelGameFactories["LevelGameFactories#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"]
   class LevelSelectorPresenter
   class LevelSelectorViewModel {
-    <<value object, interface>>
+    <<interface>>
   }
   class UnavailableSection {
-    <<value object, interface>>
+    <<interface>>
   }
   class LinesMoveCodec["LinesMoveCodec#lt;TCoord#gt;"]
   class LinesMoveMapper["LinesMoveMapper#lt;TCoord#gt;"]
@@ -194,7 +194,7 @@ namespace Layer_3_Interface_adapters {
   class SortSectionReader["SortSectionReader#lt;TCoord#gt;"]
   class SortStateMapper["SortStateMapper#lt;TCoord#gt;"]
   class SpaceView {
-    <<value object, interface>>
+    <<interface>>
   }
   class StateMapper["StateMapper#lt;TCell, TView, TCellView, TPayloadView, TCoord = unknown#gt;"] {
     <<interface>>
@@ -250,7 +250,7 @@ LocalProgressRepository --> KeyValueStore : store 1
 | `AccountPresenter` | class |  | 3 | Adapters | `src/adapters/account-presenter.ts` | |
 | `AchievementCounterListener` | class |  | 3 | Adapters | `src/adapters/achievement-counter-listener.ts` | |
 | `AchievementsPresenter` | class |  | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
-| `AchievementsViewModel` | interface | value object, interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
+| `AchievementsViewModel` | interface | interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
 | `AccountApi` | interface | interface | 3 | Adapters | `src/adapters/api/account-api.ts` | |
 | `ApiAccountGateway` | class |  | 3 | Adapters | `src/adapters/api/api-account-gateway.ts` | |
 | `ApiDtoMapper` | class | mapper | 3 | Adapters | `src/adapters/api/api-dto-mapper.ts` | |
@@ -276,18 +276,18 @@ LocalProgressRepository --> KeyValueStore : store 1
 | `GameEventBus` | class |  | 3 | Adapters | `src/adapters/game-event-bus.ts` | |
 | `GameEventListener` | interface | interface | 3 | Adapters | `src/adapters/game-event-listener.ts` | |
 | `GamePresenter` | class |  | 3 | Adapters | `src/adapters/game-presenter.ts` | |
-| `GameViewModel` | interface | interface, value object | 3 | Adapters | `src/adapters/game-presenter.ts` | |
+| `GameViewModel` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `SavedGameUseCases` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `HomePresenter` | class |  | 3 | Adapters | `src/adapters/home-presenter.ts` | |
 | `InMemoryGameRepository` | class | repository | 3 | Adapters | `src/adapters/in-memory-game-repository.ts` | |
 | `KeyValueStore` | interface | interface | 3 | Adapters | `src/adapters/key-value-store.ts` | |
 | `LeaderboardPresenter` | class |  | 3 | Adapters | `src/adapters/leaderboard-presenter.ts` | |
-| `LeaderboardViewModel` | interface | value object, interface | 3 | Adapters | `src/adapters/leaderboard-presenter.ts` | |
+| `LeaderboardViewModel` | interface | interface | 3 | Adapters | `src/adapters/leaderboard-presenter.ts` | |
 | `LevelFileSection` | class |  | 3 | Adapters | `src/adapters/level-file-section.ts` | |
 | `LevelGameFactories` | class |  | 3 | Adapters | `src/adapters/level-game-factories.ts` | |
 | `LevelSelectorPresenter` | class |  | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
-| `LevelSelectorViewModel` | interface | value object, interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
-| `UnavailableSection` | interface | value object, interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
+| `LevelSelectorViewModel` | interface | interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
+| `UnavailableSection` | interface | interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
 | `LinesMoveCodec` | class |  | 3 | Adapters | `src/adapters/lines-move-codec.ts` | |
 | `LinesMoveMapper` | class |  | 3 | Adapters | `src/adapters/lines-move-mapper.ts` | |
 | `LinesStateMapper` | class |  | 3 | Adapters | `src/adapters/lines-state-mapper.ts` | |
@@ -308,5 +308,5 @@ LocalProgressRepository --> KeyValueStore : store 1
 | `SortMoveMapper` | class |  | 3 | Adapters | `src/adapters/sort-move-mapper.ts` | |
 | `SortSectionReader` | class |  | 3 | Adapters | `src/adapters/sort-section-reader.ts` | |
 | `SortStateMapper` | class |  | 3 | Adapters | `src/adapters/sort-state-mapper.ts` | |
-| `SpaceView` | interface | value object, interface | 3 | Adapters | `src/adapters/space-view.ts` | |
+| `SpaceView` | interface | interface | 3 | Adapters | `src/adapters/space-view.ts` | |
 | `StateMapper` | interface | interface | 3 | Adapters | `src/adapters/state-mapper.ts` | |

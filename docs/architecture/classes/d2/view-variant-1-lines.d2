@@ -107,7 +107,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+score(before: SnapshotOf<TState>, after: SnapshotOf<TState>)": "Score"
   }
-  "CellCount": "«value object»\nCellCount" {
+  "CellCount": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -115,7 +115,7 @@ layer_1: "Layer 1: Entities" {
     "+equals(other: CellCount)": "boolean"
     "+points()": "Score"
   }
-  "ComboFactor": "«value object»\nComboFactor" {
+  "ComboFactor": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -128,7 +128,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+score(before: LinesSnapshot<TCoord>, after: LinesSnapshot<TCoord>)": "Score"
   }
-  "LineCount": "«value object»\nLineCount" {
+  "LineCount": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -157,7 +157,7 @@ layer_1: "Layer 1: Entities" {
     "+createHistory()": "undefined"
     "+createProgressModel()": "HighScoreProgress"
   }
-  "LinesSettings": "«value object»\nLinesSettings<TCoord>" {
+  "LinesSettings": "LinesSettings<TCoord>" {
     shape: class
     "-size": "RegionSize"
     "-shapes": "readonly ShapeNode<TCoord>[]"
@@ -210,7 +210,7 @@ layer_1: "Layer 1: Entities" {
     "-checkFullLines(lines: readonly (readonly TCoord[])[])": "void"
     "-fits(cells: readonly TCoord[])": "boolean"
   }
-  "PlacePiece": "«value object»\nPlacePiece<TCoord>" {
+  "PlacePiece": "PlacePiece<TCoord>" {
     shape: class
     "-position": "TrayPosition"
     "-at": "TCoord"
@@ -223,7 +223,7 @@ layer_1: "Layer 1: Entities" {
     "+deliverTo(receiver: PlacePieceReceiver<TCoord>)": "void"
     "+equals(other: PlacePiece<TCoord>, topology: { key(c: TCoord): CoordKey })": "boolean"
   }
-  "Streak": "«value object»\nStreak" {
+  "Streak": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -232,7 +232,7 @@ layer_1: "Layer 1: Entities" {
     "+after(lines: LineCount)": "Streak"
     "+comboFactor(lines: LineCount)": "ComboFactor"
   }
-  "TrayPosition": "«value object»\nTrayPosition" {
+  "TrayPosition": {
     shape: class
     "-index": "number"
     "-constructor(index: number)": ""

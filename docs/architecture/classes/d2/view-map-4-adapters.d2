@@ -360,7 +360,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-sectionsOf(summaries: readonly AchievementSummary[])": "AchievementSection[]"
     "-text(key: string)": "string"
   }
-  "AchievementsViewModel": "«value object, interface»\nAchievementsViewModel" {
+  "AchievementsViewModel": "«interface»\nAchievementsViewModel" {
     shape: class
     "+title": "string"
     "+back": "string"
@@ -606,7 +606,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-errorText(error: UseCaseError)": "string"
     "+«Sprint 4» onEvent(event: GameEvent)": "void"
   }
-  "GameViewModel": "«interface, value object»\nGameViewModel<TCoord, TCellView, TPayloadView>" {
+  "GameViewModel": "«interface»\nGameViewModel<TCoord, TCellView, TPayloadView>" {
     shape: class
     "+back": "string"
     "+board": "string"
@@ -703,7 +703,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-rowOf(row: LeaderboardRow)": "LeaderboardRowView"
     "-recordText(record: LeaderboardRecord)": "string"
   }
-  "LeaderboardViewModel": "«value object, interface»\nLeaderboardViewModel" {
+  "LeaderboardViewModel": "«interface»\nLeaderboardViewModel" {
     shape: class
     "+title": "string"
     "+back": "string"
@@ -748,7 +748,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-unavailableChoiceOf(levelId: LevelId)": "LevelChoice"
     "-choiceOf(summary: LevelSummary, at: number)": "LevelChoice"
   }
-  "LevelSelectorViewModel": "«value object, interface»\nLevelSelectorViewModel" {
+  "LevelSelectorViewModel": "«interface»\nLevelSelectorViewModel" {
     shape: class
     "+title": "string"
     "+back": "string"
@@ -758,7 +758,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+error?": "string"
     "+unavailable?": "UnavailableSection"
   }
-  "UnavailableSection": "«value object, interface»\nUnavailableSection" {
+  "UnavailableSection": "«interface»\nUnavailableSection" {
     shape: class
     "+title": "string"
     "+levels": "readonly LevelChoice[]"
@@ -935,7 +935,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
     "+toPayload(payload: SortView)": "SortPayloadView"
   }
-  "SpaceView": "«value object, interface»\nSpaceView" {
+  "SpaceView": "«interface»\nSpaceView" {
     shape: class
     "+occupied": "boolean"
   }

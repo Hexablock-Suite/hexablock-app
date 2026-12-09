@@ -66,7 +66,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+isMetBy(play: TPlay)": "boolean"
   }
-  "ClearedStacks": "«value object»\nClearedStacks" {
+  "ClearedStacks": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -76,7 +76,7 @@ layer_1: "Layer 1: Entities" {
     "+plusOne()": "ClearedStacks"
     "+isAtLeast(other: ClearedStacks)": "boolean"
   }
-  "ColorStack": "«value object»\nColorStack" {
+  "ColorStack": {
     shape: class
     "-chips": "readonly Color[]"
     "-constructor(chips: readonly Color[])": ""
@@ -92,7 +92,7 @@ layer_1: "Layer 1: Entities" {
     "+withOnTop(run: readonly Color[])": "ColorStack"
     "+equals(other: ColorStack)": "boolean"
   }
-  "GoalCount": "«value object»\nGoalCount" {
+  "GoalCount": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -101,7 +101,7 @@ layer_1: "Layer 1: Entities" {
     "+equals(other: GoalCount)": "boolean"
     "+isReachedBy(goalsDone: ClearedStacks)": "boolean"
   }
-  "GoalRun": "«value object»\nGoalRun" {
+  "GoalRun": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -109,7 +109,7 @@ layer_1: "Layer 1: Entities" {
     "+equals(other: GoalRun)": "boolean"
     "+isReachedBy(run: TileCount)": "boolean"
   }
-  "PlaceStack": "«value object»\nPlaceStack<TCoord>" {
+  "PlaceStack": "PlaceStack<TCoord>" {
     shape: class
     "-slot": "TraySlot"
     "-at": "TCoord"
@@ -155,7 +155,7 @@ layer_1: "Layer 1: Entities" {
     "+withStars(stars: readonly SortStarThreshold[])": "SortLevelBuilder<TCoord>"
     "+build()": "SortLevel"
   }
-  "SortLevel": "«value object»\nSortLevel" {
+  "SortLevel": {
     shape: class
     "-size": "RegionSize"
     "-goalsNeeded": "GoalCount"
@@ -184,7 +184,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+score(_before: SortSnapshot<TCoord>, after: SortSnapshot<TCoord>)": "Score"
   }
-  "SortPlay": "«value object»\nSortPlay" {
+  "SortPlay": {
     shape: class
     "-moves": "Moves"
     "-constructor(moves: Moves)": ""
@@ -192,7 +192,7 @@ layer_1: "Layer 1: Entities" {
     "+equals(other: SortPlay)": "boolean"
     "+isWithin(maxMoves: Moves)": "boolean"
   }
-  "SortStarThreshold": "«value object»\nSortStarThreshold" {
+  "SortStarThreshold": {
     shape: class
     "-maxMoves": "Moves"
     "-constructor(maxMoves: Moves)": ""
@@ -231,7 +231,7 @@ layer_1: "Layer 1: Entities" {
     "-fillTray()": "void"
     "+clone()": "SortState<TCoord>"
   }
-  "TileCount": "«value object»\nTileCount" {
+  "TileCount": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -240,7 +240,7 @@ layer_1: "Layer 1: Entities" {
     "+isAtLeast(other: TileCount)": "boolean"
     "+points()": "Score"
   }
-  "TraySlot": "«value object»\nTraySlot" {
+  "TraySlot": {
     shape: class
     "-index": "number"
     "-constructor(index: number)": ""

@@ -64,7 +64,7 @@ layer_2: "Layer 2: Use cases" {
     "+globalBoard(session: Session, gameId: GameId)": "Promise<Leaderboard>"
     "+levelBoard(session: Session, gameId: GameId, levelId: LevelId)": "Promise<Leaderboard>"
   }
-  "Leaderboard": "«value object, interface»\nLeaderboard" {
+  "Leaderboard": "«interface»\nLeaderboard" {
     shape: class
     "+rows": "readonly LeaderboardRow[]"
   }
@@ -72,7 +72,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "= | { readonly kind: 'score'; readonly score: Score } | { readonly kind: 'standing'; readonly stars: Stars; readonly levelsCompleted: number; readonly moves: Moves; readonly elapsed: ElapsedTime; } | { readonly kind: 'level'; readonly stars: Stars; readonly moves: Moves; readonly elapsed: ElapsedTime; }"
   }
-  "LeaderboardRow": "«value object, interface»\nLeaderboardRow" {
+  "LeaderboardRow": "«interface»\nLeaderboardRow" {
     shape: class
     "+rank": "number"
     "+username": "string"

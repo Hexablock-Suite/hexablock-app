@@ -100,7 +100,7 @@ namespace Layer_3_Interface_adapters {
 }
 namespace Layer_2_Use_cases {
   class MoveResult["MoveResult#lt;TCell, TCoord, TView = unknown#gt;"] {
-    <<value object, interface, response model, response>>
+    <<interface, response model, response>>
     +cells: [TCoord, TCell][]
     +freeSpaces: TCoord[]
     +score: Score
@@ -133,7 +133,7 @@ namespace Layer_2_Use_cases {
     -isLocked(levels: readonly LevelDefinition[], levelId: LevelId) Promise#lt;boolean#gt;
   }
   class StartGameRequest {
-    <<value object, interface, request>>
+    <<interface, request>>
     +levelId?: LevelId
   }
   class GameFactories["GameFactories#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
@@ -307,9 +307,9 @@ StartGame ..|> UseCase
 | `GamePresenter` | class |  | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `InMemoryGameRepository` | class | repository | 3 | Adapters | `src/adapters/in-memory-game-repository.ts` | |
 | `LevelGameFactories` | class |  | 3 | Adapters | `src/adapters/level-game-factories.ts` | |
-| `MoveResult` | interface | value object, interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
+| `MoveResult` | interface | interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
 | `StartGame` | class | use case | 2 | Use cases | `src/application/game/start-game.ts` | APP-FR-01 · APP-FR-03 |
-| `StartGameRequest` | interface | value object, interface, request | 2 | Use cases | `src/application/game/start-game.ts` | |
+| `StartGameRequest` | interface | interface, request | 2 | Use cases | `src/application/game/start-game.ts` | |
 | `GameFactories` | interface | interface, port | 2 | Use cases | `src/application/ports/game-factories.ts` | |
 | `GameRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/game-repository.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |

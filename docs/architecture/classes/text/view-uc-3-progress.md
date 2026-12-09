@@ -8,14 +8,14 @@ This file draws the class view `uc-3-progress`: 22 types and 22 lines that the v
 classDiagram
 namespace Layer_2_Use_cases {
   class LevelList {
-    <<interface, value object>>
+    <<interface>>
     +levels: LevelSummary[]
     +unavailable: LevelId[]
     +stars: Stars
     +completed: AchievementCount
   }
   class LevelSummary {
-    <<value object, interface>>
+    <<interface>>
     +levelId: LevelId
     +status: LevelStatus
     +stars?: Stars
@@ -52,7 +52,6 @@ namespace Layer_2_Use_cases {
     +constructor(code: SyncFailureCode, message: string)
   }
   class ProgressOwner {
-    <<value object>>
     +anonymous: ProgressOwner$
     -userId: string | undefined
     -constructor(userId: string | undefined)
@@ -102,7 +101,7 @@ namespace Layer_2_Use_cases {
     -pendingOf(owner: ProgressOwner, gameId: GameId) Promise#lt;readonly Score[]#gt;
   }
   class ProgressSummary {
-    <<interface, value object>>
+    <<interface>>
     +highScore?: Score
   }
   class SaveProgress {
@@ -133,7 +132,6 @@ namespace Layer_2_Use_cases {
 }
 namespace Layer_1_Entities {
   class AchievementCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ AchievementCount
@@ -174,7 +172,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: GameProgressReceiver) void
   }
   class LevelStatus {
-    <<value object>>
     +completed: LevelStatus$
     +open: LevelStatus$
     +locked: LevelStatus$
@@ -216,25 +213,25 @@ SyncProgress ..|> UseCase
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `LevelList` | interface | interface, value object | 2 | Use cases | `src/application/levels/level-summary.ts` | |
-| `LevelSummary` | interface | value object, interface | 2 | Use cases | `src/application/levels/level-summary.ts` | |
+| `LevelList` | interface | interface | 2 | Use cases | `src/application/levels/level-summary.ts` | |
+| `LevelSummary` | interface | interface | 2 | Use cases | `src/application/levels/level-summary.ts` | |
 | `ListLevels` | class | use case | 2 | Use cases | `src/application/levels/list-levels.ts` | APP-FR-02 · STA-07 |
 | `AchievementCounterRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/achievement-counter-repository.ts` | |
 | `AnonymousProgress` | interface | interface, port | 2 | Use cases | `src/application/ports/anonymous-progress.ts` | |
 | `LevelRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/level-repository.ts` | |
 | `ProgressGateway` | interface | interface, port | 2 | Use cases | `src/application/ports/progress-gateway.ts` | |
 | `SyncFailure` | class | error | 2 | Use cases | `src/application/ports/progress-gateway.ts` | |
-| `ProgressOwner` | class | value object | 2 | Use cases | `src/application/ports/progress-owner.ts` | |
+| `ProgressOwner` | class |  | 2 | Use cases | `src/application/ports/progress-owner.ts` | |
 | `ProgressRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/progress-repository.ts` | |
 | `PendingScores` | interface | interface, port | 2 | Use cases | `src/application/ports/saved-game.ts` | |
 | `SessionStore` | interface | interface, port | 2 | Use cases | `src/application/ports/session-store.ts` | |
 | `AnonymousAdoption` | class |  | 2 | Use cases | `src/application/progress/anonymous-adoption.ts` | |
 | `LoadProgress` | class | use case | 2 | Use cases | `src/application/progress/load-progress.ts` | APP-FR-04 · SAV-06 |
-| `ProgressSummary` | interface | interface, value object | 2 | Use cases | `src/application/progress/progress-summary.ts` | |
+| `ProgressSummary` | interface | interface | 2 | Use cases | `src/application/progress/progress-summary.ts` | |
 | `SaveProgress` | class | use case | 2 | Use cases | `src/application/progress/save-progress.ts` | APP-FR-09 |
 | `SyncProgress` | class | use case | 2 | Use cases | `src/application/progress/sync-progress.ts` | APP-FR-13 · D27 |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |
-| `AchievementCount` | class | value object | 1 | Engine | `src/domain/achievements/achievement-count.ts` | |
+| `AchievementCount` | class |  | 1 | Engine | `src/domain/achievements/achievement-count.ts` | |
 | `AchievementCounters` | class |  | 1 | Engine | `src/domain/achievements/achievement-counters.ts` | |
 | `GameProgress` | class |  | 1 | Engine | `src/domain/progress/game-progress.ts` | |
-| `LevelStatus` | class | value object | 1 | Engine | `src/domain/progress/level-status.ts` | |
+| `LevelStatus` | class |  | 1 | Engine | `src/domain/progress/level-status.ts` | |

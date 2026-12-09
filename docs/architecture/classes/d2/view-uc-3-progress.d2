@@ -40,14 +40,14 @@ classes: {
 }
 
 layer_2: "Layer 2: Use cases" {
-  "LevelList": "«interface, value object»\nLevelList" {
+  "LevelList": "«interface»\nLevelList" {
     shape: class
     "+levels": "LevelSummary[]"
     "+unavailable": "LevelId[]"
     "+stars": "Stars"
     "+completed": "AchievementCount"
   }
-  "LevelSummary": "«value object, interface»\nLevelSummary" {
+  "LevelSummary": "«interface»\nLevelSummary" {
     shape: class
     "+levelId": "LevelId"
     "+status": "LevelStatus"
@@ -84,7 +84,7 @@ layer_2: "Layer 2: Use cases" {
     "+code": "SyncFailureCode"
     "+constructor(code: SyncFailureCode, message: string)": ""
   }
-  "ProgressOwner": "«value object»\nProgressOwner" {
+  "ProgressOwner": {
     shape: class
     "+«static» anonymous": "ProgressOwner"
     "-userId": "string | undefined"
@@ -135,7 +135,7 @@ layer_2: "Layer 2: Use cases" {
     "+execute(request: LoadProgressRequest)": "Promise<Result<ProgressSummary | undefined>>"
     "-pendingOf(owner: ProgressOwner, gameId: GameId)": "Promise<readonly Score[]>"
   }
-  "ProgressSummary": "«interface, value object»\nProgressSummary" {
+  "ProgressSummary": "«interface»\nProgressSummary" {
     shape: class
     "+highScore?": "Score"
   }
@@ -167,7 +167,7 @@ layer_2: "Layer 2: Use cases" {
 }
 
 layer_1: "Layer 1: Entities" {
-  "AchievementCount": "«value object»\nAchievementCount" {
+  "AchievementCount": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -210,7 +210,7 @@ layer_1: "Layer 1: Entities" {
     "-refuseAnotherGame(record: ProgressRecord)": "void"
     "+deliverTo(receiver: GameProgressReceiver)": "void"
   }
-  "LevelStatus": "«value object»\nLevelStatus" {
+  "LevelStatus": {
     shape: class
     "+«static» completed": "LevelStatus"
     "+«static» open": "LevelStatus"

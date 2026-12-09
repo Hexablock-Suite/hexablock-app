@@ -14,23 +14,23 @@ namespace Layer_2_Use_cases {
     +execute(request: CountStarsRequest) Promise#lt;Result#lt;StarTotal#gt;#gt;
   }
   class CountStarsRequest {
-    <<value object, interface>>
+    <<interface>>
     +gameIds: readonly GameId[]
     +figure: TopologyId
   }
   class StarTotal {
-    <<value object, interface>>
+    <<interface>>
     +stars: Stars
   }
   class LevelList {
-    <<interface, value object>>
+    <<interface>>
     +levels: LevelSummary[]
     +unavailable: LevelId[]
     +stars: Stars
     +completed: AchievementCount
   }
   class LevelSummary {
-    <<value object, interface>>
+    <<interface>>
     +levelId: LevelId
     +status: LevelStatus
     +stars?: Stars
@@ -44,7 +44,7 @@ namespace Layer_2_Use_cases {
     +execute(request: ListLevelsRequest) Promise#lt;Result#lt;LevelList#gt;#gt;
   }
   class ListLevelsRequest {
-    <<value object, interface>>
+    <<interface>>
     +gameId: GameId
     +figure: TopologyId
   }
@@ -66,7 +66,6 @@ namespace Layer_2_Use_cases {
 }
 namespace Layer_1_Entities {
   class AchievementCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ AchievementCount
@@ -76,7 +75,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;number#gt;) void
   }
   class LevelStatus {
-    <<value object>>
     +completed: LevelStatus$
     +open: LevelStatus$
     +locked: LevelStatus$
@@ -90,7 +88,6 @@ namespace Layer_1_Entities {
     +equals(other: LevelStatus) boolean
   }
   class Stars {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Stars
@@ -121,15 +118,15 @@ StarTotal --> Stars : stars 1
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `CountStars` | class | use case | 2 | Use cases | `src/application/levels/count-stars.ts` | APP-FR-09 · STA-08 |
-| `CountStarsRequest` | interface | value object, interface | 2 | Use cases | `src/application/levels/count-stars.ts` | |
-| `StarTotal` | interface | value object, interface | 2 | Use cases | `src/application/levels/count-stars.ts` | |
-| `LevelList` | interface | interface, value object | 2 | Use cases | `src/application/levels/level-summary.ts` | |
-| `LevelSummary` | interface | value object, interface | 2 | Use cases | `src/application/levels/level-summary.ts` | |
+| `CountStarsRequest` | interface | interface | 2 | Use cases | `src/application/levels/count-stars.ts` | |
+| `StarTotal` | interface | interface | 2 | Use cases | `src/application/levels/count-stars.ts` | |
+| `LevelList` | interface | interface | 2 | Use cases | `src/application/levels/level-summary.ts` | |
+| `LevelSummary` | interface | interface | 2 | Use cases | `src/application/levels/level-summary.ts` | |
 | `ListLevels` | class | use case | 2 | Use cases | `src/application/levels/list-levels.ts` | APP-FR-02 · STA-07 |
-| `ListLevelsRequest` | interface | value object, interface | 2 | Use cases | `src/application/levels/list-levels.ts` | |
+| `ListLevelsRequest` | interface | interface | 2 | Use cases | `src/application/levels/list-levels.ts` | |
 | `LevelRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/level-repository.ts` | |
 | `ProgressRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/progress-repository.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |
-| `AchievementCount` | class | value object | 1 | Engine | `src/domain/achievements/achievement-count.ts` | |
-| `LevelStatus` | class | value object | 1 | Engine | `src/domain/progress/level-status.ts` | |
-| `Stars` | class | value object | 1 | Engine | `src/domain/progress/stars.ts` | |
+| `AchievementCount` | class |  | 1 | Engine | `src/domain/achievements/achievement-count.ts` | |
+| `LevelStatus` | class |  | 1 | Engine | `src/domain/progress/level-status.ts` | |
+| `Stars` | class |  | 1 | Engine | `src/domain/progress/stars.ts` | |

@@ -88,7 +88,7 @@ layer_2: "Layer 2: Use cases" {
     "+clear(refused: Session)": "Promise<void>"
     "+signOut()": "Promise<void>"
   }
-  "Session": "«value object»\nSession" {
+  "Session": {
     shape: class
     "-token": "string"
     "-userId": "string"
@@ -124,7 +124,7 @@ layer_2: "Layer 2: Use cases" {
     "-savedOrNothing()": "Promise<Settings | undefined>"
     "-save(request: UpdateSettingsRequest)": "Promise<Result<Settings>>"
   }
-  "UpdateSettingsRequest": "«value object, interface»\nUpdateSettingsRequest" {
+  "UpdateSettingsRequest": "«interface»\nUpdateSettingsRequest" {
     shape: class
     "+language?": "Language"
     "+muted?": "boolean"
