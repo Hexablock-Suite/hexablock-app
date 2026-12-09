@@ -205,6 +205,8 @@ export const en = {
   'account.error.session-not-kept':
     'Your account works, but this device could not keep the session. Sign in again.',
   'account.error': 'That did not work. Try again.',
+  'account.web-none':
+    'The web version has no accounts, because the browser has no secure storage for the session.',
   'leaderboard.open': 'Leaderboard',
   'leaderboard.title': 'Global leaderboard',
   'leaderboard.level': 'Leaderboard of level',

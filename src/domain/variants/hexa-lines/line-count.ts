@@ -67,9 +67,12 @@ export class LineCount {
   // The base policy gives the line bonus once, so the factor adds it `factor - 1` more times.
   // A placement that clears no line has a bonus of 0, so it adds nothing.
   // Factor 0 comes only from one line in a streak of 0, a photo that no game makes.
-  // It takes the line bonus away once, so `Score.of()` refuses the negative points.
+  // It would take the line bonus away once, and a score is never negative, so the count of
+  // lines above 0 with a factor of 0 throws a RangeError that names the factor.
   comboBonus(factor: ComboFactor): Score {
-    if (factor.equals(ComboFactor.of(0))) return Score.of(-this.value * POINTS_PER_LINE);
+    if (factor.equals(ComboFactor.of(0)) && !this.isNone()) {
+      throw new RangeError('A combo factor of 0 cannot take the bonus of cleared lines away.');
+    }
     return factor.extraOn(this.bonus());
   }
 }

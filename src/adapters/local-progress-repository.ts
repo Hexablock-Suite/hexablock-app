@@ -61,8 +61,8 @@ interface SavedProgress {
 // overlap and no change is lost (#46, judgment-day round 1).
 // It also implements `AnonymousProgress`, the second role of the one repository of the progress:
 // `mergeAnonymousInto()` merges the anonymous space into the key of a user and forgets it after the
-// save. A device that signed in under #45 kept its progress in the anonymous space. So the first
-// `load()` or `update()` of a user whose key is empty merges the anonymous space into that key.
+// save. The repository never calls it: `AnonymousAdoption` decides when the merge runs (MRG-04,
+// #565). So `load()` only reads, and `update()` changes only the key of its owner.
 // The saved JSON holds plain numbers and texts. The adapter reads each value of the domain
 // with `deliverTo(receiver)`, the one exit of a value (rule R-no-delivery-call), and never asks
 // a domain object for its text. On a load it builds each value object again with its factory
@@ -97,7 +97,6 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
   }
 
   async load(owner: ProgressOwner, gameId: GameId): Promise<GameProgress | undefined> {
-    await this.adoptAnonymous(owner, gameId);
     const key = keyOf(owner, gameId);
     // A load that sets a broken record aside waits for the writes of its key, so it never removes
     // a record that a queued save wrote at once.
@@ -110,7 +109,6 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
     gameId: GameId,
     change: (progress: GameProgress) => void,
   ): Promise<void> {
-    await this.adoptAnonymous(owner, gameId);
     await this.changeAt(keyOf(owner, gameId), gameId, owner, change);
   }
 
@@ -125,14 +123,6 @@ export class LocalProgressRepository implements ProgressRepository, AnonymousPro
       );
       await this.store.remove(anonymousKey);
     });
-  }
-
-  // Merges the anonymous space into the key of the user `owner` when that key holds no progress:
-  // the progress of a device that signed in under #45.
-  private async adoptAnonymous(owner: ProgressOwner, gameId: GameId): Promise<void> {
-    if (owner.equals(ProgressOwner.anonymous)) return;
-    if ((await this.store.get(keyOf(owner, gameId))) !== undefined) return;
-    await this.mergeAnonymousInto(owner, gameId);
   }
 
   // Loads the progress under `key` of `owner`, or starts one, gives it to `change` and saves it, in

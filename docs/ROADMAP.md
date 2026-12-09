@@ -134,7 +134,7 @@ The screens, from home to victory and defeat, in Spanish and English from the fi
 | API-FR-03  | An endpoint test filters by `gameId` and by level.                                                                                                                                                                                                                                                                                                                             |
 | API-FR-04  | An endpoint test updates and reads the levels of Fit and Sort; the tests of `LevelValidators` and `UpdateLevels` reject a Fit level that fails A5.                                                                                                                                                                                                                             |
 
-## Sprint 4 — Backend sync and architecture documents (2026-11-23 to 2026-11-29), tag `v0.4.0`
+## Sprint 4 — Backend sync and architecture documents (2026-11-23 to 2026-11-29), late tag `v0.4.0` (see Releases)
 
 The app signs in, syncs progress, shows the leaderboards and takes levels from the backend, against the endpoints of sprints 1 to 3. All hand-made levels and the sound. The forum of 2026-11-29 is answered with the project app, so the architecture documents of both repositories are finished in this sprint.
 

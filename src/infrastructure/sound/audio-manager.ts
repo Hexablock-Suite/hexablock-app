@@ -36,6 +36,9 @@ function timeout(ms: number, run: () => void): () => void {
 // on a red place and the sign of a rejected move. Both play under the same mute.
 // With the reduced-motion setting of the system on, every effect plays at once. The reader of
 // that setting is `SystemReducedMotion` of `reduced-motion.ts`, which the scenes and the drag use too.
+// Source: AI (Claude Code) wrote the timeline of `playCues()` and the wait for `GameEnded`. The
+// record names no outside source (AI_USAGE.md, rows of 2026-12-04, #50, of 2026-12-06, #293, and
+// of 2026-12-07, #699).
 export class AudioManager implements SoundSwitch, GameEventListener {
   private muted = true;
   // The effect of the end of the game, from `GameEnded`, until the steps of its answer come.

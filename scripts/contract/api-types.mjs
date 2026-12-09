@@ -24,9 +24,33 @@ const header =
 const dtoImport = "import type { components } from '../../adapters/api/dto';\n\n";
 const componentsStart = 'export interface components {';
 
+// Object keys are sorted at every level, mirroring the `sortKeys` of the backend
+// export (hexablock-api `scripts/openapi/export.js`): plain `sort()` on the keys
+// of every object, recursion into the values, and the order of every array kept.
+// The served /docs-json document holds the key order of the running framework,
+// and the backend commits a sorted openapi.json, so the unsorted document gave
+// generated files that differ from a regeneration against the same backend.
+function sortKeys(value) {
+  if (Array.isArray(value)) {
+    return value.map(sortKeys);
+  }
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((key) => [key, sortKeys(value[key])]),
+    );
+  }
+  return value;
+}
+
 async function renderTypes() {
   try {
-    return astToString(await openapiTS(documentUrl));
+    const response = await fetch(documentUrl);
+    if (!response.ok) {
+      throw new Error(`The response status is ${response.status}.`);
+    }
+    return astToString(await openapiTS(sortKeys(await response.json())));
   } catch (error) {
     console.error(`Cannot read the OpenAPI document at ${documentUrl}: ${error.message}`);
     console.error('Start the backend or set BACKEND_URL.');

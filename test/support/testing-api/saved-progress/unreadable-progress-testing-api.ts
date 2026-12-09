@@ -19,6 +19,7 @@ import { SessionMother } from '../../mothers/session-mother';
 import { TestingApi } from '../testing-api';
 import { accountUseCasesOver } from '../wiring/account-wiring';
 import {
+  adoptionOver,
   loadProgressOver,
   saveProgressOver,
   syncProgressOver,
@@ -41,10 +42,11 @@ export class UnreadableProgressTestingApi extends TestingApi<unknown> {
     progress: this.progress,
     gateway: this.backend,
   });
+  private readonly adoption = adoptionOver(this.progress, [GameIdMother.lines()]);
   private readonly accounts = accountUseCasesOver(
     new AccountGatewayDouble(),
     this.sessions,
-    { anonymous: this.progress, gameIds: [GameIdMother.lines()] },
+    this.adoption,
     {
       syncProgress: wrappedSyncProgressOver({
         sessions: this.sessions,
@@ -58,6 +60,13 @@ export class UnreadableProgressTestingApi extends TestingApi<unknown> {
 
   givenASignedInPlayer(session: Session): this {
     return this.arrange(() => this.sessions.write(session));
+  }
+
+  // The app starts: `AnonymousAdoption` runs its app start operation, as the root provider does (#565).
+  givenTheAppHasStarted(): this {
+    return this.arrange(async () => {
+      valueOf(await this.adoption.atAppStart());
+    });
   }
 
   // The text that the device stores as the progress of `gameId`: of the account of `session`, or

@@ -15,7 +15,7 @@ import { SessionMother } from '../../mothers/session-mother';
 import { userIdOf } from '../../application/session-parts';
 import { TestingApi } from '../testing-api';
 import { accountUseCasesOver } from '../wiring/account-wiring';
-import { saveProgressOver } from '../wiring/progress-wiring';
+import { adoptionOver, saveProgressOver } from '../wiring/progress-wiring';
 
 const GAME = GameIdMother.lines();
 // The key of the kept session in the secure storage, as `SessionManager` names it.
@@ -29,10 +29,11 @@ export class PreviousOwnerTestingApi extends TestingApi<unknown> {
   private readonly secrets = new SecretStoreDouble();
   private readonly sessions = new SessionManager(this.secrets);
   private readonly progress = new LocalProgressRepository(this.store, this.sessions);
-  private readonly accounts = accountUseCasesOver(new AccountGatewayDouble(), this.sessions, {
-    anonymous: this.progress,
-    gameIds: [GAME],
-  });
+  private readonly accounts = accountUseCasesOver(
+    new AccountGatewayDouble(),
+    this.sessions,
+    adoptionOver(this.progress, [GAME]),
+  );
   private kept: Session | undefined;
   private readonly scores = new Map<Session, Score | undefined>();
 
@@ -85,13 +86,8 @@ export class PreviousOwnerTestingApi extends TestingApi<unknown> {
   protected override async observe(): Promise<void> {
     this.kept = await this.sessions.read();
     for (const session of [SessionMother.ada(), SessionMother.grace()]) {
-      // A load of an empty key would adopt the anonymous progress, so only a key with a record loads.
-      const stored = this.store.saved(progressKeyOf(GAME, session));
       const owner = ProgressOwner.of(userIdOf(session));
-      this.scores.set(
-        session,
-        stored === undefined ? undefined : (await this.progress.load(owner, GAME))?.bestScore(),
-      );
+      this.scores.set(session, (await this.progress.load(owner, GAME))?.bestScore());
     }
   }
 

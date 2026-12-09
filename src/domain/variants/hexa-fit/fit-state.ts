@@ -174,29 +174,34 @@ export class FitState<TCoord> implements BoardState<PieceId, TCoord> {
       .filter((id) => this.placements.has(id));
   }
 
+  // The one home of FIT-01 and FIT-02: true when every cell of the placed piece lies inside the
+  // figure and is free or already holds this piece. The second case lets a placed piece turn over
+  // its own cells, because a rotation is checked with the piece still on the figure. An unknown
+  // piece fits nowhere. The rules of the moves and `place()` ask this query.
+  fits(id: PieceId, placement: Placement<TCoord>): boolean {
+    const piece = this.pieces.find(id);
+    if (piece === undefined) return false;
+    return placement.cells(piece, this.board).every((c) => {
+      if (!this.board.contains(c)) return false;
+      const holder = this.board.occupantAt(c);
+      return holder === undefined || holder.equals(id);
+    });
+  }
+
   // Puts a tray piece on the cells of `placement`.
   // It refuses an unknown piece and a piece that is already on the figure.
-  // It also refuses a cell outside the figure and a cell that another piece holds.
+  // It also refuses a placement that does not fit: a cell outside the figure or a cell that
+  // another piece holds. The piece is off the figure, so no cell holds it.
   // Each refusal throws a RangeError before any change.
   place(id: PieceId, placement: Placement<TCoord>): void {
     const piece = this.pieceOf(id);
     if (this.placements.has(id)) {
       throw new RangeError('The piece is already on the figure.', { cause: id });
     }
+    if (!this.fits(id, placement)) {
+      throw new RangeError('The piece does not fit on the figure.', { cause: id });
+    }
     const cells = placement.cells(piece, this.board);
-    for (const c of cells) {
-      if (!this.board.contains(c)) {
-        throw new RangeError('The coordinate is outside the board.', {
-          cause: this.board.key(c),
-        });
-      }
-    }
-    // The piece is off the figure, so another piece holds each occupied cell.
-    for (const c of cells) {
-      if (this.board.occupantAt(c) !== undefined) {
-        throw new RangeError('Another piece holds the cell.', { cause: this.board.key(c) });
-      }
-    }
     for (const c of cells) this.board.occupy(c, id);
     this.placements = this.placements.with(piece.occupant(), placement);
     this.fittedSpaces = cells;
