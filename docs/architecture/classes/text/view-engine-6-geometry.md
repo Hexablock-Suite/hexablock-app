@@ -79,7 +79,6 @@ namespace Layer_1_Entities {
     +createPieceShapes() ShapeNode#lt;HexCoord#gt;[]
   }
   class HexAxis {
-    <<value object>>
     +q: HexAxis$
     +r: HexAxis$
     +s: HexAxis$
@@ -93,7 +92,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
   class HexCoord {
-    <<value object>>
     -q: number
     -r: number
     -constructor(q: number, r: number)
@@ -139,7 +137,6 @@ namespace Layer_1_Entities {
     +createPieceShapes() ShapeNode#lt;SquareCoord#gt;[]
   }
   class SquareAxis {
-    <<value object>>
     +col: SquareAxis$
     +row: SquareAxis$
     +all: readonly SquareAxis[]$
@@ -152,7 +149,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
   class SquareCoord {
-    <<value object>>
     -col: number
     -row: number
     -constructor(col: number, row: number)
@@ -197,7 +193,6 @@ namespace Layer_1_Entities {
     +createPieceShapes() ShapeNode#lt;TriangleCoord#gt;[]
   }
   class TriangleAxis {
-    <<value object>>
     +row: TriangleAxis$
     +downRight: TriangleAxis$
     +downLeft: TriangleAxis$
@@ -212,7 +207,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
   class TriangleCoord {
-    <<value object>>
     -col: number
     -row: number
     -constructor(col: number, row: number)
@@ -254,7 +248,6 @@ namespace Layer_1_Entities {
     +region(size: RegionSize) BoardShape#lt;TriangleCoord#gt;
   }
   class TopologyId {
-    <<value object>>
     +hex: TopologyId$
     +square: TopologyId$
     +triangle: TopologyId$
@@ -300,18 +293,18 @@ TriangleTopology ..|> GridTopology
 | `GridAxis` | interface | interface | 1 | Engine | `src/domain/engine/geometry/grid-topology.ts` | |
 | `GridTopology` | interface | interface | 1 | Engine | `src/domain/engine/geometry/grid-topology.ts` | |
 | `HexGeometry` | class | factory | 1 | Engine | `src/domain/engine/geometry/hex-geometry.ts` | |
-| `HexAxis` | class | value object | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
-| `HexCoord` | class | value object | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
+| `HexAxis` | class |  | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
+| `HexCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
 | `HexDirection` | class | internal | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
 | `HexTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
 | `SquareGeometry` | class | factory | 1 | Engine | `src/domain/engine/geometry/square-geometry.ts` | |
-| `SquareAxis` | class | value object | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
-| `SquareCoord` | class | value object | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
+| `SquareAxis` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
+| `SquareCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `SquareDirection` | class | internal | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `SquareTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `TriangleGeometry` | class | factory | 1 | Engine | `src/domain/engine/geometry/triangle-geometry.ts` | |
-| `TriangleAxis` | class | value object | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
-| `TriangleCoord` | class | value object | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
+| `TriangleAxis` | class |  | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
+| `TriangleCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
 | `TriangleDirection` | class | internal | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
 | `TriangleTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
-| `TopologyId` | class | value object | 1 | Engine | `src/domain/shared/topology-id.ts` | |
+| `TopologyId` | class |  | 1 | Engine | `src/domain/shared/topology-id.ts` | |

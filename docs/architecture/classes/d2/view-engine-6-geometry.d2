@@ -112,7 +112,7 @@ layer_1: "Layer 1: Entities" {
     "+createTopology()": "HexTopology"
     "+createPieceShapes()": "ShapeNode<HexCoord>[]"
   }
-  "HexAxis": "«value object»\nHexAxis" {
+  "HexAxis": {
     shape: class
     "+«static» q": "HexAxis"
     "+«static» r": "HexAxis"
@@ -126,7 +126,7 @@ layer_1: "Layer 1: Entities" {
     "+backward(from: HexCoord)": "HexCoord"
     "+deliverTo(receiver: ValueReceiver<string>)": "void"
   }
-  "HexCoord": "«value object»\nHexCoord" {
+  "HexCoord": {
     shape: class
     "-q": "number"
     "-r": "number"
@@ -173,7 +173,7 @@ layer_1: "Layer 1: Entities" {
     "+createTopology()": "SquareTopology"
     "+createPieceShapes()": "ShapeNode<SquareCoord>[]"
   }
-  "SquareAxis": "«value object»\nSquareAxis" {
+  "SquareAxis": {
     shape: class
     "+«static» col": "SquareAxis"
     "+«static» row": "SquareAxis"
@@ -186,7 +186,7 @@ layer_1: "Layer 1: Entities" {
     "+backward(from: SquareCoord)": "SquareCoord"
     "+deliverTo(receiver: ValueReceiver<string>)": "void"
   }
-  "SquareCoord": "«value object»\nSquareCoord" {
+  "SquareCoord": {
     shape: class
     "-col": "number"
     "-row": "number"
@@ -232,7 +232,7 @@ layer_1: "Layer 1: Entities" {
     "+createTopology()": "TriangleTopology"
     "+createPieceShapes()": "ShapeNode<TriangleCoord>[]"
   }
-  "TriangleAxis": "«value object»\nTriangleAxis" {
+  "TriangleAxis": {
     shape: class
     "+«static» row": "TriangleAxis"
     "+«static» downRight": "TriangleAxis"
@@ -247,7 +247,7 @@ layer_1: "Layer 1: Entities" {
     "+backward(from: TriangleCoord)": "TriangleCoord"
     "+deliverTo(receiver: ValueReceiver<string>)": "void"
   }
-  "TriangleCoord": "«value object»\nTriangleCoord" {
+  "TriangleCoord": {
     shape: class
     "-col": "number"
     "-row": "number"
@@ -290,7 +290,7 @@ layer_1: "Layer 1: Entities" {
     "+ring(center: TriangleCoord, radius: Radius)": "Iterable<TriangleCoord>"
     "+region(size: RegionSize)": "BoardShape<TriangleCoord>"
   }
-  "TopologyId": "«value object»\nTopologyId" {
+  "TopologyId": {
     shape: class
     "+«static» hex": "TopologyId"
     "+«static» square": "TopologyId"

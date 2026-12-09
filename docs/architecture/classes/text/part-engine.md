@@ -10,7 +10,6 @@ This file draws each type of the part `engine` once, with its members. One diagr
 classDiagram
 namespace Layer_1_Entities {
   class AchievementCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ AchievementCount
@@ -124,7 +123,7 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `AchievementCount` | class | value object | 1 | Engine | `src/domain/achievements/achievement-count.ts` | |
+| `AchievementCount` | class |  | 1 | Engine | `src/domain/achievements/achievement-count.ts` | |
 | `AchievementCounters` | class |  | 1 | Engine | `src/domain/achievements/achievement-counters.ts` | |
 | `AchievementCountersReceiver` | interface | interface | 1 | Engine | `src/domain/achievements/achievement-counters.ts` | |
 | `AchievementGoal` | interface | interface | 1 | Engine | `src/domain/achievements/achievement-goal.ts` | |
@@ -144,7 +143,6 @@ namespace Layer_1_Entities {
     +clone() T
   }
   class Color {
-    <<value object>>
     -name: string
     -constructor(name: string)
     +of(name: string)$ Color
@@ -152,7 +150,6 @@ namespace Layer_1_Entities {
     +equals(other: Color) boolean
   }
   class MatchId {
-    <<value object>>
     -value: string
     -constructor(value: string)
     +of(value: string)$ MatchId
@@ -168,8 +165,8 @@ Lines from these types to a type of another diagram:
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `Cloneable` | interface | interface | 1 | Engine | `src/domain/engine/cloneable.ts` | |
-| `Color` | class | value object | 1 | Engine | `src/domain/engine/color.ts` | |
-| `MatchId` | class | value object | 1 | Engine | `src/domain/engine/match-id.ts` | |
+| `Color` | class |  | 1 | Engine | `src/domain/engine/color.ts` | |
+| `MatchId` | class |  | 1 | Engine | `src/domain/engine/match-id.ts` | |
 
 ## Engine · src/domain/engine/board
 
@@ -186,7 +183,6 @@ namespace Layer_1_Entities {
     +build(id: BoardId) Board#lt;TCell, TCoord#gt;
   }
   class BoardId {
-    <<value object>>
     -matchId: MatchId
     -constructor(matchId: MatchId)
     +of(matchId: MatchId)$ BoardId
@@ -280,14 +276,12 @@ namespace Layer_1_Entities {
     +neighborhood(c: TCoord) Iterable#lt;TCoord#gt;
   }
   class GameStateId {
-    <<value object>>
     -matchId: MatchId
     -constructor(matchId: MatchId)
     +of(matchId: MatchId)$ GameStateId
     +equals(other: GameStateId) boolean
   }
   class Piece["Piece#lt;TCell, TCoord#gt;"] {
-    <<value object>>
     -shape: ShapeNode#lt;TCoord#gt;
     -content: TCell
     +constructor(shape: ShapeNode#lt;TCoord#gt;, content: TCell)
@@ -348,15 +342,15 @@ Lines from these types to a type of another diagram:
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `BoardBuilder` | class | factory | 1 | Engine | `src/domain/engine/board/board-builder.ts` | |
-| `BoardId` | class | value object | 1 | Engine | `src/domain/engine/board/board-id.ts` | |
+| `BoardId` | class |  | 1 | Engine | `src/domain/engine/board/board-id.ts` | |
 | `BoardSnapshot` | class | abstract | 1 | Engine | `src/domain/engine/board/board-state.ts` | |
 | `BoardState` | interface | interface | 1 | Engine | `src/domain/engine/board/board-state.ts` | |
 | `SnapshotOf` | type |  | 1 | Engine | `src/domain/engine/board/board-state.ts` | |
 | `Board` | class |  | 1 | Engine | `src/domain/engine/board/board.ts` | |
 | `BoardSpace` | class |  | 1 | Engine | `src/domain/engine/board/board.ts` | |
 | `ReadonlyBoard` | interface | interface | 1 | Engine | `src/domain/engine/board/board.ts` | |
-| `GameStateId` | class | value object | 1 | Engine | `src/domain/engine/board/game-state-id.ts` | |
-| `Piece` | class | value object | 1 | Engine | `src/domain/engine/board/piece.ts` | |
+| `GameStateId` | class |  | 1 | Engine | `src/domain/engine/board/game-state-id.ts` | |
+| `Piece` | class |  | 1 | Engine | `src/domain/engine/board/piece.ts` | |
 
 ## Engine · src/domain/engine/events
 
@@ -382,7 +376,6 @@ namespace Layer_1_Entities {
     #withGameId(deliver: #40;gameId: GameId#41; =#gt; void) void
   }
   class Outcome {
-    <<value object>>
     +playing: Outcome$
     +victory: Outcome$
     +gameOver: Outcome$
@@ -417,7 +410,7 @@ Lines from these types to a type of another diagram:
 | `GameEnded` | class |  | 1 | Engine | `src/domain/engine/events/game-events.ts` | |
 | `GameEndedReceiver` | interface | interface | 1 | Engine | `src/domain/engine/events/game-events.ts` | |
 | `GameEvent` | class | abstract | 1 | Engine | `src/domain/engine/events/game-events.ts` | |
-| `Outcome` | class | value object | 1 | Engine | `src/domain/engine/events/outcome.ts` | |
+| `Outcome` | class |  | 1 | Engine | `src/domain/engine/events/outcome.ts` | |
 
 ## Engine · src/domain/engine/factory
 
@@ -509,7 +502,6 @@ namespace Layer_1_Entities {
     +plus(other: Area) Area
   }
   class BoardShape["BoardShape#lt;TCoord#gt;"] {
-    <<value object>>
     -cells: readonly TCoord[]
     -constructor(cells: readonly TCoord[])
     +of(cells: readonly TCoord[])$ BoardShape#lt;TCoord#gt;
@@ -528,7 +520,6 @@ namespace Layer_1_Entities {
     -indexOf(key: CoordKey) number
   }
   class CoordKey {
-    <<value object>>
     -text: string
     -constructor(text: string)
     +of(text: string)$ CoordKey
@@ -577,7 +568,6 @@ namespace Layer_1_Entities {
     +createPieceShapes() ShapeNode#lt;HexCoord#gt;[]
   }
   class HexAxis {
-    <<value object>>
     +q: HexAxis$
     +r: HexAxis$
     +s: HexAxis$
@@ -591,7 +581,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
   class HexCoord {
-    <<value object>>
     -q: number
     -r: number
     -constructor(q: number, r: number)
@@ -633,7 +622,6 @@ namespace Layer_1_Entities {
     +isBefore(other: T) boolean
   }
   class Radius {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Radius
@@ -643,7 +631,6 @@ namespace Layer_1_Entities {
     +expand(start: T, step: #40;from: T#41; =#gt; T) T
   }
   class RegionSize {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ RegionSize
@@ -684,7 +671,6 @@ namespace Layer_1_Entities {
     +createPieceShapes() ShapeNode#lt;SquareCoord#gt;[]
   }
   class SquareAxis {
-    <<value object>>
     +col: SquareAxis$
     +row: SquareAxis$
     +all: readonly SquareAxis[]$
@@ -697,7 +683,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
   class SquareCoord {
-    <<value object>>
     -col: number
     -row: number
     -constructor(col: number, row: number)
@@ -815,27 +800,27 @@ Lines from these types to a type of another diagram:
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `Area` | class |  | 1 | Engine | `src/domain/engine/geometry/area.ts` | |
-| `BoardShape` | class | value object | 1 | Engine | `src/domain/engine/geometry/board-shape.ts` | |
+| `BoardShape` | class |  | 1 | Engine | `src/domain/engine/geometry/board-shape.ts` | |
 | `CoordKeyMap` | class |  | 1 | Engine | `src/domain/engine/geometry/coord-key-map.ts` | |
-| `CoordKey` | class | value object | 1 | Engine | `src/domain/engine/geometry/coord-key.ts` | |
+| `CoordKey` | class |  | 1 | Engine | `src/domain/engine/geometry/coord-key.ts` | |
 | `Distance` | class |  | 1 | Engine | `src/domain/engine/geometry/distance.ts` | |
 | `GeometryFactory` | interface | interface, factory | 1 | Engine | `src/domain/engine/geometry/geometry-factory.ts` | |
 | `GridAxis` | interface | interface | 1 | Engine | `src/domain/engine/geometry/grid-topology.ts` | |
 | `GridTopology` | interface | interface | 1 | Engine | `src/domain/engine/geometry/grid-topology.ts` | |
 | `HexGeometry` | class | factory | 1 | Engine | `src/domain/engine/geometry/hex-geometry.ts` | |
-| `HexAxis` | class | value object | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
-| `HexCoord` | class | value object | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
+| `HexAxis` | class |  | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
+| `HexCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
 | `HexDirection` | class | internal | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
 | `HexTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/hex-topology.ts` | |
 | `Ordered` | interface | interface | 1 | Engine | `src/domain/engine/geometry/ordered.ts` | |
-| `Radius` | class | value object | 1 | Engine | `src/domain/engine/geometry/radius.ts` | |
-| `RegionSize` | class | value object | 1 | Engine | `src/domain/engine/geometry/region-size.ts` | |
+| `Radius` | class |  | 1 | Engine | `src/domain/engine/geometry/radius.ts` | |
+| `RegionSize` | class |  | 1 | Engine | `src/domain/engine/geometry/region-size.ts` | |
 | `CellNode` | class |  | 1 | Engine | `src/domain/engine/geometry/shape-node.ts` | |
 | `ShapeGroup` | class |  | 1 | Engine | `src/domain/engine/geometry/shape-node.ts` | |
 | `ShapeNode` | interface | interface | 1 | Engine | `src/domain/engine/geometry/shape-node.ts` | |
 | `SquareGeometry` | class | factory | 1 | Engine | `src/domain/engine/geometry/square-geometry.ts` | |
-| `SquareAxis` | class | value object | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
-| `SquareCoord` | class | value object | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
+| `SquareAxis` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
+| `SquareCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `SquareDirection` | class | internal | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `SquareTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 
@@ -853,7 +838,6 @@ namespace Layer_1_Entities {
     +createPieceShapes() ShapeNode#lt;TriangleCoord#gt;[]
   }
   class TriangleAxis {
-    <<value object>>
     +row: TriangleAxis$
     +downRight: TriangleAxis$
     +downLeft: TriangleAxis$
@@ -868,7 +852,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
   class TriangleCoord {
-    <<value object>>
     -col: number
     -row: number
     -constructor(col: number, row: number)
@@ -910,7 +893,6 @@ namespace Layer_1_Entities {
     +region(size: RegionSize) BoardShape#lt;TriangleCoord#gt;
   }
   class Turns {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Turns
@@ -954,11 +936,11 @@ Lines from these types to a type of another diagram:
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `TriangleGeometry` | class | factory | 1 | Engine | `src/domain/engine/geometry/triangle-geometry.ts` | |
-| `TriangleAxis` | class | value object | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
-| `TriangleCoord` | class | value object | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
+| `TriangleAxis` | class |  | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
+| `TriangleCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
 | `TriangleDirection` | class | internal | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
 | `TriangleTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/triangle-topology.ts` | |
-| `Turns` | class | value object | 1 | Engine | `src/domain/engine/geometry/turns.ts` | |
+| `Turns` | class |  | 1 | Engine | `src/domain/engine/geometry/turns.ts` | |
 
 ## Engine · src/domain/engine/history
 
@@ -1056,7 +1038,6 @@ namespace Layer_1_Entities {
     +clone() Mulberry32Random
   }
   class FixedListPieceSource["FixedListPieceSource#lt;TPiece#gt;"] {
-    <<value object>>
     -pieces: readonly TPiece[]
     -index: number
     +constructor(pieces: readonly TPiece[])
@@ -1074,7 +1055,6 @@ namespace Layer_1_Entities {
     +[Symbol.iterator]() Iterator#lt;TPiece#gt;
   }
   class SeededPieceSource["SeededPieceSource#lt;TPiece#gt;"] {
-    <<value object>>
     -random: RandomSource
     -drawnPiece: TPiece | undefined
     -drawnRest: SeededPieceSource#lt;TPiece#gt; | undefined
@@ -1089,7 +1069,6 @@ namespace Layer_1_Entities {
     +[Symbol.iterator]() Iterator#lt;TPiece#gt;
   }
   class RandomDraw {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ RandomDraw
@@ -1108,7 +1087,6 @@ namespace Layer_1_Entities {
     +next() RandomDraw
   }
   class Seed {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Seed
@@ -1142,13 +1120,13 @@ Lines from these types to a type of another diagram:
 |---|---|---|---|---|---|---|
 | `GeneratorState` | class |  | 1 | Engine | `src/domain/engine/random/generator-state.ts` | |
 | `Mulberry32Random` | class |  | 1 | Engine | `src/domain/engine/random/mulberry32-random.ts` | |
-| `FixedListPieceSource` | class | value object | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
+| `FixedListPieceSource` | class |  | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
 | `IPieceSource` | interface | interface | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
-| `SeededPieceSource` | class | value object | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
-| `RandomDraw` | class | value object | 1 | Engine | `src/domain/engine/random/random-draw.ts` | |
+| `SeededPieceSource` | class |  | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
+| `RandomDraw` | class |  | 1 | Engine | `src/domain/engine/random/random-draw.ts` | |
 | `IRandomSeeded` | interface | interface | 1 | Engine | `src/domain/engine/random/random-seeded.ts` | |
 | `RandomSource` | interface | interface | 1 | Engine | `src/domain/engine/random/random-source.ts` | |
-| `Seed` | class | value object | 1 | Engine | `src/domain/engine/random/seed.ts` | |
+| `Seed` | class |  | 1 | Engine | `src/domain/engine/random/seed.ts` | |
 
 ## Engine · src/domain/engine/turn (1 of 2)
 
@@ -1156,7 +1134,6 @@ Lines from these types to a type of another diagram:
 classDiagram
 namespace Layer_1_Entities {
   class ClockReading {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ ClockReading
@@ -1276,7 +1253,6 @@ namespace Layer_1_Entities {
     -constructor()
   }
   class LevelTimerId {
-    <<value object>>
     -matchId: MatchId
     -constructor(matchId: MatchId)
     +of(matchId: MatchId)$ LevelTimerId
@@ -1332,7 +1308,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ActionReceiver#lt;TMove#gt;) void
   }
   class Resolution {
-    <<value object>>
     -accepted: boolean
     -outcome: Outcome
     -points: Score
@@ -1464,7 +1439,7 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `ClockReading` | class | value object | 1 | Engine | `src/domain/engine/turn/clock-reading.ts` | |
+| `ClockReading` | class |  | 1 | Engine | `src/domain/engine/turn/clock-reading.ts` | |
 | `Clock` | interface | interface | 1 | Engine | `src/domain/engine/turn/clock.ts` | |
 | `GameEngine` | class |  | 1 | Engine | `src/domain/engine/turn/game-engine.ts` | |
 | `PlayReceiver` | interface | interface | 1 | Engine | `src/domain/engine/turn/game-engine.ts` | |
@@ -1476,7 +1451,7 @@ Lines from these types to a type of another diagram:
 | `RefusingPhase` | class | abstract | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
 | `ResolvingPhase` | class |  | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
 | `VictoryPhase` | class |  | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
-| `LevelTimerId` | class | value object | 1 | Engine | `src/domain/engine/turn/level-timer-id.ts` | |
+| `LevelTimerId` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer-id.ts` | |
 | `LevelTimer` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer.ts` | |
 | `ActionReceiver` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `Playable` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
@@ -1484,7 +1459,7 @@ Lines from these types to a type of another diagram:
 | `PlayedMove` | class |  | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `PlayedRedo` | class |  | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `PlayedUndo` | class |  | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
-| `Resolution` | class | value object | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
+| `Resolution` | class |  | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
 | `BaseGameRules` | class | abstract | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `ScoringDecorator` | class | abstract, engine | 1 | Engine | `src/domain/engine/turn/scoring-decorator.ts` | |
@@ -1570,7 +1545,6 @@ namespace Layer_1_Entities {
     +build() TLevel
   }
   class LevelDefinition {
-    <<value object>>
     -id: LevelId
     -order: number
     -version: number
@@ -1587,7 +1561,6 @@ namespace Layer_1_Entities {
     +equals(other: LevelDefinition) boolean
   }
   class LevelId {
-    <<value object>>
     -value: string
     -constructor(value: string)
     +of(value: string)$ LevelId
@@ -1619,7 +1592,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;unknown#gt;) void
   }
   class LevelStatus {
-    <<value object>>
     +completed: LevelStatus$
     +open: LevelStatus$
     +locked: LevelStatus$
@@ -1633,7 +1605,6 @@ namespace Layer_1_Entities {
     +equals(other: LevelStatus) boolean
   }
   class GameResult {
-    <<value object>>
     -gameId: GameId
     -score: Score
     -moves?: Moves
@@ -1654,7 +1625,6 @@ namespace Layer_1_Entities {
     +record(result: GameResult, progress: GameProgress) boolean
   }
   class ProgressRecord {
-    <<value object>>
     -gameId: GameId
     -score: Score
     -levelId?: LevelId
@@ -1683,7 +1653,6 @@ namespace Layer_1_Entities {
     +isMetBy(play: TPlay) boolean
   }
   class Stars {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Stars
@@ -1767,20 +1736,20 @@ Lines from these types to a type of another diagram:
 | `GameProgressReceiver` | interface | interface | 1 | Engine | `src/domain/progress/game-progress.ts` | |
 | `HighScoreProgress` | class |  | 1 | Engine | `src/domain/progress/high-score-progress.ts` | |
 | `ILevelBuilder` | interface | interface | 1 | Engine | `src/domain/progress/level-builder.ts` | |
-| `LevelDefinition` | class | value object | 1 | Engine | `src/domain/progress/level-definition.ts` | |
-| `LevelId` | class | value object | 1 | Engine | `src/domain/progress/level-id.ts` | |
+| `LevelDefinition` | class |  | 1 | Engine | `src/domain/progress/level-definition.ts` | |
+| `LevelId` | class |  | 1 | Engine | `src/domain/progress/level-id.ts` | |
 | `IStarsByMoves` | interface | interface | 1 | Engine | `src/domain/progress/level-progress.ts` | |
 | `IStarsByMovesAndTime` | interface | interface | 1 | Engine | `src/domain/progress/level-progress.ts` | |
 | `LevelProgress` | class |  | 1 | Engine | `src/domain/progress/level-progress.ts` | |
 | `ILevelReader` | interface | interface | 1 | Engine | `src/domain/progress/level-section.ts` | |
 | `ILevelSection` | interface | interface | 1 | Engine | `src/domain/progress/level-section.ts` | |
-| `LevelStatus` | class | value object | 1 | Engine | `src/domain/progress/level-status.ts` | |
-| `GameResult` | class | value object | 1 | Engine | `src/domain/progress/progress-model.ts` | |
+| `LevelStatus` | class |  | 1 | Engine | `src/domain/progress/level-status.ts` | |
+| `GameResult` | class |  | 1 | Engine | `src/domain/progress/progress-model.ts` | |
 | `IProgressModel` | interface | interface | 1 | Engine | `src/domain/progress/progress-model.ts` | |
-| `ProgressRecord` | class | value object | 1 | Engine | `src/domain/progress/progress-model.ts` | |
+| `ProgressRecord` | class |  | 1 | Engine | `src/domain/progress/progress-model.ts` | |
 | `ProgressRecordReceiver` | interface | interface | 1 | Engine | `src/domain/progress/progress-model.ts` | |
 | `IStarThreshold` | interface | interface | 1 | Engine | `src/domain/progress/star-count.ts` | |
-| `Stars` | class | value object | 1 | Engine | `src/domain/progress/stars.ts` | |
+| `Stars` | class |  | 1 | Engine | `src/domain/progress/stars.ts` | |
 
 ## Engine · src/domain/shared
 
@@ -1788,7 +1757,6 @@ Lines from these types to a type of another diagram:
 classDiagram
 namespace Layer_1_Entities {
   class ElapsedTime {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +ofMs(value: number)$ ElapsedTime
@@ -1799,7 +1767,6 @@ namespace Layer_1_Entities {
     +isShorterThan(other: ElapsedTime) boolean
   }
   class GameId {
-    <<value object>>
     -value: string
     -constructor(value: string)
     +of(value: string)$ GameId
@@ -1807,7 +1774,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
   class Moves {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Moves
@@ -1817,7 +1783,6 @@ namespace Layer_1_Entities {
     +plusOne() Moves
   }
   class Score {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Score
@@ -1827,7 +1792,6 @@ namespace Layer_1_Entities {
     +isHigherThan(other: Score) boolean
   }
   class TopologyId {
-    <<value object>>
     +hex: TopologyId$
     +square: TopologyId$
     +triangle: TopologyId$
@@ -1852,9 +1816,9 @@ TopologyId --> ValueReceiver : deliverTo()
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `ElapsedTime` | class | value object | 1 | Engine | `src/domain/shared/elapsed-time.ts` | |
-| `GameId` | class | value object | 1 | Engine | `src/domain/shared/game-id.ts` | |
-| `Moves` | class | value object | 1 | Engine | `src/domain/shared/moves.ts` | |
-| `Score` | class | value object | 1 | Engine | `src/domain/shared/score.ts` | |
-| `TopologyId` | class | value object | 1 | Engine | `src/domain/shared/topology-id.ts` | |
+| `ElapsedTime` | class |  | 1 | Engine | `src/domain/shared/elapsed-time.ts` | |
+| `GameId` | class |  | 1 | Engine | `src/domain/shared/game-id.ts` | |
+| `Moves` | class |  | 1 | Engine | `src/domain/shared/moves.ts` | |
+| `Score` | class |  | 1 | Engine | `src/domain/shared/score.ts` | |
+| `TopologyId` | class |  | 1 | Engine | `src/domain/shared/topology-id.ts` | |
 | `ValueReceiver` | interface | interface | 1 | Engine | `src/domain/shared/value-receiver.ts` | |

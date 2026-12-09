@@ -48,7 +48,7 @@ layer_1: "Layer 1: Entities" {
     "+next()": "RandomDraw"
     "+clone()": "Mulberry32Random"
   }
-  "FixedListPieceSource": "«value object»\nFixedListPieceSource<TPiece>" {
+  "FixedListPieceSource": "FixedListPieceSource<TPiece>" {
     shape: class
     "-pieces": "readonly TPiece[]"
     "-index": "number"
@@ -66,7 +66,7 @@ layer_1: "Layer 1: Entities" {
     "+afterDraw()": "IPieceSource<TPiece>"
     "+[Symbol.iterator]()": "Iterator<TPiece>"
   }
-  "SeededPieceSource": "«value object»\nSeededPieceSource<TPiece>" {
+  "SeededPieceSource": "SeededPieceSource<TPiece>" {
     shape: class
     "-random": "RandomSource"
     "-drawnPiece": "TPiece | undefined"
@@ -89,7 +89,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+next()": "RandomDraw"
   }
-  "Seed": "«value object»\nSeed" {
+  "Seed": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -129,7 +129,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+record(result: GameResult, progress: GameProgress)": "boolean"
   }
-  "LevelId": "«value object»\nLevelId" {
+  "LevelId": {
     shape: class
     "-value": "string"
     "-constructor(value: string)": ""
@@ -153,7 +153,7 @@ layer_1: "Layer 1: Entities" {
     "+«static» byMovesAndTime(level: IStarsByMovesAndTime)": "LevelProgress"
     "+record(result: GameResult, progress: GameProgress)": "boolean"
   }
-  "GameResult": "«value object»\nGameResult" {
+  "GameResult": {
     shape: class
     "-gameId": "GameId"
     "-score": "Score"
@@ -174,7 +174,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+record(result: GameResult, progress: GameProgress)": "boolean"
   }
-  "ProgressRecord": "«value object»\nProgressRecord" {
+  "ProgressRecord": {
     shape: class
     "-gameId": "GameId"
     "-score": "Score"
@@ -195,7 +195,7 @@ layer_1: "Layer 1: Entities" {
     "+improves(other: ProgressRecord)": "boolean"
     "+deliverTo(receiver: ProgressRecordReceiver)": "void"
   }
-  "Stars": "«value object»\nStars" {
+  "Stars": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -205,7 +205,7 @@ layer_1: "Layer 1: Entities" {
     "+plus(other: Stars)": "Stars"
     "+isMoreThan(other: Stars)": "boolean"
   }
-  "ElapsedTime": "«value object»\nElapsedTime" {
+  "ElapsedTime": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -216,7 +216,7 @@ layer_1: "Layer 1: Entities" {
     "+minus(other: ElapsedTime)": "ElapsedTime"
     "+isShorterThan(other: ElapsedTime)": "boolean"
   }
-  "Moves": "«value object»\nMoves" {
+  "Moves": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -226,7 +226,7 @@ layer_1: "Layer 1: Entities" {
     "+isFewerThan(other: Moves)": "boolean"
     "+plusOne()": "Moves"
   }
-  "Score": "«value object»\nScore" {
+  "Score": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""

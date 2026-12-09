@@ -60,7 +60,7 @@ The five class views of the use case flows draw 12 to 24 classes, because a flow
   A reason is text that no gate reads, so a change of one of these relations checks its reason in the same pull request.
 - `classes.drawio` draws no use line from a class to an interface that the class also implements: one pair of classes gets the line of the realization only. So seven attributes of four classes have no line there, and the box of each class shows them: `saveProgress`, `listLevels` and `syncProgress` of `FinishGame` (`UseCase`), `bundled` and `backend` of `CombinedLevelRepository` (`LevelRepository`), `children` of `ShapeGroup` (`ShapeNode`) and `generator` of `SeededRandomSource` (`RandomSource`). The views `flow-2-save-progress`, `ad-2-repositories` and `engine-2-board` draw the lines of the first three classes. View `ad-4-wiring` has no box of `RandomSource`, so it draws none for the fourth. A decorator keeps its line: an aggregation stays next to a realization, so the wrapped `inner` of `UseCaseAspect` and of `TimedRulesDecorator` keeps its hollow diamond `decorate 1`.
 - `members not designed yet` marks a planned class that no view details.
-- A box with no operation says why. `«dataType»` marks a class in the code with no operation: it only carries data. No class of the app needs it today, so no legend lists it. An interface with no operation carries `«interface»`, next to the stereotypes of its views, such as `«value object»`, and never `«dataType»` on top. A union of literals, such as `Language`, carries `«enumeration»` and one literal per line. A type alias, such as `FitMove` or `ApiClient`, carries no kind word: its box shows its name and the aliased type or its members. **The change of 2026-11-24:** until that day the generator put `«dataType»` on every type in the code with no operation, interfaces included, and printed `«union»` and `«type»` as stereotypes. The views `variant-2-fit`, `flow-2-save-progress` and `flow-5-login` drew `«type»` on `FitMove` and `ApiClient` until then.
+- A box with no operation says why. `«dataType»` marks a class in the code with no operation: it only carries data. No class of the app needs it today, so no legend lists it. An interface with no operation carries `«interface»`, next to the other stereotypes of its views, such as `«response»`, and never `«dataType»` on top. Since 2026-12-08 no box of the views carries `«value object»` (decision 73). A union of literals, such as `Language`, carries `«enumeration»` and one literal per line. A type alias, such as `FitMove` or `ApiClient`, carries no kind word: its box shows its name and the aliased type or its members. **The change of 2026-11-24:** until that day the generator put `«dataType»` on every type in the code with no operation, interfaces included, and printed `«union»` and `«type»` as stereotypes. The views `variant-2-fit`, `flow-2-save-progress` and `flow-5-login` drew `«type»` on `FitMove` and `ApiClient` until then.
 - A line of structure (extends, implements, composition) is thick. A `use` line is thin and light, and it lives in the draw.io layer `use lines`. Hide that layer in Edit > Layers to read the structure alone.
 - Inside a group of 12 boxes or more, a frame holds the boxes of one view of this page. The frame title is the file name of the view in [`classes/views/`](classes/views/), for example `view engine-1-turn` for `engine-1-turn.png`.
 - The pages follow the reading rules of the next section, and each page has a legend.
@@ -136,7 +136,7 @@ The files of both folders come from the same class model as `classes.drawio`. `p
   On 2026-12-08 the team removed `«value object»` too (C8 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md), decision 73).
   `«factory»` and `«repository»` are not in that list: each one names the job of a class that creates objects or saves them, and the statement uses both words (the Abstract Factory of §3.3 and the repositories of §3.4).
   No new mark replaces `«value object»`, and the marks that exist stay.
-  The class views of [`classes/views/`](classes/views/) and the diagrams that the tool draws from them still carry `«value object»` until a later change redraws the views (decision 73).
+  The team redrew the class views of [`classes/views/`](classes/views/) on 2026-12-08, and no box or legend of the views or of the diagrams that the tool draws from them carries `«value object»` (decision 73).
   `GameEngine` carries no role label: the text of view 1 names it the Facade of a game (statement §3.3, decision 26).
   A factory box carries `«factory»`, next to `«interface»` on an interface such as `GeometryFactory`, and no role label: the title of its frame names its design pattern, for example `HexGeometry` in the `ABSTRACT FACTORY` frame of view 6.
   A repository port carries `«repository»` next to `«port»`, and a repository adapter carries `«repository»` only.
@@ -1155,6 +1155,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `BaseGameRules`, `TimedRulesDecorator`, the root and `ApplyMove` read a resolution only through these queries.
     `leadsTo()` returns the `Outcome` itself, because two readers need the value: the `GameEnded` event carries it, and `MoveResult.outcome` holds it (decision 29).
     No engine code compares two resolutions today; the box carries `«value object»` because the class of 2026-11-09 gives an object an identity only when the question which one is which matters.
+    Since 2026-12-08 the box carries no mark (decision 73).
     Since #207 `Outcome` is a class with a closed set of instances (decision 45), so `Resolution.equals()` compares the two outcomes with `Outcome.equals()`.
     Since #294 a resolution also keeps the points that the scoring added in the turn, a `Score`, private as the other two fields. The rules build it with no points, and `GameEngine.tryPlay()` adds the points of `IScoringPolicy` with `scored(points)`, which throws a `RangeError` on a rejected resolution. `pointsOfTurn()` answers them, 0 for a rejected move, and `equals()` compares them too. `ApplyMove` copies them into `MoveResult.points`, so no screen subtracts two scores to show the points of a move. View 7 does not draw the new members yet.
     `equals(other)` compares two engines by that id, whatever their boards, scores and phases hold.
@@ -1712,6 +1713,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SlideSense` stayed a union of two texts until decision 45 (#207).
     Now it is a class with two instances, and `Slide.fromLeadingEdge()` asks its sense for the order.
     The four variant views draw the six moves as «value object» boxes, and `FitMove` as a box with no kind word, the box of a type alias.
+    Since 2026-12-08 the six move boxes carry no stereotype (decision 73).
     Until 2026-11-24 the `FitMove` box carried «type».
     The Fit view draws `isValidOn()` and `applyTo()` in each Fit move box.
 44. **Coordinates are value objects (#206).**
@@ -1967,6 +1969,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 52. **The rules of the game boundary and of a service of layer 1.**
     They come from the classes of 2026-11-13 and 2026-11-14, and the team took them on 2026-11-15.
     Since #501 they use the words of the game, not the words of Domain-Driven Design, and «value object» stays (option C of #497): each rule stays, and only its words changed.
+    Since 2026-12-08 «value object» stays no more: no box of the views carries it (decision 73).
     Since #631 each rule gives its reason in design terms: a SOLID principle, the Facade of statement §3.3 or the dependency rule (proposal).
     #631 drops no rule and relaxes none, so rule R-game-boundary of `AGENTS.md` keeps its text.
     A boundary is a group of objects that code outside reaches only through one object, its root.
@@ -3119,8 +3122,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `BoardId`, `GameStateId`, `LevelTimerId` and `CoordKey` only wrap a text or an id today, and they stay in the code until the team decides each one.
     The change is a change of documents: no file of `src/` changes, no gate changes, and the API does not change.
     The decisions above that say a class «is a value object» keep that sentence as the history of why the class exists; the words name a class that holds a value, and no mark follows from them.
-    The class views in `classes/views/` still draw `«value object»`, and so do `classes.drawio`, `classes/text/`, `classes/d2/` and `all-classes.png`, which come from the views.
-    A later change removes the mark from the views and generates those files again.
+    The team redrew the class views in `classes/views/` on 2026-12-08: no box and no legend of a view carries `«value object»`, and an interface that carried it keeps `«interface»` and its other marks.
+    A box that carried only `«value object»` now has no stereotype line, as the other boxes of a pattern have none (decision 23).
+    `classes.drawio`, `classes/text/`, `classes/d2/` and `all-classes.png` were generated again from the views, and the notes of the views no longer call a class a value object.
 
 ## Render the images
 

@@ -121,7 +121,6 @@ namespace Layer_1_Entities {
     = PlaceFitPiece#lt;TCoord#gt; | RemoveFitPiece | RotateFitPiece
   }
   class PlacePiece["PlacePiece#lt;TCoord#gt;"] {
-    <<value object>>
     -position: TrayPosition
     -at: TCoord
     +constructor(position: TrayPosition, at: TCoord)
@@ -134,7 +133,6 @@ namespace Layer_1_Entities {
     +equals(other: PlacePiece#lt;TCoord#gt;, topology: #123; key#40;c: TCoord#41;: CoordKey #125;) boolean
   }
   class Slide["Slide#lt;TAxis extends GridAxis#gt;"] {
-    <<value object>>
     -axis: TAxis
     -toward: SlideSense
     -constructor(axis: TAxis, toward: SlideSense)
@@ -145,7 +143,6 @@ namespace Layer_1_Entities {
     +equals(other: Slide#lt;TAxis#gt;) boolean
   }
   class PlaceStack["PlaceStack#lt;TCoord#gt;"] {
-    <<value object>>
     -slot: TraySlot
     -at: TCoord
     -constructor(slot: TraySlot, at: TCoord)
@@ -183,6 +180,6 @@ SortMoveMapper --> PlaceStack : «bind», toMove()
 | `SortMoveMapper` | class |  | 3 | Adapters | `src/adapters/sort-move-mapper.ts` | |
 | `SortSectionReader` | class |  | 3 | Adapters | `src/adapters/sort-section-reader.ts` | |
 | `FitMove` | type |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
-| `PlacePiece` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/place-piece.ts` | |
-| `Slide` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
-| `PlaceStack` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/place-stack.ts` | |
+| `PlacePiece` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/place-piece.ts` | |
+| `Slide` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
+| `PlaceStack` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/place-stack.ts` | |

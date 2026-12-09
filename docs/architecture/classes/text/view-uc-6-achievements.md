@@ -14,7 +14,7 @@ namespace Layer_4_Frameworks_and_drivers {
 }
 namespace Layer_3_Interface_adapters {
   class AchievementSection {
-    <<interface, value object>>
+    <<interface>>
     +title: string
     +completed: boolean
     +items: readonly AchievementItem[]
@@ -35,7 +35,7 @@ namespace Layer_3_Interface_adapters {
     -text(key: string) string
   }
   class AchievementsViewModel {
-    <<value object, interface>>
+    <<interface>>
     +title: string
     +back: string
     +sections: readonly AchievementSection[]
@@ -45,7 +45,7 @@ namespace Layer_3_Interface_adapters {
 }
 namespace Layer_2_Use_cases {
   class Achievement {
-    <<value object, interface>>
+    <<interface>>
     +id: string
     +goal?: AchievementGoal
   }
@@ -57,7 +57,7 @@ namespace Layer_2_Use_cases {
     +execute(#123; gameId, event #125;: CountMoveEventRequest) Promise#lt;Result#lt;void#gt;#gt;
   }
   class AchievementSummary {
-    <<value object, interface>>
+    <<interface>>
     +id: string
     +completed: boolean
   }
@@ -165,7 +165,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: GameProgressReceiver) void
   }
   class LevelStatus {
-    <<value object>>
     +completed: LevelStatus$
     +open: LevelStatus$
     +locked: LevelStatus$
@@ -207,12 +206,12 @@ TotalCountReached ..|> AchievementGoal
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `AchievementsScreen` | component | route, component | 4 | Infrastructure | `app/achievements.tsx` | |
-| `AchievementSection` | interface | interface, value object | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
+| `AchievementSection` | interface | interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
 | `AchievementsPresenter` | class |  | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
-| `AchievementsViewModel` | interface | value object, interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
-| `Achievement` | interface | value object, interface | 2 | Use cases | `src/application/achievements/achievement.ts` | |
+| `AchievementsViewModel` | interface | interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
+| `Achievement` | interface | interface | 2 | Use cases | `src/application/achievements/achievement.ts` | |
 | `CountMoveEvent` | class | use case | 2 | Use cases | `src/application/achievements/count-move-event.ts` | |
-| `AchievementSummary` | interface | value object, interface | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
+| `AchievementSummary` | interface | interface | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
 | `ListAchievements` | class | use case | 2 | Use cases | `src/application/achievements/list-achievements.ts` | |
 | `AchievementCounterRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/achievement-counter-repository.ts` | |
 | `AnonymousCounters` | interface | interface, port | 2 | Use cases | `src/application/ports/anonymous-counters.ts` | |
@@ -226,4 +225,4 @@ TotalCountReached ..|> AchievementGoal
 | `LevelsWon` | class |  | 1 | Engine | `src/domain/achievements/achievement-goal.ts` | |
 | `TotalCountReached` | class |  | 1 | Engine | `src/domain/achievements/achievement-goal.ts` | |
 | `GameProgress` | class |  | 1 | Engine | `src/domain/progress/game-progress.ts` | |
-| `LevelStatus` | class | value object | 1 | Engine | `src/domain/progress/level-status.ts` | |
+| `LevelStatus` | class |  | 1 | Engine | `src/domain/progress/level-status.ts` | |

@@ -18,7 +18,6 @@ namespace Layer_2_Use_cases {
     'en'
   }
   class Settings {
-    <<value object>>
     +initial: Settings$
     -language: Language
     -muted: boolean
@@ -54,7 +53,7 @@ namespace Layer_2_Use_cases {
     -save(request: UpdateSettingsRequest) Promise#lt;Result#lt;Settings#gt;#gt;
   }
   class UpdateSettingsRequest {
-    <<value object, interface>>
+    <<interface>>
     +language?: Language
     +muted?: boolean
   }
@@ -84,10 +83,10 @@ UpdateSettingsRequest --> Language : language 0..1
 |---|---|---|---|---|---|---|
 | `SettingsStore` | interface | interface, port | 2 | Use cases | `src/application/ports/settings-store.ts` | |
 | `Language` | union | enumeration | 2 | Use cases | `src/application/ports/settings.ts` | |
-| `Settings` | class | value object | 2 | Use cases | `src/application/ports/settings.ts` | |
+| `Settings` | class |  | 2 | Use cases | `src/application/ports/settings.ts` | |
 | `SettingsReceiver` | interface | interface | 2 | Use cases | `src/application/ports/settings.ts` | |
 | `SoundSwitch` | interface | interface, port | 2 | Use cases | `src/application/ports/sound-switch.ts` | |
 | `LoadSettings` | class | use case | 2 | Use cases | `src/application/settings/load-settings.ts` | APP-FR-10 · APP-FR-11 |
 | `UpdateSettings` | class | use case | 2 | Use cases | `src/application/settings/update-settings.ts` | APP-FR-10 · APP-FR-11 |
-| `UpdateSettingsRequest` | interface | value object, interface | 2 | Use cases | `src/application/settings/update-settings.ts` | |
+| `UpdateSettingsRequest` | interface | interface | 2 | Use cases | `src/application/settings/update-settings.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |

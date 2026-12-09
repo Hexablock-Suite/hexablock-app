@@ -75,7 +75,7 @@ namespace Layer_3_Interface_adapters {
     +name: string
   }
   class AchievementSection {
-    <<interface, value object>>
+    <<interface>>
     +title: string
     +completed: boolean
     +items: readonly AchievementItem[]
@@ -100,7 +100,7 @@ namespace Layer_3_Interface_adapters {
     +show(model: AchievementsViewModel) void
   }
   class AchievementsViewModel {
-    <<value object, interface>>
+    <<interface>>
     +title: string
     +back: string
     +sections: readonly AchievementSection[]
@@ -274,10 +274,10 @@ Lines from these types to a type of another diagram:
 | `SignedInPlayerView` | interface | interface | 3 | Adapters | `src/adapters/account-presenter.ts` | |
 | `AchievementCounterListener` | class |  | 3 | Adapters | `src/adapters/achievement-counter-listener.ts` | |
 | `AchievementItem` | interface | interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
-| `AchievementSection` | interface | interface, value object | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
+| `AchievementSection` | interface | interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
 | `AchievementsPresenter` | class |  | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
 | `AchievementsView` | interface | interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
-| `AchievementsViewModel` | interface | value object, interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
+| `AchievementsViewModel` | interface | interface | 3 | Adapters | `src/adapters/achievements-presenter.ts` | |
 | `BundledLevelRepository` | class | repository | 3 | Adapters | `src/adapters/bundled-level-repository.ts` | |
 | `LevelFile` | interface | interface | 3 | Adapters | `src/adapters/bundled-level-repository.ts` | |
 | `CombinedLevelRepository` | class | repository | 3 | Adapters | `src/adapters/combined-level-repository.ts` | |
@@ -398,7 +398,7 @@ namespace Layer_3_Interface_adapters {
     +show(model: GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;) void
   }
   class GameViewModel["GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;"] {
-    <<interface, value object>>
+    <<interface>>
     +back: string
     +board: string
     +cells: readonly #40;readonly [TCoord, TCellView]#41;[]
@@ -680,7 +680,7 @@ Lines from these types to a type of another diagram:
 | `GameEndListener` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `GamePresenter` | class |  | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `GameView` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
-| `GameViewModel` | interface | interface, value object | 3 | Adapters | `src/adapters/game-presenter.ts` | |
+| `GameViewModel` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `PauseUseCases` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `SavedGameUseCases` | interface | interface | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `EntryModel` | interface | interface | 3 | Adapters | `src/adapters/home-presenter.ts` | |
@@ -756,7 +756,7 @@ namespace Layer_3_Interface_adapters {
     +show(model: LeaderboardViewModel) void
   }
   class LeaderboardViewModel {
-    <<value object, interface>>
+    <<interface>>
     +title: string
     +back: string
     +rows: readonly LeaderboardRowView[]
@@ -814,7 +814,7 @@ namespace Layer_3_Interface_adapters {
     +show(model: LevelSelectorViewModel) void
   }
   class LevelSelectorViewModel {
-    <<value object, interface>>
+    <<interface>>
     +title: string
     +back: string
     +levels: readonly LevelChoice[]
@@ -824,7 +824,7 @@ namespace Layer_3_Interface_adapters {
     +unavailable?: UnavailableSection
   }
   class UnavailableSection {
-    <<value object, interface>>
+    <<interface>>
     +title: string
     +levels: readonly LevelChoice[]
   }
@@ -1004,14 +1004,14 @@ Lines from these types to a type of another diagram:
 | `LeaderboardRequest` | interface | interface | 3 | Adapters | `src/adapters/leaderboard-presenter.ts` | |
 | `LeaderboardRowView` | interface | interface | 3 | Adapters | `src/adapters/leaderboard-presenter.ts` | |
 | `LeaderboardView` | interface | interface | 3 | Adapters | `src/adapters/leaderboard-presenter.ts` | |
-| `LeaderboardViewModel` | interface | value object, interface | 3 | Adapters | `src/adapters/leaderboard-presenter.ts` | |
+| `LeaderboardViewModel` | interface | interface | 3 | Adapters | `src/adapters/leaderboard-presenter.ts` | |
 | `LevelFileSection` | class |  | 3 | Adapters | `src/adapters/level-file-section.ts` | |
 | `LevelGameFactories` | class |  | 3 | Adapters | `src/adapters/level-game-factories.ts` | |
 | `LevelChoice` | interface | interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
 | `LevelSelectorPresenter` | class |  | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
 | `LevelSelectorView` | interface | interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
-| `LevelSelectorViewModel` | interface | value object, interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
-| `UnavailableSection` | interface | value object, interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
+| `LevelSelectorViewModel` | interface | interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
+| `UnavailableSection` | interface | interface | 3 | Adapters | `src/adapters/level-selector-presenter.ts` | |
 | `LinesMoveCodec` | class |  | 3 | Adapters | `src/adapters/lines-move-codec.ts` | |
 | `LinesIntent` | interface | interface | 3 | Adapters | `src/adapters/lines-move-mapper.ts` | |
 | `LinesMoveMapper` | class |  | 3 | Adapters | `src/adapters/lines-move-mapper.ts` | |
@@ -1052,7 +1052,7 @@ namespace Layer_3_Interface_adapters {
     -setAside(key: string, text: string, gameId: GameId, cause: Error) Promise#lt;void#gt;
   }
   class SavedProgress_src_adapters_local_progress_repository_ts["SavedProgress"] {
-    <<value object, interface>>
+    <<interface>>
     +version: number
     +highScore?: SavedRecord
     +levels: readonly SavedRecord[]
@@ -1277,7 +1277,7 @@ Lines from these types to a type of another diagram:
 |---|---|---|---|---|---|---|
 | `LocalPendingScores` | class |  | 3 | Adapters | `src/adapters/local-pending-scores.ts` | |
 | `LocalProgressRepository` | class | repository | 3 | Adapters | `src/adapters/local-progress-repository.ts` | |
-| `SavedProgress@src/adapters/local-progress-repository.ts` | interface | value object, interface | 3 | Adapters | `src/adapters/local-progress-repository.ts` | |
+| `SavedProgress@src/adapters/local-progress-repository.ts` | interface | interface | 3 | Adapters | `src/adapters/local-progress-repository.ts` | |
 | `LocalSettingsStore` | class |  | 3 | Adapters | `src/adapters/local-settings-store.ts` | |
 | `MergeMoveCodec` | class |  | 3 | Adapters | `src/adapters/merge-move-codec.ts` | |
 | `MergeIntent` | interface | interface | 3 | Adapters | `src/adapters/merge-move-mapper.ts` | |
@@ -1325,7 +1325,7 @@ namespace Layer_3_Interface_adapters {
     +toPayload(payload: SortView) SortPayloadView
   }
   class SpaceView {
-    <<value object, interface>>
+    <<interface>>
     +occupied: boolean
   }
   class AnimationStep["AnimationStep#lt;TCoord#gt;"] {
@@ -1402,7 +1402,7 @@ Lines from these types to a type of another diagram:
 | `SortCellView` | interface | interface | 3 | Adapters | `src/adapters/sort-state-mapper.ts` | |
 | `SortPayloadView` | interface | interface | 3 | Adapters | `src/adapters/sort-state-mapper.ts` | |
 | `SortStateMapper` | class |  | 3 | Adapters | `src/adapters/sort-state-mapper.ts` | |
-| `SpaceView` | interface | value object, interface | 3 | Adapters | `src/adapters/space-view.ts` | |
+| `SpaceView` | interface | interface | 3 | Adapters | `src/adapters/space-view.ts` | |
 | `AnimationStep` | type |  | 3 | Adapters | `src/adapters/state-mapper.ts` | |
 | `BoardAnimation` | interface | interface | 3 | Adapters | `src/adapters/state-mapper.ts` | |
 | `CompleteStateMapper` | type |  | 3 | Adapters | `src/adapters/state-mapper.ts` | |

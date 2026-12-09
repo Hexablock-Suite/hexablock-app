@@ -74,7 +74,7 @@
         </title>
         <desc id="sources-desc">
           Class diagram of layer 1 showing the IPieceSource strategy and iterator with its seeded
-          and fixed-list implementations, both value objects whose nextPiece() gives the piece and
+          and fixed-list implementations, both immutable, whose nextPiece() gives the piece and
           whose afterDraw() gives the next source, SeededPieceSource keeping the Mulberry32Random
           random source that it builds from its seed and clones before each draw, the IScoringPolicy
           strategy wrapped by the abstract ScoringDecorator, and the IProgressModel strategy that
@@ -82,25 +82,25 @@
           score, and LevelProgress keeps the result of a level with the stars that the star rule of
           the level counts: IStarsByMoves for a level whose stars count the moves only and
           IStarsByMovesAndTime for a level whose stars also count the time, and a factory method of
-          LevelProgress picks one (issue 424). Seed is the value object of a seed: it checks its own
-          number once, SeededPieceSource holds one privately and tells whether it draws from a seed
-          with isSeededWith(), and Mulberry32Random starts from one: it keeps a GeneratorState and
-          gives a RandomDraw on each next(), so no number leaves it. Score is the value object of a
-          score: IScoringPolicy returns one, and GameResult and ProgressRecord hold one. Moves,
-          ElapsedTime, Stars and LevelId are the value objects of the counters: GameResult holds a
-          Moves (none for a game with no levels, D26), a LevelId and an ElapsedTime, and
-          ProgressRecord holds a LevelId, Stars, a Moves and an ElapsedTime. Their fields are
-          private: GameResult creates the ProgressRecord of a progress model with recordWith() and
-          gives the level of its play with levelOfPlay() (#523), and ProgressRecord tells with
-          improves() whether it is better than the stored record, by the order of DS-4.
-          ProgressRecord tells with isOfGame() whether it is a record of a game, so a GameProgress
-          refuses a record of another game. It tells with hasLevelId() and isLevelResult(), so a
-          GameProgress refuses a high score with a level id and a level result with no level id or
-          no stars. ProgressRecord tells with hasTime() whether it holds the time of its play, so a
-          GameProgress keeps only the timed level results in withTimedResultsOnly() (SYN-05).
-          ProgressRecord gives the stars of its level with starsOf(), the score of its play with
-          scoreOfPlay() and its value objects to a repository of the edge with deliverTo(). A
-          footnote says why one IProgressModel contract serves both models (issue 635).
+          LevelProgress picks one (issue 424). Seed is the class of a seed: it checks its own number
+          once, SeededPieceSource holds one privately and tells whether it draws from a seed with
+          isSeededWith(), and Mulberry32Random starts from one: it keeps a GeneratorState and gives
+          a RandomDraw on each next(), so no number leaves it. Score is the class of a score:
+          IScoringPolicy returns one, and GameResult and ProgressRecord hold one. Moves,
+          ElapsedTime, Stars and LevelId are the classes of the counters: GameResult holds a Moves
+          (none for a game with no levels, D26), a LevelId and an ElapsedTime, and ProgressRecord
+          holds a LevelId, Stars, a Moves and an ElapsedTime. Their fields are private: GameResult
+          creates the ProgressRecord of a progress model with recordWith() and gives the level of
+          its play with levelOfPlay() (#523), and ProgressRecord tells with improves() whether it is
+          better than the stored record, by the order of DS-4. ProgressRecord tells with isOfGame()
+          whether it is a record of a game, so a GameProgress refuses a record of another game. It
+          tells with hasLevelId() and isLevelResult(), so a GameProgress refuses a high score with a
+          level id and a level result with no level id or no stars. ProgressRecord tells with
+          hasTime() whether it holds the time of its play, so a GameProgress keeps only the timed
+          level results in withTimedResultsOnly() (SYN-05). ProgressRecord gives the stars of its
+          level with starsOf(), the score of its play with scoreOfPlay() and its values to a
+          repository of the edge with deliverTo(). A footnote says why one IProgressModel contract
+          serves both models (issue 635).
         </desc>
         <defs>
           <marker
@@ -532,18 +532,7 @@
         <line x1="68" y1="284" x2="332" y2="284" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="200"
-          y="254"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="200"
-          y="272"
+          y="265"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -585,18 +574,7 @@
         <line x1="344" y1="284" x2="560" y2="284" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="452"
-          y="254"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="452"
-          y="272"
+          y="265"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -821,7 +799,7 @@
           stroke-width="1"
           marker-end="url(#sources-open)"
         />
-        <!-- Class: Seed (value object, decision 48) -->
+        <!-- Class: Seed (decision 48) -->
         <rect
           x="352"
           y="416"
@@ -835,18 +813,7 @@
         <line x1="352" y1="464" x2="572" y2="464" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="462"
-          y="434"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="462"
-          y="452"
+          y="445"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -948,7 +915,7 @@
         >
           CREATES
         </text>
-        <!-- Class: ProgressRecord (value object, private fields) -->
+        <!-- Class: ProgressRecord (private fields) -->
         <rect
           x="232"
           y="696"
@@ -962,18 +929,7 @@
         <line x1="232" y1="744" x2="556" y2="744" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="394"
-          y="714"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="394"
-          y="732"
+          y="725"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1029,7 +985,7 @@
           + deliverTo(receiver: ProgressRecordReceiver): void
         </text>
 
-        <!-- Class: GameResult (value object, private fields) -->
+        <!-- Class: GameResult (private fields) -->
         <rect
           x="608"
           y="592"
@@ -1043,18 +999,7 @@
         <line x1="608" y1="640" x2="808" y2="640" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="708"
-          y="610"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="708"
-          y="628"
+          y="621"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1098,7 +1043,7 @@
           IStarsByMovesAndTime): Stars
         </text>
 
-        <!-- Class: Score (value object, decision 41) -->
+        <!-- Class: Score (decision 41) -->
         <rect
           x="828"
           y="588"
@@ -1112,18 +1057,7 @@
         <line x1="828" y1="636" x2="1008" y2="636" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="918"
-          y="606"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="918"
-          y="624"
+          y="617"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1555,7 +1489,7 @@
           Stars
         </text>
 
-        <!-- Class: LevelId (value object, decision 42) -->
+        <!-- Class: LevelId (decision 42) -->
         <rect
           x="48"
           y="1160"
@@ -1569,18 +1503,7 @@
         <line x1="48" y1="1208" x2="256" y2="1208" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="152"
-          y="1178"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="152"
-          y="1196"
+          y="1189"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1615,7 +1538,7 @@
         <text x="75" y="1312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ValueReceiver&lt;string&gt;): void
         </text>
-        <!-- Class: Stars (value object, decision 42) -->
+        <!-- Class: Stars (decision 42) -->
         <rect
           x="272"
           y="1160"
@@ -1629,18 +1552,7 @@
         <line x1="272" y1="1208" x2="468" y2="1208" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="370"
-          y="1178"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="370"
-          y="1196"
+          y="1189"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1723,7 +1635,7 @@
         >
           ValueReceiver&lt;number&gt;): void
         </text>
-        <!-- Class: Moves (value object, decision 42) -->
+        <!-- Class: Moves (decision 42) -->
         <rect
           x="484"
           y="1160"
@@ -1737,18 +1649,7 @@
         <line x1="484" y1="1208" x2="708" y2="1208" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="596"
-          y="1178"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="596"
-          y="1196"
+          y="1189"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1831,7 +1732,7 @@
         >
           ValueReceiver&lt;number&gt;): void
         </text>
-        <!-- Class: ElapsedTime (value object, decision 42) -->
+        <!-- Class: ElapsedTime (decision 42) -->
         <rect
           x="724"
           y="1160"
@@ -1845,18 +1746,7 @@
         <line x1="724" y1="1208" x2="992" y2="1208" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="858"
-          y="1178"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="858"
-          y="1196"
+          y="1189"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -2073,7 +1963,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A piece source is a value object: nextPiece() gives the piece, afterDraw() gives the next
+          A piece source is immutable: nextPiece() gives the piece, afterDraw() gives the next
           source, and neither changes it. A state keeps the next source after a draw (decisions 31,
           32, 51).
         </text>

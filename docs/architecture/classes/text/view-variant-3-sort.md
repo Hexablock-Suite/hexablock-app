@@ -34,7 +34,6 @@ namespace Layer_1_Entities {
     +isMetBy(play: TPlay) boolean
   }
   class ClearedStacks {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ ClearedStacks
@@ -44,7 +43,6 @@ namespace Layer_1_Entities {
     +isAtLeast(other: ClearedStacks) boolean
   }
   class ColorStack {
-    <<value object>>
     -chips: readonly Color[]
     -constructor(chips: readonly Color[])
     +of(chips: readonly Color[])$ ColorStack
@@ -60,7 +58,6 @@ namespace Layer_1_Entities {
     +equals(other: ColorStack) boolean
   }
   class GoalCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ GoalCount
@@ -69,7 +66,6 @@ namespace Layer_1_Entities {
     +isReachedBy(goalsDone: ClearedStacks) boolean
   }
   class GoalRun {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ GoalRun
@@ -77,7 +73,6 @@ namespace Layer_1_Entities {
     +isReachedBy(run: TileCount) boolean
   }
   class PlaceStack["PlaceStack#lt;TCoord#gt;"] {
-    <<value object>>
     -slot: TraySlot
     -at: TCoord
     -constructor(slot: TraySlot, at: TCoord)
@@ -122,7 +117,6 @@ namespace Layer_1_Entities {
     +build() SortLevel
   }
   class SortLevel {
-    <<value object>>
     -size: RegionSize
     -goalsNeeded: GoalCount
     -supply: StackSupply
@@ -149,7 +143,6 @@ namespace Layer_1_Entities {
     +score(_before: SortSnapshot#lt;TCoord#gt;, after: SortSnapshot#lt;TCoord#gt;) Score
   }
   class SortPlay {
-    <<value object>>
     -moves: Moves
     -constructor(moves: Moves)
     +of(moves: Moves)$ SortPlay
@@ -157,7 +150,6 @@ namespace Layer_1_Entities {
     +isWithin(maxMoves: Moves) boolean
   }
   class SortStarThreshold {
-    <<value object>>
     -maxMoves: Moves
     -constructor(maxMoves: Moves)
     +of(maxMoves: Moves)$ SortStarThreshold
@@ -195,7 +187,6 @@ namespace Layer_1_Entities {
     +clone() SortState#lt;TCoord#gt;
   }
   class TileCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ TileCount
@@ -204,7 +195,6 @@ namespace Layer_1_Entities {
     +points() Score
   }
   class TraySlot {
-    <<value object>>
     -index: number
     -constructor(index: number)
     +of(index: number)$ TraySlot
@@ -243,18 +233,18 @@ SortState --> TileCount : clearedTiles 0..*
 | `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `IScoringPolicy` | interface | interface | 1 | Engine | `src/domain/engine/turn/scoring-policy.ts` | |
 | `IStarThreshold` | interface | interface | 1 | Engine | `src/domain/progress/star-count.ts` | |
-| `ClearedStacks` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/cleared-stacks.ts` | |
-| `ColorStack` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/color-stack.ts` | |
-| `GoalCount` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/goal-count.ts` | |
-| `GoalRun` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/goal-run.ts` | |
-| `PlaceStack` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/place-stack.ts` | |
+| `ClearedStacks` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/cleared-stacks.ts` | |
+| `ColorStack` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/color-stack.ts` | |
+| `GoalCount` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/goal-count.ts` | |
+| `GoalRun` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/goal-run.ts` | |
+| `PlaceStack` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/place-stack.ts` | |
 | `SortFactory` | class | factory | 1 | Variants | `src/domain/variants/hexa-sort/sort-factory.ts` | |
 | `SortLevelBuilder` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-level-builder.ts` | |
-| `SortLevel` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/sort-level.ts` | |
+| `SortLevel` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-level.ts` | |
 | `SortRules` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-rules.ts` | |
 | `SortScoring` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-scoring.ts` | |
-| `SortPlay` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/sort-stars.ts` | |
-| `SortStarThreshold` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/sort-stars.ts` | |
+| `SortPlay` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-stars.ts` | |
+| `SortStarThreshold` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-stars.ts` | |
 | `SortState` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
-| `TileCount` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/tile-count.ts` | |
-| `TraySlot` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/tray-slot.ts` | |
+| `TileCount` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/tile-count.ts` | |
+| `TraySlot` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/tray-slot.ts` | |

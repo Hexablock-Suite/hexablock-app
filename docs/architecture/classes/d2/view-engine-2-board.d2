@@ -84,7 +84,7 @@ layer_1: "Layer 1: Entities" {
     "+occupiedCell()": "[TCoord, TCell] | undefined"
     "+clone()": "BoardSpace<TCell, TCoord>"
   }
-  "Piece": "«value object»\nPiece<TCell, TCoord>" {
+  "Piece": "Piece<TCell, TCoord>" {
     shape: class
     "-shape": "ShapeNode<TCoord>"
     "-content": "TCell"
@@ -95,7 +95,7 @@ layer_1: "Layer 1: Entities" {
     "+occupant()": "TCell"
     "+equals(other: Piece<TCell, TCoord>, topology: { key(c: TCoord): CoordKey }, sameContent: (left: TCell, right: TCell) => boolean)": "boolean"
   }
-  "BoardShape": "«value object»\nBoardShape<TCoord>" {
+  "BoardShape": "BoardShape<TCoord>" {
     shape: class
     "-cells": "readonly TCoord[]"
     "-constructor(cells: readonly TCoord[])": ""

@@ -77,10 +77,10 @@
           the sound from the muted flag (APP-FR-10, APP-FR-11, #163). UpdateSettings keeps the same
           two ports, takes an UpdateSettingsRequest with an optional Language and an optional muted
           flag, saves them on top of the saved settings and returns the Settings that it saved
-          (#645). Settings is a value object with a private Language and a private muted flag:
-          withLanguage() and withMuted() give new Settings, applyTo() sets a SoundSwitch, and
-          deliverTo() gives both fields to a SettingsReceiver. Settings.initial is Spanish and not
-          muted. Language is an enumeration of es and en.
+          (#645). Settings holds a private Language and a private muted flag: withLanguage() and
+          withMuted() give new Settings, applyTo() sets a SoundSwitch, and deliverTo() gives both
+          fields to a SettingsReceiver. Settings.initial is Spanish and not muted. Language is an
+          enumeration of es and en.
         </desc>
         <defs>
           <marker
@@ -489,7 +489,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» «value object»
+          «interface»
         </text>
         <text
           x="1010"
@@ -563,18 +563,7 @@
         <line x1="830" y1="484" x2="1190" y2="484" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="1010"
-          y="398"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="1010"
-          y="416"
+          y="409"
           fill="#17212a"
           font-size="12"
           font-weight="600"

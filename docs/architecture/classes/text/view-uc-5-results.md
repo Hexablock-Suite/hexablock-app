@@ -31,7 +31,7 @@ namespace Layer_2_Use_cases {
     -nextLevel(won: LevelId | undefined) Promise#lt;#123; listed: Result#lt;LevelList#gt;; levelId?: LevelId; stars?: Stars #125; | undefined#gt;
   }
   class FinishedGame {
-    <<value object, interface>>
+    <<interface>>
     +choice?: NextChoice
     +stars?: Stars
     +highScore?: Score
@@ -42,7 +42,7 @@ namespace Layer_2_Use_cases {
     +sync?: PendingSync
   }
   class MoveResult["MoveResult#lt;TCell, TCoord, TView = unknown#gt;"] {
-    <<value object, interface, response model, response>>
+    <<interface, response model, response>>
     +cells: [TCoord, TCell][]
     +freeSpaces: TCoord[]
     +score: Score
@@ -66,13 +66,11 @@ namespace Layer_2_Use_cases {
     = #40;typeof FailureCode#41;[keyof typeof FailureCode]
   }
   class Result["Result#lt;T, E = UseCaseError#gt;"] {
-    <<value object>>
     = | #123; readonly ok: true; readonly value: T #125; | #123; readonly ok: false; readonly error: E #125;
     +success(value: T) Result#lt;T, E#gt;
     +failure(error: E) Result#lt;T, E#gt;
   }
   class UseCaseError {
-    <<value object>>
     +code: FailureCode
     +message: string
     +cause?: unknown
@@ -96,9 +94,9 @@ UseCaseError --> FailureCode : code 1
 |---|---|---|---|---|---|---|
 | `ApplyMove` | class | use case | 2 | Use cases | `src/application/game/apply-move.ts` | APP-FR-03 |
 | `FinishGame` | class | flow 2, use case | 2 | Use cases | `src/application/game/finish-game.ts` | |
-| `FinishedGame` | interface | value object, interface | 2 | Use cases | `src/application/game/finish-game.ts` | |
-| `MoveResult` | interface | value object, interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
+| `FinishedGame` | interface | interface | 2 | Use cases | `src/application/game/finish-game.ts` | |
+| `MoveResult` | interface | interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
 | `FailureCode` | type | enumeration | 2 | Use cases | `src/application/result.ts` | |
-| `Result` | type | value object | 2 | Use cases | `src/application/result.ts` | |
-| `UseCaseError` | class | value object | 2 | Use cases | `src/application/result.ts` | |
+| `Result` | type |  | 2 | Use cases | `src/application/result.ts` | |
+| `UseCaseError` | class |  | 2 | Use cases | `src/application/result.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |

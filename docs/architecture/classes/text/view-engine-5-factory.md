@@ -8,14 +8,12 @@ This file draws the class view `engine-5-factory`: 17 types and 14 lines that th
 classDiagram
 namespace Layer_1_Entities {
   class BoardId {
-    <<value object>>
     -matchId: MatchId
     -constructor(matchId: MatchId)
     +of(matchId: MatchId)$ BoardId
     +equals(other: BoardId) boolean
   }
   class GameStateId {
-    <<value object>>
     -matchId: MatchId
     -constructor(matchId: MatchId)
     +of(matchId: MatchId)$ GameStateId
@@ -62,7 +60,6 @@ namespace Layer_1_Entities {
     +createProgressModel() IProgressModel
   }
   class MatchId {
-    <<value object>>
     -value: string
     -constructor(value: string)
     +of(value: string)$ MatchId
@@ -77,7 +74,6 @@ namespace Layer_1_Entities {
     +now() ClockReading
   }
   class LevelTimerId {
-    <<value object>>
     -matchId: MatchId
     -constructor(matchId: MatchId)
     +of(matchId: MatchId)$ LevelTimerId
@@ -92,7 +88,6 @@ namespace Layer_1_Entities {
     +build() TLevel
   }
   class LevelDefinition {
-    <<value object>>
     -id: LevelId
     -order: number
     -version: number
@@ -118,7 +113,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;unknown#gt;) void
   }
   class Score {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Score
@@ -148,20 +142,20 @@ MatchIdGenerator --> MatchId : next()
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `BoardId` | class | value object | 1 | Engine | `src/domain/engine/board/board-id.ts` | |
-| `GameStateId` | class | value object | 1 | Engine | `src/domain/engine/board/game-state-id.ts` | |
+| `BoardId` | class |  | 1 | Engine | `src/domain/engine/board/board-id.ts` | |
+| `GameStateId` | class |  | 1 | Engine | `src/domain/engine/board/game-state-id.ts` | |
 | `GameEnded` | class |  | 1 | Engine | `src/domain/engine/events/game-events.ts` | |
 | `GameEvent` | class | abstract | 1 | Engine | `src/domain/engine/events/game-events.ts` | |
 | `GameFactory` | class | factory | 1 | Engine | `src/domain/engine/factory/game-factory.ts` | |
 | `MatchIdGenerator` | interface | interface | 1 | Engine | `src/domain/engine/factory/match-id-generator.ts` | |
 | `IVariantFactory` | interface | interface, factory | 1 | Engine | `src/domain/engine/factory/variant-factory.ts` | |
-| `MatchId` | class | value object | 1 | Engine | `src/domain/engine/match-id.ts` | |
+| `MatchId` | class |  | 1 | Engine | `src/domain/engine/match-id.ts` | |
 | `RandomSource` | interface | interface | 1 | Engine | `src/domain/engine/random/random-source.ts` | |
 | `Clock` | interface | interface | 1 | Engine | `src/domain/engine/turn/clock.ts` | |
-| `LevelTimerId` | class | value object | 1 | Engine | `src/domain/engine/turn/level-timer-id.ts` | |
+| `LevelTimerId` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer-id.ts` | |
 | `ChooseLevelCopies` | class |  | 1 | Engine | `src/domain/progress/choose-level-copies.ts` | |
 | `ILevelBuilder` | interface | interface | 1 | Engine | `src/domain/progress/level-builder.ts` | |
-| `LevelDefinition` | class | value object | 1 | Engine | `src/domain/progress/level-definition.ts` | |
+| `LevelDefinition` | class |  | 1 | Engine | `src/domain/progress/level-definition.ts` | |
 | `ILevelReader` | interface | interface | 1 | Engine | `src/domain/progress/level-section.ts` | |
 | `ILevelSection` | interface | interface | 1 | Engine | `src/domain/progress/level-section.ts` | |
-| `Score` | class | value object | 1 | Engine | `src/domain/shared/score.ts` | |
+| `Score` | class |  | 1 | Engine | `src/domain/shared/score.ts` | |

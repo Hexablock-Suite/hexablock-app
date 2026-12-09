@@ -40,14 +40,14 @@ classes: {
 }
 
 layer_1: "Layer 1: Entities" {
-  "BoardId": "«value object»\nBoardId" {
+  "BoardId": {
     shape: class
     "-matchId": "MatchId"
     "-constructor(matchId: MatchId)": ""
     "+«static» of(matchId: MatchId)": "BoardId"
     "+equals(other: BoardId)": "boolean"
   }
-  "GameStateId": "«value object»\nGameStateId" {
+  "GameStateId": {
     shape: class
     "-matchId": "MatchId"
     "-constructor(matchId: MatchId)": ""
@@ -95,7 +95,7 @@ layer_1: "Layer 1: Entities" {
     "+createHistory()": "IUndoable<TMove, SnapshotOf<TState>> | undefined"
     "+createProgressModel()": "IProgressModel"
   }
-  "MatchId": "«value object»\nMatchId" {
+  "MatchId": {
     shape: class
     "-value": "string"
     "-constructor(value: string)": ""
@@ -110,7 +110,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+now()": "ClockReading"
   }
-  "LevelTimerId": "«value object»\nLevelTimerId" {
+  "LevelTimerId": {
     shape: class
     "-matchId": "MatchId"
     "-constructor(matchId: MatchId)": ""
@@ -126,7 +126,7 @@ layer_1: "Layer 1: Entities" {
     "+withTopology(topology: TopologyId)": "ILevelBuilder<TLevel>"
     "+build()": "TLevel"
   }
-  "LevelDefinition": "«value object»\nLevelDefinition" {
+  "LevelDefinition": {
     shape: class
     "-id": "LevelId"
     "-order": "number"
@@ -152,7 +152,7 @@ layer_1: "Layer 1: Entities" {
     "+equals(other: ILevelSection)": "boolean"
     "+deliverTo(receiver: ValueReceiver<unknown>)": "void"
   }
-  "Score": "«value object»\nScore" {
+  "Score": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""

@@ -49,7 +49,7 @@ layer_1: "Layer 1: Entities" {
     "+withFigure(figure: ShapeNode<TCoord>)": "BoardBuilder<TCoord>"
     "+build(id: BoardId)": "Board<TCell, TCoord>"
   }
-  "BoardId": "«value object»\nBoardId" {
+  "BoardId": {
     shape: class
     "-matchId": "MatchId"
     "-constructor(matchId: MatchId)": ""
@@ -142,14 +142,14 @@ layer_1: "Layer 1: Entities" {
     "+ring(center: TCoord, radius: Radius)": "Iterable<TCoord>"
     "+neighborhood(c: TCoord)": "Iterable<TCoord>"
   }
-  "GameStateId": "«value object»\nGameStateId" {
+  "GameStateId": {
     shape: class
     "-matchId": "MatchId"
     "-constructor(matchId: MatchId)": ""
     "+«static» of(matchId: MatchId)": "GameStateId"
     "+equals(other: GameStateId)": "boolean"
   }
-  "Piece": "«value object»\nPiece<TCell, TCoord>" {
+  "Piece": "Piece<TCell, TCoord>" {
     shape: class
     "-shape": "ShapeNode<TCoord>"
     "-content": "TCell"
@@ -164,7 +164,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+clone()": "T"
   }
-  "Color": "«value object»\nColor" {
+  "Color": {
     shape: class
     "-name": "string"
     "-constructor(name: string)": ""
@@ -187,7 +187,7 @@ layer_1: "Layer 1: Entities" {
     "#constructor(gameId: GameId)": ""
     "#withGameId(deliver: (gameId: GameId) => void)": "void"
   }
-  "Outcome": "«value object»\nOutcome" {
+  "Outcome": {
     shape: class
     "+«static» playing": "Outcome"
     "+«static» victory": "Outcome"
@@ -226,7 +226,7 @@ layer_1: "Layer 1: Entities" {
     "+createHistory()": "IUndoable<TMove, SnapshotOf<TState>> | undefined"
     "+createProgressModel()": "IProgressModel"
   }
-  "BoardShape": "«value object»\nBoardShape<TCoord>" {
+  "BoardShape": "BoardShape<TCoord>" {
     shape: class
     "-cells": "readonly TCoord[]"
     "-constructor(cells: readonly TCoord[])": ""
@@ -235,7 +235,7 @@ layer_1: "Layer 1: Entities" {
     "+keys(topology: { key(c: TCoord): CoordKey })": "CoordKey[]"
     "+equals(other: BoardShape<TCoord>, topology: { key(c: TCoord): CoordKey })": "boolean"
   }
-  "CoordKey": "«value object»\nCoordKey" {
+  "CoordKey": {
     shape: class
     "-text": "string"
     "-constructor(text: string)": ""
@@ -273,7 +273,7 @@ layer_1: "Layer 1: Entities" {
     "+createTopology()": "HexTopology"
     "+createPieceShapes()": "ShapeNode<HexCoord>[]"
   }
-  "HexCoord": "«value object»\nHexCoord" {
+  "HexCoord": {
     shape: class
     "-q": "number"
     "-r": "number"
@@ -300,7 +300,7 @@ layer_1: "Layer 1: Entities" {
     "+ring(center: HexCoord, radius: Radius)": "Iterable<HexCoord>"
     "+region(size: RegionSize)": "BoardShape<HexCoord>"
   }
-  "Radius": "«value object»\nRadius" {
+  "Radius": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -310,7 +310,7 @@ layer_1: "Layer 1: Entities" {
     "+measures(distance: Distance)": "boolean"
     "+expand(start: T, step: (from: T) => T)": "T"
   }
-  "RegionSize": "«value object»\nRegionSize" {
+  "RegionSize": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -353,7 +353,7 @@ layer_1: "Layer 1: Entities" {
     "+createTopology()": "SquareTopology"
     "+createPieceShapes()": "ShapeNode<SquareCoord>[]"
   }
-  "SquareCoord": "«value object»\nSquareCoord" {
+  "SquareCoord": {
     shape: class
     "-col": "number"
     "-row": "number"
@@ -380,7 +380,7 @@ layer_1: "Layer 1: Entities" {
     "+ring(center: SquareCoord, radius: Radius)": "Iterable<SquareCoord>"
     "+region(size: RegionSize)": "BoardShape<SquareCoord>"
   }
-  "Turns": "«value object»\nTurns" {
+  "Turns": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -437,7 +437,7 @@ layer_1: "Layer 1: Entities" {
     "+undo()": "void"
     "+redoable()": "IRedoable | undefined"
   }
-  "MatchId": "«value object»\nMatchId" {
+  "MatchId": {
     shape: class
     "-value": "string"
     "-constructor(value: string)": ""
@@ -452,7 +452,7 @@ layer_1: "Layer 1: Entities" {
     "+next()": "RandomDraw"
     "+clone()": "Mulberry32Random"
   }
-  "FixedListPieceSource": "«value object»\nFixedListPieceSource<TPiece>" {
+  "FixedListPieceSource": "FixedListPieceSource<TPiece>" {
     shape: class
     "-pieces": "readonly TPiece[]"
     "-index": "number"
@@ -470,7 +470,7 @@ layer_1: "Layer 1: Entities" {
     "+afterDraw()": "IPieceSource<TPiece>"
     "+[Symbol.iterator]()": "Iterator<TPiece>"
   }
-  "SeededPieceSource": "«value object»\nSeededPieceSource<TPiece>" {
+  "SeededPieceSource": "SeededPieceSource<TPiece>" {
     shape: class
     "-random": "RandomSource"
     "-drawnPiece": "TPiece | undefined"
@@ -610,7 +610,7 @@ layer_1: "Layer 1: Entities" {
     "+«static» instance": "VictoryPhase"
     "-constructor()": ""
   }
-  "LevelTimerId": "«value object»\nLevelTimerId" {
+  "LevelTimerId": {
     shape: class
     "-matchId": "MatchId"
     "-constructor(matchId: MatchId)": ""
@@ -670,7 +670,7 @@ layer_1: "Layer 1: Entities" {
     "+playOn(game: Playable<TMove>)": "void"
     "+deliverTo(receiver: ActionReceiver<TMove>)": "void"
   }
-  "Resolution": "«value object»\nResolution" {
+  "Resolution": {
     shape: class
     "-accepted": "boolean"
     "-outcome": "Outcome"
@@ -757,7 +757,7 @@ layer_1: "Layer 1: Entities" {
     "+withTopology(topology: TopologyId)": "ILevelBuilder<TLevel>"
     "+build()": "TLevel"
   }
-  "LevelDefinition": "«value object»\nLevelDefinition" {
+  "LevelDefinition": {
     shape: class
     "-id": "LevelId"
     "-order": "number"
@@ -799,7 +799,7 @@ layer_1: "Layer 1: Entities" {
     "+equals(other: ILevelSection)": "boolean"
     "+deliverTo(receiver: ValueReceiver<unknown>)": "void"
   }
-  "GameResult": "«value object»\nGameResult" {
+  "GameResult": {
     shape: class
     "-gameId": "GameId"
     "-score": "Score"
@@ -820,7 +820,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+record(result: GameResult, progress: GameProgress)": "boolean"
   }
-  "ProgressRecord": "«value object»\nProgressRecord" {
+  "ProgressRecord": {
     shape: class
     "-gameId": "GameId"
     "-score": "Score"
@@ -845,7 +845,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+isMetBy(play: TPlay)": "boolean"
   }
-  "GameId": "«value object»\nGameId" {
+  "GameId": {
     shape: class
     "-value": "string"
     "-constructor(value: string)": ""

@@ -109,7 +109,7 @@ namespace Layer_2_Use_cases {
     +login(credentials: Credentials) Promise#lt;Session#gt;
   }
   class Credentials {
-    <<value object, interface>>
+    <<interface>>
     +username: string
     +password: string
   }
@@ -122,7 +122,6 @@ namespace Layer_2_Use_cases {
     +signOut() Promise#lt;void#gt;
   }
   class Session {
-    <<value object>>
     -token: string
     -userId: string
     -username?: string
@@ -169,7 +168,7 @@ SessionManager ..|> SessionStore
 | `SessionManager` | class |  | 3 | Adapters | `src/adapters/session-manager.ts` | |
 | `Login` | class | use case | 2 | Use cases | `src/application/account/login.ts` | APP-FR-12 |
 | `AccountGateway` | interface | interface, port | 2 | Use cases | `src/application/ports/account-gateway.ts` | |
-| `Credentials` | interface | value object, interface | 2 | Use cases | `src/application/ports/credentials.ts` | |
+| `Credentials` | interface | interface | 2 | Use cases | `src/application/ports/credentials.ts` | |
 | `SessionStore` | interface | interface, port | 2 | Use cases | `src/application/ports/session-store.ts` | |
-| `Session` | class | value object | 2 | Use cases | `src/application/ports/session.ts` | |
+| `Session` | class |  | 2 | Use cases | `src/application/ports/session.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |

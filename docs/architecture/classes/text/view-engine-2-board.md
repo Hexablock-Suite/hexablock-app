@@ -50,7 +50,6 @@ namespace Layer_1_Entities {
     +clone() BoardSpace#lt;TCell, TCoord#gt;
   }
   class Piece["Piece#lt;TCell, TCoord#gt;"] {
-    <<value object>>
     -shape: ShapeNode#lt;TCoord#gt;
     -content: TCell
     +constructor(shape: ShapeNode#lt;TCoord#gt;, content: TCell)
@@ -61,7 +60,6 @@ namespace Layer_1_Entities {
     +equals(other: Piece#lt;TCell, TCoord#gt;, topology: #123; key#40;c: TCoord#41;: CoordKey #125;, sameContent: #40;left: TCell, right: TCell#41; =#gt; boolean) boolean
   }
   class BoardShape["BoardShape#lt;TCoord#gt;"] {
-    <<value object>>
     -cells: readonly TCoord[]
     -constructor(cells: readonly TCoord[])
     +of(cells: readonly TCoord[])$ BoardShape#lt;TCoord#gt;
@@ -121,8 +119,8 @@ ShapeGroup ..|> ShapeNode
 |---|---|---|---|---|---|---|
 | `Board` | class |  | 1 | Engine | `src/domain/engine/board/board.ts` | |
 | `BoardSpace` | class |  | 1 | Engine | `src/domain/engine/board/board.ts` | |
-| `Piece` | class | value object | 1 | Engine | `src/domain/engine/board/piece.ts` | |
-| `BoardShape` | class | value object | 1 | Engine | `src/domain/engine/geometry/board-shape.ts` | |
+| `Piece` | class |  | 1 | Engine | `src/domain/engine/board/piece.ts` | |
+| `BoardShape` | class |  | 1 | Engine | `src/domain/engine/geometry/board-shape.ts` | |
 | `GridTopology` | interface | interface | 1 | Engine | `src/domain/engine/geometry/grid-topology.ts` | |
 | `CellNode` | class |  | 1 | Engine | `src/domain/engine/geometry/shape-node.ts` | |
 | `ShapeGroup` | class |  | 1 | Engine | `src/domain/engine/geometry/shape-node.ts` | |

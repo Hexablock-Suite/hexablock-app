@@ -73,7 +73,7 @@ layer_1: "Layer 1: Entities" {
     "#constructor(gameId: GameId)": ""
     "#withGameId(deliver: (gameId: GameId) => void)": "void"
   }
-  "Outcome": "«value object»\nOutcome" {
+  "Outcome": {
     shape: class
     "+«static» playing": "Outcome"
     "+«static» victory": "Outcome"
@@ -146,7 +146,7 @@ layer_1: "Layer 1: Entities" {
     "+pause()": "GamePhase"
     "+resume()": "GamePhase"
   }
-  "Resolution": "«value object»\nResolution" {
+  "Resolution": {
     shape: class
     "-accepted": "boolean"
     "-outcome": "Outcome"
@@ -180,7 +180,7 @@ layer_1: "Layer 1: Entities" {
     "+resume()": "void"
     "+goOnFrom(time: ElapsedTime)": "void"
   }
-  "Score": "«value object»\nScore" {
+  "Score": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""

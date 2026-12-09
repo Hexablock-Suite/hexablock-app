@@ -120,7 +120,7 @@ layer_3: "Layer 3: Interface adapters" {
     shape: class
     "+show(model: GameViewModel<TCoord, TCellView, TPayloadView>)": "void"
   }
-  "GameViewModel": "«interface, value object»\nGameViewModel<TCoord, TCellView, TPayloadView>" {
+  "GameViewModel": "«interface»\nGameViewModel<TCoord, TCellView, TPayloadView>" {
     shape: class
     "+back": "string"
     "+board": "string"
@@ -180,11 +180,11 @@ layer_2: "Layer 2: Use cases" {
     "+execute(request: ApplyMoveRequest<TMove>)": "Promise<Result<MoveResult<TCell, TCoord, ViewOf<TState>>>>"
     "-deliver(events: readonly GameEvent[])": "UseCaseError[]"
   }
-  "ApplyMoveRequest": "«value object, interface, request»\nApplyMoveRequest<TMove>" {
+  "ApplyMoveRequest": "«interface, request»\nApplyMoveRequest<TMove>" {
     shape: class
     "+move": "TMove"
   }
-  "MoveResult": "«value object, interface, response model, response»\nMoveResult<TCell, TCoord, TView = unknown>" {
+  "MoveResult": "«interface, response model, response»\nMoveResult<TCell, TCoord, TView = unknown>" {
     shape: class
     "+cells": "[TCoord, TCell][]"
     "+freeSpaces": "TCoord[]"
