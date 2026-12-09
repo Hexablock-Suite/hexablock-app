@@ -32,7 +32,7 @@ function filesWithTheMark(): string[] {
     .filter((file) => /value object/i.test(readFileSync(path.join(repoRoot, file), 'utf8')));
 }
 
-// A line of docs/ may write the words only when it records the removal of the mark.
+// A line of a document may write the words only when it records the removal of the mark.
 // Each entry names the file, a fragment of the line and the reason to keep it.
 type KeptLine = { file: string; fragment: string; reason: string };
 
@@ -119,16 +119,19 @@ const keptLines: KeptLine[] = [
   },
 ];
 
-// Returns every line of a Markdown file of docs/ that writes the words, in any letter case.
+// The Markdown files of docs/, README.md and AGENTS.md are the documents of the app.
+function documents(): string[] {
+  return [...textFiles('docs').filter((file) => file.endsWith('.md')), 'README.md', 'AGENTS.md'];
+}
+
+// Returns every line of a document that writes the words, in any letter case.
 function linesWithTheWords(): { file: string; line: number; text: string }[] {
-  return textFiles('docs')
-    .filter((file) => file.endsWith('.md'))
-    .flatMap((file) =>
-      readFileSync(path.join(repoRoot, file), 'utf8')
-        .split('\n')
-        .map((text, index) => ({ file, line: index + 1, text }))
-        .filter(({ text }) => /value object/i.test(text)),
-    );
+  return documents().flatMap((file) =>
+    readFileSync(path.join(repoRoot, file), 'utf8')
+      .split('\n')
+      .map((text, index) => ({ file, line: index + 1, text }))
+      .filter(({ text }) => /value object/i.test(text)),
+  );
 }
 
 function isKept(file: string, text: string): boolean {
