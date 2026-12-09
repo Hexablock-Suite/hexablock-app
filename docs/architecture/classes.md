@@ -2850,6 +2850,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ApiProgressGateway` in `src/adapters/api/` implements `ProgressGateway` over the transport interface `ProgressApi` (decision 22): `POST /v1/progress` with the token in the `Authorization` header.
     A 401 throws the `SyncFailure` of `session-expired`, and no answer the one of `backend-unreachable`.
     Any other failure goes on as it is, for example the 400 of a level that the backend does not hold.
+    **A level that the backend does not hold (#633).**
+    `SyncProgress` sends every timed level result of a game in one request, and the backend checks each result against its stored level before it saves (DS-6).
+    The first result with no valid stored level gets the problem `unknown-level`, a 400, and the backend saves nothing of that sync, the high score included.
+    The app keeps the progress on the device, so each later sync of that game carries the same result again and gets the same 400.
+    So one level that the backend does not hold stops the sync of every result of its game.
+    The rule that prevents it is a release step, not code: before players get a release of the app that bundles a new or changed level file, a person runs `pnpm levels:load` and then `pnpm levels:check` against the backend (the bullet «Every level in the backend» of `docs/REQUIREMENTS.md`).
+    No route of hexablock-api removes a level, so the known path is a skipped load; a stored row that breaks a rule gives the same 400 (hexablock-api#147).
+    `SyncProgress` does not change: the team decided on 2026-12-09 to keep one request per game.
     `ApiDtoMapper.toSyncProgressDto()` maps the high score and each level result with its stars, moves and time.
     It decides nothing about the time: since #574 `SyncProgress` chooses the level results that go.
     Each field of `LevelResultDto` is required, so the mapper skips a record with no moves or no time only to fit the DTO type.
