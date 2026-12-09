@@ -7,6 +7,18 @@ const framework =
 const engineRootFile = '(?:^|/)src/domain/engine/[^/]+\\.ts$';
 const applicationRootFile = '(?:^|/)src/application/[^/]+\\.ts$';
 const progressLevelIdFile = '(?:^|/)src/domain/progress/level-id\\.ts$';
+// The two groups of the adapters of layer 3 (issue #779). Presentation holds what a screen
+// shows: the presenters, the state and move mappers, the slide ways of Merge, the screen
+// layout of board/ and the typed texts of texts/. Data holds what the app stores or fetches:
+// the repositories, the saved records and their JSON helpers, the move codecs, the section
+// readers and the level format, the stores, the session and the HTTP side of api/. The group
+// patterns are name classes, so a future adapter whose name follows one of them is in the
+// group without an edit here. `delivered.ts` is the shared reader of delivered values, and
+// the event bus family and `LevelGameFactories` are wiring that belongs to neither group.
+const adaptersPresentation =
+  '(?:^|/)src/adapters/(?:board/|texts/|(?:[^/]*-presenter|[^/]*-state-mapper|[^/]*-move-mapper|state-mapper|move-mapper|space-view|number-text|absent-collaborators|merge-slide-ways)\\.ts$)';
+const adaptersData =
+  '(?:^|/)src/adapters/(?:api/|(?:[^/]*-repository|[^/]*-codec|[^/]*-section-reader|[^/]*-store|local-pending-scores|saved-game-record|saved-json|session-manager|console-logger|level-fields|level-file-section)\\.ts$)';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -146,6 +158,22 @@ module.exports = {
       severity: 'error',
       from: { path: layer('adapters') },
       to: { pathNot: '(?:^|/)src/(?:domain|application|adapters)/' },
+    },
+    {
+      name: 'adapters-presentation-no-data',
+      comment:
+        'A presentation adapter imports no data adapter (issue #779). What a screen shows reads no store, record, codec or HTTP side: a value of a game or of the progress reaches a presenter through a use case of layer 2, and layer 4 wires both sides.',
+      severity: 'error',
+      from: { path: adaptersPresentation },
+      to: { path: adaptersData },
+    },
+    {
+      name: 'adapters-data-no-presentation',
+      comment:
+        'A data adapter imports no presentation adapter (issue #779). What the app stores or fetches reads no presenter, mapper, screen layout or text: a stored slide names only the structural way of its codec, and layer 4 wires both sides.',
+      severity: 'error',
+      from: { path: adaptersData },
+      to: { path: adaptersPresentation },
     },
     {
       name: 'app-no-application',

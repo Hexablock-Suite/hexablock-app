@@ -1063,10 +1063,15 @@ namespace Layer_3_Interface_adapters {
     +load() Promise#lt;Settings | undefined#gt;
     +save(settings: Settings) Promise#lt;void#gt;
   }
+  class MergeCodecWay {
+    <<interface>>
+    +compass: string
+    +move: Slide#lt;GridAxis#gt;
+  }
   class MergeMoveCodec {
     +version: 3
-    -ways: readonly SlideWay[]
-    +constructor(ways: readonly SlideWay[])
+    -ways: readonly MergeCodecWay[]
+    +constructor(ways: readonly MergeCodecWay[])
     +toData(move: Slide#lt;GridAxis#gt;) unknown
     +toMove(data: unknown) Slide#lt;GridAxis#gt;
   }
@@ -1187,14 +1192,11 @@ namespace Layer_3_Interface_adapters {
     +slot: number
     +at: TCoord
   }
-  class SortMoveMapper["SortMoveMapper#lt;TCoord#gt;"] {
-    +toMove(#123; slot, at #125;: SortIntent#lt;TCoord#gt;) PlaceStack#lt;TCoord#gt;
-  }
 }
 LocalProgressRepository --> SavedProgress_src_adapters_local_progress_repository_ts : changeAt()
 MergeIntent --> Compass : toward 1
+MergeMoveCodec --> MergeCodecWay : ways 0..*
 MergeMoveCodec ..|> MoveCodec
-MergeMoveCodec --> SlideWay : ways 0..*
 MergeMoveMapper --> MergeIntent : «bind», toMove()
 MergeMoveMapper ..|> MoveMapper
 MergeMoveMapper --> SlideWay : ways 0..*
@@ -1207,8 +1209,6 @@ ScreenWay --> Compass : compass 1
 SessionManager --> SecretStore : secrets 1
 SlideWay --|> ScreenWay
 SortMoveCodec ..|> MoveCodec
-SortMoveMapper ..|> MoveMapper
-SortMoveMapper --> SortIntent : «bind», toMove()
 ```
 
 Lines from these types to a type of another diagram:
@@ -1239,6 +1239,8 @@ Lines from these types to a type of another diagram:
 - `LocalSettingsStore` use `Language`: `load()`
 - `LocalSettingsStore` use `Settings`: `«create»`
 - `LocalSettingsStore` implements `SettingsStore`
+- `MergeCodecWay` use `GridAxis`: `move 1`
+- `MergeCodecWay` use `Slide`: `move 1`
 - `MergeMoveCodec` use `GridAxis`: `«bind», toData(), toMove()`
 - `MergeMoveCodec` use `Slide`: `«bind», toData(), toMove()`
 - `MergeMoveMapper` use `GridAxis`: `«bind», toMove()`
@@ -1270,8 +1272,6 @@ Lines from these types to a type of another diagram:
 - `SortMoveCodec` use `GeometryFactory`: `geometry 1`
 - `SortMoveCodec` use `PlaceStack`: `«bind», toData(), toMove()`
 - `SortMoveCodec` use `TraySlot`: `toMove()`
-- `SortMoveMapper` use `PlaceStack`: `«bind», toMove()`
-- `SortMoveMapper` use `TraySlot`: `toMove()`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
@@ -1279,6 +1279,7 @@ Lines from these types to a type of another diagram:
 | `LocalProgressRepository` | class | repository | 3 | Adapters | `src/adapters/local-progress-repository.ts` | |
 | `SavedProgress@src/adapters/local-progress-repository.ts` | interface | interface | 3 | Adapters | `src/adapters/local-progress-repository.ts` | |
 | `LocalSettingsStore` | class |  | 3 | Adapters | `src/adapters/local-settings-store.ts` | |
+| `MergeCodecWay` | interface | interface | 3 | Adapters | `src/adapters/merge-move-codec.ts` | |
 | `MergeMoveCodec` | class |  | 3 | Adapters | `src/adapters/merge-move-codec.ts` | |
 | `MergeIntent` | interface | interface | 3 | Adapters | `src/adapters/merge-move-mapper.ts` | |
 | `MergeMoveMapper` | class |  | 3 | Adapters | `src/adapters/merge-move-mapper.ts` | |
@@ -1298,13 +1299,15 @@ Lines from these types to a type of another diagram:
 | `SessionManager` | class |  | 3 | Adapters | `src/adapters/session-manager.ts` | |
 | `SortMoveCodec` | class |  | 3 | Adapters | `src/adapters/sort-move-codec.ts` | |
 | `SortIntent` | interface | interface | 3 | Adapters | `src/adapters/sort-move-mapper.ts` | |
-| `SortMoveMapper` | class |  | 3 | Adapters | `src/adapters/sort-move-mapper.ts` | |
 
 ## Adapters · src/adapters (5 of 5)
 
 ```mermaid
 classDiagram
 namespace Layer_3_Interface_adapters {
+  class SortMoveMapper["SortMoveMapper#lt;TCoord#gt;"] {
+    +toMove(#123; slot, at #125;: SortIntent#lt;TCoord#gt;) PlaceStack#lt;TCoord#gt;
+  }
   class SortSectionReader["SortSectionReader#lt;TCoord#gt;"] {
     +read(section: ILevelSection, builder: SortLevelBuilder#lt;TCoord#gt;) void
   }
@@ -1375,6 +1378,10 @@ StateMapper --> AnimationStep : animationOf()
 
 Lines from these types to a type of another diagram:
 
+- `SortMoveMapper` implements `MoveMapper`
+- `SortMoveMapper` use `PlaceStack`: `«bind», toMove()`
+- `SortMoveMapper` use `SortIntent`: `«bind», toMove()`
+- `SortMoveMapper` use `TraySlot`: `toMove()`
 - `SortSectionReader` use `Color`: `read()`
 - `SortSectionReader` use `ColorStack`: `read()`
 - `SortSectionReader` use `GoalCount`: `read()`
@@ -1398,6 +1405,7 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `SortMoveMapper` | class |  | 3 | Adapters | `src/adapters/sort-move-mapper.ts` | |
 | `SortSectionReader` | class |  | 3 | Adapters | `src/adapters/sort-section-reader.ts` | |
 | `SortCellView` | interface | interface | 3 | Adapters | `src/adapters/sort-state-mapper.ts` | |
 | `SortPayloadView` | interface | interface | 3 | Adapters | `src/adapters/sort-state-mapper.ts` | |
