@@ -130,12 +130,13 @@ The files of both folders come from the same class model as `classes.drawio`. `p
   Ports live in the application layer (decision 25).
   The engine and layer 3 have other interfaces that an outer layer implements, such as `Clock`, `KeyValueStore` and `HealthApi`.
   They carry `«interface»` only.
-  `«value object»`, `«factory»` and `«repository»` are the stereotypes of the domain design.
-  These three stereotypes stay.
+  `«factory»` and `«repository»` are the stereotypes of the domain design.
+  These two stereotypes stay.
   Since #501 no box carries `«aggregate root»`, `«entity»` or `«domain event»` (option C of #497).
-  Option C removes the three marks above only, and it keeps `«value object»`.
+  On 2026-12-08 the team removed `«value object»` too (C8 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md), decision 73).
   `«factory»` and `«repository»` are not in that list: each one names the job of a class that creates objects or saves them, and the statement uses both words (the Abstract Factory of §3.3 and the repositories of §3.4).
-  `«value object»` stays until the professor answers C8 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md), the question of #497 (Martin Fowler, bliki «ValueObject»).
+  No new mark replaces `«value object»`, and the marks that exist stay.
+  The class views of [`classes/views/`](classes/views/) and the diagrams that the tool draws from them still carry `«value object»` until a later change redraws the views (decision 73).
   `GameEngine` carries no role label: the text of view 1 names it the Facade of a game (statement §3.3, decision 26).
   A factory box carries `«factory»`, next to `«interface»` on an interface such as `GeometryFactory`, and no role label: the title of its frame names its design pattern, for example `HexGeometry` in the `ABSTRACT FACTORY` frame of view 6.
   A repository port carries `«repository»` next to `«port»`, and a repository adapter carries `«repository»` only.
@@ -3047,6 +3048,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Layer 4 has frames and timers, and a library or a timer drives each one: Reanimated plays the animation of a move (#293, decision 71), the sound player plays the music in a loop (#50), `usePlayClock()` reads the level clock once a second (#685), and `AudioManager` delays the sound of each step of a move with a timer (decision 71).
     None of them changes the state of a game, and no class of the team is a game loop.
     The section «Game architecture» of [layers.md](layers.md#game-architecture) gives the reason for each chapter.
+    The decision of the team of 2026-12-08 gives the architecture made for games of the app its name: four points, and the patterns of the book support them.
+    The engine knows no time and no screen: `GameEngine.tryPlay()` resolves a whole move at once, and the animation runs afterwards in layer 4 and changes no state.
+    Chance is repeatable: the same `Seed` gives the same game.
+    One generic engine runs four variants that plug in through `IGameRules` and `IVariantFactory`.
+    The shape of the board is apart from the rules: a topology gives the cells, and the rules are generic in the coordinate.
+    So the team no longer asks the professor whether the catalog of chapters counts as «an architecture made for games» (#494).
+    The section «Game architecture» of [layers.md](layers.md#game-architecture) lists the four points with their files.
     Option rejected: an Entity Component System, because a board of a few dozen cells needs no speed of many objects, and its plain data breaks the private fields of the domain.
     Option rejected: the framework boardgame.io, because it would own the game state and the turns, and layer 1 would depend on a package.
     The section «Considered and not used» of the [README](../../README.md#considered-and-not-used) gives both reasons.
@@ -3099,6 +3107,20 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Two fingers: `usePieceDrag()` holds one drag at a time. While a finger drags a part, a second finger takes no part, and its moves and its release change nothing, so the copy never jumps between two fingers and no second drag plays a move with no copy.
     The triangle board: a press on a down triangle plays on the up triangle at its left, through the step of the figure in the move mapper, while the copy of a Lines piece put its origin on the down triangle. Since this part the preview decides the place. Each part names its anchor, the cell that the space of a press takes: the origin of the figure for Lines, and the origin turned by the rotation step for Fit, which `fitAnchorAt()` of the registry gives. `placesNear()` of layer 3 gives the spaces that can take the anchor near the point of the copy: a space whose outline is the outline of the anchor. On hexagons and squares that is the space under the point. On triangles a space that points the other way gives its neighbors that can take it, the nearest first, and the drag gives all of them to `PreviewMove` in one call, so one pointer position writes one log entry (LOG-01). The rules choose the first that they accept: it is green, and a release plays there; with none, the first is red, and a release plays nothing. The screen finds the places and paints the answer; the choice among the places is the rule of `PreviewMove` (#715). `coveredBy()` moves the cells of the part by the step from the anchor to that space, which moves each cell onto a cell of the same shape. So the spaces of the preview are the spaces that the move covers, and the move plays where the player sees it. A Sort stack has no anchor: a stack takes any space, so it covers the space under the point.
     Option rejected: a branch on the figure in the controls or in `BoardView`, because the outline of the layout already tells which spaces can take the anchor, and rule R-no-variant-in-board-and-ui keeps the board free of figures and games.
+73. **The mark «value object» leaves the documents, and APP-NFR-25 is scoped (C8, decision of the team of 2026-12-08).**
+    A member of the team reports that the professor, on hearing that the app has value objects, asked what the app needs them for.
+    No recording holds it.
+    The team decided that option C of #497 (decision 52) also covers the mark «value object»: no box and no document of the app carries it.
+    No new mark replaces it, and the marks that exist stay: `«factory»`, `«repository»`, `«port»`, `«aspect»` and the others of the paragraph of the stereotypes.
+    A class that holds a value stays when it guards a rule of the game or has behavior.
+    The question for each class is: if the class goes and the primitive stays, which rule of the game has no owner?
+    APP-NFR-25 is scoped to that answer, and C8 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md) records the closure.
+    `MergeTile` stays: it guarantees a power of two and knows how to merge.
+    `BoardId`, `GameStateId`, `LevelTimerId` and `CoordKey` only wrap a text or an id today, and they stay in the code until the team decides each one.
+    The change is a change of documents: no file of `src/` changes, no gate changes, and the API does not change.
+    The decisions above that say a class «is a value object» keep that sentence as the history of why the class exists; the words name a class that holds a value, and no mark follows from them.
+    The class views in `classes/views/` still draw `«value object»`, and so do `classes.drawio`, `classes/text/`, `classes/d2/` and `all-classes.png`, which come from the views.
+    A later change removes the mark from the views and generates those files again.
 
 ## Render the images
 

@@ -94,11 +94,52 @@ The "May depend on" column repeats `.dependency-cruiser.cjs`. `pnpm arch` checks
 ## Game architecture
 
 APP-NFR-10 accepts Clean Architecture plus an architecture made for games, when the team cites its reference and documents it.
-The reference of the app is Robert Nystrom, _Game Programming Patterns_, in its web edition: <https://gameprogrammingpatterns.com/>.
+The team decided on 2026-12-08 that the four points below are the architecture made for games of the app, and that the patterns of the book support them (decision 70 of [classes.md](classes.md)).
 The app is a turn-based puzzle game.
 Its state changes only when a move arrives, and `GameEngine.tryPlay()` is the one entry of a turn.
-So the patterns of the book live inside the four layers above, and they add no layer.
+So the four points live inside the four layers above, and they add no layer.
+
+### The four points
+
+1. **The engine knows no time and no screen.**
+   `GameEngine.tryPlay()` in `src/domain/engine/turn/game-engine.ts` resolves a whole move at once: it accepts or rejects the move, and the board, the score and the phase are already the end of the move when it returns.
+   No file of `src/domain/`, `src/application/` or `src/adapters/` calls a timer or a frame callback.
+   The animation of a move runs afterwards in layer 4: `useBoardMotion()` in `src/infrastructure/board/board-motion.tsx` plays the steps of the answer, and it changes no state of the game (decision 71 of [classes.md](classes.md)).
+   A timed game keeps a `LevelTimer`, which reads the `Clock` when the game starts, pauses, resumes and ends, and never ticks (decision 19).
+2. **Chance is repeatable.**
+   `src/domain/engine/random/` holds `Seed`, `Mulberry32Random` and `SeededPieceSource`.
+   A `Seed` is a whole number from 0 to 4294967295, `Mulberry32Random.from(seed)` draws with pure integer arithmetic, and `SeededPieceSource` takes each piece from that generator.
+   The same seed gives the same game (APP-NFR-07). Hexa Lines and Hexa Merge draw from a seed, Hexa Sort draws from a seed or plays a fixed list, and Hexa Fit plays the fixed pieces of its level.
+   The domain takes time and randomness by injection, and `pnpm lint` rejects `Math.random` and `Date.now` there (rule R-domain-determinism).
+   `GameEngine` keeps the draw that started a game and its accepted actions, and `replay()` plays them again to the same game (#530).
+3. **One generic engine and four variants plugged in.**
+   `IGameRules` in `src/domain/engine/turn/rules.ts` and `IVariantFactory` in `src/domain/engine/factory/variant-factory.ts` are the two contracts that a variant fills.
+   `src/domain/variants/` has one folder for each game: `hexa-lines/`, `hexa-fit/`, `hexa-sort/` and `hexa-merge/`. Each one holds its rules, its state, its moves, its scoring and one factory that implements `IVariantFactory`.
+   The engine never branches on the game id and never imports a variant (rules R-engine-no-game-id and R-engine-variants in `AGENTS.md`, checked by `test/gates/engine-game-id-gate.test.ts` and `pnpm arch`).
+   A fifth game adds its own folder, its own classes of layers 3 and 4 and one entry in the game registry of the root, and it changes no engine file ([EXTENSIBILITY.md](../EXTENSIBILITY.md)).
+4. **The shape of the board is apart from the rules.**
+   `src/domain/engine/geometry/` holds the interface `GridTopology` and its three topologies: `HexTopology`, `SquareTopology` and `TriangleTopology`, each one with its geometry factory.
+   The board asks its topology for every coordinate (decision 16 of [classes.md](classes.md)).
+   The rules of a variant are generic in the coordinate, as `LinesRules<TCoord>` and `FitRules<TCoord>` are, so they name no topology.
+   Only `src/infrastructure/registered-games.ts` creates the three geometries and gives one to each game and figure.
+
+A fifth fact is smaller: a level is data, not one class for each level.
+`LevelDefinition` in `src/domain/progress/level-definition.ts` holds the id, the order, the version, the topology and the section of one level file.
+The files are JSON, in `src/adapters/levels/fit/` and `src/adapters/levels/sort/`, and a builder, `FitLevelBuilder` or `SortLevelBuilder`, turns each one into a `FitLevel` or a `SortLevel`.
+A new level is a new file, and the app has no class for a level.
+This is the idea of the chapter «Type Object» of the same book: one class whose instances stand for many kinds of object.
+The code differs from the chapter in two ways.
+The chapter gives each object a link to its type, and the object asks the type at run time.
+Here the data goes one way: the file gives a `LevelDefinition`, the builder gives an immutable level, and the game takes the built level and keeps no link to the definition, only the level id.
+The chapter also lets a type inherit from another type, and a level has no parent.
+Only Hexa Fit and Hexa Sort have levels: Hexa Lines and Hexa Merge have no level file.
+
+### The patterns of the book that support the four points
+
+The reference of the app is Robert Nystrom, _Game Programming Patterns_, in its web edition: <https://gameprogrammingpatterns.com/>.
 The table gives, for six chapters of the book, whether the app uses the pattern, where, and why (decision 70 of [classes.md](classes.md)).
+Command, State and Observer carry the turn, so they are the support of the first point.
+The app does not need the real-time chapters of the book, Game Loop, Update Method and Event Queue, in layers 1 to 3, because the board changes once for each move and nothing runs between two moves.
 
 | Chapter       | Used | Where                                                                                                                                 | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -111,7 +152,7 @@ The table gives, for six chapters of the book, whether the app uses the pattern,
 
 Since #293 the animation of a move lives in layer 4, and it does not change the game state. Decision 70 of [classes.md](classes.md) holds the conclusion.
 The chapter «Update Method» says the same of a board game: its pieces may still update their animation on each frame.
-The team still asks the professor whether this catalog of game patterns counts as «an architecture made for games» (#494).
+The team decided on 2026-12-08 that the four points above are the architecture made for games of the app, and that the patterns of the book in this table support them. The team no longer asks the professor whether the catalog counts as «an architecture made for games» (#494).
 
 ## Open questions for the professor
 
