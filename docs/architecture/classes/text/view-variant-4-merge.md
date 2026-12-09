@@ -28,7 +28,6 @@ namespace Layer_1_Entities {
     +createProgressModel() IProgressModel
   }
   class RandomDraw {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ RandomDraw
@@ -49,7 +48,6 @@ namespace Layer_1_Entities {
     +score(before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;) Score
   }
   class Chance {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Chance
@@ -73,7 +71,6 @@ namespace Layer_1_Entities {
     +createProgressModel() HighScoreProgress
   }
   class MergeSettings {
-    <<value object>>
     -size: RegionSize
     -target: MergeTile
     -fourChance: Chance
@@ -117,7 +114,6 @@ namespace Layer_1_Entities {
     -planOf(slide: Slide#lt;TAxis#gt;) | #123; cells: [TCoord, TCell][]; merged: TCell[]; moves: TileMove#lt;TCoord#gt;[]; mergedAt: TCoord[]; #125; | undefined
   }
   class MergeTile {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ MergeTile
@@ -136,7 +132,6 @@ namespace Layer_1_Entities {
     +asAchievementCount() AchievementCount
   }
   class NewTile["NewTile#lt;TCell extends IMergeable#lt;TCell#gt;#gt;"] {
-    <<value object>>
     -place: RandomDraw
     -tile: TCell
     -constructor(place: RandomDraw, tile: TCell)
@@ -145,7 +140,6 @@ namespace Layer_1_Entities {
     +equals(other: NewTile#lt;TCell#gt;) boolean
   }
   class Slide["Slide#lt;TAxis extends GridAxis#gt;"] {
-    <<value object>>
     -axis: TAxis
     -toward: SlideSense
     -constructor(axis: TAxis, toward: SlideSense)
@@ -156,7 +150,6 @@ namespace Layer_1_Entities {
     +equals(other: Slide#lt;TAxis#gt;) boolean
   }
   class SlideSense {
-    <<value object>>
     +forward: SlideSense$
     +backward: SlideSense$
     +all: readonly SlideSense[]$
@@ -188,17 +181,17 @@ Slide --> SlideSense : toward 1
 |---|---|---|---|---|---|---|
 | `BoardState` | interface | interface | 1 | Engine | `src/domain/engine/board/board-state.ts` | |
 | `IVariantFactory` | interface | interface, factory | 1 | Engine | `src/domain/engine/factory/variant-factory.ts` | |
-| `RandomDraw` | class | value object | 1 | Engine | `src/domain/engine/random/random-draw.ts` | |
+| `RandomDraw` | class |  | 1 | Engine | `src/domain/engine/random/random-draw.ts` | |
 | `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `IScoringPolicy` | interface | interface | 1 | Engine | `src/domain/engine/turn/scoring-policy.ts` | |
-| `Chance` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/chance.ts` | |
+| `Chance` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/chance.ts` | |
 | `MergeFactory` | class | factory | 1 | Variants | `src/domain/variants/hexa-merge/merge-factory.ts` | |
-| `MergeSettings` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/merge-factory.ts` | |
+| `MergeSettings` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-factory.ts` | |
 | `MergeRules` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-rules.ts` | |
 | `MergeScoring` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-scoring.ts` | |
 | `MergeState` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-state.ts` | |
-| `MergeTile` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/merge-tile.ts` | |
+| `MergeTile` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-tile.ts` | |
 | `IMergeable` | interface | interface | 1 | Variants | `src/domain/variants/hexa-merge/mergeable.ts` | |
-| `NewTile` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/new-tile.ts` | |
-| `Slide` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
-| `SlideSense` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
+| `NewTile` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/new-tile.ts` | |
+| `Slide` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
+| `SlideSense` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |

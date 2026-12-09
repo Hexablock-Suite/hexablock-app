@@ -146,7 +146,7 @@ layer_2: "Layer 2: Use cases" {
     "+register(credentials: Credentials)": "Promise<Session>"
     "+login(credentials: Credentials)": "Promise<Session>"
   }
-  "Credentials": "«value object, interface»\nCredentials" {
+  "Credentials": "«interface»\nCredentials" {
     shape: class
     "+username": "string"
     "+password": "string"
@@ -159,7 +159,7 @@ layer_2: "Layer 2: Use cases" {
     "+clear(refused: Session)": "Promise<void>"
     "+signOut()": "Promise<void>"
   }
-  "Session": "«value object»\nSession" {
+  "Session": {
     shape: class
     "-token": "string"
     "-userId": "string"

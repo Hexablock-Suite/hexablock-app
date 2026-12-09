@@ -47,7 +47,7 @@ layer_4: "Layer 4: Frameworks and drivers" {
 }
 
 layer_3: "Layer 3: Interface adapters" {
-  "AchievementSection": "«interface, value object»\nAchievementSection" {
+  "AchievementSection": "«interface»\nAchievementSection" {
     shape: class
     "+title": "string"
     "+completed": "boolean"
@@ -69,7 +69,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-sectionsOf(summaries: readonly AchievementSummary[])": "AchievementSection[]"
     "-text(key: string)": "string"
   }
-  "AchievementsViewModel": "«value object, interface»\nAchievementsViewModel" {
+  "AchievementsViewModel": "«interface»\nAchievementsViewModel" {
     shape: class
     "+title": "string"
     "+back": "string"
@@ -80,7 +80,7 @@ layer_3: "Layer 3: Interface adapters" {
 }
 
 layer_2: "Layer 2: Use cases" {
-  "Achievement": "«value object, interface»\nAchievement" {
+  "Achievement": "«interface»\nAchievement" {
     shape: class
     "+id": "string"
     "+goal?": "AchievementGoal"
@@ -92,7 +92,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(counters: AchievementCounterRepository, progress: Pick<ProgressRepository, 'owner'>)": ""
     "+execute({ gameId, event }: CountMoveEventRequest)": "Promise<Result<void>>"
   }
-  "AchievementSummary": "«value object, interface»\nAchievementSummary" {
+  "AchievementSummary": "«interface»\nAchievementSummary" {
     shape: class
     "+id": "string"
     "+completed": "boolean"
@@ -207,7 +207,7 @@ layer_1: "Layer 1: Entities" {
     "-refuseAnotherGame(record: ProgressRecord)": "void"
     "+deliverTo(receiver: GameProgressReceiver)": "void"
   }
-  "LevelStatus": "«value object»\nLevelStatus" {
+  "LevelStatus": {
     shape: class
     "+«static» completed": "LevelStatus"
     "+«static» open": "LevelStatus"

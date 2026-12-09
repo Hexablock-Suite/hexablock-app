@@ -74,7 +74,6 @@ namespace Layer_1_Entities {
     +score(before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;) Score
   }
   class CellCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ CellCount
@@ -82,7 +81,6 @@ namespace Layer_1_Entities {
     +points() Score
   }
   class ComboFactor {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ ComboFactor
@@ -94,7 +92,6 @@ namespace Layer_1_Entities {
     +score(before: LinesSnapshot#lt;TCoord#gt;, after: LinesSnapshot#lt;TCoord#gt;) Score
   }
   class LineCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ LineCount
@@ -123,7 +120,6 @@ namespace Layer_1_Entities {
     +createProgressModel() HighScoreProgress
   }
   class LinesSettings["LinesSettings#lt;TCoord#gt;"] {
-    <<value object>>
     -size: RegionSize
     -shapes: readonly ShapeNode#lt;TCoord#gt;[]
     -colors: readonly Color[]
@@ -173,7 +169,6 @@ namespace Layer_1_Entities {
     -fits(cells: readonly TCoord[]) boolean
   }
   class PlacePiece["PlacePiece#lt;TCoord#gt;"] {
-    <<value object>>
     -position: TrayPosition
     -at: TCoord
     +constructor(position: TrayPosition, at: TCoord)
@@ -186,7 +181,6 @@ namespace Layer_1_Entities {
     +equals(other: PlacePiece#lt;TCoord#gt;, topology: #123; key#40;c: TCoord#41;: CoordKey #125;) boolean
   }
   class Streak {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Streak
@@ -195,7 +189,6 @@ namespace Layer_1_Entities {
     +comboFactor(lines: LineCount) ComboFactor
   }
   class TrayPosition {
-    <<value object>>
     -index: number
     -constructor(index: number)
     +of(index: number)$ TrayPosition
@@ -235,15 +228,15 @@ Streak --> LineCount : after(), comboFactor()
 | `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `ScoringDecorator` | class | abstract, engine | 1 | Engine | `src/domain/engine/turn/scoring-decorator.ts` | |
 | `IScoringPolicy` | interface | interface | 1 | Engine | `src/domain/engine/turn/scoring-policy.ts` | |
-| `CellCount` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/cell-count.ts` | |
-| `ComboFactor` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/combo-factor.ts` | |
+| `CellCount` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/cell-count.ts` | |
+| `ComboFactor` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/combo-factor.ts` | |
 | `ComboMultiplierDecorator` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/combo-multiplier-decorator.ts` | |
-| `LineCount` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/line-count.ts` | |
+| `LineCount` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/line-count.ts` | |
 | `LinesFactory` | class | factory | 1 | Variants | `src/domain/variants/hexa-lines/lines-factory.ts` | |
-| `LinesSettings` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/lines-factory.ts` | |
+| `LinesSettings` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/lines-factory.ts` | |
 | `LinesRules` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/lines-rules.ts` | |
 | `LinesScoring` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/lines-scoring.ts` | |
 | `LinesState` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/lines-state.ts` | |
-| `PlacePiece` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/place-piece.ts` | |
-| `Streak` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/streak.ts` | |
-| `TrayPosition` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/tray-position.ts` | |
+| `PlacePiece` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/place-piece.ts` | |
+| `Streak` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/streak.ts` | |
+| `TrayPosition` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/tray-position.ts` | |

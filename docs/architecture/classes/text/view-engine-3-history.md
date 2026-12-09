@@ -50,7 +50,6 @@ namespace Layer_1_Entities {
     +redoable() IRedoable | undefined
   }
   class ClockReading {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ ClockReading
@@ -102,6 +101,6 @@ RedoableHistory --|> MoveHistory
 | `RedoableHistory` | class |  | 1 | Engine | `src/domain/engine/history/redoable-history.ts` | |
 | `IRedoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `IUndoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
-| `ClockReading` | class | value object | 1 | Engine | `src/domain/engine/turn/clock-reading.ts` | |
+| `ClockReading` | class |  | 1 | Engine | `src/domain/engine/turn/clock-reading.ts` | |
 | `LevelTimer` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer.ts` | |
 | `ITimed` | interface | interface | 1 | Engine | `src/domain/engine/turn/timed.ts` | |

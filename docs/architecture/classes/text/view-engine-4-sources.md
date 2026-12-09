@@ -15,7 +15,6 @@ namespace Layer_1_Entities {
     +clone() Mulberry32Random
   }
   class FixedListPieceSource["FixedListPieceSource#lt;TPiece#gt;"] {
-    <<value object>>
     -pieces: readonly TPiece[]
     -index: number
     +constructor(pieces: readonly TPiece[])
@@ -33,7 +32,6 @@ namespace Layer_1_Entities {
     +[Symbol.iterator]() Iterator#lt;TPiece#gt;
   }
   class SeededPieceSource["SeededPieceSource#lt;TPiece#gt;"] {
-    <<value object>>
     -random: RandomSource
     -drawnPiece: TPiece | undefined
     -drawnRest: SeededPieceSource#lt;TPiece#gt; | undefined
@@ -56,7 +54,6 @@ namespace Layer_1_Entities {
     +next() RandomDraw
   }
   class Seed {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Seed
@@ -94,7 +91,6 @@ namespace Layer_1_Entities {
     +record(result: GameResult, progress: GameProgress) boolean
   }
   class LevelId {
-    <<value object>>
     -value: string
     -constructor(value: string)
     +of(value: string)$ LevelId
@@ -117,7 +113,6 @@ namespace Layer_1_Entities {
     +record(result: GameResult, progress: GameProgress) boolean
   }
   class GameResult {
-    <<value object>>
     -gameId: GameId
     -score: Score
     -moves?: Moves
@@ -138,7 +133,6 @@ namespace Layer_1_Entities {
     +record(result: GameResult, progress: GameProgress) boolean
   }
   class ProgressRecord {
-    <<value object>>
     -gameId: GameId
     -score: Score
     -levelId?: LevelId
@@ -159,7 +153,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ProgressRecordReceiver) void
   }
   class Stars {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Stars
@@ -169,7 +162,6 @@ namespace Layer_1_Entities {
     +isMoreThan(other: Stars) boolean
   }
   class ElapsedTime {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +ofMs(value: number)$ ElapsedTime
@@ -180,7 +172,6 @@ namespace Layer_1_Entities {
     +isShorterThan(other: ElapsedTime) boolean
   }
   class Moves {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Moves
@@ -190,7 +181,6 @@ namespace Layer_1_Entities {
     +plusOne() Moves
   }
   class Score {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Score
@@ -232,24 +222,24 @@ SeededPieceSource --> Seed : seed 1
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `Mulberry32Random` | class |  | 1 | Engine | `src/domain/engine/random/mulberry32-random.ts` | |
-| `FixedListPieceSource` | class | value object | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
+| `FixedListPieceSource` | class |  | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
 | `IPieceSource` | interface | interface | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
-| `SeededPieceSource` | class | value object | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
+| `SeededPieceSource` | class |  | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
 | `IRandomSeeded` | interface | interface | 1 | Engine | `src/domain/engine/random/random-seeded.ts` | |
 | `RandomSource` | interface | interface | 1 | Engine | `src/domain/engine/random/random-source.ts` | |
-| `Seed` | class | value object | 1 | Engine | `src/domain/engine/random/seed.ts` | |
+| `Seed` | class |  | 1 | Engine | `src/domain/engine/random/seed.ts` | |
 | `ScoringDecorator` | class | abstract, engine | 1 | Engine | `src/domain/engine/turn/scoring-decorator.ts` | |
 | `IScoringPolicy` | interface | interface | 1 | Engine | `src/domain/engine/turn/scoring-policy.ts` | |
 | `GameProgress` | class |  | 1 | Engine | `src/domain/progress/game-progress.ts` | |
 | `HighScoreProgress` | class |  | 1 | Engine | `src/domain/progress/high-score-progress.ts` | |
-| `LevelId` | class | value object | 1 | Engine | `src/domain/progress/level-id.ts` | |
+| `LevelId` | class |  | 1 | Engine | `src/domain/progress/level-id.ts` | |
 | `IStarsByMoves` | interface | interface | 1 | Engine | `src/domain/progress/level-progress.ts` | |
 | `IStarsByMovesAndTime` | interface | interface | 1 | Engine | `src/domain/progress/level-progress.ts` | |
 | `LevelProgress` | class |  | 1 | Engine | `src/domain/progress/level-progress.ts` | |
-| `GameResult` | class | value object | 1 | Engine | `src/domain/progress/progress-model.ts` | |
+| `GameResult` | class |  | 1 | Engine | `src/domain/progress/progress-model.ts` | |
 | `IProgressModel` | interface | interface | 1 | Engine | `src/domain/progress/progress-model.ts` | |
-| `ProgressRecord` | class | value object | 1 | Engine | `src/domain/progress/progress-model.ts` | |
-| `Stars` | class | value object | 1 | Engine | `src/domain/progress/stars.ts` | |
-| `ElapsedTime` | class | value object | 1 | Engine | `src/domain/shared/elapsed-time.ts` | |
-| `Moves` | class | value object | 1 | Engine | `src/domain/shared/moves.ts` | |
-| `Score` | class | value object | 1 | Engine | `src/domain/shared/score.ts` | |
+| `ProgressRecord` | class |  | 1 | Engine | `src/domain/progress/progress-model.ts` | |
+| `Stars` | class |  | 1 | Engine | `src/domain/progress/stars.ts` | |
+| `ElapsedTime` | class |  | 1 | Engine | `src/domain/shared/elapsed-time.ts` | |
+| `Moves` | class |  | 1 | Engine | `src/domain/shared/moves.ts` | |
+| `Score` | class |  | 1 | Engine | `src/domain/shared/score.ts` | |

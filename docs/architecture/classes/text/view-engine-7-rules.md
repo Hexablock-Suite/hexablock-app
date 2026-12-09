@@ -67,7 +67,6 @@ namespace Layer_1_Entities {
     -end() ClockReading
   }
   class Resolution {
-    <<value object>>
     -accepted: boolean
     -outcome: Outcome
     -points: Score
@@ -140,7 +139,7 @@ TimedRulesDecorator --> LevelTimer : timer 1
 |---|---|---|---|---|---|---|
 | `GameEngine` | class |  | 1 | Engine | `src/domain/engine/turn/game-engine.ts` | |
 | `LevelTimer` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer.ts` | |
-| `Resolution` | class | value object | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
+| `Resolution` | class |  | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
 | `BaseGameRules` | class | abstract | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `TimedRulesDecorator` | class |  | 1 | Engine | `src/domain/engine/turn/timed-rules-decorator.ts` | |

@@ -60,7 +60,7 @@ layer_1: "Layer 1: Entities" {
     "+createHistory()": "IUndoable<TMove, SnapshotOf<TState>> | undefined"
     "+createProgressModel()": "IProgressModel"
   }
-  "RandomDraw": "«value object»\nRandomDraw" {
+  "RandomDraw": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -81,7 +81,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+score(before: SnapshotOf<TState>, after: SnapshotOf<TState>)": "Score"
   }
-  "Chance": "«value object»\nChance" {
+  "Chance": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -105,7 +105,7 @@ layer_1: "Layer 1: Entities" {
     "+createHistory()": "MoveHistory<Slide<GridAxis>, MergeSnapshot<MergeTile, TCoord, GridAxis>>"
     "+createProgressModel()": "HighScoreProgress"
   }
-  "MergeSettings": "«value object»\nMergeSettings" {
+  "MergeSettings": {
     shape: class
     "-size": "RegionSize"
     "-target": "MergeTile"
@@ -152,7 +152,7 @@ layer_1: "Layer 1: Entities" {
     "+clone()": "MergeState<TCell, TCoord, TAxis>"
     "-planOf(slide: Slide<TAxis>)": "| { cells: [TCoord, TCell][]; merged: TCell[]; moves: TileMove<TCoord>[]; mergedAt: TCoord[]; } | undefined"
   }
-  "MergeTile": "«value object»\nMergeTile" {
+  "MergeTile": {
     shape: class
     "-value": "number"
     "-constructor(value: number)": ""
@@ -171,7 +171,7 @@ layer_1: "Layer 1: Entities" {
     "+mergeWith(other: T)": "T"
     "+asAchievementCount()": "AchievementCount"
   }
-  "NewTile": "«value object»\nNewTile<TCell extends IMergeable<TCell>>" {
+  "NewTile": "NewTile<TCell extends IMergeable<TCell>>" {
     shape: class
     "-place": "RandomDraw"
     "-tile": "TCell"
@@ -180,7 +180,7 @@ layer_1: "Layer 1: Entities" {
     "+appearsOn(empty: readonly TCoord[])": "[TCoord, TCell]"
     "+equals(other: NewTile<TCell>)": "boolean"
   }
-  "Slide": "«value object»\nSlide<TAxis extends GridAxis>" {
+  "Slide": "Slide<TAxis extends GridAxis>" {
     shape: class
     "-axis": "TAxis"
     "-toward": "SlideSense"
@@ -191,7 +191,7 @@ layer_1: "Layer 1: Entities" {
     "+fromLeadingEdge(line: readonly TCoord[])": "TCoord[]"
     "+equals(other: Slide<TAxis>)": "boolean"
   }
-  "SlideSense": "«value object»\nSlideSense" {
+  "SlideSense": {
     shape: class
     "+«static» forward": "SlideSense"
     "+«static» backward": "SlideSense"

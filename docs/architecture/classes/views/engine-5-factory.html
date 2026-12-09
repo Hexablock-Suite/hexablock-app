@@ -83,18 +83,18 @@
           that GameFactory uses neither: the composition root injects the Clock into the variant
           factories and the RandomSource into StartGame, which passes one draw of each new game to
           GameFactory.createGame(draw), and the MatchIdGenerator interface that gives the MatchId of
-          each new match. Each reading of the Clock is a ClockReading value object (view 3). The
-          internal ids are local value objects that keep the MatchId of their match: GameFactory
-          builds the GameStateId of the first state and the BoardId of its board from it, and
-          FitFactory builds the LevelTimerId of the timer of a timed game in createTimer().
-          GameFactory keeps the GameId of the game, an IVariantFactory that answers isFor() for it
-          and the MatchIdGenerator, wraps the rules of a timed game in TimedRulesDecorator, gives
-          the same timer to the root and creates the started GameEngine. It also gives the progress
-          model of its variant with createProgressModel() (#523). GameEnded keeps the MatchId, the
-          Outcome and the final Score, a value object, GameEvent keeps the GameId, and the fields
-          are private: a listener asks isVictory() or receives the data through deliverTo().
-          ChooseLevelCopies, a service of layer 1, uses LevelDefinition: it chooses the copy of each
-          level from the bundled and the backend copies by the rule of DS-11 (decision 68, #564).
+          each new match. Each reading of the Clock is a ClockReading (view 3). The internal ids are
+          local classes that keep the MatchId of their match: GameFactory builds the GameStateId of
+          the first state and the BoardId of its board from it, and FitFactory builds the
+          LevelTimerId of the timer of a timed game in createTimer(). GameFactory keeps the GameId
+          of the game, an IVariantFactory that answers isFor() for it and the MatchIdGenerator,
+          wraps the rules of a timed game in TimedRulesDecorator, gives the same timer to the root
+          and creates the started GameEngine. It also gives the progress model of its variant with
+          createProgressModel() (#523). GameEnded keeps the MatchId, the Outcome and the final
+          Score, GameEvent keeps the GameId, and the fields are private: a listener asks isVictory()
+          or receives the data through deliverTo(). ChooseLevelCopies, a service of layer 1, uses
+          LevelDefinition: it chooses the copy of each level from the bundled and the backend copies
+          by the rule of DS-11 (decision 68, #564).
         </desc>
         <defs>
           <marker
@@ -727,7 +727,7 @@
           GameEndedReceiver): void
         </text>
 
-        <!-- Class: Score (value object, decision 41) -->
+        <!-- Class: Score (decision 41) -->
         <rect
           x="500"
           y="170"
@@ -741,18 +741,7 @@
         <line x1="500" y1="218" x2="740" y2="218" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="620"
-          y="188"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="620"
-          y="206"
+          y="199"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -852,7 +841,7 @@
         >
           CHOOSES
         </text>
-        <!-- Class: LevelDefinition (value object, director of the builder, decision 24). The version and replaces() compare two copies; ChooseLevelCopies applies DS-11 (decision 68, #48, #564). -->
+        <!-- Class: LevelDefinition (director of the builder, decision 24). The version and replaces() compare two copies; ChooseLevelCopies applies DS-11 (decision 68, #48, #564). -->
         <rect
           x="52"
           y="408"
@@ -866,18 +855,7 @@
         <line x1="52" y1="456" x2="412" y2="456" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="232"
-          y="426"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="232"
-          y="444"
+          y="437"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1185,7 +1163,7 @@
         <text x="528" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + next(): MatchId
         </text>
-        <!-- Class: MatchId (value object) -->
+        <!-- Class: MatchId -->
         <rect
           x="776"
           y="928"
@@ -1199,18 +1177,7 @@
         <line x1="776" y1="976" x2="976" y2="976" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="876"
-          y="946"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="876"
-          y="964"
+          y="957"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1313,7 +1280,7 @@
           matchId
           <tspan font-weight="600">1</tspan>
         </text>
-        <!-- Class: GameStateId (value object, local id) -->
+        <!-- Class: GameStateId (local id) -->
         <rect
           x="512"
           y="1064"
@@ -1327,18 +1294,7 @@
         <line x1="512" y1="1112" x2="712" y2="1112" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="612"
-          y="1082"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="612"
-          y="1100"
+          y="1093"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1395,7 +1351,7 @@
         >
           boolean
         </text>
-        <!-- Class: BoardId (value object, local id) -->
+        <!-- Class: BoardId (local id) -->
         <rect
           x="512"
           y="1224"
@@ -1409,18 +1365,7 @@
         <line x1="512" y1="1272" x2="728" y2="1272" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="620"
-          y="1242"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="620"
-          y="1260"
+          y="1253"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1458,7 +1403,7 @@
         >
           + equals(other: BoardId): boolean
         </text>
-        <!-- Class: LevelTimerId (value object, local id) -->
+        <!-- Class: LevelTimerId (local id) -->
         <rect
           x="512"
           y="1352"
@@ -1472,18 +1417,7 @@
         <line x1="512" y1="1400" x2="712" y2="1400" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="612"
-          y="1370"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="612"
-          y="1388"
+          y="1381"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1728,7 +1662,7 @@
         >
           TBuilder
         </text>
-        <!-- Class: ILevelSection (value object contract of layer 1, decision 24, #525) -->
+        <!-- Class: ILevelSection (contract of layer 1, decision 24, #525) -->
         <rect
           x="96"
           y="1264"

@@ -40,7 +40,7 @@ classes: {
 }
 
 layer_3: "Layer 3: Interface adapters" {
-  "SavedProgress_src_adapters_local_progress_repository_ts": "«value object, interface»\nSavedProgress" {
+  "SavedProgress_src_adapters_local_progress_repository_ts": "«interface»\nSavedProgress" {
     shape: class
     "+version": "number"
     "+highScore?": "SavedRecord"
@@ -49,7 +49,7 @@ layer_3: "Layer 3: Interface adapters" {
 }
 
 layer_2: "Layer 2: Use cases" {
-  "KeptSession": "«value object, interface»\nKeptSession" {
+  "KeptSession": "«interface»\nKeptSession" {
     shape: class
     "+session": "Session"
     "+failedDeliveries?": "readonly UseCaseError[]"
@@ -84,18 +84,18 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(session: SessionStore)": ""
     "+execute()": "Promise<Result<void>>"
   }
-  "SignInSync": "«value object, interface»\nSignInSync" {
+  "SignInSync": "«interface»\nSignInSync" {
     shape: class
     "+syncProgress": "UseCase<SyncProgressRequest, void>"
     "+gameIds": "readonly GameId[]"
   }
-  "SignedIn": "«value object, interface»\nSignedIn" {
+  "SignedIn": "«interface»\nSignedIn" {
     shape: class
     "+session": "Session"
     "+sync": "PendingSync"
     "+failedDeliveries?": "readonly UseCaseError[]"
   }
-  "Achievement": "«value object, interface»\nAchievement" {
+  "Achievement": "«interface»\nAchievement" {
     shape: class
     "+id": "string"
     "+goal?": "AchievementGoal"
@@ -107,17 +107,17 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(counters: AchievementCounterRepository, progress: Pick<ProgressRepository, 'owner'>)": ""
     "+execute({ gameId, event }: CountMoveEventRequest)": "Promise<Result<void>>"
   }
-  "CountMoveEventRequest": "«value object, interface»\nCountMoveEventRequest" {
+  "CountMoveEventRequest": "«interface»\nCountMoveEventRequest" {
     shape: class
     "+gameId": "GameId"
     "+event": "CountsForAchievements"
   }
-  "AchievementSummary": "«value object, interface»\nAchievementSummary" {
+  "AchievementSummary": "«interface»\nAchievementSummary" {
     shape: class
     "+id": "string"
     "+completed": "boolean"
   }
-  "GameGoalData": "«value object, interface»\nGameGoalData" {
+  "GameGoalData": "«interface»\nGameGoalData" {
     shape: class
     "+gameId": "GameId"
     "+levels": "readonly LevelDefinition[]"
@@ -134,7 +134,7 @@ layer_2: "Layer 2: Use cases" {
     "+execute(_request: ListAchievementsRequest)": "Promise<Result<AchievementSummary[]>>"
     "-goalDataOf(owner: ProgressOwner, gameId: GameId, games: GameGoalData[])": "Promise<GameGoalData>"
   }
-  "ListAchievementsRequest": "«value object»\nListAchievementsRequest" {
+  "ListAchievementsRequest": {
     shape: class
     "= Readonly<Record<string, never>>"
   }
@@ -142,7 +142,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "+log(entry: UseCaseLogEntry)": "void"
   }
-  "UseCaseLogEntry": "«value object, interface»\nUseCaseLogEntry" {
+  "UseCaseLogEntry": "«interface»\nUseCaseLogEntry" {
     shape: class
     "+useCase": "string"
     "+outcome": "'success' | 'failure'"
@@ -185,7 +185,7 @@ layer_2: "Layer 2: Use cases" {
     "+execute(request: ApplyMoveRequest<TMove>)": "Promise<Result<MoveResult<TCell, TCoord, ViewOf<TState>>>>"
     "-deliver(events: readonly GameEvent[])": "UseCaseError[]"
   }
-  "ApplyMoveRequest": "«value object, interface, request»\nApplyMoveRequest<TMove>" {
+  "ApplyMoveRequest": "«interface, request»\nApplyMoveRequest<TMove>" {
     shape: class
     "+move": "TMove"
   }
@@ -204,7 +204,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(savedGame: ContinuableSavedGame<TCell, TCoord, TMove, TState>, factories: GameFactories<TCell, TCoord, TMove, TState>, progress: Pick<ProgressRepository, 'owner'>)": ""
     "+execute(_request: ContinueSavedGameRequest)": "Promise<Result<MoveResult<TCell, TCoord, ViewOf<TState>>>>"
   }
-  "ContinueSavedGameRequest": "«value object»\nContinueSavedGameRequest" {
+  "ContinueSavedGameRequest": {
     shape: class
     "= Readonly<Record<string, never>>"
   }
@@ -214,11 +214,11 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(savedGame: SavedGameKeeper)": ""
     "+execute(_request: EndSavedGameRequest)": "Promise<Result<EndedSavedGame>>"
   }
-  "EndSavedGameRequest": "«value object»\nEndSavedGameRequest" {
+  "EndSavedGameRequest": {
     shape: class
     "= Readonly<Record<string, never>>"
   }
-  "EndedSavedGame": "«value object»\nEndedSavedGame" {
+  "EndedSavedGame": {
     shape: class
     "= SavedGameNotes"
   }
@@ -239,11 +239,11 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(savedGame: ContinuableSavedGame<TCell, TCoord, TMove, TState>, progress: Pick<ProgressRepository, 'owner'>)": ""
     "+execute(request: FindSavedGameRequest)": "Promise<Result<FoundSavedGame>>"
   }
-  "FindSavedGameRequest": "«value object, interface»\nFindSavedGameRequest" {
+  "FindSavedGameRequest": "«interface»\nFindSavedGameRequest" {
     shape: class
     "+levelId?": "LevelId"
   }
-  "FoundSavedGame": "«value object, interface»\nFoundSavedGame" {
+  "FoundSavedGame": "«interface»\nFoundSavedGame" {
     shape: class
     "+saved": "boolean"
   }
@@ -260,11 +260,11 @@ layer_2: "Layer 2: Use cases" {
     "-save(request: FinishGameRequest, victory: boolean)": "Promise<SavedEnd | undefined>"
     "-nextLevel(won: LevelId | undefined)": "Promise<{ listed: Result<LevelList>; levelId?: LevelId; stars?: Stars } | undefined>"
   }
-  "FinishGameRequest": "«value object»\nFinishGameRequest" {
+  "FinishGameRequest": {
     shape: class
     "= Pick< MoveResult<unknown, unknown>, 'outcome' | 'score' | 'moves' | 'levelId' | 'elapsedMs' >"
   }
-  "FinishedGame": "«value object, interface»\nFinishedGame" {
+  "FinishedGame": "«interface»\nFinishedGame" {
     shape: class
     "+choice?": "NextChoice"
     "+stars?": "Stars"
@@ -286,7 +286,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "= | { readonly kind: 'next-level'; readonly levelId: LevelId } | { readonly kind: 'retry' } | { readonly kind: 'new-start' }"
   }
-  "PlayedGame": "«value object, interface»\nPlayedGame" {
+  "PlayedGame": "«interface»\nPlayedGame" {
     shape: class
     "+gameId": "GameId"
     "+figure": "TopologyId"
@@ -298,11 +298,11 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(games: GameRepository<TCell, TCoord, TMove, TState>, savedGame: SavedGameKeeper)": ""
     "+execute(_request: KeepSavedGameRequest)": "Promise<Result<KeptSavedGame>>"
   }
-  "KeepSavedGameRequest": "«value object»\nKeepSavedGameRequest" {
+  "KeepSavedGameRequest": {
     shape: class
     "= Readonly<Record<string, never>>"
   }
-  "KeptSavedGame": "«value object»\nKeptSavedGame" {
+  "KeptSavedGame": {
     shape: class
     "= SavedGameNotes"
   }
@@ -315,7 +315,7 @@ layer_2: "Layer 2: Use cases" {
     "+choiceOf(victory: boolean, next: LevelId | undefined)": "NextChoice | undefined"
     "+showsRecordRibbon()": "boolean"
   }
-  "MoveResult": "«value object, interface, response model, response»\nMoveResult<TCell, TCoord, TView = unknown>" {
+  "MoveResult": "«interface, response model, response»\nMoveResult<TCell, TCoord, TView = unknown>" {
     shape: class
     "+cells": "[TCoord, TCell][]"
     "+freeSpaces": "TCoord[]"
@@ -342,7 +342,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(findSavedGame: UseCase<FindSavedGameRequest, FoundSavedGame>, startNewGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>)": ""
     "+execute(request: StartGameRequest)": "Promise<Result<OpenedGame<TCell, TCoord, TView>>>"
   }
-  "OpenedGame": "«value object»\nOpenedGame<TCell, TCoord, TView>" {
+  "OpenedGame": "OpenedGame<TCell, TCoord, TView>" {
     shape: class
     "= | { readonly saved: true } | { readonly saved: false; readonly started: MoveResult<TCell, TCoord, TView> }"
   }
@@ -352,11 +352,11 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(games: GameRepository<TCell, TCoord, TMove, TState>)": ""
     "+execute(_request: PauseGameRequest)": "Promise<Result<void>>"
   }
-  "PauseGameRequest": "«value object»\nPauseGameRequest" {
+  "PauseGameRequest": {
     shape: class
     "= Readonly<Record<string, never>>"
   }
-  "MovePreview": "«value object, interface»\nMovePreview" {
+  "MovePreview": "«interface»\nMovePreview" {
     shape: class
     "+accepted": "number | undefined"
   }
@@ -366,7 +366,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(games: GameRepository<TCell, TCoord, TMove, TState>)": ""
     "+execute(request: PreviewMoveRequest<TMove>)": "Promise<Result<MovePreview>>"
   }
-  "PreviewMoveRequest": "«value object, interface»\nPreviewMoveRequest<TMove>" {
+  "PreviewMoveRequest": "«interface»\nPreviewMoveRequest<TMove>" {
     shape: class
     "+moves": "readonly TMove[]"
   }
@@ -376,7 +376,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(games: GameRepository<TCell, TCoord, TMove, TState>)": ""
     "+execute(_request: ReadPlayTimeRequest)": "Promise<Result<ElapsedTime | undefined>>"
   }
-  "ReadPlayTimeRequest": "«value object»\nReadPlayTimeRequest" {
+  "ReadPlayTimeRequest": {
     shape: class
     "= Readonly<Record<string, never>>"
   }
@@ -387,7 +387,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(games: GameRepository<TCell, TCoord, TMove, TState>, savedGame?: SavedGameKeeper)": ""
     "+execute(_request: RedoMoveRequest)": "Promise<Result<MoveResult<TCell, TCoord, ViewOf<TState>>>>"
   }
-  "RedoMoveRequest": "«value object»\nRedoMoveRequest" {
+  "RedoMoveRequest": {
     shape: class
     "= Readonly<Record<string, never>>"
   }
@@ -397,17 +397,17 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(games: GameRepository<TCell, TCoord, TMove, TState>)": ""
     "+execute(_request: ResumeGameRequest)": "Promise<Result<void>>"
   }
-  "ResumeGameRequest": "«value object»\nResumeGameRequest" {
+  "ResumeGameRequest": {
     shape: class
     "= Readonly<Record<string, never>>"
   }
-  "KeptAnswer": "«value object, interface»\nKeptAnswer" {
+  "KeptAnswer": "«interface»\nKeptAnswer" {
     shape: class
     "+outcome": "Outcome"
     "+score": "Score"
     "+levelId?": "LevelId"
   }
-  "SavedEnd": "«value object, interface»\nSavedEnd" {
+  "SavedEnd": "«interface»\nSavedEnd" {
     shape: class
     "+saved": "Result<SavedProgress>"
     "+saveFailure?": "UseCaseError"
@@ -418,7 +418,7 @@ layer_2: "Layer 2: Use cases" {
     "+endLeftGame()": "Promise<Result<SavedGameNotes>>"
     "+saveEnded(save: () => Promise<Result<SavedProgress>>)": "Promise<SavedEnd>"
   }
-  "SavedGameNotes": "«value object, interface»\nSavedGameNotes" {
+  "SavedGameNotes": "«interface»\nSavedGameNotes" {
     shape: class
     "+saveFailure?": "UseCaseError"
     "+sync?": "PendingSync"
@@ -460,7 +460,7 @@ layer_2: "Layer 2: Use cases" {
     "+execute(request: StartGameRequest)": "Promise<Result<MoveResult<TCell, TCoord, ViewOf<TState>>>>"
     "-isLocked(levels: readonly LevelDefinition[], levelId: LevelId)": "Promise<boolean>"
   }
-  "StartGameRequest": "«value object, interface, request»\nStartGameRequest" {
+  "StartGameRequest": "«interface, request»\nStartGameRequest" {
     shape: class
     "+levelId?": "LevelId"
   }
@@ -478,7 +478,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(games: GameRepository<TCell, TCoord, TMove, TState>, savedGame?: SavedGameKeeper)": ""
     "+execute(_request: UndoMoveRequest)": "Promise<Result<MoveResult<TCell, TCoord, ViewOf<TState>>>>"
   }
-  "UndoMoveRequest": "«value object»\nUndoMoveRequest" {
+  "UndoMoveRequest": {
     shape: class
     "= Readonly<Record<string, never>>"
   }
@@ -489,7 +489,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(sessions: SessionStore, gateway: LeaderboardGateway)": ""
     "+execute(request: GlobalLeaderboardRequest)": "Promise<Result<Leaderboard>>"
   }
-  "GlobalLeaderboardRequest": "«value object, interface»\nGlobalLeaderboardRequest" {
+  "GlobalLeaderboardRequest": "«interface»\nGlobalLeaderboardRequest" {
     shape: class
     "+gameId": "GameId"
   }
@@ -500,7 +500,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(sessions: SessionStore, gateway: LeaderboardGateway)": ""
     "+execute(request: LevelLeaderboardRequest)": "Promise<Result<Leaderboard>>"
   }
-  "LevelLeaderboardRequest": "«value object, interface»\nLevelLeaderboardRequest" {
+  "LevelLeaderboardRequest": "«interface»\nLevelLeaderboardRequest" {
     shape: class
     "+gameId": "GameId"
     "+levelId": "LevelId"
@@ -511,23 +511,23 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(listLevels: UseCase<ListLevelsRequest, LevelList>)": ""
     "+execute(request: CountStarsRequest)": "Promise<Result<StarTotal>>"
   }
-  "CountStarsRequest": "«value object, interface»\nCountStarsRequest" {
+  "CountStarsRequest": "«interface»\nCountStarsRequest" {
     shape: class
     "+gameIds": "readonly GameId[]"
     "+figure": "TopologyId"
   }
-  "StarTotal": "«value object, interface»\nStarTotal" {
+  "StarTotal": "«interface»\nStarTotal" {
     shape: class
     "+stars": "Stars"
   }
-  "LevelList": "«interface, value object»\nLevelList" {
+  "LevelList": "«interface»\nLevelList" {
     shape: class
     "+levels": "LevelSummary[]"
     "+unavailable": "LevelId[]"
     "+stars": "Stars"
     "+completed": "AchievementCount"
   }
-  "LevelSummary": "«value object, interface»\nLevelSummary" {
+  "LevelSummary": "«interface»\nLevelSummary" {
     shape: class
     "+levelId": "LevelId"
     "+status": "LevelStatus"
@@ -541,7 +541,7 @@ layer_2: "Layer 2: Use cases" {
     "+constructor(levels: LevelRepository, progress: ProgressRepository)": ""
     "+execute(request: ListLevelsRequest)": "Promise<Result<LevelList>>"
   }
-  "ListLevelsRequest": "«value object, interface»\nListLevelsRequest" {
+  "ListLevelsRequest": "«interface»\nListLevelsRequest" {
     shape: class
     "+gameId": "GameId"
     "+figure": "TopologyId"
@@ -577,7 +577,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "+isDueIn(photo: TSnapshot)": "boolean"
   }
-  "Credentials": "«value object, interface»\nCredentials" {
+  "Credentials": "«interface»\nCredentials" {
     shape: class
     "+username": "string"
     "+password": "string"
@@ -599,7 +599,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "+playedCopyOf(levelId: LevelId | undefined)": "PlayedCopy | undefined"
   }
-  "PlayedCopy": "«value object, interface»\nPlayedCopy" {
+  "PlayedCopy": "«interface»\nPlayedCopy" {
     shape: class
     "+level?": "LevelDefinition"
     "+progressModel": "IProgressModel"
@@ -618,7 +618,7 @@ layer_2: "Layer 2: Use cases" {
     "+globalBoard(session: Session, gameId: GameId)": "Promise<Leaderboard>"
     "+levelBoard(session: Session, gameId: GameId, levelId: LevelId)": "Promise<Leaderboard>"
   }
-  "Leaderboard": "«value object, interface»\nLeaderboard" {
+  "Leaderboard": "«interface»\nLeaderboard" {
     shape: class
     "+rows": "readonly LeaderboardRow[]"
   }
@@ -626,7 +626,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "= | { readonly kind: 'score'; readonly score: Score } | { readonly kind: 'standing'; readonly stars: Stars; readonly levelsCompleted: number; readonly moves: Moves; readonly elapsed: ElapsedTime; } | { readonly kind: 'level'; readonly stars: Stars; readonly moves: Moves; readonly elapsed: ElapsedTime; }"
   }
-  "LeaderboardRow": "«value object, interface»\nLeaderboardRow" {
+  "LeaderboardRow": "«interface»\nLeaderboardRow" {
     shape: class
     "+rank": "number"
     "+username": "string"
@@ -650,7 +650,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "= | typeof FailureCode.sessionExpired | typeof FailureCode.backendUnreachable"
   }
-  "ProgressOwner": "«value object»\nProgressOwner" {
+  "ProgressOwner": {
     shape: class
     "+«static» anonymous": "ProgressOwner"
     "-userId": "string | undefined"
@@ -682,7 +682,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "= () => SavedPlay<TMove>"
   }
-  "RecordedLevel": "«value object, interface»\nRecordedLevel" {
+  "RecordedLevel": "«interface»\nRecordedLevel" {
     shape: class
     "+levelId?": "LevelId"
   }
@@ -698,7 +698,7 @@ layer_2: "Layer 2: Use cases" {
     "+remove(owner: ProgressOwner)": "Promise<void>"
     "+copy(from: ProgressOwner, to: ProgressOwner)": "Promise<void>"
   }
-  "SavedPlay": "«value object, interface»\nSavedPlay<TMove>" {
+  "SavedPlay": "«interface»\nSavedPlay<TMove>" {
     shape: class
     "+draw": "RandomDraw"
     "+actions": "readonly PlayedAction<TMove>[]"
@@ -708,7 +708,7 @@ layer_2: "Layer 2: Use cases" {
     "+level?": "LevelDefinition"
     "+elapsedTime?": "ElapsedTime"
   }
-  "StoredRecord": "«value object, interface»\nStoredRecord" {
+  "StoredRecord": "«interface»\nStoredRecord" {
     shape: class
     "+pendingScore?": "Score"
     "+level?": "RecordedLevel"
@@ -721,7 +721,7 @@ layer_2: "Layer 2: Use cases" {
     "+clear(refused: Session)": "Promise<void>"
     "+signOut()": "Promise<void>"
   }
-  "Session": "«value object»\nSession" {
+  "Session": {
     shape: class
     "-token": "string"
     "-userId": "string"
@@ -745,7 +745,7 @@ layer_2: "Layer 2: Use cases" {
     "'es'"
     "'en'"
   }
-  "Settings": "«value object»\nSettings" {
+  "Settings": {
     shape: class
     "+«static» initial": "Settings"
     "-language": "Language"
@@ -788,7 +788,7 @@ layer_2: "Layer 2: Use cases" {
     "+execute(request: LoadProgressRequest)": "Promise<Result<ProgressSummary | undefined>>"
     "-pendingOf(owner: ProgressOwner, gameId: GameId)": "Promise<readonly Score[]>"
   }
-  "LoadProgressRequest": "«value object, interface»\nLoadProgressRequest" {
+  "LoadProgressRequest": "«interface»\nLoadProgressRequest" {
     shape: class
     "+gameId": "GameId"
   }
@@ -796,11 +796,11 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "= () => Promise<Result<void>>"
   }
-  "ProgressSummary": "«interface, value object»\nProgressSummary" {
+  "ProgressSummary": "«interface»\nProgressSummary" {
     shape: class
     "+highScore?": "Score"
   }
-  "OwnedResult": "«value object, interface»\nOwnedResult" {
+  "OwnedResult": "«interface»\nOwnedResult" {
     shape: class
     "+owner": "ProgressOwner"
     "+result": "GameResult"
@@ -822,7 +822,7 @@ layer_2: "Layer 2: Use cases" {
     "-save(request: GameResult, ownerOf: () => Promise<ProgressOwner>)": "Promise<Result<SavedProgress>>"
     "-playedModelOf(result: GameResult)": "IProgressModel"
   }
-  "SavedProgress": "«value object, interface»\nSavedProgress" {
+  "SavedProgress": "«interface»\nSavedProgress" {
     shape: class
     "+newRecord": "boolean"
   }
@@ -836,7 +836,7 @@ layer_2: "Layer 2: Use cases" {
     "+execute(request: SyncProgressRequest)": "Promise<Result<void>>"
     "-failureOf(thrown: unknown)": "Result<void>"
   }
-  "SyncProgressRequest": "«value object, interface»\nSyncProgressRequest" {
+  "SyncProgressRequest": "«interface»\nSyncProgressRequest" {
     shape: class
     "+gameId": "GameId"
   }
@@ -844,13 +844,13 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "= (typeof FailureCode)[keyof typeof FailureCode]"
   }
-  "Result": "«value object»\nResult<T, E = UseCaseError>" {
+  "Result": "Result<T, E = UseCaseError>" {
     shape: class
     "= | { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E }"
     "+success(value: T)": "Result<T, E>"
     "+failure(error: E)": "Result<T, E>"
   }
-  "UseCaseError": "«value object»\nUseCaseError" {
+  "UseCaseError": {
     shape: class
     "+code": "FailureCode"
     "+message": "string"
@@ -874,7 +874,7 @@ layer_2: "Layer 2: Use cases" {
     "-savedOrNothing()": "Promise<Settings | undefined>"
     "-save(request: UpdateSettingsRequest)": "Promise<Result<Settings>>"
   }
-  "UpdateSettingsRequest": "«value object, interface»\nUpdateSettingsRequest" {
+  "UpdateSettingsRequest": "«interface»\nUpdateSettingsRequest" {
     shape: class
     "+language?": "Language"
     "+muted?": "boolean"
@@ -926,7 +926,7 @@ layer_1: "Layer 1: Entities" {
     "+gameId()": "GameId"
     "+isReachedBy(_levels: readonly LevelDefinition[], _progress: GameProgress | undefined, counters: AchievementCounters)": "boolean"
   }
-  "LevelDefinition": "«value object»\nLevelDefinition" {
+  "LevelDefinition": {
     shape: class
     "-id": "LevelId"
     "-order": "number"
@@ -943,7 +943,7 @@ layer_1: "Layer 1: Entities" {
     "+replaces(other: LevelDefinition)": "boolean"
     "+equals(other: LevelDefinition)": "boolean"
   }
-  "LevelStatus": "«value object»\nLevelStatus" {
+  "LevelStatus": {
     shape: class
     "+«static» completed": "LevelStatus"
     "+«static» open": "LevelStatus"

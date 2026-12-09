@@ -32,7 +32,7 @@ namespace Layer_2_Use_cases {
     +levelBoard(session: Session, gameId: GameId, levelId: LevelId) Promise#lt;Leaderboard#gt;
   }
   class Leaderboard {
-    <<value object, interface>>
+    <<interface>>
     +rows: readonly LeaderboardRow[]
   }
   class LeaderboardRecord {
@@ -40,7 +40,7 @@ namespace Layer_2_Use_cases {
     = | #123; readonly kind: 'score'; readonly score: Score #125; | #123; readonly kind: 'standing'; readonly stars: Stars; readonly levelsCompleted: number; readonly moves: Moves; readonly elapsed: ElapsedTime; #125; | #123; readonly kind: 'level'; readonly stars: Stars; readonly moves: Moves; readonly elapsed: ElapsedTime; #125;
   }
   class LeaderboardRow {
-    <<value object, interface>>
+    <<interface>>
     +rank: number
     +username: string
     +record: LeaderboardRecord
@@ -78,8 +78,8 @@ LeaderboardRow --> LeaderboardRecord : record 1
 | `GetLevelLeaderboard` | class | use case | 2 | Use cases | `src/application/leaderboard/get-level-leaderboard.ts` | APP-FR-14 · DS-4 |
 | `LeaderboardFailure` | class | error | 2 | Use cases | `src/application/ports/leaderboard-gateway.ts` | |
 | `LeaderboardGateway` | interface | interface, port | 2 | Use cases | `src/application/ports/leaderboard-gateway.ts` | |
-| `Leaderboard` | interface | value object, interface | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
+| `Leaderboard` | interface | interface | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
 | `LeaderboardRecord` | type | union | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
-| `LeaderboardRow` | interface | value object, interface | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
+| `LeaderboardRow` | interface | interface | 2 | Use cases | `src/application/ports/leaderboard.ts` | |
 | `SessionStore` | interface | interface, port | 2 | Use cases | `src/application/ports/session-store.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |

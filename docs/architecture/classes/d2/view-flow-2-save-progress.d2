@@ -215,7 +215,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "+playedCopyOf(levelId: LevelId | undefined)": "PlayedCopy | undefined"
   }
-  "PlayedCopy": "«value object, interface»\nPlayedCopy" {
+  "PlayedCopy": "«interface»\nPlayedCopy" {
     shape: class
     "+level?": "LevelDefinition"
     "+progressModel": "IProgressModel"
@@ -224,7 +224,7 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "+sync(session: Session, progress: GameProgress)": "Promise<GameProgress>"
   }
-  "ProgressOwner": "«value object»\nProgressOwner" {
+  "ProgressOwner": {
     shape: class
     "+«static» anonymous": "ProgressOwner"
     "-userId": "string | undefined"
@@ -293,7 +293,7 @@ layer_1: "Layer 1: Entities" {
     "-refuseAnotherGame(record: ProgressRecord)": "void"
     "+deliverTo(receiver: GameProgressReceiver)": "void"
   }
-  "GameResult": "«value object»\nGameResult" {
+  "GameResult": {
     shape: class
     "-gameId": "GameId"
     "-score": "Score"
@@ -314,7 +314,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+record(result: GameResult, progress: GameProgress)": "boolean"
   }
-  "ProgressRecord": "«value object»\nProgressRecord" {
+  "ProgressRecord": {
     shape: class
     "-gameId": "GameId"
     "-score": "Score"

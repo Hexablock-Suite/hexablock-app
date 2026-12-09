@@ -178,7 +178,7 @@ namespace Layer_2_Use_cases {
     +playedCopyOf(levelId: LevelId | undefined) PlayedCopy | undefined
   }
   class PlayedCopy {
-    <<value object, interface>>
+    <<interface>>
     +level?: LevelDefinition
     +progressModel: IProgressModel
   }
@@ -187,7 +187,6 @@ namespace Layer_2_Use_cases {
     +sync(session: Session, progress: GameProgress) Promise#lt;GameProgress#gt;
   }
   class ProgressOwner {
-    <<value object>>
     +anonymous: ProgressOwner$
     -userId: string | undefined
     -constructor(userId: string | undefined)
@@ -254,7 +253,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: GameProgressReceiver) void
   }
   class GameResult {
-    <<value object>>
     -gameId: GameId
     -score: Score
     -moves?: Moves
@@ -275,7 +273,6 @@ namespace Layer_1_Entities {
     +record(result: GameResult, progress: GameProgress) boolean
   }
   class ProgressRecord {
-    <<value object>>
     -gameId: GameId
     -score: Score
     -levelId?: LevelId
@@ -342,15 +339,15 @@ SyncProgress ..|> UseCase
 | `FinishGame` | class | flow 2, use case | 2 | Use cases | `src/application/game/finish-game.ts` | |
 | `AnonymousProgress` | interface | interface, port | 2 | Use cases | `src/application/ports/anonymous-progress.ts` | |
 | `PlayedCopies` | interface | interface, port | 2 | Use cases | `src/application/ports/game-repository.ts` | |
-| `PlayedCopy` | interface | value object, interface | 2 | Use cases | `src/application/ports/game-repository.ts` | |
+| `PlayedCopy` | interface | interface | 2 | Use cases | `src/application/ports/game-repository.ts` | |
 | `ProgressGateway` | interface | interface, port | 2 | Use cases | `src/application/ports/progress-gateway.ts` | |
-| `ProgressOwner` | class | value object | 2 | Use cases | `src/application/ports/progress-owner.ts` | |
+| `ProgressOwner` | class |  | 2 | Use cases | `src/application/ports/progress-owner.ts` | |
 | `ProgressRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/progress-repository.ts` | |
 | `SessionStore` | interface | interface, port | 2 | Use cases | `src/application/ports/session-store.ts` | |
 | `SaveProgress` | class | use case | 2 | Use cases | `src/application/progress/save-progress.ts` | APP-FR-09 |
 | `SyncProgress` | class | use case | 2 | Use cases | `src/application/progress/sync-progress.ts` | APP-FR-13 · D27 |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |
 | `GameProgress` | class |  | 1 | Engine | `src/domain/progress/game-progress.ts` | |
-| `GameResult` | class | value object | 1 | Engine | `src/domain/progress/progress-model.ts` | |
+| `GameResult` | class |  | 1 | Engine | `src/domain/progress/progress-model.ts` | |
 | `IProgressModel` | interface | interface | 1 | Engine | `src/domain/progress/progress-model.ts` | |
-| `ProgressRecord` | class | value object | 1 | Engine | `src/domain/progress/progress-model.ts` | |
+| `ProgressRecord` | class |  | 1 | Engine | `src/domain/progress/progress-model.ts` | |

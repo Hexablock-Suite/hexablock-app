@@ -46,7 +46,6 @@ namespace Layer_1_Entities {
     = readonly [piece: PieceId, rotation: Turns, at: TCoord]
   }
   class FitLevel["FitLevel#lt;TCoord#gt;"] {
-    <<value object>>
     -topology: TopologyId
     -figure: BoardShape#lt;TCoord#gt;
     -pieces: readonly Piece#lt;PieceId, TCoord#gt;[]
@@ -70,7 +69,6 @@ namespace Layer_1_Entities {
     +receiveTurn(piece: PieceId, steps: Turns) void
   }
   class PlaceFitPiece["PlaceFitPiece#lt;TCoord#gt;"] {
-    <<value object>>
     -pieceId: PieceId
     -rotation: Turns
     -at: TCoord
@@ -83,7 +81,6 @@ namespace Layer_1_Entities {
     +equals(other: FitMove#lt;TCoord#gt;, topology: #123; key#40;c: TCoord#41;: CoordKey #125;) boolean
   }
   class RemoveFitPiece {
-    <<value object>>
     -pieceId: PieceId
     +constructor(pieceId: PieceId)
     +pieceToRemove() PieceId
@@ -93,7 +90,6 @@ namespace Layer_1_Entities {
     +equals(other: FitMove#lt;unknown#gt;) boolean
   }
   class RotateFitPiece {
-    <<value object>>
     -pieceId: PieceId
     -steps: Turns
     +constructor(pieceId: PieceId, steps: Turns)
@@ -115,7 +111,6 @@ namespace Layer_1_Entities {
     +score(_before: FitSnapshot#lt;TCoord#gt;, _after: FitSnapshot#lt;TCoord#gt;) Score
   }
   class FitPlay {
-    <<value object>>
     -moves: Moves
     -elapsedMs: ElapsedTime
     -constructor(moves: Moves, elapsedMs: ElapsedTime)
@@ -124,7 +119,6 @@ namespace Layer_1_Entities {
     +isWithin(maxMoves: Moves, maxElapsedMs: ElapsedTime) boolean
   }
   class FitStarThreshold {
-    <<value object>>
     -maxMoves: Moves
     -maxElapsedMs: ElapsedTime
     -constructor(maxMoves: Moves, maxElapsedMs: ElapsedTime)
@@ -193,7 +187,6 @@ namespace Layer_1_Entities {
     +receive(gameId: GameId, matchId: MatchId, spaces: readonly TCoord[]) void
   }
   class PieceId {
-    <<value object>>
     -value: string
     -constructor(value: string)
     +of(value: string)$ PieceId
@@ -201,7 +194,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
   class PieceRegister["PieceRegister#lt;TEntry#gt;"] {
-    <<value object>>
     -kept: readonly #40;readonly [PieceId, TEntry]#41;[]
     -constructor(kept: readonly #40;readonly [PieceId, TEntry]#41;[])
     +empty()$ PieceRegister#lt;TEntry#gt;
@@ -213,7 +205,6 @@ namespace Layer_1_Entities {
     +equals(other: PieceRegister#lt;TEntry#gt;, sameEntry: #40;left: TEntry, right: TEntry#41; =#gt; boolean) boolean
   }
   class Placement["Placement#lt;TCoord#gt;"] {
-    <<value object>>
     -rotation: Turns
     -at: TCoord
     -constructor(rotation: Turns, at: TCoord)
@@ -384,25 +375,25 @@ Lines from these types to a type of another diagram:
 | `FitFactory` | class | factory | 1 | Variants | `src/domain/variants/hexa-fit/fit-factory.ts` | |
 | `FitLevelBuilder` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-level-builder.ts` | |
 | `FitWitnessPlacement` | type |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-level-builder.ts` | |
-| `FitLevel` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-level.ts` | |
+| `FitLevel` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-level.ts` | |
 | `FitMove` | type |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
 | `FitMoveReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
-| `PlaceFitPiece` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
-| `RemoveFitPiece` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
-| `RotateFitPiece` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
+| `PlaceFitPiece` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
+| `RemoveFitPiece` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
+| `RotateFitPiece` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
 | `FitRules` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-rules.ts` | |
 | `FitScoring` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-scoring.ts` | |
-| `FitPlay` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-stars.ts` | |
-| `FitStarThreshold` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-stars.ts` | |
+| `FitPlay` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-stars.ts` | |
+| `FitStarThreshold` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-stars.ts` | |
 | `FitSnapshot` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-state.ts` | |
 | `FitState` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-state.ts` | |
 | `FitView` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-state.ts` | |
 | `FitViewReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-fit/fit-state.ts` | |
 | `PieceFitted` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/piece-fitted.ts` | |
 | `PieceFittedReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-fit/piece-fitted.ts` | |
-| `PieceId` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/piece-id.ts` | |
-| `PieceRegister` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/piece-register.ts` | |
-| `Placement` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/placement.ts` | |
+| `PieceId` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/piece-id.ts` | |
+| `PieceRegister` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/piece-register.ts` | |
+| `Placement` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/placement.ts` | |
 
 ## Variants · src/domain/variants/hexa-lines
 
@@ -410,7 +401,6 @@ Lines from these types to a type of another diagram:
 classDiagram
 namespace Layer_1_Entities {
   class CellCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ CellCount
@@ -418,7 +408,6 @@ namespace Layer_1_Entities {
     +points() Score
   }
   class ComboFactor {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ ComboFactor
@@ -430,7 +419,6 @@ namespace Layer_1_Entities {
     +score(before: LinesSnapshot#lt;TCoord#gt;, after: LinesSnapshot#lt;TCoord#gt;) Score
   }
   class LineCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ LineCount
@@ -471,7 +459,6 @@ namespace Layer_1_Entities {
     +createProgressModel() HighScoreProgress
   }
   class LinesSettings["LinesSettings#lt;TCoord#gt;"] {
-    <<value object>>
     -size: RegionSize
     -shapes: readonly ShapeNode#lt;TCoord#gt;[]
     -colors: readonly Color[]
@@ -560,7 +547,6 @@ namespace Layer_1_Entities {
     +receive(gameId: GameId, matchId: MatchId, spaces: readonly TCoord[]) void
   }
   class PlacePiece["PlacePiece#lt;TCoord#gt;"] {
-    <<value object>>
     -position: TrayPosition
     -at: TCoord
     +constructor(position: TrayPosition, at: TCoord)
@@ -577,7 +563,6 @@ namespace Layer_1_Entities {
     +receive(position: TrayPosition, at: TCoord) void
   }
   class Streak {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Streak
@@ -586,7 +571,6 @@ namespace Layer_1_Entities {
     +comboFactor(lines: LineCount) ComboFactor
   }
   class TrayPosition {
-    <<value object>>
     -index: number
     -constructor(index: number)
     +of(index: number)$ TrayPosition
@@ -726,14 +710,14 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `CellCount` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/cell-count.ts` | |
-| `ComboFactor` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/combo-factor.ts` | |
+| `CellCount` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/cell-count.ts` | |
+| `ComboFactor` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/combo-factor.ts` | |
 | `ComboMultiplierDecorator` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/combo-multiplier-decorator.ts` | |
-| `LineCount` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/line-count.ts` | |
+| `LineCount` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/line-count.ts` | |
 | `LinesCleared` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/lines-cleared.ts` | |
 | `LinesClearedReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-lines/lines-cleared.ts` | |
 | `LinesFactory` | class | factory | 1 | Variants | `src/domain/variants/hexa-lines/lines-factory.ts` | |
-| `LinesSettings` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/lines-factory.ts` | |
+| `LinesSettings` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/lines-factory.ts` | |
 | `LinesRules` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/lines-rules.ts` | |
 | `LinesScoring` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/lines-scoring.ts` | |
 | `LinesSnapshot` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/lines-state.ts` | |
@@ -742,10 +726,10 @@ Lines from these types to a type of another diagram:
 | `LinesViewReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-lines/lines-state.ts` | |
 | `PiecePlaced` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/piece-placed.ts` | |
 | `PiecePlacedReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-lines/piece-placed.ts` | |
-| `PlacePiece` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/place-piece.ts` | |
+| `PlacePiece` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/place-piece.ts` | |
 | `PlacePieceReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-lines/place-piece.ts` | |
-| `Streak` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/streak.ts` | |
-| `TrayPosition` | class | value object | 1 | Variants | `src/domain/variants/hexa-lines/tray-position.ts` | |
+| `Streak` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/streak.ts` | |
+| `TrayPosition` | class |  | 1 | Variants | `src/domain/variants/hexa-lines/tray-position.ts` | |
 
 ## Variants · src/domain/variants/hexa-merge
 
@@ -753,7 +737,6 @@ Lines from these types to a type of another diagram:
 classDiagram
 namespace Layer_1_Entities {
   class Chance {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ Chance
@@ -777,7 +760,6 @@ namespace Layer_1_Entities {
     +createProgressModel() HighScoreProgress
   }
   class MergeSettings {
-    <<value object>>
     -size: RegionSize
     -target: MergeTile
     -fourChance: Chance
@@ -844,7 +826,6 @@ namespace Layer_1_Entities {
     +receive(targetReached: boolean) void
   }
   class MergeTile {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ MergeTile
@@ -863,7 +844,6 @@ namespace Layer_1_Entities {
     +asAchievementCount() AchievementCount
   }
   class NewTile["NewTile#lt;TCell extends IMergeable#lt;TCell#gt;#gt;"] {
-    <<value object>>
     -place: RandomDraw
     -tile: TCell
     -constructor(place: RandomDraw, tile: TCell)
@@ -881,7 +861,6 @@ namespace Layer_1_Entities {
     +addedTileEvents(game: GameId, match: MatchId) readonly GameEvent[]
   }
   class Slide["Slide#lt;TAxis extends GridAxis#gt;"] {
-    <<value object>>
     -axis: TAxis
     -toward: SlideSense
     -constructor(axis: TAxis, toward: SlideSense)
@@ -892,7 +871,6 @@ namespace Layer_1_Entities {
     +equals(other: Slide#lt;TAxis#gt;) boolean
   }
   class SlideSense {
-    <<value object>>
     +forward: SlideSense$
     +backward: SlideSense$
     +all: readonly SlideSense[]$
@@ -1053,21 +1031,21 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `Chance` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/chance.ts` | |
+| `Chance` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/chance.ts` | |
 | `MergeFactory` | class | factory | 1 | Variants | `src/domain/variants/hexa-merge/merge-factory.ts` | |
-| `MergeSettings` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/merge-factory.ts` | |
+| `MergeSettings` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-factory.ts` | |
 | `MergeRules` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-rules.ts` | |
 | `MergeScoring` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-scoring.ts` | |
 | `MergeSnapshot` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-state.ts` | |
 | `MergeState` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-state.ts` | |
 | `MergeView` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-state.ts` | |
 | `MergeViewReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-merge/merge-state.ts` | |
-| `MergeTile` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/merge-tile.ts` | |
+| `MergeTile` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/merge-tile.ts` | |
 | `IMergeable` | interface | interface | 1 | Variants | `src/domain/variants/hexa-merge/mergeable.ts` | |
-| `NewTile` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/new-tile.ts` | |
+| `NewTile` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/new-tile.ts` | |
 | `SlideRecord` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/slide-record.ts` | |
-| `Slide` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
-| `SlideSense` | class | value object | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
+| `Slide` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
+| `SlideSense` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/slide.ts` | |
 | `TileAdded` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/tile-added.ts` | |
 | `TileAddedReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-merge/tile-added.ts` | |
 | `TileMerged` | class |  | 1 | Variants | `src/domain/variants/hexa-merge/tile-merged.ts` | |
@@ -1098,7 +1076,6 @@ namespace Layer_1_Entities {
     +eventOf(game: GameId, match: MatchId) GameEvent
   }
   class ClearedStacks {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ ClearedStacks
@@ -1108,7 +1085,6 @@ namespace Layer_1_Entities {
     +isAtLeast(other: ClearedStacks) boolean
   }
   class ColorStack {
-    <<value object>>
     -chips: readonly Color[]
     -constructor(chips: readonly Color[])
     +of(chips: readonly Color[])$ ColorStack
@@ -1124,7 +1100,6 @@ namespace Layer_1_Entities {
     +equals(other: ColorStack) boolean
   }
   class GoalCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ GoalCount
@@ -1133,7 +1108,6 @@ namespace Layer_1_Entities {
     +isReachedBy(goalsDone: ClearedStacks) boolean
   }
   class GoalRun {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ GoalRun
@@ -1141,7 +1115,6 @@ namespace Layer_1_Entities {
     +isReachedBy(run: TileCount) boolean
   }
   class PlaceStack["PlaceStack#lt;TCoord#gt;"] {
-    <<value object>>
     -slot: TraySlot
     -at: TCoord
     -constructor(slot: TraySlot, at: TCoord)
@@ -1204,7 +1177,6 @@ namespace Layer_1_Entities {
     = | #123; readonly seed: Seed; readonly colors: readonly [Color, ...Color[]] #125; | #123; readonly stacks: readonly ColorStack[] #125;
   }
   class SortLevel {
-    <<value object>>
     -size: RegionSize
     -goalsNeeded: GoalCount
     -supply: StackSupply
@@ -1237,7 +1209,6 @@ namespace Layer_1_Entities {
     +score(_before: SortSnapshot#lt;TCoord#gt;, after: SortSnapshot#lt;TCoord#gt;) Score
   }
   class SortPlay {
-    <<value object>>
     -moves: Moves
     -constructor(moves: Moves)
     +of(moves: Moves)$ SortPlay
@@ -1245,7 +1216,6 @@ namespace Layer_1_Entities {
     +isWithin(maxMoves: Moves) boolean
   }
   class SortStarThreshold {
-    <<value object>>
     -maxMoves: Moves
     -constructor(maxMoves: Moves)
     +of(maxMoves: Moves)$ SortStarThreshold
@@ -1471,23 +1441,23 @@ Lines from these types to a type of another diagram:
 | `CascadeStep` | interface | interface | 1 | Variants | `src/domain/variants/hexa-sort/cascade-step.ts` | |
 | `ClearStep` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/cascade-step.ts` | |
 | `TransferStep` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/cascade-step.ts` | |
-| `ClearedStacks` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/cleared-stacks.ts` | |
-| `ColorStack` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/color-stack.ts` | |
-| `GoalCount` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/goal-count.ts` | |
-| `GoalRun` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/goal-run.ts` | |
-| `PlaceStack` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/place-stack.ts` | |
+| `ClearedStacks` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/cleared-stacks.ts` | |
+| `ColorStack` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/color-stack.ts` | |
+| `GoalCount` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/goal-count.ts` | |
+| `GoalRun` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/goal-run.ts` | |
+| `PlaceStack` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/place-stack.ts` | |
 | `PlaceStackReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-sort/place-stack.ts` | |
 | `RunTransferred` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/run-transferred.ts` | |
 | `RunTransferredReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-sort/run-transferred.ts` | |
 | `SortFactory` | class | factory | 1 | Variants | `src/domain/variants/hexa-sort/sort-factory.ts` | |
 | `SortLevelBuilder` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-level-builder.ts` | |
 | `SortLevelSource` | type |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-level-builder.ts` | |
-| `SortLevel` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/sort-level.ts` | |
+| `SortLevel` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-level.ts` | |
 | `SortSourceBuilders` | interface | interface | 1 | Variants | `src/domain/variants/hexa-sort/sort-level.ts` | |
 | `SortRules` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-rules.ts` | |
 | `SortScoring` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-scoring.ts` | |
-| `SortPlay` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/sort-stars.ts` | |
-| `SortStarThreshold` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/sort-stars.ts` | |
+| `SortPlay` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-stars.ts` | |
+| `SortStarThreshold` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-stars.ts` | |
 | `SortSnapshot` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
 | `SortState` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
 | `SortTray` | type |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
@@ -1525,7 +1495,6 @@ namespace Layer_1_Entities {
     +receive(gameId: GameId, matchId: MatchId, at: TCoord) void
   }
   class TileCount {
-    <<value object>>
     -value: number
     -constructor(value: number)
     +of(value: number)$ TileCount
@@ -1534,7 +1503,6 @@ namespace Layer_1_Entities {
     +points() Score
   }
   class TraySlot {
-    <<value object>>
     -index: number
     -constructor(index: number)
     +of(index: number)$ TraySlot
@@ -1579,5 +1547,5 @@ Lines from these types to a type of another diagram:
 | `StackClearedReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-sort/stack-cleared.ts` | |
 | `StackPlaced` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/stack-placed.ts` | |
 | `StackPlacedReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-sort/stack-placed.ts` | |
-| `TileCount` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/tile-count.ts` | |
-| `TraySlot` | class | value object | 1 | Variants | `src/domain/variants/hexa-sort/tray-slot.ts` | |
+| `TileCount` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/tile-count.ts` | |
+| `TraySlot` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/tray-slot.ts` | |

@@ -92,7 +92,7 @@ namespace Layer_3_Interface_adapters {
 }
 namespace Layer_2_Use_cases {
   class MoveResult["MoveResult#lt;TCell, TCoord, TView = unknown#gt;"] {
-    <<value object, interface, response model, response>>
+    <<interface, response model, response>>
     +cells: [TCoord, TCell][]
     +freeSpaces: TCoord[]
     +score: Score
@@ -250,7 +250,7 @@ UndoMove ..|> UseCase
 | `GameScreen` | component | route, component | 4 | Infrastructure | `app/game/[gameId].tsx` | |
 | `GamePresenter` | class |  | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `InMemoryGameRepository` | class | repository | 3 | Adapters | `src/adapters/in-memory-game-repository.ts` | |
-| `MoveResult` | interface | value object, interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
+| `MoveResult` | interface | interface, response model, response | 2 | Use cases | `src/application/game/move-result.ts` | |
 | `UndoMove` | class | use case | 2 | Use cases | `src/application/game/undo-move.ts` | APP-FR-08 |
 | `GameRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/game-repository.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |

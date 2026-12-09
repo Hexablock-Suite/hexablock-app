@@ -136,7 +136,7 @@ layer_3: "Layer 3: Interface adapters" {
 }
 
 layer_2: "Layer 2: Use cases" {
-  "MoveResult": "«value object, interface, response model, response»\nMoveResult<TCell, TCoord, TView = unknown>" {
+  "MoveResult": "«interface, response model, response»\nMoveResult<TCell, TCoord, TView = unknown>" {
     shape: class
     "+cells": "[TCoord, TCell][]"
     "+freeSpaces": "TCoord[]"
@@ -169,7 +169,7 @@ layer_2: "Layer 2: Use cases" {
     "+execute(request: StartGameRequest)": "Promise<Result<MoveResult<TCell, TCoord, ViewOf<TState>>>>"
     "-isLocked(levels: readonly LevelDefinition[], levelId: LevelId)": "Promise<boolean>"
   }
-  "StartGameRequest": "«value object, interface, request»\nStartGameRequest" {
+  "StartGameRequest": "«interface, request»\nStartGameRequest" {
     shape: class
     "+levelId?": "LevelId"
   }

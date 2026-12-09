@@ -84,7 +84,6 @@ namespace Layer_1_Entities {
     -checkWitness(figure: BoardShape#lt;TCoord#gt;, pieces: readonly Piece#lt;PieceId, TCoord#gt;[], witness: readonly FitWitnessPlacement#lt;TCoord#gt;[]) void
   }
   class FitLevel["FitLevel#lt;TCoord#gt;"] {
-    <<value object>>
     -topology: TopologyId
     -figure: BoardShape#lt;TCoord#gt;
     -pieces: readonly Piece#lt;PieceId, TCoord#gt;[]
@@ -102,7 +101,6 @@ namespace Layer_1_Entities {
     = PlaceFitPiece#lt;TCoord#gt; | RemoveFitPiece | RotateFitPiece
   }
   class PlaceFitPiece["PlaceFitPiece#lt;TCoord#gt;"] {
-    <<value object>>
     -pieceId: PieceId
     -rotation: Turns
     -at: TCoord
@@ -115,7 +113,6 @@ namespace Layer_1_Entities {
     +equals(other: FitMove#lt;TCoord#gt;, topology: #123; key#40;c: TCoord#41;: CoordKey #125;) boolean
   }
   class RemoveFitPiece {
-    <<value object>>
     -pieceId: PieceId
     +constructor(pieceId: PieceId)
     +pieceToRemove() PieceId
@@ -125,7 +122,6 @@ namespace Layer_1_Entities {
     +equals(other: FitMove#lt;unknown#gt;) boolean
   }
   class RotateFitPiece {
-    <<value object>>
     -pieceId: PieceId
     -steps: Turns
     +constructor(pieceId: PieceId, steps: Turns)
@@ -147,7 +143,6 @@ namespace Layer_1_Entities {
     +score(_before: FitSnapshot#lt;TCoord#gt;, _after: FitSnapshot#lt;TCoord#gt;) Score
   }
   class FitPlay {
-    <<value object>>
     -moves: Moves
     -elapsedMs: ElapsedTime
     -constructor(moves: Moves, elapsedMs: ElapsedTime)
@@ -156,7 +151,6 @@ namespace Layer_1_Entities {
     +isWithin(maxMoves: Moves, maxElapsedMs: ElapsedTime) boolean
   }
   class FitStarThreshold {
-    <<value object>>
     -maxMoves: Moves
     -maxElapsedMs: ElapsedTime
     -constructor(maxMoves: Moves, maxElapsedMs: ElapsedTime)
@@ -192,7 +186,6 @@ namespace Layer_1_Entities {
     +clone() FitState#lt;TCoord#gt;
   }
   class PieceId {
-    <<value object>>
     -value: string
     -constructor(value: string)
     +of(value: string)$ PieceId
@@ -200,7 +193,6 @@ namespace Layer_1_Entities {
     +deliverTo(receiver: ValueReceiver#lt;string#gt;) void
   }
   class PieceRegister["PieceRegister#lt;TEntry#gt;"] {
-    <<value object>>
     -kept: readonly #40;readonly [PieceId, TEntry]#41;[]
     -constructor(kept: readonly #40;readonly [PieceId, TEntry]#41;[])
     +empty()$ PieceRegister#lt;TEntry#gt;
@@ -212,7 +204,6 @@ namespace Layer_1_Entities {
     +equals(other: PieceRegister#lt;TEntry#gt;, sameEntry: #40;left: TEntry, right: TEntry#41; =#gt; boolean) boolean
   }
   class Placement["Placement#lt;TCoord#gt;"] {
-    <<value object>>
     -rotation: Turns
     -at: TCoord
     -constructor(rotation: Turns, at: TCoord)
@@ -255,16 +246,16 @@ RotateFitPiece --> PieceId : pieceId 1
 | `IStarThreshold` | interface | interface | 1 | Engine | `src/domain/progress/star-count.ts` | |
 | `FitFactory` | class | factory | 1 | Variants | `src/domain/variants/hexa-fit/fit-factory.ts` | |
 | `FitLevelBuilder` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-level-builder.ts` | |
-| `FitLevel` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-level.ts` | |
+| `FitLevel` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-level.ts` | |
 | `FitMove` | type |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
-| `PlaceFitPiece` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
-| `RemoveFitPiece` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
-| `RotateFitPiece` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
+| `PlaceFitPiece` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
+| `RemoveFitPiece` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
+| `RotateFitPiece` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-move.ts` | |
 | `FitRules` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-rules.ts` | |
 | `FitScoring` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-scoring.ts` | |
-| `FitPlay` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-stars.ts` | |
-| `FitStarThreshold` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/fit-stars.ts` | |
+| `FitPlay` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-stars.ts` | |
+| `FitStarThreshold` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-stars.ts` | |
 | `FitState` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/fit-state.ts` | |
-| `PieceId` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/piece-id.ts` | |
-| `PieceRegister` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/piece-register.ts` | |
-| `Placement` | class | value object | 1 | Variants | `src/domain/variants/hexa-fit/placement.ts` | |
+| `PieceId` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/piece-id.ts` | |
+| `PieceRegister` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/piece-register.ts` | |
+| `Placement` | class |  | 1 | Variants | `src/domain/variants/hexa-fit/placement.ts` | |
