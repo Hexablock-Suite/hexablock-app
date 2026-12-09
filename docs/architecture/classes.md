@@ -1576,7 +1576,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `occupiedCell()` tells `Board` the coordinate and the cell of a space (#234).
     The method is public because TypeScript has no module visibility and the tests read the state through it.
     No other code in `src/` calls it.
-    How a domain object shows its state is closed for HexaBlock (design decisions of 2026-11-10, 2026-11-12 and 2026-11-15): it has no getter and no public field, a reader in the domain or in a use case asks a query with a business name, and an adapter of the edge receives a value through `deliverTo(receiver)` (rule R-no-delivery-call).
+    How a domain object shows its state is closed for HexaBlock (design decisions of 2026-11-10, 2026-11-12 and 2026-11-15): it has no getter and no public field, a reader in the domain or in a use case asks a query with a business name, and an adapter of the edge receives a value through `deliverTo(receiver)` (`valueOf()` for one value) (rule R-no-delivery-call).
     Gate `test/docs/domain-private-fields.test.ts` checks every `.ts` file under `src/domain/`, and a method that returns a stored field needs an entry in the list of decision 34 (#716). The two baseline lists of `test/docs/domain-baseline.ts`, of the public fields and getters and of the primitive types, are empty today (#231).
     Since #520 a public `readonly` field counts as a getter outside the domain too: the gate also checks the field of every class under `src/application/`, but not the interfaces of requests and answers.
     A short list inside the gate excuses the error and failure classes, `UseCaseError`, `AccountFailure`, `SyncFailure` and `LeaderboardFailure`, with one reason for each entry, because the presenter, the log and the use cases read their code.
@@ -2082,7 +2082,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The map attaches as the `GameSelectorView` of the presenter with `attach(view)`, sees the map at once and again when the loads end, and detaches with `detach()`.
     `useGameSelector(figure)` in `src/infrastructure/ui/use-home-presenter.ts` keeps the presenter that the root builds in React state, and no other state (#411).
     The route gives the map a new key for each figure, so a new figure gets a new presenter.
-    The game selector is a map screen on its own route after the home screen: `GameSelectorScreen` in `app/map.tsx` (S3-11 in #151, «Propuesta, pendiente del equipo»; C11 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md) asks the professor whether it counts as that screen, #184 and #632).
+    The game selector is a map screen on its own route after the home screen: `GameSelectorScreen` in `app/map.tsx` (S3-11 in #151, «Propuesta, pendiente del equipo»; C11 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md) records that the team counts it as that screen, #184 and #632).
     The settings stay on the home screen: the language is there since #163, and the board figure since #171.
     `HomePresenter` also takes the `TopologyId` of each figure of `CompositionRoot.figures()`, and `HomeViewModel` gains the label `figure` and one `FigureChoice` for each figure, in the order of the root.
     A `FigureChoice` holds the text of the `TopologyId` as `id` and the name of the figure from the catalog key `figure.<id>`.
