@@ -87,8 +87,8 @@
           With a saved game, GamePresenter takes StartNewGame as its startGame: it starts the game
           and calls EndSavedGame after a successful start (#529, #627). Since issue 530 StartGame
           keeps a RandomSource and gives createGame(draw) the draw of each new game, and
-          GamePresenter of a game with a saved game keeps SavedGameUseCases and asks about a saved
-          game with onOpen(), which calls OpenGame.
+          GamePresenter keeps SavedGameUseCases, the null object noSavedGame() for a game with none
+          (#707), and asks about a saved game with onOpen(), which calls OpenGame.
         </desc>
         <defs>
           <marker
@@ -644,7 +644,7 @@
           applyMove, mapper, moves, view: flow 1
         </text>
         <text x="56" y="320" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - savedGame: SavedGameUseCases [0..1]
+          - savedGame: SavedGameUseCases
         </text>
         <text x="56" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + onOpen(levelId: LevelId [0..1]): Promise&lt;void&gt;

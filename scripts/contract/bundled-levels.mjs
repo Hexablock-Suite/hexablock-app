@@ -33,13 +33,23 @@ async function readBundledLevels() {
   return levels;
 }
 
+// Every request stops after 30 s, the same wait that the contract job gives its backend.
+const REQUEST_TIMEOUT_MS = 30_000;
+
 // Sends one request. An unreachable backend stops the script.
 async function send(method, init = {}) {
   try {
-    return await fetch(levelsUrl, { method, ...init });
+    return await fetch(levelsUrl, {
+      method,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      ...init,
+    });
   } catch (error) {
+    const timedOut = error instanceof Error && error.name === 'TimeoutError';
     console.error(
-      `Cannot reach the backend at ${levelsUrl}: ${error.cause?.message ?? error.message}`,
+      timedOut
+        ? `The backend at ${levelsUrl} answered nothing in 30 s: the request timed out.`
+        : `Cannot reach the backend at ${levelsUrl}: ${error.cause?.message ?? error.message}`,
     );
     console.error('Start the backend or set BACKEND_URL.');
     process.exit(1);

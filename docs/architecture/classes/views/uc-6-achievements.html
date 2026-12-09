@@ -60,7 +60,7 @@
   </head>
   <body>
     <div class="frame">
-      <p class="eyebrow">Class diagram · Part 3 · View 6 of 8</p>
+      <p class="eyebrow">Class diagram · Part 3 · View 6 of 9</p>
       <h1>Achievements: the screen, its presenter and ListAchievements</h1>
 
       <svg
@@ -83,11 +83,13 @@
           a move (#557). An Achievement keeps an optional AchievementGoal, a Strategy of layer 1
           that LevelsWon, EveryLevelWon, BestCountReached and TotalCountReached implement. Each goal
           has a private constructor and a static of(), and isReachedBy() takes three required
-          parameters (#406). AchievementCounterRepository loads AchievementCounters of layer 1, and
-          AchievementGoal reads them (#364). ProgressRepository gives the owner of the progress with
-          owner() and loads GameProgress of layer 1 for that owner (#46). The goals count the
-          completed levels that LevelStatus.completedOf() of layer 1 gives, and LevelStatus reads
-          GameProgress (#326, #524).
+          parameters (#406). AchievementCounterRepository loads and saves the AchievementCounters of
+          layer 1 for an owner, and AchievementGoal reads them (#364, #467). The AnonymousCounters
+          port, the second role of the same repository, merges the counters of the anonymous owner
+          into an account with mergeAnonymousInto() (#467). ProgressRepository gives the owner of
+          the progress with owner() and loads GameProgress of layer 1 for that owner (#46). The
+          goals count the completed levels that LevelStatus.completedOf() of layer 1 gives, and
+          LevelStatus reads GameProgress (#326, #524).
         </desc>
         <defs>
           <marker
@@ -1442,17 +1444,85 @@
         <text x="80" y="1320" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: LevelStatus): boolean
         </text>
-        <!-- Class: AchievementCounterRepository (interface, port, #363; ListAchievements loads the counters through it since #364, and CountMoveEvent loads and saves them since #557) -->
+        <!-- Class: AnonymousCounters (interface, output port, #467) -->
         <rect
-          x="440"
-          y="828"
-          width="232"
-          height="136"
+          x="712"
+          y="930"
+          width="288"
+          height="90"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
+        <text
+          x="856"
+          y="948"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface» «port»
+        </text>
+        <text
+          x="856"
+          y="966"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          AnonymousCounters
+        </text>
+        <line x1="712" y1="978" x2="1000" y2="978" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="728" y="994" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + mergeAnonymousInto(owner: ProgressOwner,
+        </text>
+        <text
+          x="744"
+          y="1010"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          gameId: GameId): Promise&lt;void&gt;
+        </text>
+        <!-- Class: AchievementCounterRepository (interface, port, #363; ListAchievements loads the counters through it since #364, and CountMoveEvent loads and saves them since #557) -->
+        <rect
+          x="440"
+          y="828"
+          width="232"
+          height="170"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text x="456" y="892" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + load(owner: ProgressOwner, gameId:
+        </text>
+        <text x="472" y="908" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          GameId):
+        </text>
+        <text x="472" y="924" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;AchievementCounters |
+        </text>
+        <text x="472" y="940" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          undefined&gt;
+        </text>
+        <text x="456" y="956" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + save(owner: ProgressOwner,
+        </text>
+        <text x="472" y="972" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          counters: AchievementCounters):
+        </text>
+        <text x="472" y="988" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;void&gt;
+        </text>
+
         <line x1="440" y1="876" x2="672" y2="876" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="556"
@@ -1475,21 +1545,6 @@
           text-anchor="middle"
         >
           AchievementCounterRepository
-        </text>
-        <text x="456" y="892" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + load(gameId: GameId): Promise‹
-        </text>
-        <text x="472" y="908" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          AchievementCounters | undefined›
-        </text>
-        <text x="456" y="924" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + save(counters:
-        </text>
-        <text x="472" y="940" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          AchievementCounters):
-        </text>
-        <text x="472" y="956" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise‹void›
         </text>
         <!-- Reference box: AchievementCounters, detailed in part 3 · view 3.3 (#363) -->
         <rect
@@ -1769,7 +1824,8 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             The saved progress and the saved counters keep a completed achievement after a restart
-            (#188, #364).
+            (#188, #364). Each counter has an owner, and AnonymousCounters merges the anonymous ones
+            into an account (#467).
           </text>
           <text
             x="24"
@@ -1808,7 +1864,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            AchievementsScreen is a React component of layer 4, not a class.
+            AchievementsScreen is a React component of layer 4, not a class: its presenter comes
+            from the useAchievements() hook.
           </text>
           <!-- The legend sits 32 lower than before: the footnote names the Strategy and the React component in two more lines (decision 23). -->
           <g transform="translate(0 32)">

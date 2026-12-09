@@ -64,7 +64,7 @@
       <h1>The four Clean layers: ports, adapters and drivers</h1>
 
       <svg
-        viewBox="0 0 1376 1570"
+        viewBox="0 0 1376 1602"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="layers-title layers-desc"
@@ -81,26 +81,29 @@
           game ports SavedGame, ContinuableSavedGame and PendingScores, ContinueOffer, SettingsStore
           and SoundSwitch. The use cases use every output port but Logger. SessionAspect uses
           SessionStore too, and LoggingAspect, in the box of the aspect decorators, uses Logger. The
-          use cases are StartGame, ApplyMove, UndoMove, RedoMove, FinishGame, SaveProgress,
-          SyncProgress, ListLevels, ListAchievements, CountMoveEvent, Register, Login,
-          GetGlobalLeaderboard, GetLevelLeaderboard, LoadSettings, UpdateSettings, FindSavedGame,
-          ContinueSavedGame, KeepSavedGame, EndSavedGame, StartNewGame, ContinueOrStartGame,
-          OpenGame, LoadProgress, LoadAccount and SignOut, and SavedGameKeeper with SavedGameScore
-          and SavedLevelGame, which implement no UseCase, keeps the saved game for them. The HTTP
-          adapters implement AccountGateway, ProgressGateway and LeaderboardGateway, and
-          SessionManager implements SessionStore. LocalAchievementCounterRepository implements
-          AchievementCounterRepository and keeps the counters through KeyValueStore.
-          AchievementCounterListener implements GameEventListener, the interface through which
-          GameEventBus calls its listeners, and it calls the input port UseCase: the use case
-          CountMoveEvent uses AchievementCounterRepository (#557). In layer 3,
-          InMemoryGameRepository, LocalGameRepository, which inherits from it, and
-          LocalPendingScores stand in one box that implements GameRepository and the saved game
-          ports and keeps the saved games through the KeyValueStore interface. LevelGameFactories,
-          CombinedLevelRepository, BundledLevelRepository, GameEventBus, LocalProgressRepository and
-          ConsoleLogger implement the output ports, LocalProgressRepository keeps its data through
-          the KeyValueStore interface, and the board components of layer 4 use the board layouts of
-          layer 3. The HTTP adapters of layer 3 hold the transport interfaces HealthApi, AccountApi,
-          ProgressApi, LeaderboardApi and LevelsApi, ApiAccountGateway, ApiProgressGateway,
+          use cases are StartGame, ApplyMove, UndoMove, RedoMove, PauseGame, ResumeGame,
+          ReadPlayTime, PreviewMove, FinishGame, SaveProgress, SaveOwnedProgress, SyncProgress,
+          ListLevels, CountStars, LoadProgress, ListAchievements, CountMoveEvent, Register, Login,
+          LoadAccount, SignOut, GetGlobalLeaderboard, GetLevelLeaderboard, LoadSettings,
+          UpdateSettings, FindSavedGame, ContinueSavedGame, KeepSavedGame, EndSavedGame,
+          StartNewGame, ContinueOrStartGame and OpenGame, and SavedGameKeeper with SavedGameScore
+          and SavedLevelGame, which implement no UseCase, keeps the saved game for them, and GameEnd
+          with EndlessGameEnd and LevelGameEnd, which implement no UseCase either, gives FinishGame
+          the steps that depend on the kind of game (#704). The HTTP adapters implement
+          AccountGateway, ProgressGateway and LeaderboardGateway, and SessionManager implements
+          SessionStore. LocalAchievementCounterRepository implements AchievementCounterRepository
+          and keeps the counters through KeyValueStore. AchievementCounterListener implements
+          GameEventListener, the interface through which GameEventBus calls its listeners, and it
+          calls the input port UseCase: the use case CountMoveEvent uses
+          AchievementCounterRepository (#557). In layer 3, InMemoryGameRepository,
+          LocalGameRepository, which inherits from it, and LocalPendingScores stand in one box that
+          implements GameRepository and the saved game ports and keeps the saved games through the
+          KeyValueStore interface. LevelGameFactories, CombinedLevelRepository,
+          BundledLevelRepository, GameEventBus, LocalProgressRepository and ConsoleLogger implement
+          the output ports, LocalProgressRepository keeps its data through the KeyValueStore
+          interface, and the board components of layer 4 use the board layouts of layer 3. The HTTP
+          adapters of layer 3 hold the transport interfaces HealthApi, AccountApi, ProgressApi,
+          LeaderboardApi and LevelsApi, ApiAccountGateway, ApiProgressGateway,
           ApiLeaderboardGateway, ApiLevelRepository, ApiDtoMapper and the DTO types, and ApiClient
           of layer 4 implements the transport interfaces (decision 22). Since #46 ApiProgressGateway
           implements the ProgressGateway port, and LocalProgressRepository also implements the
@@ -119,7 +122,10 @@
           and draws no line. MERGE_OFFER of layer 4 implements ContinueOffer (#578): the box of
           CompositionRoot names it and draws no line. The box of the mappers names MoveCodec and the
           four move codecs of a saved game. The box of the aspect decorators carries the stereotype
-          «aspect» (#345).
+          «aspect» (#345). AnonymousAdoption moves the stored data of the anonymous owner when a
+          session opens: LocalAchievementCounterRepository also implements the AnonymousCounters
+          port, and CompositionRoot gives AnonymousAdoption DeviceSavedGames, the saved games of the
+          device (#565, #467, #532).
         </desc>
         <defs>
           <marker
@@ -2556,7 +2562,7 @@
           x="286"
           y="722"
           width="976"
-          height="113"
+          height="126"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -2591,8 +2597,8 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          StartGame · ApplyMove · UndoMove · RedoMove · FinishGame · SaveProgress · SyncProgress ·
-          ListLevels
+          StartGame · ApplyMove · UndoMove · RedoMove · PauseGame · ResumeGame · ReadPlayTime ·
+          PreviewMove · FinishGame
         </text>
         <text
           x="296"
@@ -2601,8 +2607,8 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          ListAchievements · CountMoveEvent · Register · Login · GetGlobalLeaderboard ·
-          GetLevelLeaderboard · LoadSettings · UpdateSettings
+          SaveProgress · SaveOwnedProgress · SyncProgress · ListLevels · CountStars · LoadProgress ·
+          ListAchievements · CountMoveEvent
         </text>
         <text
           x="296"
@@ -2611,8 +2617,8 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          FindSavedGame · ContinueSavedGame · KeepSavedGame · EndSavedGame · StartNewGame ·
-          ContinueOrStartGame · OpenGame · LoadProgress · LoadAccount · SignOut
+          Register · Login · LoadAccount · SignOut · GetGlobalLeaderboard · GetLevelLeaderboard ·
+          LoadSettings · UpdateSettings
         </text>
         <text
           x="296"
@@ -2621,7 +2627,8 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          each one implements UseCase and returns a Result
+          FindSavedGame · ContinueSavedGame · KeepSavedGame · EndSavedGame · StartNewGame ·
+          ContinueOrStartGame · OpenGame
         </text>
         <text
           x="296"
@@ -2630,8 +2637,18 @@
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
-          SavedGameKeeper · SavedGameScore · SavedLevelGame: they keep the saved game for those use
-          cases and implement no UseCase
+          each one implements UseCase and returns a Result
+        </text>
+        <text
+          x="296"
+          y="839"
+          fill="#17212a"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          SavedGameKeeper · SavedGameScore · SavedLevelGame keep the saved game, and GameEnd ·
+          EndlessGameEnd · LevelGameEnd end each kind of game, for those use cases: none implements
+          UseCase
         </text>
         <!-- Component: request and response models -->
         <rect
@@ -3175,18 +3192,40 @@
           LoggingAspect writes through Logger, and no use case imports it. AudioManager implements
           SoundSwitch (#50), and MERGE_OFFER of layer 4 implements ContinueOffer (#578).
         </text>
+        <text
+          x="24"
+          y="1485"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          PauseGame, ResumeGame, ReadPlayTime and PreviewMove reach the running game through
+          GameRepository, as the other game use cases do (#295, #685, #291, #715).
+        </text>
+        <text
+          x="24"
+          y="1501"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Since #565, #467 and #532 AnonymousAdoption moves the stored data of the anonymous owner
+          when a session opens: LocalAchievementCounterRepository also implements AnonymousCounters,
+          and CompositionRoot gives it DeviceSavedGames.
+        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1493"
+          y1="1525"
           x2="1352"
-          y2="1493"
+          y2="1525"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1511"
+          y="1543"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -3196,16 +3235,16 @@
         </text>
         <line
           x1="24"
-          y1="1529"
+          y1="1561"
           x2="52"
-          y2="1529"
+          y2="1561"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
         <text
           x="60"
-          y="1533"
+          y="1565"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3214,9 +3253,9 @@
         </text>
         <line
           x1="264"
-          y1="1529"
+          y1="1561"
           x2="292"
-          y2="1529"
+          y2="1561"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -3224,7 +3263,7 @@
         />
         <text
           x="300"
-          y="1533"
+          y="1565"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3233,7 +3272,7 @@
         </text>
         <rect
           x="560"
-          y="1523"
+          y="1555"
           width="28"
           height="12"
           rx="2"
@@ -3243,7 +3282,7 @@
         />
         <text
           x="596"
-          y="1533"
+          y="1565"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3253,7 +3292,7 @@
 
         <rect
           x="24"
-          y="1547"
+          y="1579"
           width="28"
           height="12"
           rx="2"
@@ -3263,7 +3302,7 @@
         />
         <text
           x="60"
-          y="1557"
+          y="1589"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3272,7 +3311,7 @@
         </text>
         <rect
           x="264"
-          y="1547"
+          y="1579"
           width="28"
           height="12"
           rx="2"
@@ -3282,7 +3321,7 @@
         />
         <text
           x="300"
-          y="1557"
+          y="1589"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3291,7 +3330,7 @@
         </text>
         <rect
           x="504"
-          y="1547"
+          y="1579"
           width="28"
           height="12"
           rx="2"
@@ -3301,7 +3340,7 @@
         />
         <text
           x="540"
-          y="1557"
+          y="1589"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -3310,7 +3349,7 @@
         </text>
         <rect
           x="744"
-          y="1547"
+          y="1579"
           width="28"
           height="12"
           rx="2"
@@ -3320,7 +3359,7 @@
         />
         <text
           x="780"
-          y="1557"
+          y="1589"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
