@@ -325,6 +325,25 @@ describe('one saved level for each owner, game and figure (SAV-14)', () => {
     api.thenASavedGameIsFound(false);
   });
 
+  it('should_keep_the_record_of_another_level_when_a_level_is_started_again', async () => {
+    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
+    await api.whenTheRecordIsNoted();
+    await api.whenTheAppRestarts();
+
+    await api.whenTheLevelStartsOverTheSavedGame('fit-02');
+
+    api.thenItSucceeds().thenTheRecordIsAsNoted();
+  });
+
+  it('should_remove_the_record_of_the_level_when_the_same_level_is_started_again', async () => {
+    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
+    await api.whenTheAppRestarts();
+
+    await api.whenTheLevelStartsOverTheSavedGame('fit-01');
+
+    api.thenItSucceeds().thenNoRecordIsSaved();
+  });
+
   it('should_remove_the_saved_level_at_once_when_the_player_chooses_a_new_game', async () => {
     const api = fit().givenALevelInProgress('fit-01');
     await api.whenTheAppRestarts();

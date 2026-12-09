@@ -33,7 +33,6 @@ type LevelFiles = NonNullable<ConstructorParameters<typeof BundledLevelRepositor
 function brokenLevels(error: Error): LevelRepository {
   return {
     list: () => Promise.reject(error),
-    levelOf: () => Promise.reject(error),
     unavailable: () => Promise.reject(error),
   };
 }
@@ -99,7 +98,6 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
     const levels = this.levels;
     this.levels = {
       list: (asked) => levels.list(asked),
-      levelOf: (asked, levelId) => levels.levelOf(asked, levelId),
       unavailable: async (asked) => (asked.equals(gameId) ? levelIds : []),
     };
     return this;

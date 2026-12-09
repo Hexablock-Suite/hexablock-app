@@ -60,11 +60,11 @@
   </head>
   <body>
     <div class="frame">
-      <p class="eyebrow">Class diagram · Part 3 · View 5 of 8</p>
+      <p class="eyebrow">Class diagram · Part 3 · View 5 of 9</p>
       <h1>Results and response models: errors as values, plain data out</h1>
 
       <svg
-        viewBox="0 0 1040 1056"
+        viewBox="0 0 1040 1132"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucresult-title ucresult-desc"
@@ -77,7 +77,9 @@
           MoveResult, the plain response model with the occupied cells, the free spaces, score,
           outcome, undo flags and variant payload of a game. Since #529 MoveResult also holds the
           optional saveFailure, a failed write of the saved game of a game, and the optional sync,
-          the pending sync of a left score.
+          the pending sync of a left score. Since #292 it also holds the events and the points of
+          the turn, and FinishedGame, the answer of FinishGame, holds the choice, the stars, the
+          high score and the record ribbon (#518, #713).
         </desc>
         <defs>
           <marker
@@ -138,7 +140,7 @@
           x="24"
           y="24"
           width="992"
-          height="788"
+          height="848"
           rx="8"
           fill="#efe7f8"
           stroke="rgba(126,34,206,0.40)"
@@ -161,7 +163,7 @@
           x="40"
           y="64"
           width="952"
-          height="400"
+          height="428"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -182,9 +184,9 @@
 
         <rect
           x="40"
-          y="480"
+          y="508"
           width="952"
-          height="316"
+          height="348"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -193,7 +195,7 @@
         />
         <text
           x="52"
-          y="496"
+          y="524"
           fill="#5b6873"
           font-size="8"
           font-weight="500"
@@ -217,9 +219,9 @@
         <!-- ApplyMove builds the MoveResult it returns: use -->
         <line
           x1="280"
-          y1="580"
+          y1="608"
           x2="360"
-          y2="580"
+          y2="608"
           stroke-width="1"
           marker-end="url(#ucresult-open)"
           stroke="#5b6873"
@@ -238,10 +240,10 @@
         >
           RETURNS
         </text>
-        <rect x="298" y="562" width="44" height="12" rx="2" fill="#efe7f8" />
+        <rect x="298" y="590" width="44" height="12" rx="2" fill="#efe7f8" />
         <text
           x="320"
-          y="571"
+          y="599"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -253,13 +255,13 @@
 
         <!-- MoveResult keeps the failed deliveries: use with role and multiplicity (decision 23) -->
         <path
-          d="M680 520 L996 520 L996 72 L920 72 L920 92"
+          d="M680 548 L996 548 L996 72 L920 72 L920 92"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ucresult-open)"
         />
-        <rect x="822" y="77" width="90" height="12" rx="2" fill="#efe7f8" />
+        <rect x="822" y="77" width="105" height="12" rx="2" fill="#efe7f8" />
         <text
           x="824"
           y="86"
@@ -269,7 +271,7 @@
           text-anchor="start"
         >
           failedDeliveries
-          <tspan font-weight="600">*</tspan>
+          <tspan font-weight="600">0..*</tspan>
         </text>
         <!-- Reference box: UseCase, detailed in view 3.1 -->
         <rect
@@ -310,7 +312,7 @@
         <!-- Reference box: ApplyMove, detailed in view 3.2 -->
         <rect
           x="80"
-          y="560"
+          y="588"
           width="200"
           height="40"
           rx="6"
@@ -321,7 +323,7 @@
         />
         <text
           x="180"
-          y="574"
+          y="602"
           fill="#7d8a94"
           font-size="7"
           font-weight="500"
@@ -333,7 +335,7 @@
         </text>
         <text
           x="180"
-          y="591"
+          y="619"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -482,7 +484,7 @@
           x="520"
           y="248"
           width="456"
-          height="204"
+          height="232"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -541,6 +543,12 @@
         <text x="536" y="438" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           redo-failed
         </text>
+        <text x="536" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          pause-failed
+        </text>
+        <text x="536" y="466" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          resume-failed
+        </text>
         <text x="654" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           save-failed
         </text>
@@ -557,18 +565,21 @@
           level-locked
         </text>
         <text x="654" y="382" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          username-taken
+          level-not-found
         </text>
         <text x="654" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          wrong-credentials
+          username-taken
         </text>
         <text x="654" y="410" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          invalid-credentials
+          wrong-credentials
         </text>
         <text x="654" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          backend-unreachable
+          invalid-credentials
         </text>
         <text x="654" y="438" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          backend-unreachable
+        </text>
+        <text x="654" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           too-many-attempts
         </text>
         <text x="794" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
@@ -578,45 +589,47 @@
           login-failed
         </text>
         <text x="794" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          sign-in-after-sign-up-failed
+          session-not-kept
         </text>
         <text x="794" y="354" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          sign-out-failed
+          sign-in-after-sign-up-failed
         </text>
         <text x="794" y="368" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          session-expired
+          sign-out-failed
         </text>
         <text x="794" y="382" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          sync-failed
+          session-expired
         </text>
         <text x="794" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          sign-in-required
+          sync-failed
         </text>
         <text x="794" y="410" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          level-has-no-board
+          sign-in-required
         </text>
         <text x="794" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          leaderboard-failed
+          level-has-no-board
         </text>
         <text x="794" y="438" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          leaderboard-failed
+        </text>
+        <text x="794" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           unexpected-failure
         </text>
-
         <!-- Class: MoveResult (interface, value object, response model) -->
         <rect
           x="360"
-          y="490"
+          y="518"
           width="320"
-          height="296"
+          height="328"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="360" y1="538" x2="680" y2="538" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="360" y1="566" x2="680" y2="566" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="520"
-          y="508"
+          y="536"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -627,7 +640,7 @@
         </text>
         <text
           x="520"
-          y="526"
+          y="554"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -636,58 +649,177 @@
         >
           MoveResult
         </text>
-        <text x="376" y="554" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="582" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + cells: [TCoord, TCell][]
         </text>
-        <text x="376" y="570" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="598" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + freeSpaces: TCoord[]
         </text>
-        <text x="376" y="586" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="614" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + score: Score
         </text>
-        <text x="376" y="602" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="630" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + outcome: Outcome
         </text>
-        <text x="376" y="618" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="646" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canUndo: boolean
         </text>
-        <text x="376" y="634" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canRedo: boolean
         </text>
-        <text x="376" y="650" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="678" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + hasUndo: boolean
         </text>
-        <text x="376" y="666" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="694" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + payload: TView
         </text>
-        <text x="376" y="682" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="710" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + elapsedMs?: ElapsedTime
         </text>
-        <text x="376" y="698" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="726" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + moves?: Moves
         </text>
-        <text x="376" y="714" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="742" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + levelId?: LevelId
         </text>
-        <text x="376" y="730" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="758" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + failedDeliveries?: UseCaseError[]
         </text>
-        <text x="376" y="746" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="774" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + offersToContinue?: true
         </text>
-        <text x="376" y="762" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="790" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + saveFailure?: UseCaseError
         </text>
-        <text x="376" y="778" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="806" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + sync?: PendingSync
         </text>
+        <text x="376" y="822" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + events?: readonly GameEvent[]
+        </text>
+        <text x="376" y="838" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + points?: Score
+        </text>
         <!-- MoveResult keeps the error of a failed write of the saved game (#529): the same line as failedDeliveries -->
-        <rect x="692" y="505" width="88" height="12" rx="2" fill="#efe7f8" />
-        <text x="694" y="514" fill="#17212a" font-size="8" font-family="'IBM Plex Mono', monospace">
+        <rect x="692" y="533" width="88" height="12" rx="2" fill="#efe7f8" />
+        <text x="694" y="542" fill="#17212a" font-size="8" font-family="'IBM Plex Mono', monospace">
           saveFailure
           <tspan font-weight="600">0..1</tspan>
         </text>
 
+        <!-- FinishGame builds the FinishedGame it returns: use -->
+        <path
+          d="M812 636 V660"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ucresult-open)"
+        />
+        <rect x="768" y="642" width="44" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="772"
+          y="651"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="start"
+          letter-spacing="0.06em"
+        >
+          BUILDS
+        </text>
+        <!-- Reference box: FinishGame -->
+        <rect
+          x="712"
+          y="596"
+          width="200"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#7d8a94"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="812"
+          y="610"
+          fill="#7d8a94"
+          font-size="7"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          FLOW 2
+        </text>
+        <text
+          x="812"
+          y="627"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          FinishGame
+        </text>
+        <!-- Class: FinishedGame (interface, value object, response model) -->
+        <rect
+          x="712"
+          y="660"
+          width="264"
+          height="186"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="844"
+          y="678"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface» «value object»
+        </text>
+        <text
+          x="844"
+          y="696"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          FinishedGame
+        </text>
+        <line x1="712" y1="708" x2="976" y2="708" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="728" y="724" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + choice?: NextChoice
+        </text>
+        <text x="728" y="740" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + stars?: Stars
+        </text>
+        <text x="728" y="756" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + highScore?: Score
+        </text>
+        <text x="728" y="772" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + newRecord?: true
+        </text>
+        <text x="728" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + recordRibbon?: true
+        </text>
+        <text x="728" y="804" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + failure?: UseCaseError
+        </text>
+        <text x="728" y="820" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + saveFailure?: UseCaseError
+        </text>
+        <text x="728" y="836" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + sync?: PendingSync
+        </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
           x="572"
@@ -712,7 +844,7 @@
         </text>
         <rect
           x="524"
-          y="480"
+          y="508"
           width="168"
           height="18"
           rx="2"
@@ -723,7 +855,7 @@
         />
         <text
           x="608"
-          y="492"
+          y="520"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -732,7 +864,7 @@
           TCell, TCoord, TView = unknown
         </text>
 
-        <g transform="translate(0, 32)">
+        <g transform="translate(0 92)">
           <!-- Footnote -->
           <text
             x="24"
@@ -798,15 +930,15 @@
           <!-- Legend -->
           <line
             x1="24"
-            y1="912"
+            y1="928"
             x2="1016"
-            y2="912"
+            y2="928"
             stroke="rgba(23,33,42,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="930"
+            y="946"
             fill="#5b6873"
             font-size="8"
             font-family="'IBM Plex Mono', monospace"
@@ -817,16 +949,16 @@
 
           <line
             x1="24"
-            y1="948"
+            y1="964"
             x2="52"
-            y2="948"
+            y2="964"
             stroke="#5b6873"
             stroke-width="1"
             marker-end="url(#ucresult-open)"
           />
           <text
             x="60"
-            y="952"
+            y="968"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -836,7 +968,7 @@
 
           <rect
             x="24"
-            y="968"
+            y="984"
             width="28"
             height="12"
             rx="2"
@@ -846,7 +978,7 @@
           />
           <text
             x="60"
-            y="977"
+            y="993"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -855,7 +987,7 @@
           </text>
           <rect
             x="204"
-            y="968"
+            y="984"
             width="28"
             height="12"
             rx="2"
@@ -866,7 +998,7 @@
           />
           <text
             x="240"
-            y="977"
+            y="993"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -875,7 +1007,7 @@
           </text>
           <rect
             x="444"
-            y="968"
+            y="984"
             width="28"
             height="12"
             rx="2"
@@ -886,7 +1018,7 @@
           />
           <text
             x="480"
-            y="977"
+            y="993"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -895,7 +1027,7 @@
           </text>
           <rect
             x="620"
-            y="968"
+            y="984"
             width="28"
             height="12"
             rx="2"
@@ -905,7 +1037,7 @@
           />
           <text
             x="656"
-            y="977"
+            y="993"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -914,7 +1046,7 @@
           </text>
           <rect
             x="24"
-            y="988"
+            y="1004"
             width="28"
             height="12"
             rx="2"
@@ -925,7 +1057,7 @@
           />
           <text
             x="60"
-            y="997"
+            y="1013"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -941,6 +1073,16 @@
           >
             A game with a saved game fills saveFailure, a failed write of it. Only a game with no
             levels fills sync, the pending sync of a left score (#529, #531).
+          </text>
+          <text
+            x="24"
+            y="920"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            FinishGame builds FinishedGame, the plain answer of a finished game with its stars, its
+            high score and its record ribbon (#518, #713, decision 29).
           </text>
         </g>
       </svg>
