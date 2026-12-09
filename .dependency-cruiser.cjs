@@ -13,8 +13,12 @@ const progressLevelIdFile = '(?:^|/)src/domain/progress/level-id\\.ts$';
 // the repositories, the saved records and their JSON helpers, the move codecs, the section
 // readers and the level format, the stores, the session and the HTTP side of api/. The group
 // patterns are name classes, so a future adapter whose name follows one of them is in the
-// group without an edit here. `delivered.ts` is the shared reader of delivered values, and
-// the event bus family and `LevelGameFactories` are wiring that belongs to neither group.
+// group without an edit here. A future adapter whose name follows neither class does not
+// escape: the classification gate `test/gates/adapters-boundary-gate.test.ts` reads these two
+// patterns from the rules by their name and fails on any file of src/adapters/ that matches
+// neither pattern nor a declared role of neither group. `delivered.ts` is the shared reader
+// of delivered values, and the event bus family and `LevelGameFactories` are wiring that
+// belongs to neither group; the gate holds the list of those roles.
 const adaptersPresentation =
   '(?:^|/)src/adapters/(?:board/|texts/|(?:[^/]*-presenter|[^/]*-state-mapper|[^/]*-move-mapper|state-mapper|move-mapper|space-view|number-text|absent-collaborators|merge-slide-ways)\\.ts$)';
 const adaptersData =
