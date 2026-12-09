@@ -776,10 +776,10 @@ The use cases are generic, so one aspect covers the four variants, and the use c
 
 ## Getting Started
 
-Requirements: Node 26 (see `.node-version`), pnpm 11 (pinned in `package.json`), and Expo Go on a phone. The team uses [fnm](https://github.com/Schniz/fnm) to pick the Node version.
+Requirements: Node 26.13.1 (see `.node-version`), pnpm 11 (pinned in `package.json`), and Expo Go on a phone. The team uses [fnm](https://github.com/Schniz/fnm) to pick the Node version.
 
 ```bash
-fnm use               # reads .node-version and switches to Node 26
+fnm use               # reads .node-version and switches to Node 26.13.1
 corepack enable pnpm
 pnpm install          # also installs the git hooks (prepare script)
 pnpm start            # Expo dev server; scan the QR code with Expo Go
@@ -791,7 +791,7 @@ npx expo serve        # serve dist/ on a local address to open the export in a b
 
 The web build is a tool for the team, not a deliverable (#287): it shows the layout, the texts and the flow between the screens on any machine. It does not prove the phone. `app.json` sets `web.output` to `static`, so `pnpm web:build` writes one HTML page for each route at build time, and the browser hydrates it. Since #163 the provider of the root renders no route before it loaded the saved settings, so a page holds no screen: the browser draws the screen after the load. The Expo 58 docs offer `single`, `static` and `server`. `server` renders each page on a request and needs a server to host, and the team hosts none. `single` writes one page for the whole app. With `static` each route keeps its own page. Since #163 neither the export nor the dev server of `pnpm web` renders a screen before the browser does, so neither one shows a hydration defect of a screen such as #318. The game route lists its pages with `generateStaticParams()`, so a reload of a game screen finds its page. `dist/` is git-ignored. The web build has no account ([#466](https://github.com/Hexablock-Suite/hexablock-app/issues/466), decision 65 of [classes.md](docs/architecture/classes.md)): the browser has no secure storage for a session, and a token in `localStorage` is open to the scripts of the page. `CompositionRootProvider` gives the root no secure store on the web, so the account screen and the leaderboard screen show one text that says why, with no form and no sign-in button, and a game there still saves in the anonymous space. [docs/web/README.md](docs/web/README.md) holds the screenshots of each screen at a phone width and at a desktop width, what works on the web and what does not.
 
-When `fnm use` does not take effect in the shell, run a command through `fnm exec --using=26`, for example `fnm exec --using=26 pnpm verify`.
+When `fnm use` does not take effect in the shell, run a command through `fnm exec --using=26.13.1`, for example `fnm exec --using=26.13.1 pnpm verify`.
 
 The API client in `src/infrastructure/api/` uses types generated from the backend OpenAPI document. With [hexablock-api](https://github.com/Hexablock-Suite/hexablock-api) running, refresh them and commit the result:
 

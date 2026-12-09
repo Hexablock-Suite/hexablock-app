@@ -1,6 +1,6 @@
 # AGENTS.md
 
-HexaBlock Suite mobile client: four hex-board puzzle games (Hexa Lines, Hexa Fit, Hexa Sort, Hexa Merge) on one generic engine. Expo SDK 58, Expo Router, TypeScript, Node 26, pnpm.
+HexaBlock Suite mobile client: four hex-board puzzle games (Hexa Lines, Hexa Fit, Hexa Sort, Hexa Merge) on one generic engine. Expo SDK 58, Expo Router, TypeScript, Node 26.13.1, pnpm.
 
 Every rule ends with an HTML comment marker (`rule: R-<id>`) and names its gate: a script, a test path, or "no gate".
 
