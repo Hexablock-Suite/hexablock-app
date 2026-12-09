@@ -2,6 +2,8 @@
 import { AchievementCounterListener } from '../../src/adapters/achievement-counter-listener';
 import { GameEventBus } from '../../src/adapters/game-event-bus';
 import { LocalAchievementCounterRepository } from '../../src/adapters/local-achievement-counter-repository';
+import { LocalProgressRepository } from '../../src/adapters/local-progress-repository';
+import { SessionManager } from '../../src/adapters/session-manager';
 import type { AchievementSummary } from '../../src/application/achievements/list-achievements';
 import type { Result } from '../../src/application/result';
 import { hex, HexAxis } from '../../src/domain/engine/geometry/hex-topology';
@@ -12,8 +14,10 @@ import { CompositionRoot } from '../../src/infrastructure/composition-root';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
 import { MemoryGameRepository, valueOf } from '../support/application/game-use-cases';
 import { RecordingLogger } from '../support/application/recording-logger';
+import { SecretStoreDouble } from '../support/doubles/secret-store-double';
 import { ManualClock } from '../support/engine/manual-clock';
 import { square, squareTopology } from '../support/engine/square-topology';
+import { SessionMother } from '../support/mothers/session-mother';
 import { countMoveEventOver } from '../support/testing-api/wiring/achievement-wiring';
 import { applyMoveOver } from '../support/testing-api/wiring/play-wiring';
 import { linesGame, linesState, piece } from '../support/variants/hexa-lines/lines-game';
@@ -40,10 +44,11 @@ class RefusingStore extends InMemoryKeyValueStore {
   }
 }
 
-// A bus with the listener of the counters over `store`.
-function counting(store: InMemoryKeyValueStore) {
+// A bus with the listener of the counters over `store`. The owner of the counters is the owner of
+// `progress`, which is the player with no account by default (#467).
+function counting(store: InMemoryKeyValueStore, progress = new LocalProgressRepository(store)) {
   const listener = new AchievementCounterListener(
-    countMoveEventOver(new LocalAchievementCounterRepository(store)),
+    countMoveEventOver(new LocalAchievementCounterRepository(store), progress),
   );
   const bus = new GameEventBus();
   bus.subscribe(listener);
@@ -51,8 +56,13 @@ function counting(store: InMemoryKeyValueStore) {
 }
 
 // Plays `move` on `engine` through `ApplyMove` and the bus of `store`, and waits for the saves.
-async function playThrough(store: InMemoryKeyValueStore, engine: unknown, move: unknown) {
-  const { listener, bus } = counting(store);
+async function playThrough(
+  store: InMemoryKeyValueStore,
+  engine: unknown,
+  move: unknown,
+  progress?: LocalProgressRepository,
+) {
+  const { listener, bus } = counting(store, progress);
   const games = new MemoryGameRepository();
   games.replace(engine as never);
   valueOf(await applyMoveOver(games, bus).execute({ move }));
@@ -160,6 +170,22 @@ describe('CompositionRoot achievements of the move events', () => {
     } finally {
       subscribe.mockRestore();
     }
+  });
+
+  // Issue #467 (ACH-11): the listener counts for the owner of the progress. The goal of a signed-in
+  // player lands under the key of that player, and the key of the player with no account stays empty.
+  it('should_count_for_the_owner_when_a_move_publishes_a_counted_event', async () => {
+    const store = new InMemoryKeyValueStore();
+    const sessions = new SessionManager(new SecretStoreDouble());
+    await sessions.write(SessionMother.ada());
+    const turn = oneSortGoal();
+
+    await playThrough(store, turn.engine, turn.move, new LocalProgressRepository(store, sessions));
+
+    await expect(
+      store.get(`achievement-counters:${SessionMother.adaId()}:hexa-sort`),
+    ).resolves.toBe('{"version":1,"best":0,"total":1}');
+    await expect(store.get('achievement-counters:hexa-sort')).resolves.toBeUndefined();
   });
 
   it('should_complete_clear_3_lines_at_once_and_keep_it_after_a_restart_when_a_placement_clears_3_lines', async () => {

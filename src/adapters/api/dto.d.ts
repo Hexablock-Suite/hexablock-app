@@ -2,28 +2,30 @@
 
 export interface components {
     schemas: {
-        HealthResponse: {
-            /**
-             * @example ok
-             * @enum {string}
-             */
-            status: "ok";
-        };
         CredentialsDto: {
+            /** @example correct horse battery */
+            password: string;
             /**
              * @description Letters, digits, dots, hyphens or underscores.
              * @example ada
              */
             username: string;
-            /** @example correct horse battery */
-            password: string;
+        };
+        CurrentUserDto: {
+            /**
+             * @description The user id.
+             * @example 0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b
+             */
+            userId: string;
         };
         ErrorDto: {
             /**
-             * @description The HTTP status code.
-             * @example 404
+             * @description One entry per problem when a request has several. Empty otherwise. No entry holds the query string.
+             * @example [
+             *       "gameId should not be empty"
+             *     ]
              */
-            statusCode: number;
+            details: string[];
             /**
              * @description The standard reason phrase of the status.
              * @example Not Found
@@ -35,95 +37,17 @@ export interface components {
              */
             message: string;
             /**
-             * @description One entry per problem when a request has several. Empty otherwise. No entry holds the query string.
-             * @example [
-             *       "gameId should not be empty"
-             *     ]
-             */
-            details: string[];
-            /**
              * @description The request path, without the query string.
              * @example /v1/levels/unknown
              */
             path: string;
-        };
-        LoginDto: {
-            /** @example ada */
-            username: string;
-            /** @example correct horse battery */
-            password: string;
-        };
-        TokenDto: {
             /**
-             * @description A signed JWT.
-             * @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+             * @description The HTTP status code.
+             * @example 404
              */
-            accessToken: string;
-        };
-        CurrentUserDto: {
-            /**
-             * @description The user id.
-             * @example 0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b
-             */
-            userId: string;
-        };
-        LevelResultDto: {
-            /**
-             * @description A non-blank text with no control character (U+0000 to U+001F, U+007F).
-             * @example fit-01
-             */
-            levelId: string;
-            /**
-             * @description A non-negative integer that fits the integer column of the store.
-             * @example 3
-             */
-            stars: number;
-            /**
-             * @description A non-negative integer that fits the integer column of the store.
-             * @example 12
-             */
-            moves: number;
-            /**
-             * @description A non-negative integer of at most 2147483647, the same largest value as the stars and the moves.
-             * @example 45000
-             */
-            elapsedMs: number;
-        };
-        SyncProgressDto: {
-            /**
-             * @description The game variant. Required.
-             * @example hexa-lines
-             */
-            gameId: string;
-            /**
-             * @description The score of the game. The API keeps the highest one.
-             * @example 120
-             */
-            score?: number | null;
-            /** @description Level results. For each levelId the better result stays: more stars, then fewer moves, then less time; on a full tie the stored result stays. */
-            results?: components["schemas"]["LevelResultDto"][];
-        };
-        ProgressDto: {
-            /** @example hexa-lines */
-            gameId: string;
-            /**
-             * @description The highest score, or null when no sync sent a score.
-             * @example 120
-             */
-            highScore: number | null;
-            /**
-             * Format: date-time
-             * @example 2026-11-06T10:00:00.000Z
-             */
-            updatedAt: string;
-            results: components["schemas"]["LevelResultDto"][];
+            statusCode: number;
         };
         FitPieceDto: {
-            /**
-             * @description A non-blank text, unique in the level.
-             * @example a
-             */
-            id: string;
             /**
              * @example [
              *       [
@@ -137,8 +61,20 @@ export interface components {
              *     ]
              */
             cells: number[][];
+            /**
+             * @description A non-blank text, unique in the level.
+             * @example a
+             */
+            id: string;
         };
         FitPlacementDto: {
+            /**
+             * @example [
+             *       2,
+             *       0
+             *     ]
+             */
+            at: number[];
             /**
              * @description The id of a piece of the level.
              * @example b
@@ -149,19 +85,6 @@ export interface components {
              * @example 1
              */
             rotation: number;
-            /**
-             * @example [
-             *       2,
-             *       0
-             *     ]
-             */
-            at: number[];
-        };
-        FitStarDto: {
-            /** @example 12 */
-            maxMoves: number;
-            /** @example 120000 */
-            maxElapsedMs: number;
         };
         FitSectionDto: {
             /**
@@ -179,22 +102,16 @@ export interface components {
              */
             figure: number[][];
             pieces: components["schemas"]["FitPieceDto"][];
-            /** @description The solution of the designer. It covers the figure exactly (A5). */
-            witness: components["schemas"]["FitPlacementDto"][];
             /** @description The star thresholds, from the first star up. */
             stars: components["schemas"]["FitStarDto"][];
+            /** @description The solution of the designer. It covers the figure exactly (A5). */
+            witness: components["schemas"]["FitPlacementDto"][];
         };
-        SeededSourceDto: {
-            /** @example 20261115 */
-            seed: number;
-            /**
-             * @example [
-             *       "red",
-             *       "green",
-             *       "blue"
-             *     ]
-             */
-            colors: string[];
+        FitStarDto: {
+            /** @example 120000 */
+            maxElapsedMs: number;
+            /** @example 12 */
+            maxMoves: number;
         };
         FixedSourceDto: {
             /**
@@ -211,21 +128,20 @@ export interface components {
              */
             stacks: string[][];
         };
-        SortStarDto: {
-            /** @example 40 */
-            maxMoves: number;
+        GlobalLeaderboardDto: {
+            /** @example hexa-lines */
+            gameId: string;
+            /** @description The high scores, the higher score first. Empty for a game that keeps no score, such as Fit and Sort. */
+            highScores: components["schemas"]["ScoreEntryDto"][];
+            /** @description The totals of the level results: more stars first, then more levels completed, then fewer moves, then less time. Empty for a game with no level results, such as Lines and Merge. */
+            standings: components["schemas"]["StandingEntryDto"][];
         };
-        SortSectionDto: {
-            /** @example 2 */
-            radius: number;
+        HealthResponse: {
             /**
-             * @description The count of stacks to clear.
-             * @example 3
+             * @example ok
+             * @enum {string}
              */
-            goals: number;
-            source: components["schemas"]["SeededSourceDto"] | components["schemas"]["FixedSourceDto"];
-            /** @description The star thresholds, from the first star up. */
-            stars: components["schemas"]["SortStarDto"][];
+            status: "ok";
         };
         LevelDto: {
             /**
@@ -243,18 +159,203 @@ export interface components {
              * @example 1
              */
             order: number;
-            /**
-             * @description The copy of the level. The update rejects a version lower than the stored one, and accepts an equal or a higher one (S3-10).
-             * @example 1
-             */
-            version: number;
+            /** @description The section of the game: the Fit section or the Sort section. */
+            section: components["schemas"]["FitSectionDto"] | components["schemas"]["SortSectionDto"];
             /**
              * @description How to read the coordinates, such as hex.
              * @example hex
              */
             topology: string;
-            /** @description The section of the game: the Fit section or the Sort section. */
-            section: components["schemas"]["FitSectionDto"] | components["schemas"]["SortSectionDto"];
+            /**
+             * @description The copy of the level. The update rejects a version lower than the stored one, and accepts an equal or a higher one (S3-10).
+             * @example 1
+             */
+            version: number;
+        };
+        LevelEntryDto: {
+            /** @example 45000 */
+            elapsedMs: number;
+            /** @example 12 */
+            moves: number;
+            /**
+             * @description 1 plus the number of rows that are strictly better. A full tie shares a rank, and the next rank skips: 1, 1, 3.
+             * @example 1
+             */
+            rank: number;
+            /** @example 3 */
+            stars: number;
+            /**
+             * @description The player. A full tie lists its players by userId ascending.
+             * @example 0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b
+             */
+            userId: string;
+            /**
+             * @description The username of the account of the player, as the player typed it at sign-up.
+             * @example ada
+             */
+            username: string;
+        };
+        LevelLeaderboardDto: {
+            /** @description More stars first, then fewer moves, then less time (DS-4). */
+            entries: components["schemas"]["LevelEntryDto"][];
+            /** @example hexa-fit */
+            gameId: string;
+            /** @example fit-01 */
+            levelId: string;
+        };
+        LevelResultDto: {
+            /**
+             * @description A non-negative integer of at most 2147483647, the same largest value as the stars and the moves.
+             * @example 45000
+             */
+            elapsedMs: number;
+            /**
+             * @description A non-blank text with no control character (U+0000 to U+001F, U+007F).
+             * @example fit-01
+             */
+            levelId: string;
+            /**
+             * @description A non-negative integer that fits the integer column of the store.
+             * @example 12
+             */
+            moves: number;
+            /**
+             * @description A non-negative integer that fits the integer column of the store.
+             * @example 3
+             */
+            stars: number;
+        };
+        LevelsDto: {
+            /** @description The levels, by gameId and then by levelId in an answer. */
+            levels: components["schemas"]["LevelDto"][];
+            /** @description Only in an answer, and only when a stored level breaks a rule: each such level, by gameId and then by levelId. The levels field holds every other level. The update ignores this field. */
+            unavailable?: components["schemas"]["UnavailableLevelDto"][];
+        };
+        LoginDto: {
+            /** @example correct horse battery */
+            password: string;
+            /** @example ada */
+            username: string;
+        };
+        ProgressDto: {
+            /** @example hexa-lines */
+            gameId: string;
+            /**
+             * @description The highest score, or null when no sync sent a score.
+             * @example 120
+             */
+            highScore: number | null;
+            results: components["schemas"]["LevelResultDto"][];
+            /**
+             * Format: date-time
+             * @example 2026-11-06T10:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        ScoreEntryDto: {
+            /** @example 2048 */
+            highScore: number;
+            /**
+             * @description 1 plus the number of rows that are strictly better. A full tie shares a rank, and the next rank skips: 1, 1, 3.
+             * @example 1
+             */
+            rank: number;
+            /**
+             * @description The player. A full tie lists its players by userId ascending.
+             * @example 0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b
+             */
+            userId: string;
+            /**
+             * @description The username of the account of the player, as the player typed it at sign-up.
+             * @example ada
+             */
+            username: string;
+        };
+        SeededSourceDto: {
+            /**
+             * @example [
+             *       "red",
+             *       "green",
+             *       "blue"
+             *     ]
+             */
+            colors: string[];
+            /** @example 20261115 */
+            seed: number;
+        };
+        SortSectionDto: {
+            /**
+             * @description The count of stacks to clear.
+             * @example 3
+             */
+            goals: number;
+            /** @example 2 */
+            radius: number;
+            source: components["schemas"]["SeededSourceDto"] | components["schemas"]["FixedSourceDto"];
+            /** @description The star thresholds, from the first star up. */
+            stars: components["schemas"]["SortStarDto"][];
+        };
+        SortStarDto: {
+            /** @example 40 */
+            maxMoves: number;
+        };
+        StandingEntryDto: {
+            /**
+             * @description The total of the elapsed time.
+             * @example 90000
+             */
+            elapsedMs: number;
+            /**
+             * @description The number of levels with a stored result.
+             * @example 3
+             */
+            levelsCompleted: number;
+            /**
+             * @description The total of the moves.
+             * @example 40
+             */
+            moves: number;
+            /**
+             * @description 1 plus the number of rows that are strictly better. A full tie shares a rank, and the next rank skips: 1, 1, 3.
+             * @example 1
+             */
+            rank: number;
+            /**
+             * @description The total of the stars.
+             * @example 9
+             */
+            stars: number;
+            /**
+             * @description The player. A full tie lists its players by userId ascending.
+             * @example 0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b
+             */
+            userId: string;
+            /**
+             * @description The username of the account of the player, as the player typed it at sign-up.
+             * @example ada
+             */
+            username: string;
+        };
+        SyncProgressDto: {
+            /**
+             * @description The game variant. Required.
+             * @example hexa-lines
+             */
+            gameId: string;
+            /** @description Level results. For each levelId the better result stays: more stars, then fewer moves, then less time; on a full tie the stored result stays. */
+            results?: components["schemas"]["LevelResultDto"][];
+            /**
+             * @description The score of the game. The API keeps the highest one.
+             * @example 120
+             */
+            score?: number | null;
+        };
+        TokenDto: {
+            /**
+             * @description A signed JWT.
+             * @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+             */
+            accessToken: string;
         };
         UnavailableLevelDto: {
             /**
@@ -273,120 +374,19 @@ export interface components {
              */
             reason: string;
         };
-        LevelsDto: {
-            /** @description The levels, by gameId and then by levelId in an answer. */
-            levels: components["schemas"]["LevelDto"][];
-            /** @description Only in an answer, and only when a stored level breaks a rule: each such level, by gameId and then by levelId. The levels field holds every other level. The update ignores this field. */
-            unavailable?: components["schemas"]["UnavailableLevelDto"][];
-        };
-        ScoreEntryDto: {
-            /**
-             * @description 1 plus the number of rows that are strictly better. A full tie shares a rank, and the next rank skips: 1, 1, 3.
-             * @example 1
-             */
-            rank: number;
-            /**
-             * @description The player. A full tie lists its players by userId ascending.
-             * @example 0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b
-             */
-            userId: string;
-            /**
-             * @description The username of the account of the player, as the player typed it at sign-up.
-             * @example ada
-             */
-            username: string;
-            /** @example 2048 */
-            highScore: number;
-        };
-        StandingEntryDto: {
-            /**
-             * @description 1 plus the number of rows that are strictly better. A full tie shares a rank, and the next rank skips: 1, 1, 3.
-             * @example 1
-             */
-            rank: number;
-            /**
-             * @description The player. A full tie lists its players by userId ascending.
-             * @example 0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b
-             */
-            userId: string;
-            /**
-             * @description The username of the account of the player, as the player typed it at sign-up.
-             * @example ada
-             */
-            username: string;
-            /**
-             * @description The total of the stars.
-             * @example 9
-             */
-            stars: number;
-            /**
-             * @description The number of levels with a stored result.
-             * @example 3
-             */
-            levelsCompleted: number;
-            /**
-             * @description The total of the moves.
-             * @example 40
-             */
-            moves: number;
-            /**
-             * @description The total of the elapsed time.
-             * @example 90000
-             */
-            elapsedMs: number;
-        };
-        GlobalLeaderboardDto: {
-            /** @example hexa-lines */
-            gameId: string;
-            /** @description The high scores, the higher score first. Empty for a game that keeps no score, such as Fit and Sort. */
-            highScores: components["schemas"]["ScoreEntryDto"][];
-            /** @description The totals of the level results: more stars first, then more levels completed, then fewer moves, then less time. Empty for a game with no level results, such as Lines and Merge. */
-            standings: components["schemas"]["StandingEntryDto"][];
-        };
-        LevelEntryDto: {
-            /**
-             * @description 1 plus the number of rows that are strictly better. A full tie shares a rank, and the next rank skips: 1, 1, 3.
-             * @example 1
-             */
-            rank: number;
-            /**
-             * @description The player. A full tie lists its players by userId ascending.
-             * @example 0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b
-             */
-            userId: string;
-            /**
-             * @description The username of the account of the player, as the player typed it at sign-up.
-             * @example ada
-             */
-            username: string;
-            /** @example 3 */
-            stars: number;
-            /** @example 12 */
-            moves: number;
-            /** @example 45000 */
-            elapsedMs: number;
-        };
-        LevelLeaderboardDto: {
-            /** @example hexa-fit */
-            gameId: string;
-            /** @example fit-01 */
-            levelId: string;
-            /** @description More stars first, then fewer moves, then less time (DS-4). */
-            entries: components["schemas"]["LevelEntryDto"][];
-        };
     };
     responses: never;
     parameters: never;
     requestBodies: never;
     headers: {
+        /** @description The seconds until this client may send a request to this route again. */
+        "Retry-After": number;
         /** @description The requests that this client may send to this route in one minute. */
         "X-RateLimit-Limit": number;
         /** @description The requests that this client may still send to this route. Each counted request stops counting 60 seconds after it arrived, so this number grows back one request at a time. */
         "X-RateLimit-Remaining": number;
         /** @description The seconds until the window of the rate limit record ends. This window is not the 60 seconds of each counted request, so when it reaches zero Remaining may still be below the limit. */
         "X-RateLimit-Reset": number;
-        /** @description The seconds until this client may send a request to this route again. */
-        "Retry-After": number;
     };
     pathItems: never;
 }

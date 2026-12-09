@@ -1444,7 +1444,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          Result&lt;void&gt;
+          Result&lt;SavedProgress&gt;
         </text>
         <!-- FinishGame answers FinishedGame to ResultPresenter, which shows VictoryScreen first (#518) -->
         <line
@@ -2175,7 +2175,7 @@
         >
           is the only one that leaves the app: POST /v1/progress of API-FR-02, guarded by the token.
           A 401 throws SyncFailure(session-expired); SyncProgress fails, and SessionAspect calls
-          clear(), which keeps the owner.
+          clear(refused), which keeps the owner.
         </text>
         <text
           x="24"

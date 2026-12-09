@@ -305,3 +305,24 @@ describe('SaveProgress of a level result with no moves or no time', () => {
     },
   );
 });
+
+// Issue #635: one contract `IProgressModel.record()` serves both models, and a wrong pair of result
+// and model fails when the result is saved and writes nothing (decision 31 of the class diagram).
+// This is the other pair: the model of a game with no levels gets the result of a level.
+describe('SaveProgress of a level result in a game with no levels', () => {
+  it('should_give_save_failed_and_keep_no_progress_when_a_game_with_no_levels_gets_a_level_result', async () => {
+    const result = GameResult.of({
+      gameId: LINES,
+      score: Score.of(36),
+      moves: Moves.of(3),
+      levelId: LevelId.of('lines-01'),
+    });
+
+    const api = await new SaveProgressTestingApi().whenALinesResultIsSaved(result);
+
+    api
+      .thenItFailsWith('save-failed')
+      .thenTheFailureMessageIs('A high score has no level id.')
+      .thenNothingIsSavedFor(LINES);
+  });
+});

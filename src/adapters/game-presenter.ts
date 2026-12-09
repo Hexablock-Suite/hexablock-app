@@ -1,18 +1,15 @@
 import type { ApplyMoveRequest } from '../application/game/apply-move';
-import type { ContinueSavedGameRequest } from '../application/game/continue-saved-game';
-import type { EndedSavedGame, EndSavedGameRequest } from '../application/game/end-saved-game';
-import type { FindSavedGameRequest, FoundSavedGame } from '../application/game/find-saved-game';
 import type { KeepSavedGameRequest, KeptSavedGame } from '../application/game/keep-saved-game';
 import type { MoveResult } from '../application/game/move-result';
+import type { OpenedGame } from '../application/game/open-game';
 import type { PauseGameRequest } from '../application/game/pause-game';
 import type { MovePreview, PreviewMoveRequest } from '../application/game/preview-move';
 import type { ReadPlayTimeRequest } from '../application/game/read-play-time';
 import type { RedoMoveRequest } from '../application/game/redo-move';
 import type { ResumeGameRequest } from '../application/game/resume-game';
-import type { LoadProgressRequest } from '../application/progress/load-progress';
 import type { PendingSync } from '../application/progress/pending-sync';
 import type { ProgressSummary } from '../application/progress/progress-summary';
-import { FailureCode, type Result, type UseCaseError } from '../application/result';
+import { FailureCode, Result, type UseCaseError } from '../application/result';
 import type { StartGameRequest } from '../application/game/start-game';
 import type { UndoMoveRequest } from '../application/game/undo-move';
 import type { Session } from '../application/ports/session';
@@ -20,11 +17,16 @@ import type { UseCase } from '../application/use-case';
 import type { LevelId } from '../domain/progress/level-id';
 import type { ElapsedTime } from '../domain/shared/elapsed-time';
 import { Outcome } from '../domain/engine/events/outcome';
-import type { GameId } from '../domain/shared/game-id';
 import { Score } from '../domain/shared/score';
 import { valueOf, type Delivers } from './delivered';
 import type { MoveMapper } from './move-mapper';
-import type { AnimationStep, BoardAnimation, StateMapper } from './state-mapper';
+import {
+  withDefaultAnswers,
+  type AnimationStep,
+  type BoardAnimation,
+  type CompleteStateMapper,
+  type StateMapper,
+} from './state-mapper';
 import type { TextKey, Texts } from './texts/text-catalog';
 
 // The answer of `onPreview()`, for the screens of layer 4 (#715).
@@ -65,8 +67,7 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // which of them to show.
   readonly undo?: { readonly label: string; readonly enabled: boolean };
   readonly redo?: { readonly label: string; readonly enabled: boolean };
-  // The label of the pause button (#295). It exists while a game of this screen is in play, on a
-  // presenter with the pause use cases.
+  // The label of the pause button (#295). It exists while a game of this screen is in play.
   readonly pause?: { readonly label: string };
   // The pause sign with the text of each answer (#295). It exists while the game is paused.
   // «Exit» takes the label of the map button, `back`.
@@ -121,20 +122,20 @@ export interface GameEndListener {
   onFinish(response: MoveResult<unknown, unknown>): Promise<void>;
 }
 
-// The use cases of the saved game of a game (#529 to #531).
+// The use cases of the saved game of a game (#529 to #531, #627). Each one answers one step of the
+// player, so the presenter chains no saved game use cases: `OpenGame` opens the screen,
+// `ContinueOrStartGame` answers «continue», and `KeepSavedGame` writes the saved game again. The
+// start of a new game is the `startGame` of the presenter, which is `StartNewGame` on a root with
+// a saved game.
 export interface SavedGameUseCases<TCell, TCoord, TView> {
-  readonly findSavedGame: UseCase<FindSavedGameRequest, FoundSavedGame>;
-  readonly continueSavedGame: UseCase<ContinueSavedGameRequest, MoveResult<TCell, TCoord, TView>>;
-  readonly endSavedGame: UseCase<EndSavedGameRequest, EndedSavedGame>;
+  readonly openGame: UseCase<StartGameRequest, OpenedGame<TCell, TCoord, TView>>;
+  readonly continueOrStartGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
   readonly keepSavedGame: UseCase<KeepSavedGameRequest, KeptSavedGame>;
 }
 
-// Where the presenter reads the saved record of its game for the best score (#678):
-// `LoadProgress` and the id of the game that its request names.
-export interface BestScoreSource {
-  readonly loadProgress: UseCase<LoadProgressRequest, ProgressSummary | undefined>;
-  readonly gameId: GameId;
-}
+// Where the presenter reads the saved record of its game for the best score (#678): the
+// `LoadProgress` of the root with the request of the id of that game.
+export type BestScoreSource = UseCase<void, ProgressSummary | undefined>;
 
 // The use cases of the pause sign (#295).
 export interface PauseUseCases {
@@ -202,7 +203,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // So the presenter names no variant, and one presenter class serves every game.
 // A timed game shows the time of play of the response: the root reads it, so the screen
 // reads no clock (#175). Between two answers, the screen calls `onTick()` each second, and a
-// presenter with `playTime` asks `ReadPlayTime` for the time of the level clock (#685). A variant with undo shows the undo and the redo of the response:
+// presenter asks `ReadPlayTime` for the time of the level clock (#685). A variant with undo shows the undo and the redo of the response:
 // the root answers `canUndo` and `canRedo`, so the presenter reads no history (#178).
 // A failed `Result` never throws (decision 28): the presenter keeps the last board and shows
 // the text of the failure. A rejected move, an undo or a redo that finds no move and a locked
@@ -210,30 +211,37 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // Every text comes from the catalog of one language (APP-FR-11).
 // The move that ends a game also goes to the end listener, after the view sees it (#180).
 // The composition root gives `ResultPresenter` as the listener.
-// A game on a root with a local store has `savedGame` (#529 to #531). When the screen opens, the
-// presenter calls `FindSavedGame` with the level that the player opens. With a saved game of it,
-// the view model asks the player to continue it or to start a new game, and the presenter plays
-// nothing until the answer. `onContinue()` calls `ContinueSavedGame`. A saved game that cannot be
-// continued gives a new game of the opened level with no error text (SAV-11). A saved game that
-// cannot be read starts no game: the question says so and offers to try again or to start a new
-// game, so only the player replaces a record that no step read (SAV-15, #620). The screen plays
-// no move, undo or redo before it shows a game that it started or continued (SAV-16). Until
-// then the repository can still hold the game of another screen. After each
-// successful start of a new game, the presenter shows it and then calls `EndSavedGame`, which
-// ends the saved game that the new game replaces: it records the pending score of a game with no
-// levels (SAV-08), and it removes the record of the level that starts again (SAV-14).
+// Every collaborator is required (#707). A part that a root may not have is a null object of
+// `absent-collaborators.ts`: `noSavedGame()`, `NO_BEST_SCORE` and `NO_ACCOUNT`, so no method tests an `undefined`. The
+// presenter wraps the state mapper with `withDefaultAnswers()`, so it calls its optional methods
+// as it calls the others.
+// A game on a root with a local store has a saved game (#529 to #531, #627). The presenter calls one
+// use case for each answer of the player and chains none. When the screen opens, it calls
+// `OpenGame` with the level that the player opens. With a saved game of it, the view model asks
+// the player to continue it or to start a new game, and the presenter plays nothing until the
+// answer. Else `OpenGame` has started a new game. `onContinue()` calls `ContinueOrStartGame`. A
+// saved game that cannot be continued gives a new game of the opened level with no error text
+// (SAV-11). A saved game that cannot be read starts no game: the question says so and offers to try
+// again or to start a new game, so only the player replaces a record that no step read (SAV-15,
+// #620). The screen plays no move, undo or redo before it shows a game that it started or
+// continued (SAV-16). Until then the repository can still hold the game of another screen. The
+// start of a new game is `startGame`, which the root gives as `StartNewGame` for a game with a
+// saved game: it ends the saved game that the new game replaces, so it records the pending score of
+// a game with no levels (SAV-08) and removes the record of the level that starts again (SAV-14).
+// The presenter decides none of these rules.
 // `onKeep()` calls `KeepSavedGame` when the screen closes and when the app goes to the
 // background (SAV-13). It calls it only after this screen showed a game of its own, so a screen
-// that only asks the question writes nothing.
+// that only asks the question writes nothing. A game with no saved game takes `noSavedGame()`: its
+// `OpenGame` starts a new game and never asks, and its `KeepSavedGame` writes nothing.
 // It runs the pending sync of that answer, and the pending sync of an action that saved a left
 // score, after the view sees the board, so no screen waits for the network.
 // A failure of these steps shows no text: the log keeps it. A sync that answers `session-expired`
 // adds the request to sign in, with the texts of the result screen (SYN-07). `SessionAspect`
 // has already cleared the refused token.
-// A presenter with `pause` shows a pause button while a game of this screen is in play (#295).
+// The presenter shows a pause button while a game of this screen is in play (#295).
 // `onPause()` calls `PauseGame`, and the view model then holds the pause sign. «Continue» calls
 // `ResumeGame` through `onResume()`. «Restart» calls `onRestart()`, which starts a new game of the
-// opened level as «new game» does, so `EndSavedGame` records the score of the saved game first.
+// opened level as «new game» does, so the saved game that it replaces ends first.
 // «Exit» is the map button of the screen: the screen closes, and `onKeep()` keeps the saved game.
 // While the sign is open, the presenter plays no move, undo or redo, because a key of the web can
 // still send one. The engine refuses them too (GEN-09). A failed pause or resume shows the general
@@ -241,7 +249,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // Each answer of a use case gives the view model a new animation turn (#293). The steps of an
 // accepted move come from `StateMapper.animationOf()` with the events of its turn, so the presenter
 // compares no boards. A rejected move gives one shake and keeps the board.
-// A presenter with `bestScore` reads the high score of its game through `LoadProgress` after a new
+// The presenter reads the high score of its game through `bestScore` after a new
 // or continued game starts and after each accepted move, undo and redo (#678). The use case gives
 // the higher of the stored high score and the pending score that each accepted action keeps
 // (SAV-05, SAV-06), so the presenter holds no copy of that rule. A game with no saved progress and
@@ -250,7 +258,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // Since #294 the view model of an accepted move also gives the points of its turn, which
 // `ApplyMove` answers, so the screen floats «+N» with no subtraction of scores, and `shake` when
 // the state mapper says that the message of the move shakes the screen. Layer 4 draws the effects.
-// A presenter with `previewMove` answers `onPreview()` while the player drags a piece (#291): the
+// The presenter answers `onPreview()` while the player drags a piece (#291): the
 // move mapper builds the move of each intent, as for `onMove()`, and `PreviewMove` answers which
 // of them the rules accept first (#715). The answer goes back to the caller and changes no view
 // model, because the drag lives only in the screen. So the screen colors the place and repeats no
@@ -258,6 +266,7 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
 // A view attaches to see each new view model. It sees the current one at once.
 export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent> {
   private model: GameViewModel<TCoord, TCellView, TPayloadView>;
+  private readonly mapper: CompleteStateMapper<TCell, TView, TCellView, TPayloadView, TCoord>;
   private view: GameView<TCoord, TCellView, TPayloadView> | undefined;
   // The level that the screen opens, and whether the screen showed a game that it started or
   // continued.
@@ -280,17 +289,18 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     private readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>,
     private readonly undoMove: UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, TView>>,
     private readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>,
-    private readonly mapper: StateMapper<TCell, TView, TCellView, TPayloadView, TCoord>,
+    mapper: StateMapper<TCell, TView, TCellView, TPayloadView, TCoord>,
     private readonly moves: MoveMapper<TIntent, TMove>,
     private readonly texts: Texts,
-    private readonly ended?: GameEndListener,
-    private readonly savedGame?: SavedGameUseCases<TCell, TCoord, TView>,
-    private readonly pauseUseCases?: PauseUseCases,
-    private readonly bestScore?: BestScoreSource,
-    private readonly playTime?: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>,
-    private readonly previewMove?: UseCase<PreviewMoveRequest<TMove>, MovePreview>,
-    private readonly account?: UseCase<void, Session | undefined>,
+    private readonly ended: GameEndListener,
+    private readonly savedGame: SavedGameUseCases<TCell, TCoord, TView>,
+    private readonly pauseUseCases: PauseUseCases,
+    private readonly bestScore: BestScoreSource,
+    private readonly playTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>,
+    private readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview>,
+    private readonly account: UseCase<void, Session | undefined>,
   ) {
+    this.mapper = withDefaultAnswers(mapper);
     this.model = {
       ...this.labels(),
       score: 0,
@@ -315,15 +325,17 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 
   // Opens the screen of the game at the level `levelId` (#530, #531). With a saved game of it, it
-  // asks the question. A saved game that cannot be read asks to try again (SAV-15). Else it
-  // starts a new game, as `onStart()` does with `levelId`.
+  // asks the question. A saved game that cannot be read asks to try again (SAV-15). Else a new game
+  // has started: `OpenGame` starts it. A game with no saved game has `OpenGame` over `noSavedGame()`,
+  // which finds none and starts the new game.
   async onOpen(levelId?: LevelId): Promise<void> {
     this.openedLevel = levelId;
-    const found = await this.savedGame?.findSavedGame.execute(requestOf(levelId));
-    this.searchFailed = found !== undefined && isUnread(found);
-    if (this.searchFailed) this.askAfterAFailedRead();
-    else if (found?.ok && found.value.saved) this.askToContinue();
-    else await this.onStart(levelId);
+    const opened = await this.savedGame.openGame.execute(requestOf(levelId));
+    this.searchFailed = isUnread(opened);
+    if (this.searchFailed) return this.askAfterAFailedRead();
+    if (!opened.ok) return this.begin(opened);
+    if (opened.value.saved) return this.askToContinue();
+    await this.begin(Result.success(opened.value.started));
   }
 
   // The player answers the question with «continue», or with «try again» after a failed read.
@@ -331,14 +343,11 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // gives a new game (SAV-11), and one that cannot be read asks to try again (SAV-15).
   // With no open question, it does nothing.
   async onContinue(): Promise<void> {
-    if (this.savedGame === undefined || !this.closeQuestion()) return;
+    if (!this.closeQuestion()) return;
     if (this.searchFailed) return this.onOpen(this.openedLevel);
-    const result = await this.savedGame.continueSavedGame.execute({});
+    const result = await this.savedGame.continueOrStartGame.execute(requestOf(this.openedLevel));
     if (isUnread(result)) return this.askAfterAFailedRead();
-    if (!result.ok) return this.onStart(this.openedLevel);
-    await this.readRecord();
-    this.playing = true;
-    await this.present(result);
+    await this.begin(result);
   }
 
   // The player answers the question with «new game». With no open question, it does nothing.
@@ -350,22 +359,25 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // game of this screen again, and then it runs the pending sync of that write.
   async onKeep(): Promise<void> {
     if (!this.playing) return;
-    const kept = await this.savedGame?.keepSavedGame.execute({});
-    if (kept?.ok) await this.sync(kept.value.sync);
+    const kept = await this.savedGame.keepSavedGame.execute({});
+    if (kept.ok) await this.sync(kept.value.sync);
   }
 
   // Opens a new game through `StartGame`. `levelId` names the level that the player chose,
   // and a game with no levels starts with no level id (issue #172).
   // The presenter passes the id on and never reads it.
   async onStart(levelId?: LevelId): Promise<void> {
-    const result = await this.startGame.execute(requestOf(levelId));
+    await this.begin(await this.startGame.execute(requestOf(levelId)));
+  }
+
+  // Shows the game that started or continued, and then runs the pending sync of the left score that
+  // its start saved (#529). A failure shows its text and starts no game of this screen.
+  private async begin(result: Result<MoveResult<TCell, TCoord, TView>>): Promise<void> {
     if (result.ok) await this.readRecord();
     await this.present(result);
     if (!result.ok) return;
     this.playing = true;
-    // The call comes right after the view, so it takes its turn before any move of the player.
-    const ended = await this.savedGame?.endSavedGame.execute({});
-    if (ended?.ok) await this.sync(ended.value.sync);
+    await this.sync(result.value.sync);
   }
 
   // Plays the move of `intent` through `ApplyMove`. The move mapper builds the domain move (#405).
@@ -379,17 +391,17 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     if (result.ok) await this.readRecord();
     await this.present(result, action);
     if (!result.ok) return;
-    if (!result.value.outcome.equals(Outcome.playing)) await this.ended?.onFinish(result.value);
+    if (!result.value.outcome.equals(Outcome.playing)) await this.ended.onFinish(result.value);
     await this.sync(result.value.sync);
   }
 
   // Which of the moves of `intents` the game would accept first now, through `PreviewMove` (#291,
   // #715): the position of that intent, or `undefined` in `accepted` for none. It plays nothing and
-  // shows no new view model. It answers `undefined` when it cannot tell: with no `previewMove`,
-  // before the screen shows a game of its own, while the pause sign is open, and after a failure of
-  // the use case, which the log keeps.
+  // shows no new view model. It answers `undefined` when it cannot tell: before the screen shows a
+  // game of its own, while the pause sign is open, and after a failure of the use case, which the
+  // log keeps.
   async onPreview(intents: readonly TIntent[]): Promise<MovePreview | undefined> {
-    if (this.previewMove === undefined || !this.canAct()) return undefined;
+    if (!this.canAct()) return undefined;
     const result = await this.previewMove.execute({
       moves: intents.map((intent) => this.moves.toMove(intent)),
     });
@@ -411,10 +423,9 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 
   // Pauses the game through `PauseGame` and opens the pause sign (#295). It does nothing with no
-  // game of this screen in play, with the sign already open, or with no pause use cases.
+  // game of this screen in play, or with the sign already open.
   async onPause(): Promise<void> {
-    if (this.pauseUseCases === undefined || this.model.pause === undefined) return;
-    if (!this.canAct()) return;
+    if (this.model.pause === undefined || !this.canAct()) return;
     const result = await this.pauseUseCases.pauseGame.execute({});
     this.model = result.ok
       ? {
@@ -432,7 +443,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // «Continue» on the pause sign: `ResumeGame`, then the sign closes. With no open sign, it does
   // nothing.
   async onResume(): Promise<void> {
-    if (this.pauseUseCases === undefined || this.model.pauseSign === undefined) return;
+    if (this.model.pauseSign === undefined) return;
     const result = await this.pauseUseCases.resumeGame.execute({});
     if (result.ok) {
       const { pauseSign: _closed, ...model } = this.model;
@@ -454,10 +465,10 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   // shows it as the time of the view model. The root reads the level clock, so a pause and the
   // end keep the time still (TIM-04) and the presenter computes no time. It asks nothing for a
   // game with no time, before the screen shows a game of its own, while the pause sign is open,
-  // or with no `playTime`. A failed read keeps the time and shows no text: the log keeps it. A time
+  // A failed read keeps the time and shows no text: the log keeps it. A time
   // with the same text shows no new view model.
   async onTick(): Promise<void> {
-    if (this.playTime === undefined || this.model.time === undefined || !this.canAct()) return;
+    if (this.model.time === undefined || !this.canAct()) return;
     const result = await this.playTime.execute({});
     if (!result.ok || result.value === undefined || this.model.time === undefined) return;
     const value = clockText(result.value);
@@ -468,13 +479,12 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
 
   // Reads the high score of the game through `LoadProgress` (#678): after the game starts or goes
   // on, and after each accepted move, undo and redo, which keep the pending score (SAV-05). A failed
-  // read keeps the last record. A presenter with no source reads nothing. It runs only after the
+  // read keeps the last record. A game with no best score has `NO_BEST_SCORE`, which always fails, so the
+  // score sign shows none. It runs only after the
   // use case of the screen has answered, so it never comes between the player and the read of the
   // saved game (SAV-15).
   private async readRecord(): Promise<void> {
-    const source = this.bestScore;
-    if (source === undefined) return;
-    const result = await source.loadProgress.execute({ gameId: source.gameId });
+    const result = await this.bestScore.execute();
     if (result.ok) this.record = result.value?.highScore ?? Score.of(0);
   }
 
@@ -573,10 +583,10 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 
   // Takes the request to sign in away when a player is signed in again (#619). The player pressed
-  // its button, signed in on the account screen and came back to this screen. A presenter with no
-  // account use case, or a session that cannot be read, keeps the request.
+  // its button, signed in on the account screen and came back to this screen. A presenter with
+  // `NO_ACCOUNT`, or a session that cannot be read, keeps the request.
   private async forgetSignInOfASignedInPlayer(): Promise<void> {
-    if (this.model.signIn === undefined || this.account === undefined) return;
+    if (this.model.signIn === undefined) return;
     const kept = await this.account.execute();
     if (!kept.ok || kept.value === undefined) return;
     const { signIn: _signedIn, ...model } = this.model;
@@ -584,7 +594,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 
   // Takes the next animation turn and gives the animation of `result` in it (#293). Only the answer
-  // of `ApplyMove` carries events, and a game with no `animationOf()` has no step. A rejected move
+  // of `ApplyMove` carries events, and a game with no `animationOf()` has no step (`withDefaultAnswers()`). A rejected move
   // shakes the board.
   private nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>): BoardAnimation<TCoord> {
     this.animationTurn += 1;
@@ -592,7 +602,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     if (!result.ok) {
       if (result.error.code === FailureCode.moveRejected) steps = [{ kind: 'shake' }];
     } else if (result.value.events !== undefined) {
-      steps = this.mapper.animationOf?.(result.value.events) ?? [];
+      steps = this.mapper.animationOf(result.value.events);
     }
     return { turn: this.animationTurn, steps };
   }
@@ -642,9 +652,10 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     response: MoveResult<TCell, TCoord, TView>,
   ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'message' | 'shake'> {
     const { events } = response;
-    const key = events === undefined ? undefined : this.mapper.messageOf?.(events);
+    if (events === undefined) return {};
+    const key = this.mapper.messageOf(events);
     if (key === undefined) return {};
-    const shakes = events !== undefined && this.mapper.shakesScreen?.(events) === true;
+    const shakes = this.mapper.shakesScreen(events);
     return { message: this.texts[key], ...(shakes ? { shake: true } : {}) };
   }
 
@@ -675,11 +686,11 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     };
   }
 
-  // The pause button while the game is in play, on a presenter with the pause use cases (#295).
+  // The pause button while the game is in play (#295).
   private pauseOf(
     response: MoveResult<TCell, TCoord, TView>,
   ): Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'pause'> {
-    if (this.pauseUseCases === undefined || !response.outcome.equals(Outcome.playing)) return {};
+    if (!response.outcome.equals(Outcome.playing)) return {};
     return { pause: { label: this.texts['play.pause'] } };
   }
 
@@ -706,11 +717,12 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 }
 
-// Whether the saved game stays unknown after `result`. Only `load-failed` says that the record
-// was read and cannot be continued (SAV-11). After any other failure the record can be good, so
-// no step replaces it without the player (SAV-15).
+// Whether the saved game stays unknown after `result`: the owner or the record cannot be read
+// (`read-failed`). The record can be good, so no step replaces it without the player (SAV-15). A
+// record that was read and cannot be continued (SAV-11) is no failure of the answer: the use case
+// has started a new game.
 function isUnread(result: Result<unknown>): boolean {
-  return !result.ok && result.error.code !== FailureCode.loadFailed;
+  return !result.ok && result.error.code === FailureCode.readFailed;
 }
 
 // The request that names the level `levelId`, or no level.

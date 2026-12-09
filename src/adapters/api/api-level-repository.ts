@@ -35,7 +35,7 @@ interface ReadAnswer {
 // `GET /v1/levels` through the transport interface `LevelsApi`.
 // No use case waits for the network (D27, option B of the decision of 2026-11-27 on #48):
 // - The adapter keeps the last good answer in memory. Nothing goes to the device.
-// - `list()`, `levelOf()` and `unavailable()` answer from that answer at once. Before the first
+// - `list()` and `unavailable()` answer from that answer at once. Before the first
 //   good answer, the adapter holds no backend level.
 // - Each call also starts one refresh when none is in flight, so a new backend level appears on
 //   the next call. One request serves every call that comes while it is in flight.
@@ -81,12 +81,6 @@ export class ApiLevelRepository implements LevelRepository {
     return this.answer.levels
       .filter((level) => level.gameId === game)
       .map((level) => level.definition);
-  }
-
-  // The level of the game whose level id is `levelId`, or `undefined` when the backend has none.
-  async levelOf(gameId: GameId, levelId: LevelId): Promise<LevelDefinition | undefined> {
-    const levels = await this.list(gameId);
-    return levels.find((level) => level.levelId().equals(levelId));
   }
 
   async unavailable(gameId: GameId): Promise<LevelId[]> {

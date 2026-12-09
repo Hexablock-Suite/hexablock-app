@@ -1,11 +1,18 @@
 /** @jest-environment node */
+import { NO_ACCOUNT, NO_BEST_SCORE, noSavedGame } from '../../src/adapters/absent-collaborators';
 import { GamePresenter } from '../../src/adapters/game-presenter';
 import { textCatalog } from '../../src/adapters/texts/text-catalog';
 import type { MoveResult } from '../../src/application/game/move-result';
 import { Result } from '../../src/application/result';
+import type { StartGameRequest } from '../../src/application/game/start-game';
 import type { UseCase } from '../../src/application/use-case';
 import { Outcome } from '../../src/domain/engine/events/outcome';
 import { Score } from '../../src/domain/shared/score';
+import {
+  pauseStandIn,
+  playTimeStandIn,
+  previewStandIn,
+} from '../support/doubles/presenter-stand-ins';
 
 // Issue #180: the end of a game reaches `ResultPresenter`. `GamePresenter` gives the response
 // of the move that ends the game to its end listener, and it gives no other response.
@@ -41,8 +48,9 @@ function answer(outcome: Outcome, score: number): Answer {
 // A presenter whose `ApplyMove` answers `moves`, with an end listener that keeps each response.
 function presenterWith(moves: Answer[]) {
   const ended: MoveResult<unknown, unknown>[] = [];
+  const start = scripted<StartGameRequest>([answer(Outcome.playing, 0)]);
   const presenter = new GamePresenter(
-    scripted([answer(Outcome.playing, 0)]),
+    start,
     scripted(moves),
     scripted([]),
     scripted([]),
@@ -50,6 +58,12 @@ function presenterWith(moves: Answer[]) {
     { toMove: (intent: string) => intent },
     textCatalog.es,
     { onFinish: async (response) => void ended.push(response) },
+    noSavedGame(start),
+    pauseStandIn,
+    NO_BEST_SCORE,
+    playTimeStandIn,
+    previewStandIn,
+    NO_ACCOUNT,
   );
   return { presenter, ended };
 }

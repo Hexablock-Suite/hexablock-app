@@ -22,7 +22,7 @@ import { ProgressMother } from '../../mothers/progress-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { TestingApi } from '../testing-api';
 import { accountUseCasesOver, type AccountAction } from '../wiring/account-wiring';
-import { saveProgressOver, wrappedSyncProgressOver } from '../wiring/progress-wiring';
+import { adoptionOver, saveProgressOver, wrappedSyncProgressOver } from '../wiring/progress-wiring';
 
 // The games that the root of these cases registers.
 const GAMES = [GameIdMother.lines(), GameIdMother.merge()];
@@ -43,7 +43,7 @@ export class SignInSyncTestingApi extends TestingApi<unknown> {
   private readonly useCases = accountUseCasesOver(
     this.accounts,
     this.sessions,
-    { anonymous: this.progress, gameIds: GAMES },
+    adoptionOver(this.progress, GAMES),
     {
       syncProgress: wrappedSyncProgressOver({
         sessions: this.sessions,
