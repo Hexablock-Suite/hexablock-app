@@ -846,8 +846,8 @@ layer_3: "Layer 3: Interface adapters" {
   "MergeMoveCodec": {
     shape: class
     "+version": "3"
-    "-ways": "readonly SlideWay[]"
-    "+constructor(ways: readonly SlideWay[])": ""
+    "-ways": "readonly MergeCodecWay[]"
+    "+constructor(ways: readonly MergeCodecWay[])": ""
     "+toData(move: Slide<GridAxis>)": "unknown"
     "+toMove(data: unknown)": "Slide<GridAxis>"
   }
