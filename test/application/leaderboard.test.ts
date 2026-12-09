@@ -6,6 +6,7 @@ import {
   LeaderboardTestingApi,
   type Board,
 } from '../support/testing-api/leaderboard/leaderboard-testing-api';
+import { LeaderboardRootTestingApi } from '../support/testing-api/leaderboard/leaderboard-root-testing-api';
 
 // Issue #47 (APP-FR-14): `GetGlobalLeaderboard` and `GetLevelLeaderboard` read one board of
 // hexablock-api through the `LeaderboardGateway` port with the session of the player. Each board
@@ -113,4 +114,21 @@ describe('GetGlobalLeaderboard and GetLevelLeaderboard', () => {
       api.thenItFailsWith(FailureCode.leaderboardFailed).thenNoBackendIsCalled();
     },
   );
+});
+
+// LOG-01 (APP-NFR-11, #344): each call leaves exactly one log entry, also a call that the session
+// check rejects. The root decorates each leaderboard with `LoggingAspect` outside `SessionAspect`
+// (decision 69), so the one entry of the rejected call reaches the log, and the screen shows the
+// sign-in answer of the rejection while no board reaches the backend.
+describe('The log of a call that the session check rejects', () => {
+  it('should_log_one_failure_entry_of_the_rejected_call_when_an_unsigned_player_opens_the_global_board', async () => {
+    const api = await new LeaderboardRootTestingApi()
+      .givenAnUnsignedDevice()
+      .whenTheGlobalBoardOpens();
+
+    api
+      .thenTheBoardAsksThePlayerToSignIn()
+      .thenNoBoardWasAsked()
+      .thenTheLogHoldsOnlyThe('GetGlobalLeaderboard', 'failure', 'sign-in-required');
+  });
 });

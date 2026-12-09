@@ -111,6 +111,11 @@ export class DeferredLevelsApi implements LevelsApi {
     return this.count;
   }
 
+  // The number of requests that no caller has settled yet.
+  pendingCount(): number {
+    return this.pending.length;
+  }
+
   private oldest() {
     const request = this.pending.shift();
     if (request === undefined) throw new Error('No request of the levels is pending.');

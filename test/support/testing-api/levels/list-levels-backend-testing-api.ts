@@ -10,9 +10,14 @@ import { LocalProgressRepository } from '../../../../src/adapters/local-progress
 import type { LevelList } from '../../../../src/application/levels/level-summary';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
+import { GameProgress } from '../../../../src/domain/progress/game-progress';
 import { LevelId } from '../../../../src/domain/progress/level-id';
+import { ProgressRecord } from '../../../../src/domain/progress/progress-model';
+import { Score } from '../../../../src/domain/shared/score';
+import { Stars } from '../../../../src/domain/progress/stars';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
+import { saveIn } from '../../adapters/saved-progress';
 import {
   AnsweringLevelsApi,
   DeferredLevelsApi,
@@ -31,6 +36,7 @@ import { levelGameOver } from '../wiring/game-wiring';
 import { listLevelsOver } from '../wiring/progress-wiring';
 import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
 import { fitLevels } from '../game/level-variants';
+import { rowOf, type Row } from './level-rows';
 
 // The text of the id of each listed level, in the order of the list.
 const idsOf = (list: LevelList) => list.levels.map(({ levelId }) => delivered(levelId));
@@ -50,7 +56,15 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   private deferred: DeferredLevelsApi | undefined;
   private started: ListedAndStarted | undefined;
   private refusal: string[] | undefined;
+  private startRefusal: string | undefined;
+  private hexFitIds: string[] = [];
   private readonly logger = new RecordingLogger();
+
+  // A subclass reads stored data after a `when...` call. This one reads the full bundled catalog
+  // of Hexa Fit on the hexagon, which no call of this file changes.
+  protected override async observe(): Promise<void> {
+    this.hexFitIds = await bundledHexFitIds();
+  }
 
   // The bundled files `fit-01` of the version `bundledVersion`, `fit-02` and `fit-03`, joined with
   // a backend that has answered a copy of `fit-01` of the version `backendVersion`. The copy holds
@@ -108,6 +122,25 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     });
   }
 
+  // The full bundled catalog joined with a backend whose first request no caller has answered
+  // yet (LVL-13). As `levelRepositoryOf()` of the composition root does, the repository starts
+  // its first refresh when it is built, and no use case waits for it.
+  givenTheBundledCatalogWhoseBackendAnswerStaysPending(): this {
+    const api = new DeferredLevelsApi();
+    this.deferred = api;
+    return this.arrange(() => {
+      const backend = new ApiLevelRepository(api, this.logger);
+      void backend.refresh();
+      this.levels = new CombinedLevelRepository(new BundledLevelRepository(), backend);
+    });
+  }
+
+  // Answers the request that a case of this file leaves pending, so no request hangs after it.
+  async settleThePendingAnswer(): Promise<void> {
+    this.pendingApi().answer(levelsAnswer([]));
+    await flushPromises();
+  }
+
   // Answers the pending refresh with the body `body`.
   givenTheNextRefreshAnswers(body: unknown): this {
     return this.arrange(async () => {
@@ -131,6 +164,57 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
         figure: TopologyId.hex,
       }),
     );
+  }
+
+  // Lists the levels of Hexa Fit on the hexagon, and refuses a call that does not end while the
+  // answer of the backend stays pending (LVL-13, D27): every local step of the promise queue
+  // runs first, so the real calls end before the guard fires, and a call that waits for the
+  // transport fails with the error of the guard, never with a timeout of Jest.
+  whenTheLevelsAreListedWhileTheBackendKeepsItsAnswer(): Promise<this> {
+    return this.act(() =>
+      this.beforeTheBackendAnswers(() =>
+        listLevelsOver(this.levels, this.progress).execute({
+          gameId: GameIdMother.fit(),
+          figure: TopologyId.hex,
+        }),
+      ),
+    );
+  }
+
+  // Asks to start the level `levelId` of Hexa Fit on the hexagon, whatever the answer, without
+  // listing again. The call must end while the answer of the backend stays pending (LVL-13).
+  async whenAStartOfTheLevelIsAsked(levelId: string): Promise<this> {
+    await this.arranged();
+    const variant = fitLevels(new HexGeometry(), new ManualClock());
+    const { startGame } = levelGameOver({
+      gameId: GameIdMother.fit(),
+      registered: variant.factoryOf(levelDefinitionOf(fit01)),
+      levels: this.levels,
+      levelVariant: variant,
+      progress: this.progress,
+    });
+    const answer = await this.beforeTheBackendAnswers(() =>
+      startGame.execute({ levelId: LevelId.of(levelId) }),
+    );
+    this.startRefusal = answer.ok ? undefined : answer.error.code;
+    return this;
+  }
+
+  // The player wins the level `levelId`: the local progress keeps a result of it, as a won play
+  // does (S3-12). The next list of levels marks it completed and opens the level after it.
+  whenAWonResultOfTheLevelIsSaved(levelId: string): this {
+    return this.arrange(async () => {
+      const won = GameProgress.start(GameIdMother.fit());
+      won.recordLevel(
+        ProgressRecord.of({
+          gameId: GameIdMother.fit(),
+          score: Score.of(0),
+          levelId: LevelId.of(levelId),
+          stars: Stars.of(1),
+        }),
+      );
+      await saveIn(this.progress, won);
+    });
   }
 
   // Lists the levels and then starts `fit-01`. Both must succeed.
@@ -168,6 +252,42 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
 
   thenTheStartFailsWith(code: string, message: string): this {
     expect(this.refusal).toEqual([code, message]);
+    return this;
+  }
+
+  // The last start succeeded, whatever level it asked for.
+  thenTheLevelStarts(): this {
+    expect(this.startRefusal).toBeUndefined();
+    return this;
+  }
+
+  // The last start failed with the code `code`.
+  thenTheStartIsRefusedWith(code: string): this {
+    expect(this.startRefusal).toBe(code);
+    return this;
+  }
+
+  // The rows of the last list are `first` and then every later bundled level of the hexagon,
+  // locked, as the id of each one says.
+  thenTheRowsBeforeTheLockedLaterLevelsAre(...first: Row[]): this {
+    expect(valueOf(this.result()).levels.map(rowOf)).toEqual([
+      ...first,
+      ...this.hexFitIds.slice(first.length).map((level) => ({ level, status: 'locked' })),
+    ]);
+    return this;
+  }
+
+  // The rows of the last list, each one as a reader of the answer reads a summary.
+  thenTheRowsOfTheLastListAre(...rows: Row[]): this {
+    expect(valueOf(this.result()).levels.map(rowOf)).toEqual(rows);
+    return this;
+  }
+
+  // The backend has one request, and no caller has answered it: every call of the use cases
+  // ended before the answer arrived (LVL-13).
+  thenTheAnswerOfTheBackendIsStillPending(): this {
+    const api = this.pendingApi();
+    expect([api.calls(), api.pendingCount()]).toEqual([1, 1]);
     return this;
   }
 
@@ -215,4 +335,26 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     if (this.deferred === undefined) throw new RangeError('No deferred backend was given.');
     return this.deferred;
   }
+
+  // Runs `call` and refuses it when it does not end while the request of the backend is still
+  // unanswered (LVL-13, D27): `flushPromises()` lets every local step of the promise queue run
+  // first, so the real calls end before the guard fires, and a call that waits for the transport
+  // fails with the error of the guard, never with a timeout of Jest. The guard that loses the
+  // race rejects into the settled race, so it leaves no promise unhandled.
+  private beforeTheBackendAnswers<T>(call: () => Promise<T>): Promise<T> {
+    const guard = flushPromises().then(() => {
+      throw new RangeError('The call of the use cases waited for the answer of the backend.');
+    });
+    return Promise.race([call(), guard]);
+  }
+}
+
+// The text of the id of each bundled level of Hexa Fit on the hexagon, in the order of the
+// bundled repository (#354). The case of the pending backend reads it for the rows after the
+// ones it asserts and for the levels that it starts.
+export async function bundledHexFitIds(): Promise<string[]> {
+  const levels = await new BundledLevelRepository().list(GameIdMother.fit());
+  return levels
+    .filter((level) => level.isPlayedOn(TopologyId.hex))
+    .map((level) => delivered(level.levelId()));
 }
