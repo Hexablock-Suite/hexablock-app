@@ -22,6 +22,9 @@ import { startsOf, WAVE_GAP_MS } from './move-timing';
 // that floats up from the spaces that scored. Layer 3 gives the steps of the move and its points,
 // which come from the events and the answer of the move, so this file compares no boards and
 // computes no score. With reduced motion on, it draws nothing: the score shows at once.
+// Source: AI (Claude Code) wrote the flight of the pieces, the choice of the spaces that scored and
+// the «+N», after the Effects of the team prototype (`burst()`, `FX_COLORS`). The record names no
+// other outside source (AI_USAGE.md, row of 2026-12-06, #294).
 
 // The pieces of one cleared space (`burst(host, x, y, color, 7)` of the prototype).
 const BITS_PER_SPACE = 7;

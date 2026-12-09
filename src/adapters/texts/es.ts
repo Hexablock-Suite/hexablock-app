@@ -210,6 +210,8 @@ export const es = {
   'account.error.session-not-kept':
     'Tu cuenta funciona, pero este dispositivo no pudo guardar la sesión. Inicia sesión otra vez.',
   'account.error': 'No se pudo completar. Inténtalo otra vez.',
+  'account.web-none':
+    'La versión web no tiene cuentas, porque el navegador no tiene almacenamiento seguro para la sesión.',
   'leaderboard.open': 'Clasificación',
   'leaderboard.title': 'Clasificación global',
   'leaderboard.level': 'Clasificación del nivel',

@@ -16,8 +16,9 @@ export interface SignInSync {
 // keeps, and the pending sync of every game (SYN-08). The presenter shows the signed-in player
 // first and runs the sync after it. The sync stops at a refused token. Any other failed sync keeps
 // the player signed in.
-// `failedDeliveries` exists only when a merge of the anonymous progress failed after the session
-// was kept (#473, ACC-04). It holds one `save-failed` error for each failed merge, and
+// `failedDeliveries` exists only when a merge of the anonymous progress, or a move of an anonymous
+// saved game (#532), failed after the session was kept (#473, ACC-04). It holds one `save-failed`
+// error for each failed merge or move, and
 // `LoggingAspect` writes them. The next sync merges again.
 export interface SignedIn {
   readonly session: Session;

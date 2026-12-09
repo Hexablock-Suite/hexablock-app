@@ -1,4 +1,6 @@
 import { LocalAchievementCounterRepository } from '../../../../src/adapters/local-achievement-counter-repository';
+import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
+import { ProgressOwner } from '../../../../src/application/ports/progress-owner';
 import type { CountMoveEvent } from '../../../../src/application/achievements/count-move-event';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import { KeyValueStoreDouble } from '../../doubles/key-value-store-double';
@@ -17,7 +19,10 @@ type Request = Parameters<CountMoveEvent['execute']>[0];
 export class CountMoveEventTestingApi extends TestingApi<void> {
   private readonly store = new KeyValueStoreDouble();
   private readonly counters = new LocalAchievementCounterRepository(this.store);
-  private readonly countMoveEvent = countMoveEventOver(this.counters);
+  private readonly countMoveEvent = countMoveEventOver(
+    this.counters,
+    new LocalProgressRepository(this.store),
+  );
   private counted: ReturnType<typeof countsOf> | undefined;
 
   givenTheStoredCounters(gameId: GameId, text: string): this {
@@ -30,7 +35,7 @@ export class CountMoveEventTestingApi extends TestingApi<void> {
 
   async whenTheCountersAreReadBack(gameId: GameId): Promise<this> {
     await this.arranged();
-    this.counted = countsOf(await this.counters.load(gameId));
+    this.counted = countsOf(await this.counters.load(ProgressOwner.anonymous, gameId));
     return this;
   }
 

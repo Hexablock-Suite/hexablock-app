@@ -29,6 +29,9 @@ import { duration, palette, pieceColors } from './theme';
 // level tile to its game, as the prototype does. A second press while the curtain runs does not
 // navigate again. With reduced motion on, the curtain is a cut: the route changes at once.
 // It is a part of the screens with no rule: it only times a navigation that the route asks for.
+// Source: AI (Claude Code) wrote the grid of tiles and the diagonal wave after the Transition of
+// the team prototype. The record names no other outside source (AI_USAGE.md, row of 2026-12-06,
+// #295).
 
 // The circumradius of one tile and the step of the grid, as in the prototype.
 const RADIUS = 30;
