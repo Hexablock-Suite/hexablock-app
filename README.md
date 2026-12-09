@@ -831,11 +831,11 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; t
 
 `jest.config.js` splits the tests into three Jest projects by folder ([#493](https://github.com/Hexablock-Suite/hexablock-app/issues/493)). Each `test:*` script selects one project, and `pnpm test` runs all of them.
 
-| Project    | Folders                                                                                             | Files | Tests | Script               |
-| ---------- | --------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/` | 108   | 1088  | `pnpm test:behavior` |
-| `gates`    | `test/gates/`, `test/docs/`                                                                         | 11    | 108   | `pnpm test:gates`    |
-| `contract` | `test/contract/` (plain Node, selected by name in the CI job `contract`)                            | 1     | 16    | none                 |
+| Project    | Folders                                                                                                                                                                           | Files | Tests | Script               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/`                                                                               | 108   | 1088  | `pnpm test:behavior` |
+| `gates`    | `test/gates/`, `test/docs/`                                                                                                                                                       | 11    | 108   | `pnpm test:gates`    |
+| `contract` | `test/contract/` (plain Node, no script of its own; it runs with the other projects inside `pnpm test`, and the CI job `contract` runs the delivery checks below, not Jest tests) | 1     | 16    | none                 |
 
 The counts of 2026-12-03 were from the tree of #582 with #583: 87 files and 817 tests of `behavior`, 9 files and 91 tests of `gates`, and 2 files and 17 tests of `contract`. The tree of `main` moved since then, and #528 deleted the live sync test of `contract`. Re-measured on 2026-12-09 on the tree of #528: each `test:*` script prints the count of its project, and `pnpm test` prints 1212 tests, none skipped (the deleted test was the one that skipped without a real backend). The two app projects hold 119 files and 1196 tests. #580 deleted the gate and document tests that no rule level asks for, #496 deleted the domain and application tests of inner parts, #581 deleted the adapter, driver and presenter tests that no rule level asks for, #582 deleted every interface test, and #583 deleted the retained tests of the rules that moved to a use case. Update the table when a change adds or deletes tests.
 
