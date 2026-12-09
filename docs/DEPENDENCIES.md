@@ -36,7 +36,7 @@ Add Expo and React Native packages with `npx expo install` (rule R-expo-install)
 
 ## devDependencies
 
-- `@commitlint/cli` — the `commitlint` of the commit-message hook `.vite-hooks/commit-msg` (rule R-conventional-commits).
+- `@commitlint/cli` — the `commitlint` of the commit-message hook `.vite-hooks/commit-msg` (rule R-conventional-commits); since #514 the verify job of CI runs it over the whole range of a pull request.
 - `@commitlint/config-conventional` — the Conventional Commits preset that `commitlint.config.cjs` extends.
 - `@pact-foundation/pact` — both sides of the contract: `PactV4` in `test/contract/` writes the pact of `pacts/`, and the `Verifier` of `scripts/contract/verify-provider.mjs` runs `pnpm contract:verify` in the CI job contract (rule R-api-contract).
 - `@types/jest` — the types of the Jest globals: the `types` entry `jest` of `tsconfig.json` loads them, so `pnpm typecheck` checks the tests.
