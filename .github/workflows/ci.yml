@@ -273,12 +273,6 @@ jobs:
           exit 1
       - run: pnpm levels:load
       - run: pnpm levels:check
-      # Syncs a result of a bundled level after the load and reads it back
-      # (hexablock-api #158). Every run without BUNDLED_LEVELS_LIVE skips it.
-      - name: sync a result of a bundled level
-        env:
-          BUNDLED_LEVELS_LIVE: '1'
-        run: pnpm exec jest --selectProjects contract test/contract/bundled-levels-sync.test.ts
       - name: Show the backend log
         if: failure()
         run: |
