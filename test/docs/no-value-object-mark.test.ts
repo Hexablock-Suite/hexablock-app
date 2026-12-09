@@ -32,8 +32,129 @@ function filesWithTheMark(): string[] {
     .filter((file) => /value object/i.test(readFileSync(path.join(repoRoot, file), 'utf8')));
 }
 
+// A line of docs/ may write the words only when it records the removal of the mark.
+// Each entry names the file, a fragment of the line and the reason to keep it.
+type KeptLine = { file: string; fragment: string; reason: string };
+
+const keptLines: KeptLine[] = [
+  {
+    file: 'docs/REQUIREMENTS.md',
+    fragment: '- **C8:** The app uses no tactical word of Domain-Driven Design',
+    reason: 'C8 records the question, the report of the professor and the removal of the mark.',
+  },
+  {
+    file: 'docs/REQUIREMENTS.md',
+    fragment: 'no box carries the mark «value object» (decision of the team of 2026-12-08)',
+    reason: 'The answer of C8 records the removal of the mark.',
+  },
+  {
+    file: 'docs/REQUIREMENTS.md',
+    fragment: 'This does not depend on the mark «value object»',
+    reason: 'The answer of C8 records that the removal of the mark changes no gate.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'Since 2026-12-08 no box of the views carries `«value object»` (decision 73).',
+    reason: 'The paragraph of the kinds of box records the removal of the mark.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'On 2026-12-08 the team removed `«value object»` too',
+    reason: 'The paragraph of the stereotypes records the removal of the mark.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'No new mark replaces `«value object»`',
+    reason: 'The paragraph of the stereotypes records that no mark replaces it.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'of the diagrams that the tool draws from them carries `«value object»`',
+    reason: 'The paragraph of the stereotypes records the new drawing of the views.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'and «value object» stays (option C of #497)',
+    reason: 'The history of decision 52 records the mark before its removal.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'Since 2026-12-08 «value object» stays no more',
+    reason: 'The history of decision 52 records the removal of the mark.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: '73. **The mark «value object» leaves the documents',
+    reason: 'The title of decision 73 names the removed mark.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'on hearing that the app has value objects, asked what the app needs them for',
+    reason: 'Decision 73 records the question of the professor as a member of the team reports it.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'also covers the mark «value object»: no box and no document of the app carries it',
+    reason: 'Decision 73 records the removal of the mark.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'describe each class without the words «value object»',
+    reason: 'Decision 73 records the new wording of the decisions above it.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'no box and no legend of a view carries `«value object»`',
+    reason: 'Decision 73 records the new drawing of the views.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'A box that carried only `«value object»` now has no stereotype line',
+    reason: 'Decision 73 records how a box without the mark looks.',
+  },
+  {
+    file: 'docs/architecture/classes.md',
+    fragment: 'the notes of the views no longer call a class a value object',
+    reason: 'Decision 73 records the new notes of the views.',
+  },
+];
+
+// Returns every line of a Markdown file of docs/ that writes the words, in any letter case.
+function linesWithTheWords(): { file: string; line: number; text: string }[] {
+  return textFiles('docs')
+    .filter((file) => file.endsWith('.md'))
+    .flatMap((file) =>
+      readFileSync(path.join(repoRoot, file), 'utf8')
+        .split('\n')
+        .map((text, index) => ({ file, line: index + 1, text }))
+        .filter(({ text }) => /value object/i.test(text)),
+    );
+}
+
+function isKept(file: string, text: string): boolean {
+  return keptLines.some((kept) => kept.file === file && text.includes(kept.fragment));
+}
+
 describe('class diagram marks', () => {
   it('should_list_no_file_when_no_view_or_generated_diagram_writes_value_object', () => {
     expect(filesWithTheMark()).toEqual([]);
+  });
+
+  it('should_list_no_line_when_every_document_line_with_value_object_is_kept', () => {
+    const outside = linesWithTheWords()
+      .filter(({ file, text }) => !isKept(file, text))
+      .map(({ file, line }) => `${file}:${line}`);
+    expect(outside).toEqual([]);
+  });
+
+  it('should_list_no_kept_line_when_each_one_still_matches_a_document_line', () => {
+    const found = linesWithTheWords();
+    const stale = keptLines
+      .filter(
+        (kept) =>
+          !found.some(({ file, text }) => file === kept.file && text.includes(kept.fragment)),
+      )
+      .map((kept) => `${kept.file}: ${kept.fragment}`);
+    expect(stale).toEqual([]);
   });
 });
