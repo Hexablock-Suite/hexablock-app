@@ -175,6 +175,10 @@ jobs:
         # sources with no build. pnpm api:check and the level steps keep the production start of
         # BACKEND_URL.
         run: |
+          if curl --silent --output /dev/null "$PROVIDER_URL/v1/health" 2>/dev/null; then
+            echo "the provider port already answers before the start" >&2
+            exit 1
+          fi
           PORT=23001 nohup node --env-file=.env.example scripts/contract/start-provider.js > "$RUNNER_TEMP/provider.log" 2>&1 &
           for _ in $(seq 1 30); do
             if curl --silent --fail "$PROVIDER_URL/v1/health"; then exit 0; fi
@@ -194,26 +198,50 @@ jobs:
         # /v1/auth/me, and starts the API again with that id. The account lives
         # only in the throwaway database of this job.
         run: |
+          set -o pipefail
           credentials='{"username":"level-loader","password":"contract-job-only"}'
-          curl --silent --fail -X POST -H 'Content-Type: application/json' -d "$credentials" "$BACKEND_URL/v1/auth/register"
-          token=$(curl --silent --fail -X POST -H 'Content-Type: application/json' -d "$credentials" "$BACKEND_URL/v1/auth/login" | jq -r .accessToken)
+          curl --silent --show-error --fail -o /dev/null -X POST -H 'Content-Type: application/json' -d "$credentials" "$BACKEND_URL/v1/auth/register" || { echo 'the sign-up of the level editor failed' >&2; exit 1; }
+          token=$(curl --silent --show-error --fail -X POST -H 'Content-Type: application/json' -d "$credentials" "$BACKEND_URL/v1/auth/login" | jq -r .accessToken) || { echo 'the login of the level editor gave no access token' >&2; exit 1; }
+          if [ -z "$token" ] || [ "$token" = 'null' ]; then
+            echo 'the login of the level editor gave no access token' >&2
+            exit 1
+          fi
           echo "::add-mask::$token"
-          user_id=$(curl --silent --fail -H "Authorization: Bearer $token" "$BACKEND_URL/v1/auth/me" | jq -r .userId)
+          user_id=$(curl --silent --show-error --fail -H "Authorization: Bearer $token" "$BACKEND_URL/v1/auth/me" | jq -r .userId) || { echo 'reading the level editor id from /v1/auth/me failed' >&2; exit 1; }
+          if [ -z "$user_id" ] || [ "$user_id" = 'null' ]; then
+            echo 'the backend gave no user id for the level editor at /v1/auth/me' >&2
+            exit 1
+          fi
           pid=$(cat "$RUNNER_TEMP/backend.pid")
-          kill "$pid"
+          kill "$pid" 2>/dev/null || true
           for _ in $(seq 1 30); do
-            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            kill -0 "$pid" 2>/dev/null || break
             sleep 1
           done
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "the previous backend process $pid did not stop in 30 s" >&2
+            exit 1
+          fi
+          if curl --silent --output /dev/null "$BACKEND_URL/v1/health" 2>/dev/null; then
+            echo "$BACKEND_URL still answers after the previous backend stopped" >&2
+            exit 1
+          fi
           LEVEL_EDITOR_IDS="$user_id" nohup node --env-file=.env.example dist/main.js >> "$RUNNER_TEMP/backend.log" 2>&1 &
+          new_pid=$!
+          echo "$new_pid" > "$RUNNER_TEMP/backend.pid"
           for _ in $(seq 1 30); do
             if curl --silent --fail "$BACKEND_URL/v1/health"; then
+              if ! kill -0 "$new_pid" 2>/dev/null; then
+                echo "the health check was answered, but the new backend process $new_pid is gone" >&2
+                exit 1
+              fi
               echo "LEVEL_EDITOR_TOKEN=$token" >> "$GITHUB_ENV"
               exit 0
             fi
             sleep 1
           done
           cat "$RUNNER_TEMP/backend.log"
+          echo "the restarted backend at $BACKEND_URL did not answer /v1/health in 30 s" >&2
           exit 1
       - run: pnpm levels:load
       - run: pnpm levels:check

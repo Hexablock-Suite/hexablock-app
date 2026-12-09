@@ -1,15 +1,52 @@
 // Oxlint JS plugin with the HexaBlock domain rules.
 import { definePlugin, defineRule } from 'vite-plus/lint/plugins';
 
-function isMember(node, object, property) {
-  return (
-    node.type === 'MemberExpression' &&
-    !node.computed &&
-    node.object.type === 'Identifier' &&
-    node.object.name === object &&
-    node.property.type === 'Identifier' &&
-    node.property.name === property
-  );
+const BANNED_OBJECTS = ['Math', 'Date', 'performance', 'crypto'];
+
+// The banned member of each banned object, with the message of the rule for it.
+const BANNED_PROPERTIES = {
+  Math: { random: 'mathRandom' },
+  Date: { now: 'dateNow' },
+  performance: { now: 'performanceNow' },
+  crypto: { randomUUID: 'cryptoRandomUUID', getRandomValues: 'cryptoGetRandomValues' },
+};
+
+// Removes the wrappers, such as parentheses or an optional chain, that hide an expression.
+function unwrapExpression(node) {
+  while (
+    node !== null &&
+    node !== undefined &&
+    (node.type === 'ParenthesizedExpression' || node.type === 'ChainExpression')
+  ) {
+    node = node.expression;
+  }
+  return node;
+}
+
+// Tells the name of a key that the source fixes, as `random`, `['random']` or `{ ['random']: r }`.
+// Returns null for a key that the code builds at run time.
+function staticKeyName(key, computed) {
+  if (key === null || key === undefined) return null;
+  if (computed) {
+    return key.type === 'Literal' && typeof key.value === 'string' ? key.value : null;
+  }
+  return key.type === 'Identifier' ? key.name : null;
+}
+
+// Tells which banned object an expression names, or null: `Math` itself, or the same
+// object through `globalThis`, as `globalThis.Math` or `globalThis['Math']`.
+function resolveBannedObject(node) {
+  node = unwrapExpression(node);
+  if (node === null || node === undefined) return null;
+  if (node.type === 'Identifier' && BANNED_OBJECTS.includes(node.name)) return node.name;
+  if (node.type === 'MemberExpression') {
+    const object = unwrapExpression(node.object);
+    if (object !== null && object.type === 'Identifier' && object.name === 'globalThis') {
+      const property = staticKeyName(node.property, node.computed);
+      if (property !== null && BANNED_OBJECTS.includes(property)) return property;
+    }
+  }
+  return null;
 }
 
 // Domain and application code get time from an injected clock and randomness
@@ -34,33 +71,32 @@ const noAmbientNondeterminism = defineRule({
   create(context) {
     return {
       MemberExpression(node) {
-        if (isMember(node, 'Math', 'random')) {
-          context.report({ node, messageId: 'mathRandom' });
+        const object = resolveBannedObject(node.object);
+        if (object === null) return;
+        const messageId = BANNED_PROPERTIES[object][staticKeyName(node.property, node.computed)];
+        if (messageId !== undefined) {
+          context.report({ node, messageId });
         }
-        if (isMember(node, 'Date', 'now')) {
-          context.report({ node, messageId: 'dateNow' });
-        }
-        if (isMember(node, 'performance', 'now')) {
-          context.report({ node, messageId: 'performanceNow' });
-        }
-        if (isMember(node, 'crypto', 'randomUUID')) {
-          context.report({ node, messageId: 'cryptoRandomUUID' });
-        }
-        if (isMember(node, 'crypto', 'getRandomValues')) {
-          context.report({ node, messageId: 'cryptoGetRandomValues' });
+      },
+      VariableDeclarator(node) {
+        const object = resolveBannedObject(node.init);
+        if (object === null || node.id.type !== 'ObjectPattern') return;
+        for (const property of node.id.properties) {
+          if (property.type !== 'Property') continue;
+          const messageId =
+            BANNED_PROPERTIES[object][staticKeyName(property.key, property.computed)];
+          if (messageId !== undefined) {
+            context.report({ node: property, messageId });
+          }
         }
       },
       CallExpression(node) {
-        if (node.callee.type === 'Identifier' && node.callee.name === 'Date') {
+        if (resolveBannedObject(node.callee) === 'Date') {
           context.report({ node, messageId: 'dateCall' });
         }
       },
       NewExpression(node) {
-        if (
-          node.callee.type === 'Identifier' &&
-          node.callee.name === 'Date' &&
-          node.arguments.length === 0
-        ) {
+        if (resolveBannedObject(node.callee) === 'Date' && node.arguments.length === 0) {
           context.report({ node, messageId: 'newDate' });
         }
       },

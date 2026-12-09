@@ -35,6 +35,7 @@ import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { fakeFetch, requestsBesideLevels, useFakeFetch } from '../../fake-fetch';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelMother } from '../../mothers/level-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
@@ -102,6 +103,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   protected backendLevels: readonly unknown[] = [];
   private readonly backend = fakeFetch({
     '/v1/levels': () => ({ status: 200, body: { levels: this.backendLevels } }),
+    '/v1/auth/register': { status: 201, body: {} },
     '/v1/auth/login': { status: 200, body: { accessToken: 'token-of-ada' } },
     '/v1/auth/me': { status: 200, body: { userId: SessionMother.adaId() } },
     '/v1/progress': (request) =>
@@ -332,6 +334,18 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.act(() => this.endSavedGame().execute({}));
   }
 
+  // A new game starts through `StartNewGame`, which ends the saved game that it replaces.
+  // A new game of a level that the game does not hold: `StartGame` answers `level-not-found`.
+  whenANewGameOfAMissingLevelStarts(): Promise<this> {
+    return this.act(() =>
+      this.startNewGame().execute({ levelId: LevelMother.id('missing') }),
+    ) as Promise<this>;
+  }
+
+  whenANewGameStarts(): Promise<this> {
+    return this.act(async () => this.keep((await this.startNewGame().execute({})) as Answer));
+  }
+
   // The new game moves while the disk holds the progress write of the left game.
   async whenAMoveIsPlayedWhileTheLeftScoreIsSavedSlowly(): Promise<this> {
     await this.arranged();
@@ -533,6 +547,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.thenTheSavedPendingScoreIs(this.secondLastScore!);
   }
 
+  thenTheScoreShownIs(score: number): this {
+    expect(this.scoreShown()).toBe(score);
+    return this;
+  }
+
   thenTheCallsEndedInTheOrder(...names: string[]): this {
     expect(this.settledInOrder).toEqual(names);
     return this;
@@ -636,11 +655,15 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   // The high score of each sync request that the backend received, in the order of arrival.
   // A request with no high score gives `undefined`.
   thenTheSentHighScoresAre(...scores: (number | undefined)[]): this {
-    const sent = requestsBesideLevels(this.backend)
+    expect(this.sentHighScores()).toEqual(scores);
+    return this;
+  }
+
+  // The high score of each sync request that the backend received, in the order of arrival.
+  protected sentHighScores(): (number | undefined)[] {
+    return requestsBesideLevels(this.backend)
       .filter(({ url }) => url === '/v1/progress')
       .map(({ body }) => (JSON.parse(body) as { score?: number }).score);
-    expect(sent).toEqual(scores);
-    return this;
   }
 
   // --- Parts
@@ -668,6 +691,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   protected opened(): GameSession {
     if (this.screen === undefined) throw new RangeError('No game screen is open.');
     return this.screen;
+  }
+
+  protected startNewGame(): NonNullable<Game['startNewGame']> {
+    const { startNewGame } = this.game();
+    if (startNewGame === undefined) throw new RangeError('The game has no saved game.');
+    return startNewGame;
   }
 
   protected endSavedGame(): NonNullable<Game['endSavedGame']> {

@@ -6,8 +6,12 @@ import { Outcome } from '../events/outcome';
 // A phase keeps its name private. It names itself only in the error of a refusal.
 export interface GamePhase {
   canPlay(): boolean;
+  // The phase of a turn that begins now: the resolving phase, where no other move is accepted.
   // Throws a RangeError that names the phase when the phase accepts no move.
-  checkAcceptsMove(): void;
+  beginTurn(): GamePhase;
+  // The phase that the game takes back when a turn gives no move: a rejected move, or an error
+  // inside the turn. A phase with no turn to abandon stays as it is.
+  abandonTurn(): GamePhase;
   // Throws a RangeError that names the phase when the phase accepts no undo.
   checkAcceptsUndo(): void;
   // The phase that follows a resolved turn.
@@ -33,8 +37,11 @@ export class PlayingPhase implements GamePhase {
   canPlay(): boolean {
     return true;
   }
-  checkAcceptsMove(): void {
-    // The playing phase accepts every move.
+  beginTurn(): GamePhase {
+    return ResolvingPhase.instance;
+  }
+  abandonTurn(): GamePhase {
+    return this;
   }
   checkAcceptsUndo(): void {
     // The playing phase accepts every undo.
@@ -56,8 +63,11 @@ abstract class RefusingPhase implements GamePhase {
   canPlay(): boolean {
     return false;
   }
-  checkAcceptsMove(): void {
+  beginTurn(): GamePhase {
     throw new RangeError(`The game cannot accept a move in the ${this.name} phase.`);
+  }
+  abandonTurn(): GamePhase {
+    return this;
   }
   checkAcceptsUndo(): void {
     throw new RangeError(`The game cannot accept an undo in the ${this.name} phase.`);
@@ -75,6 +85,10 @@ export class ResolvingPhase extends RefusingPhase {
   }
   after(outcome: Outcome): GamePhase {
     return phaseOf(outcome);
+  }
+  // The turn ends with no move, so the game plays again.
+  abandonTurn(): GamePhase {
+    return PlayingPhase.instance;
   }
   pause(): GamePhase {
     return this;

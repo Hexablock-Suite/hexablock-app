@@ -16,11 +16,13 @@ const wonFit = (stars: number, ...levelIds: string[]) =>
   ProgressMother.won(FIT, stars, ...levelIds);
 
 describe('the progress that a signed-in user sees', () => {
-  // A device that signed in before #46 kept the progress of the user in the anonymous space.
+  // A device that signed in before #46 kept the progress of the user in the anonymous space. The app
+  // start adopts it (#565), and a read never does.
   it('should_show_the_anonymous_progress_when_a_signed_in_user_has_none_stored', async () => {
     const api = await new ProgressOwnerTestingApi()
       .givenAProgressSavedWithNoAccount(wonFit(3, 'fit-01'))
       .givenASignedInPlayer(SessionMother.ada())
+      .givenTheAppHasStarted()
       .whenTheDeviceShowsHexaFit();
 
     api.thenItShows({ loaded: true, listed: [3, undefined] });
@@ -32,6 +34,7 @@ describe('the progress that a signed-in user sees', () => {
       .givenTheSavedProgressOfTheUser(ADA_ID, wonFit(1, 'fit-01'))
       .givenAProgressSavedWithNoAccount(wonFit(3, 'fit-01', 'fit-02'))
       .givenASignedInPlayer(SessionMother.ada())
+      .givenTheAppHasStarted()
       .whenTheDeviceShowsHexaFit();
 
     api.thenItShows({ loaded: true, listed: [1, undefined] });

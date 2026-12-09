@@ -78,7 +78,8 @@
           turns, which ApplyMove takes with takeEvents() and delivers, and bounding its TState
           parameter by BoardState and Cloneable of TState in its template box. GameEngine owns its
           parts: the BoardState, the Board of the state and the timer of a timed game. The root
-          joins the state and the timer, an ITimed, with a filled diamond. BoardState declares no
+          joins the state with a filled diamond. The root receives the timer of a timed game, an
+          ITimed, from the factory and keeps it with a use named timer 0..1. BoardState declares no
           board member: each variant state keeps its Board, and the Hexa Lines view draws that use.
           The reference box of ITimed names view 3. IGameRules declares validMoves(), playTurn()
           and, since #291, accepts() (decision 21). The optional history, an IUndoable that declares
@@ -312,15 +313,15 @@
           stroke-width="1"
           marker-start="url(#t-diamond-filled)"
         />
-        <!-- GameEngine holds the timer of a timed game as an ITimed: composition from GameEngine to a part that it owns, to the type of the field -->
+        <!-- GameEngine receives the timer of a timed game as an ITimed from the variant factory: use with role and multiplicity, to the type of the field -->
         <line
           x1="616"
           y1="680"
           x2="616"
           y2="708"
-          stroke="#17212a"
+          stroke="#5b6873"
           stroke-width="1"
-          marker-start="url(#t-diamond-filled)"
+          marker-end="url(#t-open)"
         />
 
         <!-- Rules return a Resolution: use, through the return type of resolve() and playTurn() -->
@@ -516,9 +517,9 @@
         >
           1
         </text>
-        <rect x="526" y="168" width="12" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="526" y="168" width="28" height="12" rx="2" fill="#f9f4dc" />
         <text
-          x="532"
+          x="540"
           y="177"
           fill="#17212a"
           font-size="8"
@@ -526,7 +527,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          *
+          0..*
         </text>
         <rect x="338" y="260" width="12" height="12" rx="2" fill="#f9f4dc" />
         <text
@@ -929,25 +930,28 @@
         <text x="776" y="264" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canPlay(): boolean
         </text>
-        <text x="776" y="280" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + checkAcceptsMove(): void
+        <text x="776" y="278" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + beginTurn(): GamePhase
         </text>
-        <text x="776" y="296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="292" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + abandonTurn(): GamePhase
+        </text>
+        <text x="776" y="306" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + checkAcceptsUndo(): void
         </text>
         <text
           x="776"
-          y="312"
+          y="320"
           fill="#17212a"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
         >
           + after(outcome: Outcome): GamePhase
         </text>
-        <text x="776" y="328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="334" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + pause(): GamePhase
         </text>
-        <text x="776" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="348" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + resume(): GamePhase
         </text>
 
@@ -1732,7 +1736,7 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             BoardState declares no board member: each variant state keeps its Board (see Hexa
-            Lines). The root keeps the timer as an ITimed and the history as an IUndoable (view 3).
+            Lines). The root receives the timer as an ITimed, with a use and no diamond (view 3).
           </text>
           <!-- Legend -->
           <line

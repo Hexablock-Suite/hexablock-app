@@ -7,6 +7,8 @@ import { duration } from '../ui/theme';
 // prototype: a slide and a bump take `dur-fast`, each step of a Sort cascade `dur-base`, and the
 // new tile pops in `dur-sign`. The snap takes `dur-fast`, as `hx-snap` of the prototype, and the
 // wave keeps the gap of slice 1.
+// Source: AI (Claude Code) wrote `holdOf()`, `runOf()`, `lengthOf()` and `startsOf()`. The record
+// names no outside source for them (AI_USAGE.md, row of 2026-12-06, #293).
 
 // The snap of a placed piece or stack.
 export const SNAP_MS = duration.fast;
