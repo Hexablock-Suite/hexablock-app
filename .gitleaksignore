@@ -1,8 +1,9 @@
 # Fingerprints of gitleaks findings that are not secrets (issue #771).
 # Each fingerprint is commit:file:rule:line, as the field Fingerprint of
 # `gitleaks git --report-format json` gives it. The comment above each line
-# gives the reason. Add a fingerprint only for a false positive. On a real
-# secret, rotate the secret first, then remove it.
+# gives the reason. Add a fingerprint for a false positive, or for a real
+# secret that reached main after its rotation (see README.md, Running Tests).
+# On a real secret, rotate the secret first, then remove it.
 
 # API_REF is the full commit SHA of a hexablock-api revision, not a key.
 6586f40574cde99ab50771c2a1c944ad6ebae158:.github/workflows/ci.yml:generic-api-key:49
