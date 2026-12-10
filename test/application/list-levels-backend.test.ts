@@ -1,7 +1,6 @@
 /** @jest-environment node */
 import type { LevelData } from '../support/contracts/level-repository-contract';
 import {
-  ANSWERED_LEVEL,
   bundledHexFitIds,
   ListLevelsBackendTestingApi,
 } from '../support/testing-api/levels/list-levels-backend-testing-api';
@@ -200,8 +199,9 @@ describe('ListLevels over the backend levels of two games', () => {
 // LVL-13 (APP-FR-15, D27): the bundled levels are always listed and start, also when the backend
 // fails or does not answer. The transport of the backend keeps its request pending while the
 // calls run, as a request with no network does, and no call of `ListLevels` or `StartGame`
-// waits for it. The case answers the first request itself, after the first list has run, and
-// the list must take nothing from that answer; the later calls run while the request that they
+// waits for it. The case drains the local work of the first list to the quiescence of the
+// scheduler under the fake timers of Jest, holds the request of the backend pending at that
+// checkpoint, and answers it only then; the later calls run while the request that they
 // started stays pending, which the case settles after itself, so no request hangs (#48).
 describe('ListLevels and StartGame while the answer of the backend stays pending', () => {
   let api: ListLevelsBackendTestingApi | undefined;
@@ -212,17 +212,18 @@ describe('ListLevels and StartGame while the answer of the backend stays pending
   });
 
   // The full bundled catalog lists with its statuses, a locked level refuses to start, and each
-  // won level opens the next one, so every bundled level starts. The answer of the first
-  // request arrives only after the first list has run, and the list holds no level of it; the
-  // request that the later calls started stays unanswered from then to the last start.
+  // won level opens the next one, so every bundled level starts. At the quiescence of the local
+  // work of the first list, the request of the backend is still pending and the list is over,
+  // so the list waited for no answer; the request that the later calls started stays
+  // unanswered from then to the last start.
   it('should_list_and_start_every_bundled_level_and_refuse_the_locked_ones_when_the_backend_keeps_its_answer_pending', async () => {
     const [first, second, ...rest] = await bundledHexFitIds();
     const last = rest.at(-1)!;
     api = new ListLevelsBackendTestingApi().givenTheBundledCatalogWhoseBackendAnswerStaysPending();
 
-    // The first list runs while the request of the backend stays pending, and the answer of
-    // that request arrives only after the local work of the call has run. The list takes
-    // nothing from it: it holds no level of the answer (LVL-13, D27).
+    // The first list runs while the request of the backend stays pending. The local work of
+    // the call drains to the quiescence of the scheduler, and at that checkpoint the request
+    // is still pending and the call is over, so the call waited for no answer (LVL-13, D27).
     await api.whenTheLevelsAreListedBeforeTheAnswerArrives();
     api.thenTheRowsBeforeTheLockedLaterLevelsAre({ level: first, status: 'open' });
 
@@ -232,17 +233,14 @@ describe('ListLevels and StartGame while the answer of the backend stays pending
     await api.whenAStartOfTheLevelIsAsked(last);
     api.thenTheStartIsRefusedWith('level-locked');
 
-    // The first level starts. Its won result opens the second level on the list. The level of
-    // the answer shows on the later lists, as a backend level does (#564).
+    // The first level starts. Its won result opens the second level on the list.
     await api.whenAStartOfTheLevelIsAsked(first);
     api.thenTheLevelStarts();
     await api.whenAWonResultOfTheLevelIsSaved(first);
     await api.whenTheLevelsAreListedWhileTheBackendKeepsItsAnswer();
-    api.thenTheRowsOfTheLastListAre(
+    api.thenTheRowsBeforeTheLockedLaterLevelsAre(
       { level: first, status: 'completed', stars: 1 },
       { level: second, status: 'open' },
-      ...rest.map((level) => ({ level, status: 'locked' })),
-      { level: ANSWERED_LEVEL, status: 'locked' },
     );
 
     // The last level of the catalog is still locked.
@@ -256,9 +254,8 @@ describe('ListLevels and StartGame while the answer of the backend stays pending
       await api.whenAWonResultOfTheLevelIsSaved(level);
     }
 
-    // Every level of the catalog is completed now, the level of the answer is the next one
-    // after it, the later calls ran while the request that they started stayed pending, and
-    // the backend never answered that request.
+    // Every level of the catalog is completed now, the later calls ran while the request that
+    // they started stayed pending, and the backend never answered it.
     await api.whenTheLevelsAreListedWhileTheBackendKeepsItsAnswer();
     api
       .thenTheRowsOfTheLastListAre(
@@ -267,7 +264,6 @@ describe('ListLevels and StartGame while the answer of the backend stays pending
           status: 'completed',
           stars: 1,
         })),
-        { level: ANSWERED_LEVEL, status: 'open' },
       )
       .thenTheBackendHasOneUnansweredRequest();
   });

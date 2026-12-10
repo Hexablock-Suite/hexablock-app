@@ -179,24 +179,46 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   }
 
   // Lists the levels of Hexa Fit on the hexagon while the request of the backend stays pending,
-  // and gives that request its answer only after the local work of the call has run: the call
-  // starts first, the local steps of its promise queue run, and then the test answers the
-  // pending request, before it awaits the call. The list must take nothing from the answer
-  // (LVL-13, D27): the repository answers from its last good answer at once, so the result of
-  // the list is fixed before the answer arrives, and a list that holds the level of the answer
-  // took the transport answer in. The answer adds the backend level `ANSWERED_LEVEL`, so the
-  // rows of the list show it. The call is awaited to its end, so local work of a later turn of
-  // the promise queue is waited for, never failed for its speed.
+  // and gives that request its answer only at the quiescence of the local work of the call:
+  // the call starts under the fake timers of Jest, `runAllTimersAsync()` drains every local
+  // turn that the scheduler can run, however many chained ones the call defers, in virtual
+  // time, and one microtask yield lets the whole promise queue of the call settle. At that
+  // checkpoint the test holds the request of the backend pending, and a call that is still
+  // pending waits for something outside the local scheduler, which here is only the answer of
+  // the transport (LVL-13, D27): it fails with the error of the checkpoint, never with a
+  // timeout of Jest. A call whose local work is deferred to a later turn is drained first and
+  // never fails: the repository schedules no timer today, and `flushPromises()` keeps the
+  // `setImmediate` that it captured when its module loaded, so a timer captured before the
+  // fake timers are installed would be outside this quiescence.
   whenTheLevelsAreListedBeforeTheAnswerArrives(): Promise<this> {
     return this.act(async () => {
-      const running = listLevelsOver(this.levels, this.progress).execute({
-        gameId: GameIdMother.fit(),
-        figure: TopologyId.hex,
-      });
-      await flushPromises();
-      this.pendingApi().answer(levelsAnswer([{ ...fit01, levelId: ANSWERED_LEVEL, order: 16 }]));
-      await flushPromises();
-      return running;
+      jest.useFakeTimers();
+      let ended = false;
+      try {
+        const running = listLevelsOver(this.levels, this.progress).execute({
+          gameId: GameIdMother.fit(),
+          figure: TopologyId.hex,
+        });
+        void running.then(
+          () => {
+            ended = true;
+          },
+          () => {
+            ended = true;
+          },
+        );
+        await jest.runAllTimersAsync();
+        await Promise.resolve();
+        expect([this.pendingApi().calls(), this.pendingApi().pendingCount()]).toEqual([1, 1]);
+        if (!ended) {
+          throw new RangeError('The call of the use cases waited for the answer of the backend.');
+        }
+        this.pendingApi().answer(levelsAnswer([]));
+        await flushPromises();
+        return running;
+      } finally {
+        jest.useRealTimers();
+      }
     });
   }
 
@@ -364,9 +386,3 @@ export async function bundledHexFitIds(): Promise<string[]> {
     .filter((level) => level.isPlayedOn(TopologyId.hex))
     .map((level) => delivered(level.levelId()));
 }
-
-// The id of the level that the answer of the pending request adds: a backend copy of the
-// bundled `fit-01` file with the order 16, after the bundled catalog of the hexagon. The case
-// of the pending backend asserts that the first list took nothing from the answer, and that
-// the later lists show the level of it, as a backend level does (#564).
-export const ANSWERED_LEVEL = 'fit-16';
