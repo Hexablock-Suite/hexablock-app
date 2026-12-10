@@ -278,3 +278,46 @@ jobs:
         run: |
           cat "$RUNNER_TEMP/backend.log"
           cat "$RUNNER_TEMP/provider.log" || true
+
+  # Scans the history of the checked-out commit for secrets with gitleaks (issue
+  # #771). The repository is private, so a finding shows before anyone outside the
+  # team sees the secret. fetch-depth: 0 fetches the whole history: with one commit
+  # the scan sees only that commit and always passes. The job downloads a pinned
+  # release and checks its SHA-256. gitleaks/gitleaks-action needs a license key for
+  # an organization account, so the job does not use it. .gitleaksignore lists the
+  # fingerprint of each false positive with its reason. On a real secret, rotate
+  # the secret first, then remove it.
+  secrets:
+    name: secrets
+    runs-on: ${{ fromJSON(vars.CI_RUNNER) }}
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      # The SHA-256 of gitleaks_8.30.1_linux_x64.tar.gz in the checksums file of the release.
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      # No step needs the token after the checkout, so the token stays out of
+      # .git/config while the downloaded binary runs.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: download gitleaks and check its SHA-256
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl --silent --show-error --fail --location --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict -
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
+      # The default scan reads every ref of the clone (git log --all), so a branch
+      # with a finding would turn every run red. HEAD limits the scan to the
+      # commits of the checked-out history: main on a push, and main with the
+      # commits of the pull request on a pull request. The other options are the
+      # defaults of gitleaks. --redact hides the secret in the log, and --verbose
+      # prints the commit, the file, the line and the fingerprint of each finding.
+      # A finding exits with code 1 and fails the job.
+      - name: no secret in the history
+        run: >-
+          "$RUNNER_TEMP/gitleaks/gitleaks" git --no-banner --redact --verbose
+          --log-opts="--full-history --diff-filter=tuxdb HEAD" .
