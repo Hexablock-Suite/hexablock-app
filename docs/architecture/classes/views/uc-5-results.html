@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Use case results · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -91,7 +93,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
           </marker>
           <marker
             id="ucresult-diamond-filled"
@@ -102,7 +104,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#17212a" />
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#2B2522" />
           </marker>
           <marker
             id="ucresult-diamond-hollow"
@@ -116,7 +118,7 @@
             <polygon
               points="0 5, 9 0, 18 5, 9 10"
               fill="#ffffff"
-              stroke="#17212a"
+              stroke="#2B2522"
               stroke-width="1"
             />
           </marker>
@@ -129,11 +131,11 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0 0 L9 4 L0 8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0 0 L9 4 L0 8" fill="none" stroke="#6A5D57" stroke-width="1" />
           </marker>
         </defs>
 
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#F6F2EE" />
 
         <!-- Layer zone: layer 2, use cases -->
         <rect
@@ -142,17 +144,17 @@
           width="992"
           height="848"
           rx="8"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#C9EEDD"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <text
           x="40"
           y="44"
-          fill="#7e22ce"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 2 · USE CASES · src/application/
@@ -166,17 +168,17 @@
           height="428"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="52"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           RESULT · ERRORS AS VALUES · §3.4 · DECISIONS 28 AND 62
@@ -189,17 +191,17 @@
           height="348"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="52"
           y="524"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           RESPONSE MODEL · PLAIN DATA · DECISION 29
@@ -214,7 +216,7 @@
           y2="132"
           stroke-width="1"
           marker-end="url(#ucresult-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
         <!-- ApplyMove builds the MoveResult it returns: use -->
         <line
@@ -224,29 +226,29 @@
           y2="608"
           stroke-width="1"
           marker-end="url(#ucresult-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
 
         <!-- Arrow labels -->
-        <rect x="294" y="114" width="52" height="12" rx="2" fill="#efe7f8" />
+        <rect x="294" y="114" width="52" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="320"
           y="123"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           RETURNS
         </text>
-        <rect x="298" y="590" width="44" height="12" rx="2" fill="#efe7f8" />
+        <rect x="298" y="590" width="44" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="320"
           y="599"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -257,17 +259,17 @@
         <path
           d="M680 548 L996 548 L996 72 L920 72 L920 92"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#ucresult-open)"
         />
-        <rect x="822" y="77" width="105" height="12" rx="2" fill="#efe7f8" />
+        <rect x="822" y="77" width="105" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="824"
           y="86"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           failedDeliveries
@@ -281,17 +283,17 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="180"
           y="126"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -300,10 +302,10 @@
         <text
           x="180"
           y="143"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UseCase
@@ -317,17 +319,17 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="180"
           y="602"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -336,10 +338,10 @@
         <text
           x="180"
           y="619"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ApplyMove
@@ -352,40 +354,40 @@
           width="320"
           height="148"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#B03A24"
           stroke-width="1"
         />
-        <rect x="360" y="92" width="320" height="48" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="360" y="132" width="320" height="8" fill="rgba(15,111,116,0.10)" />
-        <line x1="360" y1="140" x2="680" y2="140" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="360" y1="196" x2="680" y2="196" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <rect x="360" y="92" width="320" height="48" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="360" y="132" width="320" height="8" fill="rgba(176,58,36,0.10)" />
+        <line x1="360" y1="140" x2="680" y2="140" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <line x1="360" y1="196" x2="680" y2="196" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text
           x="520"
           y="121"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Result
         </text>
-        <text x="376" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="156" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + ok: boolean
         </text>
-        <text x="376" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="172" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + value: T [0..1]
         </text>
-        <text x="376" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="188" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + error: E [0..1]
         </text>
         <text
           x="376"
           y="212"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + success(value: T): Result&lt;T, E&gt;
@@ -393,9 +395,9 @@
         <text
           x="376"
           y="228"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + failure(error: E): Result&lt;T, E&gt;
@@ -409,28 +411,28 @@
           height="104"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="760" y1="140" x2="976" y2="140" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="760" y1="140" x2="976" y2="140" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="868"
           y="121"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UseCaseError
         </text>
-        <text x="776" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="156" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + code: FailureCode
         </text>
-        <text x="776" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="172" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + message: string
         </text>
-        <text x="776" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="188" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + cause: unknown [0..1]
         </text>
 
@@ -442,15 +444,15 @@
           y2="248"
           stroke-width="1"
           marker-end="url(#ucresult-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
-        <rect x="876" y="216" width="32" height="12" rx="2" fill="#efe7f8" />
+        <rect x="876" y="216" width="32" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="892"
           y="225"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -465,16 +467,16 @@
           height="232"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="520" y1="296" x2="976" y2="296" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="520" y1="296" x2="976" y2="296" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="748"
           y="266"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -483,114 +485,114 @@
         <text
           x="748"
           y="284"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           FailureCode
         </text>
-        <text x="536" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="312" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           start-failed
         </text>
-        <text x="536" y="326" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="326" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           no-running-game
         </text>
-        <text x="536" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="340" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           move-rejected
         </text>
-        <text x="536" y="354" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="354" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           move-failed
         </text>
-        <text x="536" y="368" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="368" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           publish-failed
         </text>
-        <text x="536" y="382" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="382" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           no-undo
         </text>
-        <text x="536" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="396" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           nothing-to-undo
         </text>
-        <text x="536" y="410" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="410" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           undo-failed
         </text>
-        <text x="536" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="424" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           nothing-to-redo
         </text>
-        <text x="536" y="438" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="438" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           redo-failed
         </text>
-        <text x="536" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="452" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           pause-failed
         </text>
-        <text x="536" y="466" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="466" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           resume-failed
         </text>
-        <text x="654" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="312" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           save-failed
         </text>
-        <text x="654" y="326" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="326" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           load-failed
         </text>
-        <text x="654" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="340" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           read-failed
         </text>
-        <text x="654" y="354" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="354" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           list-failed
         </text>
-        <text x="654" y="368" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="368" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           level-locked
         </text>
-        <text x="654" y="382" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="382" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           level-not-found
         </text>
-        <text x="654" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="396" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           username-taken
         </text>
-        <text x="654" y="410" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="410" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           wrong-credentials
         </text>
-        <text x="654" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="424" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           invalid-credentials
         </text>
-        <text x="654" y="438" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="438" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           backend-unreachable
         </text>
-        <text x="654" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="654" y="452" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           too-many-attempts
         </text>
-        <text x="794" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="312" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           register-failed
         </text>
-        <text x="794" y="326" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="326" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           login-failed
         </text>
-        <text x="794" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="340" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           session-not-kept
         </text>
-        <text x="794" y="354" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="354" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           sign-in-after-sign-up-failed
         </text>
-        <text x="794" y="368" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="368" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           sign-out-failed
         </text>
-        <text x="794" y="382" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="382" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           session-expired
         </text>
-        <text x="794" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="396" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           sync-failed
         </text>
-        <text x="794" y="410" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="410" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           sign-in-required
         </text>
-        <text x="794" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="424" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           level-has-no-board
         </text>
-        <text x="794" y="438" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="438" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           leaderboard-failed
         </text>
-        <text x="794" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="794" y="452" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           unexpected-failure
         </text>
         <!-- Class: MoveResult (interface, response model) -->
@@ -601,16 +603,16 @@
           height="328"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="360" y1="566" x2="680" y2="566" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="360" y1="566" x2="680" y2="566" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="520"
           y="536"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -619,68 +621,68 @@
         <text
           x="520"
           y="554"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MoveResult
         </text>
-        <text x="376" y="582" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="582" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + cells: [TCoord, TCell][]
         </text>
-        <text x="376" y="598" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="598" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + freeSpaces: TCoord[]
         </text>
-        <text x="376" y="614" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="614" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + score: Score
         </text>
-        <text x="376" y="630" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="630" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + outcome: Outcome
         </text>
-        <text x="376" y="646" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="646" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + canUndo: boolean
         </text>
-        <text x="376" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="662" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + canRedo: boolean
         </text>
-        <text x="376" y="678" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="678" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + hasUndo: boolean
         </text>
-        <text x="376" y="694" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="694" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + payload: TView
         </text>
-        <text x="376" y="710" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="710" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + elapsedMs?: ElapsedTime
         </text>
-        <text x="376" y="726" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="726" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + moves?: Moves
         </text>
-        <text x="376" y="742" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="742" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + levelId?: LevelId
         </text>
-        <text x="376" y="758" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="758" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + failedDeliveries?: UseCaseError[]
         </text>
-        <text x="376" y="774" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="774" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + offersToContinue?: true
         </text>
-        <text x="376" y="790" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="790" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + saveFailure?: UseCaseError
         </text>
-        <text x="376" y="806" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="806" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + sync?: PendingSync
         </text>
-        <text x="376" y="822" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="822" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + events?: readonly GameEvent[]
         </text>
-        <text x="376" y="838" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="838" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + points?: Score
         </text>
         <!-- MoveResult keeps the error of a failed write of the saved game (#529): the same line as failedDeliveries -->
-        <rect x="692" y="533" width="88" height="12" rx="2" fill="#efe7f8" />
-        <text x="694" y="542" fill="#17212a" font-size="8" font-family="'IBM Plex Mono', monospace">
+        <rect x="692" y="533" width="88" height="12" rx="2" fill="#C9EEDD" />
+        <text x="694" y="542" fill="#2B2522" font-size="8" font-family="'Young Serif', serif">
           saveFailure
           <tspan font-weight="600">0..1</tspan>
         </text>
@@ -689,17 +691,17 @@
         <path
           d="M812 636 V660"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#ucresult-open)"
         />
-        <rect x="768" y="642" width="44" height="12" rx="2" fill="#efe7f8" />
+        <rect x="768" y="642" width="44" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="772"
           y="651"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
           letter-spacing="0.06em"
         >
@@ -713,17 +715,17 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="812"
           y="610"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -732,10 +734,10 @@
         <text
           x="812"
           y="627"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           FinishGame
@@ -748,15 +750,15 @@
           height="186"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="844"
           y="678"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -765,37 +767,37 @@
         <text
           x="844"
           y="696"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           FinishedGame
         </text>
-        <line x1="712" y1="708" x2="976" y2="708" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="728" y="724" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="712" y1="708" x2="976" y2="708" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="728" y="724" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + choice?: NextChoice
         </text>
-        <text x="728" y="740" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="740" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + stars?: Stars
         </text>
-        <text x="728" y="756" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="756" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + highScore?: Score
         </text>
-        <text x="728" y="772" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="772" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + newRecord?: true
         </text>
-        <text x="728" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="788" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + recordRibbon?: true
         </text>
-        <text x="728" y="804" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="804" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + failure?: UseCaseError
         </text>
-        <text x="728" y="820" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="820" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + saveFailure?: UseCaseError
         </text>
-        <text x="728" y="836" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="836" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + sync?: PendingSync
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
@@ -806,16 +808,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="632"
           y="94"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           T, E = UseCaseError
@@ -827,16 +829,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="608"
           y="520"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCell, TCoord, TView = unknown
@@ -844,63 +846,27 @@
 
         <g transform="translate(0 92)">
           <!-- Footnote -->
-          <text
-            x="24"
-            y="808"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="808" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             A use case never throws to the presenter: it returns Result.success(value) or
             Result.failure(error) (decision 28).
           </text>
-          <text
-            x="24"
-            y="824"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="824" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             E defaults to UseCaseError, so execute() returns Promise&lt;Result&lt;TResponse&gt;&gt;.
           </text>
-          <text
-            x="24"
-            y="840"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="840" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             ApplyMove builds MoveResult from GameEngine.snapshot(), and the other game use cases
             return it too (view 3.2).
           </text>
-          <text
-            x="24"
-            y="856"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="856" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             MoveResult is plain data: it copies the occupied cells, the free spaces and the payload
             of BoardState.view(), so no Board and no engine reach a presenter in layer 3 (decision
             29).
           </text>
-          <text
-            x="24"
-            y="872"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="872" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             A presenter maps every FailureCode to a text with Record&lt;FailureCode, TextKey&gt;, so
             a new code with no text fails the type check (decision 62).
           </text>
-          <text
-            x="24"
-            y="888"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="888" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             The Result box sums up a union type and its companion object: the union of { ok: true,
             value } and { ok: false, error }, and the object Result with success() and failure().
           </text>
@@ -911,15 +877,15 @@
             y1="928"
             x2="1016"
             y2="928"
-            stroke="rgba(23,33,42,0.10)"
+            stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
             y="946"
-            fill="#5b6873"
+            fill="#6A5D57"
             font-size="8"
-            font-family="'IBM Plex Mono', monospace"
+            font-family="'Young Serif', serif"
             letter-spacing="0.18em"
           >
             LEGEND
@@ -930,17 +896,11 @@
             y1="964"
             x2="52"
             y2="964"
-            stroke="#5b6873"
+            stroke="#6A5D57"
             stroke-width="1"
             marker-end="url(#ucresult-open)"
           />
-          <text
-            x="60"
-            y="968"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="60" y="968" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute, parameter, return, local or new
           </text>
 
@@ -950,17 +910,11 @@
             width="28"
             height="12"
             rx="2"
-            fill="#efe7f8"
-            stroke="rgba(126,34,206,0.40)"
+            fill="#C9EEDD"
+            stroke="rgba(54,181,135,0.40)"
             stroke-width="1"
           />
-          <text
-            x="60"
-            y="993"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="60" y="993" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 2 · use cases
           </text>
           <rect
@@ -970,17 +924,11 @@
             height="12"
             rx="2"
             fill="none"
-            stroke="rgba(91,104,115,0.55)"
+            stroke="rgba(106,93,87,0.55)"
             stroke-width="1"
             stroke-dasharray="4,4"
           />
-          <text
-            x="240"
-            y="993"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="240" y="993" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Dashed frame · GoF pattern or principle
           </text>
           <rect
@@ -990,17 +938,11 @@
             height="12"
             rx="2"
             fill="#ffffff"
-            stroke="#5b6873"
+            stroke="#6A5D57"
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text
-            x="480"
-            y="993"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="480" y="993" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
           <rect
@@ -1009,18 +951,12 @@
             width="28"
             height="12"
             rx="2"
-            fill="rgba(15,111,116,0.10)"
-            stroke="#0f6f74"
+            fill="rgba(176,58,36,0.10)"
+            stroke="#B03A24"
             stroke-width="1"
           />
-          <text
-            x="656"
-            y="993"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Teal · focal class
+          <text x="656" y="993" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Red · focal class
           </text>
           <rect
             x="24"
@@ -1029,36 +965,18 @@
             height="12"
             rx="2"
             fill="#ffffff"
-            stroke="#7d8a94"
+            stroke="#6A5D57"
             stroke-width="1"
             stroke-dasharray="4,3"
           />
-          <text
-            x="60"
-            y="1013"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="60" y="1013" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · class detailed in another view
           </text>
-          <text
-            x="24"
-            y="904"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="904" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             A game with a saved game fills saveFailure, a failed write of it. Only a game with no
             levels fills sync, the pending sync of a left score (#529, #531).
           </text>
-          <text
-            x="24"
-            y="920"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="920" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             FinishGame builds FinishedGame, the plain answer of a finished game with its stars, its
             high score and its record ribbon (#518, #713, decision 29).
           </text>

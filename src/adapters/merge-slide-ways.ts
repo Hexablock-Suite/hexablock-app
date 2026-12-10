@@ -90,7 +90,7 @@ const TIE = 1e-9;
 // function holds no branch on the figure. When two ways are equally near, the first of them
 // wins, in the order of `slideWays()`: clockwise from the north.
 // Source: AI (Claude Code) wrote `nearestWay()` and its angle arithmetic. The record names no
-// outside source (AI_USAGE.md, row of 2026-11-17, #292).
+// outside source (docs/ai-usage-log.md, row of 2026-11-17, #292).
 export function nearestWay<TWay extends ScreenWay>(ways: readonly TWay[], angle: number): TWay {
   const gaps = ways.map((way) => angleBetween(way.angle, angle));
   const nearest = Math.min(...gaps);

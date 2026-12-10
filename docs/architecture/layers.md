@@ -10,7 +10,7 @@ This page answers one question: in which layer does each piece of the client liv
 
 Statement §4.2 asks for four concentric layers. The diagram draws them as four rings: layer 4, frameworks and drivers, outside, and layer 1, entities, in the center. Every arrow goes from the part that imports to the part it imports. No arrow points out, toward an outer layer. Some arrows stay inside one layer, for example from the use cases to the ports.
 
-- Each ring is one layer. Colors: layer 1 yellow, layer 2 purple, layers 3 and 4 blue. The course colors three layers: the domain yellow, the application purple and the infrastructure blue. With four layers, layers 3 and 4 together are the blue infrastructure, so the team draws layer 3 light blue and layer 4 dark blue. The class views use the same colors.
+- Each ring is one layer. Colors: layer 1 orange, layer 2 green, layer 3 pink and layer 4 blue, the four world tones of the app (`theme.ts`). The tone draws the border and the lines, and its light wash fills the ring. The class views use the same colors.
 - The ports sit on the edge of layer 2. A port is an interface that layer 2 owns and an outer layer implements, because a use case may depend only on ports of its own layer (§3.4). `UseCase` is the generic input port: the presenters call it, and every use case and every aspect implements it (decision 9 of the class diagram).
 - A box is a class, a port or a group of classes. Its header names its folder or its kind. An adapter of layer 3 sits above the port that it implements.
 - The engine owns `Clock`, `RandomSource` and `MatchIdGenerator`, and layer 3 owns `KeyValueStore`. A driver of layer 4 implements each one, but they are interfaces of their own layer, not ports (decision 25 of the class diagram).

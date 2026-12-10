@@ -5,7 +5,7 @@ import { duration } from './theme';
 
 // Source: AI (Claude Code) wrote `useCountUp()` and `useCountTo()` after the Motion tokens and
 // `countTo` of the team prototype. The easing is a cubic ease-out. The record names no other
-// outside source (AI_USAGE.md, rows of 2026-12-05, #679, and of 2026-12-06, #294).
+// outside source (docs/ai-usage-log.md, rows of 2026-12-05, #679, and of 2026-12-06, #294).
 
 // The wait before the final score starts to count, after the sign has started to fall.
 const START_MS = 300;

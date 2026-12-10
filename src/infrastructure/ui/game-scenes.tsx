@@ -21,7 +21,7 @@ import { palette, pieceColors, tones } from './theme';
 // the registry, load no animation library.
 // Source: AI (Claude Code) drew these scenes after the Scene component of the prototype design
 // system (`design-system/components/Scene/README.md`). No code of the prototype carried over
-// (AI_USAGE.md, row of 2026-12-05, #678).
+// (docs/ai-usage-log.md, row of 2026-12-05, #678).
 
 // The canvas of every scene.
 const WIDTH = 360;

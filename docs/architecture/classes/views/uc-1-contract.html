@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Use case contract · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -101,7 +103,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
           </marker>
           <marker
             id="uccontract-diamond-filled"
@@ -112,7 +114,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#17212a" />
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#2B2522" />
           </marker>
           <marker
             id="uccontract-open"
@@ -123,7 +125,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0 0 L9 4 L0 8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0 0 L9 4 L0 8" fill="none" stroke="#6A5D57" stroke-width="1" />
           </marker>
           <marker
             id="uccontract-diamond-hollow"
@@ -137,13 +139,13 @@
             <polygon
               points="0 5, 9 0, 18 5, 9 10"
               fill="#ffffff"
-              stroke="#17212a"
+              stroke="#2B2522"
               stroke-width="1"
             />
           </marker>
         </defs>
 
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#F6F2EE" />
 
         <!-- Layer zone: layer 2, use cases -->
         <rect
@@ -152,17 +154,17 @@
           width="992"
           height="736"
           rx="8"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#C9EEDD"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <text
           x="40"
           y="44"
-          fill="#7e22ce"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 2 · USE CASES · src/application/
@@ -176,17 +178,17 @@
           height="120"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="356"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           INPUT PORT · §3.4
@@ -199,17 +201,17 @@
           height="304"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="80"
           y="248"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           DECORATOR · AOP · §3.5 · A2
@@ -222,17 +224,17 @@
           height="136"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="312"
           y="568"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           OUTPUT PORT · §3.4
@@ -245,7 +247,7 @@
           y1="264"
           x2="432"
           y2="168"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#uccontract-triangle)"
@@ -256,7 +258,7 @@
           y1="264"
           x2="528"
           y2="168"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-start="url(#uccontract-diamond-hollow)"
         />
@@ -266,7 +268,7 @@
           y1="424"
           x2="520"
           y2="376"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#uccontract-triangle)"
         />
@@ -274,7 +276,7 @@
         <path
           d="M856 424 V408 Q856 400 848 400 H648 Q640 400 640 392 V376"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#uccontract-triangle)"
         />
@@ -284,7 +286,7 @@
           y1="528"
           x2="520"
           y2="584"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#uccontract-open)"
         />
@@ -294,7 +296,7 @@
           y1="620"
           x2="760"
           y2="620"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#uccontract-open)"
         />
@@ -303,24 +305,24 @@
         <path
           d="M48 568 V140 Q48 132 56 132 H344"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#uccontract-triangle)"
         />
 
         <!-- Arrow labels -->
-        <rect x="58" y="117" width="173" height="12" rx="2" fill="#efe7f8" />
-        <text x="60" y="126" fill="#17212a" font-size="8" font-family="'IBM Plex Mono', monospace">
+        <rect x="58" y="117" width="173" height="12" rx="2" fill="#C9EEDD" />
+        <text x="60" y="126" fill="#2B2522" font-size="8" font-family="'Young Serif', serif">
           «bind» ‹SyncProgressRequest, void›
         </text>
-        <rect x="700" y="604" width="36" height="12" rx="2" fill="#efe7f8" />
+        <rect x="700" y="604" width="36" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="718"
           y="613"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -328,25 +330,25 @@
         </text>
 
         <!-- Role names and multiplicities at the part end -->
-        <rect x="534" y="195" width="53" height="12" rx="2" fill="#efe7f8" />
+        <rect x="534" y="195" width="53" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="536"
           y="204"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           decorate
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="524" y="567" width="43" height="12" rx="2" fill="#efe7f8" />
+        <rect x="524" y="567" width="43" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="526"
           y="576"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           logger
@@ -360,19 +362,19 @@
           width="352"
           height="72"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#B03A24"
           stroke-width="1"
         />
-        <rect x="344" y="96" width="352" height="48" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="344" y="136" width="352" height="8" fill="rgba(15,111,116,0.10)" />
-        <line x1="344" y1="144" x2="696" y2="144" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <rect x="344" y="96" width="352" height="48" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="344" y="136" width="352" height="8" fill="rgba(176,58,36,0.10)" />
+        <line x1="344" y1="144" x2="696" y2="144" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text
           x="520"
           y="114"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -381,10 +383,10 @@
         <text
           x="520"
           y="132"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UseCase
@@ -392,10 +394,10 @@
         <text
           x="360"
           y="160"
-          fill="#0f6f74"
+          fill="#2B2522"
           font-size="9"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + execute(request: TRequest): Promise&lt;Result&lt;TResponse&gt;&gt;
         </text>
@@ -408,17 +410,17 @@
           height="112"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="344" y1="312" x2="696" y2="312" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="344" y1="336" x2="696" y2="336" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="344" y1="312" x2="696" y2="312" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="344" y1="336" x2="696" y2="336" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="520"
           y="282"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -427,22 +429,22 @@
         <text
           x="520"
           y="300"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-style="italic"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UseCaseAspect
         </text>
-        <text x="360" y="328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="360" y="328" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - inner: UseCase&lt;TRequest, TResponse&gt;
         </text>
-        <text x="360" y="352" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="360" y="352" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: TRequest): Promise&lt;Result&lt;TResponse&gt;&gt;
         </text>
-        <text x="360" y="368" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="360" y="368" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           # around(request: TRequest): Promise&lt;Result&lt;TResponse&gt;&gt;
         </text>
 
@@ -454,16 +456,16 @@
           height="104"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="420" y1="472" x2="620" y2="472" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="420" y1="472" x2="620" y2="472" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="520"
           y="442"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -472,21 +474,21 @@
         <text
           x="520"
           y="460"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LoggingAspect
         </text>
-        <text x="436" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="436" y="488" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - logger: Logger
         </text>
-        <text x="436" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="436" y="504" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - name: string
         </text>
-        <text x="436" y="520" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="436" y="520" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - clock: Clock
         </text>
 
@@ -498,16 +500,16 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="756" y1="472" x2="956" y2="472" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="756" y1="472" x2="956" y2="472" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="856"
           y="442"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -516,18 +518,18 @@
         <text
           x="856"
           y="460"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SessionAspect
         </text>
-        <text x="772" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="772" y="488" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - sessions: SessionStore
         </text>
-        <text x="772" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="772" y="504" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - need: SessionNeed
         </text>
 
@@ -539,16 +541,16 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="372" y1="632" x2="668" y2="632" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="372" y1="632" x2="668" y2="632" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="520"
           y="602"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -557,15 +559,15 @@
         <text
           x="520"
           y="620"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Logger
         </text>
-        <text x="388" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="388" y="648" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + log(entry: UseCaseLogEntry): void
         </text>
 
@@ -577,16 +579,16 @@
           height="152"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="760" y1="616" x2="1000" y2="616" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="760" y1="616" x2="1000" y2="616" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="880"
           y="586"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -595,30 +597,30 @@
         <text
           x="880"
           y="604"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UseCaseLogEntry
         </text>
-        <text x="776" y="632" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="632" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + useCase: string
         </text>
-        <text x="776" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="648" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + outcome: "success" | "failure"
         </text>
-        <text x="776" y="664" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="664" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + elapsedMs: ElapsedTime [0..1]
         </text>
-        <text x="776" y="680" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="680" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + error: UseCaseError [0..1]
         </text>
-        <text x="776" y="696" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="696" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + failedDeliveries: UseCaseError [0..*]
         </text>
-        <text x="776" y="712" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="776" y="712" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + saveFailure: UseCaseError [0..1]
         </text>
 
@@ -630,17 +632,17 @@
           height="178"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="36" y1="624" x2="252" y2="624" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="36" y1="698" x2="252" y2="698" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="36" y1="624" x2="252" y2="624" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="36" y1="698" x2="252" y2="698" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="144"
           y="586"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -649,10 +651,10 @@
         <text
           x="144"
           y="604"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SyncProgress
@@ -660,33 +662,33 @@
         <text
           x="144"
           y="618"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           APP-FR-13 · D27
         </text>
-        <text x="52" y="640" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="640" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - sessions: SessionStore
         </text>
-        <text x="52" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="656" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - progress: ProgressRepository
         </text>
-        <text x="52" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="672" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - anonymous: AnonymousProgress
         </text>
-        <text x="52" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="688" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - gateway: ProgressGateway
         </text>
-        <text x="52" y="714" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="714" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request:
         </text>
-        <text x="68" y="726" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="68" y="726" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           SyncProgressRequest):
         </text>
-        <text x="68" y="738" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="68" y="738" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;void&gt;&gt;
         </text>
 
@@ -698,16 +700,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="652"
           y="98"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TRequest, TResponse
@@ -719,59 +721,35 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="652"
           y="266"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TRequest, TResponse
         </text>
 
         <!-- Footnote -->
-        <text
-          x="24"
-          y="784"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="784" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Every use case implements UseCase, as SyncProgress does (view 3.3). The composition root
           wraps each one through decorate().
         </text>
-        <text
-          x="24"
-          y="800"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="800" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           execute() never throws to the presenter: it returns a Result (view 3.5). The use cases
           still read the session for the token.
         </text>
-        <text
-          x="24"
-          y="816"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="816" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           LoggingAspect passes one UseCaseLogEntry, not a message, to Logger, with the duration from
           the engine interface Clock (#343).
         </text>
-        <text
-          x="24"
-          y="832"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="832" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           The adapter in layer 4 writes the text.
         </text>
 
@@ -779,105 +757,45 @@
         <text
           x="24"
           y="878"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           THE ASPECT CHAIN OF EACH USE CASE · FROM THE OUTSIDE IN · DECISION 69
         </text>
-        <text
-          x="24"
-          y="896"
-          fill="#5b6873"
-          font-size="9.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="24" y="896" fill="#6A5D57" font-size="9.5" font-family="'Young Serif', serif">
           GetGlobalLeaderboard, GetLevelLeaderboard
         </text>
-        <text
-          x="320"
-          y="896"
-          fill="#17212a"
-          font-size="9.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="320" y="896" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
           LoggingAspect → SessionAspect (required) → use case
         </text>
-        <text
-          x="24"
-          y="911"
-          fill="#5b6873"
-          font-size="9.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="24" y="911" fill="#6A5D57" font-size="9.5" font-family="'Young Serif', serif">
           SyncProgress
         </text>
-        <text
-          x="320"
-          y="911"
-          fill="#17212a"
-          font-size="9.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="320" y="911" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
           LoggingAspect → SessionAspect (optional) → use case
         </text>
-        <text
-          x="24"
-          y="926"
-          fill="#5b6873"
-          font-size="9.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="24" y="926" fill="#6A5D57" font-size="9.5" font-family="'Young Serif', serif">
           every other use case
         </text>
-        <text
-          x="320"
-          y="926"
-          fill="#17212a"
-          font-size="9.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="320" y="926" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
           LoggingAspect → use case
         </text>
-        <text
-          x="24"
-          y="950"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="950" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Why this order: the log sits outside the session check, so a call that the session rejects
           leaves one failure entry
         </text>
-        <text
-          x="24"
-          y="966"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="966" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           with the code sign-in-required and its duration (APP-NFR-11). With the session check
           outside, a rejected call would never reach the log.
         </text>
-        <text
-          x="24"
-          y="982"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="982" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           SessionAspect wraps the use case itself: it stops a call with no session before the use
           case and its backend run,
         </text>
-        <text
-          x="24"
-          y="998"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="998" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           and it sees the result of the use case first, so it clears a refused session before
           LoggingAspect writes the session-expired entry.
         </text>
@@ -888,15 +806,15 @@
           y1="1020"
           x2="1016"
           y2="1020"
-          stroke="rgba(23,33,42,0.10)"
+          stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
           y="1038"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LEGEND
@@ -907,17 +825,11 @@
           y1="1056"
           x2="52"
           y2="1056"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#uccontract-triangle)"
         />
-        <text
-          x="60"
-          y="1060"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="1060" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Inheritance
         </text>
         <line
@@ -925,18 +837,12 @@
           y1="1056"
           x2="172"
           y2="1056"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#uccontract-triangle)"
         />
-        <text
-          x="180"
-          y="1060"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="180" y="1060" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Realization
         </text>
         <line
@@ -944,17 +850,11 @@
           y1="1056"
           x2="292"
           y2="1056"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#uccontract-open)"
         />
-        <text
-          x="300"
-          y="1060"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="300" y="1060" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
         <line
@@ -962,17 +862,11 @@
           y1="1056"
           x2="548"
           y2="1056"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-start="url(#uccontract-diamond-hollow)"
         />
-        <text
-          x="556"
-          y="1060"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="556" y="1060" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Aggregation · decorator to the type it wraps
         </text>
 
@@ -982,17 +876,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#C9EEDD"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
-        <text
-          x="60"
-          y="1085"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="1085" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · layer 2 · use cases
         </text>
         <rect
@@ -1002,17 +890,11 @@
           height="12"
           rx="2"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
-        <text
-          x="240"
-          y="1085"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="240" y="1085" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Dashed frame · GoF pattern or principle
         </text>
         <rect
@@ -1022,17 +904,11 @@
           height="12"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
-        <text
-          x="480"
-          y="1085"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="480" y="1085" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Corner box · type parameters
         </text>
         <rect
@@ -1041,36 +917,18 @@
           width="28"
           height="12"
           rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.10)"
+          stroke="#B03A24"
           stroke-width="1"
         />
-        <text
-          x="656"
-          y="1085"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
+        <text x="656" y="1085" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          Red · focal class
         </text>
         <!-- Legend: the «Sprint N» marker of a planned class or member -->
-        <text
-          x="24"
-          y="1105"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="24" y="1105" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           «Sprint N»
         </text>
-        <text
-          x="92"
-          y="1105"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="92" y="1105" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
           it serves
         </text>
