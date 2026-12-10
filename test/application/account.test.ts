@@ -93,6 +93,7 @@ describe('Login and the progress played with no account', () => {
   const FIT = GameIdMother.fit();
   const LINES = GameIdMother.lines();
   const ANONYMOUS = '{"version":1,"levels":[{"score":0,"levelId":"fit-01","stars":3,"moves":3}]}';
+  const ANONYMOUS_HIGH_SCORE = '{"version":1,"highScore":{"score":25},"levels":[]}';
 
   const signingIn = () =>
     new AccountTestingApi('Login')
@@ -112,29 +113,29 @@ describe('Login and the progress played with no account', () => {
   it('should_adopt_the_anonymous_progress_when_the_player_signs_up', async () => {
     const api = await new AccountTestingApi('Register')
       .givenTheBackendSignsIn(SESSION)
-      .givenASavedProgressWithNoAccount(FIT, ANONYMOUS)
+      .givenASavedProgressWithNoAccount(FIT, ANONYMOUS_HIGH_SCORE)
       .givenAMergeAtSignIn(FIT)
       .whenThePlayerAsks(ADA);
 
     api
       .thenItSucceeds()
-      .thenTheSavedProgressOfTheAccountIs(SESSION, FIT, ANONYMOUS)
+      .thenTheAccountProgressHasHighScore(SESSION, FIT, 25)
       .thenTheSavedProgressWithNoAccountIs(FIT, undefined);
   });
 
   it('should_adopt_all_anonymous_game_progress_when_the_player_signs_in', async () => {
     const api = await new AccountTestingApi('Login')
       .givenTheBackendSignsIn(SESSION)
-      .givenASavedProgressWithNoAccount(FIT, ANONYMOUS)
-      .givenASavedProgressWithNoAccount(LINES, ANONYMOUS)
+      .givenASavedProgressWithNoAccount(FIT, ANONYMOUS_HIGH_SCORE)
+      .givenASavedProgressWithNoAccount(LINES, ANONYMOUS_HIGH_SCORE)
       .givenAMergeAtSignIn(FIT, LINES)
       .whenThePlayerAsks(ADA);
 
     api
       .thenItSucceeds()
-      .thenTheSavedProgressOfTheAccountIs(SESSION, FIT, ANONYMOUS)
+      .thenTheAccountProgressHasHighScore(SESSION, FIT, 25)
       .thenTheSavedProgressWithNoAccountIs(FIT, undefined)
-      .thenTheSavedProgressOfTheAccountIs(SESSION, LINES, ANONYMOUS)
+      .thenTheAccountProgressHasHighScore(SESSION, LINES, 25)
       .thenTheSavedProgressWithNoAccountIs(LINES, undefined)
       .thenTheFailedMergesAre(0);
   });

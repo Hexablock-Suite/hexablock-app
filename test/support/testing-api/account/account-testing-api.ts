@@ -6,7 +6,9 @@ import {
 } from '../../../../src/application/ports/account-gateway';
 import type { Credentials } from '../../../../src/application/ports/credentials';
 import type { Session } from '../../../../src/application/ports/session';
+import { ProgressOwner } from '../../../../src/application/ports/progress-owner';
 import type { GameId } from '../../../../src/domain/shared/game-id';
+import { Score } from '../../../../src/domain/shared/score';
 import { FailureCode, UseCaseError } from '../../../../src/application/result';
 import { AccountGatewayDouble } from '../../doubles/account-gateway-double';
 import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
@@ -24,6 +26,7 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
   private readonly store = new KeyValueStoreDouble();
   private readonly progress = new LocalProgressRepository(this.store, this.sessions);
   private mergedGames: readonly GameId[] | undefined;
+  private readonly accountScores = new Map<GameId, Score | undefined>();
   private thrown: unknown;
   private laterSync: boolean | undefined;
 
@@ -136,9 +139,26 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
     return this;
   }
 
+  thenTheAccountProgressHasHighScore(session: Session, gameId: GameId, score: number): this {
+    expect(this.sessions.keptSession()?.equals(session)).toBe(true);
+    expect(this.accountScores.get(gameId)?.equals(Score.of(score))).toBe(true);
+    return this;
+  }
+
   thenTheSavedProgressWithNoAccountIs(gameId: GameId, text: string | undefined): this {
     expect(this.store.saved(progressKeyOf(gameId))).toBe(text);
     return this;
+  }
+
+  protected override async observe(): Promise<void> {
+    if (this.mergedGames === undefined) return;
+    const userId = this.sessions.keptOwner();
+    if (userId === undefined) return;
+    const owner = ProgressOwner.of(userId);
+    for (const gameId of this.mergedGames) {
+      const progress = await this.progress.load(owner, gameId);
+      this.accountScores.set(gameId, progress?.bestScore());
+    }
   }
 
   private throwing(thrown: unknown): this {
