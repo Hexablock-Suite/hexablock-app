@@ -7,13 +7,13 @@ import type { Moves } from '../shared/moves';
 import type { Score } from '../shared/score';
 import type { Stars } from './stars';
 
-// The result of one finished game. It is a value object (view 4).
+// The result of one finished game. It is immutable (view 4).
 // It has two ways to build (D26, decision 61). `of()` builds the result of a level:
 // a level counts its moves, and a timed level also gives its time.
 // `endless()` builds the result of a game with no levels, Lines and Merge: they count no moves,
 // so the result keeps the game and the score only.
 // `levelId` exists only for games with levels, and `elapsedMs` only for timed games.
-// Every field is a value object that checks its own value (classes.md decisions 41 and 42).
+// Every field is an immutable class that checks its own value (classes.md decisions 41 and 42).
 // So the result has no check of its own: a `Score`, `Moves`, a `LevelId` and an `ElapsedTime`
 // are valid when they exist.
 // Every field is private (issue #240). A progress model asks `recordWith()` for its record.
@@ -112,11 +112,11 @@ export class GameResult {
   }
 }
 
-// What a progress model keeps for one game or one level. It is a value object.
+// What a progress model keeps for one game or one level. It is immutable.
 // The record of a game with no levels keeps the game id and the score: the high score.
 // The record of a level also keeps the level id, the stars, the moves and the time of its play,
 // the fields of a level result in DS-5 (issue #156). A level with no timer has no time.
-// Every field is a value object that checks its own value (classes.md decisions 41 and 42).
+// Every field is an immutable class that checks its own value (classes.md decisions 41 and 42).
 // So the record has no check of its own: a `Score`, a `LevelId`, `Stars`, `Moves`
 // and an `ElapsedTime` are valid when they exist.
 // Every field is private (issue #240). A progress keeps the best record with `improves()`.
@@ -223,7 +223,7 @@ export class ProgressRecord {
     );
   }
 
-  // Gives the value objects of this record to `receiver`. It returns nothing.
+  // Gives the domain objects of this record to `receiver`. It returns nothing.
   // A record of a game with no levels gives no level id, no stars, no moves and no time.
   // Only a repository of the edge calls it (rule R-no-delivery-call).
   deliverTo(receiver: ProgressRecordReceiver): void {
@@ -231,7 +231,7 @@ export class ProgressRecord {
   }
 }
 
-// The receiver of the value objects of a `ProgressRecord`. A repository of the edge
+// The receiver of the domain objects of a `ProgressRecord`. A repository of the edge
 // implements it, for example to save the record (issue #164). No code of `src/domain/`
 // or `src/application/` calls `deliverTo()` (rule R-no-delivery-call).
 export interface ProgressRecordReceiver {
@@ -245,7 +245,7 @@ export interface ProgressRecordReceiver {
   ): void;
 }
 
-// Compares two optional value objects with `same`, the `equals()` of their class.
+// Compares two optional domain objects with `same`, the `equals()` of their class.
 // A game with no levels has no level id and no stars, and a game with no timer has no time.
 // Two missing values are equal. A missing value and a present value are different.
 function sameOptional<T>(
@@ -257,7 +257,7 @@ function sameOptional<T>(
   return same(left, right);
 }
 
-// One step of the order of DS-4. `better` is the comparison of the value objects of the step.
+// One step of the order of DS-4. `better` is the comparison of the domain objects of the step.
 // It tells if `left` is better than `right`. It gives `undefined` when neither value is better
 // or when one value is missing, so the next step decides.
 function ranked<T>(
@@ -275,7 +275,7 @@ function ranked<T>(
 // The variant factory picks the model (classes.md decision 31).
 // One contract serves both models, and a model takes any `GameResult` (issue #635). The reason:
 // the engine, `StartGame`, `PlayedCopy` and `SaveProgress` serve every variant through one type, so
-// no one of them names a kind of result, and `GameResult` is one value object with two builders
+// no one of them names a kind of result, and `GameResult` is one immutable class with two builders
 // (`of()` and `endless()`). A result that does not fit the model fails when it is saved: a level
 // model throws a RangeError for a result with no moves or no time, and `GameProgress` throws one
 // for a high score with a level id. `SaveProgress` turns that error into a `save-failed` failure

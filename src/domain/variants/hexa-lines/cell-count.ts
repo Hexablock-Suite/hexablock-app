@@ -5,7 +5,7 @@ import { Score } from '../../shared/score';
 const POINTS_PER_CELL = 1;
 
 // The count of cells that one Hexa Lines placement put on the board (issue #232).
-// It is a value object: it never changes, and two counts are equal when their values are equal.
+// It is an immutable class that checks its own value: it never changes, and two counts are equal when their values are equal.
 // A count of cells is a safe integer of 0 or more. Any other number throws a RangeError.
 // A negative zero is stored as 0. The object is frozen, so no caller writes the value.
 // The value is private, and no operation returns it: the count gives its points as a `Score`.

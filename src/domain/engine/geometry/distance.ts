@@ -1,7 +1,7 @@
 import type { Ordered } from './ordered';
 
 // The distance between two cells of a board: a count of steps, a whole number of zero or more
-// (classes.md decision 44, issue #243). It is a value object: it never changes.
+// (classes.md decision 44, issue #243). It is an immutable class: it never changes.
 // `of()` is the only place that checks the count. A count above `Number.MAX_SAFE_INTEGER`
 // is an error. A negative zero is stored as 0.
 // The count stays private. A coordinate measures it, and `Radius` and `RegionSize` compare it

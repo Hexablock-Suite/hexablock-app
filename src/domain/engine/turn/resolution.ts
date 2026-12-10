@@ -7,7 +7,7 @@ import { Score } from '../../shared/score';
 // decision 26). The rules build it with no points, and `GameEngine` adds the points of the
 // scoring with `scored()`, so a screen never subtracts two scores to show the points of a move.
 // The rules change the state in place, so the engine reads the state that it gave to the rules.
-// It is a value object (classes.md decision 26). It is immutable and it has no identity.
+// It is a plain value (classes.md decision 26). It is immutable and it has no identity.
 // `equals()` compares the three values. It asks the outcome and the points for their own
 // `equals()`.
 // Both fields are private (issue #240). A reader asks a query with a business name.

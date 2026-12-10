@@ -2,7 +2,7 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 import { ClearedStacks } from './cleared-stacks';
 
 // The goal of one Hexa Sort level: the count of stacks that the player must clear to win.
-// It is a value object: it never changes (issue #129, gaps G108.1 and G116.5).
+// It is an immutable class that checks its own value: it never changes (issue #129, gaps G108.1 and G116.5).
 // A goal of 0 wins before the first move, and NaN never wins, so `of()` rejects both.
 // Any number that is not a safe integer of 1 or more throws a RangeError.
 // No source names an upper bound, so the largest safe integer is the largest goal

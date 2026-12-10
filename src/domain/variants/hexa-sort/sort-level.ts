@@ -36,7 +36,7 @@ export interface SortSourceBuilders<TSource> {
 }
 
 // One Hexa Sort level: the size of the board region, its goal and the data of its piece source.
-// It is a value object (classes.md decision 47, issue #209): it never changes,
+// It is an immutable class (classes.md decision 47, issue #209): it never changes,
 // its fields are private, and two levels are equal when their parts are equal.
 // The level holds data only: the seed and the colors, the colors alone, or the fixed list
 // of stacks. It holds no `IPieceSource`.

@@ -25,7 +25,7 @@ const BAD_STAR = 'A star of a Sort level needs a move count.';
 // the goals, the source and the stars. It gives each part to its step of `SortLevelBuilder`,
 // in this order.
 // It checks each field that it reads at runtime, because a level file has no compile-time types.
-// It turns each number of the file into its value object, so no number reaches the builder.
+// It turns each number of the file into its domain class, which checks it, so no number reaches the builder.
 // A value that it refuses goes into the error as its `cause` (issue #237).
 export class SortSectionReader<TCoord> implements ILevelReader<SortLevelBuilder<TCoord>> {
   read(section: ILevelSection, builder: SortLevelBuilder<TCoord>): void {

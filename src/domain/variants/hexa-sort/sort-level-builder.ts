@@ -9,7 +9,7 @@ import type { GoalCount } from './goal-count';
 import { SortLevel } from './sort-level';
 import type { SortStarThreshold } from './sort-stars';
 
-// The piece source of a level, as value objects (A4): a seed with the colors
+// The piece source of a level, as domain classes (A4): a seed with the colors
 // that a draw picks from, or the stacks in the order of the level.
 export type SortLevelSource =
   | { readonly seed: Seed; readonly colors: readonly [Color, ...Color[]] }

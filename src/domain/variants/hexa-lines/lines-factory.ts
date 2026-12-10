@@ -27,7 +27,7 @@ import type { PlacePiece } from './place-piece';
 
 // The settings of one Hexa Lines game: the board region, and the piece shapes and colors
 // that the source draws from. The settings hold no seed: each match gets its own (issue #417).
-// It is a value object (classes.md decision 48, issue #210), in the form of `FitLevel`:
+// It is an immutable class (classes.md decision 48, issue #210), in the form of `FitLevel`:
 // it never changes, its fields are private, and two settings are equal when their parts are equal.
 // An object literal is no longer the settings of a game.
 // The settings guard their own invariant: each list holds one item or more, and no `undefined`.

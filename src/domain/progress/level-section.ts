@@ -3,7 +3,7 @@ import type { ValueReceiver } from '../shared/value-receiver';
 // The section of one level: the part of the shared level format that each game has of its own
 // (DS-6, issue #525). The domain does not know its format. A `LevelDefinition` keeps it,
 // and only an adapter of layer 3 reads it (classes.md decision 24).
-// It is a value object: it never changes.
+// A section is immutable: it never changes.
 export interface ILevelSection {
   // Two sections are equal when they hold equal data.
   equals(other: ILevelSection): boolean;

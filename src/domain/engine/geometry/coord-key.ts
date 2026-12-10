@@ -4,7 +4,9 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 // The key of one coordinate: the identity that a topology gives in `key()` (issue #237).
 // The coordinate builds its key, and the topology gives it to the engine.
 // A branded text counts as a primitive (decision of 2026-11-16, issue #246).
-// So the key is a value object of the engine: it never changes, and its text is private.
+// So the key is a class of the engine: it never changes, and its text is private.
+// It guards two rules. `isBefore()` orders two keys the same way on every device,
+// and the tie rule of issue #56 uses it. `sameKeys()` compares two key lists in any order.
 // The engine compares two keys with `equals()` and orders them with `isBefore()`.
 // A `Map` and a `Set` compare an object by reference, so the engine keys a value
 // with `CoordKeyMap`, which compares by value (classes.md decision 44).

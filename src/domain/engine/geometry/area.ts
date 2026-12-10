@@ -1,5 +1,5 @@
 // The area of a shape: its count of cells, a whole number of one or more (issue #243).
-// It is a value object: it never changes, and two areas are equal when their counts are equal.
+// It is an immutable class that checks its own value: it never changes, and two areas are equal when their counts are equal.
 // `of()` is the only place that checks the count. A count above `Number.MAX_SAFE_INTEGER`
 // is an error. The count stays private. A shape adds areas with `plus()`.
 export class Area {

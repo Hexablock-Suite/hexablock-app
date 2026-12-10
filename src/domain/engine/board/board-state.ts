@@ -16,7 +16,7 @@ import type { Score } from '../../shared/score';
 // It hands out no board that a caller owns: `ReadonlyBoard` has no `clone()` (issue #234).
 // It holds the two ids of the state, so a state takes back only its own photo.
 // Every field is private (issue #245). A reader in the domain or in a use case asks a query
-// with a business name, and each query returns a value object, the read-only board or a boolean.
+// with a business name, and each query returns an immutable object, the read-only board or a boolean.
 // `view()` gives the data that the screen of the variant draws (decision 29). The view also keeps
 // its fields private, and an adapter of the edge receives its data with `deliverTo(receiver)`.
 // The class is abstract: each variant photo extends it with the data of its variant,

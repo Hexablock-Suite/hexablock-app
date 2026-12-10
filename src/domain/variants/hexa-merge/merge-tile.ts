@@ -3,7 +3,7 @@ import { Score } from '../../shared/score';
 import type { ValueReceiver } from '../../shared/value-receiver';
 import type { IMergeable } from './mergeable';
 
-// The cell of Hexa Merge: a value object that wraps an integer (assumption A1).
+// The cell of Hexa Merge: a class that wraps an integer (assumption A1).
 // A primitive integer cannot implement an interface, so the tile wraps it and implements
 // `IMergeable`. A tile is 2 or 4 when it appears, and each merge doubles it (§1.4).
 // So a value is a power of two of 2 or more. Any other number throws a RangeError.
