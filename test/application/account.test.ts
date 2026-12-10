@@ -119,7 +119,7 @@ describe('Login and the progress played with no account', () => {
     api
       .thenItSucceeds()
       .thenTheAccountProgressHasHighScore(SESSION, FIT, 25)
-      .thenTheAnonymousProgressHasNoHighScore(FIT);
+      .thenNoAnonymousProgressRemains(FIT);
   });
 
   it('should_adopt_all_anonymous_game_progress_when_the_player_signs_in', async () => {
@@ -133,9 +133,9 @@ describe('Login and the progress played with no account', () => {
     api
       .thenItSucceeds()
       .thenTheAccountProgressHasHighScore(SESSION, FIT, 25)
-      .thenTheAnonymousProgressHasNoHighScore(FIT)
+      .thenNoAnonymousProgressRemains(FIT)
       .thenTheAccountProgressHasHighScore(SESSION, LINES, 25)
-      .thenTheAnonymousProgressHasNoHighScore(LINES)
+      .thenNoAnonymousProgressRemains(LINES)
       .thenTheFailedMergesAre(0);
   });
 

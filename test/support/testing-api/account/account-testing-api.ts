@@ -29,7 +29,7 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
   private readonly progress = new LocalProgressRepository(this.store, this.sessions);
   private mergedGames: readonly GameId[] | undefined;
   private readonly accountScores = new Map<GameId, Score | undefined>();
-  private readonly anonymousScores = new Map<GameId, Score | undefined>();
+  private readonly anonymousProgressExists = new Map<GameId, boolean>();
   private thrown: unknown;
   private laterSync: boolean | undefined;
 
@@ -152,8 +152,8 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
     return this;
   }
 
-  thenTheAnonymousProgressHasNoHighScore(gameId: GameId): this {
-    expect(this.anonymousScores.get(gameId)).toBeUndefined();
+  thenNoAnonymousProgressRemains(gameId: GameId): this {
+    expect(this.anonymousProgressExists.get(gameId)).toBe(false);
     return this;
   }
 
@@ -171,7 +171,7 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
       const progress = await this.progress.load(owner, gameId);
       this.accountScores.set(gameId, progress?.bestScore());
       const anonymousProgress = await this.progress.load(ProgressOwner.anonymous, gameId);
-      this.anonymousScores.set(gameId, anonymousProgress?.bestScore());
+      this.anonymousProgressExists.set(gameId, anonymousProgress !== undefined);
     }
   }
 
