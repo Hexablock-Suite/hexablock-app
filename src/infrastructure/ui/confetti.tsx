@@ -15,7 +15,8 @@ import { pieceColors } from './theme';
 // the eight piece colors that fall over the whole screen, turning, and leave below it. It takes no
 // press, and the screen reader skips it. With reduced motion on, it draws nothing.
 // Source: AI (Claude Code) wrote the shower after `confetti(host, 80)` of the Effects of the team
-// prototype. The record names no other outside source (AI_USAGE.md, row of 2026-12-06, #294).
+// prototype. The record names no other outside source (docs/ai-usage-log.md, row of 2026-12-06,
+// #294).
 
 // The papers of one shower (`confetti(host, 80)` of the prototype) and their size.
 const PAPERS = 80;

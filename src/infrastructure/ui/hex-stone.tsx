@@ -7,7 +7,7 @@ import { lip, palette, type WorldTone } from './theme';
 // and they turn by 0, 60 and 120 degrees about the center.
 // The hub of the Merge controls draws it too.
 // Source: AI (Claude Code) wrote this drawing with three rectangles. The record names no
-// outside source (AI_USAGE.md, row of 2026-11-16, #169).
+// outside source (docs/ai-usage-log.md, row of 2026-11-16, #169).
 export function Hexagon({ size, color }: { readonly size: number; readonly color: string }) {
   const side = size / 2;
   const height = side * Math.sqrt(3);

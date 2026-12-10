@@ -8,7 +8,7 @@ import { useTap } from './use-tap';
 // 2.6 wide on a box of 24, in the color of the button that holds them. An icon is never alone:
 // it sits in a button whose accessible name comes from the text catalog.
 // Source: AI (Claude Code) drew these paths for this app. No path of the prototype carried over
-// (AI_USAGE.md, rows of 2026-12-05, #678 and #679).
+// (docs/ai-usage-log.md, rows of 2026-12-05, #678 and #679).
 const ICONS = {
   back: ['M15 5l-7 7 7 7', 'M8 12h12'],
   pause: ['M9 6v12', 'M15 6v12'],
