@@ -88,7 +88,6 @@ namespace Layer_1_Entities {
     -draw?: RandomDraw
     +constructor(matchId: MatchId, gameId: GameId, rules: IGameRules#lt;TMove, TState#gt;, scoring: IScoringPolicy#lt;TState#gt;, history?: IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt;, timer?: ITimed, levelId?: LevelId, draw?: RandomDraw)
     +equals(other: GameEngine#lt;TCell, TCoord, TMove, TState#gt;) boolean
-    +currentPhase() GamePhase
     +start(initial: TState) void
     +undo() void
     +redo() void

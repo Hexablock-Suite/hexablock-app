@@ -742,39 +742,36 @@
           + snapshot(): SnapshotOf&lt;TState&gt;
         </text>
         <text x="396" y="536" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + currentPhase(): GamePhase
-        </text>
-        <text x="396" y="550" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + undo(): void
         </text>
-        <text x="396" y="564" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="550" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + redo(): void
         </text>
-        <text x="396" y="578" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="564" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canUndo(), canRedo(), offersUndo(): boolean
         </text>
 
-        <text x="396" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="578" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + elapsedTime(): ElapsedTime | undefined
         </text>
-        <text x="396" y="606" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + levelOfMatch(): LevelId | undefined
         </text>
-        <text x="396" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="606" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + replay(actions: PlayedAction&lt;TMove&gt;[]): void
         </text>
-        <text x="396" y="634" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + goOnFrom(time: ElapsedTime): void
         </text>
-        <text x="396" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="634" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver: PlayReceiver&lt;TMove&gt;): void
         </text>
-        <text x="396" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isInProgress(): boolean
         </text>
         <text
           x="396"
-          y="676"
+          y="662"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1639,9 +1636,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            start() runs in any phase. tryPlay(), undo() and redo() run only while
-            currentPhase().canPlay() is true, and undo() and redo() need a move in the history.
-            accepts() only asks the rules (#291).
+            start() runs in any phase. tryPlay(), undo() and redo() run only in the playing phase,
+            and undo() and redo() need a move in the history. accepts() only asks the rules (#291).
           </text>
           <text
             x="24"
