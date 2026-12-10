@@ -908,7 +908,7 @@ Two kept tests show the doubles:
 
 ## AI Usage Documentation
 
-Every task that an AI tool did is logged in [AI_USAGE.md](AI_USAGE.md), one row per pull request with the date, the task, the tool and what the team changed (APP-NFR-22). Claude Code holds most of the rows: the parent sessions run on Claude Fable 5.2 and write through Claude Opus 5.5 as an `odd-worker` subagent; OpenCode with GLM-5.3-Flash and Pi appear in their own rows. The log also names the auxiliary tools outside the repository, and its Critical Evaluation section records where the output helped, where it was wrong and how the team verified it.
+[AI_USAGE.md](AI_USAGE.md) groups the AI use into one entry per significant use, and [docs/ai-usage-log.md](docs/ai-usage-log.md) logs every task that an AI tool did, one row per pull request, newest first, with the date, the task, the tool, the prompt, the lessons and what the team changed (APP-NFR-22). Claude Code holds most of the rows: the main Claude Code sessions run on Claude Fable 5.2 and write through Claude Opus 5.5 as a helper agent; OpenCode with GLM-5.3-Flash and Pi appear in their own rows. «Tools Used» says how the team wrote the issues and the decisions, how an agent implemented queues of issues under written rules, and how the team reviewed the result. The log also names the auxiliary tools outside the repository, and its Critical Evaluation section records where the output helped, where it was wrong and how the team verified it.
 
 ## Contributing
 
@@ -916,7 +916,7 @@ Read [AGENTS.md](AGENTS.md) for the repository rules and [docs/REQUIREMENTS.md](
 
 - **Commits.** Messages follow [Conventional Commits](https://www.conventionalcommits.org/) in English. The `commit-msg` hook runs commitlint, and the verify job checks the whole range of a pull request (#514).
 - **Hooks.** `pnpm install` installs them. The `pre-commit` hook lints and formats the staged files. The `pre-push` hook runs `pnpm lint`, `pnpm typecheck` and `pnpm arch`. Never bypass a hook with `--no-verify`.
-- **Before a pull request.** Run `pnpm verify`. When a requirement, an assumption or a professor answer changes, update `docs/REQUIREMENTS.md` in the same pull request. Log AI use in [AI_USAGE.md](AI_USAGE.md).
+- **Before a pull request.** Run `pnpm verify`. When a requirement, an assumption or a professor answer changes, update `docs/REQUIREMENTS.md` in the same pull request. Log AI use: add a row at the top of [docs/ai-usage-log.md](docs/ai-usage-log.md) and add it to its entry of [AI_USAGE.md](AI_USAGE.md).
 - **Bugs.** Report a bug with the `Bug report` issue form in `.github/ISSUE_TEMPLATE/bug-report.yml`.
 - **Pull requests.** Branch from `main` and open a pull request to `main` with the template in `.github/pull_request_template.md`. The `main` ruleset requires a pull request, the CI checks `verify` and `contract`, and a branch that is up to date with `main`. It allows merge commits only and blocks force pushes and deletion of `main`.
 

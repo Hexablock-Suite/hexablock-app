@@ -41,7 +41,7 @@ function reachOf(outline: readonly ScreenPoint[]): number {
 // the shape of the board. It draws behind the cells, in the frame of the board, and reaches past
 // that frame by its room. It is decoration: it takes no touch and no screen reader focus.
 // Source: AI (Claude Code) drew it after `board({ base: true })` of the prototype design system.
-// No code of the prototype carried over (AI_USAGE.md, row of 2026-12-05, #678).
+// No code of the prototype carried over (docs/ai-usage-log.md, row of 2026-12-05, #678).
 export function StonePlatform<TCoord>({
   layout,
   coords,

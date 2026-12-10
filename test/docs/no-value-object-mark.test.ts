@@ -122,9 +122,15 @@ const keptLines: KeptLine[] = [
 ];
 
 // The Markdown files of docs/, src/ and app/, README.md and AGENTS.md are the documents of the app.
+// `docs/ai-usage-log.md` is out. It is a dated record, as `AI_USAGE.md` and `CHANGELOG.md` are,
+// and each row keeps the words of its day (#551).
+const datedRecords = ['docs/ai-usage-log.md'];
+
 function documents(): string[] {
   return [
-    ...['docs', 'src', 'app'].flatMap(textFiles).filter((file) => file.endsWith('.md')),
+    ...['docs', 'src', 'app']
+      .flatMap(textFiles)
+      .filter((file) => file.endsWith('.md') && !datedRecords.includes(file)),
     'README.md',
     'AGENTS.md',
   ];

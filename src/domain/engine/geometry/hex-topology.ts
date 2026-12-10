@@ -13,7 +13,7 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 // The values are private. The coordinate does every calculation on its own values.
 // `HexTopology` does what belongs to the grid: the neighbors, the lines, the rings and the regions.
 // Source: AI (Claude Code) wrote the axial arithmetic of `distanceTo()` and `turned()`.
-// The record names no outside source (AI_USAGE.md, row of 2026-11-09, #153).
+// The record names no outside source (docs/ai-usage-log.md, row of 2026-11-09, #153).
 export class HexCoord {
   private constructor(
     private readonly q: number,
