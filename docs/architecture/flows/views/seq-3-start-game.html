@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StartGame flow · UML sequence diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -113,7 +115,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 9 4, 0 8" fill="#17212a" />
+            <polygon points="0 0, 9 4, 0 8" fill="#2B2522" />
           </marker>
           <marker
             id="seqstart-reply"
@@ -124,10 +126,10 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0 0 L9 4 L0 8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0 0 L9 4 L0 8" fill="none" stroke="#6A5D57" stroke-width="1" />
           </marker>
         </defs>
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#F6F2EE" />
         <!-- Lifeline headers: each names its object, its class and its layer -->
         <!-- Lifeline: player : Player -->
         <rect
@@ -136,17 +138,17 @@
           width="84"
           height="64"
           rx="6"
-          fill="#f3f5f6"
-          stroke="#7d8a94"
+          fill="#F6F2EE"
+          stroke="#6A5D57"
           stroke-width="1"
         />
         <text
           x="60"
           y="38"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -155,9 +157,9 @@
         <text
           x="60"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           player :
@@ -165,10 +167,10 @@
         <text
           x="60"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Player
@@ -180,17 +182,17 @@
           width="100"
           height="64"
           rx="6"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
+          fill="#CBE4F8"
+          stroke="rgba(76,155,224,0.50)"
           stroke-width="1"
         />
         <text
           x="160"
           y="38"
-          fill="#1e3a8a"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -199,9 +201,9 @@
         <text
           x="160"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           screen :
@@ -209,10 +211,10 @@
         <text
           x="160"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameScreen
@@ -224,17 +226,17 @@
           width="100"
           height="64"
           rx="6"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#F7C3C7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <text
           x="268"
           y="38"
-          fill="#1d4ed8"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -243,9 +245,9 @@
         <text
           x="268"
           y="52"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           presenter :
@@ -253,10 +255,10 @@
         <text
           x="268"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GamePresenter
@@ -268,17 +270,17 @@
           width="100"
           height="64"
           rx="6"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#C9EEDD"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <text
           x="376"
           y="38"
-          fill="#7e22ce"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -287,9 +289,9 @@
         <text
           x="376"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           startGame :
@@ -297,10 +299,10 @@
         <text
           x="376"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           StartGame
@@ -308,9 +310,9 @@
         <text
           x="376"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           implements UseCase
@@ -322,17 +324,17 @@
           width="124"
           height="64"
           rx="6"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#F7C3C7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <text
           x="500"
           y="38"
-          fill="#1d4ed8"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -341,9 +343,9 @@
         <text
           x="500"
           y="52"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           factories :
@@ -351,10 +353,10 @@
         <text
           x="500"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelGameFactories
@@ -362,9 +364,9 @@
         <text
           x="500"
           y="80"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           implements GameFactories
@@ -376,17 +378,17 @@
           width="160"
           height="64"
           rx="6"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#F7C3C7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <text
           x="650"
           y="38"
-          fill="#1d4ed8"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -395,9 +397,9 @@
         <text
           x="650"
           y="52"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           levels :
@@ -405,10 +407,10 @@
         <text
           x="650"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           CombinedLevelRepository
@@ -416,9 +418,9 @@
         <text
           x="650"
           y="80"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           implements LevelRepository
@@ -430,17 +432,17 @@
           width="104"
           height="64"
           rx="6"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="790"
           y="38"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -449,9 +451,9 @@
         <text
           x="790"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           definition :
@@ -459,10 +461,10 @@
         <text
           x="790"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelDefinition
@@ -470,9 +472,9 @@
         <text
           x="790"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           the level file
@@ -484,17 +486,17 @@
           width="104"
           height="64"
           rx="6"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="930"
           y="38"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -503,9 +505,9 @@
         <text
           x="930"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           levelBuilder :
@@ -513,10 +515,10 @@
         <text
           x="930"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ILevelBuilder
@@ -524,9 +526,9 @@
         <text
           x="930"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           FitLevelBuilder, …
@@ -538,17 +540,17 @@
           width="160"
           height="64"
           rx="6"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#F7C3C7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <text
           x="1070"
           y="38"
-          fill="#1d4ed8"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -557,9 +559,9 @@
         <text
           x="1070"
           y="52"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           games :
@@ -567,10 +569,10 @@
         <text
           x="1070"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           InMemoryGameRepository
@@ -578,9 +580,9 @@
         <text
           x="1070"
           y="80"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           implements GameRepository
@@ -592,17 +594,17 @@
           width="124"
           height="64"
           rx="6"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="1220"
           y="38"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -611,9 +613,9 @@
         <text
           x="1220"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           factory :
@@ -621,10 +623,10 @@
         <text
           x="1220"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameFactory
@@ -632,9 +634,9 @@
         <text
           x="1220"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           factory of the game
@@ -646,17 +648,17 @@
           width="196"
           height="64"
           rx="6"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="1388"
           y="38"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -665,9 +667,9 @@
         <text
           x="1388"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ids :
@@ -675,10 +677,10 @@
         <text
           x="1388"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MatchIdGenerator
@@ -690,17 +692,17 @@
           width="100"
           height="64"
           rx="6"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="1544"
           y="38"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -709,9 +711,9 @@
         <text
           x="1544"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           variant :
@@ -719,10 +721,10 @@
         <text
           x="1544"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           IVariantFactory
@@ -730,9 +732,9 @@
         <text
           x="1544"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LinesFactory, …
@@ -744,17 +746,17 @@
           width="100"
           height="64"
           rx="6"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="1760"
           y="38"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -763,9 +765,9 @@
         <text
           x="1760"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           builder :
@@ -773,10 +775,10 @@
         <text
           x="1760"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           BoardBuilder
@@ -788,17 +790,17 @@
           width="104"
           height="64"
           rx="6"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="1878"
           y="38"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -807,9 +809,9 @@
         <text
           x="1878"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           geometry :
@@ -817,10 +819,10 @@
         <text
           x="1878"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GeometryFactory
@@ -828,9 +830,9 @@
         <text
           x="1878"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           HexGeometry
@@ -842,17 +844,17 @@
           width="100"
           height="64"
           rx="6"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="1988"
           y="38"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -861,9 +863,9 @@
         <text
           x="1988"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           game :
@@ -871,10 +873,10 @@
         <text
           x="1988"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameEngine
@@ -886,17 +888,17 @@
           width="108"
           height="64"
           rx="6"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="2100"
           y="38"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -905,9 +907,9 @@
         <text
           x="2100"
           y="52"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           board :
@@ -915,10 +917,10 @@
         <text
           x="2100"
           y="67"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ReadonlyBoard
@@ -926,9 +928,9 @@
         <text
           x="2100"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           the copy in the photo
@@ -939,7 +941,7 @@
           y1="88"
           x2="60"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -948,7 +950,7 @@
           y1="88"
           x2="160"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -957,7 +959,7 @@
           y1="88"
           x2="268"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -966,7 +968,7 @@
           y1="88"
           x2="376"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -975,7 +977,7 @@
           y1="88"
           x2="1070"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -984,7 +986,7 @@
           y1="88"
           x2="1220"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -993,7 +995,7 @@
           y1="88"
           x2="1388"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1002,7 +1004,7 @@
           y1="88"
           x2="1544"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1011,7 +1013,7 @@
           y1="88"
           x2="1760"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1020,7 +1022,7 @@
           y1="88"
           x2="1878"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1029,7 +1031,7 @@
           y1="88"
           x2="1988"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1038,7 +1040,7 @@
           y1="88"
           x2="2100"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1047,7 +1049,7 @@
           y1="88"
           x2="500"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1056,7 +1058,7 @@
           y1="88"
           x2="650"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1065,7 +1067,7 @@
           y1="88"
           x2="790"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1074,7 +1076,7 @@
           y1="88"
           x2="930"
           y2="2300"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -1086,28 +1088,22 @@
           height="402"
           rx="1"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
         />
-        <path d="M452 346 H484 L490 340 V332" fill="#ffffff" stroke="#5b6873" stroke-width="1" />
+        <path d="M452 346 H484 L490 340 V332" fill="#ffffff" stroke="#6A5D57" stroke-width="1" />
         <text
           x="457"
           y="342"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           alt
         </text>
-        <rect x="510" y="334" width="39" height="12" fill="#f3f5f6" />
-        <text
-          x="512"
-          y="343"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <rect x="510" y="334" width="39" height="13" fill="#F6F2EE" />
+        <text x="512" y="343" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           [level]
         </text>
         <line
@@ -1115,18 +1111,12 @@
           y1="682"
           x2="1592"
           y2="682"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
-        <rect x="510" y="685" width="86" height="12" fill="#f3f5f6" />
-        <text
-          x="512"
-          y="694"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <rect x="510" y="685" width="86" height="13" fill="#F6F2EE" />
+        <text x="512" y="694" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           [else: no level]
         </text>
         <!-- Combined fragment: alt, the two construction paths of BoardBuilder -->
@@ -1137,33 +1127,27 @@
           height="228"
           rx="1"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
         />
         <path
           d="M1504 1346 H1536 L1542 1340 V1332"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
         />
         <text
           x="1509"
           y="1342"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           alt
         </text>
-        <rect x="1546" y="1334" width="146.8" height="12" fill="#f3f5f6" />
-        <text
-          x="1548"
-          y="1343"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <rect x="1546" y="1334" width="146.8" height="13" fill="#F6F2EE" />
+        <text x="1548" y="1343" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           [region: Lines, Sort, Merge]
         </text>
         <line
@@ -1171,18 +1155,12 @@
           y1="1480"
           x2="1944"
           y2="1480"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
-        <rect x="1546" y="1483" width="70.3" height="12" fill="#f3f5f6" />
-        <text
-          x="1548"
-          y="1492"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <rect x="1546" y="1483" width="70.3" height="13" fill="#F6F2EE" />
+        <text x="1548" y="1492" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           [figure: Fit]
         </text>
         <!-- Activation bars -->
@@ -1192,7 +1170,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1201,7 +1179,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1210,7 +1188,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1219,7 +1197,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1228,7 +1206,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1237,7 +1215,7 @@
           width="8"
           height="18"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1246,7 +1224,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1255,7 +1233,7 @@
           width="8"
           height="96"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1264,7 +1242,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1273,7 +1251,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1282,7 +1260,7 @@
           width="8"
           height="96"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1291,7 +1269,7 @@
           width="8"
           height="446"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1300,7 +1278,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1309,7 +1287,7 @@
           width="8"
           height="1016"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1318,7 +1296,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1327,7 +1305,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1336,7 +1314,7 @@
           width="8"
           height="36"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1345,7 +1323,7 @@
           width="8"
           height="1940"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1354,7 +1332,7 @@
           width="8"
           height="2076"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1363,7 +1341,7 @@
           width="8"
           height="2156"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1372,7 +1350,7 @@
           width="8"
           height="446"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1381,7 +1359,7 @@
           width="8"
           height="18"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1390,7 +1368,7 @@
           width="8"
           height="154"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1399,7 +1377,7 @@
           width="8"
           height="214"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1408,7 +1386,7 @@
           width="8"
           height="18"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -1417,7 +1395,7 @@
           width="8"
           height="18"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <!-- Interaction use: ref map each space, build GameViewModel -->
@@ -1427,27 +1405,27 @@
           width="244"
           height="36"
           rx="1"
-          fill="#f3f5f6"
-          stroke="#5b6873"
+          fill="#F6F2EE"
+          stroke="#6A5D57"
           stroke-width="1"
         />
-        <path d="M228 2144 H254 L260 2138 V2130" fill="#ffffff" stroke="#5b6873" stroke-width="1" />
+        <path d="M228 2144 H254 L260 2138 V2130" fill="#ffffff" stroke="#6A5D57" stroke-width="1" />
         <text
           x="233"
           y="2140"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           ref
         </text>
         <text
           x="362"
           y="2146"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           map each space, build GameViewModel
@@ -1455,9 +1433,9 @@
         <text
           x="362"
           y="2159"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           same as ApplyMove · flow 1
@@ -1469,27 +1447,27 @@
           width="420"
           height="42"
           rx="1"
-          fill="#f3f5f6"
-          stroke="#5b6873"
+          fill="#F6F2EE"
+          stroke="#6A5D57"
           stroke-width="1"
         />
-        <path d="M364 270 H390 L396 264 V256" fill="#ffffff" stroke="#5b6873" stroke-width="1" />
+        <path d="M364 270 H390 L396 264 V256" fill="#ffffff" stroke="#6A5D57" stroke-width="1" />
         <text
           x="369"
           y="266"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           ref
         </text>
         <text
           x="584"
           y="271"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           lock check of a level id: owner(), load(owner, gameId),
@@ -1497,9 +1475,9 @@
         <text
           x="584"
           y="283"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelStatus.ofFigure(levels, figure, progress)
@@ -1507,49 +1485,49 @@
         <text
           x="584"
           y="294"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           a locked level returns Result.failure(level-locked) · decision 59
         </text>
         <!-- Messages, top to bottom -->
         <!-- Message: player to screen -->
-        <line x1="60" y1="116" x2="156" y2="116" stroke="#17212a" stroke-width="1" marker-end="" />
-        <rect x="74.4" y="102" width="67.2" height="13" rx="2" fill="#f3f5f6" />
+        <line x1="60" y1="116" x2="156" y2="116" stroke="#2B2522" stroke-width="1" marker-end="" />
+        <rect x="74.4" y="102" width="67.2" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="108"
           y="112"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           opens a game
         </text>
         <!-- Message: screen to presenter -->
-        <line x1="164" y1="146" x2="264" y2="146" stroke="#17212a" stroke-width="1" marker-end="" />
-        <rect x="168" y="132" width="87.6" height="13" rx="2" fill="#f3f5f6" />
+        <line x1="164" y1="146" x2="264" y2="146" stroke="#2B2522" stroke-width="1" marker-end="" />
+        <rect x="168" y="132" width="87.6" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="172"
           y="142"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           onOpen(levelId)
         </text>
         <!-- Message: presenter to start -->
-        <line x1="272" y1="176" x2="372" y2="176" stroke="#17212a" stroke-width="1" marker-end="" />
-        <rect x="276" y="162" width="179.4" height="13" rx="2" fill="#f3f5f6" />
+        <line x1="272" y1="176" x2="372" y2="176" stroke="#2B2522" stroke-width="1" marker-end="" />
+        <rect x="276" y="162" width="179.4" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="280"
           y="172"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           execute(request: StartGameRequest)
@@ -1560,17 +1538,17 @@
           y1="318"
           x2="496"
           y2="318"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="384" y="304" width="102.9" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="384" y="304" width="102.9" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="388"
           y="314"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           factoryFor(level)
@@ -1583,17 +1561,17 @@
           y1="364"
           x2="926"
           y2="364"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="576.85" y="350" width="276.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="576.9" y="350" width="276.3" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="715"
           y="360"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           «create» FitLevelBuilder | SortLevelBuilder(geometry)
@@ -1604,17 +1582,17 @@
           y1="394"
           x2="786"
           y2="394"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="560" y="380" width="170" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="560" y="380" width="170" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="645"
           y="390"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           buildWith(levelBuilder, reader)
@@ -1625,17 +1603,17 @@
           y1="424"
           x2="926"
           y2="424"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="800.9" y="410" width="118.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="800.9" y="410" width="118.2" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="860"
           y="420"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           withTopology(topology)
@@ -1646,18 +1624,18 @@
           y1="454"
           x2="794"
           y2="454"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqstart-reply)"
         />
-        <rect x="823.85" y="440" width="72.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="823.9" y="440" width="72.3" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="860"
           y="450"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ILevelBuilder
@@ -1669,27 +1647,27 @@
           width="296"
           height="54"
           rx="1"
-          fill="#f3f5f6"
-          stroke="#5b6873"
+          fill="#F6F2EE"
+          stroke="#6A5D57"
           stroke-width="1"
         />
-        <path d="M766 482 H792 L798 476 V468" fill="#ffffff" stroke="#5b6873" stroke-width="1" />
+        <path d="M766 482 H792 L798 476 V468" fill="#ffffff" stroke="#6A5D57" stroke-width="1" />
         <text
           x="771"
           y="478"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           ref
         </text>
         <text
           x="914"
           y="491"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           reader.read(section, levelBuilder)
@@ -1697,9 +1675,9 @@
         <text
           x="914"
           y="504"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           the section reader of layer 3 calls
@@ -1707,9 +1685,9 @@
         <text
           x="914"
           y="516"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           one step of the builder per part · #525
@@ -1720,17 +1698,17 @@
           y1="544"
           x2="926"
           y2="544"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="839.15" y="530" width="41.7" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="839.1" y="530" width="41.7" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="860"
           y="540"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           build()
@@ -1741,18 +1719,18 @@
           y1="574"
           x2="794"
           y2="574"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqstart-reply)"
         />
-        <rect x="841.7" y="560" width="36.6" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="841.7" y="560" width="36.6" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="860"
           y="570"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TLevel
@@ -1763,18 +1741,18 @@
           y1="604"
           x2="504"
           y2="604"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqstart-reply)"
         />
-        <rect x="596.1" y="590" width="97.8" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="596.1" y="590" width="97.8" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="645"
           y="600"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TLevel · the level
@@ -1785,17 +1763,17 @@
           y1="634"
           x2="1540"
           y2="634"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="883.85" y="620" width="276.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="883.9" y="620" width="276.3" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1022"
           y="630"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           «create» FitFactory | SortFactory(geometry, level, …)
@@ -1806,17 +1784,17 @@
           y1="664"
           x2="1216"
           y2="664"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="749.9" y="650" width="220.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="749.9" y="650" width="220.2" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="860"
           y="660"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           «create» GameFactory(gameId, variant, ids)
@@ -1825,17 +1803,17 @@
         <path
           d="M504 708 H528 V722 H504"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="530" y="708" width="138.6" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="530" y="708" width="138.6" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="534"
           y="718"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           the registered GameFactory
@@ -1846,18 +1824,18 @@
           y1="760"
           x2="380"
           y2="760"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqstart-reply)"
         />
-        <rect x="406.95" y="746" width="62.1" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="406.9" y="746" width="62.1" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="438"
           y="756"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameFactory
@@ -1868,17 +1846,17 @@
           y1="790"
           x2="1216"
           y2="790"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="764.4" y="776" width="67.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="764.4" y="776" width="67.2" height="13" rx="2" fill="#F6F2EE" />
         <text
           x="798"
           y="786"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           createGame(random.next())
@@ -1889,17 +1867,17 @@
           y1="820"
           x2="1384"
           y2="820"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1270.4" y="806" width="67.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1270.4" y="806" width="67.2" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1304"
           y="816"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           next() · ids
@@ -1910,18 +1888,18 @@
           y1="850"
           x2="1224"
           y2="850"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1283.15" y="836" width="41.7" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1283.2" y="836" width="41.7" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1304"
           y="846"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MatchId
@@ -1930,17 +1908,17 @@
         <path
           d="M1224 880 H1248 V894 H1224"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1250" y="880" width="123.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1250" y="880" width="123.3" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1254"
           y="890"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           GameStateId.of(matchId)
@@ -1949,17 +1927,17 @@
         <path
           d="M1224 940 H1248 V954 H1224"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1250" y="940" width="102.9" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1250" y="940" width="102.9" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1254"
           y="950"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           BoardId.of(matchId)
@@ -1970,17 +1948,17 @@
           y1="1000"
           x2="1540"
           y2="1000"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1328" y="986" width="108" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1328" y="986" width="108" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="996"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           createTimer(matchId)
@@ -1991,18 +1969,18 @@
           y1="1030"
           x2="1224"
           y2="1030"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1322.9" y="1016" width="118.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1322.9" y="1016" width="118.2" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="1026"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelTimer | undefined
@@ -2013,17 +1991,17 @@
           y1="1060"
           x2="1540"
           y2="1060"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1345.85" y="1046" width="72.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1345.8" y="1046" width="72.3" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="1056"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           createRules()
@@ -2034,18 +2012,18 @@
           y1="1090"
           x2="1224"
           y2="1090"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1353.5" y="1076" width="57" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1353.5" y="1076" width="57" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="1086"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           IGameRules
@@ -2056,17 +2034,17 @@
           y1="1120"
           x2="1540"
           y2="1120"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1340.75" y="1106" width="82.5" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1340.8" y="1106" width="82.5" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="1116"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           createScoring()
@@ -2077,18 +2055,18 @@
           y1="1150"
           x2="1224"
           y2="1150"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1343.3" y="1136" width="77.4" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1343.3" y="1136" width="77.4" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="1146"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           IScoringPolicy
@@ -2099,17 +2077,17 @@
           y1="1180"
           x2="1540"
           y2="1180"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1340.75" y="1166" width="82.5" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1340.8" y="1166" width="82.5" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="1176"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           createHistory()
@@ -2120,18 +2098,18 @@
           y1="1210"
           x2="1224"
           y2="1210"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1325.71" y="1196" width="112.578" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1325.7" y="1196" width="112.6" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="1206"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           IUndoable | undefined
@@ -2142,17 +2120,17 @@
           y1="1240"
           x2="1984"
           y2="1240"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1388.69" y="1226" width="430.624" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1388.7" y="1226" width="430.6" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1604"
           y="1236"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           «create» GameEngine(matchId, gameId, rules, scoring, history, timer, levelId, draw)
@@ -2163,17 +2141,17 @@
           y1="1270"
           x2="1540"
           y2="1270"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1264.25" y="1256" width="235.5" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1264.3" y="1256" width="235.5" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="1266"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           createInitialState(matchId, stateId, boardId, draw)
@@ -2182,17 +2160,17 @@
         <path
           d="M1548 1300 H1576 V1314 H1556"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1578" y="1300" width="153.9" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1578" y="1300" width="153.9" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1582"
           y="1310"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           createBoard(boardId: BoardId)
@@ -2203,17 +2181,17 @@
           y1="1366"
           x2="1756"
           y2="1366"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1577.6" y="1352" width="148.8" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1577.6" y="1352" width="148.8" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1652"
           y="1362"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           withRegion(size: RegionSize)
@@ -2224,17 +2202,17 @@
           y1="1396"
           x2="1874"
           y2="1396"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1775.2" y="1382" width="87.6" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1775.2" y="1382" width="87.6" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1819"
           y="1392"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           createTopology()
@@ -2245,18 +2223,18 @@
           y1="1426"
           x2="1764"
           y2="1426"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1768" y="1412" width="108" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1768" y="1412" width="108" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1772"
           y="1422"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           GridTopology&lt;TCoord&gt;
@@ -2267,18 +2245,18 @@
           y1="1456"
           x2="1548"
           y2="1456"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1618.4" y="1442" width="67.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1618.4" y="1442" width="67.2" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1652"
           y="1452"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           BoardBuilder
@@ -2289,17 +2267,17 @@
           y1="1510"
           x2="1756"
           y2="1510"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1554.65" y="1496" width="194.7" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1554.7" y="1496" width="194.7" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1652"
           y="1506"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           withFigure(figure: ShapeNode&lt;TCoord&gt;)
@@ -2310,18 +2288,18 @@
           y1="1540"
           x2="1548"
           y2="1540"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1618.4" y="1526" width="67.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1618.4" y="1526" width="67.2" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1652"
           y="1536"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           BoardBuilder
@@ -2332,17 +2310,17 @@
           y1="1590"
           x2="1756"
           y2="1590"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1603.1" y="1576" width="97.8" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1603.1" y="1576" width="97.8" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1652"
           y="1586"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           build(id: BoardId)
@@ -2353,17 +2331,17 @@
           y1="1620"
           x2="1874"
           y2="1620"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1775.2" y="1606" width="87.6" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1775.2" y="1606" width="87.6" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1819"
           y="1616"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           createTopology()
@@ -2374,18 +2352,18 @@
           y1="1650"
           x2="1764"
           y2="1650"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1768" y="1636" width="108" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1768" y="1636" width="108" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1772"
           y="1646"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           GridTopology&lt;TCoord&gt;
@@ -2396,18 +2374,18 @@
           y1="1680"
           x2="1548"
           y2="1680"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1577.6" y="1666" width="148.8" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1577.6" y="1666" width="148.8" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1652"
           y="1676"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Board&lt;TCell, TCoord&gt;
@@ -2418,18 +2396,18 @@
           y1="1710"
           x2="1224"
           y2="1710"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1317.8" y="1696" width="128.4" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1317.8" y="1696" width="128.4" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1382"
           y="1706"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TState · the first state
@@ -2440,17 +2418,17 @@
           y1="1740"
           x2="1984"
           y2="1740"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1544.9" y="1726" width="118.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1544.9" y="1726" width="118.2" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1604"
           y="1736"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           start(initial: TState)
@@ -2461,18 +2439,18 @@
           y1="1770"
           x2="1224"
           y2="1770"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1590.8" y="1756" width="26.4" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1590.8" y="1756" width="26.4" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1604"
           y="1766"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           void
@@ -2483,18 +2461,18 @@
           y1="1800"
           x2="380"
           y2="1800"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="744" y="1786" width="108" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="744" y="1786" width="108" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="798"
           y="1796"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameEngine · started
@@ -2505,17 +2483,17 @@
           y1="1890"
           x2="1066"
           y2="1890"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="384" y="1876" width="113.1" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="384" y="1876" width="113.1" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="388"
           y="1886"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           replace(game, played)
@@ -2526,18 +2504,18 @@
           y1="1920"
           x2="380"
           y2="1920"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="709.8" y="1906" width="26.4" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="709.8" y="1906" width="26.4" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="723"
           y="1916"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           void
@@ -2548,17 +2526,17 @@
           y1="1950"
           x2="1984"
           y2="1950"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1153.5" y="1936" width="57" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1153.5" y="1936" width="57" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1182"
           y="1946"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           snapshot()
@@ -2569,18 +2547,18 @@
           y1="1980"
           x2="380"
           y2="1980"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1102.5" y="1966" width="159" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1102.5" y="1966" width="159" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1182"
           y="1976"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SnapshotOf&lt;TState&gt; · the photo
@@ -2591,17 +2569,17 @@
           y1="2010"
           x2="2096"
           y2="2010"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="1101.84" y="1996" width="272.33" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1101.8" y="1996" width="272.3" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1238"
           y="2006"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           occupiedCells(), freeSpaces() · snapshot.boardCopy()
@@ -2612,18 +2590,18 @@
           y1="2040"
           x2="380"
           y2="2040"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="1166.15" y="2026" width="143.7" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="1166.2" y="2026" width="143.7" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="1238"
           y="2036"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           [TCoord, TCell][], TCoord[]
@@ -2632,17 +2610,17 @@
         <path
           d="M380 2070 H408 V2084 H388"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="410" y="2070" width="439.5" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="410" y="2070" width="439.5" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="414"
           y="2080"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           new MoveResult(cells, score, outcome, canUndo, canRedo, hasUndo, payload, elapsedMs?)
@@ -2653,18 +2631,18 @@
           y1="2110"
           x2="272"
           y2="2110"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="276" y="2096" width="174.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="276" y="2096" width="174.3" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="280"
           y="2106"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           Result&lt;MoveResult&lt;TCell, TCoord&gt;&gt;
@@ -2675,17 +2653,17 @@
           y1="2186"
           x2="164"
           y2="2186"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="181.35" y="2172" width="65.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="181.3" y="2172" width="65.3" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="214"
           y="2182"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           show(model)
@@ -2696,18 +2674,18 @@
           y1="2216"
           x2="164"
           y2="2216"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end=""
         />
-        <rect x="168" y="2202" width="118.2" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="168" y="2202" width="118.2" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="172"
           y="2212"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           Promise&lt;void&gt; resolves
@@ -2716,17 +2694,17 @@
         <path
           d="M164 2246 H192 V2260 H172"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end=""
         />
-        <rect x="194" y="2246" width="123.3" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="194" y="2246" width="123.3" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="198"
           y="2256"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           renders the first board
@@ -2738,7 +2716,7 @@
           width="8"
           height="30"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <line
@@ -2746,17 +2724,17 @@
           y1="206"
           x2="646"
           y2="206"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="380" y="192" width="133.5" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="380" y="192" width="133.5" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="384"
           y="202"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           list(gameId) · a level id
@@ -2766,18 +2744,18 @@
           y1="236"
           x2="380"
           y2="236"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqstart-reply)"
         />
-        <rect x="466.65" y="222" width="92.7" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="466.6" y="222" width="92.7" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="513"
           y="232"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelDefinition[]
@@ -2789,7 +2767,7 @@
           width="8"
           height="30"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <line
@@ -2797,17 +2775,17 @@
           y1="1830"
           x2="1216"
           y2="1830"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <rect x="380" y="1816" width="113.1" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="380" y="1816" width="113.1" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="384"
           y="1826"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           createProgressModel()
@@ -2817,144 +2795,72 @@
           y1="1860"
           x2="380"
           y2="1860"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqstart-reply)"
         />
-        <rect x="759.3" y="1846" width="77.4" height="13" rx="2" fill="#f3f5f6" />
+        <rect x="759.3" y="1846" width="77.4" height="14" rx="2" fill="#F6F2EE" />
         <text
           x="798"
           y="1856"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           IProgressModel
         </text>
         <!-- Footnote -->
-        <text
-          x="24"
-          y="2328"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2328" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Each header names the object, its class and its layer, with the colors of the class views.
           The calls are the operations of the StartGame class view.
         </text>
-        <text
-          x="24"
-          y="2344"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2344" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           StartGame lists the levels once for a level id, and the chosen copy goes to the lock
           check, to its GameFactories port (#172) and to the game repository (STA-06, #523).
         </text>
-        <text
-          x="24"
-          y="2360"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2360" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           LevelGameFactories reads no level: the LevelVariant of the game, in its variant folder in
           layer 1 (#407), creates the level builder and the variant factory. LevelDefinition directs
           the builder
         </text>
-        <text
-          x="24"
-          y="2376"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2376" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           (Builder, decision 15): first the topology, then the parts that the section reader reads,
           then build(). A call with no level gets the registered GameFactory.
         </text>
-        <text
-          x="24"
-          y="2392"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2392" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           GameFactory puts the game together (decision 40): it asks the MatchIdGenerator for one new
           id, builds the local ids of the state and of its board from it (decision 52),
         </text>
-        <text
-          x="24"
-          y="2408"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2408" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           and asks the variant factory for the timer, the rules, the scoring, the history and the
           first state. GameFactory wraps the rules of a timed game in TimedRulesDecorator
         </text>
-        <text
-          x="24"
-          y="2424"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2424" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           (decision 19). StartGame and GameFactory never name a variant. Each variant factory builds
           its board with BoardBuilder: a region for Lines, Sort and Merge, the figure
         </text>
-        <text
-          x="24"
-          y="2440"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2440" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           of the level for Fit. BoardBuilder asks its GeometryFactory for the topology. A failed
           step returns Result.failure(error) (decision 28). No call waits for HTTP.
         </text>
-        <text
-          x="24"
-          y="2456"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2456" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           With the transport, levels is CombinedLevelRepository, and without it
           BundledLevelRepository. ApiLevelRepository answers from memory and starts its refresh in
           the background (decision 68).
         </text>
-        <text
-          x="24"
-          y="2472"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2472" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           A saved game of what opens: onOpen() calls OpenGame, which asks FindSavedGame with the
           level. With one, OpenGame answers saved and GamePresenter shows a question: onContinue()
           calls ContinueOrStartGame,
         </text>
-        <text
-          x="24"
-          y="2488"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2488" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           which builds the saved level copy and replays the saved actions. With none, OpenGame calls
           StartNewGame, which ends the left game through EndSavedGame and then calls StartGame as
           above (SAV-08, SAV-12, SAV-14, #627, view 3.2). A failed read starts no game (SAV-15).
         </text>
-        <text
-          x="24"
-          y="2504"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2504" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           GameStage attaches to GamePresenter as its view with attach(), and the presenter pushes
           each view model to it with show() (the ApplyMove class view draws GameView).
         </text>
@@ -2964,15 +2870,15 @@
           y1="2536"
           x2="2148"
           y2="2536"
-          stroke="rgba(23,33,42,0.10)"
+          stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
           y="2554"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LEGEND
@@ -2982,17 +2888,11 @@
           y1="2572"
           x2="52"
           y2="2572"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <text
-          x="60"
-          y="2575"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="2575" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Call · operation and arguments
         </text>
         <line
@@ -3000,18 +2900,12 @@
           y1="2572"
           x2="273"
           y2="2572"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqstart-reply)"
         />
-        <text
-          x="281"
-          y="2575"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="281" y="2575" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Return · returned value
         </text>
         <line
@@ -3019,7 +2913,7 @@
           y1="2565"
           x2="447.1"
           y2="2579"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
@@ -3029,16 +2923,10 @@
           width="8"
           height="8"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <text
-          x="469.1"
-          y="2575"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="469.1" y="2575" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lifeline with activation bar
         </text>
         <rect
@@ -3048,16 +2936,10 @@
           height="12"
           rx="1"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
         />
-        <text
-          x="680.7"
-          y="2575"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="680.7" y="2575" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Combined fragment · alt, ref
         </text>
         <rect
@@ -3066,17 +2948,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
+          fill="#CBE4F8"
+          stroke="rgba(76,155,224,0.50)"
           stroke-width="1"
         />
-        <text
-          x="60"
-          y="2597"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="2597" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 4
         </text>
         <rect
@@ -3085,17 +2961,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#F7C3C7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
-        <text
-          x="215.2"
-          y="2597"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="215.2" y="2597" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 3
         </text>
         <rect
@@ -3104,17 +2974,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#C9EEDD"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
-        <text
-          x="370.4"
-          y="2597"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="370.4" y="2597" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 2
         </text>
         <rect
@@ -3123,17 +2987,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
-        <text
-          x="525.6"
-          y="2597"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="525.6" y="2597" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 1
         </text>
       </svg>

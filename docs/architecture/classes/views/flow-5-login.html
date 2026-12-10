@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login flow · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -63,7 +65,7 @@
       <p class="eyebrow">Use case flow · Login · class view</p>
       <h1>Login across the layers: the classes of one sign-in</h1>
       <svg
-        viewBox="0 0 1100 1568"
+        viewBox="0 0 1100 1584"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flowlogin-title flowlogin-desc"
@@ -98,7 +100,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
           </marker>
           <marker
             id="flowlogin-open"
@@ -109,10 +111,10 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6A5D57" stroke-width="1" />
           </marker>
         </defs>
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#F6F2EE" />
         <!-- Layer zone: layer 4 -->
         <rect
           x="24"
@@ -120,17 +122,17 @@
           width="1052"
           height="176"
           rx="8"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
+          fill="#CBE4F8"
+          stroke="rgba(76,155,224,0.50)"
           stroke-width="1"
         />
         <text
           x="40"
           y="44"
-          fill="#1e3a8a"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 4 · FRAMEWORKS AND DRIVERS · app/ · src/infrastructure/
@@ -142,17 +144,17 @@
           width="1052"
           height="538"
           rx="8"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#F7C3C7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <text
           x="40"
           y="228"
-          fill="#1d4ed8"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 3 · INTERFACE ADAPTERS · src/adapters/
@@ -164,17 +166,17 @@
           width="1052"
           height="536"
           rx="8"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#C9EEDD"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <text
           x="40"
           y="774"
-          fill="#7e22ce"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 2 · USE CASES · src/application/
@@ -184,7 +186,7 @@
         <path
           d="M740 380 V360"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
@@ -192,7 +194,7 @@
         <path
           d="M940 380 V348"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
@@ -200,7 +202,7 @@
         <path
           d="M930 196 V232"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flowlogin-triangle)"
@@ -209,7 +211,7 @@
         <path
           d="M480 144 V388"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
@@ -217,7 +219,7 @@
         <path
           d="M320 184 V232"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flowlogin-triangle)"
@@ -226,7 +228,7 @@
         <path
           d="M180 380 V352"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
@@ -234,7 +236,7 @@
         <path
           d="M300 556 V934"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flowlogin-triangle)"
@@ -243,7 +245,7 @@
         <path
           d="M860 508 V934"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flowlogin-triangle)"
@@ -252,7 +254,7 @@
         <path
           d="M400 734 V798"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
@@ -260,7 +262,7 @@
         <path
           d="M500 934 V870"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flowlogin-triangle)"
@@ -269,7 +271,7 @@
         <path
           d="M380 982 H320"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
@@ -277,7 +279,7 @@
         <path
           d="M620 982 H680"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
@@ -285,7 +287,7 @@
         <path
           d="M500 1106 V1130"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
@@ -293,7 +295,7 @@
         <path
           d="M850 1022 V1114"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
@@ -301,18 +303,18 @@
         <path
           d="M400 580 V612"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowlogin-open)"
         />
 
-        <rect x="404" y="588" width="58" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="404" y="588" width="58" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="406"
           y="597"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           account
@@ -320,147 +322,147 @@
         </text>
 
         <!-- Arrow labels -->
-        <rect x="502" y="1111" width="34.4" height="12" rx="2" fill="#efe7f8" />
+        <rect x="502" y="1111" width="40.4" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="506"
           y="1120"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
           letter-spacing="0.06em"
         >
           TAKES
         </text>
-        <rect x="852" y="1063" width="44.96" height="12" rx="2" fill="#efe7f8" />
+        <rect x="852" y="1063" width="55" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="856"
           y="1072"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
           letter-spacing="0.06em"
         >
           RETURNS
         </text>
         <!-- Role names and multiplicities at the part end -->
-        <rect x="742" y="362" width="42" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="742" y="362" width="42" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="744"
           y="371"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           mapper
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="942" y="356" width="28" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="942" y="356" width="28" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="944"
           y="365"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           api
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="184" y="362" width="50.2" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="184" y="362" width="50.2" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="186"
           y="371"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           secrets
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="484" y="371" width="59.8" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="484" y="371" width="59.8" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="486"
           y="380"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           presenter
           <tspan font-weight="600">1</tspan>
         </text>
 
-        <rect x="322" y="969" width="50.2" height="12" rx="2" fill="#efe7f8" />
+        <rect x="322" y="969" width="50.2" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="324"
           y="978"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           session
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="623" y="969" width="55" height="12" rx="2" fill="#efe7f8" />
+        <rect x="623" y="969" width="55" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="676"
           y="978"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
         >
           accounts
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="404" y="769" width="52" height="12" rx="2" fill="#efe7f8" />
+        <rect x="404" y="769" width="52" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="406"
           y="778"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           register
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="404" y="783" width="40.6" height="12" rx="2" fill="#efe7f8" />
+        <rect x="404" y="783" width="40.6" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="406"
           y="792"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           login
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="328" y="769" width="68" height="12" rx="2" fill="#efe7f8" />
+        <rect x="328" y="769" width="68" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="394"
           y="778"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
         >
           loadAccount
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="345.8" y="783" width="50.2" height="12" rx="2" fill="#efe7f8" />
+        <rect x="345.8" y="783" width="50.2" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="394"
           y="792"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
         >
           signOut
@@ -474,16 +476,16 @@
           height="128"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="40" y1="112" x2="340" y2="112" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="40" y1="112" x2="340" y2="112" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="190"
           y="74"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -492,10 +494,10 @@
         <text
           x="190"
           y="92"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           DeviceSecretStore
@@ -503,23 +505,23 @@
         <text
           x="190"
           y="106"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           device-secret-store.ts
         </text>
-        <text x="56" y="128" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="128" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + get(key: string): Promise&lt;string | undefined&gt;
         </text>
-        <text x="56" y="144" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="144" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + set(key: string, value: string): Promise&lt;void&gt;
         </text>
-        <text x="56" y="160" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + remove(key: string): Promise&lt;void&gt;
         </text>
-        <text x="56" y="176" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + isAvailable(): Promise&lt;boolean&gt;
         </text>
         <!-- Class: SecretStore (driver interface of layer 3, #45) -->
@@ -530,16 +532,16 @@
           height="120"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="40" y1="280" x2="340" y2="280" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="40" y1="280" x2="340" y2="280" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="190"
           y="250"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -548,24 +550,24 @@
         <text
           x="190"
           y="268"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SecretStore
         </text>
-        <text x="56" y="296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="296" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + get(key: string): Promise&lt;string | undefined&gt;
         </text>
-        <text x="56" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="312" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + set(key: string, value: string): Promise&lt;void&gt;
         </text>
-        <text x="56" y="328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="328" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + remove(key: string): Promise&lt;void&gt;
         </text>
-        <text x="56" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="344" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + isAvailable(): Promise&lt;boolean&gt;
         </text>
         <!-- Class: SessionManager (adapter of SessionStore, single scope, decision 18) -->
@@ -576,41 +578,41 @@
           height="176"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="40" y1="428" x2="320" y2="428" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="40" y1="428" x2="320" y2="428" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="180"
           y="410"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SessionManager
         </text>
-        <text x="56" y="460" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="460" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - lastChange: Promise&lt;unknown&gt;
         </text>
-        <line x1="40" y1="468" x2="320" y2="468" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="444" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="40" y1="468" x2="320" y2="468" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="56" y="444" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - secrets: SecretStore
         </text>
-        <text x="56" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="484" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + read(): Promise&lt;Session | undefined&gt;
         </text>
-        <text x="56" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="500" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + owner(): Promise&lt;string | undefined&gt;
         </text>
-        <text x="56" y="516" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="516" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + write(session: Session): Promise&lt;void&gt;
         </text>
-        <text x="56" y="532" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="532" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + clear(refused: Session): Promise&lt;void&gt;
         </text>
-        <text x="56" y="548" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="548" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + signOut(): Promise&lt;void&gt;
         </text>
         <!-- Class: ApiDtoMapper (DTO mapper) -->
@@ -621,16 +623,16 @@
           height="128"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="500" y1="280" x2="780" y2="280" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="500" y1="280" x2="780" y2="280" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="640"
           y="250"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -639,27 +641,27 @@
         <text
           x="640"
           y="268"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ApiDtoMapper
         </text>
-        <text x="516" y="296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="516" y="296" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + toCredentialsDto(credentials: Credentials):
         </text>
-        <text x="532" y="308" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="532" y="308" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           CredentialsDto
         </text>
-        <text x="516" y="324" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="516" y="324" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + toSession(token: TokenDto, user:
         </text>
-        <text x="532" y="336" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="532" y="336" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           CurrentUserDto, username: string): Session
         </text>
-        <text x="516" y="352" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="516" y="352" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           other mappings: view 4.2
         </text>
         <!-- Class: ApiClient (HTTP client, a type alias: the driver of the transport interfaces of layer 3, decision 22) -->
@@ -670,16 +672,16 @@
           height="140"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="790" y1="112" x2="1066" y2="112" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="790" y1="112" x2="1066" y2="112" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="928"
           y="74"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -688,10 +690,10 @@
         <text
           x="928"
           y="92"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ApiClient
@@ -699,26 +701,26 @@
         <text
           x="928"
           y="106"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           api/client.ts
         </text>
-        <text x="806" y="128" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="806" y="128" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + getHealth(): Promise&lt;HealthDto&gt;
         </text>
-        <text x="806" y="144" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="806" y="144" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + signUp(body: CredentialsDto): Promise&lt;void&gt;
         </text>
-        <text x="806" y="160" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="806" y="160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + signIn(body: LoginDto): Promise&lt;TokenDto&gt;
         </text>
-        <text x="806" y="176" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="806" y="176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + currentUser(token: string):
         </text>
-        <text x="822" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="822" y="188" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;CurrentUserDto&gt;
         </text>
         <!-- Class: AccountApi (transport interface of layer 3, decision 22) -->
@@ -729,16 +731,16 @@
           height="116"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="790" y1="280" x2="1066" y2="280" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="790" y1="280" x2="1066" y2="280" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="928"
           y="250"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -747,24 +749,24 @@
         <text
           x="928"
           y="268"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AccountApi
         </text>
-        <text x="806" y="296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="806" y="296" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + signUp(body: CredentialsDto): Promise&lt;void&gt;
         </text>
-        <text x="806" y="312" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="806" y="312" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + signIn(body: LoginDto): Promise&lt;TokenDto&gt;
         </text>
-        <text x="806" y="328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="806" y="328" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + currentUser(token: string):
         </text>
-        <text x="822" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="822" y="340" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;CurrentUserDto&gt;
         </text>
         <!-- Class: AccountScreen (component, route) -->
@@ -775,15 +777,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="490"
           y="74"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -792,19 +794,19 @@
         <text
           x="490"
           y="92"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AccountScreen
         </text>
-        <line x1="360" y1="104" x2="620" y2="104" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="376" y="120" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="360" y1="104" x2="620" y2="104" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="376" y="120" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - presenter: AccountPresenter
         </text>
-        <text x="376" y="136" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="136" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           sends the credentials
         </text>
         <!-- Class: ApiAccountGateway (a piece of the Adapter pattern: the footnote names it, decision 23) -->
@@ -815,32 +817,32 @@
           height="128"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="700" y1="428" x2="1020" y2="428" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="700" y1="428" x2="1020" y2="428" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="860"
           y="410"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ApiAccountGateway
         </text>
-        <line x1="700" y1="468" x2="1020" y2="468" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="716" y="444" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="700" y1="468" x2="1020" y2="468" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="716" y="444" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - api: AccountApi
         </text>
-        <text x="716" y="460" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="716" y="460" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - mapper: ApiDtoMapper
         </text>
-        <text x="716" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="716" y="484" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + register(credentials: Credentials): Promise&lt;Session&gt;
         </text>
-        <text x="716" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="716" y="500" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + login(credentials: Credentials): Promise&lt;Session&gt;
         </text>
         <!-- Class: AccountPresenter -->
@@ -851,43 +853,43 @@
           height="194"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="340" y1="508" x2="660" y2="508" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="356" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="340" y1="508" x2="660" y2="508" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="356" y="452" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - model: AccountViewModel
         </text>
-        <text x="356" y="468" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="468" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - view: AccountView [0..1]
         </text>
-        <text x="356" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="484" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - account: AccountUseCases [0..1]
         </text>
-        <text x="356" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="500" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - texts: Texts
         </text>
-        <text x="356" y="524" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="524" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + onRegister(credentials: Credentials): Promise&lt;void&gt;
         </text>
-        <text x="356" y="540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="540" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + onLogin(credentials: Credentials): Promise&lt;void&gt;
         </text>
-        <text x="356" y="556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="556" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + onOpen(): Promise&lt;void&gt;
         </text>
-        <text x="356" y="572" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="572" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + onSignOut(): Promise&lt;void&gt;
         </text>
 
-        <line x1="340" y1="436" x2="660" y2="436" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="340" y1="436" x2="660" y2="436" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="500"
           y="418"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AccountPresenter
@@ -900,15 +902,15 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="501"
           y="816"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -917,16 +919,16 @@
         <text
           x="501"
           y="834"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UseCase
         </text>
-        <line x1="336" y1="846" x2="666" y2="846" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="352" y="862" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="336" y1="846" x2="666" y2="846" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="352" y="862" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: TRequest): Promise&lt;Result&lt;TResponse&gt;&gt;
         </text>
         <!-- Class: SessionStore (interface, output port) -->
@@ -937,15 +939,15 @@
           height="136"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="180"
           y="952"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -954,28 +956,28 @@
         <text
           x="180"
           y="970"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SessionStore
         </text>
-        <line x1="40" y1="982" x2="320" y2="982" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="998" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="40" y1="982" x2="320" y2="982" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="56" y="998" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + read(): Promise&lt;Session | undefined&gt;
         </text>
-        <text x="56" y="1014" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1014" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + owner(): Promise&lt;string | undefined&gt;
         </text>
-        <text x="56" y="1030" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1030" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + write(session: Session): Promise&lt;void&gt;
         </text>
-        <text x="56" y="1046" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1046" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + clear(refused: Session): Promise&lt;void&gt;
         </text>
-        <text x="56" y="1062" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1062" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + signOut(): Promise&lt;void&gt;
         </text>
         <!-- Class: Login (focal, use case) -->
@@ -985,18 +987,18 @@
           width="240"
           height="172"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#B03A24"
           stroke-width="1"
         />
-        <rect x="380" y="934" width="240" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="380" y="986" width="240" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="380" y="934" width="240" height="60" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="380" y="986" width="240" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="500"
           y="952"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1005,10 +1007,10 @@
         <text
           x="500"
           y="970"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Login
@@ -1016,75 +1018,39 @@
         <text
           x="500"
           y="984"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           APP-FR-12
         </text>
-        <line x1="380" y1="994" x2="620" y2="994" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <line x1="380" y1="994" x2="620" y2="994" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <line
           x1="380"
           y1="1066"
           x2="620"
           y2="1066"
-          stroke="rgba(15,111,116,0.40)"
+          stroke="rgba(176,58,36,0.40)"
           stroke-width="1"
         />
-        <text
-          x="396"
-          y="1010"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="396" y="1010" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - accounts: AccountGateway
         </text>
-        <text
-          x="396"
-          y="1026"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="396" y="1026" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - session: SessionStore
         </text>
-        <text
-          x="396"
-          y="1042"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="396" y="1042" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - adoption: AnonymousAdoption [0..1]
         </text>
-        <text
-          x="396"
-          y="1058"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="396" y="1058" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - sync: SignInSync [0..1]
         </text>
-        <text
-          x="396"
-          y="1082"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="396" y="1082" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: Credentials):
         </text>
-        <text
-          x="412"
-          y="1098"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="412" y="1098" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;SignedIn&gt;&gt;
         </text>
         <!-- Class: AccountGateway (interface, output port) -->
@@ -1095,15 +1061,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="840"
           y="952"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1112,25 +1078,19 @@
         <text
           x="840"
           y="970"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AccountGateway
         </text>
-        <line x1="680" y1="982" x2="1000" y2="982" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="696" y="998" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="680" y1="982" x2="1000" y2="982" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="696" y="998" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + register(credentials: Credentials): Promise&lt;Session&gt;
         </text>
-        <text
-          x="696"
-          y="1014"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="696" y="1014" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + login(credentials: Credentials): Promise&lt;Session&gt;
         </text>
         <!-- Reference box: Credentials, detailed in part 3 · map -->
@@ -1141,17 +1101,17 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="500"
           y="1144"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -1160,10 +1120,10 @@
         <text
           x="500"
           y="1161"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Credentials
@@ -1176,74 +1136,38 @@
           height="160"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="850"
           y="1143"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Session
         </text>
-        <line x1="762" y1="1162" x2="938" y2="1162" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="778"
-          y="1178"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="762" y1="1162" x2="938" y2="1162" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="778" y="1178" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - token: string
         </text>
-        <text
-          x="778"
-          y="1194"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="778" y="1194" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - userId: string
         </text>
-        <text
-          x="778"
-          y="1210"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="778" y="1210" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - username: string [0..1]
         </text>
-        <line x1="762" y1="1218" x2="938" y2="1218" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="778"
-          y="1234"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="762" y1="1218" x2="938" y2="1218" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="778" y="1234" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + owner(): ProgressOwner
         </text>
-        <text
-          x="778"
-          y="1250"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="778" y="1250" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text
-          x="789"
-          y="1266"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="789" y="1266" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           SessionReceiver): void
         </text>
         <!-- Class: AccountUseCases (interface, #466) -->
@@ -1254,15 +1178,15 @@
           height="122"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="500"
           y="630"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1271,25 +1195,25 @@
         <text
           x="500"
           y="648"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AccountUseCases
         </text>
-        <line x1="340" y1="660" x2="660" y2="660" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="356" y="676" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="340" y1="660" x2="660" y2="660" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="356" y="676" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + register: UseCase&lt;Credentials, SignedIn&gt;
         </text>
-        <text x="356" y="692" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="692" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + login: UseCase&lt;Credentials, SignedIn&gt;
         </text>
-        <text x="356" y="708" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="708" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + loadAccount: UseCase&lt;void, Session | undefined&gt;
         </text>
-        <text x="356" y="724" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="356" y="724" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + signOut: UseCase&lt;void, void&gt;
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
@@ -1300,305 +1224,232 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="620.55"
           y="800"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TRequest, TResponse
         </text>
         <!-- Footnote -->
-        <text
-          x="24"
-          y="1320"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1320" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           One sign-in, top to bottom: AccountScreen gives the Credentials to AccountPresenter, and
           AccountPresenter calls the UseCase ports that its AccountUseCases keeps (#466).
         </text>
-        <text
-          x="24"
-          y="1336"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1336" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Login asks the AccountGateway port for a Session and writes it through the SessionStore
           port. ApiAccountGateway, an Adapter of layer 3, implements
         </text>
-        <text
-          x="24"
-          y="1352"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1352" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           AccountGateway: ApiDtoMapper makes a CredentialsDto, and ApiClient sends it through
           AccountApi to AuthController.signIn() of hexablock-api (API-FR-01).
         </text>
-        <text
-          x="24"
-          y="1368"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1368" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Then ApiAccountGateway asks AuthController.me() for the user id, with the token: the first
           request that sends it. Register takes the same path with register().
         </text>
-        <text
-          x="24"
-          y="1384"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1384" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           SessionManager implements SessionStore over SecretStore, and DeviceSecretStore keeps the
           session with expo-secure-store (#45). No layer 1 band: Login touches no entity.
         </text>
-        <text
-          x="24"
-          y="1400"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1400" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           AccountScreen is a React component of layer 4, not a class: its presenter comes from the
           useAccount() hook. Since #46 the signed-in user becomes the owner of the local progress
           (decision 66).
         </text>
-        <text
-          x="24"
-          y="1416"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1416" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           With adoption, an AnonymousAdoption (#565, #467, #532), Login then merges the progress,
           the counters and the saved games of the player with no account into that user, through the
-          ports of view 3.3.
+          ports of
         </text>
-        <text
-          x="24"
-          y="1432"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Since #518 Login answers SignedIn, the session and the pending sync of each game (view
-          3.4).
+        <text x="24" y="1432" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+          view 3.3.
         </text>
-        <text
-          x="24"
-          y="1448"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Since #462 the Session keeps the username of the Credentials. onOpen() calls LoadAccount
-          and onSignOut() calls SignOut (view 3.4).
-        </text>
-        <!-- Legend -->
-        <line
-          x1="24"
-          y1="1472"
-          x2="1076"
-          y2="1472"
-          stroke="rgba(23,33,42,0.10)"
-          stroke-width="0.8"
-        />
-        <text
-          x="24"
-          y="1490"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.18em"
-        >
-          LEGEND
-        </text>
-        <line
-          x1="24"
-          y1="1508"
-          x2="52"
-          y2="1508"
-          stroke="#17212a"
-          stroke-width="1"
-          stroke-dasharray="5,4"
-          marker-end="url(#flowlogin-triangle)"
-        />
-        <text
-          x="60"
-          y="1511"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Realization
-        </text>
-        <line
-          x1="155.7"
-          y1="1508"
-          x2="183.7"
-          y2="1508"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#flowlogin-open)"
-        />
-        <text
-          x="191.7"
-          y="1511"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Use · attribute, parameter, return, local or new
-        </text>
-        <rect
-          x="461.3"
-          y="1502"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#7d8a94"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="497.3"
-          y="1511"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Reference box · class shown in another view
-        </text>
-        <rect
-          x="743.4000000000001"
-          y="1502"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
-          stroke-width="1"
-        />
-        <text
-          x="779.4"
-          y="1511"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
-        </text>
-        <rect
-          x="24"
-          y="1524"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
-          stroke-width="1"
-        />
-        <text
-          x="60"
-          y="1533"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · layer 4
-        </text>
-        <rect
-          x="169.8"
-          y="1524"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
-          stroke-width="1"
-        />
-        <text
-          x="205.8"
-          y="1533"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · layer 3
-        </text>
-        <rect
-          x="315.6"
-          y="1524"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
-          stroke-width="1"
-        />
-        <text
-          x="351.6"
-          y="1533"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · layer 2
-        </text>
-        <rect
-          x="461.40000000000003"
-          y="1524"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="0.8"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="497.4"
-          y="1533"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Corner box · type parameters
-        </text>
-        <!-- Legend: the «Sprint N» marker of a planned class or member -->
-        <text
-          x="24"
-          y="1553"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          «Sprint N»
-        </text>
-        <text
-          x="92"
-          y="1553"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
-          it serves
-        </text>
+        <g transform="translate(0, 16)">
+          <text x="24" y="1432" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            Since #518 Login answers SignedIn, the session and the pending sync of each game (view
+            3.4).
+          </text>
+          <text x="24" y="1448" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            Since #462 the Session keeps the username of the Credentials. onOpen() calls LoadAccount
+            and onSignOut() calls SignOut (view 3.4).
+          </text>
+          <!-- Legend -->
+          <line
+            x1="24"
+            y1="1472"
+            x2="1076"
+            y2="1472"
+            stroke="rgba(43,37,34,0.10)"
+            stroke-width="0.8"
+          />
+          <text
+            x="24"
+            y="1490"
+            fill="#6A5D57"
+            font-size="8"
+            font-family="'Young Serif', serif"
+            letter-spacing="0.18em"
+          >
+            LEGEND
+          </text>
+          <line
+            x1="24"
+            y1="1508"
+            x2="52"
+            y2="1508"
+            stroke="#2B2522"
+            stroke-width="1"
+            stroke-dasharray="5,4"
+            marker-end="url(#flowlogin-triangle)"
+          />
+          <text x="60" y="1511" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Realization
+          </text>
+          <line
+            x1="155.7"
+            y1="1508"
+            x2="183.7"
+            y2="1508"
+            stroke="#6A5D57"
+            stroke-width="1"
+            marker-end="url(#flowlogin-open)"
+          />
+          <text
+            x="191.7"
+            y="1511"
+            fill="#6A5D57"
+            font-size="8.5"
+            font-family="'Young Serif', serif"
+          >
+            Use · attribute, parameter, return, local or new
+          </text>
+          <rect
+            x="461.3"
+            y="1502"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#6A5D57"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="497.3"
+            y="1511"
+            fill="#6A5D57"
+            font-size="8.5"
+            font-family="'Young Serif', serif"
+          >
+            Reference box · class shown in another view
+          </text>
+          <rect
+            x="743.4000000000001"
+            y="1502"
+            width="28"
+            height="12"
+            rx="2"
+            fill="rgba(176,58,36,0.10)"
+            stroke="#B03A24"
+            stroke-width="1"
+          />
+          <text
+            x="779.4"
+            y="1511"
+            fill="#6A5D57"
+            font-size="8.5"
+            font-family="'Young Serif', serif"
+          >
+            Red · focal class
+          </text>
+          <rect
+            x="24"
+            y="1524"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#CBE4F8"
+            stroke="rgba(76,155,224,0.50)"
+            stroke-width="1"
+          />
+          <text x="60" y="1533" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Zone · layer 4
+          </text>
+          <rect
+            x="169.8"
+            y="1524"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#F7C3C7"
+            stroke="rgba(232,112,138,0.40)"
+            stroke-width="1"
+          />
+          <text
+            x="205.8"
+            y="1533"
+            fill="#6A5D57"
+            font-size="8.5"
+            font-family="'Young Serif', serif"
+          >
+            Zone · layer 3
+          </text>
+          <rect
+            x="315.6"
+            y="1524"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#C9EEDD"
+            stroke="rgba(54,181,135,0.40)"
+            stroke-width="1"
+          />
+          <text
+            x="351.6"
+            y="1533"
+            fill="#6A5D57"
+            font-size="8.5"
+            font-family="'Young Serif', serif"
+          >
+            Zone · layer 2
+          </text>
+          <rect
+            x="461.40000000000003"
+            y="1524"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#6A5D57"
+            stroke-width="0.8"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="497.4"
+            y="1533"
+            fill="#6A5D57"
+            font-size="8.5"
+            font-family="'Young Serif', serif"
+          >
+            Corner box · type parameters
+          </text>
+          <!-- Legend: the «Sprint N» marker of a planned class or member -->
+          <text x="24" y="1553" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
+            «Sprint N»
+          </text>
+          <text x="92" y="1553" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
+            it serves
+          </text>
+        </g>
       </svg>
     </div>
   </body>
