@@ -5,7 +5,7 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 const SEEDS = 4294967296;
 
 // One draw of a random source: a number from 0 up to 1, without 1 (APP-NFR-07, issue #243).
-// It is a value object: it never changes, and two draws are equal when their numbers are equal.
+// It is an immutable class that checks its own value: it never changes, and two draws are equal when their numbers are equal.
 // `of()` is the only place that checks the number. A negative zero is stored as 0.
 // The number stays private. A caller picks an item with `pick()` and compares with `equals()`
 // and `isBelow()`. Only an adapter of the edge receives the number (rule R-no-delivery-call).

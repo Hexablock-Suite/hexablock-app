@@ -65,11 +65,11 @@ interface SavedProgress {
 // #565). So `load()` only reads, and `update()` changes only the key of its owner.
 // The saved JSON holds plain numbers and texts. The adapter reads each value of the domain
 // with `deliverTo(receiver)`, the one exit of a value (rule R-no-delivery-call), and never asks
-// a domain object for its text. On a load it builds each value object again with its factory
+// a domain object for its text. On a load it builds each class of a value again with its factory
 // method, which checks the value, and it builds the progress again with `start()`,
 // `recordScore()` and `recordLevel()`. So the progress keeps its rules on the way back.
 // A saved text that is not JSON throws a `SyntaxError`. A saved progress of another version
-// or of the wrong shape throws a `RangeError`, and so does a value that its value object
+// or of the wrong shape throws a `RangeError`, and so does a value that its class
 // refuses, or a record that the progress refuses, such as a level entry with no level id.
 // The adapter never writes over a saved progress that it cannot read, with one exception (MRG-06, #474).
 // An anonymous record that cannot be parsed or validated never blocks a player. `loadAt()` moves its

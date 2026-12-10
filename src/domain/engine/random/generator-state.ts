@@ -10,7 +10,7 @@ const STATES = 4294967296;
 const INCREMENT = 0x6d2b79f5;
 
 // The state of the Mulberry32 generator: a whole number from 0 to 4294967295
-// (classes.md decision 48, issue #243). It is a value object: it never changes.
+// (classes.md decision 48, issue #243). It is an immutable class: it never changes.
 // `of()` is the only place that checks the number. A negative zero is stored as 0.
 // The number stays private. The Mulberry32 arithmetic works on it here:
 // `advanced()` gives the next state, and `draw()` gives the draw of a state.

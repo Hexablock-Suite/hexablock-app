@@ -1,7 +1,7 @@
 import type { CoordKey } from './coord-key';
 
 // A list of values, each under the key of one coordinate (issue #246).
-// A `Map` compares an object key by reference. A `CoordKey` is a value object, and each
+// A `Map` compares an object key by reference. A `CoordKey` compares by value with `equals()`, and each
 // call of `key()` gives a new object. So this map compares the keys with `equals()`.
 // It keeps the order of the first write, as a `Map` does: a key that is set again keeps
 // its place, and a deleted key goes to the end when it is set again.

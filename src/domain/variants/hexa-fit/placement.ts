@@ -4,7 +4,7 @@ import type { Piece } from '../../engine/board/piece';
 import type { Turns } from '../../engine/geometry/turns';
 import type { PieceId } from './piece-id';
 
-// Where a piece lies on the figure: its rotation and its offset. It is a value object.
+// Where a piece lies on the figure: its rotation and its offset. It is immutable.
 // The rotation is stored as a count that is shorter than the full turn of the topology,
 // so a long series of rotations never leaves the safe integer range.
 // `of()` and `turned()` need only the full turn. A topology gives it, and so does a board.

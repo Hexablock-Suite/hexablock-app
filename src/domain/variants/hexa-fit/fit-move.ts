@@ -16,7 +16,7 @@ export interface FitMoveReceiver<TCoord> {
 
 // The moves of Hexa Fit: place, remove or rotate a piece (REQUIREMENTS.md §1).
 // `FitMove` is a closed union of three classes.
-// Each move is a value object (classes.md decision 43): it never changes, its fields are
+// Each move is an immutable class (classes.md decision 43): it never changes, its fields are
 // private, and two moves are equal when they are of the same class and hold the same parts.
 // Each move holds its own check and its own change (issue #244). `isValidOn()` tells whether
 // the move is valid on a state and its photo, and `applyTo()` changes the state.

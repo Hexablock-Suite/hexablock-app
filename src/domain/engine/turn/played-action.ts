@@ -4,7 +4,7 @@ import type { Resolution } from './resolution';
 // The root keeps its actions in order, so a game with the same draw can play them again.
 // Logging commands to apply them again is a known use of the Command pattern. An action holds
 // no photo, so it is not the `MoveCommand` of the history (decision 34).
-// It is a value object: it never changes.
+// Each action is immutable: it never changes.
 export interface PlayedAction<TMove> {
   // Plays the action on `game`. A game that refuses it throws a RangeError.
   playOn(game: Playable<TMove>): void;

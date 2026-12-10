@@ -7,7 +7,7 @@ const SORT_POINTS_PER_TILE = 10;
 // The count of tiles of one Hexa Sort stack: the height of the stack (statement §1.3, issue #232).
 // `ColorStack.tileCount()` gives it, and the photo keeps the count of each stack
 // that the last turn cleared. `GoalRun` compares a top run with its goal as a count (issue #524).
-// It is a value object: it never changes, and two counts are equal when their values are equal.
+// It is an immutable class that checks its own value: it never changes, and two counts are equal when their values are equal.
 // A count of tiles is a safe integer of 0 or more. Any other number throws a RangeError.
 // A negative zero is stored as 0. The object is frozen, so no caller writes the value.
 // The value is private, and no operation returns it: the count gives its points as a `Score`.

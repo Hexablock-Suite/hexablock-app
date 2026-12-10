@@ -3,7 +3,7 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 
 // The place of one piece in the Hexa Lines tray, from 0 (issue #232).
 // A `PlacePiece` names its tray piece with it (classes.md decision 43).
-// It is a value object: it never changes, and two positions are equal when their indexes are equal.
+// It is an immutable class that checks its own value: it never changes, and two positions are equal when their indexes are equal.
 // A tray index is a safe integer of 0 or more. Any other number throws a RangeError,
 // so the rules and the state never check the index again. A negative zero is stored as 0.
 // The object is frozen, so no caller writes the index.

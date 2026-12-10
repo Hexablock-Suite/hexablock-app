@@ -6,7 +6,7 @@ import { TileCount } from './tile-count';
 // The cell of Hexa Sort: a stack of colored tiles (statement §1.3).
 // `chips` lists the tiles from the bottom to the top. Each tile has the engine `Color`
 // (classes.md decision 5), so a tile with an empty color name cannot exist (issue #129).
-// A stack is a value object: each operation returns a new stack.
+// A stack is immutable: each operation returns a new stack.
 // An empty stack is an empty cell. The board cannot remove a cell,
 // so a cleared stack becomes an empty stack.
 export class ColorStack {

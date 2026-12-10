@@ -1,6 +1,6 @@
 import { CoordKey } from './coord-key';
 
-// The set of coordinates that a board covers. It is a value object: it never changes.
+// The set of coordinates that a board covers. It is an immutable class: it never changes.
 // `of()` copies the list and freezes the copy, so no caller can change the cells.
 // A shape holds at least one coordinate. The shape has no topology, so it cannot compare
 // two coordinates by itself. `Board` finds a repeated coordinate by its topology key,

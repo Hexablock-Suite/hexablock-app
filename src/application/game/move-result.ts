@@ -17,13 +17,13 @@ export type ViewOf<TState> = SnapshotOf<TState> extends { view(): infer TView } 
 
 // The plain response model of the game use cases (classes.md decision 29).
 // It holds no `Board` and no engine, so layer 3 cannot change a running game.
-// `cells` are new pairs from `Board.occupiedCells()`. A cell is an immutable value object.
+// `cells` are new pairs from `Board.occupiedCells()`. A cell is an immutable object.
 // `freeSpaces` is a new list from `Board.freeSpaces()`: the coordinate of each space that no cell
 // occupies. So `cells` and `freeSpaces` name each space of the board once, and a game screen
 // draws the whole board (issue #170).
-// `score` carries the `Score` value object of the photo. A use case never opens a domain object:
+// `score` carries the `Score` of the photo. A use case never opens a domain object:
 // the presenter of layer 3 asks the score for its number (issue #203).
-// `outcome` carries the `Outcome` value object of the turn, by the same rule (issue #207).
+// `outcome` carries the `Outcome` of the turn, by the same rule (issue #207).
 // `canUndo` and `canRedo` ask the root (decision 27).
 // `hasUndo` says whether the variant has undo at all: it asks `offersUndo()` of the root.
 // A false `canUndo` alone cannot separate «no undo» from «undo used».
@@ -33,10 +33,10 @@ export type ViewOf<TState> = SnapshotOf<TState> extends { view(): infer TView } 
 // `TView` defaults to `unknown`, so a signature that does not read the payload need not name it.
 // `elapsedMs` exists only for a timed game. It asks the root for the time of play
 // when the response is built.
-// It carries the `ElapsedTime` value object of the timer, by the same rule as `score` (issue #204).
+// It carries the `ElapsedTime` of the timer, by the same rule as `score` (issue #204).
 // `moves` exists only for a game that counts its moves, Fit and Sort: it asks the photo
 // for `moveCount()` (D26, decision 61). `levelId` exists only for a game that started at a level:
-// it asks the root for `levelOfMatch()`. Both are value objects that no use case opens.
+// it asks the root for `levelOfMatch()`. Both are domain objects that no use case opens.
 // `FinishGame` builds the saved `GameResult` from them (#518).
 // `offersToContinue` exists only when the move of `ApplyMove` offers to continue (MER-13, #578).
 // `StartGame`, `UndoMove` and `RedoMove` never offer.
