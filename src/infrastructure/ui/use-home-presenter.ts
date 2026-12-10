@@ -23,8 +23,8 @@ export function useHomePresenter(figure: TopologyId = TopologyId.hex): HomePrese
 // The home screen with the controls of its settings (#163, #50): its view model, the choice of a
 // language and the choice of the sound. The hook keeps the `HomePresenter` in React state. After
 // a choice it asks the root for a new presenter, which holds the settings in use and the texts of
-// their language, so the home screen redraws. The other screens create their presenter when they
-// open.
+// their language, so the screen redraws. It also asks for a fresh presenter when it regains focus:
+// the home screen is retained below the map, where the player can change the language.
 // `onLanguage` hears each saved language too, so the map can redraw with the new texts (#679).
 export function useHomeScreen(onLanguage?: () => void): {
   readonly view: HomeViewModel;
@@ -33,6 +33,11 @@ export function useHomeScreen(onLanguage?: () => void): {
 } {
   const services = useScreenServices();
   const [presenter, setPresenter] = useState(() => services.homePresenter(TopologyId.hex));
+  useFocusEffect(
+    useCallback(() => {
+      setPresenter(services.homePresenter(TopologyId.hex));
+    }, [services]),
+  );
   const redrawAfter = (choice: Promise<void>, then?: () => void) => {
     void choice.then(() => {
       setPresenter(services.homePresenter(TopologyId.hex));

@@ -105,6 +105,28 @@ describe('CompositionRoot', () => {
     );
   });
 
+  it.each([
+    ['en', 'es'],
+    ['es', 'en'],
+  ] as const)(
+    'should_use_the_saved_%s_language_in_a_new_home_presenter_when_switching_from_%s',
+    async (language, previousLanguage) => {
+      const root = new CompositionRoot({
+        clock: new ManualClock(),
+        logger: new RecordingLogger(),
+        store: new InMemoryKeyValueStore(),
+      });
+
+      await root.homePresenter().onChooseLanguage(previousLanguage);
+      await root.homePresenter().onChooseLanguage(language);
+
+      expect(root.homePresenter().home().languages.map(({ id, chosen }) => [id, chosen])).toEqual([
+        ['es', language === 'es'],
+        ['en', language === 'en'],
+      ]);
+    },
+  );
+
   it('should_log_each_call_when_the_root_wraps_the_use_cases_in_the_logging_aspect', async () => {
     const logger = new RecordingLogger();
     const { startGame, undoMove } = testRoot(logger).gameUseCases(GameId.of('hexa-lines'));
