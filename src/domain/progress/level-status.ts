@@ -3,7 +3,7 @@ import type { GameProgress } from './game-progress';
 import type { LevelDefinition } from './level-definition';
 
 // The status of one level of a game (S3-12 in #151, issues #168 and #326).
-// It is a value object with a closed set of three instances, in the form of `Outcome`
+// It is a class with a closed set of three instances, in the form of `Outcome`
 // (classes.md decision 45): `completed`, `open` and `locked`.
 // Each value has one shared instance, which is frozen. `equals()` compares two statuses
 // by name, so it holds without the one instance. No code compares a text to know a status.

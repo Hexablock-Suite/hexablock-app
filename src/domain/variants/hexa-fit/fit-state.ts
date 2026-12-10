@@ -117,7 +117,7 @@ export class FitSnapshot<TCoord> extends BoardSnapshot<PieceId, TCoord> {
 // `fittedSpaces` holds the spaces that the last move covered with a piece (#293). `place()` sets
 // them and `remove()` empties them, so a rotate move, which removes and places, keeps the turned
 // spaces, and a remove move keeps none.
-// It is a `Moves` value object, which checks its own value (classes.md decision 42).
+// It is a `Moves` count, which checks its own value (classes.md decision 42).
 // It is a part of `GameEngine` with its own identity (classes.md decisions 7 and 26).
 // Its identity is its own `GameStateId`, and `equals()` compares only that identity.
 // It also keeps the `MatchId` of its game, and `belongsTo()` reads it.

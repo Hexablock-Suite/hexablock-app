@@ -27,7 +27,7 @@ export interface LevelSummary {
 // has zero stars. The total of the map is the sum of these sums, and `CountStars` owns it (STA-08).
 // `completed` is the count of the completed levels of the list (#679), for the ribbon «Niveles
 // N / M» of the map (LVL-18). It is an `AchievementCount`, the count with which the domain already
-// counts won levels (`LevelsWon`), and it stays so while the question about value objects (#632)
+// counts won levels (`LevelsWon`), and it stays so while the question about the classes that hold a value (#632)
 // is open. A level won with zero stars counts.
 export interface LevelList {
   readonly levels: LevelSummary[];

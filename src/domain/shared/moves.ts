@@ -1,7 +1,7 @@
 import type { ValueReceiver } from './value-receiver';
 
 // The move count of one play (classes.md decision 42, issue #204).
-// It is a value object: it never changes, and two counts are equal when their values are equal.
+// It is an immutable class that checks its own value: it never changes, and two counts are equal when their values are equal.
 // A move count is a safe integer of 0 or more (gap G110.1). It is the rule of the backend `Moves`
 // (hexablock-api#88), so the app never keeps a count that the backend refuses.
 // Any other number throws a RangeError. NaN fails every comparison, so an unchecked NaN

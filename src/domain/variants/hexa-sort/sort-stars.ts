@@ -2,7 +2,7 @@ import type { Moves } from '../../shared/moves';
 import type { IStarThreshold } from '../../progress/star-count';
 
 // The moves of one won Sort level. The caller counts the moves.
-// It is a value object (classes.md decision 42): it never changes, and two plays are equal
+// It is an immutable class (classes.md decision 42): it never changes, and two plays are equal
 // when their moves are equal. `Moves` checks its own value, so a play holds no count
 // that a game cannot give (issue #137).
 // The field is private (issue #240). A threshold gives its limit to `isWithin()`, as for `FitPlay`.
@@ -28,7 +28,7 @@ export class SortPlay {
 
 // The threshold of one Sort star (D22, the accepted rule of issue #59): a move count.
 // The level file holds the thresholds, as it does for Fit (D20).
-// It is a value object (classes.md decision 42): it never changes, and two thresholds are
+// It is an immutable class (classes.md decision 42): it never changes, and two thresholds are
 // equal when their limits are equal. The limit stays private: `isMetBy()` compares a play.
 // The order of the thresholds of a level is not checked here:
 // that check belongs to the level builders (issue #49).

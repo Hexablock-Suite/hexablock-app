@@ -42,7 +42,7 @@ export const FailureCode = Object.freeze({
 
 export type FailureCode = (typeof FailureCode)[keyof typeof FailureCode];
 
-// The error of a failed use case (classes.md decision 28). It is a value object.
+// The error of a failed use case (classes.md decision 28). It is immutable: the object is frozen.
 // `code` names the failure for the presenter, and `message` explains it.
 // `cause` keeps the caught value, so the log still shows a programming error.
 // An empty or blank `code` throws a `RangeError`, because the presenter reads it (G117.6).
@@ -57,7 +57,7 @@ export class UseCaseError {
   }
 }
 
-// A value or an error, never both (classes.md decision 28). It is a value object.
+// A value or an error, never both (classes.md decision 28). It is immutable: both creators freeze it.
 // `ok` tells the two cases apart, so the compiler narrows `value` and `error`.
 // A use case returns it and never throws to the presenter.
 export type Result<T, E = UseCaseError> =

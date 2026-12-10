@@ -1,7 +1,13 @@
 import { defineConfig } from 'vite-plus';
 
-// Tools write these files. pnpm api:check and pnpm pact:check guard them, not lint or format.
-const generated = ['src/infrastructure/api/schema.d.ts', 'src/adapters/api/dto.d.ts', 'pacts/**'];
+// Tools write these files. pnpm api:check, pnpm pact:check and pnpm diagrams:check guard them, not lint or format.
+const generated = [
+  'src/infrastructure/api/schema.d.ts',
+  'src/adapters/api/dto.d.ts',
+  'pacts/**',
+  'docs/architecture/classes/text/**',
+  'docs/architecture/classes/d2/**',
+];
 
 // Test titles follow should_<expected_result>_when_<condition>. Describe titles are free.
 // Oxlint 1.89 ignores the [pattern, message] form of mustMatch, so the pattern is a string.

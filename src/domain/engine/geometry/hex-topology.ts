@@ -8,7 +8,7 @@ import { Turns } from './turns';
 import type { ValueReceiver } from '../../shared/value-receiver';
 
 // A coordinate is axial: `q` and `r`, and the third cube value is `s = -q - r`.
-// It is a value object (classes.md decisions 16 and 44, issue #206): it never changes,
+// It is an immutable class (classes.md decisions 16 and 44, issue #206): it never changes,
 // and two coordinates are equal when their values are equal.
 // The values are private. The coordinate does every calculation on its own values.
 // `HexTopology` does what belongs to the grid: the neighbors, the lines, the rings and the regions.
@@ -59,7 +59,7 @@ export class HexCoord {
     return HexCoord.of(-this.r, this.q + this.r);
   }
 
-  // The key of the coordinate: `q,r`, as a `CoordKey` value object (issues #237 and #246).
+  // The key of the coordinate: `q,r`, as a `CoordKey` (issues #237 and #246).
   // `HexTopology.key()` gives it to the engine, so the topology reads no text.
   key(): CoordKey {
     return CoordKey.of(`${this.q},${this.r}`);
@@ -80,7 +80,7 @@ export function hex(q: number, r: number): HexCoord {
 
 // An axis of the hex grid. Three axes exist. Each axis gives two slide directions,
 // so the board has six.
-// It is a value object with a closed set of instances (classes.md decision 45, issue #207).
+// It is a class with a closed set of instances (classes.md decision 45, issue #207).
 // Each axis has one shared instance, which is frozen. `equals()` compares the name,
 // so it holds without the one instance.
 // An axis holds its step forward: the axis `q` keeps `r`, the axis `r` keeps `q`,

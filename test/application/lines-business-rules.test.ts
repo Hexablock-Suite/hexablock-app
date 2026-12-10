@@ -75,6 +75,34 @@ describe('LIN-09 a full line on any axis clears', () => {
   });
 });
 
+describe('LIN-10 several lines in one placement count and a shared cell clears once', () => {
+  // A piece of one cell on (0, 0) fills the row 0 and the column 0 of a 3 × 3 board at once.
+  // One `LinesCleared` event carries both lines, and the center, which the two lines share,
+  // is in it once. The board is empty after the clear (D24). The hexagon of 7 cells cannot
+  // hold this case: the ends of two of its lines fill a run of 2 cells of the third axis,
+  // so the placement there clears 4 lines.
+  it('should_clear_two_lines_in_one_event_with_the_shared_center_once_when_one_placement_fills_two_crossing_lines', async () => {
+    const api = await squareGame(
+      3,
+      [square(1, 0), square(2, 0), square(0, 1), square(0, 2)],
+      [one(), one()],
+    ).whenAPieceIsPlaced(square(0, 0));
+
+    api
+      .thenTheEventCountIs(2)
+      .thenAnEventClearsLines(1, LineCount.of(2))
+      .thenAnEventClearsExactlyTheCells(1, [
+        square(0, 0),
+        square(1, 0),
+        square(2, 0),
+        square(0, 1),
+        square(0, 2),
+      ])
+      .thenTheCellCountIs(0)
+      .thenTheOutcomeIs(Outcome.playing);
+  });
+});
+
 describe('LIN-11 each placed cell gives 1 point', () => {
   it('should_give_5_points_when_a_piece_of_5_cells_clears_no_line', async () => {
     // The piece covers 5 cells of the row 0 of a 6 × 6 board, so the row keeps one free cell.

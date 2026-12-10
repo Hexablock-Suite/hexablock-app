@@ -6,7 +6,7 @@ import type { Seed } from './seed';
 
 // Strategy and Iterator (classes.md decision 32). The variant factory picks the source,
 // and a caller reads the pieces with `for...of`.
-// A source is a value object (classes.md decision 51): no operation changes it.
+// A source is immutable (classes.md decision 51): no operation changes it.
 // A draw has two named queries, because a pair has no field (issue #520): `nextPiece()` gives
 // the next piece, and `afterDraw()` gives the source after that piece. The source stays at its
 // position, so two calls of `nextPiece()` on one source give the same piece.

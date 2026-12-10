@@ -5,7 +5,7 @@ import type { RegionSize } from './region-size';
 import type { Turns } from './turns';
 
 // An axis of one topology: a line of cells that a board walks, such as a row.
-// It is a value object with a closed set of instances (classes.md decision 45, issue #207).
+// It is a class with a closed set of instances (classes.md decision 45, issue #207).
 // Each topology has its own axis class, which also steps along the axis from a cell.
 // The engine reads only `equals()`, so this interface names no coordinate.
 export interface GridAxis {
@@ -15,7 +15,7 @@ export interface GridAxis {
 // Strategy (statement §3.3, D4). The engine asks the topology for every coordinate calculation,
 // so one board serves hexagons, triangles and squares (classes.md decision 16).
 // `TCoord` has no bound, so no engine code reads or adds the values of a coordinate itself.
-// A coordinate is a value object that does the calculations on its own values (decision 44).
+// A coordinate is an immutable class that does the calculations on its own values (decision 44).
 // The topology does what belongs to the grid: the neighbors, the lines, the rings and the regions.
 // Each topology declares its axes as a class with a closed set of instances,
 // for example `HexAxis.q`, `HexAxis.r` and `HexAxis.s` (decision 45, issue #207).

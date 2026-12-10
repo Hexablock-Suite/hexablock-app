@@ -1,8 +1,8 @@
 import type { Result } from '../../../../src/application/result';
-import type { GamePhase } from '../../../../src/domain/engine/turn/game-phase';
 import { MatchId } from '../../../../src/domain/engine/match-id';
 import { errorOf, valueOf } from '../../application/game-use-cases';
 import { UnreadableGameRepositoryDouble } from '../../doubles/move-unreadable-games-double';
+import { phaseShownBy } from '../../engine/phase-name';
 import { firstValidMove } from '../../engine/variant-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { mergeFactory, mergeStateOf } from '../../variants/hexa-merge/merge-game';
@@ -74,8 +74,10 @@ export class UndoMoveTestingApi extends HistoryTestingApi {
     return this;
   }
 
-  thenTheRunningPhaseIs(phase: GamePhase): this {
-    expect(this.opened().running().currentPhase()).toBe(phase);
+  // The running game shows its phase through its answer to its first move.
+  thenTheRunningPhaseIs(phase: string): this {
+    const game = this.opened();
+    expect(phaseShownBy(game.running(), game.firstMove() as never)).toBe(phase);
     return this;
   }
 

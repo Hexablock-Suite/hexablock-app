@@ -1,7 +1,7 @@
 import type { ValueReceiver } from './value-receiver';
 
 // The id of one geometry family. A level names its family with this id in `topology` (DS-6).
-// It is a value object with a closed set of three instances (classes.md decision 45, issue #207).
+// It is a class with a closed set of three instances (classes.md decision 45, issue #207).
 // Each value has one shared instance, which is frozen. `equals()` compares two ids
 // by name, so it holds without the one instance. No code compares a text to know a family.
 // A level file keeps the text. `of()` turns a text into its id and refuses an unknown text.

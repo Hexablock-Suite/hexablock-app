@@ -588,7 +588,7 @@
           + region(size: RegionSize): BoardShape&lt;TCoord&gt;
         </text>
 
-        <!-- Class: BoardShape (value object) -->
+        <!-- Class: BoardShape -->
         <rect
           x="72"
           y="572"
@@ -603,18 +603,7 @@
         <line x1="72" y1="644" x2="432" y2="644" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="252"
-          y="590"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="252"
-          y="608"
+          y="601"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -702,7 +691,7 @@
           + clone(): BoardSpace&lt;TCell, TCoord&gt;
         </text>
 
-        <!-- Class: Piece (value object) -->
+        <!-- Class: Piece -->
         <rect
           x="576"
           y="600"
@@ -717,18 +706,7 @@
         <line x1="576" y1="688" x2="946" y2="688" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="761"
-          y="618"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="761"
-          y="636"
+          y="629"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1085,8 +1063,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          CoordKey is a value object with equals() and isBefore(). Board and BoardSpace find a key
-          with equals(), and Board keeps its spaces in a CoordKeyMap that compares by value (#246).
+          CoordKey has equals() and isBefore(). Board and BoardSpace find a key with equals(), and
+          Board keeps its spaces in a CoordKeyMap that compares by value (#246).
         </text>
         <!-- Legend -->
         <line

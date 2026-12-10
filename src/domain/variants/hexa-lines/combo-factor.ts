@@ -3,7 +3,7 @@ import { Score } from '../../shared/score';
 // The combo factor of one Hexa Lines placement (issue #427): the multiplier of the line bonus.
 // The accepted rule of issue #59 (D22) gives it as `lines + streak - 1`.
 // So one line with streak 1 gives factor 1, and the line bonus counts once.
-// It is a value object: it never changes, and two factors are equal when their values are equal.
+// It is an immutable class that checks its own value: it never changes, and two factors are equal when their values are equal.
 // A factor is a safe integer of 0 or more. Any other number throws a RangeError.
 // A negative zero is stored as 0. The object is frozen, so no caller writes the value.
 // A clearing placement has a streak of 1 or more, so its factor is 1 or more.

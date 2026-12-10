@@ -24,7 +24,9 @@
     "api:check": "node scripts/contract/api-types.mjs check",
     "levels:load": "node scripts/contract/bundled-levels.mjs load",
     "levels:check": "node scripts/contract/bundled-levels.mjs check",
-    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm pact:check && pnpm arch",
+    "diagrams:export": "node scripts/diagrams/class-text.mjs",
+    "diagrams:check": "node scripts/diagrams/class-text.mjs --check",
+    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm pact:check && pnpm arch && pnpm diagrams:check",
     "prepare": "vp config --no-agent"
   },
   "dependencies": {
@@ -71,6 +73,9 @@
     "openapi-typescript": "7.13.0",
     "typescript": "~6.0.3",
     "vite-plus": "^1.4.0"
+  },
+  "engines": {
+    "node": ">=26.13.1 <27"
   },
   "packageManager": "pnpm@11.23.0"
 }

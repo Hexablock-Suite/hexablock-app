@@ -108,7 +108,7 @@ export interface ReadonlyBoard<TCell, TCoord, TAxis extends GridAxis = GridAxis>
 // A vacated space is free. When a cell occupies it again, that write counts as a first write.
 // So `occupiedCells()` gives the same order as a board built again from the cells that stay.
 // Each coordinate of the shape has its own topology key. Two equal keys are an error.
-// A key is a value object, so the board keys its spaces in a `CoordKeyMap`, which compares
+// A key compares by value, not by reference, so the board keys its spaces in a `CoordKeyMap`, which compares
 // two keys with `equals()` (issue #246). An error carries the key as its `cause`.
 // The initial content is checked like `occupy()`: each entry lies inside the shape,
 // and its key is the topology key of its coordinate. The board keeps no pair of a caller.

@@ -9,7 +9,7 @@ import type { ITimed } from './timed';
 // so an undo takes a move back and the clock goes on.
 // `GameEngine` pauses and resumes it, and a paused span does not count (issue #428).
 // The timer is a part of `GameEngine` with its own identity (classes.md decisions 19 and 26).
-// It changes in place, so it is not a value object. Its `LevelTimerId` is its identity.
+// It changes in place, so it is not immutable. Its `LevelTimerId` is its identity.
 // The id never changes, and `equals()` compares two timers by it. The readings do not count.
 // The id is local: a timed variant factory builds it from the `MatchId` of the game (decision 52).
 // The root keeps the timer as an optional part, as it keeps the history (classes.md decision 3).

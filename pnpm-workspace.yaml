@@ -1,3 +1,5 @@
+engineStrict: true
+
 allowBuilds:
   '@parcel/watcher': false
   '@scarf/scarf': false
@@ -8,3 +10,29 @@ allowBuilds:
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@1.4.0
   vitest@*: 5.0.5
+  # Security pins of 2026-12-08 for the dependency audit (#516): the first run of
+  # `pnpm audit --prod --audit-level high` found 1 critical and 12 high advisories,
+  # all transitive through the Expo tooling path (cross-spawn: 1 critical + 2 high,
+  # GHSA-ghv9-86vm-4v8m and friends; node-forge: 8 high; ws: 1 high in two ranges).
+  # The pins resolve the patched versions, and the range selectors keep both ws
+  # majors compatible.
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
+  'node-forge@<=1.4.0': 1.4.4
+  'ws@<8.0.0': 7.5.14
+  'ws@>=8.0.0': 8.23.1
+  # Dependabot pins of 2026-12-09 (#774): the patched version inside the same
+  # minor line. follow-redirects 1.16.1 has GHSA-mrwp-f3q8-3g9p (high, dev path
+  # through @pact-foundation/pact), and terser 5.51.2 has GHSA-6jpm-p5cq-9q44
+  # (moderate, through Metro and Vite+).
+  'follow-redirects@>=1.16.0 <1.16.2': 1.16.2
+  'terser@>=5.0.0 <5.51.3': 5.51.3
+  # Written exceptions of 2026-12-09 (#774), with no pin:
+  # - glob 7.2.3, 10.5.0 and 13.0.6 (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c and
+  #   GHSA-c6wh-w8c3-cv3g, moderate): the fix of all three is glob 14.0.6, another
+  #   major version than every installed copy. 13.0.7 closes none of the three.
+  # - minimatch 9.0.9 and 10.2.6 (GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4,
+  #   moderate): the fix is minimatch 11, another major version. 3.1.5 and 5.1.9
+  #   are outside the ranges.
+  # - vite-plus 1.4.0 (GHSA-p79r-mf8q-r78h and GHSA-5qr3-w62x-jmwx, high, direct
+  #   dev dependency; fix 1.5.1): vite-plus stays at 1.4.0 before the delivery,
+  #   because the vite and vitest pins above move in step with it.

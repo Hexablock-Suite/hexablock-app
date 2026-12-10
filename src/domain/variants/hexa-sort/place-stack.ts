@@ -7,7 +7,7 @@ export interface PlaceStackReceiver<TCoord> {
 }
 
 // The move of Hexa Sort: place the stack of the tray slot `slot` on the cell `at`
-// (statement §1.3, issue #353). It is a value object (classes.md decision 43): it never changes,
+// (statement §1.3, issue #353). It is an immutable class (classes.md decision 43): it never changes,
 // its fields are private, and two moves are equal when they name the same slot and the same cell.
 // The slot is a `TraySlot`, which checks its own index.
 // A move does not know the tray or the board. The state asks the move for its stack

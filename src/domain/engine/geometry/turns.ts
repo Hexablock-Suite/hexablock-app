@@ -1,7 +1,7 @@
 import type { ValueReceiver } from '../../shared/value-receiver';
 
 // A count of rotation steps: any whole number, never a fraction.
-// A negative count turns the other way. It is a value object: it never changes.
+// A negative count turns the other way. It is an immutable class: it never changes.
 // A count outside the safe integer range is an error. A negative zero is stored as 0.
 // The number stays private. A caller adds, reduces and applies a count through its operations.
 export class Turns {

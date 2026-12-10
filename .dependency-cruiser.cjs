@@ -2,6 +2,27 @@
 const layer = (name) => `(?:^|/)src/${name}/`;
 const framework =
   '(?:^|/)node_modules/(?:react|react-native|expo[^/]*|@expo/[^/]+)/|^(?:react|react-native|expo[^/]*|@expo/[^/]+)(?:/|$)';
+// The root files of an area sit directly in src/<area>/, with no subfolder in
+// between. The existing folder-scope rules match the subfolders only (issue #514).
+const engineRootFile = '(?:^|/)src/domain/engine/[^/]+\\.ts$';
+const applicationRootFile = '(?:^|/)src/application/[^/]+\\.ts$';
+const progressLevelIdFile = '(?:^|/)src/domain/progress/level-id\\.ts$';
+// The two groups of the adapters of layer 3 (issue #779). Presentation holds what a screen
+// shows: the presenters, the state and move mappers, the slide ways of Merge, the screen
+// layout of board/ and the typed texts of texts/. Data holds what the app stores or fetches:
+// the repositories, the saved records and their JSON helpers, the move codecs, the section
+// readers and the level format, the stores, the session and the HTTP side of api/. The group
+// patterns are name classes, so a future adapter whose name follows one of them is in the
+// group without an edit here. A future adapter whose name follows neither class does not
+// escape: the classification gate `test/gates/adapters-boundary-gate.test.ts` reads these two
+// patterns from the rules by their name and fails on any file of src/adapters/ that matches
+// neither pattern nor a declared role of neither group. `delivered.ts` is the shared reader
+// of delivered values, and the event bus family and `LevelGameFactories` are wiring that
+// belongs to neither group; the gate holds the list of those roles.
+const adaptersPresentation =
+  '(?:^|/)src/adapters/(?:board/|texts/|(?:[^/]*-presenter|[^/]*-state-mapper|[^/]*-move-mapper|state-mapper|move-mapper|space-view|number-text|absent-collaborators|merge-slide-ways)\\.ts$)';
+const adaptersData =
+  '(?:^|/)src/adapters/(?:api/|(?:[^/]*-repository|[^/]*-codec|[^/]*-section-reader|[^/]*-store|local-pending-scores|saved-game-record|saved-json|session-manager|console-logger|level-fields|level-file-section)\\.ts$)';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -56,7 +77,7 @@ module.exports = {
       // between folders. A cycle between two folders needs no cycle between two modules.
       name: 'engine-folders-no-cycle',
       comment:
-        'The subfolders of src/domain/engine/ form no cycle: a subfolder imports only the subfolders that its README row names (issue #499).',
+        'The subfolders of src/domain/engine/ form no cycle between folders (issue #499); which subfolder imports which is what the rules engine-row-<subfolder> check (issue #514).',
       severity: 'error',
       scope: 'folder',
       from: { path: '(?:^|/)src/domain/engine/[^/]+$' },
@@ -96,7 +117,7 @@ module.exports = {
       // between two modules.
       name: 'application-folders-no-cycle',
       comment:
-        'The folders of src/application/ form no cycle: a folder imports only the folders that its README row names (issue #500).',
+        'The folders of src/application/ form no cycle between folders (issue #500); which folder imports which is what the rules application-row-<folder> check (issue #514).',
       severity: 'error',
       scope: 'folder',
       from: { path: '(?:^|/)src/application/[^/]+$' },
@@ -143,6 +164,22 @@ module.exports = {
       to: { pathNot: '(?:^|/)src/(?:domain|application|adapters)/' },
     },
     {
+      name: 'adapters-presentation-no-data',
+      comment:
+        'A presentation adapter imports no data adapter (issue #779). What a screen shows reads no store, record, codec or HTTP side: a value of a game or of the progress reaches a presenter through a use case of layer 2, and layer 4 wires both sides.',
+      severity: 'error',
+      from: { path: adaptersPresentation },
+      to: { path: adaptersData },
+    },
+    {
+      name: 'adapters-data-no-presentation',
+      comment:
+        'A data adapter imports no presentation adapter (issue #779). What the app stores or fetches reads no presenter, mapper, screen layout or text: a stored slide names only the structural way of its codec, and layer 4 wires both sides.',
+      severity: 'error',
+      from: { path: adaptersData },
+      to: { path: adaptersPresentation },
+    },
+    {
       name: 'app-no-application',
       comment:
         'A route reaches a use case through a presenter hook, so no file of app/ imports src/application/ (issue #327).',
@@ -179,6 +216,250 @@ module.exports = {
         ],
         reachable: false,
       },
+    },
+    // One rule per row of the folder READMEs of src/domain/engine/ and
+    // src/application/ (issue #514). Each rule checks the "May import" columns
+    // of its row: a subfolder imports only the folders that its row names, and
+    // an engine row also the rest of src/domain/ that its row names. The root
+    // rows are the file rules engine-row-root and application-row-root: the
+    // root files of the area import no folder of the area. pnpm arch runs them.
+    {
+      name: 'engine-row-turn',
+      comment:
+        'The turn/ row of src/domain/engine/README.md: turn/ imports only board/, events/, history/ and random/ of the engine, the root files of src/domain/engine/, the leaves of src/domain/shared/ and the LevelId of src/domain/progress/ (issue #514).',
+      severity: 'error',
+      from: { path: layer('domain/engine/turn') },
+      to: {
+        path: layer('domain'),
+        pathNot: [
+          layer('domain/engine/turn'),
+          layer('domain/engine/board'),
+          layer('domain/engine/events'),
+          layer('domain/engine/history'),
+          layer('domain/engine/random'),
+          engineRootFile,
+          layer('domain/shared'),
+          progressLevelIdFile,
+        ],
+      },
+    },
+    {
+      name: 'engine-row-board',
+      comment:
+        'The board/ row of src/domain/engine/README.md: board/ imports only geometry/ and events/ of the engine, the root files of src/domain/engine/ and the leaves of src/domain/shared/ (issue #514).',
+      severity: 'error',
+      from: { path: layer('domain/engine/board') },
+      to: {
+        path: layer('domain'),
+        pathNot: [
+          layer('domain/engine/board'),
+          layer('domain/engine/geometry'),
+          layer('domain/engine/events'),
+          engineRootFile,
+          layer('domain/shared'),
+        ],
+      },
+    },
+    {
+      name: 'engine-row-geometry',
+      comment:
+        'The geometry/ row of src/domain/engine/README.md: geometry/ imports no subfolder of the engine, only the root files of src/domain/engine/ and the leaves of src/domain/shared/ (issue #514).',
+      severity: 'error',
+      from: { path: layer('domain/engine/geometry') },
+      to: {
+        path: layer('domain'),
+        pathNot: [layer('domain/engine/geometry'), engineRootFile, layer('domain/shared')],
+      },
+    },
+    {
+      name: 'engine-row-history',
+      comment:
+        'The history/ row of src/domain/engine/README.md: history/ imports no subfolder of the engine and nothing of the rest of src/domain/, only the root files of src/domain/engine/ (issue #514).',
+      severity: 'error',
+      from: { path: layer('domain/engine/history') },
+      to: {
+        path: layer('domain'),
+        pathNot: [layer('domain/engine/history'), engineRootFile],
+      },
+    },
+    {
+      name: 'engine-row-events',
+      comment:
+        'The events/ row of src/domain/engine/README.md: events/ imports no subfolder of the engine, only the root files of src/domain/engine/ and the leaves of src/domain/shared/ (issue #514).',
+      severity: 'error',
+      from: { path: layer('domain/engine/events') },
+      to: {
+        path: layer('domain'),
+        pathNot: [layer('domain/engine/events'), engineRootFile, layer('domain/shared')],
+      },
+    },
+    {
+      name: 'engine-row-factory',
+      comment:
+        'The factory/ row of src/domain/engine/README.md: factory/ imports only turn/, board/, history/ and random/ of the engine, the root files of src/domain/engine/, the leaves of src/domain/shared/ and all of src/domain/progress/ (the row notes that those imports are types; this rule does not enforce that qualifier) (issue #514).',
+      severity: 'error',
+      from: { path: layer('domain/engine/factory') },
+      to: {
+        path: layer('domain'),
+        pathNot: [
+          layer('domain/engine/factory'),
+          layer('domain/engine/turn'),
+          layer('domain/engine/board'),
+          layer('domain/engine/history'),
+          layer('domain/engine/random'),
+          engineRootFile,
+          layer('domain/shared'),
+          layer('domain/progress'),
+        ],
+      },
+    },
+    {
+      name: 'engine-row-random',
+      comment:
+        'The random/ row of src/domain/engine/README.md: random/ imports no subfolder of the engine, only the root files of src/domain/engine/ and the leaves of src/domain/shared/ (issue #514).',
+      severity: 'error',
+      from: { path: layer('domain/engine/random') },
+      to: {
+        path: layer('domain'),
+        pathNot: [layer('domain/engine/random'), engineRootFile, layer('domain/shared')],
+      },
+    },
+    {
+      name: 'engine-row-root',
+      comment:
+        'The Root row of src/domain/engine/README.md: the root files of src/domain/engine/ import no subfolder of the engine, and of the rest of src/domain/ only the leaves of src/domain/shared/ (issue #514).',
+      severity: 'error',
+      from: { path: engineRootFile },
+      to: {
+        path: layer('domain'),
+        pathNot: [engineRootFile, layer('domain/shared')],
+      },
+    },
+    {
+      name: 'application-row-game',
+      comment:
+        'The game/ row of src/application/README.md: game/ imports only ports/, levels/ and progress/ of src/application/ and its root files (issue #514).',
+      severity: 'error',
+      from: { path: layer('application/game') },
+      to: {
+        path: layer('application'),
+        pathNot: [
+          layer('application/game'),
+          layer('application/ports'),
+          layer('application/levels'),
+          layer('application/progress'),
+          applicationRootFile,
+        ],
+      },
+    },
+    {
+      name: 'application-row-progress',
+      comment:
+        'The progress/ row of src/application/README.md: progress/ imports only ports/ of src/application/ and its root files (issue #514).',
+      severity: 'error',
+      from: { path: layer('application/progress') },
+      to: {
+        path: layer('application'),
+        pathNot: [layer('application/progress'), layer('application/ports'), applicationRootFile],
+      },
+    },
+    {
+      name: 'application-row-account',
+      comment:
+        'The account/ row of src/application/README.md: account/ imports only ports/ and progress/ of src/application/ and its root files (issue #514).',
+      severity: 'error',
+      from: { path: layer('application/account') },
+      to: {
+        path: layer('application'),
+        pathNot: [
+          layer('application/account'),
+          layer('application/ports'),
+          layer('application/progress'),
+          applicationRootFile,
+        ],
+      },
+    },
+    {
+      name: 'application-row-leaderboard',
+      comment:
+        'The leaderboard/ row of src/application/README.md: leaderboard/ imports only ports/ of src/application/ and its root files (issue #514).',
+      severity: 'error',
+      from: { path: layer('application/leaderboard') },
+      to: {
+        path: layer('application'),
+        pathNot: [
+          layer('application/leaderboard'),
+          layer('application/ports'),
+          applicationRootFile,
+        ],
+      },
+    },
+    {
+      name: 'application-row-levels',
+      comment:
+        'The levels/ row of src/application/README.md: levels/ imports only ports/ of src/application/ and its root files (issue #514).',
+      severity: 'error',
+      from: { path: layer('application/levels') },
+      to: {
+        path: layer('application'),
+        pathNot: [layer('application/levels'), layer('application/ports'), applicationRootFile],
+      },
+    },
+    {
+      name: 'application-row-settings',
+      comment:
+        'The settings/ row of src/application/README.md: settings/ imports only ports/ of src/application/ and its root files (issue #514).',
+      severity: 'error',
+      from: { path: layer('application/settings') },
+      to: {
+        path: layer('application'),
+        pathNot: [layer('application/settings'), layer('application/ports'), applicationRootFile],
+      },
+    },
+    {
+      name: 'application-row-achievements',
+      comment:
+        'The achievements/ row of src/application/README.md: achievements/ imports only ports/ of src/application/ and its root files (issue #514).',
+      severity: 'error',
+      from: { path: layer('application/achievements') },
+      to: {
+        path: layer('application'),
+        pathNot: [
+          layer('application/achievements'),
+          layer('application/ports'),
+          applicationRootFile,
+        ],
+      },
+    },
+    {
+      name: 'application-row-ports',
+      comment:
+        'The ports/ row of src/application/README.md: ports/ imports no folder of src/application/, only its root files (issue #514).',
+      severity: 'error',
+      from: { path: layer('application/ports') },
+      to: {
+        path: layer('application'),
+        pathNot: [layer('application/ports'), applicationRootFile],
+      },
+    },
+    {
+      name: 'application-row-aspects',
+      comment:
+        'The aspects/ row of src/application/README.md: aspects/ imports only ports/ of src/application/ and its root files (issue #514).',
+      severity: 'error',
+      from: { path: layer('application/aspects') },
+      to: {
+        path: layer('application'),
+        pathNot: [layer('application/aspects'), layer('application/ports'), applicationRootFile],
+      },
+    },
+    {
+      name: 'application-row-root',
+      comment:
+        'The Root row of src/application/README.md: the root files of src/application/ import no folder of src/application/ (issue #514).',
+      severity: 'error',
+      from: { path: applicationRootFile },
+      to: { path: '(?:^|/)src/application/[^/]+/' },
     },
   ],
   options: {

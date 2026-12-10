@@ -92,13 +92,13 @@
           as SnapshotOf of its TState, the photo type that snapshot() gives, and the history keeps
           them for the undo. BoardSnapshot is abstract and its fields are private: a reader asks
           isPhotoOf(), belongsTo(), boardCopy() and scoreSoFar(), and each variant photo implements
-          view(). Resolution is a value object: it holds no state, its two fields are private, a
-          reader asks wasAccepted(), endsTheGame(), phaseAfter() and leadsTo(), and equals()
-          compares accepted and outcome. Score is the value object of the score and of the points of
-          a turn: IScoringPolicy returns one, BoardState adds it, and BoardSnapshot gives the score
-          with scoreSoFar(). GameEngine also keeps the draw that started the game and its accepted
-          actions: replay() plays saved actions on a new game, and deliverTo() gives both to the
-          repository that saves the game (issue 530).
+          view(). Resolution holds no state: its two fields are private, a reader asks
+          wasAccepted(), endsTheGame(), phaseAfter() and leadsTo(), and equals() compares accepted
+          and outcome. Score is the class of the score and of the points of a turn: IScoringPolicy
+          returns one, BoardState adds it, and BoardSnapshot gives the score with scoreSoFar().
+          GameEngine also keeps the draw that started the game and its accepted actions: replay()
+          plays saved actions on a new game, and deliverTo() gives both to the repository that saves
+          the game (issue 530).
         </desc>
         <defs>
           <marker
@@ -742,39 +742,36 @@
           + snapshot(): SnapshotOf&lt;TState&gt;
         </text>
         <text x="396" y="536" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + currentPhase(): GamePhase
-        </text>
-        <text x="396" y="550" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + undo(): void
         </text>
-        <text x="396" y="564" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="550" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + redo(): void
         </text>
-        <text x="396" y="578" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="564" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + canUndo(), canRedo(), offersUndo(): boolean
         </text>
 
-        <text x="396" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="578" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + elapsedTime(): ElapsedTime | undefined
         </text>
-        <text x="396" y="606" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + levelOfMatch(): LevelId | undefined
         </text>
-        <text x="396" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="606" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + replay(actions: PlayedAction&lt;TMove&gt;[]): void
         </text>
-        <text x="396" y="634" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + goOnFrom(time: ElapsedTime): void
         </text>
-        <text x="396" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="634" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver: PlayReceiver&lt;TMove&gt;): void
         </text>
-        <text x="396" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="396" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isInProgress(): boolean
         </text>
         <text
           x="396"
-          y="676"
+          y="662"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1137,7 +1134,7 @@
           1
         </text>
 
-        <!-- Class: Resolution (value object: private fields, queries with business names; equals() compares accepted and outcome) -->
+        <!-- Class: Resolution (private fields, queries with business names; equals() compares accepted and outcome) -->
         <rect
           x="52"
           y="548"
@@ -1152,18 +1149,7 @@
         <line x1="52" y1="636" x2="336" y2="636" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="194"
-          y="566"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="194"
-          y="584"
+          y="577"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1339,7 +1325,7 @@
           «create»
         </text>
 
-        <!-- Class: Score (value object, decision 41) -->
+        <!-- Class: Score (decision 41) -->
         <rect
           x="752"
           y="800"
@@ -1353,18 +1339,7 @@
         <line x1="752" y1="848" x2="988" y2="848" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="870"
-          y="818"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="870"
-          y="836"
+          y="829"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1412,7 +1387,7 @@
           stroke-width="1"
           marker-end="url(#t-open)"
         />
-        <!-- Class: Outcome (value object: a closed set of three instances, decision 45) -->
+        <!-- Class: Outcome (a closed set of three instances, decision 45) -->
         <rect
           x="752"
           y="600"
@@ -1426,18 +1401,7 @@
         <line x1="752" y1="648" x2="988" y2="648" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="870"
-          y="618"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="870"
-          y="636"
+          y="629"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1672,9 +1636,8 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            start() runs in any phase. tryPlay(), undo() and redo() run only while
-            currentPhase().canPlay() is true, and undo() and redo() need a move in the history.
-            accepts() only asks the rules (#291).
+            start() runs in any phase. tryPlay(), undo() and redo() run only in the playing phase,
+            and undo() and redo() need a move in the history. accepts() only asks the rules (#291).
           </text>
           <text
             x="24"

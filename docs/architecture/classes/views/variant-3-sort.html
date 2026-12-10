@@ -75,30 +75,29 @@
           SortRules and SortScoring strategies and holding a SortLevel that SortLevelBuilder builds
           from the topology that LevelDefinition gives it and from the size of the board region, the
           goals, the piece source and the star thresholds that SortSectionReader of layer 3 gives to
-          its steps as value objects. The builder holds a GeometryFactory and refuses a topology of
-          another family. SortLevel is a value object with private fields: the size of its board
-          region, its goal and the data of its piece source, which is the seed with its colors, the
-          colors alone or the fixed list of stacks, and the thresholds of its stars, which it counts
-          for LevelProgress as an IStarsByMoves, the star rule by moves (issue 424).
-          SortStarThreshold implements IStarThreshold, so starsOf() counts the stars of a play. It
-          holds no piece source, and SortFactory builds a new source from that data for each game,
-          with the seed that the draw of each match picks for the default level. The source gives
-          ColorStack draws, so SortFactory binds TPiece to ColorStack. The diagram shows SortRules
-          typed by SortState and SortState holding ColorStack cells, each variant class marked with
-          the engine interface it implements and its binding. GoalCount is the value object of the
-          goal of a level, and ClearedStacks is the value object of the count of cleared stacks that
-          the goal reads. SortPlay holds the Moves of one won level in a private field, and
-          SortStarThreshold tells whether a play meets its limit: it gives the limit to isWithin()
-          of the play. SortState is a part of GameEngine: its own GameStateId is its identity, it
-          keeps the MatchId of its game, and it changes in place only through its business methods.
-          TileCount is the value object of the height of a stack: ColorStack gives it, and SortState
-          keeps the TileCount of each cleared stack. GoalRun is the value object of the top run that
-          clears a stack: SortRules keeps it, and ColorStack tells whether its top run reaches it
-          (issue 524). It is not a TileCount, so it gives no points. SortState keeps a tray of three
-          slots, and PlaceStack names a TraySlot of the tray and the cell that takes its stack
-          (issue 353). A seeded draw gives a stack of 2 to 6 tiles in 1 to 3 color runs (issue 352).
-          SortFactory also holds a Clock and gives each game a LevelTimer, which gives no star
-          (issue 46).
+          its steps as domain classes. The builder holds a GeometryFactory and refuses a topology of
+          another family. SortLevel is a class with private fields: the size of its board region,
+          its goal and the data of its piece source, which is the seed with its colors, the colors
+          alone or the fixed list of stacks, and the thresholds of its stars, which it counts for
+          LevelProgress as an IStarsByMoves, the star rule by moves (issue 424). SortStarThreshold
+          implements IStarThreshold, so starsOf() counts the stars of a play. It holds no piece
+          source, and SortFactory builds a new source from that data for each game, with the seed
+          that the draw of each match picks for the default level. The source gives ColorStack
+          draws, so SortFactory binds TPiece to ColorStack. The diagram shows SortRules typed by
+          SortState and SortState holding ColorStack cells, each variant class marked with the
+          engine interface it implements and its binding. GoalCount is the class of the goal of a
+          level, and ClearedStacks is the class of the count of cleared stacks that the goal reads.
+          SortPlay holds the Moves of one won level in a private field, and SortStarThreshold tells
+          whether a play meets its limit: it gives the limit to isWithin() of the play. SortState is
+          a part of GameEngine: its own GameStateId is its identity, it keeps the MatchId of its
+          game, and it changes in place only through its business methods. TileCount is the class of
+          the height of a stack: ColorStack gives it, and SortState keeps the TileCount of each
+          cleared stack. GoalRun is the class of the top run that clears a stack: SortRules keeps
+          it, and ColorStack tells whether its top run reaches it (issue 524). It is not a
+          TileCount, so it gives no points. SortState keeps a tray of three slots, and PlaceStack
+          names a TraySlot of the tray and the cell that takes its stack (issue 353). A seeded draw
+          gives a stack of 2 to 6 tiles in 1 to 3 color runs (issue 352). SortFactory also holds a
+          Clock and gives each game a LevelTimer, which gives no star (issue 46).
         </desc>
         <defs>
           <marker
@@ -814,7 +813,7 @@
           SortSnapshot&lt;TCoord&gt;): void
         </text>
 
-        <!-- Class: ColorStack (value object) -->
+        <!-- Class: ColorStack -->
         <rect
           x="916"
           y="368"
@@ -829,18 +828,7 @@
         <line x1="916" y1="440" x2="1076" y2="440" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="996"
-          y="386"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="996"
-          y="404"
+          y="397"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -868,7 +856,7 @@
           + tileCount(): TileCount
         </text>
 
-        <!-- Class: SortLevel (value object, decision 47) -->
+        <!-- Class: SortLevel (decision 47) -->
         <rect
           x="64"
           y="272"
@@ -882,18 +870,7 @@
         <line x1="64" y1="320" x2="472" y2="320" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="268"
-          y="290"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="268"
-          y="308"
+          y="301"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1110,7 +1087,7 @@
           IStarsByMoves
         </text>
 
-        <!-- Class: ClearedStacks (value object, decision 42) -->
+        <!-- Class: ClearedStacks (decision 42) -->
         <rect
           x="240"
           y="1148"
@@ -1124,18 +1101,7 @@
         <line x1="240" y1="1196" x2="504" y2="1212" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="372"
-          y="1166"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="372"
-          y="1184"
+          y="1177"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1209,7 +1175,7 @@
         >
           ValueReceiver&lt;number&gt;): void
         </text>
-        <!-- Class: SortPlay (value object, decision 42, private field) -->
+        <!-- Class: SortPlay (decision 42, private field) -->
         <rect
           x="48"
           y="1148"
@@ -1223,18 +1189,7 @@
         <line x1="48" y1="1196" x2="224" y2="1196" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="136"
-          y="1166"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="136"
-          y="1184"
+          y="1177"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1269,7 +1224,7 @@
         <text x="75" y="1300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           boolean
         </text>
-        <!-- Class: SortStarThreshold (value object, decision 42) -->
+        <!-- Class: SortStarThreshold (decision 42) -->
         <rect
           x="48"
           y="976"
@@ -1283,18 +1238,7 @@
         <line x1="48" y1="1024" x2="312" y2="1024" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="180"
-          y="994"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="180"
-          y="1012"
+          y="1005"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1335,7 +1279,7 @@
         >
           IStarThreshold‹SortPlay›
         </text>
-        <!-- Class: GoalCount (value object) -->
+        <!-- Class: GoalCount -->
         <rect
           x="844"
           y="540"
@@ -1349,18 +1293,7 @@
         <line x1="844" y1="588" x2="1100" y2="588" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="972"
-          y="558"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="972"
-          y="576"
+          y="569"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1392,7 +1325,7 @@
         <text x="871" y="676" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           boolean
         </text>
-        <!-- Class: PlaceStack (value object, decision 43). Since #353 it names a TraySlot. -->
+        <!-- Class: PlaceStack (decision 43). Since #353 it names a TraySlot. -->
         <rect
           x="844"
           y="700"
@@ -1406,18 +1339,7 @@
         <line x1="844" y1="748" x2="1100" y2="748" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="972"
-          y="718"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="972"
-          y="736"
+          y="729"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1495,7 +1417,7 @@
           stroke="#5b6873"
         />
 
-        <!-- Class: TraySlot (value object, issue 353) -->
+        <!-- Class: TraySlot (issue 353) -->
         <rect
           x="844"
           y="1016"
@@ -1516,18 +1438,7 @@
         />
         <text
           x="972"
-          y="1034"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="972"
-          y="1052"
+          y="1045"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1627,7 +1538,7 @@
           ValueReceiver&lt;number&gt;): void
         </text>
 
-        <!-- Class: TileCount (value object, issue 232). It sits below SortState since #353. -->
+        <!-- Class: TileCount (issue 232). It sits below SortState since #353. -->
         <rect
           x="520"
           y="996"
@@ -1641,18 +1552,7 @@
         <line x1="520" y1="1044" x2="740" y2="1044" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="630"
-          y="1014"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="630"
-          y="1032"
+          y="1025"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1727,7 +1627,7 @@
           + points(): Score
         </text>
 
-        <!-- Class: GoalRun (value object, issue 524). It sits right of SortRules, which keeps GOAL_RUN. -->
+        <!-- Class: GoalRun (issue 524). It sits right of SortRules, which keeps GOAL_RUN. -->
         <rect
           x="900"
           y="160"
@@ -1741,18 +1641,7 @@
         <line x1="900" y1="208" x2="1100" y2="208" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="1000"
-          y="178"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="1000"
-          y="196"
+          y="189"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1938,8 +1827,7 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             SortSectionReader turns the radius r into the RegionSize r + 1 and each number into its
-            value object. build() calls seeded() or fixed(), then SortLevel.withStars() (decision
-            15).
+            class. build() calls seeded() or fixed(), then SortLevel.withStars() (decision 15).
           </text>
           <text
             x="24"

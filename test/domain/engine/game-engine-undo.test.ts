@@ -25,7 +25,7 @@ import {
   type SourceSnapshot,
 } from '../../support/engine/fake-game';
 import { dataOf } from '../../support/engine/game-ended';
-import { phaseNameOf } from '../../support/engine/phase-name';
+import { phaseShownBy } from '../../support/engine/phase-name';
 import {
   square,
   squareTopology,
@@ -84,7 +84,7 @@ function factsOf(engine: GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>)
   return {
     cells: filled(state.boardCopy()),
     score: state.scoreSoFar(),
-    phase: phaseNameOf(engine.currentPhase()),
+    phase: phaseShownBy(engine, moveAt(9)),
   };
 }
 

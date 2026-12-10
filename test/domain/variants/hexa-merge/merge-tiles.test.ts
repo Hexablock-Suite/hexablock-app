@@ -2,7 +2,7 @@
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Score } from '../../../../src/domain/shared/score';
 import { GameId } from '../../../../src/domain/shared/game-id';
-import { PlayingPhase } from '../../../../src/domain/engine/turn/game-phase';
+import { phaseShownBy } from '../../../support/engine/phase-name';
 import { hex, HexAxis } from '../../../../src/domain/engine/geometry/hex-topology';
 import { SeededPieceSource } from '../../../../src/domain/engine/random/piece-source';
 import type { RandomSource } from '../../../../src/domain/engine/random/random-source';
@@ -211,7 +211,7 @@ describe('Merge new tiles', () => {
       '0,1': 8,
     });
     expect([...rules.validMoves(mergeStateOf(engine.snapshot()))]).toEqual([]);
-    expect(engine.currentPhase().canPlay()).toBe(false);
+    expect(phaseShownBy(engine, Slide.of(HexAxis.q, SlideSense.forward))).toBe('game-over');
     expect(gameEndedEventsIn(engine.takeEvents()).map(dataOf)).toEqual([
       {
         gameId: GameId.of('hexa-merge'),
@@ -260,7 +260,7 @@ describe('Merge new tiles edge cases', () => {
     const { engine } = mergeGame(mergeState([[hex(0, 0), 2]], 3, source(true)));
 
     expect(() => playMove(engine, slide)).toThrow('The source failed.');
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, slide)).toBe('playing');
     expect(values(engine.snapshot())).toEqual({ '0,0': 2 });
 
     expect(playMove(engine, slide)).toBe(Outcome.playing);

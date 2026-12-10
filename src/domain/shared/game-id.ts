@@ -1,6 +1,6 @@
 import type { ValueReceiver } from './value-receiver';
 
-// The id of one game, for example `hexa-lines`. It is an open value object:
+// The id of one game, for example `hexa-lines`. The set of ids is open:
 // a new variant brings its own id and changes no engine file (classes.md decision 30).
 // An id is a lowercase kebab-case slug: words of `a` to `z` and `0` to `9`, joined by one `-`.
 // So an id has no space, no tab and no uppercase letter.

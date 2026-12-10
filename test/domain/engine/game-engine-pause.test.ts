@@ -2,11 +2,6 @@
 import { ElapsedTime } from '../../../src/domain/shared/elapsed-time';
 import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
 import { GameId } from '../../../src/domain/shared/game-id';
-import {
-  GameOverPhase,
-  PausedPhase,
-  PlayingPhase,
-} from '../../../src/domain/engine/turn/game-phase';
 import { LevelTimer } from '../../../src/domain/engine/turn/level-timer';
 import { MoveHistory } from '../../../src/domain/engine/history/move-history';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
@@ -20,6 +15,7 @@ import {
   type FakeSnapshot,
 } from '../../support/engine/fake-game';
 import { ManualClock } from '../../support/engine/manual-clock';
+import { phaseShownBy } from '../../support/engine/phase-name';
 import { square } from '../../support/engine/square-topology';
 import { MATCH_ID } from '../../support/engine/match-id';
 import { TIMER_ID } from '../../support/engine/entity-ids';
@@ -33,6 +29,8 @@ const moveAt = (col: number, row = 0): FakeMove => ({
   at: square(col, row),
   cell: fakeCell(col + 1),
 });
+// The rules reject this move. A phase that refuses every move names itself when it gets it.
+const outsideTheBoard = moveAt(9);
 
 // One second of play in each gap, so a wrong reading gives a wrong sum.
 const SECOND = 1_000;
@@ -67,7 +65,7 @@ describe('GameEngine pause and the timer', () => {
 
     expect(whilePaused).toEqual(ElapsedTime.ofMs(SECOND));
     expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(3 * SECOND));
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
   });
 
   it('should_leave_every_paused_span_out_when_the_game_pauses_twice', () => {
@@ -115,7 +113,7 @@ describe('GameEngine pause and the timer', () => {
 
     // The second pause starts no new span: the whole pause of 5 seconds stays out.
     expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(2 * SECOND));
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
   });
 
   it('should_keep_the_clock_running_when_a_playing_game_resumes', () => {
@@ -127,7 +125,7 @@ describe('GameEngine pause and the timer', () => {
     clock.advance(SECOND);
 
     expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(2 * SECOND));
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
   });
 
   it('should_keep_the_final_time_when_an_ended_game_pauses_and_resumes', () => {
@@ -145,7 +143,7 @@ describe('GameEngine pause and the timer', () => {
 
     expect(last).toBe(Outcome.gameOver);
     expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(3 * SECOND));
-    expect(engine.currentPhase()).toBe(GameOverPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('game-over');
   });
 
   it('should_keep_the_clock_paused_when_an_undo_is_refused_during_the_pause', () => {
@@ -166,7 +164,7 @@ describe('GameEngine pause and the timer', () => {
     clock.advance(SECOND);
 
     expect(whilePaused).toEqual(ElapsedTime.ofMs(SECOND));
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     // An undo takes the move back, and the clock goes on (decision 19).
     expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(2 * SECOND));
   });
@@ -184,7 +182,7 @@ describe('GameEngine pause and the timer', () => {
     engine.start(emptyState(2));
     clock.advance(2 * SECOND);
 
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(3 * SECOND));
   });
 
@@ -199,11 +197,11 @@ describe('GameEngine pause and the timer', () => {
     playMove(engine, moveAt(0));
 
     engine.pause();
-    const paused = engine.currentPhase();
+    const paused = phaseShownBy(engine, outsideTheBoard);
     engine.resume();
 
-    expect(paused).toBe(PausedPhase.instance);
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(paused).toBe('paused');
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     expect(engine.elapsedTime()).toBeUndefined();
   });
 });
