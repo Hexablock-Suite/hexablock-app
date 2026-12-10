@@ -109,6 +109,36 @@ describe('Login and the progress played with no account', () => {
       .thenTheSavedProgressWithNoAccountIs(FIT, undefined);
   });
 
+  it('should_adopt_the_anonymous_progress_when_the_player_signs_up', async () => {
+    const api = await new AccountTestingApi('Register')
+      .givenTheBackendSignsIn(SESSION)
+      .givenASavedProgressWithNoAccount(FIT, ANONYMOUS)
+      .givenAMergeAtSignIn(FIT)
+      .whenThePlayerAsks(ADA);
+
+    api
+      .thenItSucceeds()
+      .thenTheSavedProgressOfTheAccountIs(SESSION, FIT, ANONYMOUS)
+      .thenTheSavedProgressWithNoAccountIs(FIT, undefined);
+  });
+
+  it('should_adopt_all_anonymous_game_progress_when_the_player_signs_in', async () => {
+    const api = await new AccountTestingApi('Login')
+      .givenTheBackendSignsIn(SESSION)
+      .givenASavedProgressWithNoAccount(FIT, ANONYMOUS)
+      .givenASavedProgressWithNoAccount(LINES, ANONYMOUS)
+      .givenAMergeAtSignIn(FIT, LINES)
+      .whenThePlayerAsks(ADA);
+
+    api
+      .thenItSucceeds()
+      .thenTheSavedProgressOfTheAccountIs(SESSION, FIT, ANONYMOUS)
+      .thenTheSavedProgressWithNoAccountIs(FIT, undefined)
+      .thenTheSavedProgressOfTheAccountIs(SESSION, LINES, ANONYMOUS)
+      .thenTheSavedProgressWithNoAccountIs(LINES, undefined)
+      .thenTheFailedMergesAre(0);
+  });
+
   it('should_succeed_and_list_the_failed_merge_when_the_merged_progress_cannot_be_saved', async () => {
     const api = await signingIn().givenAFullDisk().whenThePlayerAsks(ADA);
 
