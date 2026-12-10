@@ -93,7 +93,7 @@ function factsOf(
   };
 }
 
-describe('TimedRulesDecorator', () => {
+describe('the time of play around any rules', () => {
   it('should_time_the_game_from_the_first_turn_when_the_clock_moves_between_turns', () => {
     const { clock, timer, engine } = timedGame();
     // The time before the first turn does not count.
@@ -248,7 +248,7 @@ describe('TimedRulesDecorator', () => {
 });
 
 // The root gives the time of play itself (issue #234, classes.md decisions 19 and 27).
-describe('GameEngine.elapsedTime', () => {
+describe('the time of play that the game gives', () => {
   it('should_give_the_time_of_its_timer_when_the_game_is_timed', () => {
     const { clock, engine } = timedGame();
     clock.advance(SECOND);

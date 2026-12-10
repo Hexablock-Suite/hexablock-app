@@ -11,7 +11,7 @@ import { countersContentOf } from '../../support/engine/counters-content';
 const LINES = GameId.of('hexa-lines');
 const count = (value: number) => AchievementCount.of(value);
 
-describe('AchievementCounters', () => {
+describe('the best count and the total of the achievements of one game', () => {
   it('should_start_with_a_best_and_a_total_of_zero_when_the_counters_of_a_game_start', () => {
     const counters = AchievementCounters.start(LINES);
 

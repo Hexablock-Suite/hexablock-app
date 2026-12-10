@@ -42,7 +42,7 @@ function tilesOfMatch(factory: MergeFactory<HexCoord>, draw: RandomDraw): unknow
 
 // The Merge factory creates the whole family of Hexa Merge (issue 99, classes.md decision 31).
 
-describe('MergeFactory', () => {
+describe('a new Hexa Merge game', () => {
   // Issue #417: each match draws a new seed, so a replay in one app session gets other tiles.
   it('should_give_other_tiles_when_two_matches_start_with_a_random_source_that_gives_other_draws', () => {
     const factory = mergeFactory();

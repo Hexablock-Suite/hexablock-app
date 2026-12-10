@@ -25,7 +25,7 @@ import { playMove } from '../../../support/engine/play-move';
 
 // The Fit factory creates the whole family of Hexa Fit (issue 99, classes.md decision 31).
 
-describe('FitFactory', () => {
+describe('a new Hexa Fit game', () => {
   it('should_start_the_level_and_win_it_with_one_move_when_the_fit_factory_builds_it', () => {
     const factory = fitFactory();
 

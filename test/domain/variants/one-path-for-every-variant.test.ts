@@ -184,7 +184,7 @@ const figures = [
   ['triangle', figureTests(new TriangleGeometry(), TopologyId.triangle, 8)],
 ] as const;
 
-describe('IVariantFactory', () => {
+describe('every variant through one code path', () => {
   it('should_play_each_variant_through_the_same_path_when_the_engine_gets_the_four_factories', () => {
     const results = [
       playOnce(linesFactory()),

@@ -102,7 +102,7 @@ function trayOf<TCoord>(state: FitState<TCoord> | FitSnapshot<TCoord>): string[]
   return fitViewData(photoOf(state).view()).remaining.map((p) => delivered(p.occupant()));
 }
 
-describe('FitRules', () => {
+describe('Hexa Fit rules', () => {
   it('should_put_the_piece_on_its_cells_and_take_it_from_the_tray_when_it_lies_on_free_figure_cells', () => {
     const engine = engineOn(dominoLevel());
 

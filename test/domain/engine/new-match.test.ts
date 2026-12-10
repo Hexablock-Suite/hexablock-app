@@ -45,7 +45,7 @@ class FixedMatchId implements MatchIdGenerator {
   }
 }
 
-describe('GameFactory', () => {
+describe('a new match of a variant', () => {
   it('should_give_a_started_game_of_the_variant_when_a_game_is_created', () => {
     const games = new GameFactory(FAKE_GAME, fakeGameFactory(), new CountingMatchIds());
 
