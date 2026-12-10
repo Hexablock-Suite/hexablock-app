@@ -14,6 +14,8 @@ import { AccountGatewayDouble } from '../../doubles/account-gateway-double';
 import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
 import { ProgressGatewayDouble } from '../../doubles/progress-gateway-double';
 import { SessionStoreDouble } from '../../doubles/session-store-double';
+import { saveIn } from '../../adapters/saved-progress';
+import { ProgressMother } from '../../mothers/progress-mother';
 import { TestingApi } from '../testing-api';
 import { accountUseCasesOver, type AccountAction } from '../wiring/account-wiring';
 import { adoptionOver, syncProgressOver } from '../wiring/progress-wiring';
@@ -27,6 +29,7 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
   private readonly progress = new LocalProgressRepository(this.store, this.sessions);
   private mergedGames: readonly GameId[] | undefined;
   private readonly accountScores = new Map<GameId, Score | undefined>();
+  private readonly anonymousScores = new Map<GameId, Score | undefined>();
   private thrown: unknown;
   private laterSync: boolean | undefined;
 
@@ -55,6 +58,10 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
   // The saved text of the progress of `gameId` that the player played with no account.
   givenASavedProgressWithNoAccount(gameId: GameId, text: string): this {
     return this.arrange(() => this.store.set(progressKeyOf(gameId), text));
+  }
+
+  givenAnonymousProgressWithHighScore(gameId: GameId, score: number): this {
+    return this.arrange(() => saveIn(this.progress, ProgressMother.scored(score, gameId)));
   }
 
   // Each later write of the device storage rejects.
@@ -145,6 +152,11 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
     return this;
   }
 
+  thenTheAnonymousProgressHasNoHighScore(gameId: GameId): this {
+    expect(this.anonymousScores.get(gameId)).toBeUndefined();
+    return this;
+  }
+
   thenTheSavedProgressWithNoAccountIs(gameId: GameId, text: string | undefined): this {
     expect(this.store.saved(progressKeyOf(gameId))).toBe(text);
     return this;
@@ -158,6 +170,8 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
     for (const gameId of this.mergedGames) {
       const progress = await this.progress.load(owner, gameId);
       this.accountScores.set(gameId, progress?.bestScore());
+      const anonymousProgress = await this.progress.load(ProgressOwner.anonymous, gameId);
+      this.anonymousScores.set(gameId, anonymousProgress?.bestScore());
     }
   }
 
