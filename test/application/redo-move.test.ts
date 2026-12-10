@@ -28,6 +28,7 @@ describe('RedoMove', () => {
     api
       .thenTheLastGivenUndoShows({ cells: [], canUndo: false, canRedo: true })
       .thenTheFirstRedoCanUndoAndRedo()
+      .thenTheRedosRestoreEachMoveInOrder()
       .thenTheAnswerIsThatOfTheLastMove()
       .thenTheGameIsAsRemembered();
   });
