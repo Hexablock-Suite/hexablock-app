@@ -51,7 +51,7 @@ function total(state: HexMergeState | MergeSnapshot<MergeTile, HexCoord, HexAxis
   return Object.values(values(state)).reduce((sum, value) => sum + value, 0);
 }
 
-describe('MergeRules', () => {
+describe('Hexa Merge rules', () => {
   it('should_move_the_tile_to_the_edge_when_it_slides_in_each_of_the_six_directions', () => {
     const cases: [HexAxis, SlideSense, HexCoord][] = [
       [HexAxis.q, SlideSense.forward, hex(2, 0)],

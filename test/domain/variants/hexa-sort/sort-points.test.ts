@@ -19,7 +19,7 @@ import { playMove } from '../../../support/engine/play-move';
 // 10 points per tile of a cleared stack. The Sort stars have their own suite.
 // Every test drives the game through `GameEngine.tryPlay()`, so the engine adds the points.
 
-describe('SortScoring', () => {
+describe('Hexa Sort scoring', () => {
   it('should_score_ten_points_per_tile_of_the_cleared_stack_when_the_turn_clears_a_stack', () => {
     // The left stack holds one blue below nine reds. The placed red makes a top run of ten,
     // so the whole stack of eleven tiles clears.

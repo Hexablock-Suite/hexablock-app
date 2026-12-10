@@ -119,7 +119,7 @@ function place(col: number, row: number, value = 1): FakeMove {
 // The rules reject this move. A phase that refuses every move names itself when it gets it.
 const outsideTheBoard = place(9, 9);
 
-describe('GameEngine.tryPlay()', () => {
+describe('a turn of the game', () => {
   it('should_put_the_cell_on_the_board_and_add_points_when_the_move_is_valid', () => {
     const { engine } = newGame();
     engine.start(emptyState());

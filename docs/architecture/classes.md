@@ -1203,7 +1203,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `BoardShape.first()` and `Chance.isAbove()` had no caller in `src/` either.
     They are gone with their test cases: `BoardShape.coordinates()` gives the first coordinate too, and `Chance.hits()` makes the one comparison that the game needs.
     Three more members with no production caller stay, with their reasons (#628).
-    `IRandomSeeded.isSeededWith(seed)` has one caller, `merge-tiles.test.ts`: the seed of a source stays private (decision 48), so a test asks the source whether it draws from a seed.
+    `IRandomSeeded.isSeededWith(seed)` has one caller, `merge-new-tiles.test.ts`: the seed of a source stays private (decision 48), so a test asks the source whether it draws from a seed.
     `HealthApi.getHealth()` has one caller, `test/contract/health-contract.test.ts`: the pact of the health route of the backend runs through it, and `ApiClient` implements the interface, so `pnpm arch` finds no orphan.
     `Board.ring()` and the `ring()` of the three topologies stay for the Iterator pattern: decision 33 gives the reason.
     `GameEnded` is no member of this list: `AudioManager` reads it, and `GameEngine.pause()` and `resume()` have their callers in `PauseGame` and `ResumeGame` (#295).
@@ -2989,7 +2989,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `CombinedLevelRepository` only reads the two sources, counts a backend that fails as a backend with no level, and asks the service.
     The service stays behind the `LevelRepository` port, because three consumers read the joined list through it: `ListLevels`, `ListAchievements` and `StartGame`.
     A move into one use case would leave the other two out.
-    The cases of the rule enter through the service in `test/domain/progress/choose-level-copies.test.ts`.
+    The cases of the rule enter through the service in `test/domain/progress/level-copy-choice.test.ts`.
     **The unavailable levels (#307).**
     The answer names each stored level that breaks a rule in `unavailable` (hexablock-api#147).
     `LevelStatus` stays a closed set of three, so the port has `unavailable(gameId)`, and `ListLevels` returns `LevelList`: the summaries of the figure in `levels`, and apart from them the `LevelId` of each unavailable level of the game in `unavailable`. Since #679 the list also holds `stars` and `completed`.

@@ -64,7 +64,7 @@ function piecesOfMatch(factory: LinesFactory<SquareCoord>, draw: RandomDraw): st
   return pieces;
 }
 
-describe('LinesFactory', () => {
+describe('a new Hexa Lines game', () => {
   // Issue #417: each match draws a new seed, so a replay in one app session gets other pieces.
   it('should_draw_other_pieces_when_two_matches_start_with_a_random_source_that_gives_other_draws', () => {
     const factory = factoryWithTwoShapes();
