@@ -27,6 +27,8 @@ import { ManualClock } from '../support/engine/manual-clock';
 import { firstMoveOf } from '../support/engine/variant-game';
 import { variantIdOf } from '../support/variants/variant-id';
 import { saveIn } from '../support/adapters/saved-progress';
+import { SavedGameStoreDouble } from '../support/doubles/saved-game-store-double';
+import { RecordingSoundPlayer } from '../support/doubles/recording-sound-player';
 
 // Issue #162: the composition root wires the layers in one place. It builds the drivers and
 // the adapters, the game use cases of each registered game and the aspects around them.
@@ -109,7 +111,7 @@ describe('CompositionRoot', () => {
     ['en', 'es'],
     ['es', 'en'],
   ] as const)(
-    'should_use_the_saved_%s_language_in_a_new_home_presenter_when_switching_from_%s',
+    'should_use_the_saved_language_in_a_new_home_presenter_when_switching_languages',
     async (language, previousLanguage) => {
       const root = new CompositionRoot({
         clock: new ManualClock(),
@@ -120,12 +122,115 @@ describe('CompositionRoot', () => {
       await root.homePresenter().onChooseLanguage(previousLanguage);
       await root.homePresenter().onChooseLanguage(language);
 
-      expect(root.homePresenter().home().languages.map(({ id, chosen }) => [id, chosen])).toEqual([
+      expect(
+        root
+          .homePresenter()
+          .home()
+          .languages.map(({ id, chosen }) => [id, chosen]),
+      ).toEqual([
         ['es', language === 'es'],
         ['en', language === 'en'],
       ]);
     },
   );
+
+  it.each([
+    ['en', 'es'],
+    ['es', 'en'],
+  ] as const)(
+    'should_refresh_the_retained_home_language_when_a_late_map_save_completes',
+    async (language, previousLanguage) => {
+      const store = new SavedGameStoreDouble();
+      const sounds = new RecordingSoundPlayer();
+      const root = new CompositionRoot({
+        clock: new ManualClock(),
+        logger: new RecordingLogger(),
+        store,
+        sounds,
+      });
+      await root.homePresenter().onChooseLanguage(previousLanguage);
+      await root.homePresenter().onChooseSound(true);
+      const retainedHome = root.homePresenter();
+      let refreshed: ReturnType<typeof retainedHome.home> | undefined;
+      let refreshes = 0;
+      const unsubscribe = retainedHome.subscribeToSettingsChanges(() => {
+        refreshes += 1;
+        refreshed = root.homePresenter().home();
+      });
+      const pendingWrite = store.holdNextWriteOf('settings');
+      const mapChoice = root.homePresenter().onChooseLanguage(language);
+
+      await pendingWrite.reached;
+      expect(refreshes).toBe(0);
+      pendingWrite.release();
+      await mapChoice;
+
+      expect(refreshes).toBe(1);
+      expect(refreshed?.play).toBe(textCatalog[language]['home.play']);
+      expect(refreshed?.languages.map(({ id, chosen }) => [id, chosen])).toEqual([
+        ['es', language === 'es'],
+        ['en', language === 'en'],
+      ]);
+      expect(refreshed?.sound?.muted).toBe(true);
+      root.tap();
+      expect(sounds.effects()).toEqual([]);
+
+      unsubscribe();
+    },
+  );
+
+  it('should_not_notify_retained_presenters_when_a_language_save_fails', async () => {
+    const store = new SavedGameStoreDouble();
+    const sounds = new RecordingSoundPlayer();
+    const root = new CompositionRoot({
+      clock: new ManualClock(),
+      logger: new RecordingLogger(),
+      store,
+      sounds,
+    });
+    await root.homePresenter().onChooseSound(false);
+    const retainedHome = root.homePresenter();
+    let refreshes = 0;
+    const unsubscribe = retainedHome.subscribeToSettingsChanges(() => {
+      refreshes += 1;
+    });
+    store.refuseWritesOf('settings');
+
+    await root.homePresenter().onChooseLanguage('en');
+
+    expect(refreshes).toBe(0);
+    expect(
+      root
+        .homePresenter()
+        .home()
+        .languages.map(({ id, chosen }) => [id, chosen]),
+    ).toEqual([
+      ['es', true],
+      ['en', false],
+    ]);
+    root.tap();
+    expect(sounds.effects()).toEqual(['tap']);
+
+    unsubscribe();
+  });
+
+  it('should_stop_notifying_a_home_presenter_when_its_subscription_is_removed', async () => {
+    const root = new CompositionRoot({
+      clock: new ManualClock(),
+      logger: new RecordingLogger(),
+      store: new InMemoryKeyValueStore(),
+    });
+    const retainedHome = root.homePresenter();
+    let refreshes = 0;
+    const unsubscribe = retainedHome.subscribeToSettingsChanges(() => {
+      refreshes += 1;
+    });
+    unsubscribe();
+
+    await root.homePresenter().onChooseLanguage('en');
+
+    expect(refreshes).toBe(0);
+  });
 
   it('should_log_each_call_when_the_root_wraps_the_use_cases_in_the_logging_aspect', async () => {
     const logger = new RecordingLogger();

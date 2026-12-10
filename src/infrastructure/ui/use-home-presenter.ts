@@ -33,6 +33,13 @@ export function useHomeScreen(onLanguage?: () => void): {
 } {
   const services = useScreenServices();
   const [presenter, setPresenter] = useState(() => services.homePresenter(TopologyId.hex));
+  useEffect(
+    () =>
+      presenter.subscribeToSettingsChanges(() => {
+        setPresenter(services.homePresenter(TopologyId.hex));
+      }),
+    [presenter, services],
+  );
   useFocusEffect(
     useCallback(() => {
       setPresenter(services.homePresenter(TopologyId.hex));

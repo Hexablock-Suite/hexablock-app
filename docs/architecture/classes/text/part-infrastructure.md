@@ -156,6 +156,7 @@ namespace Layer_4_Frameworks_and_drivers {
     -levelList: UseCase#lt;ListLevelsRequest, LevelList#gt; | undefined
     -starCount: UseCase#lt;CountStarsRequest, StarTotal#gt; | undefined
     -settings: Settings
+    -settingsChangeListeners: Set#lt;#40;#41; =#gt; void#gt;
     -settingsUseCases: SettingsUseCases | undefined
     -progressLoad: | UseCase#lt;LoadProgressRequest, ProgressSummary | undefined#gt; | undefined
     -account: AccountUseCases | undefined
