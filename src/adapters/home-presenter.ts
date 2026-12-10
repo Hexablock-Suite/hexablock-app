@@ -41,6 +41,7 @@ export interface SoundControlModel {
 export interface SettingsControl {
   readonly settings: Settings;
   readonly updateSettings: UseCase<UpdateSettingsRequest, Settings>;
+  readonly subscribeToChanges: (listener: () => void) => () => void;
 }
 
 // The view model of the home screen (MVP, layers.md). It holds plain texts and flags only.
@@ -196,6 +197,9 @@ export interface GameSelectorView {
 // `onChooseLanguage()` and `onChooseSound()` save the choice through `UpdateSettings`.
 // The presenter keeps its texts and its settings: the composition root gives the saved settings,
 // and the texts of their language, to each presenter that it creates next.
+// A home-screen hook subscribes through the presenter so it can refresh after a successful
+// settings update from another retained presenter, including when that save finishes after focus
+// returns to the home screen.
 export class HomePresenter {
   // The read record of each game whose load succeeded, after `onOpen()`.
   private summaries: readonly (readonly [GameId, ProgressSummary])[] = [];
@@ -233,6 +237,12 @@ export class HomePresenter {
     const control = this.settingsControl;
     if (control === undefined) return;
     await control.updateSettings.execute({ muted });
+  }
+
+  // Subscribes a retained home screen to successful settings updates in the composition root.
+  // The returned function removes the listener when the screen or presenter is no longer active.
+  subscribeToSettingsChanges(listener: () => void): () => void {
+    return this.settingsControl?.subscribeToChanges(listener) ?? (() => {});
   }
 
   // The view sees the current view model of the map at once, and each later one.

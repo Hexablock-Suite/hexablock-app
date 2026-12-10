@@ -227,6 +227,7 @@ export class CompositionRoot implements ScreenServices {
   private readonly levelList: UseCase<ListLevelsRequest, LevelList> | undefined;
   private readonly starCount: UseCase<CountStarsRequest, StarTotal> | undefined;
   private settings: Settings = Settings.initial;
+  private readonly settingsChangeListeners = new Set<() => void>();
   private readonly settingsUseCases: SettingsUseCases | undefined;
   private readonly progressLoad:
     | UseCase<LoadProgressRequest, ProgressSummary | undefined>
@@ -484,7 +485,16 @@ export class CompositionRoot implements ScreenServices {
       this.progressLoad,
       this.settingsUseCases === undefined
         ? undefined
-        : { settings: this.settings, updateSettings: this.settingsUseCases.update },
+        : {
+            settings: this.settings,
+            updateSettings: this.settingsUseCases.update,
+            subscribeToChanges: (listener) => {
+              this.settingsChangeListeners.add(listener);
+              return () => {
+                this.settingsChangeListeners.delete(listener);
+              };
+            },
+          },
       this.levelList === undefined || this.starCount === undefined
         ? undefined
         : { listLevels: this.levelList, countStars: this.starCount, figure },
@@ -677,7 +687,10 @@ export class CompositionRoot implements ScreenServices {
       update: {
         execute: async (request) => {
           const result = await update.execute(request);
-          if (result.ok) this.settings = result.value;
+          if (result.ok) {
+            this.settings = result.value;
+            this.settingsChangeListeners.forEach((listener) => listener());
+          }
           return result;
         },
       },

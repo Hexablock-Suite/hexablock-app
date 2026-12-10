@@ -596,8 +596,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A failed call answers `save-failed` and does not stop the later calls.
     `CompositionRootProvider` calls `loadSettings()` of the root before the first render of a route.
     The root gives the texts of the language in use to each presenter and each game session that it creates.
-    The language control of the home screen belongs to `HomePresenter`, and only the home screen redraws on a choice: its hook asks the root for a new presenter.
-    So `ScreenServices` gains no operation.
+    The language control of the home screen and map belongs to `HomePresenter`. The hook asks the root for a new presenter on its own choice and when the home screen regains focus. A retained home screen also subscribes through its presenter to successful settings updates from another presenter; the root notifies these listeners after `UpdateSettings` succeeds, so a save that finishes after focus returns still refreshes the home screen. The subscription is removed with the hook's effect cleanup. A failed save changes no settings and notifies no listener. This notification is presenter wiring, so `ScreenServices` gains no operation.
     Since #50 `LoadSettings` and `UpdateSettings` also take the `SoundSwitch` port of `src/application/ports/sound-switch.ts`, and `Settings.applyTo()` sets it from the muted flag.
     `LoadSettings` sets it on each read, also from `Settings.initial` after a failed read, so the stored value is in use before any sound plays, and `UpdateSettings` sets it only after a successful save.
     `SoundSwitch.setMuted()` never throws.

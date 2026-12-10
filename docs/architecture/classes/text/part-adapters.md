@@ -484,6 +484,7 @@ namespace Layer_3_Interface_adapters {
     +constructor(games: readonly GameId[], figures: readonly TopologyId[], texts: Texts, loadProgress?: UseCase#lt;LoadProgressRequest, ProgressSummary | undefined#gt;, settingsControl?: SettingsControl, levels?: LevelLister)
     +onChooseLanguage(id: string) Promise#lt;void#gt;
     +onChooseSound(muted: boolean) Promise#lt;void#gt;
+    +subscribeToSettingsChanges(listener: #40;#41; =#gt; void) #40;#41; =#gt; void
     +attach(view: GameSelectorView) void
     +detach() void
     +onOpen() Promise#lt;void#gt;
@@ -540,6 +541,7 @@ namespace Layer_3_Interface_adapters {
     <<interface>>
     +settings: Settings
     +updateSettings: UseCase#lt;UpdateSettingsRequest, Settings#gt;
+    +subscribeToChanges(listener: #40;#41; =#gt; void) #40;#41; =#gt; void
   }
   class SoundControlModel {
     <<interface>>
