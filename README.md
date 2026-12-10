@@ -1,6 +1,8 @@
 <!-- The banner comes from brand/tools/profile-assets/gen.py --repo hexablock-app in Hexablock-Suite/.github. Regenerate it there; do not edit the SVG files by hand. -->
 <img src="docs/assets/banner-light.svg" alt="HexaBlock App. Mobile client: the four games on one generic engine." width="100%">
 
+The [docs of the suite](https://hexablock-suite.github.io/.github/docs/), the [docs of this repository](https://hexablock-suite.github.io/.github/docs/hexablock-app/) and the [class diagram explorer](https://hexablock-suite.github.io/.github/diagram/) are on the [HexaBlock Suite site](https://hexablock-suite.github.io/.github/).
+
 # HexaBlock Suite — Mobile App
 
 ## Project Title & Badges
