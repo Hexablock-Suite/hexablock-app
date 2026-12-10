@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hexa Fit · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,14 +17,12 @@
         padding: 0;
       }
       :root {
-        font-synthesis-weight: none;
-        font-variant-numeric: lining-nums;
-        --color-paper: #f6f2ee;
-        --color-ink: #2b2522;
-        --color-muted: #6a5d57;
-        --font-sans: 'Young Serif', serif;
-        --font-serif: 'Young Serif', serif;
-        --font-mono: 'Young Serif', serif;
+        --color-paper: #f3f5f6;
+        --color-ink: #17212a;
+        --color-muted: #5b6873;
+        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+        --font-serif: 'Instrument Serif', serif;
+        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
       }
       body {
         font-family: var(--font-sans);
@@ -66,7 +64,7 @@
       <h1>Hexa Fit: levels built and checked by a Builder</h1>
 
       <svg
-        viewBox="0 0 1040 2204"
+        viewBox="0 0 1040 2188"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="fit-title fit-desc"
@@ -103,7 +101,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6A5D57" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
           </marker>
           <marker
             id="fit-triangle"
@@ -114,7 +112,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
           </marker>
           <marker
             id="fit-diamond-filled"
@@ -125,7 +123,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#2B2522" />
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#17212a" />
           </marker>
           <marker
             id="fit-diamond-hollow"
@@ -139,13 +137,13 @@
             <polygon
               points="0 5, 9 0, 18 5, 9 10"
               fill="#ffffff"
-              stroke="#2B2522"
+              stroke="#17212a"
               stroke-width="1"
             />
           </marker>
         </defs>
 
-        <rect width="100%" height="100%" fill="#F6F2EE" />
+        <rect width="100%" height="100%" fill="#f3f5f6" />
 
         <!-- Layer zone: layer 1, entities -->
         <rect
@@ -154,17 +152,17 @@
           width="992"
           height="1932"
           rx="8"
-          fill="#FFD9BC"
-          stroke="rgba(245,122,42,0.45)"
+          fill="#f9f4dc"
+          stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
         <text
           x="40"
           y="44"
-          fill="#2B2522"
+          fill="#b45309"
           font-size="8"
           font-weight="500"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.18em"
         >
           LAYER 1 · ENTITIES · src/domain/variants/hexa-fit/
@@ -178,17 +176,17 @@
           height="280"
           rx="8"
           fill="none"
-          stroke="rgba(106,93,87,0.55)"
+          stroke="rgba(91,104,115,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="328"
           y="80"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8"
           font-weight="500"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
           STRATEGY · §3.3 · D1
@@ -201,17 +199,17 @@
           height="176"
           rx="8"
           fill="none"
-          stroke="rgba(106,93,87,0.55)"
+          stroke="rgba(91,104,115,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="648"
           y="80"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8"
           font-weight="500"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
           ABSTRACT FACTORY · §3.3
@@ -224,17 +222,17 @@
           height="420"
           rx="8"
           fill="none"
-          stroke="rgba(106,93,87,0.55)"
+          stroke="rgba(91,104,115,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="204"
           y="980"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8"
           font-weight="500"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
           BUILDER · §3.3 · A5
@@ -250,7 +248,7 @@
           y2="144"
           stroke-width="1"
           marker-end="url(#fit-open)"
-          stroke="#6A5D57"
+          stroke="#5b6873"
         />
         <!-- FitFactory creates FitScoring: use «create», one elbow -->
         <path
@@ -258,7 +256,7 @@
           fill="none"
           stroke-width="1"
           marker-end="url(#fit-open)"
-          stroke="#6A5D57"
+          stroke="#5b6873"
         />
         <!-- FitFactory keeps the FitLevel it receives as level: use with role and multiplicity (decision 23) -->
         <line
@@ -268,7 +266,7 @@
           y2="992"
           stroke-width="1"
           marker-end="url(#fit-open)"
-          stroke="#6A5D57"
+          stroke="#5b6873"
         />
         <!-- FitLevel keeps the FitStarThreshold list it receives as stars: use with role and multiplicity -->
         <line
@@ -278,7 +276,7 @@
           y2="680"
           stroke-width="1"
           marker-end="url(#fit-open)"
-          stroke="#6A5D57"
+          stroke="#5b6873"
         />
         <!-- FitLevelBuilder creates FitLevel: use «create» -->
         <line
@@ -288,65 +286,65 @@
           y2="1052"
           stroke-width="1"
           marker-end="url(#fit-open)"
-          stroke="#6A5D57"
+          stroke="#5b6873"
         />
 
         <!-- Arrow labels -->
-        <rect x="588" y="124" width="44" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="588" y="124" width="44" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="610"
           y="133"
-          fill="#6A5D57"
+          fill="#7d8a94"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           «create»
         </text>
-        <rect x="592" y="248" width="48" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="592" y="248" width="48" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="616"
           y="257"
-          fill="#6A5D57"
+          fill="#7d8a94"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           «create»
         </text>
-        <rect x="804" y="972" width="36" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="804" y="972" width="36" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="822"
           y="981"
-          fill="#6A5D57"
+          fill="#7d8a94"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           level
         </text>
-        <rect x="712" y="686" width="32" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="712" y="686" width="32" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="728"
           y="695"
-          fill="#6A5D57"
+          fill="#7d8a94"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           stars
         </text>
-        <rect x="642" y="1032" width="52" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="642" y="1032" width="52" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="668"
           y="1041"
-          fill="#6A5D57"
+          fill="#7d8a94"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -354,65 +352,77 @@
         </text>
 
         <!-- Multiplicities -->
-        <rect x="676" y="686" width="28" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="676" y="686" width="28" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="690"
           y="695"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="8"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           0..*
         </text>
-        <rect x="784" y="972" width="12" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="784" y="972" width="12" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="790"
           y="981"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="8"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           1
         </text>
 
         <!-- Lollipops: engine interface and its binding -->
-        <line x1="64" y1="692" x2="64" y2="708" stroke="#2B2522" stroke-width="1" />
-        <circle cx="64" cy="713" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="75" y="716" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="64" y1="692" x2="64" y2="708" stroke="#17212a" stroke-width="1" />
+        <circle cx="64" cy="713" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="75" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           BoardState‹PieceId, TCoord›
         </text>
-        <line x1="352" y1="104" x2="352" y2="120" stroke="#2B2522" stroke-width="1" />
-        <circle cx="352" cy="99" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="363" y="102" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="352" y1="104" x2="352" y2="120" stroke="#17212a" stroke-width="1" />
+        <circle cx="352" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="363" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           IGameRules‹FitMove, FitState›
         </text>
-        <line x1="352" y1="280" x2="352" y2="296" stroke="#2B2522" stroke-width="1" />
-        <circle cx="352" cy="301" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="363" y="304" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="352" y1="280" x2="352" y2="296" stroke="#17212a" stroke-width="1" />
+        <circle cx="352" cy="301" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="363" y="304" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           IScoringPolicy‹FitState›
         </text>
-        <line x1="660" y1="104" x2="660" y2="120" stroke="#2B2522" stroke-width="1" />
-        <circle cx="660" cy="99" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="671" y="102" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="660" y1="104" x2="660" y2="120" stroke="#17212a" stroke-width="1" />
+        <circle cx="660" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="671" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           IVariantFactory‹PieceId, TCoord, FitMove, FitState›
         </text>
-        <line x1="240" y1="1264" x2="240" y2="1280" stroke="#2B2522" stroke-width="1" />
-        <circle cx="240" cy="1285" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="251" y="1288" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="240" y1="1264" x2="240" y2="1280" stroke="#17212a" stroke-width="1" />
+        <circle cx="240" cy="1285" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text
+          x="251"
+          y="1288"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           ILevelBuilder‹FitLevel›
         </text>
-        <line x1="712" y1="1360" x2="712" y2="1368" stroke="#2B2522" stroke-width="1" />
-        <circle cx="712" cy="1373" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="723" y="1376" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="712" y1="1360" x2="712" y2="1368" stroke="#17212a" stroke-width="1" />
+        <circle cx="712" cy="1373" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text
+          x="723"
+          y="1376"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           IStarsByMovesAndTime
         </text>
-        <line x1="360" y1="680" x2="360" y2="692" stroke="#2B2522" stroke-width="1" />
-        <circle cx="360" cy="697" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="371" y="700" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="360" y1="680" x2="360" y2="692" stroke="#17212a" stroke-width="1" />
+        <circle cx="360" cy="697" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="371" y="700" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           IStarThreshold‹FitPlay›
         </text>
 
@@ -420,17 +430,17 @@
         <path
           d="M 270 706 L 270 758"
           fill="none"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#fit-open)"
         />
-        <rect x="226" y="741" width="42" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="226" y="741" width="42" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="266"
           y="750"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="end"
         >
           pieces
@@ -440,17 +450,17 @@
         <path
           d="M 300 706 L 300 758"
           fill="none"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#fit-open)"
         />
-        <rect x="303" y="741" width="62" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="303" y="741" width="62" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="305"
           y="750"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
         >
           placements
@@ -460,17 +470,17 @@
         <path
           d="M 640 1028 L 668 1028 L 668 680"
           fill="none"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#fit-open)"
         />
-        <rect x="613" y="687" width="53" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="613" y="687" width="53" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="664"
           y="696"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="end"
         >
           stars
@@ -480,7 +490,7 @@
         <path
           d="M 240 1624 L 240 1602 L 168 1602 L 168 1564"
           fill="none"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#fit-open)"
         />
@@ -488,7 +498,7 @@
         <path
           d="M 470 1624 L 470 1602 L 168 1602 L 168 1564"
           fill="none"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#fit-open)"
         />
@@ -496,29 +506,29 @@
         <path
           d="M 700 1624 L 700 1602 L 168 1602 L 168 1564"
           fill="none"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#fit-open)"
         />
-        <rect x="172" y="1571" width="47" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="172" y="1571" width="47" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="174"
           y="1580"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
         >
           pieceId
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="528" y="507" width="37" height="12" rx="2" fill="#FFD9BC" />
+        <rect x="528" y="507" width="30" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="530"
           y="516"
-          fill="#6A5D57"
+          fill="#7d8a94"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="start"
           letter-spacing="0.06em"
         >
@@ -532,28 +542,28 @@
           height="104"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="40" y1="104" x2="276" y2="104" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="40" y1="104" x2="276" y2="104" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="158"
           y="86"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           FitMove
         </text>
-        <text x="56" y="120" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="120" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           PlaceFitPiece&lt;TCoord&gt;
         </text>
-        <text x="56" y="136" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="136" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           | RemoveFitPiece
         </text>
-        <text x="56" y="152" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="152" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           | RotateFitPiece
         </text>
 
@@ -565,55 +575,55 @@
           height="526"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="40" y1="228" x2="310" y2="228" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <line x1="40" y1="362" x2="310" y2="362" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="40" y1="228" x2="310" y2="228" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="40" y1="362" x2="310" y2="362" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="175"
           y="209"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           FitState
         </text>
-        <text x="56" y="244" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="244" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - stateId: GameStateId
         </text>
-        <text x="56" y="258" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="258" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - matchId: MatchId
         </text>
-        <text x="56" y="272" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="272" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - board: Board&lt;PieceId, TCoord&gt;
         </text>
-        <text x="56" y="286" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="286" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - pieces: PieceRegister&lt;
         </text>
-        <text x="64" y="300" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="64" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Piece&lt;PieceId, TCoord&gt;&gt;
         </text>
-        <text x="56" y="314" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="314" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - placements: PieceRegister&lt;
         </text>
-        <text x="64" y="328" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="64" y="328" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Placement&lt;TCoord&gt;&gt;
         </text>
-        <text x="56" y="342" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="342" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - moves: Moves
         </text>
-        <text x="56" y="356" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="356" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - score: Score
         </text>
         <text
           x="56"
           y="378"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           + start(stateId: GameStateId, matchId:
@@ -621,9 +631,9 @@
         <text
           x="64"
           y="392"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           MatchId, figure: Board&lt;PieceId, TCoord&gt;,
@@ -631,9 +641,9 @@
         <text
           x="64"
           y="406"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           source: IPieceSource&lt;Piece&lt;PieceId,
@@ -641,72 +651,72 @@
         <text
           x="64"
           y="420"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           TCoord&gt;&gt;): FitState&lt;TCoord&gt;
         </text>
-        <text x="56" y="434" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="434" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + piece(id: PieceId): Piece&lt;PieceId,
         </text>
-        <text x="64" y="448" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="64" y="448" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           TCoord&gt; | undefined
         </text>
-        <text x="56" y="462" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="462" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + placementOf(id: PieceId):
         </text>
-        <text x="64" y="476" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="64" y="476" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Placement&lt;TCoord&gt; | undefined
         </text>
-        <text x="56" y="490" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="490" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + remaining(): Piece&lt;PieceId, TCoord&gt;[]
         </text>
-        <text x="56" y="504" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + placed(): PieceId[]
         </text>
-        <text x="56" y="518" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="518" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + fits(id: PieceId, placement:
         </text>
-        <text x="64" y="532" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="64" y="532" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Placement&lt;TCoord&gt;): boolean
         </text>
-        <text x="56" y="546" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="546" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + place(id: PieceId, placement:
         </text>
-        <text x="64" y="560" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="64" y="560" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Placement&lt;TCoord&gt;): void
         </text>
-        <text x="56" y="574" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="574" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + remove(id: PieceId): void
         </text>
-        <text x="56" y="588" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="588" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + countMove(): void
         </text>
-        <text x="56" y="602" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="602" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + addPoints(points: Score): void
         </text>
-        <text x="56" y="616" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="616" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + belongsTo(match: MatchId): boolean
         </text>
-        <text x="56" y="630" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="630" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: BoardState&lt;PieceId,
         </text>
-        <text x="64" y="644" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="64" y="644" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           TCoord&gt;): boolean
         </text>
-        <text x="56" y="658" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="658" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + snapshot(): FitSnapshot&lt;TCoord&gt;
         </text>
-        <text x="56" y="672" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + clone(): FitState&lt;TCoord&gt;
         </text>
 
-        <text x="56" y="686" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="686" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + restore(snapshot:
         </text>
-        <text x="64" y="700" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="64" y="700" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           FitSnapshot&lt;TCoord&gt;): void
         </text>
 
@@ -718,22 +728,22 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="328" y1="168" x2="568" y2="168" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="328" y1="168" x2="568" y2="168" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="448"
           y="149"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           FitRules
         </text>
-        <text x="344" y="184" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="344" y="184" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           exact cover, no resolution step
         </text>
 
@@ -745,16 +755,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
         <text
           x="428"
           y="261"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           FitScoring
@@ -768,16 +778,16 @@
           height="104"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="648" y1="168" x2="872" y2="168" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="648" y1="168" x2="872" y2="168" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="760"
           y="138"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -786,21 +796,21 @@
         <text
           x="760"
           y="156"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           FitFactory
         </text>
-        <text x="664" y="184" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="664" y="184" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - geometry: GeometryFactory&lt;TCoord&gt;
         </text>
-        <text x="664" y="200" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="664" y="200" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - level: FitLevel
         </text>
-        <text x="664" y="216" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="664" y="216" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - clock: Clock
         </text>
 
@@ -812,40 +822,64 @@
           height="368"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="696" y1="1040" x2="944" y2="1040" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="696" y1="1040" x2="944" y2="1040" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="820"
           y="1021"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           FitLevel
         </text>
-        <text x="712" y="1056" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1056"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - topology: TopologyId
         </text>
-        <text x="712" y="1072" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1072"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - figure: BoardShape&lt;TCoord&gt;
         </text>
-        <text x="712" y="1088" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1088"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - pieces: Piece&lt;PieceId, TCoord&gt;[]
         </text>
-        <text x="712" y="1104" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1104"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - stars: FitStarThreshold[]
         </text>
-        <line x1="696" y1="1112" x2="944" y2="1112" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="696" y1="1112" x2="944" y2="1112" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="712"
           y="1128"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           + of(topology: TopologyId, figure:
@@ -853,9 +887,9 @@
         <text
           x="720"
           y="1142"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           BoardShape&lt;TCoord&gt;, pieces:
@@ -863,9 +897,9 @@
         <text
           x="720"
           y="1156"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           Piece&lt;PieceId, TCoord&gt;[], stars:
@@ -873,50 +907,128 @@
         <text
           x="720"
           y="1170"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           FitStarThreshold[]): FitLevel&lt;TCoord&gt;
         </text>
-        <text x="712" y="1184" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1184"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + starsFor(moves: Moves, elapsedMs:
         </text>
-        <text x="720" y="1198" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="720"
+          y="1198"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           ElapsedTime): Stars
         </text>
-        <text x="712" y="1212" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1212"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + runsOn(geometry: { isOfFamily(id:
         </text>
-        <text x="720" y="1226" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="720"
+          y="1226"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           TopologyId): boolean }): boolean
         </text>
-        <text x="712" y="1240" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1240"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + wrongFamily(geometry: { isOfFamily(
         </text>
-        <text x="720" y="1254" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="720"
+          y="1254"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           id: TopologyId): boolean }):
         </text>
-        <text x="720" y="1268" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="720"
+          y="1268"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           RangeError
         </text>
-        <text x="712" y="1282" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1282"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + figureTree(): ShapeGroup&lt;TCoord&gt;
         </text>
-        <text x="712" y="1296" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1296"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + trayPieces(): Piece&lt;PieceId,
         </text>
-        <text x="720" y="1310" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="720"
+          y="1310"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           TCoord&gt;[]
         </text>
-        <text x="712" y="1324" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="712"
+          y="1324"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + equals(other: FitLevel&lt;TCoord&gt;,
         </text>
-        <text x="720" y="1338" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="720"
+          y="1338"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           topology: { key(c: TCoord):
         </text>
-        <text x="720" y="1352" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="720"
+          y="1352"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           CoordKey }): boolean
         </text>
         <!-- Class: FitLevelBuilder (focal; a piece of the Builder pattern: the frame names it, decision 23) -->
@@ -926,47 +1038,83 @@
           width="440"
           height="272"
           rx="6"
-          fill="rgba(176,58,36,0.05)"
-          stroke="#B03A24"
+          fill="rgba(15,111,116,0.05)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
-        <rect x="200" y="992" width="440" height="48" rx="6" fill="rgba(176,58,36,0.10)" />
-        <rect x="200" y="1032" width="440" height="8" fill="rgba(176,58,36,0.10)" />
+        <rect x="200" y="992" width="440" height="48" rx="6" fill="rgba(15,111,116,0.10)" />
+        <rect x="200" y="1032" width="440" height="8" fill="rgba(15,111,116,0.10)" />
         <line
           x1="200"
           y1="1040"
           x2="640"
           y2="1040"
-          stroke="rgba(176,58,36,0.40)"
+          stroke="rgba(15,111,116,0.40)"
           stroke-width="1"
         />
         <text
           x="420"
           y="1021"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           FitLevelBuilder
         </text>
-        <text x="216" y="1056" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1056"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - geometry: GeometryFactory&lt;TCoord&gt;
         </text>
-        <text x="216" y="1072" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1072"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - topology: TopologyId [0..1]
         </text>
-        <text x="216" y="1088" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1088"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - figure: BoardShape&lt;TCoord&gt; [0..1]
         </text>
-        <text x="216" y="1104" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1104"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - pieces: Piece&lt;PieceId, TCoord&gt;[] [0..1]
         </text>
-        <text x="216" y="1120" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1120"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - witness: FitWitnessPlacement&lt;TCoord&gt;[] [0..1]
         </text>
-        <text x="216" y="1136" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1136"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - stars: FitStarThreshold[] [0..1]
         </text>
         <line
@@ -974,28 +1122,70 @@
           y1="1144"
           x2="640"
           y2="1144"
-          stroke="rgba(176,58,36,0.40)"
+          stroke="rgba(15,111,116,0.40)"
           stroke-width="1"
         />
-        <text x="216" y="1160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1160"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + withTopology(topology: TopologyId): FitLevelBuilder&lt;TCoord&gt;
         </text>
-        <text x="216" y="1176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1176"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + withFigure(figure: BoardShape&lt;TCoord&gt;): FitLevelBuilder&lt;TCoord&gt;
         </text>
-        <text x="216" y="1192" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1192"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + withPieces(pieces: Piece&lt;PieceId, TCoord&gt;[]): FitLevelBuilder&lt;TCoord&gt;
         </text>
-        <text x="216" y="1208" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1208"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + withWitness(witness:
         </text>
-        <text x="227" y="1224" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="227"
+          y="1224"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           FitWitnessPlacement&lt;TCoord&gt;[]): FitLevelBuilder&lt;TCoord&gt;
         </text>
-        <text x="216" y="1240" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1240"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + withStars(stars: FitStarThreshold[]): FitLevelBuilder&lt;TCoord&gt;
         </text>
-        <text x="216" y="1256" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="216"
+          y="1256"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + build(): FitLevel&lt;TCoord&gt;
         </text>
         <!-- FitStarThreshold compares a FitPlay in isMetBy(): use -->
@@ -1004,7 +1194,7 @@
           y1="520"
           x2="524"
           y2="504"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#fit-open)"
         />
@@ -1016,42 +1206,42 @@
           height="144"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="328" y1="408" x2="720" y2="408" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="328" y1="408" x2="720" y2="408" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="524"
           y="389"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           FitPlay
         </text>
-        <text x="344" y="424" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="344" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - moves: Moves
         </text>
-        <text x="344" y="440" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="344" y="440" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - elapsedMs: ElapsedTime
         </text>
-        <line x1="328" y1="448" x2="720" y2="448" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="328" y1="448" x2="720" y2="448" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="344"
           y="464"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           + of(values: { moves: Moves; elapsedMs: ElapsedTime }): FitPlay
         </text>
-        <text x="344" y="480" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="344" y="480" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: FitPlay): boolean
         </text>
-        <text x="344" y="496" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="344" y="496" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isWithin(maxMoves: Moves, maxElapsedMs: ElapsedTime): boolean
         </text>
         <!-- Class: FitStarThreshold (decision 42) -->
@@ -1062,34 +1252,34 @@
           height="160"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="328" y1="568" x2="720" y2="568" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="328" y1="568" x2="720" y2="568" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="524"
           y="549"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           FitStarThreshold
         </text>
-        <text x="344" y="584" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="344" y="584" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - maxMoves: Moves
         </text>
-        <text x="344" y="600" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="344" y="600" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - maxElapsedMs: ElapsedTime
         </text>
-        <line x1="328" y1="608" x2="720" y2="608" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="328" y1="608" x2="720" y2="608" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="344"
           y="624"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           + of(values: { maxMoves: Moves; maxElapsedMs: ElapsedTime }):
@@ -1097,17 +1287,17 @@
         <text
           x="355"
           y="640"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           FitStarThreshold
         </text>
-        <text x="344" y="656" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="344" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: FitStarThreshold): boolean
         </text>
-        <text x="344" y="672" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="344" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isMetBy(play: FitPlay): boolean
         </text>
         <!-- Class: PieceId -->
@@ -1118,42 +1308,42 @@
           height="144"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="40" y1="1468" x2="296" y2="1468" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="40" y1="1468" x2="296" y2="1468" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="168"
           y="1449"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           PieceId
         </text>
-        <text x="56" y="1484" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - value: string
         </text>
-        <line x1="40" y1="1492" x2="296" y2="1492" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="40" y1="1492" x2="296" y2="1492" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="56"
           y="1508"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           + of(value: string): PieceId
         </text>
-        <text x="56" y="1524" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1524" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: PieceId): boolean
         </text>
-        <text x="56" y="1540" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="67" y="1556" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="67" y="1556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ValueReceiver&lt;string&gt;): void
         </text>
         <!-- Class: Placement -->
@@ -1164,47 +1354,77 @@
           height="160"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="336" y1="1468" x2="984" y2="1468" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="336" y1="1468" x2="984" y2="1468" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="660"
           y="1449"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           Placement
         </text>
-        <text x="352" y="1484" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="352"
+          y="1484"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - rotation: Turns
         </text>
-        <text x="352" y="1500" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="352"
+          y="1500"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - at: TCoord
         </text>
-        <line x1="336" y1="1508" x2="984" y2="1508" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="336" y1="1508" x2="984" y2="1508" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="352"
           y="1524"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           + of(rotation: Turns, at: TCoord, topology: { fullTurn(): Turns }):
           Placement&lt;TCoord&gt;
         </text>
-        <text x="352" y="1540" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="352"
+          y="1540"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + turned(steps: Turns, topology: { fullTurn(): Turns }): Placement&lt;TCoord&gt;
         </text>
-        <text x="352" y="1556" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="352"
+          y="1556"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + cells(piece: Piece&lt;PieceId, TCoord&gt;, board: ReadonlyBoard&lt;PieceId, TCoord&gt;):
           TCoord[]
         </text>
-        <text x="352" y="1572" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="352"
+          y="1572"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + equals(other: Placement&lt;TCoord&gt;, topology: { key(c: TCoord): CoordKey }): boolean
         </text>
         <!-- Class: PlaceFitPiece (decision 43) -->
@@ -1212,68 +1432,65 @@
           x="40"
           y="1624"
           width="346"
-          height="304"
+          height="288"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="40" y1="1672" x2="386" y2="1672" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="40" y1="1672" x2="386" y2="1672" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="213"
           y="1653"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           PlaceFitPiece
         </text>
-        <text x="56" y="1688" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - pieceId: PieceId
         </text>
-        <text x="56" y="1704" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1704" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - rotation: Turns
         </text>
-        <text x="56" y="1720" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1720" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - at: TCoord
         </text>
-        <line x1="40" y1="1728" x2="386" y2="1728" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="56" y="1744" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="40" y1="1728" x2="386" y2="1728" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="56" y="1744" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + constructor(pieceId: PieceId, rotation: Turns,
         </text>
-        <text x="67" y="1760" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="67" y="1760" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           at: TCoord)
         </text>
-        <text x="56" y="1776" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + pieceToPlace(): PieceId
-        </text>
-        <text x="56" y="1792" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1776" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + placement(topology: { fullTurn(): Turns }):
         </text>
-        <text x="67" y="1808" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="67" y="1792" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Placement&lt;TCoord&gt;
         </text>
-        <text x="56" y="1824" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1808" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isValidOn(state: FitState&lt;TCoord&gt;, photo:
         </text>
-        <text x="67" y="1840" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="67" y="1824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           FitSnapshot&lt;TCoord&gt;): boolean
         </text>
-        <text x="56" y="1856" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1840" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + applyTo(state: FitState&lt;TCoord&gt;): void
         </text>
-        <text x="56" y="1872" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1856" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: FitMove&lt;TCoord&gt;, topology:
         </text>
-        <text x="67" y="1888" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="67" y="1872" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           { key(c: TCoord): CoordKey }): boolean
         </text>
-        <text x="56" y="1904" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="1888" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="67" y="1920" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="67" y="1904" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           FitMoveReceiver&lt;TCoord&gt;): void
         </text>
 
@@ -1282,53 +1499,104 @@
           x="400"
           y="1624"
           width="258"
-          height="224"
+          height="208"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="400" y1="1672" x2="658" y2="1672" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="400" y1="1672" x2="658" y2="1672" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="529"
           y="1653"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           RemoveFitPiece
         </text>
-        <text x="416" y="1688" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="416"
+          y="1688"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - pieceId: PieceId
         </text>
-        <line x1="400" y1="1696" x2="658" y2="1696" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="416" y="1712" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="400" y1="1696" x2="658" y2="1696" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="416"
+          y="1712"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + constructor(pieceId: PieceId)
         </text>
-        <text x="416" y="1728" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + pieceToRemove(): PieceId
-        </text>
-        <text x="416" y="1744" fill="#2B2522" font-size="8.4" font-family="'Young Serif', serif">
+        <text
+          x="416"
+          y="1728"
+          fill="#17212a"
+          font-size="8.4"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + isValidOn&lt;TCoord&gt;(state: FitState&lt;TCoord&gt;,
         </text>
-        <text x="427" y="1760" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="427"
+          y="1744"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           photo: FitSnapshot&lt;TCoord&gt;): boolean
         </text>
-        <text x="416" y="1776" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="416"
+          y="1760"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + applyTo&lt;TCoord&gt;(state:
         </text>
-        <text x="427" y="1792" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="427"
+          y="1776"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           FitState&lt;TCoord&gt;): void
         </text>
-        <text x="416" y="1808" fill="#2B2522" font-size="8.6" font-family="'Young Serif', serif">
+        <text
+          x="416"
+          y="1792"
+          fill="#17212a"
+          font-size="8.6"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + equals(other: FitMove&lt;unknown&gt;): boolean
         </text>
-        <text x="416" y="1824" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="416"
+          y="1808"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + deliverTo&lt;TCoord&gt;(receiver:
         </text>
-        <text x="427" y="1840" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="427"
+          y="1824"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           FitMoveReceiver&lt;TCoord&gt;): void
         </text>
 
@@ -1337,59 +1605,136 @@
           x="662"
           y="1624"
           width="338"
-          height="256"
+          height="240"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="662" y1="1672" x2="1000" y2="1672" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line
+          x1="662"
+          y1="1672"
+          x2="1000"
+          y2="1672"
+          stroke="rgba(23,33,42,0.22)"
+          stroke-width="1"
+        />
         <text
           x="831"
           y="1653"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           RotateFitPiece
         </text>
-        <text x="678" y="1688" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="678"
+          y="1688"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - pieceId: PieceId
         </text>
-        <text x="678" y="1704" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="678"
+          y="1704"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           - steps: Turns
         </text>
-        <line x1="662" y1="1712" x2="1000" y2="1712" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="678" y="1728" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line
+          x1="662"
+          y1="1712"
+          x2="1000"
+          y2="1712"
+          stroke="rgba(23,33,42,0.22)"
+          stroke-width="1"
+        />
+        <text
+          x="678"
+          y="1728"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + constructor(pieceId: PieceId, steps: Turns)
         </text>
-        <text x="678" y="1744" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + pieceToRotate(): PieceId
-        </text>
-        <text x="678" y="1760" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="678"
+          y="1744"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + turn&lt;TCoord&gt;(placement: Placement&lt;TCoord&gt;, topology:
         </text>
-        <text x="689" y="1776" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="689"
+          y="1760"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           { fullTurn(): Turns }): Placement&lt;TCoord&gt;
         </text>
-        <text x="678" y="1792" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="678"
+          y="1776"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + isValidOn&lt;TCoord&gt;(state: FitState&lt;TCoord&gt;, photo:
         </text>
-        <text x="689" y="1808" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="689"
+          y="1792"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           FitSnapshot&lt;TCoord&gt;): boolean
         </text>
-        <text x="678" y="1824" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="678"
+          y="1808"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + applyTo&lt;TCoord&gt;(state: FitState&lt;TCoord&gt;): void
         </text>
-        <text x="678" y="1840" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="678"
+          y="1824"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + equals(other: FitMove&lt;unknown&gt;): boolean
         </text>
-        <text x="678" y="1856" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="678"
+          y="1840"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + deliverTo&lt;TCoord&gt;(receiver:
         </text>
-        <text x="689" y="1872" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="689"
+          y="1856"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           FitMoveReceiver&lt;TCoord&gt;): void
         </text>
 
@@ -1401,67 +1746,97 @@
           height="196"
           rx="6"
           fill="#ffffff"
-          stroke="#2B2522"
+          stroke="#17212a"
           stroke-width="1"
         />
-        <line x1="40" y1="806" x2="654" y2="806" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="40" y1="806" x2="654" y2="806" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="347"
           y="787"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="12"
           font-weight="600"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
           PieceRegister
         </text>
-        <text x="56" y="822" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="822" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - kept: [PieceId, TEntry][]
         </text>
-        <line x1="40" y1="830" x2="654" y2="830" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="40" y1="830" x2="654" y2="830" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="56"
           y="846"
-          fill="#2B2522"
+          fill="#17212a"
           font-size="9"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
           + empty(): PieceRegister&lt;TEntry&gt;
         </text>
-        <text x="56" y="862" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="862" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + find(id: PieceId): TEntry | undefined
         </text>
-        <text x="56" y="878" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="878" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + has(id: PieceId): boolean
         </text>
-        <text x="56" y="894" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="894" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + with(id: PieceId, entry: TEntry): PieceRegister&lt;TEntry&gt;
         </text>
-        <text x="56" y="910" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="910" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + without(id: PieceId): PieceRegister&lt;TEntry&gt;
         </text>
-        <text x="56" y="926" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="926" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + entries(): [PieceId, TEntry][]
         </text>
-        <text x="56" y="942" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="56" y="942" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: PieceRegister&lt;TEntry&gt;, sameEntry: (left: TEntry, right: TEntry)
           =&gt; boolean): boolean
         </text>
-        <text x="812" y="808" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="812"
+          y="808"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
           FitState keeps its pieces
         </text>
-        <text x="812" y="822" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="812"
+          y="822"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
           and its placements in two
         </text>
-        <text x="812" y="836" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="812"
+          y="836"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
           registers. A register finds
         </text>
-        <text x="812" y="850" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="812"
+          y="850"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
           an entry with PieceId.equals(),
         </text>
-        <text x="812" y="864" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
+        <text
+          x="812"
+          y="864"
+          fill="#5b6873"
+          font-size="9"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
           not by a text key.
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
@@ -1472,16 +1847,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="374"
           y="1626"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8.5"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           TCoord
@@ -1493,16 +1868,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="628"
           y="760"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8.5"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           TEntry
@@ -1514,16 +1889,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="970.5"
           y="1422"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8.5"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           TCoord
@@ -1535,16 +1910,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="264"
           y="60"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8.5"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           TCoord
@@ -1556,16 +1931,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="298"
           y="182"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8.5"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           TCoord
@@ -1577,16 +1952,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="932"
           y="994"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8.5"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           TCoord
@@ -1598,16 +1973,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="628"
           y="994"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8.5"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           TCoord
@@ -1619,16 +1994,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#5b6873"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="872"
           y="122"
-          fill="#6A5D57"
+          fill="#5b6873"
           font-size="8.5"
-          font-family="'Young Serif', serif"
+          font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
           TCoord
@@ -1636,172 +2011,208 @@
         <!-- The footnote and the legend sit below the zone, which grew by 920. -->
         <g transform="translate(0 972)">
           <!-- Footnote: classes the budget leaves out -->
-          <text x="24" y="1036" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+          <text
+            x="24"
+            y="1036"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
             build() checks A5: the areas match, and the witness covers the figure exactly. The level
             keeps no witness and no header (decision 46).
           </text>
-          <text x="24" y="1052" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+          <text
+            x="24"
+            y="1052"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
             LevelDefinition (Part 1, view 5) directs the builder: withTopology(), then
             FitSectionReader of layer 3 gives each part of the level file to its step, then build()
             (decision 24, #525).
           </text>
 
-          <text x="24" y="1068" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+          <text
+            x="24"
+            y="1068"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
             Undo: RedoableHistory, no limit. GameFactory wraps FitRules in TimedRulesDecorator (Part
             1, view 7) with the timer of FitFactory, which builds its id from the MatchId (view 5).
           </text>
-          <text x="24" y="1084" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+          <text
+            x="24"
+            y="1084"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
             TCoord is the coordinate type of the geometry (decision 16), and each class that names
             it declares it. In a binding, FitMove and FitState stand for FitMove‹TCoord› and
             FitState‹TCoord›.
           </text>
-          <text x="24" y="1100" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+          <text
+            x="24"
+            y="1100"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
             starsFor() of IStarsByMovesAndTime counts with starsOf(play, thresholds) the leading
             thresholds that the play meets (decision 36, #424). Moves, ElapsedTime and Stars: Part
-            1,
+            1, view 4.
           </text>
-          <text x="24" y="1116" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            view 4.
+          <text
+            x="24"
+            y="1116"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            FitSnapshot keeps its fields private (#245): piecePlacements() and moveCount(); FitView
+            delivers the tray, the placed pieces and the move count with deliverTo() (#175).
           </text>
-          <g transform="translate(0, 16)">
-            <text x="24" y="1116" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              FitSnapshot keeps its fields private (#245): piecePlacements() and moveCount();
-              FitView delivers the tray, the placed pieces and the move count with deliverTo()
-              (#175).
+          <text
+            x="24"
+            y="1132"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Since #531 each move gives its parts to a FitMoveReceiver, which has one method for each
+            kind. FitMoveCodec implements it (view 4.5).
+          </text>
+          <g transform="translate(0 16)">
+            <!-- Legend -->
+            <line
+              x1="24"
+              y1="1140"
+              x2="1016"
+              y2="1140"
+              stroke="rgba(23,33,42,0.10)"
+              stroke-width="0.8"
+            />
+            <text
+              x="24"
+              y="1158"
+              fill="#5b6873"
+              font-size="8"
+              font-family="'IBM Plex Mono', monospace"
+              letter-spacing="0.18em"
+            >
+              LEGEND
             </text>
-            <text x="24" y="1132" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #531 each move gives its parts to a FitMoveReceiver, which has one method for
-              each kind. FitMoveCodec implements it (view 4.5).
-            </text>
-            <g transform="translate(0 16)">
-              <!-- Legend -->
-              <line
-                x1="24"
-                y1="1140"
-                x2="1016"
-                y2="1140"
-                stroke="rgba(43,37,34,0.10)"
-                stroke-width="0.8"
-              />
-              <text
-                x="24"
-                y="1158"
-                fill="#6A5D57"
-                font-size="8"
-                font-family="'Young Serif', serif"
-                letter-spacing="0.18em"
-              >
-                LEGEND
-              </text>
 
-              <line
-                x1="24"
-                y1="1176"
-                x2="52"
-                y2="1176"
-                stroke="#6A5D57"
-                stroke-width="1"
-                marker-end="url(#fit-open)"
-              />
-              <text
-                x="60"
-                y="1180"
-                fill="#6A5D57"
-                font-size="8.5"
-                font-family="'Young Serif', serif"
-              >
-                Use · attribute, parameter, return, local or new
-              </text>
-              <rect
-                x="24"
-                y="1196"
-                width="28"
-                height="12"
-                rx="2"
-                fill="#FFD9BC"
-                stroke="rgba(245,122,42,0.45)"
-                stroke-width="1"
-              />
-              <text
-                x="60"
-                y="1205"
-                fill="#6A5D57"
-                font-size="8.5"
-                font-family="'Young Serif', serif"
-              >
-                Zone · Clean layer
-              </text>
-              <rect
-                x="184"
-                y="1196"
-                width="28"
-                height="12"
-                rx="2"
-                fill="none"
-                stroke="rgba(106,93,87,0.55)"
-                stroke-width="1"
-                stroke-dasharray="4,4"
-              />
-              <text
-                x="220"
-                y="1205"
-                fill="#6A5D57"
-                font-size="8.5"
-                font-family="'Young Serif', serif"
-              >
-                Dashed frame · GoF pattern or principle
-              </text>
-              <rect
-                x="424"
-                y="1196"
-                width="28"
-                height="12"
-                rx="2"
-                fill="#ffffff"
-                stroke="#6A5D57"
-                stroke-width="0.8"
-                stroke-dasharray="4,3"
-              />
-              <text
-                x="460"
-                y="1205"
-                fill="#6A5D57"
-                font-size="8.5"
-                font-family="'Young Serif', serif"
-              >
-                Corner box · type parameters
-              </text>
-              <rect
-                x="600"
-                y="1196"
-                width="28"
-                height="12"
-                rx="2"
-                fill="rgba(176,58,36,0.10)"
-                stroke="#B03A24"
-                stroke-width="1"
-              />
-              <text
-                x="636"
-                y="1205"
-                fill="#6A5D57"
-                font-size="8.5"
-                font-family="'Young Serif', serif"
-              >
-                Red · focal class
-              </text>
-              <line x1="760" y1="1202" x2="776" y2="1202" stroke="#2B2522" stroke-width="1" />
-              <circle cx="781" cy="1202" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-              <text
-                x="796"
-                y="1205"
-                fill="#6A5D57"
-                font-size="8.5"
-                font-family="'Young Serif', serif"
-              >
-                Lollipop · engine interface + binding
-              </text>
-            </g>
+            <line
+              x1="24"
+              y1="1176"
+              x2="52"
+              y2="1176"
+              stroke="#5b6873"
+              stroke-width="1"
+              marker-end="url(#fit-open)"
+            />
+            <text
+              x="60"
+              y="1180"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Use · attribute, parameter, return, local or new
+            </text>
+            <rect
+              x="24"
+              y="1196"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#f9f4dc"
+              stroke="rgba(180,83,9,0.45)"
+              stroke-width="1"
+            />
+            <text
+              x="60"
+              y="1205"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Zone · Clean layer
+            </text>
+            <rect
+              x="184"
+              y="1196"
+              width="28"
+              height="12"
+              rx="2"
+              fill="none"
+              stroke="rgba(91,104,115,0.55)"
+              stroke-width="1"
+              stroke-dasharray="4,4"
+            />
+            <text
+              x="220"
+              y="1205"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Dashed frame · GoF pattern or principle
+            </text>
+            <rect
+              x="424"
+              y="1196"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#ffffff"
+              stroke="#5b6873"
+              stroke-width="0.8"
+              stroke-dasharray="4,3"
+            />
+            <text
+              x="460"
+              y="1205"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Corner box · type parameters
+            </text>
+            <rect
+              x="600"
+              y="1196"
+              width="28"
+              height="12"
+              rx="2"
+              fill="rgba(15,111,116,0.10)"
+              stroke="#0f6f74"
+              stroke-width="1"
+            />
+            <text
+              x="636"
+              y="1205"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Teal · focal class
+            </text>
+            <line x1="760" y1="1202" x2="776" y2="1202" stroke="#17212a" stroke-width="1" />
+            <circle cx="781" cy="1202" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <text
+              x="796"
+              y="1205"
+              fill="#5b6873"
+              font-size="8.5"
+              font-family="'IBM Plex Sans', sans-serif"
+            >
+              Lollipop · engine interface + binding
+            </text>
           </g>
         </g>
       </svg>

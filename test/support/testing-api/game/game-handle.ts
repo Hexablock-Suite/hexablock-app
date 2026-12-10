@@ -9,23 +9,24 @@ import type { IVariantFactory } from '../../../../src/domain/engine/factory/vari
 import type { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
 import type { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import { gameUseCases, type MemoryGameRepository } from '../../application/game-use-cases';
-import { phaseNameOf } from '../../engine/phase-name';
+import { phaseShownBy } from '../../engine/phase-name';
 import { firstMoveOf } from '../../engine/variant-game';
 
 export type Answer = Result<MoveResult<unknown, unknown, unknown>>;
 
 // The cells, the score and the phase of the running game, so a test compares them by value.
+// The game shows its phase through its answer to the move `probe`, and the probe changes nothing.
 export function runningGameOf<
   TCell,
   TCoord,
   TMove,
   TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
->(games: MemoryGameRepository<TCell, TCoord, TMove, TState>) {
+>(games: MemoryGameRepository<TCell, TCoord, TMove, TState>, probe: TMove) {
   const engine = games.running();
   return [
     engine.snapshot().boardCopy().occupiedCells(),
     engine.snapshot().scoreSoFar(),
-    phaseNameOf(engine.currentPhase()),
+    phaseShownBy(engine, probe),
   ];
 }
 
@@ -58,7 +59,7 @@ export function gameHandle<
     current: (): unknown => games.current(),
     engine: () => games.running() as unknown as GameEngine<unknown, unknown, unknown, never>,
     photo: () => games.running().snapshot() as unknown as BoardSnapshot<unknown, unknown>,
-    reading: (): unknown[] => runningGameOf(games),
+    reading: (): unknown[] => runningGameOf(games, firstMoveOf(factory)),
   };
 }
 

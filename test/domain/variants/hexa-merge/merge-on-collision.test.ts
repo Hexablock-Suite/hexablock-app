@@ -8,7 +8,7 @@ import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
 import { MoveHistory } from '../../../../src/domain/engine/history/move-history';
 import { UndoLimit } from '../../../../src/domain/engine/history/undo-limit';
 import { GameId } from '../../../../src/domain/shared/game-id';
-import { PlayingPhase } from '../../../../src/domain/engine/turn/game-phase';
+import { phaseShownBy } from '../../../support/engine/phase-name';
 import { hex, HexAxis, type HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
 import { FixedListPieceSource } from '../../../../src/domain/engine/random/piece-source';
 import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
@@ -51,7 +51,7 @@ function total(state: HexMergeState | MergeSnapshot<MergeTile, HexCoord, HexAxis
   return Object.values(values(state)).reduce((sum, value) => sum + value, 0);
 }
 
-describe('MergeRules', () => {
+describe('Hexa Merge rules', () => {
   it('should_move_the_tile_to_the_edge_when_it_slides_in_each_of_the_six_directions', () => {
     const cases: [HexAxis, SlideSense, HexCoord][] = [
       [HexAxis.q, SlideSense.forward, hex(2, 0)],
@@ -177,7 +177,7 @@ describe('MergeRules', () => {
     expect(next).toBe(Outcome.playing);
     expect(values(engine.snapshot())).toEqual({ '-2,0': 8 });
     expect(engine.snapshot().hasReachedTarget()).toBe(true);
-    expect(engine.currentPhase().canPlay()).toBe(true);
+    expect(phaseShownBy(engine, Slide.of(HexAxis.q, SlideSense.backward))).toBe('playing');
     expect(gameEndedEventsIn(engine.takeEvents())).toEqual([]);
   });
 
@@ -256,7 +256,8 @@ describe('Merge edge cases', () => {
     // The rollback of a turn keeps the board and the phase (classes.md decision 21).
     expect(() => playMove(engine, Slide.of(HexAxis.q, SlideSense.forward))).toThrow(tooBig);
     expect(values(engine.snapshot())).toEqual({ '1,0': 2 ** 52, '2,0': 2 ** 52 });
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    // A slide on the axis r merges no tile, so the probe of the phase runs no merge.
+    expect(phaseShownBy(engine, Slide.of(HexAxis.r, SlideSense.forward))).toBe('playing');
     expect(engine.takeEvents()).toEqual([]);
   });
 
@@ -326,7 +327,7 @@ describe('Merge edge cases', () => {
     expect(() => playMove(failing, Slide.of(HexAxis.q, SlideSense.forward))).toThrow(
       'The merge failed.',
     );
-    expect(failing.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(failing, Slide.of(HexAxis.r, SlideSense.forward))).toBe('playing');
     expect(labels(failing)).toEqual({ '1,0': 'a', '2,0': 'a' });
     // A slide on the axis r moves no chip into another, so no merge runs.
     expect(playMove(failing, Slide.of(HexAxis.r, SlideSense.forward))).toBe(Outcome.playing);

@@ -18,7 +18,7 @@ type Family = { isOfFamily(id: TopologyId): boolean };
 
 // One Hexa Fit level: the id of its geometry family, the figure, its pieces
 // and the thresholds of its stars.
-// It is a value object (classes.md decision 46, issue #208): it never changes,
+// It is an immutable class (classes.md decision 46, issue #208): it never changes,
 // its fields are private, and two levels are equal when their parts are equal.
 // The level guards its own invariant. `of()` makes every check that needs only the level,
 // so a level with two pieces of one id cannot exist, and neither can a level

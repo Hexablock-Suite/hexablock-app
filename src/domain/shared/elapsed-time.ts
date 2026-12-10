@@ -1,7 +1,7 @@
 import type { ValueReceiver } from './value-receiver';
 
 // The time of play of one game, in milliseconds (classes.md decision 42, issue #204).
-// It is a value object: it never changes, and two times are equal when their values are equal.
+// It is an immutable class that checks its own value: it never changes, and two times are equal when their values are equal.
 // An elapsed time is a safe integer of 0 or more (gap G110.2). It is the rule of the backend
 // `ElapsedTime` (hexablock-api#88), so the app never keeps a time that the backend refuses.
 // Any other number throws a RangeError. A negative zero is stored as 0.

@@ -2,7 +2,7 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 
 // The count of stacks that one Hexa Sort game cleared (classes.md decision 42, issue #204).
 // Each cleared stack counts one goal, and `GoalCount.isReachedBy()` reads the count.
-// It is a value object: it never changes, and two counts are equal when their values are equal.
+// It is an immutable class that checks its own value: it never changes, and two counts are equal when their values are equal.
 // A count of cleared stacks is a safe integer of 0 or more. Any other number throws a RangeError.
 // A negative zero is stored as 0.
 // Each operation returns a new `ClearedStacks`. The object is frozen, so no caller writes the value.

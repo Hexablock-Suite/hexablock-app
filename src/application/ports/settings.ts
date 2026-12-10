@@ -7,7 +7,7 @@ export type Language = 'es' | 'en';
 export const LANGUAGES: readonly Language[] = ['es', 'en'];
 
 // The settings of the player on this device (APP-FR-10, APP-FR-11, view 3.4, issue #163): the
-// language of the texts and the muted flag of the sound. It is a value object.
+// language of the texts and the muted flag of the sound. It is immutable: the object is frozen.
 // Both fields are private (issue #520). An adapter of the edge receives them with `deliverTo()`
 // (rule R-no-delivery-call).
 export class Settings {

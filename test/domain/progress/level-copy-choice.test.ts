@@ -40,7 +40,7 @@ function sameLevels(
 // The text of each id, in order.
 const idsOf = (levelIds: readonly LevelId[]) => levelIds.map((levelId) => delivered(levelId));
 
-describe('ChooseLevelCopies', () => {
+describe('the choice of the copy of each level', () => {
   // LVL-12 (DS-11): the copy with the higher version wins, and it takes the place of the bundled
   // copy. The backend copy has another order, so a list that kept the bundled copy differs.
   it('should_take_the_backend_copy_when_its_version_is_higher', () => {

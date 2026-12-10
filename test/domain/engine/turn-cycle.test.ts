@@ -5,11 +5,7 @@ import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
 import { GameEnded } from '../../../src/domain/engine/events/game-events';
 import { GameId } from '../../../src/domain/shared/game-id';
 import { MatchId } from '../../../src/domain/engine/match-id';
-import {
-  GameOverPhase,
-  PlayingPhase,
-  VictoryPhase,
-} from '../../../src/domain/engine/turn/game-phase';
+import { VictoryPhase } from '../../../src/domain/engine/turn/game-phase';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
 import { FixedListPieceSource } from '../../../src/domain/engine/random/piece-source';
 import { Resolution } from '../../../src/domain/engine/turn/resolution';
@@ -27,7 +23,7 @@ import {
 } from '../../support/engine/fake-game';
 import { STATE_ID } from '../../support/engine/entity-ids';
 import { dataOf, gameEndedOf } from '../../support/engine/game-ended';
-import { phaseNameOf } from '../../support/engine/phase-name';
+import { phaseShownBy } from '../../support/engine/phase-name';
 import { square, type SquareAxis, type SquareCoord } from '../../support/engine/square-topology';
 import { MATCH_ID } from '../../support/engine/match-id';
 import { playMove } from '../../support/engine/play-move';
@@ -120,7 +116,10 @@ function place(col: number, row: number, value = 1): FakeMove {
   return { at: square(col, row), cell: fakeCell(value) };
 }
 
-describe('GameEngine.tryPlay()', () => {
+// The rules reject this move. A phase that refuses every move names itself when it gets it.
+const outsideTheBoard = place(9, 9);
+
+describe('a turn of the game', () => {
   it('should_put_the_cell_on_the_board_and_add_points_when_the_move_is_valid', () => {
     const { engine } = newGame();
     engine.start(emptyState());
@@ -142,7 +141,7 @@ describe('GameEngine.tryPlay()', () => {
     expect(outcome).toBe(Outcome.playing);
     expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toEqual(fakeCell(1));
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(1));
-    expect(engine.currentPhase().canPlay()).toBe(true);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
   });
 
   it('should_keep_the_old_board_when_resolve_rejects_the_move_after_apply', () => {
@@ -159,7 +158,7 @@ describe('GameEngine.tryPlay()', () => {
     expect(outcome).toBe(Outcome.playing);
     expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toBeUndefined();
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     expect(engine.takeEvents()).toEqual([]);
   });
 
@@ -171,7 +170,7 @@ describe('GameEngine.tryPlay()', () => {
     const outcome = playMove(engine, place(1, 1));
 
     expect(outcome).toBe(Outcome.gameOver);
-    expect(engine.currentPhase()).toBe(GameOverPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('game-over');
     const events = engine.takeEvents();
     expect(events).toHaveLength(1);
     expect(events[0]).toBeInstanceOf(GameEnded);
@@ -276,7 +275,7 @@ describe('GameEngine.tryPlay()', () => {
 
     expect(() => playMove(engine, place(0, 0))).toThrow('resolve failed');
 
-    expect(engine.currentPhase().canPlay()).toBe(true);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toBeUndefined();
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
     expect(playMove(engine, place(0, 0))).toBe(Outcome.playing);
@@ -294,7 +293,7 @@ describe('GameEngine.tryPlay()', () => {
 
     expect(() => playMove(engine, place(0, 0))).toThrow('score failed');
 
-    expect(engine.currentPhase().canPlay()).toBe(true);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toBeUndefined();
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
     expect(playMove(engine, place(0, 0))).toBe(Outcome.playing);
@@ -318,7 +317,7 @@ function summary(engine: GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>)
   return {
     cells: state.boardCopy().occupiedCells(),
     score: state.scoreSoFar(),
-    phase: phaseNameOf(engine.currentPhase()),
+    phase: phaseShownBy(engine, outsideTheBoard),
   };
 }
 
@@ -370,7 +369,7 @@ describe('GameEngine edge cases', () => {
 
     engine.start(emptyState(1));
 
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     expect(engine.snapshot().boardCopy().occupiedCells()).toEqual([]);
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
     expect(playMove(engine, place(0, 0))).toBe(Outcome.gameOver);
@@ -578,7 +577,7 @@ describe('GameEngine review findings', () => {
 
     expect(() => playMove(engine, place(0, 0))).toThrow('photo failed');
 
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     expect(engine.snapshot().boardCopy().occupiedCells()).toEqual([]);
     expect(engine.takeEvents()).toEqual([]);
   });
@@ -600,7 +599,7 @@ describe('GameEngine review findings', () => {
     expect(() => playMove(engine, square(0, 0))).toThrow('apply failed');
     expect(engine.snapshot().boardCopy().occupiedCells()).toEqual([]);
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, square(9, 9))).toBe('playing');
 
     expect(playMove(engine, square(0, 0))).toBe(Outcome.playing);
     expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toEqual(fakeCell(1));
@@ -626,7 +625,7 @@ describe('GameEngine review findings', () => {
     const outcome = playMove(engine, place(0, 0));
 
     expect(outcome).toBe(Outcome.victory);
-    expect(engine.currentPhase()).toBe(VictoryPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('victory');
     const events = engine.takeEvents();
     expect(events).toHaveLength(1);
     expect(gameEndedOf(events[0]).isVictory()).toBe(true);
@@ -643,22 +642,27 @@ describe('GameEngine review findings', () => {
 
     expect(() => engine.pause()).toThrow(new RangeError('The game has not started.'));
 
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    // The phase of a game shows only after a start, so the refused pause leaves no started game.
+    expect(() => engine.snapshot()).toThrow(new RangeError('The game has not started.'));
+    expect(engine.takeEvents()).toEqual([]);
   });
 });
 
-describe('GameEngine.currentPhase()', () => {
-  it('should_answer_the_phase_through_a_method_when_the_game_moves_to_its_end', () => {
+// No query gives the phase: the answers of the game to a move show it (#789).
+describe('GameEngine phase', () => {
+  it('should_take_a_move_and_then_refuse_it_in_the_game_over_phase_when_the_game_moves_to_its_end', () => {
     const { engine } = newGame();
     engine.start(emptyState());
 
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
-    expect(engine.currentPhase().canPlay()).toBe(true);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
+    expect(engine.accepts(place(0, 0))).toBe(true);
 
     [place(0, 0), place(1, 0), place(0, 1), place(1, 1)].forEach((move) => playMove(engine, move));
 
-    expect(engine.currentPhase()).toBe(GameOverPhase.instance);
-    expect(engine.currentPhase().canPlay()).toBe(false);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('game-over');
+    expect(() => engine.tryPlay(place(0, 0))).toThrow(
+      new RangeError('The game cannot accept a move in the game-over phase.'),
+    );
     expect('phase' in engine).toBe(false);
   });
 });

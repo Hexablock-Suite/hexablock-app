@@ -105,7 +105,6 @@ namespace Layer_1_Entities {
     -rotation: Turns
     -at: TCoord
     +constructor(pieceId: PieceId, rotation: Turns, at: TCoord)
-    +pieceToPlace() PieceId
     +placement(topology: #123; fullTurn#40;#41;: Turns #125;) Placement#lt;TCoord#gt;
     +isValidOn(state: FitState#lt;TCoord#gt;, photo: FitSnapshot#lt;TCoord#gt;) boolean
     +applyTo(state: FitState#lt;TCoord#gt;) void
@@ -115,7 +114,6 @@ namespace Layer_1_Entities {
   class RemoveFitPiece {
     -pieceId: PieceId
     +constructor(pieceId: PieceId)
-    +pieceToRemove() PieceId
     +isValidOn(state: FitState#lt;TCoord#gt;, _photo: FitSnapshot#lt;TCoord#gt;) boolean
     +applyTo(state: FitState#lt;TCoord#gt;) void
     +deliverTo(receiver: FitMoveReceiver#lt;TCoord#gt;) void
@@ -125,7 +123,6 @@ namespace Layer_1_Entities {
     -pieceId: PieceId
     -steps: Turns
     +constructor(pieceId: PieceId, steps: Turns)
-    +pieceToRotate() PieceId
     +turn(placement: Placement#lt;TCoord#gt;, topology: #123; fullTurn#40;#41;: Turns #125;) Placement#lt;TCoord#gt;
     +isValidOn(state: FitState#lt;TCoord#gt;, photo: FitSnapshot#lt;TCoord#gt;) boolean
     +applyTo(state: FitState#lt;TCoord#gt;) void

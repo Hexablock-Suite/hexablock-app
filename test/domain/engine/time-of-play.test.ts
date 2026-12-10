@@ -3,7 +3,6 @@ import { ElapsedTime } from '../../../src/domain/shared/elapsed-time';
 import { Score } from '../../../src/domain/shared/score';
 import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
 import { GameId } from '../../../src/domain/shared/game-id';
-import { GameOverPhase, PlayingPhase } from '../../../src/domain/engine/turn/game-phase';
 import { LevelTimer } from '../../../src/domain/engine/turn/level-timer';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
 import type { IScoringPolicy } from '../../../src/domain/engine/turn/scoring-policy';
@@ -18,7 +17,7 @@ import {
   type FakeSnapshot,
 } from '../../support/engine/fake-game';
 import { ManualClock } from '../../support/engine/manual-clock';
-import { phaseNameOf } from '../../support/engine/phase-name';
+import { phaseShownBy } from '../../support/engine/phase-name';
 import { square, squareTopology, type SquareCoord } from '../../support/engine/square-topology';
 import { MATCH_ID } from '../../support/engine/match-id';
 import { TIMER_ID } from '../../support/engine/entity-ids';
@@ -88,13 +87,13 @@ function factsOf(
       .occupiedCells()
       .map(([at, cell]) => [delivered(squareTopology.key(at)), cell.value]),
     score: state.scoreSoFar(),
-    phase: phaseNameOf(engine.currentPhase()),
+    phase: phaseShownBy(engine, outsideTheBoard),
     log: rules.log,
     outcomes,
   };
 }
 
-describe('TimedRulesDecorator', () => {
+describe('the time of play around any rules', () => {
   it('should_time_the_game_from_the_first_turn_when_the_clock_moves_between_turns', () => {
     const { clock, timer, engine } = timedGame();
     // The time before the first turn does not count.
@@ -175,7 +174,7 @@ describe('TimedRulesDecorator', () => {
 
     expect(moves).toEqual([]);
     expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(SECOND));
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
   });
 
   it('should_time_the_retried_turn_when_the_engine_rolls_back_the_last_turn', () => {
@@ -192,7 +191,7 @@ describe('TimedRulesDecorator', () => {
 
     // The rollback keeps the game going, so the end of the game is the retried turn.
     expect(retried).toBe(Outcome.gameOver);
-    expect(engine.currentPhase()).toBe(GameOverPhase.instance);
+    expect(phaseShownBy(engine, outsideTheBoard)).toBe('game-over');
     expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(3 * SECOND));
   });
 
@@ -249,7 +248,7 @@ describe('TimedRulesDecorator', () => {
 });
 
 // The root gives the time of play itself (issue #234, classes.md decisions 19 and 27).
-describe('GameEngine.elapsedTime', () => {
+describe('the time of play that the game gives', () => {
   it('should_give_the_time_of_its_timer_when_the_game_is_timed', () => {
     const { clock, engine } = timedGame();
     clock.advance(SECOND);

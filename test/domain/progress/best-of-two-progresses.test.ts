@@ -39,7 +39,7 @@ function fitWith(...records: ProgressRecord[]): GameProgress {
   return progress;
 }
 
-describe('GameProgress.mergeWith', () => {
+describe('the merge of two progresses of one game', () => {
   it('should_keep_the_higher_high_score_when_a_progress_merges_another_progress_of_its_game', () => {
     const lower = linesWith(20);
     const higher = linesWith(36);

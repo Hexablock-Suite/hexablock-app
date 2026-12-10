@@ -69,7 +69,7 @@ The file is generated from the code at that commit plus the views of this page, 
 
 A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of the tool to write the order into `classes.layout.json`, and generate the file again. Commit `classes.drawio` and `classes.layout.json` together. Any other hand edit is lost at the next generation: a pixel position, a line route, a text or a style.
 
-[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows, `bd1199e` of 2026-12-09 at the time of the app look (Hexablock-Suite/.github#28), and the image lacks the types that the code gains after that commit. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
+[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows, `056e9d8` of 2026-12-09 at the time of #789, and the image lacks the types that the code gains after that commit. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
 
 ## Whole model as text
 
@@ -164,7 +164,7 @@ The files of both folders come from the same class model as `classes.drawio`. `p
   `GamePhase.resume(): GamePhase` ends a pause.
   A phase keeps its name private: `GamePhase.beginTurn(): GamePhase` and `checkAcceptsUndo(): void` throw the `RangeError` that names the phase when the phase refuses a move or an undo, so `GameEngine` does not read the name. Since #634 the phase also gives the two changes of a turn that the engine stored by itself: `beginTurn()` gives the resolving phase in the playing phase, and `abandonTurn(): GamePhase` gives the playing phase back in the resolving phase when a move is rejected or the turn throws.
   `Resolution` is an immutable class that holds an `accepted` flag and the `Outcome`, and no state: `equals()` compares both values (decision 26), and `Outcome` is a class with the closed set of instances `playing`, `victory` and `gameOver` (decision 45).
-  `GameEngine` takes its `MatchId` and its `GameId` in the constructor, answers its phase through `currentPhase()`, has `resume()`, and takes an optional history, an `IUndoable`, for undo (APP-FR-08, decisions 3 and 27) and an optional timer (decision 19, #234).
+  `GameEngine` takes its `MatchId` and its `GameId` in the constructor, keeps its phase private with no query (#789), has `resume()`, and takes an optional history, an `IUndoable`, for undo (APP-FR-08, decisions 3 and 27) and an optional timer (decision 19, #234).
   It takes no `GameEventPublisher`: it records its events, and `ApplyMove` takes them with `takeEvents()` and delivers them (#233).
   `SeededPieceSource` takes a `Seed` and builds its own `Mulberry32Random` with `Mulberry32Random.from(seed)`, an engine `RandomSource` with the Mulberry32 generator, so the same seed gives the same pieces.
   A source is immutable: `nextPiece()` gives the next piece, `afterDraw()` gives the next source, and no operation changes the source (decision 51).
@@ -484,6 +484,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    `GameFactory` builds the id of each new board from the `MatchId` of the root with `BoardId.of(matchId)`, and passes it to `IVariantFactory.createInitialState()`, which builds the board with `createBoard(boardId)` (decision 40).
    The id keeps the `MatchId` of its match, and two ids are equal when their matches are equal.
    No operation gives the match away (rule R-no-delivery-call).
+   `BoardId` guards two rules (decision 73, #776): the board has an id of its own (classes of 2026-11-09 and 2026-11-10), and the compiler refuses a `MatchId`, a `GameStateId` or a `LevelTimerId` in its place, as in `createInitialState(matchId, stateId, boardId)`.
    `Board.occupy(c, cell)` puts a cell on a coordinate, and `Board.vacate(c)` frees it.
    Both throw a `RangeError` for a coordinate outside the shape, and `vacate()` also throws for a free coordinate.
    A vacated coordinate counts as a new write when a cell occupies it again, so `occupiedCells()` gives the same order as a board built again from the cells that stay.
@@ -1141,6 +1142,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The state is a part of the game, and it has its own identity, the typed id `GameStateId`.
     The id is local (decision 52): `GameFactory` builds it from the `MatchId` of the root with `GameStateId.of(matchId)`.
     `BoardState.equals(other)` compares two states by that id only.
+    `GameStateId` guards the two rules of `BoardId` (decisions 7 and 73, #776): the state has an id of its own, and the compiler refuses another id in its place.
     The state also keeps the `MatchId` of its game: `GameFactory` gives the same `MatchId` to the engine and to `IVariantFactory.createInitialState(matchId, stateId, boardId, draw)`, and `BoardState.belongsTo(match)` tells whether a state is the state of a match.
     A clone keeps both ids, because the clone is the same state at an earlier moment, and a move changes the state in place, so it keeps them too.
     `GameEngine.start()` throws a `RangeError` for a state of another match and keeps its old state.
@@ -1175,10 +1177,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `goOnFrom(time)` runs on a started game: the timer of a timed game goes on from `time` (decision 19, #531).
     `takeEvents()` runs at any time: it gives the recorded events and empties the list.
     `accepts(move)` changes nothing (#291, decision 72): on a started game it answers whether the phase takes a move and the rules accept `move`, through `IGameRules.accepts()` on a copy of the state, so the state, the history, the events and the timer stay as they were.
-    Its invariant: only a turn, an undo and a redo are limited to the playing phase, so they change a game only while `currentPhase().canPlay()` is true; `replay()` plays its actions through those three, `start()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` follow the rules above, and no public method outside these nine changes a game.
+    Its invariant: only a turn, an undo and a redo are limited to the playing phase, so they change a game only while the phase answers `canPlay()` with true; `replay()` plays its actions through those three, `start()`, `goOnFrom()`, `pause()`, `resume()` and `takeEvents()` follow the rules above, and no public method outside these nine changes a game.
     **The phase gives the transitions of a turn, and `start()` keeps the first phase (#634).**
     `tryPlay()` stores what the phase answers: `beginTurn()` gives the resolving phase, `abandonTurn()` gives the playing phase back when the rules reject the move or the turn throws, and `phaseAfter()` of the `Resolution` gives the phase of an accepted turn (State pattern, decision 2).
-    So no line of a turn or of its rollback names a concrete phase, and `currentPhase()` keeps its name, because the engine names its phases as before.
+    So no line of a turn or of its rollback names a concrete phase.
     `start()` and the first value of the field still name `PlayingPhase`, and this decision is the reason: `start()` runs in any phase, a paused or an ended one included, and a new game always plays.
     No phase can answer that, because each phase would give the same class, and the engine would only move the name into three more methods.
     The engine names one phase, the one of a game that begins.
@@ -1188,19 +1190,20 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     No production code called it, and it hid a rejected move behind the outcome `playing`.
     So the root keeps one entry, and production code with no caller does not stay, for the reason that removed `NullGameEventPublisher` in #412.
     The tests read the outcome of a turn with the helper `playMove()` of `test/support/engine/play-move.ts`, which asks `tryPlay()`.
-    **Two members with no caller in `src/` stay, a written exception (#513, decided on 2026-11-29).**
-    `GameEngine.currentPhase()` and `GameProgress.keeps()` have no caller in `src/`, and both stay.
-    `currentPhase()` is the one public query of the phase, so the phase stays private, and the invariant of a game above uses it.
+    **One member with no caller in `src/` stays, a written exception (#513, decided on 2026-11-29).**
+    `GameProgress.keeps()` has no caller in `src/`, and it stays.
     `keeps(record)` is the one query that tells whether a progress keeps a record, so every attribute of the progress stays private (rule R-domain-private-fields).
     `starsOf()` gives only stars, and `deliverTo()` serves only an adapter of the edge.
-    To remove them, a test would need a new query with another name, or a getter, which that rule forbids.
-    #295 gave the pause its callers, `PauseGame` and `ResumeGame`, and no screen reads the phase: since #628 the only mentions of `currentPhase()` in `src/` are its definition and one comment, and `test/` has 59.
-    The other option removes it. It costs those mentions: each test would ask what the phase allows (`canPlay()`) or read the outcome of its move. The team keeps the member (the proposal of #628). If #634 changes how the engine names its phases, the same pull request changes this member.
+    To remove it, a test would need a new query with another name, or a getter, which that rule forbids.
+    Until #789 `GameEngine.currentPhase()` stayed as a second exception: only tests read the phase of the root.
+    #789 removes it, because a method that only a test calls is a getter for the test.
+    A test now reads the phase through the public answers of the game. `accepts()` tells whether the game takes a move, and a phase that refuses every move throws a `RangeError` that names the phase.
+    The helper `phaseShownBy()` of `test/support/engine/phase-name.ts` asks these two operations, and it changes nothing.
     Since #519 `LoadProgress` returns a read record, and no caller in `src/` uses `keeps()`; the tests still use it.
     `BoardShape.first()` and `Chance.isAbove()` had no caller in `src/` either.
     They are gone with their test cases: `BoardShape.coordinates()` gives the first coordinate too, and `Chance.hits()` makes the one comparison that the game needs.
     Three more members with no production caller stay, with their reasons (#628).
-    `IRandomSeeded.isSeededWith(seed)` has one caller, `merge-tiles.test.ts`: the seed of a source stays private (decision 48), so a test asks the source whether it draws from a seed.
+    `IRandomSeeded.isSeededWith(seed)` has one caller, `merge-new-tiles.test.ts`: the seed of a source stays private (decision 48), so a test asks the source whether it draws from a seed.
     `HealthApi.getHealth()` has one caller, `test/contract/health-contract.test.ts`: the pact of the health route of the backend runs through it, and `ApiClient` implements the interface, so `pnpm arch` finds no orphan.
     `Board.ring()` and the `ring()` of the three topologies stay for the Iterator pattern: decision 33 gives the reason.
     `GameEnded` is no member of this list: `AudioManager` reads it, and `GameEngine.pause()` and `resume()` have their callers in `PauseGame` and `ResumeGame` (#295).
@@ -1706,9 +1709,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The message names the class of the value, such as `Unknown Fit move: JumpMove.`, or its type for a value with no named class, such as `Unknown Fit move: null.` (#425): no Fit move has a `kind` field.
     The `equals()` of a Fit move compares its parts only with a move of its own class: a private helper of `fit-move.ts` compares the prototypes of the two objects and names no move class.
     So two moves of two kinds are never equal, and no file of `src/domain/variants/hexa-fit/` uses `instanceof` on a Fit move.
-    A Fit move gives its piece with a query that says what the move does with it (`pieceToPlace()`, `pieceToRemove()` and `pieceToRotate()`, #234), a `PlaceFitPiece` gives its `Placement` (`placement()`), and a `RotateFitPiece` turns a placement (`turn()`).
+    A `PlaceFitPiece` gives its `Placement` (`placement()`), and a `RotateFitPiece` turns a placement (`turn()`).
+    A Fit move keeps its piece private: only `deliverTo()` gives it, to an adapter of the edge. #789 removed the piece queries `pieceToPlace()`, `pieceToRemove()` and `pieceToRotate()` of #234, because only tests called them.
     `SortRules` asks a `PlaceStack` for its cell (`cell()`).
-    These piece queries and `cell()` return an immutable object or a coordinate of the domain, never a primitive.
+    These queries and `cell()` return an immutable object or a coordinate of the domain, never a primitive.
     A Fit move compares its rotation count as the player gave it, and `Placement` still normalizes the count.
     `TCoord` has no bound (decisions 16 and 44), so a move compares its coordinate through `GridTopology.key()`, as `Placement` does, and the `equals()` of `PlacePiece`, `PlaceFitPiece` and `PlaceStack` takes the topology.
     `SlideSense` stayed a union of two texts until decision 45 (#207).
@@ -1738,6 +1742,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It keeps the order of the first write, as a `Map` does, so `Board.occupiedCells()` keeps its order.
     `Board` keeps the keys of its shape and its spaces in two `CoordKeyMap`, `BoardSpace.equals()` compares the identities with `equals()`, and the states of Hexa Lines and Hexa Merge, the rings of `TriangleTopology`, the witness check of Hexa Fit and the slide ways of layer 4 use it in place of a `Set` or a `Map`.
     Hexa Lines names a line by the list of its keys and compares two names with `sameKeys()`.
+    `CoordKey` guards two rules (decision 73, #776): `isBefore()` orders two keys the same way on every device, which the tie rule of Hexa Sort in `sort-rules.ts` uses (#56), and `sameKeys()` compares two key lists in any order.
     The scan of `CoordKeyMap` is linear.
     This is the simplest design that compares by value and reads no text in the domain: a board holds less than one hundred cells, and the test suite takes no longer (#246).
     An index by the text would need the text in the domain, and an index by a hash would add an operation with no business meaning.
@@ -1934,6 +1939,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The rule of the class of 2026-11-09 says that every object with identity has an id that identifies it, and the rule of 2026-11-10 says that each such object has an id of its own, as `Board` has `BoardId` and the states have `GameStateId`.
     The timer changes in place through `start()` and `stop()`, so it has identity and is not immutable, and the team decided on 2026-11-09 that it lives inside the game of `GameEngine` (decision 26).
     `LevelTimerId` in `src/domain/engine/turn/level-timer-id.ts` is a typed id in the form of `BoardId`: a private constructor, the factory method `LevelTimerId.of(matchId)`, a private `MatchId` and `equals()`, which compares the two matches.
+    It guards the two rules of `BoardId` (decisions 7 and 73, #776): the timer has an id of its own, and the compiler refuses a `BoardId` or a `GameStateId` in its place.
     The id is local (decision 52): it has a meaning only inside the game of its match, so no generator gives it (#236).
     `LevelTimer` takes its `LevelTimerId` and its `Clock` in its constructor, and it keeps the start and the stop of the game as two `ClockReading` values (#238).
     The id never changes, and `LevelTimer.equals(other)` compares two timers by that id only: a started timer and an idle timer with one id are equal, and two timers with different ids that read one clock are different.
@@ -2983,7 +2989,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `CombinedLevelRepository` only reads the two sources, counts a backend that fails as a backend with no level, and asks the service.
     The service stays behind the `LevelRepository` port, because three consumers read the joined list through it: `ListLevels`, `ListAchievements` and `StartGame`.
     A move into one use case would leave the other two out.
-    The cases of the rule enter through the service in `test/domain/progress/choose-level-copies.test.ts`.
+    The cases of the rule enter through the service in `test/domain/progress/level-copy-choice.test.ts`.
     **The unavailable levels (#307).**
     The answer names each stored level that breaks a rule in `unavailable` (hexablock-api#147).
     `LevelStatus` stays a closed set of three, so the port has `unavailable(gameId)`, and `ListLevels` returns `LevelList`: the summaries of the figure in `levels`, and apart from them the `LevelId` of each unavailable level of the game in `unavailable`. Since #679 the list also holds `stars` and `completed`.
@@ -3128,12 +3134,15 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The question for each class is: if the class goes and the primitive stays, which rule of the game has no owner?
     APP-NFR-25 is scoped to that answer, and C8 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md) records the closure.
     `MergeTile` stays: it guarantees a power of two and knows how to merge.
-    `BoardId`, `GameStateId`, `LevelTimerId` and `CoordKey` only wrap a text or an id today, and they stay in the code until the team decides each one.
+    `BoardId`, `GameStateId`, `LevelTimerId` and `CoordKey` stay too (decision of the repository owner of 2026-12-09, #776), because each one guards a rule.
+    The three ids give each part with identity an id of its own, and they stop the code from passing one id where another is expected (decisions 7, 26 and 50).
+    `CoordKey` orders keys the same way on every device for the tie rule of #56, and `sameKeys()` compares two key lists in any order (decision 44).
     The change is a change of documents: no file of `src/` changes, no gate changes, and the API does not change.
     Since #775 the decisions above describe each class without the words «value object»: they say what the class is, such as an immutable class, a typed id or a class that guards a rule, and no mark follows from those words.
     The team redrew the class views in `classes/views/` on 2026-12-08: no box and no legend of a view carries `«value object»`, and an interface that carried it keeps `«interface»` and its other marks.
     A box that carried only `«value object»` now has no stereotype line, as the other boxes of a pattern have none (decision 23).
     `classes.drawio`, `classes/text/`, `classes/d2/` and `all-classes.png` were generated again from the views, and the notes of the views no longer call a class a value object.
+    Since #776 no comment of `src/` and `app/` carries the mark either, and `test/docs/no-value-object-mark.test.ts` reads those comments.
 
 ## Render the images
 

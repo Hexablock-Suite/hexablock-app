@@ -26,7 +26,7 @@ const levelRecord = (level: string, stars: number, moves: number, ms?: number) =
     elapsedMs: ms === undefined ? undefined : ElapsedTime.ofMs(ms),
   });
 
-describe('GameProgress', () => {
+describe('the best records of the progress of one game', () => {
   it('should_keep_the_higher_high_score_when_two_scores_are_recorded', () => {
     const progress = GameProgress.start(gameId);
 

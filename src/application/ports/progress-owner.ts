@@ -6,7 +6,7 @@ import type { ValueReceiver } from '../../domain/shared/value-receiver';
 // player keeps the levels that the device shows as won. Another user who signs in becomes the owner.
 // A use case reads the owner once and gives it to each call of the `ProgressRepository` port, so
 // the load and the save of one operation use one key.
-// It is a value object. `userId` is the id of the account, or `undefined` for the anonymous owner.
+// It is immutable: the object is frozen. `userId` is the id of the account, or `undefined` for the anonymous owner.
 // The field is private (issue #520). A use case compares two owners with `equals()`. A repository of
 // the edge receives the user id with `deliverTo()` (rule R-no-delivery-call).
 // A blank user id throws a `RangeError`, as `Session` does.

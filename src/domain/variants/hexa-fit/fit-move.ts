@@ -16,7 +16,7 @@ export interface FitMoveReceiver<TCoord> {
 
 // The moves of Hexa Fit: place, remove or rotate a piece (REQUIREMENTS.md §1).
 // `FitMove` is a closed union of three classes.
-// Each move is a value object (classes.md decision 43): it never changes, its fields are
+// Each move is an immutable class (classes.md decision 43): it never changes, its fields are
 // private, and two moves are equal when they are of the same class and hold the same parts.
 // Each move holds its own check and its own change (issue #244). `isValidOn()` tells whether
 // the move is valid on a state and its photo, and `applyTo()` changes the state.
@@ -24,8 +24,6 @@ export interface FitMoveReceiver<TCoord> {
 // A move asks the photo of the state for its board, which builds the placement of the piece.
 // The state answers whether that placement fits: `FitState.fits()` is the one query (#634).
 // A move changes the state only through the business methods `place()` and `remove()`.
-// Each class names its piece with a query that says what the move does with it:
-// `pieceToPlace()`, `pieceToRemove()` and `pieceToRotate()` (issue #234).
 // A rotation counts steps of the topology, never degrees (A5, D4).
 // `deliverTo()` gives the parts of a move to an adapter of the edge, which saves it (#531).
 
@@ -37,11 +35,6 @@ export class PlaceFitPiece<TCoord> {
     private readonly rotation: Turns,
     private readonly at: TCoord,
   ) {}
-
-  // The piece that this move puts on the figure.
-  pieceToPlace(): PieceId {
-    return this.pieceId;
-  }
 
   // Where this move puts the piece: its rotation and its offset.
   // A topology or a board gives the full turn that shortens the rotation.
@@ -87,11 +80,6 @@ export class PlaceFitPiece<TCoord> {
 export class RemoveFitPiece {
   constructor(private readonly pieceId: PieceId) {}
 
-  // The piece that this move takes off the figure.
-  pieceToRemove(): PieceId {
-    return this.pieceId;
-  }
-
   // True when the piece is on the figure. The move needs no cell of the photo.
   isValidOn<TCoord>(state: FitState<TCoord>, _photo: FitSnapshot<TCoord>): boolean {
     return state.placementOf(this.pieceId) !== undefined;
@@ -120,11 +108,6 @@ export class RotateFitPiece {
     private readonly pieceId: PieceId,
     private readonly steps: Turns,
   ) {}
-
-  // The piece that this move turns.
-  pieceToRotate(): PieceId {
-    return this.pieceId;
-  }
 
   // The placement after this move turns the piece that lies at `placement`.
   turn<TCoord>(placement: Placement<TCoord>, topology: { fullTurn(): Turns }): Placement<TCoord> {

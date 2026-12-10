@@ -4,7 +4,7 @@ import type { BoardState } from '../../../../src/domain/engine/board/board-state
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
 import { gameUseCases, valueOf } from '../../application/game-use-cases';
-import { phaseNameOf } from '../../engine/phase-name';
+import { phaseShownBy } from '../../engine/phase-name';
 import { seededRandom, seededDraw } from '../../engine/step-random';
 import { firstMoveOf } from '../../engine/variant-game';
 import { threeDominoFitFactory } from '../../variants/hexa-fit/fit-game';
@@ -136,13 +136,14 @@ export abstract class HistoryTestingApi extends TestingApi<Played> {
   }
 
   // The running game in plain facts, so a failed call can prove that it changed nothing.
+  // The first move of the game is the probe that shows the phase, and it changes nothing.
   protected facts() {
     const engine = this.opened().running();
     const state = engine.snapshot();
     return {
       cells: state.boardCopy().occupiedCells(),
       score: state.scoreSoFar(),
-      phase: phaseNameOf(engine.currentPhase()),
+      phase: phaseShownBy(engine, this.opened().firstMove() as never),
       view: viewData(state.view()),
     };
   }

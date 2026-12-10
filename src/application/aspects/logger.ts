@@ -1,7 +1,7 @@
 import type { ElapsedTime } from '../../domain/shared/elapsed-time';
 import { UseCaseError, type Result } from '../result';
 
-// The record of one use case call (classes.md decision 37). It is a value object.
+// The record of one use case call (classes.md decision 37). It is immutable: every field is `readonly`.
 // `useCase` names the use case of the call. An adapter that logs a failure that it survives names
 // its own class there, as `LocalProgressRepository` does for a record that it sets aside (#474). A failed save of the counters of the achievements is
 // a failed call of `CountMoveEvent` (issues #384 and #557).

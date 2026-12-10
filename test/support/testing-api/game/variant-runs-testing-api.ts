@@ -70,12 +70,13 @@ async function playNoMove<
 >(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
   const { games, startGame, applyMove } = gameUseCases(factory);
   valueOf(await startGame.execute({}));
-  const before = runningGameOf(games);
+  const probe = firstMoveOf(factory);
+  const before = runningGameOf(games, probe);
   const ok: boolean[] = [];
   for (const move of [undefined, null]) {
     ok.push((await applyMove.execute({ move: move as TMove })).ok);
   }
-  return { ok, before, after: runningGameOf(games) };
+  return { ok, before, after: runningGameOf(games, probe) };
 }
 
 // The answers to the first Fit move and to one more move, as code and message.
@@ -152,7 +153,8 @@ async function changedPayloadRun<
 >(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
   const { games, startGame } = gameUseCases(factory);
   const started = valueOf(await startGame.execute({}));
-  const read = () => [runningGameOf(games), viewData(games.running().snapshot().view())];
+  const probe = firstMoveOf(factory);
+  const read = () => [runningGameOf(games, probe), viewData(games.running().snapshot().view())];
   const before = read();
   tryToChange(started.payload);
   return { before, after: read() };

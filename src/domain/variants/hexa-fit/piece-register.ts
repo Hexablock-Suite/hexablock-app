@@ -1,7 +1,7 @@
 import type { PieceId } from './piece-id';
 
 // The entries of one Fit game by piece id: its pieces, or its placements (classes.md decision 49).
-// It is a domain collection, and it is a value object: it never changes.
+// It is a domain collection, and it is immutable: it never changes.
 // `with()` and `without()` return a new register, and `FitState` keeps the new one.
 // It finds an entry with `PieceId.equals()`, so an equal id that is another object finds
 // the same entry. No text of an id is a key.

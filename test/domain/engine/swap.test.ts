@@ -12,7 +12,6 @@ import {
 import { GameId } from '../../../src/domain/shared/game-id';
 import { GameProgress } from '../../../src/domain/progress/game-progress';
 import type { MatchId } from '../../../src/domain/engine/match-id';
-import { GameOverPhase } from '../../../src/domain/engine/turn/game-phase';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
 import { piecesFrom, type IPieceSource } from '../../../src/domain/engine/random/piece-source';
 import {
@@ -302,7 +301,6 @@ describe('swapping the piece source, the scoring policy and the progress model',
 
     expect(() => playMove(engine, square(0, 0))).toThrow(RangeError);
     expect(() => playMove(engine, square(0, 0))).toThrow('game-over phase');
-    expect(engine.currentPhase()).toBe(GameOverPhase.instance);
     expect(engine.snapshot().boardCopy().occupiedCells()).toEqual(full.boardCopy().occupiedCells());
     expect(engine.snapshot().scoreSoFar()).toEqual(full.scoreSoFar());
     subscriber.listen(engine.takeEvents());

@@ -8,7 +8,7 @@ export interface IStarThreshold<TPlay> {
   isMetBy(play: TPlay): boolean;
 }
 
-// The stars of a won play of a level, as a `Stars` value object (D22, issue #424).
+// The stars of a won play of a level, as `Stars` (D22, issue #424).
 // The stars are cumulative: star N needs star N-1 (gap G110.5).
 // So the count is the number of leading thresholds that the play meets.
 // Fit and Sort count their stars with this one function, and only their play

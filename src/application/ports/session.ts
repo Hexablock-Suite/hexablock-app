@@ -1,6 +1,6 @@
 import { ProgressOwner } from './progress-owner';
 
-// The session of a signed-in player (APP-FR-12, view 3.4). It is a value object.
+// The session of a signed-in player (APP-FR-12, view 3.4). It is immutable: the object is frozen.
 // `token` is the bearer token that the backend gave at sign-in. A request that needs an account
 // sends it (D27). `userId` is the id of the account of the token. `username` is the name that the
 // player typed at sign-in, so the app shows it with no request (#462). It is optional: a session

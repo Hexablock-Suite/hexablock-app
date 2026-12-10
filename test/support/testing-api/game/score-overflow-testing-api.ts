@@ -1,7 +1,6 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { ApplyMove } from '../../../../src/application/game/apply-move';
 import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
-import { PlayingPhase } from '../../../../src/domain/engine/turn/game-phase';
 import { GameId } from '../../../../src/domain/shared/game-id';
 import { Score } from '../../../../src/domain/shared/score';
 import { MemoryGameRepository } from '../../application/game-use-cases';
@@ -15,6 +14,7 @@ import {
   type FakeState,
 } from '../../engine/fake-game';
 import { MATCH_ID } from '../../engine/match-id';
+import { phaseShownBy } from '../../engine/phase-name';
 import { playMove } from '../../engine/play-move';
 import type { SquareCoord } from '../../engine/square-topology';
 import { GameMoveMother } from '../../mothers/game-move-mother';
@@ -77,7 +77,7 @@ export class ScoreOverflowTestingApi extends TestingApi<MoveResult<unknown, unkn
     const engine = this.games.running();
     expect(engine.snapshot().boardCopy().occupiedCells()).toEqual([]);
     expect(engine.snapshot().scoreSoFar()).toEqual(FULL);
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, GameMoveMother.fake())).toBe('playing');
     return this;
   }
 

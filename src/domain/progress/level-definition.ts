@@ -8,7 +8,7 @@ import type { ILevelReader, ILevelSection } from './level-section';
 // An adapter of an outer layer reads the file and creates the definition with `of()`
 // (classes.md decision 24). The definition lives in layer 1, so a level builder can read it.
 // Layer 2 names it too, because a repository port returns it.
-// It is a value object: it never changes, and two definitions are equal when their data is equal.
+// It is an immutable class: it never changes, and two definitions are equal when their data is equal.
 // The text and the numbers of the file stay in the parameter of `of()` and in private fields
 // (APP-NFR-25).
 // `of()` turns the level id into a `LevelId` and the topology into a `TopologyId`.
@@ -75,7 +75,7 @@ export class LevelDefinition {
     return builder.build();
   }
 
-  // Gives the parts that `of()` takes to `receiver`, each one as a value object.
+  // Gives the parts that `of()` takes to `receiver`, each one as a domain object.
   // It returns nothing. Only an adapter of the edge calls
   // it, to save the copy that the player played (#531, rule R-no-delivery-call), and `of()`
   // builds the definition again from the saved parts.

@@ -31,7 +31,7 @@ import { delivered } from '../../support/engine/value-receiver';
 import { fitViewData } from '../../support/variants/view-data';
 import { MergeFactory, MergeSettings } from '../../../src/domain/variants/hexa-merge/merge-factory';
 import { MergeTile } from '../../../src/domain/variants/hexa-merge/merge-tile';
-import { phaseNameOf } from '../../support/engine/phase-name';
+import { phaseShownBy } from '../../support/engine/phase-name';
 import {
   firstValidMove,
   gameIdOf,
@@ -57,11 +57,12 @@ function playOnce<
   TPiece,
 >(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
   const { engine, rules } = startVariant(factory);
-  const outcome = playMove(engine, firstValidMove(rules, liveStateOf(factory, engine.snapshot())));
+  const move = firstValidMove(rules, liveStateOf(factory, engine.snapshot()));
+  const outcome = playMove(engine, move);
   return {
     gameId: variantIdOf(gameIdOf(factory)),
     outcome,
-    phase: phaseNameOf(engine.currentPhase()),
+    phase: phaseShownBy(engine, move),
   };
 }
 
@@ -95,7 +96,8 @@ function startMerge<TCoord>(geometry: GeometryFactory<TCoord>) {
   const { engine, rules } = startVariant(factory, seededDraw(7));
   const board = engine.snapshot().boardCopy();
   const tiles = board.occupiedCells().length;
-  const outcome = playMove(engine, firstValidMove(rules, liveStateOf(factory, engine.snapshot())));
+  const move = firstValidMove(rules, liveStateOf(factory, engine.snapshot()));
+  const outcome = playMove(engine, move);
   return { cells: board.coordinates().length, axes: board.axes(), tiles, outcome };
 }
 
@@ -182,7 +184,7 @@ const figures = [
   ['triangle', figureTests(new TriangleGeometry(), TopologyId.triangle, 8)],
 ] as const;
 
-describe('IVariantFactory', () => {
+describe('every variant through one code path', () => {
   it('should_play_each_variant_through_the_same_path_when_the_engine_gets_the_four_factories', () => {
     const results = [
       playOnce(linesFactory()),

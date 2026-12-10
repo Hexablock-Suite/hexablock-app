@@ -142,7 +142,6 @@ layer_1: "Layer 1: Entities" {
     "-rotation": "Turns"
     "-at": "TCoord"
     "+constructor(pieceId: PieceId, rotation: Turns, at: TCoord)": ""
-    "+pieceToPlace()": "PieceId"
     "+placement(topology: { fullTurn(): Turns })": "Placement<TCoord>"
     "+isValidOn(state: FitState<TCoord>, photo: FitSnapshot<TCoord>)": "boolean"
     "+applyTo(state: FitState<TCoord>)": "void"
@@ -153,7 +152,6 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "-pieceId": "PieceId"
     "+constructor(pieceId: PieceId)": ""
-    "+pieceToRemove()": "PieceId"
     "+isValidOn(state: FitState<TCoord>, _photo: FitSnapshot<TCoord>)": "boolean"
     "+applyTo(state: FitState<TCoord>)": "void"
     "+deliverTo(receiver: FitMoveReceiver<TCoord>)": "void"
@@ -164,7 +162,6 @@ layer_1: "Layer 1: Entities" {
     "-pieceId": "PieceId"
     "-steps": "Turns"
     "+constructor(pieceId: PieceId, steps: Turns)": ""
-    "+pieceToRotate()": "PieceId"
     "+turn(placement: Placement<TCoord>, topology: { fullTurn(): Turns })": "Placement<TCoord>"
     "+isValidOn(state: FitState<TCoord>, photo: FitSnapshot<TCoord>)": "boolean"
     "+applyTo(state: FitState<TCoord>)": "void"

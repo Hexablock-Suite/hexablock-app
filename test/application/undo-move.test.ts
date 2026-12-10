@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import { Outcome } from '../../src/domain/engine/events/outcome';
-import { PlayingPhase } from '../../src/domain/engine/turn/game-phase';
 import { ElapsedTime } from '../../src/domain/shared/elapsed-time';
 import { FitMoveMother } from '../support/mothers/move-fit-mother';
 import { MergeReplayTestingApi } from '../support/testing-api/moves/merge-replay-testing-api';
@@ -45,7 +44,7 @@ describe('UndoMove', () => {
         moves: afterFirst.moves,
       }))
       .thenTheRunningBoardHoldsTheCellsOfTheFirstMove()
-      .thenTheRunningPhaseIs(PlayingPhase.instance);
+      .thenTheRunningPhaseIs('playing');
   });
 
   // Issue #234: `UndoMove` and `moveResultOf()` call only the root. The response keeps its shape.

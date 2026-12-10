@@ -46,7 +46,7 @@ function dominoLevel(): FitState<SquareCoord> {
   );
 }
 
-describe('FitScoring', () => {
+describe('Hexa Fit scoring', () => {
   it('should_score_no_points_when_the_turns_win_the_level', () => {
     const engine = new GameEngine<
       PieceId,

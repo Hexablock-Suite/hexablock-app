@@ -46,7 +46,7 @@ export function slideWays<TCoord>(
   layout: BoardLayout<TCoord>,
 ): SlideWay[] {
   const cells = topology.region(size).coordinates();
-  // A key is a value object, so the map finds a cell by an equal key (issue #246).
+  // A key compares by value, not by reference, so the map finds a cell by an equal key (issue #246).
   const region = new CoordKeyMap<TCoord>();
   for (const c of cells) region.set(topology.key(c), c);
   const board = {

@@ -8,7 +8,6 @@ import { GameEnded } from '../../../../src/domain/engine/events/game-events';
 import { PieceFitted } from '../../../../src/domain/variants/hexa-fit/piece-fitted';
 import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
 import { GameId } from '../../../../src/domain/shared/game-id';
-import { PlayingPhase, VictoryPhase } from '../../../../src/domain/engine/turn/game-phase';
 import type { GridTopology } from '../../../../src/domain/engine/geometry/grid-topology';
 import { Piece } from '../../../../src/domain/engine/board/piece';
 import { FixedListPieceSource } from '../../../../src/domain/engine/random/piece-source';
@@ -33,6 +32,7 @@ import { MATCH_ID } from '../../../support/engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
 import { delivered } from '../../../support/engine/value-receiver';
 import { fitViewData } from '../../../support/variants/view-data';
+import { phaseShownBy } from '../../../support/engine/phase-name';
 import { playMove } from '../../../support/engine/play-move';
 
 // The Fit rules suite (APP-NFR-12: one rules suite per variant).
@@ -102,7 +102,7 @@ function trayOf<TCoord>(state: FitState<TCoord> | FitSnapshot<TCoord>): string[]
   return fitViewData(photoOf(state).view()).remaining.map((p) => delivered(p.occupant()));
 }
 
-describe('FitRules', () => {
+describe('Hexa Fit rules', () => {
   it('should_put_the_piece_on_its_cells_and_take_it_from_the_tray_when_it_lies_on_free_figure_cells', () => {
     const engine = engineOn(dominoLevel());
 
@@ -184,7 +184,7 @@ describe('FitRules', () => {
     const outcome = playMove(engine, new PlaceFitPiece(B, NO_TURN, square(0, 1)));
 
     expect(outcome).toBe(Outcome.victory);
-    expect(engine.currentPhase()).toBe(VictoryPhase.instance);
+    expect(phaseShownBy(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe('victory');
     expect(trayOf(engine.snapshot())).toEqual([]);
     // Each placement gives its `PieceFitted` (#293), and the last one also ends the game.
     const events = engine.takeEvents();
@@ -209,7 +209,7 @@ describe('FitRules', () => {
     const outcome = playMove(engine, new PlaceFitPiece(A, NO_TURN, square(1, 0)));
 
     expect(outcome).toBe(Outcome.playing);
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, new RemoveFitPiece(A))).toBe('playing');
     const live = fitStateOf(engine.snapshot(), pieces());
     const moves = [...new FitRules<SquareCoord>().validMoves(live)];
     expect(moves.filter((move) => move instanceof PlaceFitPiece)).toEqual([]);
@@ -252,7 +252,7 @@ describe('FitRules edge cases', () => {
     expect(trayOf(empty)).toEqual([]);
     expect([...rules.validMoves(empty)]).toEqual([]);
     expect(outcome).toBe(Outcome.playing);
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe('playing');
     expect(cellsOf(engine.snapshot())).toEqual([]);
   });
 
@@ -293,7 +293,7 @@ describe('FitRules edge cases', () => {
     );
     expect(() => playMove(engine, jump)).toThrow(new RangeError('Unknown Fit move: JumpMove.'));
     expect(cellsOf(state)).toEqual([]);
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe('playing');
     expect(cellsOf(engine.snapshot())).toEqual([]);
     expect(trayOf(engine.snapshot())).toEqual(['a', 'b']);
   });
@@ -321,7 +321,7 @@ describe('FitRules edge cases', () => {
       'The topology failed.',
     );
 
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe('playing');
     expect(cellsOf(engine.snapshot())).toEqual([]);
     expect(trayOf(engine.snapshot())).toEqual(['a', 'b']);
     expect(playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe(Outcome.playing);
@@ -349,7 +349,7 @@ describe('FitRules edge cases', () => {
     const outcome = playMove(engine, new RotateFitPiece(A, Turns.of(1)));
 
     expect(outcome).toBe(Outcome.playing);
-    expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(engine, new RemoveFitPiece(A))).toBe('playing');
     expect(cellsOf(engine.snapshot())).toEqual(['0,0=a', '1,0=a']);
     expect(isPlaced(engine.snapshot(), A, 0, square(0, 0))).toBe(true);
   });
