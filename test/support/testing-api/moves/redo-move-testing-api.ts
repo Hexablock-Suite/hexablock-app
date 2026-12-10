@@ -50,6 +50,22 @@ export class RedoMoveTestingApi extends HistoryTestingApi {
     return this;
   }
 
+  thenTheRedosRestoreEachMoveInOrder(): this {
+    const [firstRedo, secondRedo] = this.results().map(valueOf);
+    const [firstMove, secondMove] = this.appliedAnswers();
+    expect([firstRedo.cells, firstRedo.canUndo, firstRedo.canRedo]).toEqual([
+      firstMove.cells,
+      true,
+      true,
+    ]);
+    expect([secondRedo.cells, secondRedo.canUndo, secondRedo.canRedo]).toEqual([
+      secondMove.cells,
+      true,
+      false,
+    ]);
+    return this;
+  }
+
   // A redo carries no events (#189) and no points of a turn (#294), so both are left out.
   thenTheAnswerIsThatOfTheLastMove(): this {
     const { events: _events, points: _points, ...move } = this.appliedAnswers().at(-1)!;

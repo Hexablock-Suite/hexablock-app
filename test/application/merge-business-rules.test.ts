@@ -356,6 +356,30 @@ describe('MER-13 the app offers to continue when a slide reaches the target', ()
 
     api.thenTheTilesAre([[2, 0, 2048]]).thenTheOffersToContinueAre([true, false, true]);
   });
+
+  it('should_clear_the_target_flag_when_the_slide_that_made_the_target_is_undone', async () => {
+    const api = new MergeMovesTestingApi().givenAnUndoableBoard(
+      boardOf(
+        [
+          [0, 0, 1024],
+          [1, 0, 1024],
+        ],
+        3,
+      ),
+    );
+
+    await api.whenAMoveIsPlayed(forward(HexAxis.q));
+    api.thenTheTilesAndTheTargetFlagAre([[2, 0, 2048]], true);
+    await api.whenTheSlideIsUndone();
+
+    api.thenTheTilesAndTheTargetFlagAre(
+      [
+        [0, 0, 1024],
+        [1, 0, 1024],
+      ],
+      false,
+    );
+  });
 });
 
 describe('MER-14 the target of the registered game is 2048', () => {
