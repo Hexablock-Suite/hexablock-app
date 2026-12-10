@@ -22,7 +22,7 @@ import { CountingMatchIds, MATCH_ID } from '../../support/engine/match-id';
 import { seededDraw } from '../../support/engine/step-random';
 import { dataOf } from '../../support/engine/game-ended';
 import { ManualClock } from '../../support/engine/manual-clock';
-import { phaseNameOf } from '../../support/engine/phase-name';
+import { phaseShownBy } from '../../support/engine/phase-name';
 import { square } from '../../support/engine/square-topology';
 import { playMove } from '../../support/engine/play-move';
 
@@ -51,7 +51,7 @@ describe('GameFactory', () => {
 
     const game = games.createGame(seededDraw(1));
 
-    expect(phaseNameOf(game.currentPhase())).toBe('playing');
+    expect(phaseShownBy(game, moveAt(9))).toBe('playing');
     expect(game.snapshot().boardCopy().occupiedCells()).toEqual([]);
     expect(game.offersUndo()).toBe(false);
     expect(game.elapsedTime()).toBeUndefined();

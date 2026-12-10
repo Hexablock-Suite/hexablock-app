@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Board } from '../../../../src/domain/engine/board/board';
-import { PlayingPhase } from '../../../../src/domain/engine/turn/game-phase';
+import { phaseShownBy } from '../../../support/engine/phase-name';
 import { Moves } from '../../../../src/domain/shared/moves';
 import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
 import { SeededPieceSource } from '../../../../src/domain/engine/random/piece-source';
@@ -528,7 +528,7 @@ describe('SortRules edge cases', () => {
     expect(() => playMove(game, placeFrom(2, 4))).toThrow('The source failed.');
 
     const state = game.snapshot();
-    expect(game.currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(game, placeFrom(2, 4))).toBe('playing');
     expect([chipsAt(game, 0), chipsAt(game, 2), chipsAt(game, 4)]).toEqual([['red'], ['red'], []]);
     expect(trayOf(state)).toEqual([[], [], ['red']]);
     expect(state.lastPlacedAt()).toEqual(square(2, 0));

@@ -82,7 +82,6 @@ export const storedValueReaders: readonly StoredReaderEntry[] = [
     ['occupant'],
     'The rules, the level builder and the state mappers of Fit and Lines read the content of a piece.',
   ),
-  ...other('GameEngine', ['currentPhase'], 'Only tests read the phase of the root today.'),
   ...other(
     'LevelDefinition',
     ['levelId'],
@@ -99,21 +98,6 @@ export const storedValueReaders: readonly StoredReaderEntry[] = [
     'GameProgress reads the score of a record to decide whether the record keeps it.',
   ),
   ...other('FitLevel', ['trayPieces'], 'FitFactory reads the tray of a level to start a game.'),
-  ...other(
-    'PlaceFitPiece',
-    ['pieceToPlace'],
-    'The move names its piece. No code of src/ calls this method today.',
-  ),
-  ...other(
-    'RemoveFitPiece',
-    ['pieceToRemove'],
-    'The move names its piece. No code of src/ calls this method today.',
-  ),
-  ...other(
-    'RotateFitPiece',
-    ['pieceToRotate'],
-    'The move names its piece. No code of src/ calls this method today.',
-  ),
   ...other('LinesSettings', ['boardSize'], factoryReason),
   ...other('MergeSettings', ['boardSize', 'targetTile', 'chanceOfFour'], factoryReason),
   ...other(
