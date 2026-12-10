@@ -16,7 +16,7 @@ const INCREMENT = 0x6d2b79f5;
 // `advanced()` gives the next state, and `draw()` gives the draw of a state.
 // It uses pure 32-bit integer arithmetic, so the same state always gives the same draw.
 // Source: AI (Claude Code) wrote the Mulberry32 arithmetic. The record names no outside source
-// (AI_USAGE.md, rows of 2026-11-04, #72, and of 2026-11-16, #243).
+// (docs/ai-usage-log.md, rows of 2026-11-04, #72, and of 2026-11-16, #243).
 export class GeneratorState {
   private constructor(private readonly value: number) {
     Object.freeze(this);

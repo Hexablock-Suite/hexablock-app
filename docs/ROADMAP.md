@@ -51,7 +51,7 @@ The professor answered Q1 in `REQUIREMENTS.md`: the final project is defended on
 These hold in every sprint, and each sprint's exit check includes them:
 
 - `pnpm verify` passes on `main` in both repositories.
-- **APP-NFR-22, API-NFR-14 — AI usage.** _Check:_ no gate (rule R-ai-usage-log); each pull request adds its entry.
+- **APP-NFR-22, API-NFR-14 — AI usage.** _Check:_ in the app, `test/docs/ai-usage-order.test.ts` fails on a row of `docs/ai-usage-log.md` or an entry of `AI_USAGE.md` out of date order; the rest has no gate (rule R-ai-usage-log): each pull request adds its row.
 - **APP-NFR-24 — Integrity.** _Check:_ no gate; the reviewer of each pull request checks the citations.
 - The gates that were green before sprint 0 stay green:
 

@@ -24,7 +24,7 @@ import { startsOf, WAVE_GAP_MS } from './move-timing';
 // computes no score. With reduced motion on, it draws nothing: the score shows at once.
 // Source: AI (Claude Code) wrote the flight of the pieces, the choice of the spaces that scored and
 // the «+N», after the Effects of the team prototype (`burst()`, `FX_COLORS`). The record names no
-// other outside source (AI_USAGE.md, row of 2026-12-06, #294).
+// other outside source (docs/ai-usage-log.md, row of 2026-12-06, #294).
 
 // The pieces of one cleared space (`burst(host, x, y, color, 7)` of the prototype).
 const BITS_PER_SPACE = 7;
