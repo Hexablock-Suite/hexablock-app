@@ -1,6 +1,7 @@
 import type { Outcome } from '../../../../src/domain/engine/events/outcome';
 import type { HexAxis, HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
 import { GameId } from '../../../../src/domain/shared/game-id';
+import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
 import { MergeFactory } from '../../../../src/domain/variants/hexa-merge/merge-factory';
 import type { Result } from '../../../../src/application/result';
 import type { CompositionRoot } from '../../../../src/infrastructure/composition-root';
@@ -56,6 +57,23 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
     const { games, applyMove } = gameUseCases(mergeFactory(), this.eventPublisher());
     games.replace(mergeGame(initial, new MergeScoring<HexCoord, HexAxis>()).engine);
     this.moves = applyMove;
+    return this;
+  }
+
+  givenAnUndoableBoard(initial: HexMergeState): this {
+    const factory = mergeFactory();
+    const { games, applyMove, undoMove } = gameUseCases(factory, this.eventPublisher());
+    const game = new GameEngine(
+      MATCH_ID,
+      GameId.of('hexa-merge'),
+      factory.createRules(),
+      new MergeScoring<HexCoord, HexAxis>(),
+      factory.createHistory(),
+    );
+    game.start(initial);
+    games.replace(game);
+    this.moves = applyMove;
+    this.undo = () => undoMove.execute({});
     return this;
   }
 
