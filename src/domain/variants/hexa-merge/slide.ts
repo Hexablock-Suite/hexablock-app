@@ -3,7 +3,7 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 
 // The way a slide goes along the line that `Board.line()` gives: toward its last
 // coordinate (`forward`) or toward its first coordinate (`backward`).
-// It is a value object with a closed set of two instances (classes.md decision 45, issue #207).
+// It is a class with a closed set of two instances (classes.md decision 45, issue #207).
 // Each sense has one shared instance, which is frozen. `equals()` compares two senses
 // by name, so it holds without the one instance. No code compares a text to know a sense.
 // A sense orders a line from its leading edge with `fromLeadingEdge()`.
@@ -44,9 +44,9 @@ export class SlideSense {
 }
 
 // The move of Hexa Merge (§1.4): slide every tile along one direction of the topology.
-// It is a value object (classes.md decision 43): it never changes, its fields are private,
+// It is an immutable class (classes.md decision 43): it never changes, its fields are private,
 // and two slides are equal when they hold the same axis and the same sense.
-// The axis and the sense are value objects, so a slide compares them with their `equals()`.
+// The axis and the sense are classes, so a slide compares them with their `equals()`.
 // The topology gives no map from a direction name to a line,
 // so a slide names an axis and a sense. A hexagon has 3 axes, so it has 6 slides.
 // A slide does not know the topology, so it cannot check its own axis.

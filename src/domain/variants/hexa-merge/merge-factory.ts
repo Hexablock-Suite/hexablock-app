@@ -35,10 +35,10 @@ const MERGE_UNDO_LIMIT = 1;
 
 // The settings of one Hexa Merge game: the board region, the target tile and the chance
 // that a new tile is a 4. The settings hold no seed: each match gets its own (issue #417).
-// It is a value object (classes.md decision 48, issue #210), in the form of `FitLevel`:
+// It is an immutable class (classes.md decision 48, issue #210), in the form of `FitLevel`:
 // it never changes, its fields are private, and two settings are equal when their parts are equal.
 // An object literal is no longer the settings of a game.
-// Each part is a value object that checks itself, so settings with a wrong chance cannot exist. `fourChance` defaults to `DEFAULT_FOUR_CHANCE`.
+// Each part is a class that checks itself, so settings with a wrong chance cannot exist. `fourChance` defaults to `DEFAULT_FOUR_CHANCE`.
 export class MergeSettings {
   private constructor(
     private readonly size: RegionSize,

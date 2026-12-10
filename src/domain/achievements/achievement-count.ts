@@ -4,7 +4,7 @@ import type { ValueReceiver } from '../shared/value-receiver';
 // placement, the value of one tile or a count of goals. The engine names no variant, so the
 // count says nothing of what it counts. The composition root and the listener of the edge
 // give it its meaning.
-// It is a value object: it never changes, and two counts are equal when their values are equal.
+// It is an immutable class that checks its own value: it never changes, and two counts are equal when their values are equal.
 // A count is a safe integer of 0 or more. Any other number throws a RangeError.
 // A negative zero is stored as 0. The object is frozen, so no caller writes the value.
 // The value is private. `deliverTo()` gives the number to an adapter of the edge,

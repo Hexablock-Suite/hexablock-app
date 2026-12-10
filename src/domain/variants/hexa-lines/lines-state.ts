@@ -147,7 +147,7 @@ export class LinesSnapshot<TCoord> extends BoardSnapshot<Color, TCoord> {
 // `placedSpaces` holds the spaces that the last placement covered (#293).
 // The photo gives the `LinesCleared` event of the placement from it (issue #361).
 // The scoring of issue 97 reads the three fields, because the policy keeps no game data.
-// The three counts are value objects (issue #232): a `Streak`, a `LineCount` and a `CellCount`.
+// The three counts are classes (issue #232): a `Streak`, a `LineCount` and a `CellCount`.
 // Each one checks its own value, and the score is a `Score`, which checks its own value too.
 // The constructor checks the tray: it holds at most `TRAY_SIZE` pieces.
 export class LinesState<TCoord> implements BoardState<Color, TCoord> {
@@ -377,7 +377,7 @@ export function fullLines<TCoord>(board: ReadonlyBoard<Color, TCoord>): TCoord[]
 // The name of one line: the topology keys of its cells, without the axis (issue #140).
 // A line of two or more cells lies on one axis, so the axis adds nothing to its name.
 // `CoordKey.sameKeys()` compares two names in any order, so the walk direction does not count.
-// A key is a value object, so no text of a key names the line (issue #246).
+// A key compares by value with `equals()`, so no text of a key names the line (issue #246).
 function lineKeys<TCoord>(
   board: ReadonlyBoard<Color, TCoord>,
   line: readonly TCoord[],

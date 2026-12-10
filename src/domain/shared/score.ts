@@ -1,7 +1,7 @@
 import type { ValueReceiver } from './value-receiver';
 
 // The score of a game, and the points of one turn (classes.md decision 41, issue #203).
-// It is a value object: it never changes, and two scores are equal when their values are equal.
+// It is an immutable class that checks its own value: it never changes, and two scores are equal when their values are equal.
 // A score is a safe integer of 0 or more. It is the rule of the backend `Score`,
 // so the app never keeps a score that the backend refuses.
 // Any other number throws a RangeError. A negative zero is stored as 0.

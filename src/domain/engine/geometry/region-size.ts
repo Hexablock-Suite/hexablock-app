@@ -2,7 +2,7 @@ import { Distance } from './distance';
 import { Radius } from './radius';
 
 // The size of a region that a topology builds: a whole number of one or more.
-// It is a value object: it never changes.
+// It is an immutable class: it never changes.
 // A number above `Number.MAX_SAFE_INTEGER` is an error.
 // The number stays private (classes.md decision 44, issue #206).
 // A topology builds a region through the operations of the size.

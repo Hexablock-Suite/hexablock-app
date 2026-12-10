@@ -1,7 +1,7 @@
 import { Distance } from './distance';
 
 // The distance of a ring from its center: a whole number of zero or more.
-// Radius 0 gives the center. It is a value object: it never changes.
+// Radius 0 gives the center. It is an immutable class: it never changes.
 // A number above `Number.MAX_SAFE_INTEGER` is an error. A negative zero is stored as 0.
 // The number stays private (classes.md decision 44, issue #206).
 // A topology builds a ring through the operations of the radius.

@@ -15,7 +15,7 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 type Cube = readonly [number, number, number];
 
 // A triangle at (col, row) points up when col + row is even, and down when it is odd.
-// It is a value object (classes.md decisions 16 and 44, issue #206): it never changes,
+// It is an immutable class (classes.md decisions 16 and 44, issue #206): it never changes,
 // and two coordinates are equal when their values are equal.
 // The values are private. The coordinate does every calculation on its own values.
 // `TriangleTopology` does what belongs to the grid: the neighbors, the lines, the rings and the regions.
@@ -93,7 +93,7 @@ export class TriangleCoord {
     return TriangleCoord.fromCube([1 - y, 1 - z, 1 - x]);
   }
 
-  // The key of the coordinate: `col,row`, as a `CoordKey` value object (issues #237 and #246).
+  // The key of the coordinate: `col,row`, as a `CoordKey` (issues #237 and #246).
   // `TriangleTopology.key()` gives it to the engine, so the topology reads no text.
   key(): CoordKey {
     return CoordKey.of(`${this.col},${this.row}`);
@@ -145,7 +145,7 @@ function follow(c: TriangleCoord, step: OrientedStep): TriangleCoord {
 
 // An axis of the triangle grid. Three axes exist. The `row` axis is a straight strip,
 // and the two diagonal axes zigzag.
-// It is a value object with a closed set of instances (classes.md decision 45, issue #207).
+// It is a class with a closed set of instances (classes.md decision 45, issue #207).
 // Each axis has one shared instance, which is frozen. `equals()` compares the name,
 // so it holds without the one instance.
 // An axis holds its step forward and its step backward. Each step depends on the orientation
@@ -296,7 +296,7 @@ export class TriangleTopology implements GridTopology<TriangleCoord, TriangleAxi
 
   // The cells at graph distance `radius`, found breadth first.
   *ring(center: TriangleCoord, radius: Radius): Iterable<TriangleCoord> {
-    // A key is a value object, so the map finds a cell by an equal key (issue #246).
+    // A key compares by value, not by reference, so the map finds a cell by an equal key (issue #246).
     const seen = new CoordKeyMap<TriangleCoord>();
     seen.set(this.key(center), center);
     // One step of the radius: the new cells that touch the frontier.

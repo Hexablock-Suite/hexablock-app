@@ -8,7 +8,7 @@ import { Turns } from './turns';
 import type { ValueReceiver } from '../../shared/value-receiver';
 
 // A coordinate holds a column and a row.
-// It is a value object (classes.md decisions 16 and 44, issue #206): it never changes,
+// It is an immutable class (classes.md decisions 16 and 44, issue #206): it never changes,
 // and two coordinates are equal when their values are equal.
 // The values are private. The coordinate does every calculation on its own values.
 // `SquareTopology` does what belongs to the grid: the neighbors, the lines, the rings and the regions.
@@ -56,7 +56,7 @@ export class SquareCoord {
     return SquareCoord.of(-this.row, this.col);
   }
 
-  // The key of the coordinate: `col,row`, as a `CoordKey` value object (issues #237 and #246).
+  // The key of the coordinate: `col,row`, as a `CoordKey` (issues #237 and #246).
   // `SquareTopology.key()` gives it to the engine, so the topology reads no text.
   key(): CoordKey {
     return CoordKey.of(`${this.col},${this.row}`);
@@ -76,7 +76,7 @@ export function square(col: number, row: number): SquareCoord {
 }
 
 // An axis of the square grid. Two axes exist.
-// It is a value object with a closed set of instances (classes.md decision 45, issue #207).
+// It is a class with a closed set of instances (classes.md decision 45, issue #207).
 // Each axis has one shared instance, which is frozen. `equals()` compares the name,
 // so it holds without the one instance.
 // An axis holds its step forward. It steps along itself from a cell

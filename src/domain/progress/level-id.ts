@@ -2,7 +2,7 @@ import type { ValueReceiver } from '../shared/value-receiver';
 
 // The id of one level of a game, such as `fit-01` (classes.md decision 42, issue #204).
 // The level file gives it. A game with no levels has no level id.
-// It is a value object: it never changes, and two ids are equal when their texts are equal.
+// It is an immutable class that checks its own text: it never changes, and two ids are equal when their texts are equal.
 // The id keeps its text as it arrives, as the backend `LevelId` does (hexablock-api#88).
 // An empty id, or an id of only spaces, throws a RangeError.
 // The object is frozen, so no caller writes the value.

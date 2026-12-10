@@ -4,7 +4,7 @@ import type { IStarThreshold } from '../../progress/star-count';
 
 // The moves and the elapsed time of one won Fit level.
 // `FitState` counts the moves: every accepted place, rotate and remove (issue #60).
-// It is a value object (classes.md decision 42): it never changes, and two plays are equal
+// It is an immutable class (classes.md decision 42): it never changes, and two plays are equal
 // when their moves and their times are equal. `Moves` and `ElapsedTime` check their own values,
 // so a play holds no count and no time that a game cannot give (gaps G110.1 and G110.2).
 // Both fields are private (issue #240). A threshold gives its limits to `isWithin()`.
@@ -34,7 +34,7 @@ export class FitPlay {
 
 // The two thresholds of one Fit star (statement §1.2, D20): a move count and a time.
 // The level file holds them, and `FitLevelBuilder` takes them as values (classes.md decision 36).
-// It is a value object (classes.md decision 42): it never changes, and two thresholds are
+// It is an immutable class (classes.md decision 42): it never changes, and two thresholds are
 // equal when their limits are equal. The limits stay private: `isMetBy()` compares a play.
 // `starsOf()` counts the stars of a play with these thresholds (issue #424).
 export class FitStarThreshold implements IStarThreshold<FitPlay> {

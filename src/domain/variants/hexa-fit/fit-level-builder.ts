@@ -117,7 +117,7 @@ export class FitLevelBuilder<TCoord> implements ILevelBuilder<FitLevel<TCoord>> 
   }
 }
 
-// True when the list holds two equal keys. A key is a value object, so a `Set` cannot tell.
+// True when the list holds two equal keys. A key compares by value, and a `Set` compares by reference, so a `Set` cannot tell.
 function repeatsAKey(keys: readonly CoordKey[]): boolean {
   const seen = new CoordKeyMap<CoordKey>();
   return keys.some((key) => {

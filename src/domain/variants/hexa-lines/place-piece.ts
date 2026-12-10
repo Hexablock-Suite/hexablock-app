@@ -9,7 +9,7 @@ export interface PlacePieceReceiver<TCoord> {
 }
 
 // The Hexa Lines move: put the tray piece at `position` on the board.
-// It is a value object (classes.md decision 43): it never changes, its fields are private,
+// It is an immutable class (classes.md decision 43): it never changes, its fields are private,
 // and two moves are equal when they hold the same tray position and the same offset.
 // `at` is the offset that the topology adds to each cell of the piece shape
 // (`Piece.translated()`). A piece shape holds its cells around the origin of the topology.

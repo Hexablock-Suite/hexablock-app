@@ -1,6 +1,6 @@
 // The count of moves that a history keeps for undo: a whole number of one or more
 // (classes.md decision 3, issue #243). Merge keeps one move: `UndoLimit.of(1)`.
-// It is a value object: it never changes, and two limits are equal when their counts are equal.
+// It is an immutable class that checks its own value: it never changes, and two limits are equal when their counts are equal.
 // `of()` is the only place that checks the count. The count stays private.
 // A history keeps its newest commands with `newestOf()`.
 export class UndoLimit {

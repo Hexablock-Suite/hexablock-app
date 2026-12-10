@@ -1,7 +1,7 @@
 import type { ValueReceiver } from '../../shared/value-receiver';
 
 // The result of a turn for the game as a whole (classes.md decision 45, issue #207).
-// It is a value object with a closed set of three instances: `playing`, `victory` and `gameOver`.
+// It is a class with a closed set of three instances: `playing`, `victory` and `gameOver`.
 // Each value has one shared instance, which is frozen. `equals()` compares two outcomes
 // by name, so it holds without the one instance. No code compares a text to know an outcome.
 // A JSON body keeps the text. `of()` turns a text into its outcome and refuses an unknown text.

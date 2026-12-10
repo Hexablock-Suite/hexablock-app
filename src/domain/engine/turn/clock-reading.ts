@@ -6,7 +6,7 @@ import type { ValueReceiver } from '../../shared/value-receiver';
 // so one reading alone means nothing. Only the time between two readings counts.
 // The name comes from the language of the game. The backend has its own time type,
 // so the two repositories share no time type.
-// It is a value object: it never changes, and two readings are equal when their values are equal.
+// It is an immutable class that checks its own value: it never changes, and two readings are equal when their values are equal.
 // A reading is a finite number. It can be negative, and it can hold a fraction of a millisecond.
 // Any other number throws a RangeError. The object is frozen, so no caller writes the value.
 // The value is private. `deliverTo()` gives the number to a receiver of layer 4,
