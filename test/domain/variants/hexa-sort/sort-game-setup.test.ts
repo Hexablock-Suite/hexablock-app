@@ -67,7 +67,7 @@ function eachMatchFactory(): SortFactory<SquareCoord> {
   );
 }
 
-describe('SortFactory', () => {
+describe('a new Hexa Sort game', () => {
   // Issue #417: the default Sort game draws a new seed in each match.
   it('should_draw_other_stacks_when_two_matches_of_the_default_level_start_with_other_draws', () => {
     const factory = eachMatchFactory();
