@@ -274,7 +274,6 @@ layer_1: "Layer 1: Entities" {
     "-draw?": "RandomDraw"
     "+constructor(matchId: MatchId, gameId: GameId, rules: IGameRules<TMove, TState>, scoring: IScoringPolicy<TState>, history?: IUndoable<TMove, SnapshotOf<TState>>, timer?: ITimed, levelId?: LevelId, draw?: RandomDraw)": ""
     "+equals(other: GameEngine<TCell, TCoord, TMove, TState>)": "boolean"
-    "+currentPhase()": "GamePhase"
     "+start(initial: TState)": "void"
     "+undo()": "void"
     "+redo()": "void"

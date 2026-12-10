@@ -2,7 +2,6 @@
 import { GameEnded } from '../../src/domain/engine/events/game-events';
 import { MatchId } from '../../src/domain/engine/match-id';
 import { Outcome } from '../../src/domain/engine/events/outcome';
-import { VictoryPhase } from '../../src/domain/engine/turn/game-phase';
 import { hex } from '../../src/domain/engine/geometry/hex-topology';
 import { Piece } from '../../src/domain/engine/board/piece';
 import { CellNode } from '../../src/domain/engine/geometry/shape-node';
@@ -198,7 +197,7 @@ describe('StartGame and ApplyMove', () => {
         elapsedMs: ElapsedTime.ofMs(0),
         moves: Moves.of(1),
       })
-      .thenTheGameIsInThePhase(VictoryPhase.instance)
+      .thenTheGameIsInThePhase('victory')
       .thenTheAnswerHoldsOnePublishFailurePerEvent('The event bus is down.', 2);
   });
 

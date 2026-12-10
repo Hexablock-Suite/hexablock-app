@@ -1432,7 +1432,7 @@
           x="40"
           y="1624"
           width="346"
-          height="304"
+          height="288"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1467,33 +1467,30 @@
           at: TCoord)
         </text>
         <text x="56" y="1776" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + pieceToPlace(): PieceId
-        </text>
-        <text x="56" y="1792" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + placement(topology: { fullTurn(): Turns }):
         </text>
-        <text x="67" y="1808" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="67" y="1792" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Placement&lt;TCoord&gt;
         </text>
-        <text x="56" y="1824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1808" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isValidOn(state: FitState&lt;TCoord&gt;, photo:
         </text>
-        <text x="67" y="1840" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="67" y="1824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           FitSnapshot&lt;TCoord&gt;): boolean
         </text>
-        <text x="56" y="1856" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1840" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + applyTo(state: FitState&lt;TCoord&gt;): void
         </text>
-        <text x="56" y="1872" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1856" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: FitMove&lt;TCoord&gt;, topology:
         </text>
-        <text x="67" y="1888" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="67" y="1872" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           { key(c: TCoord): CoordKey }): boolean
         </text>
-        <text x="56" y="1904" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="1888" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="67" y="1920" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="67" y="1904" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           FitMoveReceiver&lt;TCoord&gt;): void
         </text>
 
@@ -1502,7 +1499,7 @@
           x="400"
           y="1624"
           width="258"
-          height="224"
+          height="208"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1543,15 +1540,6 @@
           x="416"
           y="1728"
           fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          + pieceToRemove(): PieceId
-        </text>
-        <text
-          x="416"
-          y="1744"
-          fill="#17212a"
           font-size="8.4"
           font-family="'IBM Plex Mono', monospace"
         >
@@ -1559,7 +1547,7 @@
         </text>
         <text
           x="427"
-          y="1760"
+          y="1744"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1568,7 +1556,7 @@
         </text>
         <text
           x="416"
-          y="1776"
+          y="1760"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1577,7 +1565,7 @@
         </text>
         <text
           x="427"
-          y="1792"
+          y="1776"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1586,7 +1574,7 @@
         </text>
         <text
           x="416"
-          y="1808"
+          y="1792"
           fill="#17212a"
           font-size="8.6"
           font-family="'IBM Plex Mono', monospace"
@@ -1595,7 +1583,7 @@
         </text>
         <text
           x="416"
-          y="1824"
+          y="1808"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1604,7 +1592,7 @@
         </text>
         <text
           x="427"
-          y="1840"
+          y="1824"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1617,7 +1605,7 @@
           x="662"
           y="1624"
           width="338"
-          height="256"
+          height="240"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1684,20 +1672,11 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          + pieceToRotate(): PieceId
-        </text>
-        <text
-          x="678"
-          y="1760"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
           + turn&lt;TCoord&gt;(placement: Placement&lt;TCoord&gt;, topology:
         </text>
         <text
           x="689"
-          y="1776"
+          y="1760"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1706,7 +1685,7 @@
         </text>
         <text
           x="678"
-          y="1792"
+          y="1776"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1715,7 +1694,7 @@
         </text>
         <text
           x="689"
-          y="1808"
+          y="1792"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1724,7 +1703,7 @@
         </text>
         <text
           x="678"
-          y="1824"
+          y="1808"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1733,7 +1712,7 @@
         </text>
         <text
           x="678"
-          y="1840"
+          y="1824"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1742,7 +1721,7 @@
         </text>
         <text
           x="678"
-          y="1856"
+          y="1840"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1751,7 +1730,7 @@
         </text>
         <text
           x="689"
-          y="1872"
+          y="1856"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"

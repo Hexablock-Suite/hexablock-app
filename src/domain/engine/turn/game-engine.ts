@@ -29,8 +29,8 @@ export interface PlayReceiver<TMove> {
 // Nine public methods change a game:
 // - `start()` runs in any phase, with a first state of the same match.
 //   It puts the game in the playing phase and clears the history.
-// - `tryPlay()` runs on a started game, only while `currentPhase().canPlay()` is true.
-// - `undo()` and `redo()` run only while `canPlay()` is true. The history must have
+// - `tryPlay()` runs on a started game, only in the playing phase.
+// - `undo()` and `redo()` run only in the playing phase. The history must have
 //   a move to take back or to play again.
 // - `pause()` runs on a started game. It pauses a playing game, and an ended game keeps its phase.
 // - `resume()` runs at any time. It puts a paused game back in the playing phase.
@@ -87,15 +87,6 @@ export class GameEngine<
   // The boards, the scores and the phases do not count.
   equals(other: GameEngine<TCell, TCoord, TMove, TState>): boolean {
     return this.matchId.equals(other.matchId);
-  }
-
-  // Tells which phase the game is in.
-  // No code of `src/` calls it. The tests ask the phase of the root.
-  // classes.md decision 26 records this exception.
-  // It is the one public query of the phase, and the phase stays private.
-  // The written invariant of a game uses it.
-  currentPhase(): GamePhase {
-    return this.current;
   }
 
   // Starts a game from a copy of `initial`, so the caller keeps no reference to the board.

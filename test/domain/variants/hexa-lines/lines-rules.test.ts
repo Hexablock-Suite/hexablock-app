@@ -1,7 +1,6 @@
 /** @jest-environment node */
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Score } from '../../../../src/domain/shared/score';
-import { GameOverPhase, PlayingPhase } from '../../../../src/domain/engine/turn/game-phase';
 import type { GridTopology } from '../../../../src/domain/engine/geometry/grid-topology';
 import { GameEnded } from '../../../../src/domain/engine/events/game-events';
 import { seededDraw } from '../../../support/engine/step-random';
@@ -19,7 +18,7 @@ import { PlacePiece } from '../../../../src/domain/variants/hexa-lines/place-pie
 import { PiecePlaced } from '../../../../src/domain/variants/hexa-lines/piece-placed';
 import { Streak } from '../../../../src/domain/variants/hexa-lines/streak';
 import { TrayPosition } from '../../../../src/domain/variants/hexa-lines/tray-position';
-import { phaseNameOf } from '../../../support/engine/phase-name';
+import { phaseShownBy } from '../../../support/engine/phase-name';
 import {
   square,
   squareTopology,
@@ -107,7 +106,7 @@ describe('Hexa Lines rules', () => {
 
       const state = engine.snapshot();
       expect(outcome).toBe(Outcome.playing);
-      expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+      expect(phaseShownBy(engine, move)).toBe('playing');
       expect(filledKeys(state)).toEqual(keys([square(1, 1)]));
       expect(state.trayPieces()).toEqual([domino, one]);
     }
@@ -219,7 +218,9 @@ describe('Hexa Lines rules', () => {
     const outcome = playMove(engine, new PlacePiece(TrayPosition.of(0), square(1, 1)));
 
     expect(outcome).toBe(Outcome.gameOver);
-    expect(engine.currentPhase()).toBe(GameOverPhase.instance);
+    expect(phaseShownBy(engine, new PlacePiece(TrayPosition.of(0), square(0, 0)))).toBe(
+      'game-over',
+    );
     expect(engine.takeEvents()).toEqual([expect.any(PiecePlaced), expect.any(GameEnded)]);
   });
 
@@ -262,7 +263,7 @@ describe('Hexa Lines rules edge cases', () => {
     return {
       valid: accepts(new LinesRules<SquareCoord>(), initial, move),
       outcome,
-      phase: phaseNameOf(engine.currentPhase()),
+      phase: phaseShownBy(engine, move),
       filled: filledKeys(state),
       tray: state.trayPieces(),
       events: engine.takeEvents(),
@@ -307,7 +308,9 @@ describe('Hexa Lines rules edge cases', () => {
 
     const state = engine.snapshot();
     expect(outcome).toBe(Outcome.gameOver);
-    expect(engine.currentPhase()).toBe(GameOverPhase.instance);
+    expect(phaseShownBy(engine, new PlacePiece(TrayPosition.of(0), square(0, 0)))).toBe(
+      'game-over',
+    );
     expect(state.trayPieces()).toEqual([]);
     expect(filledKeys(state)).toEqual(keys([square(1, 1)]));
     expect(engine.takeEvents()).toEqual([expect.any(PiecePlaced), expect.any(GameEnded)]);
@@ -354,7 +357,9 @@ describe('Hexa Lines rules edge cases', () => {
       );
 
       const state = engine.snapshot();
-      expect(engine.currentPhase()).toBe(PlayingPhase.instance);
+      expect(phaseShownBy(engine, new PlacePiece(TrayPosition.of(0), square(0, 0)))).toBe(
+        'playing',
+      );
       expect(filledKeys(state)).toEqual([]);
       expect(state.trayPieces()).toEqual(tray);
       expect(state.currentStreak()).toEqual(Streak.of(0));

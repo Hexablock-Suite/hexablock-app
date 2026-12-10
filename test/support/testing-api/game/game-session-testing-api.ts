@@ -5,7 +5,6 @@ import type { BoardSnapshot } from '../../../../src/domain/engine/board/board-st
 import { GameFactory } from '../../../../src/domain/engine/factory/game-factory';
 import type { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
-import { PlayingPhase } from '../../../../src/domain/engine/turn/game-phase';
 import { GameId } from '../../../../src/domain/shared/game-id';
 import { Score } from '../../../../src/domain/shared/score';
 import {
@@ -37,9 +36,10 @@ import {
 import type { GameEndedData } from '../../engine/game-ended';
 import { seededDraw } from '../../engine/step-random';
 import { CountingMatchIds, MATCH_ID } from '../../engine/match-id';
-import { phaseNameOf } from '../../engine/phase-name';
+import { phaseShownBy } from '../../engine/phase-name';
 import type { SquareCoord } from '../../engine/square-topology';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { GameMoveMother } from '../../mothers/game-move-mother';
 import { fitFactory } from '../../variants/hexa-fit/fit-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { mergeFactory } from '../../variants/hexa-merge/merge-game';
@@ -133,7 +133,7 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
   // The publisher notes the phase of the running game, and the match id is fixed.
   givenAFitGameWhosePublisherReadsThePhase(): this {
     const handle = gameHandle(fitFactory(), this.phases, fixedMatchIds);
-    this.phases.watch(handle.repository);
+    this.phases.watch(handle.repository, handle.firstMove());
     return this.over(handle);
   }
 
@@ -175,7 +175,7 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     this.play = (move) => applyMove.execute({ move: move as FakeMove });
     this.savedByTheFakeEngine = () => [
       engine.snapshot().boardCopy().occupiedCells(),
-      [engine.snapshot().scoreSoFar(), phaseNameOf(engine.currentPhase())],
+      [engine.snapshot().scoreSoFar(), phaseShownBy(engine, GameMoveMother.fake())],
     ];
     return this;
   }
@@ -289,7 +289,7 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
       this.noted!.photo.scoreSoFar(),
       this.noted!.tray,
     ]);
-    expect(this.game!.engine().currentPhase()).toBe(PlayingPhase.instance);
+    expect(phaseShownBy(this.game!.engine(), this.game!.firstMove())).toBe('playing');
     return this;
   }
 
@@ -310,8 +310,9 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this;
   }
 
-  thenTheGameIsInThePhase(phase: unknown): this {
-    expect(this.game!.engine().currentPhase()).toBe(phase);
+  // The running game shows its phase through its answer to its first move.
+  thenTheGameIsInThePhase(phase: string): this {
+    expect(phaseShownBy(this.game!.engine(), this.game!.firstMove())).toBe(phase);
     return this;
   }
 
