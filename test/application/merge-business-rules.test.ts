@@ -357,7 +357,7 @@ describe('MER-13 the app offers to continue when a slide reaches the target', ()
     api.thenTheTilesAre([[2, 0, 2048]]).thenTheOffersToContinueAre([true, false, true]);
   });
 
-  it('should_clear_the_target_reached_flag_when_the_target_making_slide_is_undone', async () => {
+  it('should_clear_the_target_flag_when_the_slide_that_made_the_target_is_undone', async () => {
     const api = new MergeMovesTestingApi().givenAnUndoableBoard(
       boardOf(
         [
@@ -369,6 +369,7 @@ describe('MER-13 the app offers to continue when a slide reaches the target', ()
     );
 
     await api.whenAMoveIsPlayed(forward(HexAxis.q));
+    api.thenTheTilesAndTheTargetFlagAre([[2, 0, 2048]], true);
     await api.whenTheSlideIsUndone();
 
     api.thenTheTilesAndTheTargetFlagAre(
