@@ -18,7 +18,7 @@ const HEX_CORNERS = [-90, -30, 30, 90, 150, 210].map((degrees) => {
 // A step south-east, `r + 1`, moves half a size to the right and √3/2 of a size down.
 // So the circles of two neighbors touch, and two neighbor hexagons share one side.
 // Source: AI (Claude Code) wrote this layout arithmetic. The record names no outside source
-// (AI_USAGE.md, rows of 2026-11-16, #165, and of 2026-11-17, #296).
+// (docs/ai-usage-log.md, rows of 2026-11-16, #165, and of 2026-11-17, #296).
 export class HexLayout implements BoardLayout<HexCoord> {
   // `size` is the diameter of the circle inside a cell, in density-independent pixels.
   constructor(private readonly size: number) {}
