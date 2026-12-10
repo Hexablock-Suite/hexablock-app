@@ -1,0 +1,63 @@
+# Fingerprints of gitleaks findings that are not secrets (issue #771).
+# Each fingerprint is commit:file:rule:line, as the field Fingerprint of
+# `gitleaks git --report-format json` gives it. The comment above each line
+# gives the reason. Add a fingerprint for a false positive, or for a real
+# secret that reached main after its rotation (see README.md, Running Tests).
+# On a real secret, rotate the secret first, then remove it.
+
+# API_REF is the full commit SHA of a hexablock-api revision, not a key.
+6586f40574cde99ab50771c2a1c944ad6ebae158:.github/workflows/ci.yml:generic-api-key:49
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+a62d997209c1620d8abddd75394713af3c276fcc:test/adapters/account-presenter.test.ts:generic-api-key:11
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+079a3a25ac40b46a59b0a0d0a71aeb56d190d436:test/adapters/api-leaderboard-gateway.test.ts:generic-api-key:24
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+10f78d6714db5ca44cf029fcec7797cadbf41ecf:test/adapters/api-progress-gateway.test.ts:generic-api-key:29
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+01b09af99560bf26547fe3ab5c0f3017558cb57a:test/adapters/local-progress-repository.test.ts:generic-api-key:47
+
+# Invented test session 'token-of-grace': the rule reads its invented user id as a key.
+01b09af99560bf26547fe3ab5c0f3017558cb57a:test/adapters/local-progress-repository.test.ts:generic-api-key:48
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+a62d997209c1620d8abddd75394713af3c276fcc:test/adapters/session-manager.test.ts:generic-api-key:8
+
+# Invented test session 'token-of-grace': the rule reads its invented user id as a key.
+a62d997209c1620d8abddd75394713af3c276fcc:test/adapters/session-manager.test.ts:generic-api-key:9
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+a8b3690b3cdc4811d8bda1a6f8e7599f4270aa45:test/application/account.test.ts:generic-api-key:17
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+0ab2d5a510a1f9fab019f28f5ee4a6e96ac805dc:test/application/backend-gateways.test.ts:generic-api-key:51
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+e6c72c650baffd05b95117b02d9a78efe252ff5f:test/application/finish-game.test.ts:generic-api-key:46
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+e400d58021cb2aea525abe7bfcd16c823c5dfb8e:test/application/leaderboard.test.ts:generic-api-key:27
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+5ddbf30af42008cd20f082978ed90f9e0a02e21d:test/application/progress-owner.test.ts:generic-api-key:27
+
+# Invented test session 'token-of-grace': the rule reads its invented user id as a key.
+5ddbf30af42008cd20f082978ed90f9e0a02e21d:test/application/progress-owner.test.ts:generic-api-key:28
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+24838f06d9d4d46fed865b747a38e50ad213e20d:test/application/session-aspect.test.ts:generic-api-key:12
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+b3de0511ea54f7a335744006275b11c0368c27b9:test/application/sign-in-sync.test.ts:generic-api-key:34
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+d04bfae56f6c4103216b82d9f0ce44a775320d69:test/application/sync-progress-owner.test.ts:generic-api-key:31
+
+# Invented test session 'token-of-grace': the rule reads its invented user id as a key.
+d04bfae56f6c4103216b82d9f0ce44a775320d69:test/application/sync-progress-owner.test.ts:generic-api-key:32
+
+# Invented test session 'token-of-ada': the rule reads its invented user id as a key.
+d353809df0a516b38120a854a9e2220262f5488a:test/application/sync-progress.test.ts:generic-api-key:26
