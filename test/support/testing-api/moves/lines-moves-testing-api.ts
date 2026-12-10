@@ -85,6 +85,16 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
     expect(linesClearedDataOf<TCoord>(this.events()[index]).lines).toEqual(lines);
     return this;
   }
+
+  // The event at `index` is a `LinesCleared` event whose cells are exactly `cells`, in any
+  // order, and each one once: the keys are sorted without dropping a repeated one, so a cell
+  // that the event carries twice shows in the comparison (LIN-10).
+  thenAnEventClearsExactlyTheCells(index: number, cells: readonly TCoord[]): this {
+    const keys = (list: readonly TCoord[]) =>
+      list.map((c) => delivered(this.topology().key(c))).sort();
+    expect(keys(linesClearedDataOf<TCoord>(this.events()[index]).cells)).toEqual(keys(cells));
+    return this;
+  }
 }
 
 // What a placement on the hexagon shows: the lines and the cells of each `LinesCleared` event,
