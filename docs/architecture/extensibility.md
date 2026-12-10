@@ -7,7 +7,7 @@ Statement §4.3 asks for a «Diagrama que muestre el motor genérico en el centr
 ## How to read it
 
 - The colored zone is the Clean layer, with the colors of [layers.md](layers.md). The outer layer is at the top and the inner layer is at the bottom, so every dependency points down.
-- The teal class is the generic engine. It knows no variant and no geometry (APP-NFR-03).
+- The red class is the generic engine. It knows no variant and no geometry (APP-NFR-03).
 - A dashed frame groups one extension axis or one pattern. Its label names the source and, when the frame holds one, the pattern.
 - The title of a frame or a footnote of the view names each pattern. No box carries a role label of a pattern: the interface of a pattern carries only `«interface»`, and a concrete piece of a pattern carries no role label (decision 23).
 - A solid box is a class. A dashed box is a declared extension with no class yet. Its name is a placeholder.

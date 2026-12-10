@@ -122,12 +122,12 @@ Each other use case follows the path of one flow above. Its own classes are in t
 
 ## How to read the class views
 
-- The zones are the Clean layers, with the colors of [layers.md](layers.md): dark blue for layer 4, light blue for layer 3, purple for layer 2 and yellow for layer 1. The outer layer is at the top, so every dependency between layers points down.
+- The zones are the Clean layers, with the colors of [layers.md](layers.md): blue for layer 4, pink for layer 3, green for layer 2 and orange for layer 1. The outer layer is at the top, so every dependency between layers points down.
 - The lines follow the notation of [classes.md](classes.md). A use arrow joins two layers. A realization joins an adapter to its port, a use case to `UseCase`, or an engine class to the interface it implements, such as `MoveHistory` to `IUndoable`. A filled diamond goes only from a whole to a part with identity that lives only inside it (decision 23), and no flow view draws one, because none draws `GameEngine` with its state or its timer. A hollow diamond joins a decorator to the type that it wraps, with the label `decorate 1` (decision 23, change of 2026-11-24), and no flow view draws that pair. Every other attribute is a use with the attribute name and its multiplicity, a piece of a GoF pattern included. So `GamePresenter` keeps its `StateMapper` as `mapper 1`, `GameEngine` keeps its `IGameRules` as `rules 1` and its `MoveHistory` as `history 0..1`, `MoveHistory` keeps its `MoveCommand` objects as `done 0..*`, and `LinesFactory` and `BoardBuilder` keep the `GeometryFactory` they receive as `geometry 1`.
 - No box carries a role label of a pattern, such as `«Strategy»`: the interface of a pattern carries only `«interface»`, and the footnote of each view names its patterns (decision 23).
 - No line starts or ends on a dashed frame. A dashed box with an eyebrow, such as `Credentials` with `PART 3 · MAP`, is a class that another view details. A line may end on it, because it is one class.
 - The views draw the input port `UseCase` as an interface box, not as a lollipop. A box lets the presenter point at the port it holds.
-- The teal class is the focal class: the use case.
+- The red class is the focal class: the use case.
 - A flow view shows more than the seven classes of the other views, because it follows one call through every layer.
 - Each legend lists only the line kinds that its view draws.
 
@@ -141,7 +141,7 @@ Each other use case follows the path of one flow above. Its own classes are in t
 - An `alt` fragment shows a choice. A dashed line divides its operands, and the guard of each operand says when it runs. `[else]` runs when no other guard holds.
 - A `ref` box stands for an interaction that another diagram or view details. Its text names that diagram. The box covers the lifelines that take part.
 - A call labelled `«create»` makes a new object, for example `GameEngine` in the `StartGame` diagram.
-- In the `SaveProgress` and `SyncProgress` and `Login` diagrams, the thick teal call is the HTTP call that leaves the app. The dashed teal line is the app boundary. The grey header is the backend.
+- In the `SaveProgress` and `SyncProgress` and `Login` diagrams, the thick red call is the HTTP call that leaves the app. The dashed red line is the app boundary. The tan header is the backend.
 
 ## Proposals in these views
 

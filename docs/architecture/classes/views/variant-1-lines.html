@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hexa Lines · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -64,7 +66,7 @@
       <h1>Hexa Lines: a Decorator over the scoring strategy</h1>
 
       <svg
-        viewBox="0 0 1040 1416"
+        viewBox="0 0 1040 1448"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="lines-title lines-desc"
@@ -98,7 +100,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
           </marker>
           <marker
             id="lines-open"
@@ -109,7 +111,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6A5D57" stroke-width="1" />
           </marker>
           <marker
             id="lines-diamond-filled"
@@ -120,7 +122,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#17212a" />
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#2B2522" />
           </marker>
           <marker
             id="lines-diamond-hollow"
@@ -134,13 +136,13 @@
             <polygon
               points="0 5, 9 0, 18 5, 9 10"
               fill="#ffffff"
-              stroke="#17212a"
+              stroke="#2B2522"
               stroke-width="1"
             />
           </marker>
         </defs>
 
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#F6F2EE" />
 
         <!-- Layer zone: layer 1, entities -->
         <rect
@@ -149,17 +151,17 @@
           width="992"
           height="1160"
           rx="8"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="40"
           y="44"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 1 · ENTITIES · src/domain/variants/hexa-lines/
@@ -173,17 +175,17 @@
           height="256"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="284"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           STRATEGY · §3.3 · D1
@@ -196,17 +198,17 @@
           height="148"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="652"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           ABSTRACT FACTORY · §3.3
@@ -219,17 +221,17 @@
           height="196"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="652"
           y="244"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           DECORATOR · §3.3 · §1.1
@@ -245,7 +247,7 @@
           y2="144"
           stroke-width="1"
           marker-end="url(#lines-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
         <!-- LinesFactory creates ComboMultiplierDecorator: use «create» -->
         <line
@@ -255,7 +257,7 @@
           y2="256"
           stroke-width="1"
           marker-end="url(#lines-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
         <!-- ComboMultiplierDecorator binds no inner type (#427): it reads no member of LinesScoring, so no «bind» line joins them. The base declares inner, so the hollow diamond sits on the base in view engine-4, not here (decision 23) -->
         <!-- ComboMultiplierDecorator extends ScoringDecorator: generalization with binding -->
@@ -264,43 +266,43 @@
           y1="304"
           x2="700"
           y2="360"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#lines-triangle)"
         />
 
         <!-- Arrow labels -->
-        <rect x="600" y="124" width="48" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="600" y="124" width="48" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="624"
           y="133"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           «create»
         </text>
-        <rect x="832" y="214" width="48" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="832" y="214" width="48" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="856"
           y="223"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           «create»
         </text>
-        <rect x="708" y="326" width="144" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="708" y="326" width="144" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="780"
           y="335"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -308,24 +310,24 @@
         </text>
 
         <!-- Lollipops: engine interface and its binding -->
-        <line x1="56" y1="562" x2="56" y2="573" stroke="#17212a" stroke-width="1" />
-        <circle cx="56" cy="578" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="67" y="581" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="56" y1="562" x2="56" y2="573" stroke="#2B2522" stroke-width="1" />
+        <circle cx="56" cy="578" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="67" y="581" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           BoardState‹Color, TCoord›
         </text>
-        <line x1="316" y1="104" x2="316" y2="120" stroke="#17212a" stroke-width="1" />
-        <circle cx="316" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="327" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="316" y1="104" x2="316" y2="120" stroke="#2B2522" stroke-width="1" />
+        <circle cx="316" cy="99" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="327" y="102" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           IGameRules‹PlacePiece, LinesState›
         </text>
-        <line x1="316" y1="240" x2="316" y2="256" stroke="#17212a" stroke-width="1" />
-        <circle cx="316" cy="235" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="327" y="238" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="316" y1="240" x2="316" y2="256" stroke="#2B2522" stroke-width="1" />
+        <circle cx="316" cy="235" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="327" y="238" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           IScoringPolicy‹LinesState›
         </text>
-        <line x1="672" y1="104" x2="672" y2="120" stroke="#17212a" stroke-width="1" />
-        <circle cx="672" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="683" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="672" y1="104" x2="672" y2="120" stroke="#2B2522" stroke-width="1" />
+        <circle cx="672" cy="99" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="683" y="102" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           IVariantFactory‹Color, TCoord, PlacePiece, LinesState›
         </text>
 
@@ -333,41 +335,41 @@
         <path
           d="M 232 920 L 232 944 L 268 944"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#lines-open)"
         />
-        <rect x="235" y="947" width="30" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="235" y="947" width="30" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="250"
           y="956"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           TAKES
         </text>
-        <rect x="140" y="955" width="36" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="140" y="955" width="36" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="174"
           y="964"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
           letter-spacing="0.06em"
         >
           BUILDS
         </text>
-        <rect x="344" y="979" width="41" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="344" y="979" width="45" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="346"
           y="988"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
           letter-spacing="0.06em"
         >
@@ -377,17 +379,17 @@
         <path
           d="M 44 562 L 44 640"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#lines-open)"
         />
-        <rect x="48" y="616" width="38" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="48" y="616" width="38" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="50"
           y="625"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           board
@@ -401,17 +403,17 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="116"
           y="654"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -420,10 +422,10 @@
         <text
           x="116"
           y="670"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Board
@@ -436,59 +438,59 @@
           height="272"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="292" y1="392" x2="628" y2="392" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="292" y1="392" x2="628" y2="392" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="460"
           y="373"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           PlacePiece
         </text>
-        <text x="308" y="408" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="308" y="408" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - position: TrayPosition
         </text>
-        <text x="308" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="308" y="424" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - at: TCoord
         </text>
-        <line x1="292" y1="432" x2="628" y2="432" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="308" y="448" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="292" y1="432" x2="628" y2="432" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="308" y="448" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + constructor(position: TrayPosition, at: TCoord)
         </text>
-        <text x="308" y="464" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="308" y="464" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + pieceIn&lt;TPiece&gt;(tray: TPiece[]): TPiece | undefined
         </text>
-        <text x="308" y="480" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="308" y="480" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + trayWithout&lt;TPiece&gt;(tray: TPiece[]): TPiece[]
         </text>
-        <text x="308" y="496" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="308" y="496" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + cells&lt;TCell&gt;(piece: Piece&lt;TCell, TCoord&gt;, board:
         </text>
-        <text x="319" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="319" y="512" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           ReadonlyBoard&lt;TCell, TCoord&gt;): TCoord[]
         </text>
-        <text x="308" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="308" y="528" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + missingPiece(): RangeError
         </text>
-        <text x="308" y="544" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="308" y="544" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + misfit(topology: { key(c: TCoord): CoordKey }):
         </text>
-        <text x="319" y="560" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="319" y="560" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           RangeError
         </text>
-        <text x="308" y="576" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="308" y="576" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: PlacePiece&lt;TCoord&gt;, topology:
         </text>
-        <text x="319" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="319" y="592" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           { key(c: TCoord): CoordKey }): boolean
         </text>
-        <text x="308" y="608" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="308" y="608" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver: PlacePieceReceiver): void
         </text>
 
@@ -500,58 +502,58 @@
           height="498"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="36" y1="112" x2="260" y2="112" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="36" y1="260" x2="260" y2="260" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="36" y1="112" x2="260" y2="112" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="36" y1="260" x2="260" y2="260" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="148"
           y="93"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LinesState
         </text>
-        <text x="52" y="128" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="128" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - stateId: GameStateId
         </text>
-        <text x="52" y="142" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="142" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - matchId: MatchId
         </text>
-        <text x="52" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="156" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - board: Board&lt;Color, TCoord&gt;
         </text>
-        <text x="52" y="170" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="170" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - tray: Piece&lt;Color, TCoord&gt;[]
         </text>
-        <text x="52" y="184" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="184" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - source: IPieceSource&lt;
         </text>
-        <text x="60" y="198" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="60" y="198" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           Piece&lt;Color, TCoord&gt;&gt;
         </text>
-        <text x="52" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="212" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - streak: Streak
         </text>
-        <text x="52" y="226" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="226" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - linesCleared: LineCount
         </text>
-        <text x="52" y="240" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="240" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - cellsPlaced: CellCount
         </text>
-        <text x="52" y="254" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="254" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - score: Score
         </text>
         <text
           x="52"
           y="276"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + start(stateId: GameStateId,
@@ -559,9 +561,9 @@
         <text
           x="60"
           y="290"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           matchId: MatchId,
@@ -569,9 +571,9 @@
         <text
           x="60"
           y="304"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           board: Board&lt;Color, TCoord&gt;,
@@ -579,9 +581,9 @@
         <text
           x="60"
           y="318"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           source: IPieceSource&lt;Piece&lt;Color,
@@ -589,60 +591,60 @@
         <text
           x="60"
           y="332"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           TCoord&gt;&gt;): LinesState&lt;TCoord&gt;
         </text>
-        <text x="52" y="346" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="346" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + canPlace(move:
         </text>
-        <text x="60" y="360" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="60" y="360" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           PlacePiece&lt;TCoord&gt;): boolean
         </text>
-        <text x="52" y="374" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="374" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + placePiece(move:
         </text>
-        <text x="60" y="388" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="60" y="388" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           PlacePiece&lt;TCoord&gt;): void
         </text>
-        <text x="52" y="402" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="402" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + clearLines(
         </text>
-        <text x="60" y="416" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="60" y="416" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           lines: TCoord[][]): void
         </text>
-        <text x="52" y="430" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="430" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + addPoints(points: Score): void
         </text>
-        <text x="52" y="444" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="444" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + belongsTo(match:
         </text>
-        <text x="60" y="458" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="60" y="458" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           MatchId): boolean
         </text>
-        <text x="52" y="472" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="472" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: BoardState&lt;Color,
         </text>
-        <text x="60" y="486" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="60" y="486" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           TCoord&gt;): boolean
         </text>
-        <text x="52" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="500" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + snapshot(): LinesSnapshot&lt;TCoord&gt;
         </text>
-        <text x="52" y="514" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="514" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + clone(): LinesState&lt;TCoord&gt;
         </text>
-        <text x="52" y="556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="556" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - drawTray(): void
         </text>
 
-        <text x="52" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="528" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + restore(snapshot:
         </text>
-        <text x="60" y="542" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="60" y="542" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           LinesSnapshot&lt;TCoord&gt;): void
         </text>
 
@@ -654,17 +656,17 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="276" y1="168" x2="564" y2="168" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="276" y1="168" x2="564" y2="168" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="420"
           y="149"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LinesRules
@@ -678,16 +680,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="412"
           y="285"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LinesScoring
@@ -701,15 +703,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="776"
           y="138"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -718,16 +720,16 @@
         <text
           x="776"
           y="156"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LinesFactory
         </text>
-        <line x1="664" y1="168" x2="888" y2="168" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="680" y="184" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="664" y1="168" x2="888" y2="168" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="680" y="184" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - geometry: GeometryFactory&lt;TCoord&gt;
         </text>
 
@@ -738,17 +740,17 @@
           width="240"
           height="48"
           rx="6"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.10)"
+          stroke="#B03A24"
           stroke-width="1"
         />
         <text
           x="784"
           y="285"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ComboMultiplierDecorator
@@ -762,15 +764,15 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="764"
           y="378"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -779,11 +781,11 @@
         <text
           x="764"
           y="396"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-style="italic"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ScoringDecorator
@@ -797,16 +799,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="852"
           y="362"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TState
@@ -819,16 +821,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="616"
           y="346"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCoord
@@ -840,16 +842,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="248"
           y="66"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCoord
@@ -861,16 +863,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="564"
           y="122"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCoord
@@ -882,16 +884,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="888"
           y="122"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCoord
@@ -900,30 +902,30 @@
         <polyline
           points="888,180 936,180 936,440"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#lines-open)"
         />
-        <rect x="942" y="410" width="48" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="942" y="410" width="48" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="966"
           y="419"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           settings
         </text>
-        <rect x="918" y="425" width="12" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="918" y="425" width="12" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="924"
           y="434"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           1
@@ -936,37 +938,37 @@
           height="256"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="652" y1="488" x2="992" y2="488" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="652" y1="488" x2="992" y2="488" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="822"
           y="469"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LinesSettings
         </text>
-        <text x="668" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="668" y="504" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - size: RegionSize
         </text>
-        <text x="668" y="520" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="668" y="520" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - shapes: ShapeNode&lt;TCoord&gt;[]
         </text>
-        <text x="668" y="536" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="668" y="536" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - colors: Color[]
         </text>
-        <line x1="652" y1="544" x2="992" y2="544" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="652" y1="544" x2="992" y2="544" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="668"
           y="560"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(size: RegionSize, shapes:
@@ -974,9 +976,9 @@
         <text
           x="679"
           y="576"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           readonly [ShapeNode&lt;TCoord&gt;, ...ShapeNode&lt;TCoord&gt;[]],
@@ -984,9 +986,9 @@
         <text
           x="679"
           y="592"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           colors: readonly [Color, ...Color[]]):
@@ -994,26 +996,26 @@
         <text
           x="679"
           y="608"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           LinesSettings&lt;TCoord&gt;
         </text>
-        <text x="668" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="668" y="624" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + boardSize(): RegionSize
         </text>
-        <text x="668" y="640" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="668" y="640" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + drawPiece(random: RandomSource):
         </text>
-        <text x="679" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="679" y="656" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           Piece&lt;Color, TCoord&gt;
         </text>
-        <text x="668" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="668" y="672" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: LinesSettings&lt;TCoord&gt;,
         </text>
-        <text x="679" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="679" y="688" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           topology: { key(c: TCoord): CoordKey }): boolean
         </text>
         <rect
@@ -1023,16 +1025,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="968"
           y="442"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCoord
@@ -1043,7 +1045,7 @@
         <polyline
           points="222,562 222,760"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#lines-open)"
         />
@@ -1051,7 +1053,7 @@
         <polyline
           points="236,562 236,640 374,640 374,760"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#lines-open)"
         />
@@ -1059,7 +1061,7 @@
         <polyline
           points="250,562 250,624 592,624 592,760"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#lines-open)"
         />
@@ -1067,104 +1069,104 @@
         <polyline
           points="628,584 636,584 636,736 848,736 848,760"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#lines-open)"
         />
         <!-- Streak passes its length to LineCount for the combo bonus: use -->
         <!-- Arrow labels of the counts and the tray position: role on the left of the arrowhead, multiplicity on the right (decision 23) -->
-        <rect x="180" y="740" width="36" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="180" y="740" width="36" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="198"
           y="749"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           streak
         </text>
-        <rect x="302" y="740" width="68" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="302" y="740" width="68" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="336"
           y="749"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           linesCleared
         </text>
-        <rect x="524" y="740" width="64" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="524" y="740" width="64" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="556"
           y="749"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           cellsPlaced
         </text>
-        <rect x="800" y="740" width="44" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="800" y="740" width="44" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="822"
           y="749"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           position
         </text>
-        <rect x="226" y="740" width="12" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="226" y="740" width="12" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="232"
           y="749"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           1
         </text>
-        <rect x="378" y="740" width="12" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="378" y="740" width="12" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="384"
           y="749"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           1
         </text>
-        <rect x="596" y="740" width="12" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="596" y="740" width="12" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="602"
           y="749"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           1
         </text>
-        <rect x="852" y="740" width="12" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="852" y="740" width="12" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="858"
           y="749"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           1
@@ -1178,45 +1180,45 @@
           height="160"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="36" y1="808" x2="248" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="36" y1="808" x2="248" y2="808" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="142"
           y="789"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Streak
         </text>
-        <text x="52" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="824" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <line x1="36" y1="832" x2="248" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="36" y1="832" x2="248" y2="832" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="52"
           y="848"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(value: number): Streak
         </text>
-        <text x="52" y="864" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="864" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: Streak): boolean
         </text>
-        <text x="52" y="880" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="880" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + after(lines: LineCount): Streak
         </text>
-        <text x="52" y="896" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="52" y="896" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + comboFactor(lines: LineCount):
         </text>
-        <text x="63" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="63" y="912" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           ComboFactor
         </text>
 
@@ -1228,54 +1230,54 @@
           height="208"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="268" y1="808" x2="480" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="268" y1="808" x2="480" y2="808" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="374"
           y="789"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LineCount
         </text>
-        <text x="284" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="284" y="824" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <line x1="268" y1="832" x2="480" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="268" y1="832" x2="480" y2="832" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="284"
           y="848"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(value: number): LineCount
         </text>
-        <text x="284" y="864" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="284" y="864" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: LineCount):
         </text>
-        <text x="295" y="880" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="295" y="880" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           boolean
         </text>
-        <text x="284" y="896" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="284" y="896" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + isNone(): boolean
         </text>
-        <text x="284" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="284" y="912" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + bonus(): Score
         </text>
-        <text x="284" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="284" y="928" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + comboFactor(): ComboFactor
         </text>
-        <text x="284" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="284" y="944" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + comboBonus(factor:
         </text>
-        <text x="295" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="295" y="960" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           ComboFactor): Score
         </text>
 
@@ -1287,42 +1289,42 @@
           height="144"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="500" y1="808" x2="700" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="500" y1="808" x2="700" y2="808" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="600"
           y="789"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           CellCount
         </text>
-        <text x="516" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="516" y="824" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <line x1="500" y1="832" x2="700" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="500" y1="832" x2="700" y2="832" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="516"
           y="848"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(value: number): CellCount
         </text>
-        <text x="516" y="864" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="516" y="864" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: CellCount):
         </text>
-        <text x="527" y="880" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="527" y="880" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           boolean
         </text>
-        <text x="516" y="896" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="516" y="896" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + points(): Score
         </text>
 
@@ -1334,57 +1336,57 @@
           height="224"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="712" y1="808" x2="1010" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="808" x2="1010" y2="808" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="861"
           y="789"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TrayPosition
         </text>
-        <text x="728" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="824" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - index: number
         </text>
-        <line x1="712" y1="832" x2="1010" y2="832" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="832" x2="1010" y2="832" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="728"
           y="848"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(index: number): TrayPosition
         </text>
-        <text x="728" y="864" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="864" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: TrayPosition): boolean
         </text>
-        <text x="728" y="880" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="880" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + pieceIn&lt;TPiece&gt;(tray: TPiece[]):
         </text>
-        <text x="739" y="896" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="739" y="896" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           TPiece | undefined
         </text>
-        <text x="728" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="912" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + trayWithout&lt;TPiece&gt;(tray: TPiece[]): TPiece[]
         </text>
-        <text x="728" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="928" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + missingPiece(): RangeError
         </text>
-        <text x="728" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="944" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + misfitAt(at: CoordKey): RangeError
         </text>
-        <text x="739" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="739" y="976" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;number&gt;): void
         </text>
-        <text x="728" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="960" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
 
@@ -1396,7 +1398,7 @@
           y2="1000"
           stroke-width="1"
           marker-end="url(#lines-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
         <line
           x1="340"
@@ -1405,7 +1407,7 @@
           y2="1000"
           stroke-width="1"
           marker-end="url(#lines-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
 
         <!-- Class: ComboFactor (issue 427) -->
@@ -1416,317 +1418,241 @@
           height="168"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="148" y1="1048" x2="392" y2="1048" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="148" y1="1048" x2="392" y2="1048" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="270"
           y="1029"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ComboFactor
         </text>
-        <text
-          x="164"
-          y="1064"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="164" y="1064" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <line x1="148" y1="1072" x2="392" y2="1072" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="148" y1="1072" x2="392" y2="1072" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="164"
           y="1088"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(value: number): ComboFactor
         </text>
-        <text
-          x="164"
-          y="1104"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="164" y="1104" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: ComboFactor): boolean
         </text>
-        <text
-          x="164"
-          y="1120"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="164" y="1120" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + inStreak(oneLine: ComboFactor):
         </text>
-        <text
-          x="175"
-          y="1136"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="175" y="1136" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           ComboFactor
         </text>
-        <text
-          x="164"
-          y="1152"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="164" y="1152" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + extraOn(bonus: Score): Score
         </text>
 
         <!-- Footnote: classes the budget leaves out -->
-        <text
-          x="24"
-          y="1208"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1208" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Not drawn: LinesCleared extends GameEvent (Observer, #361). Pieces come from
           SeededPieceSource, with the Seed that the draw of each match picks (#530). Progress:
+        </text>
+        <text x="24" y="1224" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           HighScoreProgress.
         </text>
-        <text
-          x="24"
-          y="1224"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          No undo, so Hexa Lines never implements IUndoable (§3.2). LinesRules extends BaseGameRules
-          (Part 1, view 7).
-        </text>
+        <g transform="translate(0, 16)">
+          <text x="24" y="1224" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            No undo, so Hexa Lines never implements IUndoable (§3.2). LinesRules extends
+            BaseGameRules (Part 1, view 7).
+          </text>
 
-        <text
-          x="24"
-          y="1240"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          TCoord is the coordinate type of the geometry (decision 16), and each class that names it
-          declares it. In a binding, PlacePiece and LinesState stand for PlacePiece‹TCoord› and
-          LinesState‹TCoord›.
-        </text>
-        <text
-          x="24"
-          y="1256"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Streak, LineCount, CellCount and TrayPosition keep their numbers private (issue 232): each
-          count gives its points as a Score.
-        </text>
-        <text
-          x="24"
-          y="1272"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          LinesSnapshot keeps its fields private (#245): trayPieces(), currentStreak(), lastCombo()
-          and lastPlacedCells(); LinesView delivers its tray with deliverTo().
-        </text>
-        <text
-          x="24"
-          y="1288"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          ComboFactor is the multiplier lines + streak - 1 (issue 427): the Streak builds it from
-          the lines, and the LineCount applies it to its line bonus.
-        </text>
-        <text
-          x="24"
-          y="1304"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          ComboMultiplierDecorator binds no inner type (issue 427): it reads no member of
-          LinesScoring, and LinesFactory wraps a new LinesScoring in it.
-        </text>
-        <!-- Legend -->
-        <line
-          x1="24"
-          y1="1328"
-          x2="1016"
-          y2="1328"
-          stroke="rgba(23,33,42,0.10)"
-          stroke-width="0.8"
-        />
-        <text
-          x="24"
-          y="1346"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.18em"
-        >
-          LEGEND
-        </text>
+          <text x="24" y="1240" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            TCoord is the coordinate type of the geometry (decision 16), and each class that names
+            it declares it. In a binding, PlacePiece and LinesState stand for PlacePiece‹TCoord› and
+          </text>
+          <text x="24" y="1256" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            LinesState‹TCoord›.
+          </text>
+          <g transform="translate(0, 16)">
+            <text x="24" y="1256" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+              Streak, LineCount, CellCount and TrayPosition keep their numbers private (issue 232):
+              each count gives its points as a Score.
+            </text>
+            <text x="24" y="1272" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+              LinesSnapshot keeps its fields private (#245): trayPieces(), currentStreak(),
+              lastCombo() and lastPlacedCells(); LinesView delivers its tray with deliverTo().
+            </text>
+            <text x="24" y="1288" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+              ComboFactor is the multiplier lines + streak - 1 (issue 427): the Streak builds it
+              from the lines, and the LineCount applies it to its line bonus.
+            </text>
+            <text x="24" y="1304" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+              ComboMultiplierDecorator binds no inner type (issue 427): it reads no member of
+              LinesScoring, and LinesFactory wraps a new LinesScoring in it.
+            </text>
+            <!-- Legend -->
+            <line
+              x1="24"
+              y1="1328"
+              x2="1016"
+              y2="1328"
+              stroke="rgba(43,37,34,0.10)"
+              stroke-width="0.8"
+            />
+            <text
+              x="24"
+              y="1346"
+              fill="#6A5D57"
+              font-size="8"
+              font-family="'Young Serif', serif"
+              letter-spacing="0.18em"
+            >
+              LEGEND
+            </text>
 
-        <line
-          x1="24"
-          y1="1364"
-          x2="52"
-          y2="1364"
-          stroke="#17212a"
-          stroke-width="1"
-          marker-end="url(#lines-triangle)"
-        />
-        <text
-          x="60"
-          y="1368"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Inheritance
-        </text>
-        <line
-          x1="144"
-          y1="1364"
-          x2="172"
-          y2="1364"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#lines-open)"
-        />
-        <text
-          x="180"
-          y="1368"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Use · attribute, parameter, return, local or new
-        </text>
-        <rect
-          x="424"
-          y="1358"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#7d8a94"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="460"
-          y="1368"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Reference box · detailed in another view
-        </text>
-        <rect
-          x="24"
-          y="1384"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
-          stroke-width="1"
-        />
-        <text
-          x="60"
-          y="1393"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · Clean layer
-        </text>
-        <rect
-          x="184"
-          y="1384"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(91,104,115,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
-        />
-        <text
-          x="220"
-          y="1393"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Dashed frame · GoF pattern or principle
-        </text>
-        <rect
-          x="424"
-          y="1384"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="0.8"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="460"
-          y="1393"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Corner box · type parameters
-        </text>
-        <rect
-          x="600"
-          y="1384"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
-          stroke-width="1"
-        />
-        <text
-          x="636"
-          y="1393"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
-        </text>
-        <line x1="760" y1="1390" x2="776" y2="1390" stroke="#17212a" stroke-width="1" />
-        <circle cx="781" cy="1390" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text
-          x="796"
-          y="1393"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Lollipop · engine interface + binding
-        </text>
+            <line
+              x1="24"
+              y1="1364"
+              x2="52"
+              y2="1364"
+              stroke="#2B2522"
+              stroke-width="1"
+              marker-end="url(#lines-triangle)"
+            />
+            <text x="60" y="1368" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+              Inheritance
+            </text>
+            <line
+              x1="144"
+              y1="1364"
+              x2="172"
+              y2="1364"
+              stroke="#6A5D57"
+              stroke-width="1"
+              marker-end="url(#lines-open)"
+            />
+            <text
+              x="180"
+              y="1368"
+              fill="#6A5D57"
+              font-size="8.5"
+              font-family="'Young Serif', serif"
+            >
+              Use · attribute, parameter, return, local or new
+            </text>
+            <rect
+              x="424"
+              y="1358"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#ffffff"
+              stroke="#6A5D57"
+              stroke-width="1"
+              stroke-dasharray="4,3"
+            />
+            <text
+              x="460"
+              y="1368"
+              fill="#6A5D57"
+              font-size="8.5"
+              font-family="'Young Serif', serif"
+            >
+              Reference box · detailed in another view
+            </text>
+            <rect
+              x="24"
+              y="1384"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#FFD9BC"
+              stroke="rgba(245,122,42,0.45)"
+              stroke-width="1"
+            />
+            <text x="60" y="1393" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+              Zone · Clean layer
+            </text>
+            <rect
+              x="184"
+              y="1384"
+              width="28"
+              height="12"
+              rx="2"
+              fill="none"
+              stroke="rgba(106,93,87,0.55)"
+              stroke-width="1"
+              stroke-dasharray="4,4"
+            />
+            <text
+              x="220"
+              y="1393"
+              fill="#6A5D57"
+              font-size="8.5"
+              font-family="'Young Serif', serif"
+            >
+              Dashed frame · GoF pattern or principle
+            </text>
+            <rect
+              x="424"
+              y="1384"
+              width="28"
+              height="12"
+              rx="2"
+              fill="#ffffff"
+              stroke="#6A5D57"
+              stroke-width="0.8"
+              stroke-dasharray="4,3"
+            />
+            <text
+              x="460"
+              y="1393"
+              fill="#6A5D57"
+              font-size="8.5"
+              font-family="'Young Serif', serif"
+            >
+              Corner box · type parameters
+            </text>
+            <rect
+              x="600"
+              y="1384"
+              width="28"
+              height="12"
+              rx="2"
+              fill="rgba(176,58,36,0.10)"
+              stroke="#B03A24"
+              stroke-width="1"
+            />
+            <text
+              x="636"
+              y="1393"
+              fill="#6A5D57"
+              font-size="8.5"
+              font-family="'Young Serif', serif"
+            >
+              Red · focal class
+            </text>
+            <line x1="760" y1="1390" x2="776" y2="1390" stroke="#2B2522" stroke-width="1" />
+            <circle cx="781" cy="1390" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+            <text
+              x="796"
+              y="1393"
+              fill="#6A5D57"
+              font-size="8.5"
+              font-family="'Young Serif', serif"
+            >
+              Lollipop · engine interface + binding
+            </text>
+          </g>
+        </g>
       </svg>
     </div>
   </body>
