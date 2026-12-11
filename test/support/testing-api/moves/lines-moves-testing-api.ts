@@ -40,6 +40,10 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
   PlacePiece<TCoord>
 > {
   private moves: AppliesMoves<Color, TCoord, PlacePiece<TCoord>> | undefined;
+  private previewPlacement:
+    | ((move: PlacePiece<TCoord>) => Promise<number | undefined | null>)
+    | undefined;
+  private previewAccepted: number | undefined | null = null;
 
   protected abstract topology(): GridTopology<TCoord>;
 
@@ -53,10 +57,14 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
 
   givenABoard(size: number, board: LinesBoard<TCoord>): this {
     const factory = this.factoryFor(size);
-    const { games, applyMove } = gameUseCases(factory, this.eventPublisher());
+    const { games, applyMove, previewMove } = gameUseCases(factory, this.eventPublisher());
     const initial = linesState(this.topology(), size, board);
     games.replace(linesGame(initial, factory.createScoring()).engine);
     this.moves = applyMove;
+    this.previewPlacement = async (move) => {
+      const result = await previewMove.execute({ moves: [move] });
+      return result.ok ? result.value.accepted : null;
+    };
     return this;
   }
 
@@ -67,6 +75,21 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
 
   whenAPieceIsPlaced(at: TCoord, position = 0): Promise<this> {
     return this.whenAMoveIsPlayed(new PlacePiece(TrayPosition.of(position), at));
+  }
+
+  async whenAPiecePlacementIsPreviewed(at: TCoord, position = 0): Promise<this> {
+    if (this.previewPlacement === undefined) {
+      throw new RangeError('No given method opened a game.');
+    }
+    this.previewAccepted = await this.previewPlacement(
+      new PlacePiece(TrayPosition.of(position), at),
+    );
+    return this;
+  }
+
+  thenThePreviewRejectsThePlacement(): this {
+    expect(this.previewAccepted).toBeUndefined();
+    return this;
   }
 
   thenTheTraySizesAre(...sizes: number[]): this {

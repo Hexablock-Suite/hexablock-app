@@ -234,9 +234,12 @@ describe('Hexa Lines rejects overlapping and out-of-board placements', () => {
   });
 
   it('should_reject_a_piece_outside_the_figure_when_its_origin_is_out_of_bounds', async () => {
-    const api = await squareGame(3, [], [one(), one()]).whenAPieceIsPlaced(square(3, 0));
+    const api = squareGame(3, [], [one(), one()]);
 
-    api.thenItFailsWith('move-rejected');
+    await api.whenAPiecePlacementIsPreviewed(square(3, 0));
+    await api.whenAPieceIsPlaced(square(3, 0));
+
+    api.thenThePreviewRejectsThePlacement().thenItFailsWith('move-rejected');
   });
 });
 
