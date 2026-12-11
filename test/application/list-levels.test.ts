@@ -371,7 +371,7 @@ describe('ListLevels', () => {
     'should_list_every_level_file_when_one_game_and_figure_are_queried',
     async (game, folder, gameId, topology, figure) => {
       const directory = path.join(repoRoot, 'src/adapters/levels', folder);
-      const expected = readdirSync(directory)
+      const files = readdirSync(directory)
         .filter((name) => name.endsWith('.json'))
         .map((name) => {
           const level = JSON.parse(readFileSync(path.join(directory, name), 'utf8')) as {
@@ -379,9 +379,15 @@ describe('ListLevels', () => {
             topology: string;
             levelId: string;
           };
-          return `${level.gameId} ${level.topology} ${level.levelId}`;
-        })
-        .filter((entry) => entry.startsWith(`${game} ${topology} `));
+          return level;
+        });
+      expect(files.every((level) => level.gameId === game)).toBe(true);
+      expect(files.every((level) => ['hex', 'square', 'triangle'].includes(level.topology))).toBe(
+        true,
+      );
+      const expected = files
+        .filter((level) => level.topology === topology)
+        .map((level) => `${level.gameId} ${level.topology} ${level.levelId}`);
       const api = await new ListLevelsTestingApi().whenTheLevelsAreListed({ gameId, figure });
 
       api.thenTheListedLevelsAre([`${game} ${topology}`], expected);

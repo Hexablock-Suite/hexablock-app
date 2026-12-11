@@ -210,19 +210,19 @@ describe('FIT-09 removing a placed piece frees its cells and returns it to the t
 
 describe('FIT-11 each accepted place, turn or removal counts 1 move', () => {
   it('should_count_one_move_when_a_placed_piece_is_turned', async () => {
-    const api = await fit01().whenAMoveIsPlayed(place(B, 0, 0, 0));
+    const api = fit01().givenAPlayedMoveAndNotesItsCount(place(B, 0, 0, 0));
 
     await api.whenAMoveIsPlayed(rotate(B, 1));
 
-    api.thenTheMoveCountsAre([1, 2]);
+    api.thenTheGivenMoveCountsAre([1]).thenTheMoveCountIs(2);
   });
 
   it('should_count_one_move_when_a_placed_piece_is_removed', async () => {
-    const api = await fit01().whenAMoveIsPlayed(place(B, 0, 0, 0));
+    const api = fit01().givenAPlayedMoveAndNotesItsCount(place(B, 0, 0, 0));
 
     await api.whenAMoveIsPlayed(remove(B));
 
-    api.thenTheMoveCountsAre([1, 2]);
+    api.thenTheGivenMoveCountsAre([1]).thenTheMoveCountIs(2);
   });
 
   it('should_keep_the_move_count_when_a_fit_move_is_rejected', async () => {
