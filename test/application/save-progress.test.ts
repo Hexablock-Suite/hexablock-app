@@ -460,7 +460,7 @@ describe('SaveProgress', () => {
 
   // Issue #372: the progress of a game refuses a result of another game. So the use case
   // gives a `save-failed` failure before it saves anything, and the store keeps its progress.
-  it('should_give_a_save_failed_failure_and_keep_fit_progress_when_a_sort_result_uses_its_level_id', async () => {
+  it('should_keep_both_progresses_when_wrong_game_results_fail_to_save', async () => {
     const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 3000), linesPlay(36));
     // A Sort play of a level with the id of the Fit level.
     const sortPlay = GameResult.of({
@@ -470,29 +470,21 @@ describe('SaveProgress', () => {
       levelId: LevelId.of('fit-01'),
       elapsedMs: ElapsedTime.ofMs(1000),
     });
-    await api.whenAFitResultIsSaved(sortPlay);
-    await api.thenTheProgressIsReadAfterARestart();
-
-    api
-      .thenTheAnswerCodesAre('save-failed')
-      .thenTheCausesAreRangeErrors(true)
-      .thenTheNotedTextIsKept(FIT)
-      .thenTheFitProgressKeeps(fitRecord(1, 1, 3000))
-      .thenTheFitProgressDoesNotKeep(fitRecord(2, 1, 1000));
-  });
-
-  it('should_give_a_save_failed_failure_and_keep_lines_progress_when_a_merge_result_is_saved_for_lines', async () => {
-    const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 3000), linesPlay(36));
+    api.givenAFitResultFailsToSave(sortPlay);
     const mergePlay = GameResult.of({ gameId: MERGE, score: Score.of(900), moves: Moves.of(4) });
-
     await api.whenALinesResultIsSaved(mergePlay);
     await api.thenTheProgressIsReadAfterARestart();
 
     api
+      .thenTheGivenAnswerCodesAre('success', 'success', 'save-failed')
+      .thenTheGivenCausesAreRangeErrors(undefined, undefined, true)
       .thenTheAnswerCodesAre('save-failed')
       .thenTheCausesAreRangeErrors(true)
+      .thenTheNotedTextIsKept(FIT)
       .thenTheNotedTextIsKept(LINES)
+      .thenTheFitProgressKeeps(fitRecord(1, 1, 3000))
       .thenTheLinesProgressKeeps(linesRecord(36))
+      .thenTheFitProgressDoesNotKeep(fitRecord(2, 1, 1000))
       .thenTheLinesProgressDoesNotKeep(linesRecord(900));
   });
 });

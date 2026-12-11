@@ -137,6 +137,14 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
     });
   }
 
+  givenAFitResultFailsToSave(result: GameResult): this {
+    return this.arrange(async () => {
+      const answer = await this.saveFit.execute(result);
+      expect(answer.ok).toBe(false);
+      this.givenAnswers.push(answer);
+    });
+  }
+
   givenALinesResultIsSaved(result: GameResult): this {
     return this.arrange(async () => {
       const answer = await this.saveLines.execute(result);
@@ -188,6 +196,22 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
 
   thenTheAnswersAre(...answers: Result<SavedProgress>[]): this {
     expect(this.results()).toEqual(answers);
+    return this;
+  }
+
+  thenTheGivenAnswerCodesAre(...codes: string[]): this {
+    expect(this.givenAnswers.map((result) => (result.ok ? 'success' : result.error.code))).toEqual(
+      codes,
+    );
+    return this;
+  }
+
+  thenTheGivenCausesAreRangeErrors(...expected: (boolean | undefined)[]): this {
+    expect(
+      this.givenAnswers.map((result) =>
+        result.ok ? undefined : result.error.cause instanceof RangeError,
+      ),
+    ).toEqual(expected);
     return this;
   }
 
