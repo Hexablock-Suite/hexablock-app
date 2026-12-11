@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#570](https://github.com/Hexablock-Suite/hexablock-app/issues/570): added the Hexa Sort board, tray, placement and seeded-stack rules SOR-01 to SOR-07, SOR-19 and SOR-20 to section 12 of `docs/REQUIREMENTS.md`, with 11 new `StartGame` and `ApplyMove` cases; the SOR-19 case of one or two colors now walks 40 seeds. The summary row «Valid move, lines, merge and stack of each variant» is gone, because the rows of #568, #560, #561, #562 and #570 list its rules.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): kept the paused and resumed `ReadPlayTime` observations on the same game to verify that a paused read cannot corrupt the clock used after resuming.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): restored same-instance repeated `ReadPlayTime` reads and game-screen ticks so later observations detect regressions on the existing game and screen; documented why these are ordered exceptions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): separated independent pause/resume failures and clock samples in the remaining approved time-test cut, retained explicitly order-dependent timing journeys, and documented the audited files and pending inventory.
