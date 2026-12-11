@@ -21,7 +21,10 @@ describe('ApplyMove, UndoMove and RedoMove keep the pending score (SAV-05)', () 
   it('should_keep_the_pending_score_when_a_move_is_accepted', async () => {
     const api = await merge().givenAGameInProgress().whenAMoveIsPlayed();
 
-    api.thenNoSaveFailureIsAnswered().thenTheSavedPendingScoreIs(api.scoreShown());
+    api
+      .givenTheShownScoreIsNoted()
+      .thenNoSaveFailureIsAnswered()
+      .thenTheSavedPendingScoreMatchesTheNotedScore();
     api.thenTheStoredHighScoreIs(undefined);
   });
 
@@ -44,11 +47,12 @@ describe('ApplyMove, UndoMove and RedoMove keep the pending score (SAV-05)', () 
   it('should_load_the_score_without_the_undone_points_when_a_slide_is_undone_before_a_restart', async () => {
     const api = merge().givenAGameWithAScoringSlideAhead();
     await api.whenTheMoveIsPlayedAgainAndUndone();
+    api.givenTheScoreBeforeTheSlideIsNoted();
 
     await api.whenTheAppRestarts();
     await api.whenTheProgressIsLoaded();
 
-    api.thenTheLoadedHighScoreIs(api.scoreBeforeTheSlide());
+    api.thenTheLoadedHighScoreMatchesTheNotedSlideScore();
   });
 
   it('should_write_the_pending_score_when_a_move_is_undone_and_redone', async () => {
@@ -76,30 +80,32 @@ describe('ApplyMove, UndoMove and RedoMove keep the pending score (SAV-05)', () 
   it('should_succeed_and_keep_the_older_score_when_the_write_after_an_undo_is_refused', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const written = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
 
     await api.givenTheStoreRefusesTheWritesOf('saved-game:').whenTheMoveIsUndone();
 
-    api.thenItSucceeds().thenTheAnswerCarriesASaveFailure().thenTheSavedPendingScoreIs(written);
+    api
+      .thenItSucceeds()
+      .thenTheAnswerCarriesASaveFailure()
+      .thenTheSavedPendingScoreMatchesTheNotedScore();
   });
 
   it('should_write_the_scores_in_the_order_of_the_actions_when_an_earlier_write_is_slow', async () => {
-    const api = merge().givenAGameWithAScoringSlideAhead();
+    const api = merge().givenAGameWithAScoringSlideAhead().givenTheScoreBeforeTheSlideIsNoted();
 
     await api.whenTheScoringSlideIsUndoneWhileItsWriteIsSlow();
 
     api
       .thenTheCallsEndedInTheOrder('slide', 'undo')
-      .thenTheSavedPendingScoreIs(api.scoreBeforeTheSlide());
+      .thenTheSavedPendingScoreMatchesTheNotedSlideScore();
   });
 
   it('should_answer_the_ending_move_after_the_earlier_writes_when_one_still_runs', async () => {
     const probe = await merge().whenTheGameStarts();
     await probe.whenTheGameIsPlayedToItsEnd();
+    probe.givenThePlayedMovesAreNoted();
 
-    const api = await merge().whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlow(
-      probe.movesPlayed(),
-    );
+    const api = await merge().whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlowFrom(probe);
 
     api
       .thenTheCallsEndedInTheOrder('first', 'ending')
@@ -111,12 +117,12 @@ describe('LoadProgress shows the pending score (SAV-06)', () => {
   it('should_load_the_pending_high_score_when_a_new_app_reads_the_store_during_a_merge_game', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const pending = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
 
     await api.whenTheAppRestarts();
     await api.whenTheProgressIsLoaded();
 
-    api.thenTheLoadedHighScoreIs(pending).thenTheStoredHighScoreIs(undefined);
+    api.thenTheLoadedHighScoreMatchesTheNotedScore().thenTheStoredHighScoreIs(undefined);
   });
 
   it('should_load_the_higher_of_the_stored_score_and_each_pending_score_when_two_figures_hold_a_game', async () => {
@@ -175,7 +181,10 @@ describe('LoadProgress shows the pending score (SAV-06)', () => {
     api.thenItSucceeds().thenNoPendingSyncIsHandedBack().thenTheProgressTextIsAsNoted();
     await api.whenAMoveIsPlayed();
 
-    api.thenNoSaveFailureIsAnswered().thenTheSavedPendingScoreIs(api.scoreShown());
+    api
+      .givenTheShownScoreIsNoted()
+      .thenNoSaveFailureIsAnswered()
+      .thenTheSavedPendingScoreMatchesTheNotedScore();
   });
 });
 
@@ -184,22 +193,22 @@ describe('a finished game and its saved game (SaveProgress, FinishGame)', () => 
     const api = merge();
     await api.whenTheGameStarts();
     await api.whenTheGameIsPlayedToItsEnd();
-    const final = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
     api.thenASavedGameIsKept();
 
     await api.whenTheGameEnds();
 
-    api.thenTheStoredHighScoreIs(final).thenTheSavedGameTextIs(undefined);
+    api.thenTheStoredHighScoreMatchesTheNotedScore().thenTheSavedGameTextIs(undefined);
   });
 
   it('should_keep_the_record_when_the_progress_write_is_refused', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const pending = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
 
     await api.givenTheStoreRefusesTheWritesOf('progress:').whenTheGameEnds();
 
-    api.thenTheStoredHighScoreIs(undefined).thenTheSavedPendingScoreIs(pending);
+    api.thenTheStoredHighScoreIs(undefined).thenTheSavedPendingScoreMatchesTheNotedScore();
   });
 
   it('should_leave_no_record_when_the_game_ends_while_the_write_of_a_move_is_slow', async () => {
@@ -219,7 +228,10 @@ describe('a finished game and its saved game (SaveProgress, FinishGame)', () => 
 
     await api.givenTheStoreAcceptsTheWritesAgain().whenTheGameEnds();
 
-    api.thenTheStoredHighScoreIs(api.scoreShown()).thenTheSavedPendingScoreIs(900);
+    api
+      .givenTheShownScoreIsNoted()
+      .thenTheStoredHighScoreMatchesTheNotedScore()
+      .thenTheSavedPendingScoreIs(900);
   });
 });
 
@@ -227,7 +239,7 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
   it('should_record_the_score_once_and_sync_when_the_next_game_starts_after_a_left_game', async () => {
     const api = merge().givenASignedInPlayer().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const pending = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
     await api.whenTheAppRestarts();
     await api.whenTheGameStarts();
 
@@ -235,11 +247,11 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
 
     api
       .thenItSucceeds()
-      .thenTheStoredHighScoreIs(pending, SessionMother.adaId())
+      .thenTheStoredHighScoreMatchesTheNotedScore(SessionMother.adaId())
       .thenAdaHasNoSavedGame()
       .thenTheSentHighScoresAre();
     await api.whenThePendingSyncRuns();
-    api.thenTheSentHighScoresAre(pending);
+    api.thenTheSentHighScoresIncludeTheNotedScore();
     await api.whenTheLeftGameIsEnded();
     api.thenItSucceeds().thenNoPendingSyncIsHandedBack();
   });
@@ -247,7 +259,7 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
   it('should_save_the_score_of_the_left_game_when_a_new_game_starts', async () => {
     const api = merge().givenASignedInPlayer().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const pending = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
     await api.whenTheAppRestarts();
 
     await api.whenANewGameStarts();
@@ -255,11 +267,11 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
     api
       .thenItSucceeds()
       .thenTheScoreShownIs(0)
-      .thenTheStoredHighScoreIs(pending, SessionMother.adaId())
+      .thenTheStoredHighScoreMatchesTheNotedScore(SessionMother.adaId())
       .thenAdaHasNoSavedGame()
       .thenAPendingSyncIsHandedBack();
     await api.whenThePendingSyncRuns();
-    api.thenTheSentHighScoresAre(pending);
+    api.thenTheSentHighScoresIncludeTheNotedScore();
   });
 
   it('should_keep_the_record_and_start_the_new_game_when_the_left_score_cannot_be_saved', async () => {
@@ -281,14 +293,14 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
   it('should_keep_the_left_game_and_its_record_when_the_new_game_fails_to_start', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const pending = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
     await api.whenTheAppRestarts();
     await api.whenTheGameStarts();
 
     await api.whenANewGameOfAMissingLevelStarts();
 
     api.thenItFailsWith('level-not-found').thenTheStoredHighScoreIs(undefined);
-    api.thenASavedGameIsKept().thenTheSavedPendingScoreIs(pending);
+    api.thenASavedGameIsKept().thenTheSavedPendingScoreMatchesTheNotedScore();
   });
 
   it('should_write_the_next_move_when_the_store_cannot_read_the_record_that_the_running_game_wrote', async () => {
@@ -310,12 +322,12 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
   it('should_record_the_score_when_the_player_opens_the_game_again_in_the_same_run', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const pending = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
     await api.whenTheGameStarts();
 
     await api.whenTheLeftGameIsEnded();
 
-    api.thenTheStoredHighScoreIs(pending).thenTheSavedGameTextIs(undefined);
+    api.thenTheStoredHighScoreMatchesTheNotedScore().thenTheSavedGameTextIs(undefined);
   });
 
   // Issue #619: one owner read picks the record and the progress that saves its score.
@@ -341,7 +353,8 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
     api
       .thenNoPendingSyncIsHandedBack()
       .thenTheStoredHighScoreIs(undefined)
-      .thenTheSavedPendingScoreIs(api.scoreShown());
+      .givenTheShownScoreIsNoted()
+      .thenTheSavedPendingScoreMatchesTheNotedScore();
   });
 
   it('should_keep_the_old_score_when_the_left_game_cannot_be_saved_and_the_new_game_plays_to_its_end', async () => {
@@ -372,7 +385,8 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
     api
       .thenNoSaveFailureIsAnswered()
       .thenTheStoredHighScoreIs(900, SessionMother.adaId())
-      .thenTheSavedPendingScoreOfAdaIs(api.scoreShown());
+      .givenTheShownScoreIsNoted()
+      .thenTheSavedPendingScoreOfAdaMatchesTheNotedScore();
     await api.whenThePendingSyncRuns();
     api.thenTheSentHighScoresAre(900);
   });
@@ -383,7 +397,10 @@ describe('EndSavedGame records a left game (SAV-08)', () => {
 
     await api.whenAMoveIsPlayedWhileTheLeftScoreIsSavedSlowly();
 
-    api.thenTheStoredHighScoreIs(900).thenTheSavedPendingScoreIs(api.scoreShown());
+    api
+      .givenTheShownScoreIsNoted()
+      .thenTheStoredHighScoreIs(900)
+      .thenTheSavedPendingScoreMatchesTheNotedScore();
   });
 
   // Later versions of the record keep `pendingScore` with this name and meaning.
@@ -429,7 +446,8 @@ describe('SyncProgress sends no pending score (SAV-07)', () => {
     await api.whenTheGameEnds();
     await api.whenTheResultSyncSettles();
 
-    api.thenTheSentHighScoresAre(...signIn, Math.max(50, api.scoreShown()));
+    api.givenTheShownScoreIsNoted();
+    api.thenTheSentHighScoresIncludeTheHigherOfStoredAndShownScore(...signIn);
   });
 
   it('should_save_nothing_of_the_loaded_score_when_the_progress_is_loaded_with_a_pending_score', async () => {

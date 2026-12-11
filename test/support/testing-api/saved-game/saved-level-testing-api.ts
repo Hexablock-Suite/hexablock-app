@@ -175,7 +175,7 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
   // back the record of before those actions.
   async whenTheHistoryRunsWithNoStop(): Promise<this> {
     await this.arranged();
-    const record = this.recordText()!;
+    const record = this.store.saved(this.key())!;
     this.neverStopped = await this.runTheHistory();
     await this.store.set(this.key(), record);
     return this;
@@ -189,7 +189,7 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
 
   async whenTheRecordIsNoted(): Promise<this> {
     await this.arranged();
-    this.notedRecord = this.recordText();
+    this.notedRecord = this.store.saved(this.key());
     return this;
   }
 
@@ -220,12 +220,12 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
 
   thenTheRecordIsAsNoted(): this {
     expect(this.notedRecord).toBeDefined();
-    expect(this.recordText()).toBe(this.notedRecord);
+    expect(this.store.saved(this.key())).toBe(this.notedRecord);
     return this;
   }
 
   thenNoRecordIsSaved(): this {
-    expect(this.recordText()).toBeUndefined();
+    expect(this.store.saved(this.key())).toBeUndefined();
     return this;
   }
 
@@ -375,7 +375,7 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
   }
 
   private record(): RecordData {
-    const text = this.recordText();
+    const text = this.store.saved(this.key());
     if (text === undefined) throw new RangeError('No saved game.');
     return JSON.parse(text) as RecordData;
   }

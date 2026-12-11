@@ -70,7 +70,7 @@ describe('a new match of a variant', () => {
     expect(second.snapshot().boardCopy().occupiedCells()).toEqual([]);
   });
 
-  it('should_give_the_engine_and_its_game_ended_event_the_id_of_the_generator_when_the_generator_is_fixed', () => {
+  it('should_use_one_generated_match_id_for_the_game_when_a_turn_ends', () => {
     const ids = new FixedMatchId();
     const game = new GameFactory(FAKE_GAME, fakeGameFactory(1), ids).createGame(seededDraw(1));
     const sameMatch = new GameEngine(
