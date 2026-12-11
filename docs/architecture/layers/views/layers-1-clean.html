@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Clean layers · layer diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -137,7 +139,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
           </marker>
           <marker
             id="layers-open"
@@ -148,10 +150,10 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6A5D57" stroke-width="1" />
           </marker>
         </defs>
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#F6F2EE" />
         <!-- Layer rings: layer 4 outside, layer 1 in the center (statement §4.2) -->
         <!-- Layer ring: layer 4, frameworks and drivers -->
         <rect
@@ -160,17 +162,17 @@
           width="1328"
           height="1277"
           rx="8"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
+          fill="#CBE4F8"
+          stroke="rgba(76,155,224,0.50)"
           stroke-width="1"
         />
         <text
           x="40"
           y="44"
-          fill="#1e3a8a"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 4 · FRAMEWORKS AND DRIVERS · src/infrastructure/ · app/
@@ -182,17 +184,17 @@
           width="1290"
           height="1065"
           rx="8"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#F7C3C7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <text
           x="428"
           y="232"
-          fill="#1d4ed8"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 3 · INTERFACE
@@ -200,10 +202,10 @@
         <text
           x="428"
           y="244"
-          fill="#1d4ed8"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           ADAPTERS
@@ -211,10 +213,10 @@
         <text
           x="428"
           y="256"
-          fill="#1d4ed8"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           src/adapters/
@@ -226,17 +228,17 @@
           width="1252"
           height="665"
           rx="8"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#C9EEDD"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <text
           x="250"
           y="942"
-          fill="#7e22ce"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 2 · USE CASES
@@ -244,10 +246,10 @@
         <text
           x="250"
           y="954"
-          fill="#7e22ce"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           src/application/
@@ -259,17 +261,17 @@
           width="1220"
           height="261"
           rx="8"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="100"
           y="1000"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 1 · ENTITIES · src/domain/
@@ -279,7 +281,7 @@
         <path
           d="M120 194 L120 417"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -287,7 +289,7 @@
         <path
           d="M810 186 L810 496"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -295,7 +297,7 @@
         <path
           d="M600 212 L600 250"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -303,7 +305,7 @@
         <path
           d="M416 200 L416 336"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -312,7 +314,7 @@
         <path
           d="M276 200 L276 336"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -321,7 +323,7 @@
         <path
           d="M1090 147 L1090 230"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -330,7 +332,7 @@
         <path
           d="M1236 506 L1236 578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -339,7 +341,7 @@
         <path
           d="M1292 130 L1292 1014"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -348,7 +350,7 @@
         <path
           d="M276 456 L276 376"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -356,7 +358,7 @@
         <path
           d="M262 482 L262 578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -365,7 +367,7 @@
         <path
           d="M1142 343 L1142 578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -374,7 +376,7 @@
         <path
           d="M150 556 L150 578"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -382,7 +384,7 @@
         <path
           d="M810 548 L810 578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -391,7 +393,7 @@
         <path
           d="M915 488 L915 578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -400,7 +402,7 @@
         <path
           d="M1022 548 L1022 578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -409,7 +411,7 @@
         <path
           d="M1170 343 V556 H1148 a 6,6 0 0,0 -12,0 H1050 V578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -418,7 +420,7 @@
         <path
           d="M760 496 V462 H736 a 6,6 0 0,0 -12,0 H600 a 6,6 0 0,0 -12,0 H520 V356 H470"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -426,7 +428,7 @@
         <path
           d="M692 506 L692 578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -435,7 +437,7 @@
         <path
           d="M730 480 L730 396"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -443,7 +445,7 @@
         <path
           d="M650 418 L650 396"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -452,7 +454,7 @@
         <path
           d="M594 444 V554 H515 a 6,6 0 0,0 -12,0 H384.5 a 6,6 0 0,0 -12,0 H298 a 6,6 0 0,0 -12,0 H268 a 6,6 0 0,0 -12,0 H240 V566 H192 V578"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -460,7 +462,7 @@
         <path
           d="M509 514 L509 578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -469,7 +471,7 @@
         <path
           d="M456 474 L456 376"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -477,7 +479,7 @@
         <path
           d="M378.5 542 L378.5 578"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -486,7 +488,7 @@
         <path
           d="M390 516 L390 376"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -494,7 +496,7 @@
         <path
           d="M307 529 L292 529 L292 578"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -502,7 +504,7 @@
         <path
           d="M72 556 L72 1068 L100 1068"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -510,7 +512,7 @@
         <path
           d="M130 722 L130 614"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -519,7 +521,7 @@
         <path
           d="M326 722 V648 H304 a 8,8 0 0,0 -16,0 H256 a 8,8 0 0,0 -16,0 H180 V614"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -528,7 +530,7 @@
         <path
           d="M248 722 L248 614"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -536,7 +538,7 @@
         <path
           d="M296 722 L296 614"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -544,7 +546,7 @@
         <path
           d="M378.5 722 L378.5 627"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -552,7 +554,7 @@
         <path
           d="M594 722 L594 614"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -560,7 +562,7 @@
         <path
           d="M692 722 L692 614"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -568,7 +570,7 @@
         <path
           d="M810 722 L810 664"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -576,7 +578,7 @@
         <path
           d="M915 722 L915 614"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -584,7 +586,7 @@
         <path
           d="M1022 722 L1022 614"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -592,7 +594,7 @@
         <path
           d="M1142 722 L1142 640"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -600,7 +602,7 @@
         <path
           d="M250 822 V852 H554 a 6,6 0 0,1 12,0 H1276 V596 H1262"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -608,7 +610,7 @@
         <path
           d="M560 835 L560 1014"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -616,7 +618,7 @@
         <path
           d="M225 1169 L225 1127"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -625,7 +627,7 @@
         <path
           d="M495 1169 L495 1127"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -634,7 +636,7 @@
         <path
           d="M765 1169 L765 1127"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
@@ -643,79 +645,79 @@
         <path
           d="M1035 1169 L1035 1127"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
         />
         <!-- Line labels: a verb on a line that is no import of a contract -->
-        <rect x="104.8" y="378" width="30.4" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="104.8" y="378" width="30.4" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="120"
           y="387"
-          fill="#7d8a94"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           uses
         </text>
-        <rect x="786.4" y="207" width="47.2" height="12" rx="2" fill="#cfdcf3" />
+        <rect x="786.4" y="207" width="47.2" height="12" rx="2" fill="#CBE4F8" />
         <text
           x="810"
           y="216"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           creates
         </text>
-        <rect x="584.8" y="225" width="30.4" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="584.8" y="225" width="30.4" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="600"
           y="234"
-          fill="#7d8a94"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           uses
         </text>
-        <rect x="132" y="561" width="36" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="132" y="561" width="36" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="150"
           y="570"
-          fill="#7d8a94"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           calls
         </text>
-        <rect x="374.8" y="447" width="30.4" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="374.8" y="447" width="30.4" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="390"
           y="456"
-          fill="#7d8a94"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           uses
         </text>
-        <rect x="544.8" y="880" width="30.4" height="12" rx="2" fill="#efe7f8" />
+        <rect x="544.8" y="880" width="30.4" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="560"
           y="889"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -730,16 +732,16 @@
           height="134"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="50"
           y="74"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           app/ · ROUTES
@@ -747,75 +749,33 @@
         <text
           x="50"
           y="89"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Expo Router routes
         </text>
-        <line x1="40" y1="96" x2="220" y2="96" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="50"
-          y="112"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="40" y1="96" x2="220" y2="96" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="50" y="112" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           _layout.tsx · calls the root
         </text>
-        <text
-          x="50"
-          y="124"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="50" y="124" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           index.tsx · home
         </text>
-        <text
-          x="50"
-          y="136"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="50" y="136" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           map.tsx · game selector map
         </text>
-        <text
-          x="50"
-          y="148"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="50" y="148" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           game/[gameId].tsx · game
         </text>
-        <text
-          x="50"
-          y="160"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="50" y="160" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           achievements.tsx
         </text>
-        <text
-          x="50"
-          y="172"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="50" y="172" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           levels/[gameId].tsx · levels
         </text>
-        <text
-          x="50"
-          y="184"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="50" y="184" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           leaderboard/[gameId].tsx
         </text>
         <!-- Component: composition root, src/infrastructure/composition-root.ts (Q9) -->
@@ -826,16 +786,16 @@
           height="126"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="746"
           y="74"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           ROOT · Q9
@@ -843,66 +803,30 @@
         <text
           x="746"
           y="89"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           CompositionRoot
         </text>
-        <line x1="736" y1="96" x2="884" y2="96" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="746"
-          y="112"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="736" y1="96" x2="884" y2="96" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="746" y="112" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           GameRegistry
         </text>
-        <text
-          x="746"
-          y="125"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="746" y="125" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           registered-games.ts
         </text>
-        <text
-          x="746"
-          y="138"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="746" y="138" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           CompositionRootProvider
         </text>
-        <text
-          x="746"
-          y="151"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="746" y="151" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           ScreenServices
         </text>
-        <text
-          x="746"
-          y="164"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="746" y="164" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           MERGE_OFFER implements
         </text>
-        <text
-          x="746"
-          y="177"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="746" y="177" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           ContinueOffer
         </text>
         <!-- Component: board and screen parts, src/infrastructure/board/ and ui/ (Q8) -->
@@ -913,16 +837,16 @@
           height="152"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="510"
           y="74"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           board/ · ui/ · Q8
@@ -930,75 +854,33 @@
         <text
           x="510"
           y="89"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Board and screen parts
         </text>
-        <line x1="500" y1="96" x2="696" y2="96" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="510"
-          y="112"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="500" y1="96" x2="696" y2="96" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="510" y="112" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           BoardView · CellRenderer
         </text>
-        <text
-          x="510"
-          y="125"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="510" y="125" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           Space cell renderer · GameStage
         </text>
-        <text
-          x="510"
-          y="138"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="510" y="138" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           MoveControls interface
         </text>
-        <text
-          x="510"
-          y="151"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="510" y="151" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           cell renderers and controls of
         </text>
-        <text
-          x="510"
-          y="164"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="510" y="164" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           Lines, Fit, Sort and Merge
         </text>
-        <text
-          x="510"
-          y="177"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="510" y="177" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           screen hooks and wood signs
         </text>
-        <text
-          x="510"
-          y="190"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="510" y="190" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           victory and defeat screens
         </text>
         <!-- Component: board layouts, src/adapters/board/ (#393) -->
@@ -1010,16 +892,16 @@
           height="87"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="530"
           y="264"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           board/
@@ -1027,39 +909,21 @@
         <text
           x="530"
           y="279"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Board layouts
         </text>
-        <line x1="520" y1="286" x2="680" y2="286" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="530"
-          y="302"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="520" y1="286" x2="680" y2="286" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="530" y="302" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           BoardLayout
         </text>
-        <text
-          x="530"
-          y="315"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="530" y="315" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           Hex, Square, TriangleLayout
         </text>
-        <text
-          x="530"
-          y="328"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="530" y="328" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           cellBoxOf · fittedCellSize
         </text>
         <!-- Component: HTTP client, src/infrastructure/api/, the driver of the transport interfaces of layer 3 (decision 22) -->
@@ -1070,16 +934,16 @@
           height="87"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1010"
           y="74"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           api/ · HTTP
@@ -1087,49 +951,31 @@
         <text
           x="1010"
           y="89"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           HTTP client
         </text>
-        <line x1="1000" y1="96" x2="1172" y2="96" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="1010"
-          y="112"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="1000" y1="96" x2="1172" y2="96" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="1010" y="112" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           createApiClient · ApiClient
         </text>
-        <text
-          x="1010"
-          y="125"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="1010" y="125" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           schema.d.ts: OpenAPI paths
         </text>
-        <text
-          x="1010"
-          y="138"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="1010" y="138" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           driver of the transport APIs
         </text>
         <!-- Drivers: each one implements an interface of an inner layer -->
         <text
           x="228"
           y="68"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           DRIVERS
@@ -1142,45 +988,27 @@
           height="68"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="238"
           y="93"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           AudioManager
         </text>
-        <line x1="228" y1="100" x2="396" y2="100" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="238"
-          y="114"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="228" y1="100" x2="396" y2="100" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="238" y="114" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           implements SoundSwitch
         </text>
-        <text
-          x="238"
-          y="126"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="238" y="126" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           and GameEventListener
         </text>
-        <text
-          x="238"
-          y="138"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="238" y="138" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           plays DeviceSoundPlayer
         </text>
         <!-- Component: driver of SecretStore (#45) -->
@@ -1191,16 +1019,16 @@
           height="26"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="276"
           y="193"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           DeviceSecretStore
@@ -1213,16 +1041,16 @@
           height="54"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1246"
           y="95"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SystemClock
@@ -1230,10 +1058,10 @@
         <text
           x="1246"
           y="109"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SeededRandomSource
@@ -1241,10 +1069,10 @@
         <text
           x="1246"
           y="123"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SequentialMatchIds
@@ -1257,16 +1085,16 @@
           height="26"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="416"
           y="193"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           DeviceKeyValueStore
@@ -1280,16 +1108,16 @@
           height="26"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1236"
           y="499"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ConsoleLogger
@@ -1302,16 +1130,16 @@
           height="113"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="836"
           y="244"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           MAPPERS
@@ -1319,57 +1147,27 @@
         <text
           x="836"
           y="259"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           State, move mappers
         </text>
-        <line x1="826" y1="266" x2="986" y2="266" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="836"
-          y="282"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="826" y1="266" x2="986" y2="266" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="836" y="282" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           StateMapper · MoveMapper
         </text>
-        <text
-          x="836"
-          y="295"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="836" y="295" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           4 state, 4 move mappers
         </text>
-        <text
-          x="836"
-          y="308"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="836" y="308" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           one of each per variant
         </text>
-        <text
-          x="836"
-          y="321"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="836" y="321" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           slideWays (Merge, #409)
         </text>
-        <text
-          x="836"
-          y="334"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="836" y="334" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           MoveCodec · 4 move codecs
         </text>
         <!-- Component: text catalog, src/adapters/texts/ (APP-FR-11) -->
@@ -1380,16 +1178,16 @@
           height="74"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="836"
           y="374"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           texts/
@@ -1397,30 +1195,18 @@
         <text
           x="836"
           y="389"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Text catalog
         </text>
-        <line x1="826" y1="396" x2="934" y2="396" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="836"
-          y="412"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="826" y1="396" x2="934" y2="396" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="836" y="412" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           es.ts · en.ts
         </text>
-        <text
-          x="836"
-          y="425"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="836" y="425" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           one key, two texts
         </text>
         <!-- Component: HTTP adapters, src/adapters/api/ (decision 22, #404), with the gateway of the sync (#46) and the backend levels (#48) -->
@@ -1431,16 +1217,16 @@
           height="113"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1010"
           y="244"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           api/ · HTTP
@@ -1448,57 +1234,27 @@
         <text
           x="1010"
           y="259"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           HTTP adapters
         </text>
-        <line x1="1000" y1="266" x2="1216" y2="266" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="1010"
-          y="282"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="1000" y1="266" x2="1216" y2="266" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="1010" y="282" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           HealthApi · AccountApi · ProgressApi
         </text>
-        <text
-          x="1010"
-          y="295"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="1010" y="295" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           LeaderboardApi · ApiAccountGateway
         </text>
-        <text
-          x="1010"
-          y="308"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="1010" y="308" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           ApiProgressGateway · ApiDtoMapper
         </text>
-        <text
-          x="1010"
-          y="321"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="1010" y="321" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           ApiLeaderboardGateway · dto.d.ts
         </text>
-        <text
-          x="1010"
-          y="334"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="1010" y="334" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           LevelsApi · ApiLevelRepository
         </text>
         <!-- Component: LocalSettingsStore, the adapter of the settings (#163) -->
@@ -1509,16 +1265,16 @@
           height="74"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="950"
           y="384"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           SETTINGS · #163
@@ -1526,30 +1282,18 @@
         <text
           x="950"
           y="399"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           LocalSettingsStore
         </text>
-        <line x1="940" y1="406" x2="1134" y2="406" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="950"
-          y="422"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="940" y1="406" x2="1134" y2="406" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="950" y="422" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           implements SettingsStore
         </text>
-        <text
-          x="950"
-          y="435"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="950" y="435" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           over KeyValueStore
         </text>
         <!-- Interface: KeyValueStore, a driver interface of layer 3 -->
@@ -1560,15 +1304,15 @@
           height="40"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="418"
           y="351"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1577,10 +1321,10 @@
         <text
           x="418"
           y="367"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           KeyValueStore
@@ -1593,15 +1337,15 @@
           height="40"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="276"
           y="351"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1610,10 +1354,10 @@
         <text
           x="276"
           y="367"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SecretStore
@@ -1626,15 +1370,15 @@
           height="40"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="685"
           y="371"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1643,10 +1387,10 @@
         <text
           x="685"
           y="387"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameEventListener
@@ -1659,16 +1403,16 @@
           height="26"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="276"
           y="475"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SessionManager
@@ -1681,16 +1425,16 @@
           height="26"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="624"
           y="437"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AchievementCounterListener
@@ -1703,16 +1447,16 @@
           height="40"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="509"
           y="490"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LocalAchievement
@@ -1720,10 +1464,10 @@
         <text
           x="509"
           y="505"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           CounterRepository
@@ -1736,16 +1480,16 @@
           height="139"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="66"
           y="431"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           PRESENTERS
@@ -1753,96 +1497,54 @@
         <text
           x="66"
           y="446"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Presenters
         </text>
-        <line x1="56" y1="453" x2="230" y2="453" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="66"
-          y="469"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="56" y1="453" x2="230" y2="453" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="66" y="469" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           HomePresenter
         </text>
-        <text
-          x="66"
-          y="482"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="66" y="482" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           GamePresenter · GameViewModel
         </text>
-        <text
-          x="66"
-          y="495"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="66" y="495" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           AchievementsPresenter
         </text>
-        <text
-          x="66"
-          y="508"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="66" y="508" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           LevelSelectorPresenter
         </text>
-        <text
-          x="66"
-          y="521"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="66" y="521" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           ResultPresenter
         </text>
-        <text
-          x="66"
-          y="534"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="66" y="534" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           AccountPresenter
         </text>
-        <text
-          x="66"
-          y="547"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="66" y="547" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           LeaderboardPresenter
         </text>
         <!-- The adapters of the output ports, each one above its port -->
         <!-- Component: InMemoryGameRepository, LocalGameRepository, which inherits from it, and LocalPendingScores -->
         <rect
-          x="741.5"
+          x="738.5"
           y="496"
-          width="137"
+          width="143"
           height="52"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="810"
           y="512"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           InMemoryGameRepository
@@ -1850,10 +1552,10 @@
         <text
           x="810"
           y="527"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LocalGameRepository
@@ -1861,10 +1563,10 @@
         <text
           x="810"
           y="542"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LocalPendingScores
@@ -1877,16 +1579,16 @@
           height="26"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="915"
           y="481"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelGameFactories
@@ -1899,16 +1601,16 @@
           height="40"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1022"
           y="524"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           CombinedLevelRepository
@@ -1916,10 +1618,10 @@
         <text
           x="1022"
           y="539"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           BundledLevelRepository
@@ -1932,16 +1634,16 @@
           height="26"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="692"
           y="499"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameEventBus
@@ -1954,16 +1656,16 @@
           height="26"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="378.5"
           y="535"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LocalProgressRepository
@@ -1977,15 +1679,15 @@
           height="36"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="262"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1994,10 +1696,10 @@
         <text
           x="262"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SessionStore
@@ -2010,15 +1712,15 @@
           height="62"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1142"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2027,10 +1729,10 @@
         <text
           x="1142"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AccountGateway
@@ -2038,10 +1740,10 @@
         <text
           x="1142"
           y="619"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ProgressGateway
@@ -2049,10 +1751,10 @@
         <text
           x="1142"
           y="632"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LeaderboardGateway
@@ -2065,15 +1767,15 @@
           height="36"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="535"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2082,10 +1784,10 @@
         <text
           x="535"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AchievementCounterRepository
@@ -2094,7 +1796,7 @@
         <path
           d="M504 722 L504 643"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -2106,15 +1808,15 @@
           height="24"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="504"
           y="628"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2123,9 +1825,9 @@
         <text
           x="504"
           y="639"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SettingsStore
@@ -2134,7 +1836,7 @@
         <path
           d="M643 722 L643 674"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -2146,15 +1848,15 @@
           height="24"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="643"
           y="659"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2163,9 +1865,9 @@
         <text
           x="643"
           y="670"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SoundSwitch
@@ -2174,7 +1876,7 @@
         <path
           d="M1078 722 L1078 674"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
@@ -2186,15 +1888,15 @@
           height="24"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1078"
           y="659"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2203,9 +1905,9 @@
         <text
           x="1078"
           y="670"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ContinueOffer
@@ -2218,15 +1920,15 @@
           height="36"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="151"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2235,31 +1937,31 @@
         <text
           x="151"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UseCase
         </text>
         <!-- Port: GameRepository with PlayedCopies, its base, and the ports of the saved games (#529 to #531) -->
         <rect
-          x="753"
+          x="744"
           y="578"
-          width="114"
+          width="132"
           height="86"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="810"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2268,10 +1970,10 @@
         <text
           x="810"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameRepository
@@ -2279,10 +1981,10 @@
         <text
           x="810"
           y="619"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           PlayedCopies
@@ -2290,10 +1992,10 @@
         <text
           x="810"
           y="632"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SavedGame
@@ -2301,10 +2003,10 @@
         <text
           x="810"
           y="645"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ContinuableSavedGame
@@ -2312,43 +2014,43 @@
         <text
           x="810"
           y="658"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           PendingScores
         </text>
         <!-- Port: GameFactories -->
         <rect
-          x="871"
+          x="880"
           y="578"
           width="88"
           height="36"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
-          x="915"
+          x="924"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           «port»
         </text>
         <text
-          x="915"
+          x="924"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameFactories
@@ -2361,15 +2063,15 @@
           height="36"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1022"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2378,43 +2080,43 @@
         <text
           x="1022"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelRepository
         </text>
         <!-- Port: GameEventPublisher -->
         <rect
-          x="634.5"
+          x="625"
           y="578"
           width="115"
           height="36"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
-          x="692"
+          x="682.5"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           «port»
         </text>
         <text
-          x="692"
+          x="682.5"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameEventPublisher
@@ -2427,15 +2129,15 @@
           height="49"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="378"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2444,10 +2146,10 @@
         <text
           x="378"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ProgressRepository
@@ -2455,10 +2157,10 @@
         <text
           x="378"
           y="619"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AnonymousProgress
@@ -2471,15 +2173,15 @@
           height="36"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1236"
           y="591"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2488,10 +2190,10 @@
         <text
           x="1236"
           y="606"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Logger
@@ -2505,16 +2207,16 @@
           height="100"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="90"
           y="736"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           «aspect» · ASPECTS
@@ -2522,39 +2224,21 @@
         <text
           x="90"
           y="751"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Aspect decorators
         </text>
-        <line x1="80" y1="758" x2="272" y2="758" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="90"
-          y="774"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="80" y1="758" x2="272" y2="758" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="90" y="774" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           UseCaseAspect
         </text>
-        <text
-          x="90"
-          y="787"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="90" y="787" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           LoggingAspect
         </text>
-        <text
-          x="90"
-          y="800"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="90" y="800" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           SessionAspect
         </text>
         <!-- Component: use cases -->
@@ -2565,16 +2249,16 @@
           height="126"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="296"
           y="736"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           USE CASES
@@ -2582,70 +2266,34 @@
         <text
           x="296"
           y="751"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Generic use cases, one set for the four variants
         </text>
-        <line x1="286" y1="758" x2="1262" y2="758" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="296"
-          y="774"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="286" y1="758" x2="1262" y2="758" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="296" y="774" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           StartGame · ApplyMove · UndoMove · RedoMove · PauseGame · ResumeGame · ReadPlayTime ·
           PreviewMove · FinishGame
         </text>
-        <text
-          x="296"
-          y="787"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="296" y="787" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           SaveProgress · SaveOwnedProgress · SyncProgress · ListLevels · CountStars · LoadProgress ·
           ListAchievements · CountMoveEvent
         </text>
-        <text
-          x="296"
-          y="800"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="296" y="800" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           Register · Login · LoadAccount · SignOut · GetGlobalLeaderboard · GetLevelLeaderboard ·
           LoadSettings · UpdateSettings
         </text>
-        <text
-          x="296"
-          y="813"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="296" y="813" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           FindSavedGame · ContinueSavedGame · KeepSavedGame · EndSavedGame · StartNewGame ·
           ContinueOrStartGame · OpenGame
         </text>
-        <text
-          x="296"
-          y="826"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="296" y="826" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           each one implements UseCase and returns a Result
         </text>
-        <text
-          x="296"
-          y="839"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="296" y="839" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           SavedGameKeeper · SavedGameScore · SavedLevelGame keep the saved game, and GameEnd ·
           EndlessGameEnd · LevelGameEnd end each kind of game, for those use cases: none implements
           UseCase
@@ -2658,16 +2306,16 @@
           height="87"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="90"
           y="888"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           MODELS
@@ -2675,39 +2323,21 @@
         <text
           x="90"
           y="903"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Plain data
         </text>
-        <line x1="80" y1="910" x2="228" y2="910" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="90"
-          y="926"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="80" y1="910" x2="228" y2="910" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="90" y="926" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           Result · UseCaseError
         </text>
-        <text
-          x="90"
-          y="939"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="90" y="939" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           MoveResult · LevelSummary
         </text>
-        <text
-          x="90"
-          y="952"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="90" y="952" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           request types
         </text>
         <!-- Layer 1: the generic engine and the four variants -->
@@ -2719,16 +2349,16 @@
           height="113"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="110"
           y="1028"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           src/domain/engine/ · shared/ · progress/ · achievements/
@@ -2736,66 +2366,29 @@
         <text
           x="110"
           y="1043"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="11.5"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           The generic engine
         </text>
-        <line
-          x1="100"
-          y1="1050"
-          x2="1160"
-          y2="1050"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
-        <text
-          x="110"
-          y="1066"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="100" y1="1050" x2="1160" y2="1050" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="110" y="1066" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           GameEngine‹TCell, TCoord, TMove, TState›, the one entry of a game, with BoardState, Board
           and LevelTimer
         </text>
-        <text
-          x="110"
-          y="1079"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="110" y="1079" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           IGameRules through BaseGameRules · IScoringPolicy · IPieceSource · IProgressModel ·
           IVariantFactory
         </text>
-        <text
-          x="110"
-          y="1092"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="110" y="1092" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           GameFactory · BoardBuilder · GeometryFactory with the hex, square and triangle families
         </text>
-        <text
-          x="110"
-          y="1105"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="110" y="1105" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           GamePhase · MoveHistory · RedoableHistory · MoveCommand · GameEvent · GameEnded
         </text>
-        <text
-          x="110"
-          y="1118"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="110" y="1118" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           value classes: Score, Moves, ElapsedTime, Stars, LevelId, MatchId, GameId, Seed and more
         </text>
         <!-- Interfaces of the engine that layer 4 implements (decision 25) -->
@@ -2806,15 +2399,15 @@
           height="67"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="1241"
           y="1027"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="7.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -2823,10 +2416,10 @@
         <text
           x="1241"
           y="1046"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Clock
@@ -2834,10 +2427,10 @@
         <text
           x="1241"
           y="1060"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           RandomSource
@@ -2845,10 +2438,10 @@
         <text
           x="1241"
           y="1074"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="10"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MatchIdGenerator
@@ -2862,7 +2455,7 @@
           height="16"
           rx="2"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -2872,45 +2465,33 @@
           height="60"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="112"
           y="1189"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Hexa Lines
         </text>
         <text
           x="338"
           y="1189"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
         >
           hexa-lines/
         </text>
-        <text
-          x="112"
-          y="1207"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="112" y="1207" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           LinesFactory · LinesRules
         </text>
-        <text
-          x="112"
-          y="1220"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="112" y="1220" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           LinesState · LinesScoring
         </text>
         <!-- Package: Hexa Fit, src/domain/variants/hexa-fit/ -->
@@ -2921,7 +2502,7 @@
           height="16"
           rx="2"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -2931,45 +2512,33 @@
           height="60"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="382"
           y="1189"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Hexa Fit
         </text>
         <text
           x="608"
           y="1189"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
         >
           hexa-fit/
         </text>
-        <text
-          x="382"
-          y="1207"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="382" y="1207" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           FitFactory · FitRules
         </text>
-        <text
-          x="382"
-          y="1220"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="382" y="1220" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           FitState · FitLevelBuilder
         </text>
         <!-- Package: Hexa Sort, src/domain/variants/hexa-sort/ -->
@@ -2980,7 +2549,7 @@
           height="16"
           rx="2"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -2990,45 +2559,33 @@
           height="60"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="652"
           y="1189"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Hexa Sort
         </text>
         <text
           x="878"
           y="1189"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
         >
           hexa-sort/
         </text>
-        <text
-          x="652"
-          y="1207"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="652" y="1207" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           SortFactory · SortRules
         </text>
-        <text
-          x="652"
-          y="1220"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="652" y="1220" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           SortState · SortLevelBuilder
         </text>
         <!-- Package: Hexa Merge, src/domain/variants/hexa-merge/ -->
@@ -3039,7 +2596,7 @@
           height="16"
           rx="2"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <rect
@@ -3049,166 +2606,82 @@
           height="60"
           rx="4"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="922"
           y="1189"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
         >
           Hexa Merge
         </text>
         <text
           x="1148"
           y="1189"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
         >
           hexa-merge/
         </text>
-        <text
-          x="922"
-          y="1207"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="922" y="1207" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           MergeFactory · MergeRules
         </text>
-        <text
-          x="922"
-          y="1220"
-          fill="#17212a"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="922" y="1220" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           MergeState · MergeTile
         </text>
         <!-- Footnotes -->
-        <text
-          x="24"
-          y="1325"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1325" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Each ring is a Clean layer: layer 4 outside and layer 1 in the center (§4.2). Every arrow
           points inward or stays inside its layer.
         </text>
-        <text
-          x="24"
-          y="1341"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1341" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           The ports sit on the edge of layer 2. A presenter calls the input port UseCase, and an
           outer layer implements each output port.
         </text>
-        <text
-          x="24"
-          y="1357"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1357" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Layer 3 may import layer 1 too: the presenters, the state mappers and the adapters read
           engine values.
         </text>
-        <text
-          x="24"
-          y="1373"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1373" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           CompositionRoot creates the drivers, the adapters, the use cases and the variant factories
           once. Layer 4 keeps one rule: only CompositionRootProvider imports CompositionRoot (#411).
         </text>
-        <text
-          x="24"
-          y="1389"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1389" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           ApiAccountGateway implements AccountGateway since #45, and ApiLeaderboardGateway
           LeaderboardGateway since #47.
         </text>
-        <text
-          x="24"
-          y="1405"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1405" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Since #48 ApiLevelRepository implements LevelRepository over LevelsApi, and
           CombinedLevelRepository joins it with BundledLevelRepository (decision 68).
         </text>
-        <text
-          x="24"
-          y="1421"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1421" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Since #46 ApiProgressGateway implements ProgressGateway, and LocalProgressRepository also
           implements AnonymousProgress and reads SessionStore for its key (decision 66).
         </text>
-        <text
-          x="24"
-          y="1437"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1437" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           SessionManager implements SessionStore over SecretStore (#45). CompositionRoot creates it
           once, and AudioManager the same way (#50, decision 18).
         </text>
-        <text
-          x="24"
-          y="1453"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1453" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           A saved game: LocalGameRepository inherits from InMemoryGameRepository and keeps each
           record through KeyValueStore, and LocalPendingScores reads the pending scores (#529,
           #531).
         </text>
-        <text
-          x="24"
-          y="1469"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1469" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           LoggingAspect writes through Logger, and no use case imports it. AudioManager implements
           SoundSwitch (#50), and MERGE_OFFER of layer 4 implements ContinueOffer (#578).
         </text>
-        <text
-          x="24"
-          y="1485"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1485" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           PauseGame, ResumeGame, ReadPlayTime and PreviewMove reach the running game through
           GameRepository, as the other game use cases do (#295, #685, #291, #715).
         </text>
-        <text
-          x="24"
-          y="1501"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1501" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           Since #565, #467 and #532 AnonymousAdoption moves the stored data of the anonymous owner
           when a session opens: LocalAchievementCounterRepository also implements AnonymousCounters,
           and CompositionRoot gives it DeviceSavedGames.
@@ -3220,15 +2693,15 @@
           y1="1525"
           x2="1352"
           y2="1525"
-          stroke="rgba(23,33,42,0.10)"
+          stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
           y="1543"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LEGEND
@@ -3238,17 +2711,11 @@
           y1="1561"
           x2="52"
           y2="1561"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
-        <text
-          x="60"
-          y="1565"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="1565" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · the source imports the target
         </text>
         <line
@@ -3256,18 +2723,12 @@
           y1="1561"
           x2="292"
           y2="1561"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
         />
-        <text
-          x="300"
-          y="1565"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="300" y="1565" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Realization · implements an interface or a port
         </text>
         <rect
@@ -3277,16 +2738,10 @@
           height="12"
           rx="2"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <text
-          x="596"
-          y="1565"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="596" y="1565" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Box · a class, a port or a group of classes
         </text>
 
@@ -3296,17 +2751,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
+          fill="#CBE4F8"
+          stroke="rgba(76,155,224,0.50)"
           stroke-width="1"
         />
-        <text
-          x="60"
-          y="1589"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="1589" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Layer 4 · frameworks and drivers
         </text>
         <rect
@@ -3315,17 +2764,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#F7C3C7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
-        <text
-          x="300"
-          y="1589"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="300" y="1589" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Layer 3 · interface adapters
         </text>
         <rect
@@ -3334,17 +2777,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#C9EEDD"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
-        <text
-          x="540"
-          y="1589"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="540" y="1589" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Layer 2 · use cases
         </text>
         <rect
@@ -3353,17 +2790,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
-        <text
-          x="780"
-          y="1589"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="780" y="1589" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Layer 1 · entities
         </text>
       </svg>

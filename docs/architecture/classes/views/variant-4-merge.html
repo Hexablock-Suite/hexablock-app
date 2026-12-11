@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hexa Merge · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -64,7 +66,7 @@
       <h1>Hexa Merge: the bounded generic of §3.1</h1>
 
       <svg
-        viewBox="0 0 1040 1536"
+        viewBox="0 0 1040 1552"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="merge-title merge-desc"
@@ -97,7 +99,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
           </marker>
           <marker
             id="merge-open"
@@ -108,7 +110,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6A5D57" stroke-width="1" />
           </marker>
           <marker
             id="merge-diamond-filled"
@@ -119,7 +121,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#17212a" />
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#2B2522" />
           </marker>
           <marker
             id="merge-diamond-hollow"
@@ -133,13 +135,13 @@
             <polygon
               points="0 5, 9 0, 18 5, 9 10"
               fill="#ffffff"
-              stroke="#17212a"
+              stroke="#2B2522"
               stroke-width="1"
             />
           </marker>
         </defs>
 
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#F6F2EE" />
 
         <!-- Layer zone: layer 1, entities -->
         <rect
@@ -148,17 +150,17 @@
           width="992"
           height="1264"
           rx="8"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="40"
           y="44"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 1 · ENTITIES · src/domain/variants/hexa-merge/
@@ -172,17 +174,17 @@
           height="146"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="60"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           ABSTRACT FACTORY · §3.3
@@ -195,17 +197,17 @@
           height="176"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="60"
           y="232"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           STRATEGY · §3.3 · D1
@@ -218,17 +220,17 @@
           height="364"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="60"
           y="440"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           BOUNDED GENERIC · §3.1 · A1
@@ -241,7 +243,7 @@
           fill="none"
           stroke-width="1"
           marker-end="url(#merge-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
         <!-- MergeFactory creates MergeRules and binds TCell to MergeTile: use «bind» -->
         <path
@@ -249,7 +251,7 @@
           fill="none"
           stroke-width="1"
           marker-end="url(#merge-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
 
         <!-- MergeFactory keeps its MergeSettings as settings: use with role and multiplicity, down the left margin of the zone -->
@@ -258,7 +260,7 @@
           fill="none"
           stroke-width="1"
           marker-end="url(#merge-open)"
-          stroke="#5b6873"
+          stroke="#6A5D57"
         />
 
         <!-- MergeTile implements IMergeable: realization with binding -->
@@ -267,7 +269,7 @@
           y1="628"
           x2="128"
           y2="580"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#merge-triangle)"
@@ -279,7 +281,7 @@
           y1="640"
           x2="790"
           y2="664"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#merge-open)"
         />
@@ -287,9 +289,9 @@
         <text
           x="108"
           y="871"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.06em"
         >
           settings
@@ -297,19 +299,19 @@
         <text
           x="158"
           y="871"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           1
         </text>
         <text
           x="780"
           y="655"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
           letter-spacing="0.06em"
         >
@@ -318,46 +320,46 @@
         <text
           x="800"
           y="655"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           1
         </text>
 
-        <rect x="546" y="118" width="48" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="546" y="118" width="48" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="570"
           y="127"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           «create»
         </text>
-        <rect x="302" y="236" width="132" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="302" y="236" width="132" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="368"
           y="245"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           «bind» TCell → MergeTile
         </text>
 
-        <rect x="136" y="598" width="112" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="136" y="598" width="112" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="192"
           y="607"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -368,29 +370,29 @@
         <path
           d="M196 880 L196 788"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#merge-open)"
         />
-        <rect x="200" y="797" width="42" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="200" y="797" width="42" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="202"
           y="806"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           target
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="573" y="1091" width="30" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="573" y="1091" width="36.5" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="575"
           y="1100"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
           letter-spacing="0.06em"
         >
@@ -404,15 +406,15 @@
           height="84"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="176"
           y="138"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -421,19 +423,19 @@
         <text
           x="176"
           y="156"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MergeFactory
         </text>
-        <line x1="64" y1="168" x2="288" y2="168" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="182" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="168" x2="288" y2="168" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="80" y="182" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - geometry: GeometryFactory&lt;TCoord&gt;
         </text>
-        <text x="80" y="197" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="197" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - settings: MergeSettings
         </text>
 
@@ -444,25 +446,25 @@
           width="276"
           height="72"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#B03A24"
           stroke-width="1"
         />
-        <rect x="344" y="272" width="276" height="48" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="344" y="312" width="276" height="8" fill="rgba(15,111,116,0.10)" />
-        <line x1="344" y1="320" x2="620" y2="320" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <rect x="344" y="272" width="276" height="48" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="344" y="312" width="276" height="8" fill="rgba(176,58,36,0.10)" />
+        <line x1="344" y1="320" x2="620" y2="320" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text
           x="482"
           y="301"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MergeRules
         </text>
-        <text x="360" y="336" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="360" y="336" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           slide to the edge, merge on collision
         </text>
 
@@ -474,22 +476,22 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="648" y1="320" x2="848" y2="320" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="648" y1="320" x2="848" y2="320" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="748"
           y="301"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MergeScoring
         </text>
-        <text x="664" y="336" fill="#5b6873" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="664" y="336" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           sum of the merged values
         </text>
 
@@ -501,92 +503,92 @@
           height="400"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="360" y1="496" x2="600" y2="496" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="360" y1="630" x2="600" y2="630" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="360" y1="496" x2="600" y2="496" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="360" y1="630" x2="600" y2="630" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="480"
           y="477"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MergeState
         </text>
-        <text x="376" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="512" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - stateId: GameStateId
         </text>
-        <text x="376" y="526" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="526" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - matchId: MatchId
         </text>
-        <text x="376" y="540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="540" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - board: Board&lt;TCell, TCoord, TAxis&gt;
         </text>
-        <text x="376" y="554" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="554" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - tiles:
         </text>
-        <text x="384" y="568" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="384" y="568" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           IPieceSource&lt;NewTile&lt;TCell&gt;&gt;
         </text>
-        <text x="376" y="582" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="582" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - target: TCell
         </text>
-        <text x="376" y="596" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="596" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - targetReached: boolean
         </text>
-        <text x="376" y="610" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="610" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - merged: TCell[]
         </text>
-        <text x="376" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="624" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - score: Score
         </text>
-        <text x="376" y="646" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="646" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + addNewTile(): void
         </text>
-        <text x="376" y="660" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="660" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + canSlide(slide: Slide&lt;TAxis&gt;):
         </text>
-        <text x="384" y="674" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="384" y="674" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           boolean
         </text>
-        <text x="376" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="688" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + slide(slide: Slide&lt;TAxis&gt;): void
         </text>
-        <text x="376" y="702" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="702" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + addPoints(points: Score): void
         </text>
-        <text x="376" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="716" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + belongsTo(match: MatchId): boolean
         </text>
-        <text x="376" y="730" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="730" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: BoardState&lt;TCell,
         </text>
-        <text x="384" y="744" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="384" y="744" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           TCoord&gt;): boolean
         </text>
-        <text x="376" y="758" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="758" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + snapshot(): MergeSnapshot&lt;TCell,
         </text>
-        <text x="384" y="772" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="384" y="772" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           TCoord, TAxis&gt;
         </text>
-        <text x="376" y="786" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="786" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + clone(): MergeState&lt;TCell, TCoord,
         </text>
-        <text x="384" y="800" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="384" y="800" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           TAxis&gt;
         </text>
-        <text x="376" y="814" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="376" y="814" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + restore(snapshot:
         </text>
-        <text x="384" y="828" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="384" y="828" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           MergeSnapshot&lt;TCell, TCoord,
         </text>
-        <text x="384" y="842" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="384" y="842" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           TAxis&gt;): void
         </text>
 
@@ -598,57 +600,51 @@
           height="192"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="616" y1="496" x2="1012" y2="496" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="616" y1="496" x2="1012" y2="496" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="814"
           y="477"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Slide
         </text>
-        <text x="632" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="632" y="512" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - axis: TAxis
         </text>
-        <text x="632" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="632" y="528" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - toward: SlideSense
         </text>
-        <line x1="616" y1="536" x2="1012" y2="536" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="616" y1="536" x2="1012" y2="536" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="632"
           y="552"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(axis: TAxis, toward: SlideSense): Slide&lt;TAxis&gt;
         </text>
-        <text x="632" y="568" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="632" y="568" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + isAlong(axes: TAxis[]): boolean
         </text>
-        <text
-          x="632"
-          y="584"
-          fill="#17212a"
-          font-size="8.6"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="632" y="584" fill="#2B2522" font-size="8.6" font-family="'Young Serif', serif">
           + lineThrough&lt;TCoord&gt;(board: { line(axis: TAxis, through: TCoord):
         </text>
-        <text x="643" y="600" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="643" y="600" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           Iterable&lt;TCoord&gt; }, through: TCoord): Iterable&lt;TCoord&gt;
         </text>
-        <text x="632" y="616" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="632" y="616" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + fromLeadingEdge&lt;TCoord&gt;(line: TCoord[]): TCoord[]
         </text>
-        <text x="632" y="632" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="632" y="632" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: Slide&lt;TAxis&gt;): boolean
         </text>
 
@@ -660,30 +656,30 @@
           height="160"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="640" y1="712" x2="960" y2="712" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="640" y1="712" x2="960" y2="712" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="800"
           y="693"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SlideSense
         </text>
-        <text x="656" y="728" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="656" y="728" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - name: string
         </text>
         <text
           x="656"
           y="744"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + forward, backward: SlideSense
@@ -691,21 +687,21 @@
         <text
           x="656"
           y="760"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + all: SlideSense[]
         </text>
-        <line x1="640" y1="768" x2="960" y2="768" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="656" y="784" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="640" y1="768" x2="960" y2="768" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="656" y="784" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: SlideSense): boolean
         </text>
-        <text x="656" y="800" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="656" y="800" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + fromLeadingEdge&lt;TCoord&gt;(line: TCoord[]): TCoord[]
         </text>
-        <text x="656" y="816" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="656" y="816" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver: ValueReceiver&lt;string&gt;): void
         </text>
         <!-- Class: IMergeable (interface of the Merge folder, the bound) -->
@@ -716,16 +712,16 @@
           height="128"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="64" y1="508" x2="328" y2="508" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="508" x2="328" y2="508" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="196"
           y="474"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -734,24 +730,24 @@
         <text
           x="196"
           y="494"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           IMergeable
         </text>
-        <text x="80" y="524" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="524" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: T): boolean
         </text>
-        <text x="80" y="540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="540" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + canMergeWith(other: T): boolean
         </text>
-        <text x="80" y="556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="556" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + mergeWith(other: T): T
         </text>
-        <text x="80" y="572" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="572" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + asAchievementCount(): AchievementCount
         </text>
 
@@ -763,38 +759,38 @@
           height="160"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="64" y1="676" x2="328" y2="676" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="64" y1="700" x2="328" y2="700" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="676" x2="328" y2="676" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="64" y1="700" x2="328" y2="700" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="196"
           y="657"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MergeTile
         </text>
-        <text x="80" y="692" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="692" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <text x="80" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="716" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + canMergeWith(other: MergeTile): boolean
         </text>
-        <text x="80" y="732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="732" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + mergeWith(other: MergeTile): MergeTile
         </text>
-        <text x="80" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="748" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + points(): Score
         </text>
-        <text x="80" y="764" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="764" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text x="91" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="91" y="780" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;number&gt;): void
         </text>
 
@@ -806,16 +802,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="940"
           y="450"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TAxis extends GridAxis
@@ -827,16 +823,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="526"
           y="274"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCoord, TCell extends IMergeable‹TCell›
@@ -848,16 +844,16 @@
           height="30"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="522"
           y="439"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCoord, TAxis extends GridAxis,
@@ -865,9 +861,9 @@
         <text
           x="522"
           y="450"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCell extends IMergeable‹TCell›
@@ -879,47 +875,47 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="328"
           y="454"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           T
         </text>
 
         <!-- Lollipops: engine interface each variant class implements, with its binding -->
-        <line x1="80" y1="120" x2="80" y2="104" stroke="#17212a" stroke-width="1" />
-        <circle cx="80" cy="99" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="91" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="80" y1="120" x2="80" y2="104" stroke="#2B2522" stroke-width="1" />
+        <circle cx="80" cy="99" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="91" y="102" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           IVariantFactory‹MergeTile, TCoord, Slide, MergeState‹MergeTile››
         </text>
-        <line x1="344" y1="316" x2="328" y2="316" stroke="#17212a" stroke-width="1" />
-        <circle cx="323" cy="316" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <line x1="344" y1="316" x2="328" y2="316" stroke="#2B2522" stroke-width="1" />
+        <circle cx="323" cy="316" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
         <text
           x="312"
           y="319"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
         >
           IGameRules‹Slide, MergeState‹TCell››
         </text>
-        <line x1="664" y1="344" x2="664" y2="360" stroke="#17212a" stroke-width="1" />
-        <circle cx="664" cy="365" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="675" y="368" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="664" y1="344" x2="664" y2="360" stroke="#2B2522" stroke-width="1" />
+        <circle cx="664" cy="365" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="675" y="368" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           IScoringPolicy‹MergeState‹MergeTile››
         </text>
-        <line x1="600" y1="840" x2="616" y2="840" stroke="#17212a" stroke-width="1" />
-        <circle cx="621" cy="840" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="632" y="843" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="600" y1="840" x2="616" y2="840" stroke="#2B2522" stroke-width="1" />
+        <circle cx="621" cy="840" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="632" y="843" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           BoardState‹TCell, TCoord›
         </text>
 
@@ -930,16 +926,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="288"
           y="122"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCoord
@@ -950,30 +946,30 @@
           y1="904"
           x2="464"
           y2="904"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#merge-open)"
         />
-        <rect x="398" y="889" width="52" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="398" y="889" width="52" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="424"
           y="898"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           fourChance
         </text>
-        <rect x="446" y="907" width="12" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="446" y="907" width="12" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="452"
           y="916"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           1
@@ -986,37 +982,37 @@
           height="208"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="64" y1="928" x2="392" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="928" x2="392" y2="928" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="228"
           y="909"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           MergeSettings
         </text>
-        <text x="80" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="944" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - size: RegionSize
         </text>
-        <text x="80" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="960" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - target: MergeTile
         </text>
-        <text x="80" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="976" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - fourChance: Chance
         </text>
-        <line x1="64" y1="984" x2="392" y2="984" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="984" x2="392" y2="984" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="80"
           y="1000"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(size: RegionSize, target: MergeTile,
@@ -1024,23 +1020,23 @@
         <text
           x="91"
           y="1016"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           fourChance?: Chance): MergeSettings
         </text>
-        <text x="80" y="1032" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1032" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + boardSize(): RegionSize
         </text>
-        <text x="80" y="1048" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1048" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + targetTile(): MergeTile
         </text>
-        <text x="80" y="1064" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1064" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + chanceOfFour(): Chance
         </text>
-        <text x="80" y="1080" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1080" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: MergeSettings): boolean
         </text>
         <!-- Class: Chance (decision 48) -->
@@ -1051,45 +1047,39 @@
           height="128"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="464" y1="928" x2="682" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="464" y1="928" x2="682" y2="928" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="573"
           y="909"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Chance
         </text>
-        <text x="480" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="480" y="944" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <line x1="464" y1="952" x2="682" y2="952" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="464" y1="952" x2="682" y2="952" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="480"
           y="968"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(value: number): Chance
         </text>
-        <text x="480" y="984" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="480" y="984" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: Chance): boolean
         </text>
-        <text
-          x="480"
-          y="1000"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="480" y="1000" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + hits(draw: RandomDraw): boolean
         </text>
         <!-- Class: NewTile (decision 48) -->
@@ -1100,34 +1090,34 @@
           height="160"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="706" y1="928" x2="1014" y2="928" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="706" y1="928" x2="1014" y2="928" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="860"
           y="909"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           NewTile
         </text>
-        <text x="722" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="722" y="944" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - place: RandomDraw
         </text>
-        <text x="722" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="722" y="960" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - tile: TCell
         </text>
-        <line x1="706" y1="968" x2="1014" y2="968" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="706" y1="968" x2="1014" y2="968" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="722"
           y="984"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(place: RandomDraw, tile: TCell):
@@ -1135,29 +1125,17 @@
         <text
           x="733"
           y="1000"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           NewTile&lt;TCell&gt;
         </text>
-        <text
-          x="722"
-          y="1016"
-          fill="#17212a"
-          font-size="8.4"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="722" y="1016" fill="#2B2522" font-size="8.4" font-family="'Young Serif', serif">
           + appearsOn&lt;TCoord&gt;(empty: TCoord[]): [TCoord, TCell]
         </text>
-        <text
-          x="722"
-          y="1032"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="722" y="1032" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: NewTile&lt;TCell&gt;): boolean
         </text>
         <rect
@@ -1167,16 +1145,16 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="910"
           y="882"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TCell extends IMergeable‹TCell›
@@ -1185,30 +1163,30 @@
         <polyline
           points="848,1040 848,1072"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#merge-open)"
         />
-        <rect x="798" y="1050" width="44" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="798" y="1050" width="44" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="820"
           y="1059"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           place
         </text>
-        <rect x="854" y="1056" width="12" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="854" y="1056" width="12" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="860"
           y="1065"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           1
@@ -1217,7 +1195,7 @@
         <polyline
           points="569,1008 569,1160 728,1160"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#merge-open)"
         />
@@ -1230,17 +1208,17 @@
           height="200"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="728" y1="1128" x2="968" y2="1128" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="728" y1="1128" x2="968" y2="1128" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="848"
           y="1094"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -1249,318 +1227,190 @@
         <text
           x="848"
           y="1112"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           RandomDraw
         </text>
-        <text
-          x="744"
-          y="1144"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="744" y="1144" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <line x1="728" y1="1152" x2="968" y2="1152" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="728" y1="1152" x2="968" y2="1152" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="744"
           y="1168"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(value: number): RandomDraw
         </text>
-        <text
-          x="744"
-          y="1184"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="744" y="1184" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: RandomDraw): boolean
         </text>
-        <text
-          x="744"
-          y="1200"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="744" y="1200" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + isBelow(other: RandomDraw): boolean
         </text>
-        <text
-          x="744"
-          y="1216"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="744" y="1216" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + pick&lt;T&gt;(items: T[]): T
         </text>
-        <text
-          x="744"
-          y="1232"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="744" y="1232" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + pickSeed(): Seed
         </text>
-        <text
-          x="744"
-          y="1248"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="744" y="1248" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text
-          x="755"
-          y="1264"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="755" y="1264" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;number&gt;): void
         </text>
 
         <!-- Footnote: classes the budget leaves out -->
-        <text
-          x="24"
-          y="1312"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1312" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           A plain number cannot implement an interface, so MergeTile wraps the number. Not drawn:
           TileMerged extends GameEvent (#361);
         </text>
-        <text
-          x="24"
-          y="1328"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1328" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           reaching the target is an event, not the end (A3). Undo: MoveHistory, limit 1. Spawn:
           SeededPieceSource, tiles of 2 or 4.
         </text>
 
-        <text
-          x="24"
-          y="1344"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1344" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           MergeRules extends BaseGameRules (Part 1, view 7). TCoord is the coordinate type of the
           geometry (decision 16), and each class that names it declares it.
         </text>
-        <text
-          x="24"
-          y="1360"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1360" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           MergeFactory holds a MergeSettings; the draw of each match picks its Seed (#417, #530). A
           draw of the tile source is a NewTile: appearsOn() gives the empty cell and the tile
+        </text>
+        <text x="24" y="1376" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           (decision 48).
         </text>
-        <text
-          x="24"
-          y="1376"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          A RandomDraw of the engine is one draw from 0 up to 1 (issue 243): the place of a NewTile
-          picks the empty cell, and Chance.hits() tells whether the next draw gives a 4.
-        </text>
-        <text
-          x="24"
-          y="1392"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          MergeSnapshot keeps its fields private (#245): hasReachedTarget(), mergedTiles() and
-          tileSource(); MergeView delivers the target flag with deliverTo().
-        </text>
-        <text
-          x="24"
-          y="1408"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Undo (#179): GameEngine.undo() gives back the MergeSnapshot before the slide, and
-          restore() takes back its tileSource(), so the same slide draws the same new tile.
-        </text>
-        <text
-          x="24"
-          y="1424"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Offer to continue (#578): layer 2 asks ContinueOffer, which reads
-          MergeSnapshot.hasReachedTarget() in layer 4 (view 3.2).
-        </text>
-        <!-- Legend -->
-        <line
-          x1="24"
-          y1="1448"
-          x2="1016"
-          y2="1448"
-          stroke="rgba(23,33,42,0.10)"
-          stroke-width="0.8"
-        />
-        <text
-          x="24"
-          y="1466"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.18em"
-        >
-          LEGEND
-        </text>
+        <g transform="translate(0, 16)">
+          <text x="24" y="1376" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            A RandomDraw of the engine is one draw from 0 up to 1 (issue 243): the place of a
+            NewTile picks the empty cell, and Chance.hits() tells whether the next draw gives a 4.
+          </text>
+          <text x="24" y="1392" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            MergeSnapshot keeps its fields private (#245): hasReachedTarget(), mergedTiles() and
+            tileSource(); MergeView delivers the target flag with deliverTo().
+          </text>
+          <text x="24" y="1408" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            Undo (#179): GameEngine.undo() gives back the MergeSnapshot before the slide, and
+            restore() takes back its tileSource(), so the same slide draws the same new tile.
+          </text>
+          <text x="24" y="1424" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            Offer to continue (#578): layer 2 asks ContinueOffer, which reads
+            MergeSnapshot.hasReachedTarget() in layer 4 (view 3.2).
+          </text>
+          <!-- Legend -->
+          <line
+            x1="24"
+            y1="1448"
+            x2="1016"
+            y2="1448"
+            stroke="rgba(43,37,34,0.10)"
+            stroke-width="0.8"
+          />
+          <text
+            x="24"
+            y="1466"
+            fill="#6A5D57"
+            font-size="8"
+            font-family="'Young Serif', serif"
+            letter-spacing="0.18em"
+          >
+            LEGEND
+          </text>
 
-        <line
-          x1="24"
-          y1="1484"
-          x2="52"
-          y2="1484"
-          stroke="#17212a"
-          stroke-width="1"
-          stroke-dasharray="5,4"
-          marker-end="url(#merge-triangle)"
-        />
-        <text
-          x="60"
-          y="1488"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Realization
-        </text>
-        <line
-          x1="144"
-          y1="1484"
-          x2="172"
-          y2="1484"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#merge-open)"
-        />
-        <text
-          x="180"
-          y="1488"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Use · attribute, parameter, return, local or new
-        </text>
-        <rect
-          x="24"
-          y="1504"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
-          stroke-width="1"
-        />
-        <text
-          x="60"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · Clean layer
-        </text>
-        <rect
-          x="184"
-          y="1504"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(91,104,115,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
-        />
-        <text
-          x="220"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Dashed frame · GoF pattern or principle
-        </text>
-        <rect
-          x="424"
-          y="1504"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="0.8"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="460"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Corner box · type parameters
-        </text>
-        <rect
-          x="600"
-          y="1504"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
-          stroke-width="1"
-        />
-        <text
-          x="636"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
-        </text>
-        <line x1="760" y1="1510" x2="776" y2="1510" stroke="#17212a" stroke-width="1" />
-        <circle cx="781" cy="1510" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text
-          x="796"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Lollipop · engine interface + binding
-        </text>
+          <line
+            x1="24"
+            y1="1484"
+            x2="52"
+            y2="1484"
+            stroke="#2B2522"
+            stroke-width="1"
+            stroke-dasharray="5,4"
+            marker-end="url(#merge-triangle)"
+          />
+          <text x="60" y="1488" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Realization
+          </text>
+          <line
+            x1="144"
+            y1="1484"
+            x2="172"
+            y2="1484"
+            stroke="#6A5D57"
+            stroke-width="1"
+            marker-end="url(#merge-open)"
+          />
+          <text x="180" y="1488" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Use · attribute, parameter, return, local or new
+          </text>
+          <rect
+            x="24"
+            y="1504"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#FFD9BC"
+            stroke="rgba(245,122,42,0.45)"
+            stroke-width="1"
+          />
+          <text x="60" y="1513" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Zone · Clean layer
+          </text>
+          <rect
+            x="184"
+            y="1504"
+            width="28"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="rgba(106,93,87,0.55)"
+            stroke-width="1"
+            stroke-dasharray="4,4"
+          />
+          <text x="220" y="1513" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Dashed frame · GoF pattern or principle
+          </text>
+          <rect
+            x="424"
+            y="1504"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#6A5D57"
+            stroke-width="0.8"
+            stroke-dasharray="4,3"
+          />
+          <text x="460" y="1513" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Corner box · type parameters
+          </text>
+          <rect
+            x="600"
+            y="1504"
+            width="28"
+            height="12"
+            rx="2"
+            fill="rgba(176,58,36,0.10)"
+            stroke="#B03A24"
+            stroke-width="1"
+          />
+          <text x="636" y="1513" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Red · focal class
+          </text>
+          <line x1="760" y1="1510" x2="776" y2="1510" stroke="#2B2522" stroke-width="1" />
+          <circle cx="781" cy="1510" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+          <text x="796" y="1513" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            Lollipop · engine interface + binding
+          </text>
+        </g>
       </svg>
     </div>
   </body>

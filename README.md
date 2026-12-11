@@ -1,8 +1,7 @@
 <!-- The banner comes from brand/tools/profile-assets/gen.py --repo hexablock-app in Hexablock-Suite/.github. Regenerate it there; do not edit the SVG files by hand. -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img src="docs/assets/banner-light.svg" alt="HexaBlock App. Mobile client: the four games on one generic engine." width="100%">
-</picture>
+<img src="docs/assets/banner-light.svg" alt="HexaBlock App. Mobile client: the four games on one generic engine." width="100%">
+
+The [docs of the suite](https://hexablock-suite.github.io/.github/docs/), the [docs of this repository](https://hexablock-suite.github.io/.github/docs/hexablock-app/) and the [class diagram explorer](https://hexablock-suite.github.io/.github/diagram/) are on the [HexaBlock Suite site](https://hexablock-suite.github.io/.github/).
 
 # HexaBlock Suite — Mobile App
 
@@ -156,9 +155,9 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 | Clean Architecture layer of each class                                | One colored band for each layer, with its name                                                                                                                                | One colored zone for each layer                                                                                                                                                        |
 | Design patterns                                                       | None. The image names no pattern: its frames carry the names of views                                                                                                         | The dashed frames and the notes of the views                                                                                                                                           |
 
-**Whole model.** Page 1 of the draw.io file. The title of the image names the commit of the code that it shows: `95555cc` of 2026-12-08. The image holds the classes of that commit, with the use cases `PauseGame`, `ResumeGame`, `ReadPlayTime` and `PreviewMove` and the move events `PiecePlaced` and `TilesSlid`, and it does not show a type that the code gains after that commit. [classes.md](docs/architecture/classes.md) describes later types in words. A dashed box marks a planned type. Use it to find a class, its members and its layer. Its lines cross, so follow one relation in a view, or open the draw.io file and hide the layer `use lines`.
+**Whole model.** Page 1 of the draw.io file. The title of the image names the commit of the code that it shows: `d95445f` of 2026-12-09. The image holds the classes of that commit, with the use cases `PauseGame`, `ResumeGame`, `ReadPlayTime` and `PreviewMove` and the move events `PiecePlaced` and `TilesSlid`, and it does not show a type that the code gains after that commit. [classes.md](docs/architecture/classes.md) describes later types in words. A dashed box marks a planned type. Use it to find a class, its members and its layer. Its lines cross, so follow one relation in a view, or open the draw.io file and hide the layer `use lines`.
 
-[![The class model of commit 95555cc, 2026-12-08: the classes, interfaces and types of that commit with their members, in one band for each of the four Clean layers, with type parameter boxes and the relations between the classes](docs/architecture/classes/all-classes.png)](docs/architecture/classes/all-classes.png)
+[![The class model of commit d95445f, 2026-12-09: the classes, interfaces and types of that commit with their members, in one band for each of the four Clean layers, with type parameter boxes and the relations between the classes](docs/architecture/classes/all-classes.png)](docs/architecture/classes/all-classes.png)
 
 **The views.** Together with the whole model image, they show the items of the table above.
 

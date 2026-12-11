@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Game events and sound · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -64,7 +66,7 @@
       <h1>Game events and sound: Observer and Facade</h1>
 
       <svg
-        viewBox="0 0 1040 1144"
+        viewBox="0 0 1040 1176"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adevents-title adevents-desc"
@@ -93,7 +95,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
           </marker>
           <marker
             id="adevents-open"
@@ -104,7 +106,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6A5D57" stroke-width="1" />
           </marker>
           <marker
             id="adevents-diamond-filled"
@@ -115,11 +117,11 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#17212a" />
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#2B2522" />
           </marker>
         </defs>
 
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#F6F2EE" />
 
         <!-- Layer zone: layer 4, frameworks and drivers -->
         <rect
@@ -128,17 +130,17 @@
           width="992"
           height="332"
           rx="8"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
+          fill="#CBE4F8"
+          stroke="rgba(76,155,224,0.50)"
           stroke-width="1"
         />
         <text
           x="40"
           y="44"
-          fill="#1e3a8a"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 4 · FRAMEWORKS AND DRIVERS · src/infrastructure/
@@ -151,17 +153,17 @@
           width="992"
           height="320"
           rx="8"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#F7C3C7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <text
           x="40"
           y="384"
-          fill="#1d4ed8"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 3 · INTERFACE ADAPTERS · src/adapters/
@@ -174,17 +176,17 @@
           width="992"
           height="120"
           rx="8"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#C9EEDD"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <text
           x="40"
           y="712"
-          fill="#7e22ce"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 2 · USE CASES · src/application/
@@ -196,17 +198,17 @@
           width="992"
           height="104"
           rx="8"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#FFD9BC"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <text
           x="40"
           y="840"
-          fill="#b45309"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 1 · ENTITIES · src/domain/engine/
@@ -220,17 +222,17 @@
           height="276"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="316"
           y="80"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           FACADE · §3.3 · §5.1.10
@@ -243,17 +245,17 @@
           height="276"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="316"
           y="420"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           OBSERVER · §3.3
@@ -264,7 +266,7 @@
         <path
           d="M560 128 H640"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adevents-open)"
         />
@@ -273,7 +275,7 @@
         <path
           d="M744 192 V168"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#adevents-triangle)"
@@ -283,7 +285,7 @@
         <path
           d="M320 120 H32 V764 H64"
           fill="none"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#adevents-triangle)"
@@ -295,7 +297,7 @@
           y1="310"
           x2="440"
           y2="448"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#adevents-triangle)"
@@ -306,7 +308,7 @@
           y1="484"
           x2="320"
           y2="484"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#adevents-triangle)"
@@ -317,7 +319,7 @@
           y1="484"
           x2="560"
           y2="484"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adevents-open)"
         />
@@ -327,7 +329,7 @@
           y1="536"
           x2="816"
           y2="724"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#adevents-triangle)"
@@ -336,7 +338,7 @@
         <path
           d="M760 796 V880 H620"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adevents-open)"
         />
@@ -347,32 +349,32 @@
           data-requirement="APP-FR-10"
           x="270"
           y="477"
-          fill="#5b6873"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           «Sprint 4»
         </text>
-        <rect x="570" y="108" width="60" height="12" rx="2" fill="#cfdcf3" />
+        <rect x="570" y="108" width="60" height="12" rx="2" fill="#CBE4F8" />
         <text
           x="600"
           y="117"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           PLAYS WITH
         </text>
-        <rect x="640" y="860" width="56" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="640" y="860" width="56" height="12" rx="2" fill="#FFD9BC" />
         <text
           x="668"
           y="869"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -380,13 +382,13 @@
         </text>
 
         <!-- Role names and multiplicities at the part end -->
-        <rect x="562" y="469" width="72" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="562" y="469" width="72" height="12" rx="2" fill="#F7C3C7" />
         <text
           x="564"
           y="478"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
         >
           listeners
@@ -401,49 +403,49 @@
           height="218"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="320" y1="188" x2="560" y2="188" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="336" y="148" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="320" y1="188" x2="560" y2="188" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="336" y="148" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - player: SoundPlayer
         </text>
-        <text x="336" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="164" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - muted: boolean
         </text>
-        <text x="336" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="180" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - motion: ReducedMotion
         </text>
-        <text x="336" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="204" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + setMuted(muted: boolean): void
         </text>
-        <text x="336" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="220" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + tap(): void
         </text>
-        <text x="336" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="236" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + invalid(): void
         </text>
-        <text x="336" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="252" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + playCues(steps: readonly
         </text>
-        <text x="352" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="352" y="268" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           AnimationStep&lt;unknown&gt;[]): void
         </text>
-        <text x="336" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="284" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + dropMoveSounds(): void
         </text>
-        <text x="336" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="300" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + onEvent(event: GameEvent): void
         </text>
 
-        <line x1="320" y1="132" x2="560" y2="132" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="320" y1="132" x2="560" y2="132" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="440"
           y="117"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AudioManager
@@ -456,16 +458,16 @@
           height="80"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="640" y1="126" x2="848" y2="126" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="640" y1="126" x2="848" y2="126" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="744"
           y="102"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -474,21 +476,21 @@
         <text
           x="744"
           y="119"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SoundPlayer
         </text>
-        <text x="652" y="138" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="652" y="138" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + play(effect: SoundEffect): void
         </text>
-        <text x="652" y="150" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="652" y="150" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + playMusic(): void
         </text>
-        <text x="652" y="162" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="652" y="162" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + silence(): void
         </text>
 
@@ -500,16 +502,16 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
         <text
           x="744"
           y="210"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           DeviceSoundPlayer
@@ -517,9 +519,9 @@
         <text
           x="744"
           y="224"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -534,16 +536,16 @@
           height="60"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="64" y1="772" x2="284" y2="772" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="772" x2="284" y2="772" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="174"
           y="750"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -552,15 +554,15 @@
         <text
           x="174"
           y="766"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SoundSwitch
         </text>
-        <text x="76" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="76" y="788" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + setMuted(muted: boolean): void
         </text>
 
@@ -572,16 +574,16 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="320" y1="496" x2="560" y2="496" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="320" y1="496" x2="560" y2="496" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="440"
           y="466"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -590,15 +592,15 @@
         <text
           x="440"
           y="484"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameEventListener
         </text>
-        <text x="336" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="512" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + onEvent(event: GameEvent): void
         </text>
 
@@ -608,7 +610,7 @@
           y1="544"
           x2="440"
           y2="520"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#adevents-triangle)"
@@ -619,17 +621,17 @@
           y1="672"
           x2="500"
           y2="860"
-          stroke="#5b6873"
+          stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adevents-open)"
         />
-        <rect x="506" y="740" width="44" height="12" rx="2" fill="#efe7f8" />
+        <rect x="506" y="740" width="44" height="12" rx="2" fill="#C9EEDD" />
         <text
           x="528"
           y="749"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -644,35 +646,35 @@
           height="128"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="320" y1="576" x2="640" y2="576" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="320" y1="632" x2="640" y2="632" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="320" y1="576" x2="640" y2="576" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="320" y1="632" x2="640" y2="632" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="480"
           y="565"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AchievementCounterListener
         </text>
-        <text x="336" y="592" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="592" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - countMoveEvent:
         </text>
-        <text x="348" y="608" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="348" y="608" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           UseCase&lt;CountMoveEventRequest, void&gt;
         </text>
-        <text x="336" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="624" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - queue: Promise&lt;void&gt;
         </text>
-        <text x="336" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="648" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + onEvent(event: GameEvent): void
         </text>
-        <text x="336" y="664" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="336" y="664" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + saved(): Promise&lt;void&gt;
         </text>
 
@@ -683,32 +685,32 @@
           width="328"
           height="104"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#B03A24"
           stroke-width="1"
         />
-        <rect x="656" y="432" width="328" height="40" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="656" y="464" width="328" height="8" fill="rgba(15,111,116,0.10)" />
-        <line x1="656" y1="472" x2="984" y2="472" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="656" y1="496" x2="984" y2="496" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <rect x="656" y="432" width="328" height="40" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="656" y="464" width="328" height="8" fill="rgba(176,58,36,0.10)" />
+        <line x1="656" y1="472" x2="984" y2="472" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <line x1="656" y1="496" x2="984" y2="496" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text
           x="820"
           y="457"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameEventBus
         </text>
-        <text x="672" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="672" y="488" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - listeners: GameEventListener[]
         </text>
-        <text x="672" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="672" y="512" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + subscribe(listener: GameEventListener): () =&gt; void
         </text>
-        <text x="672" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="672" y="528" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + publish(event: GameEvent): void
         </text>
 
@@ -720,17 +722,17 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="154"
           y="478"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -739,10 +741,10 @@
         <text
           x="154"
           y="494"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GamePresenter
@@ -756,16 +758,16 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="716" y1="772" x2="936" y2="772" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="716" y1="772" x2="936" y2="772" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="816"
           y="742"
-          fill="#5b6873"
+          fill="#6A5D57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -774,15 +776,15 @@
         <text
           x="816"
           y="760"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameEventPublisher
         </text>
-        <text x="728" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="788" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + publish(event: GameEvent): void
         </text>
 
@@ -794,17 +796,17 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#7d8a94"
+          stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="530"
           y="874"
-          fill="#7d8a94"
+          fill="#6A5D57"
           font-size="7"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -813,258 +815,237 @@
         <text
           x="530"
           y="890"
-          fill="#17212a"
+          fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-style="italic"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           GameEvent
         </text>
 
         <!-- Footnote -->
-        <text
-          x="24"
-          y="948"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="948" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           The engine records its events, and ApplyMove delivers them to the port after each turn
           (#233). AchievementCounterListener, which drops GameEnded, and AudioManager listen.
         </text>
-        <text
-          x="24"
-          y="964"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="964" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           AudioManager, the audio facade, starts muted and plays the cue of each animation step, the
           end of a game and the music (APP-FR-10, #50, #294, #699). The root creates it once
+        </text>
+        <text x="24" y="980" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           (decision 18).
         </text>
-        <text
-          x="24"
-          y="980"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          The root builds one GameEventBus, subscribes AchievementCounterListener and AudioManager
-          to it and gives it to every ApplyMove (#362). A listener that throws does not stop the
-          others.
-        </text>
-        <text
-          x="24"
-          y="996"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          AchievementCounterListener queues one call of CountMoveEvent per event, and LoggingAspect
-          writes each failed save of the counters as one save-failed entry (#384, #557).
-        </text>
-        <text
-          x="24"
-          y="1012"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          An event that counts for an achievement implements CountsForAchievements of layer 1 and
-          records its own count, so the listener names no event class (#406).
-        </text>
+        <g transform="translate(0, 16)">
+          <text x="24" y="980" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            The root builds one GameEventBus, subscribes AchievementCounterListener and AudioManager
+            to it and gives it to every ApplyMove (#362). A listener that throws does not stop the
+          </text>
+          <text x="24" y="996" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+            others.
+          </text>
+          <g transform="translate(0, 16)">
+            <text x="24" y="996" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+              AchievementCounterListener queues one call of CountMoveEvent per event, and
+              LoggingAspect writes each failed save of the counters as one save-failed entry (#384,
+              #557).
+            </text>
+            <text x="24" y="1012" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+              An event that counts for an achievement implements CountsForAchievements of layer 1
+              and records its own count, so the listener names no event class (#406).
+            </text>
 
-        <!-- The legend sits 132 lower than before: the footnote has one more line since #384 and one more since #406. -->
-        <g transform="translate(0 132)">
-          <!-- Legend -->
-          <line
-            x1="24"
-            y1="904"
-            x2="1016"
-            y2="904"
-            stroke="rgba(23,33,42,0.10)"
-            stroke-width="0.8"
-          />
-          <text
-            x="24"
-            y="922"
-            fill="#5b6873"
-            font-size="8"
-            font-family="'IBM Plex Mono', monospace"
-            letter-spacing="0.18em"
-          >
-            LEGEND
-          </text>
+            <!-- The legend sits 132 lower than before: the footnote has one more line since #384 and one more since #406. -->
+            <g transform="translate(0 132)">
+              <!-- Legend -->
+              <line
+                x1="24"
+                y1="904"
+                x2="1016"
+                y2="904"
+                stroke="rgba(43,37,34,0.10)"
+                stroke-width="0.8"
+              />
+              <text
+                x="24"
+                y="922"
+                fill="#6A5D57"
+                font-size="8"
+                font-family="'Young Serif', serif"
+                letter-spacing="0.18em"
+              >
+                LEGEND
+              </text>
 
-          <line
-            x1="24"
-            y1="940"
-            x2="52"
-            y2="940"
-            stroke="#17212a"
-            stroke-width="1"
-            stroke-dasharray="5,4"
-            marker-end="url(#adevents-triangle)"
-          />
-          <text
-            x="60"
-            y="944"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Realization
-          </text>
-          <line
-            x1="144"
-            y1="940"
-            x2="172"
-            y2="940"
-            stroke="#5b6873"
-            stroke-width="1"
-            marker-end="url(#adevents-open)"
-          />
-          <text
-            x="180"
-            y="944"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Use · attribute, parameter, return, local or new
-          </text>
+              <line
+                x1="24"
+                y1="940"
+                x2="52"
+                y2="940"
+                stroke="#2B2522"
+                stroke-width="1"
+                stroke-dasharray="5,4"
+                marker-end="url(#adevents-triangle)"
+              />
+              <text
+                x="60"
+                y="944"
+                fill="#6A5D57"
+                font-size="8.5"
+                font-family="'Young Serif', serif"
+              >
+                Realization
+              </text>
+              <line
+                x1="144"
+                y1="940"
+                x2="172"
+                y2="940"
+                stroke="#6A5D57"
+                stroke-width="1"
+                marker-end="url(#adevents-open)"
+              />
+              <text
+                x="180"
+                y="944"
+                fill="#6A5D57"
+                font-size="8.5"
+                font-family="'Young Serif', serif"
+              >
+                Use · attribute, parameter, return, local or new
+              </text>
 
-          <rect
-            x="24"
-            y="960"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#cfdcf3"
-            stroke="rgba(30,58,138,0.50)"
-            stroke-width="1"
-          />
-          <rect
-            x="56"
-            y="960"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#e2ebf8"
-            stroke="rgba(29,78,216,0.40)"
-            stroke-width="1"
-          />
-          <rect
-            x="88"
-            y="960"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#efe7f8"
-            stroke="rgba(126,34,206,0.40)"
-            stroke-width="1"
-          />
-          <rect
-            x="120"
-            y="960"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#f9f4dc"
-            stroke="rgba(180,83,9,0.45)"
-            stroke-width="1"
-          />
-          <text
-            x="156"
-            y="969"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Zones · layers 4 to 1
-          </text>
-          <rect
-            x="264"
-            y="960"
-            width="28"
-            height="12"
-            rx="2"
-            fill="none"
-            stroke="rgba(91,104,115,0.55)"
-            stroke-width="1"
-            stroke-dasharray="4,4"
-          />
-          <text
-            x="300"
-            y="969"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Dashed frame · GoF pattern or principle
-          </text>
-          <rect
-            x="488"
-            y="960"
-            width="28"
-            height="12"
-            rx="2"
-            fill="#ffffff"
-            stroke="#7d8a94"
-            stroke-width="1"
-            stroke-dasharray="4,3"
-          />
-          <text
-            x="524"
-            y="969"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Reference box · detailed in another view
-          </text>
-          <rect
-            x="720"
-            y="960"
-            width="28"
-            height="12"
-            rx="2"
-            fill="rgba(15,111,116,0.10)"
-            stroke="#0f6f74"
-            stroke-width="1"
-          />
-          <text
-            x="756"
-            y="969"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Teal · focal class
-          </text>
-          <!-- Legend: the «Sprint N» marker of a planned class or member -->
-          <text
-            x="24"
-            y="989"
-            fill="#17212a"
-            font-size="8.5"
-            font-family="'IBM Plex Mono', monospace"
-          >
-            «Sprint N»
-          </text>
-          <text
-            x="92"
-            y="989"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the requirement
-            it serves
-          </text>
+              <rect
+                x="24"
+                y="960"
+                width="28"
+                height="12"
+                rx="2"
+                fill="#CBE4F8"
+                stroke="rgba(76,155,224,0.50)"
+                stroke-width="1"
+              />
+              <rect
+                x="56"
+                y="960"
+                width="28"
+                height="12"
+                rx="2"
+                fill="#F7C3C7"
+                stroke="rgba(232,112,138,0.40)"
+                stroke-width="1"
+              />
+              <rect
+                x="88"
+                y="960"
+                width="28"
+                height="12"
+                rx="2"
+                fill="#C9EEDD"
+                stroke="rgba(54,181,135,0.40)"
+                stroke-width="1"
+              />
+              <rect
+                x="120"
+                y="960"
+                width="28"
+                height="12"
+                rx="2"
+                fill="#FFD9BC"
+                stroke="rgba(245,122,42,0.45)"
+                stroke-width="1"
+              />
+              <text
+                x="156"
+                y="969"
+                fill="#6A5D57"
+                font-size="8.5"
+                font-family="'Young Serif', serif"
+              >
+                Zones · layers 4 to 1
+              </text>
+              <rect
+                x="264"
+                y="960"
+                width="28"
+                height="12"
+                rx="2"
+                fill="none"
+                stroke="rgba(106,93,87,0.55)"
+                stroke-width="1"
+                stroke-dasharray="4,4"
+              />
+              <text
+                x="300"
+                y="969"
+                fill="#6A5D57"
+                font-size="8.5"
+                font-family="'Young Serif', serif"
+              >
+                Dashed frame · GoF pattern or principle
+              </text>
+              <rect
+                x="488"
+                y="960"
+                width="28"
+                height="12"
+                rx="2"
+                fill="#ffffff"
+                stroke="#6A5D57"
+                stroke-width="1"
+                stroke-dasharray="4,3"
+              />
+              <text
+                x="524"
+                y="969"
+                fill="#6A5D57"
+                font-size="8.5"
+                font-family="'Young Serif', serif"
+              >
+                Reference box · detailed in another view
+              </text>
+              <rect
+                x="720"
+                y="960"
+                width="28"
+                height="12"
+                rx="2"
+                fill="rgba(176,58,36,0.10)"
+                stroke="#B03A24"
+                stroke-width="1"
+              />
+              <text
+                x="756"
+                y="969"
+                fill="#6A5D57"
+                font-size="8.5"
+                font-family="'Young Serif', serif"
+              >
+                Red · focal class
+              </text>
+              <!-- Legend: the «Sprint N» marker of a planned class or member -->
+              <text
+                x="24"
+                y="989"
+                fill="#2B2522"
+                font-size="8.5"
+                font-family="'Young Serif', serif"
+              >
+                «Sprint N»
+              </text>
+              <text
+                x="92"
+                y="989"
+                fill="#6A5D57"
+                font-size="8.5"
+                font-family="'Young Serif', serif"
+              >
+                Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the
+                requirement it serves
+              </text>
+            </g>
+          </g>
         </g>
       </svg>
     </div>

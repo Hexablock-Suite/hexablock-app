@@ -14,7 +14,7 @@ const startedFit = () =>
 
 describe('RedoMove', () => {
   // The check of APP-FR-08: in Fit, undo and then redo give back the same board.
-  it('should_give_back_the_answer_after_the_moves_when_fit_moves_are_undone_and_then_redone', async () => {
+  it('should_replay_the_moves_one_by_one_in_their_first_order_when_two_undone_fit_moves_are_redone', async () => {
     const api = startedFit()
       .givenAPlayedMove(placeA)
       .givenAPlayedMove(placeB)
@@ -28,6 +28,7 @@ describe('RedoMove', () => {
     api
       .thenTheLastGivenUndoShows({ cells: [], canUndo: false, canRedo: true })
       .thenTheFirstRedoCanUndoAndRedo()
+      .thenTheRedosRestoreEachMoveInOrder()
       .thenTheAnswerIsThatOfTheLastMove()
       .thenTheGameIsAsRemembered();
   });
