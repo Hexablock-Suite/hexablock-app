@@ -59,7 +59,13 @@ class AchievementFailureLogger extends RecordingLogger {
 
   override log(entry: Parameters<RecordingLogger['log']>[0]): void {
     super.log(entry);
-    if (entry.outcome === 'failure') this.resolveFailure();
+    if (
+      entry.useCase === 'CountMoveEvent' &&
+      entry.outcome === 'failure' &&
+      entry.error?.code === 'save-failed'
+    ) {
+      this.resolveFailure();
+    }
   }
 }
 
@@ -156,6 +162,14 @@ describe('CompositionRoot achievements of the move events', () => {
   it('should_keep_the_move_successful_and_log_the_counter_save_failure_when_the_store_refuses_it', async () => {
     const store = new RefusingStore();
     const logger = new AchievementFailureLogger();
+    let failureSignalResolved = false;
+    void logger.failureLogged.then(() => {
+      failureSignalResolved = true;
+    });
+    logger.log({ useCase: 'LoadSettings', outcome: 'failure' });
+    await Promise.resolve();
+    expect(failureSignalResolved).toBe(false);
+
     const root = new CompositionRoot({ clock: new ManualClock(), logger, store });
     const games = root.gameUseCases(GameId.of('hexa-sort'));
     valueOf(await games.startGame.execute({ levelId: LevelId.of('sort-01') }));
