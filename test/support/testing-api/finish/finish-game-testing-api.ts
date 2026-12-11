@@ -40,6 +40,7 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
   private readonly sessions = new SessionManager(new InMemorySecretStore());
   private readonly backend = new ProgressGatewayDouble();
   private readonly useCases: ReturnType<typeof finishGameOver>;
+  private readonly givenAnswers: FinishedGame[] = [];
   private syncAnswer: Result<void> | undefined;
   private pendingSync: FinishedGame['sync'];
   private saved: ProgressSummary | undefined | 'not read' = 'not read';
@@ -78,7 +79,10 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this.arrange(async () => {
       const result = await this.useCases.finishGame.execute(request);
       expect(result.ok).toBe(true);
-      if (result.ok) expect(result.value.failure).toBeUndefined();
+      if (result.ok) {
+        expect(result.value.failure).toBeUndefined();
+        this.givenAnswers.push(result.value);
+      }
     });
   }
 
@@ -222,9 +226,23 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
+  thenTheGivenAnsweredHighScoresAre(...scores: (number | undefined)[]): this {
+    expect(
+      this.givenAnswers.map((answer) =>
+        answer.highScore === undefined ? undefined : delivered(answer.highScore),
+      ),
+    ).toEqual(scores);
+    return this;
+  }
+
   // Whether every end of a game answers a new record, in call order (#294).
   thenTheNewRecordAnswersAre(...expected: boolean[]): this {
     expect(this.results().map((result) => valueOf(result).newRecord === true)).toEqual(expected);
+    return this;
+  }
+
+  thenTheGivenNewRecordAnswersAre(...expected: boolean[]): this {
+    expect(this.givenAnswers.map((answer) => answer.newRecord === true)).toEqual(expected);
     return this;
   }
 

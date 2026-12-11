@@ -287,11 +287,20 @@ describe('SaveProgress', () => {
   });
 
   it('should_answer_new_record_true_when_save_progress_saves_a_higher_merge_score', async () => {
-    const api = new SaveProgressTestingApi().givenAMergeResultIsSaved(mergePlay(50));
+    const api = new SaveProgressTestingApi()
+      .givenAMergeResultIsSaved(mergePlay(50))
+      .givenAMergeResultIsSaved(mergePlay(30))
+      .givenAMergeResultIsSaved(mergePlay(50));
 
     await api.whenAMergeResultIsSaved(mergePlay(80));
 
-    api.thenTheNewRecordAnswersAre(true);
+    api
+      .thenTheGivenAnswersAre(
+        Result.success({ newRecord: true }),
+        Result.success({ newRecord: false }),
+        Result.success({ newRecord: false }),
+      )
+      .thenTheNewRecordAnswersAre(true);
   });
 
   // RES-03, issue #294: a level result is a new record by the order of DS-4 and DS-12. The first
