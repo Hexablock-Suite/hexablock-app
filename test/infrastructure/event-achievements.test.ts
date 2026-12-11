@@ -9,6 +9,7 @@ import type { Result } from '../../src/application/result';
 import { hex, HexAxis } from '../../src/domain/engine/geometry/hex-topology';
 import { GameId } from '../../src/domain/shared/game-id';
 import { Outcome } from '../../src/domain/engine/events/outcome';
+import { countsForAchievements } from '../../src/domain/achievements/counts-for-achievements';
 import { PlacePiece } from '../../src/domain/variants/hexa-lines/place-piece';
 import { TrayPosition } from '../../src/domain/variants/hexa-lines/tray-position';
 import { Slide, SlideSense } from '../../src/domain/variants/hexa-merge/slide';
@@ -52,15 +53,25 @@ class RefusingStore extends InMemoryKeyValueStore {
 }
 
 class AchievementFailureLogger extends RecordingLogger {
-  private resolveFailure!: () => void;
-  readonly failureLogged = new Promise<void>((resolve) => {
-    this.resolveFailure = resolve;
-  });
+  private failureCount = 0;
+  private readonly failureWaiters: { count: number; resolve: () => void }[] = [];
+
+  failuresLogged(count: number): Promise<void> {
+    if (this.failureCount >= count) return Promise.resolve();
+    return new Promise((resolve) => this.failureWaiters.push({ count, resolve }));
+  }
 
   override log(entry: Parameters<RecordingLogger['log']>[0]): void {
     super.log(entry);
     if (entry.useCase === 'CountMoveEvent' && entry.outcome === 'failure') {
-      this.resolveFailure();
+      this.failureCount += 1;
+      const resolved = this.failureWaiters.filter(({ count }) => count <= this.failureCount);
+      for (const waiter of resolved) waiter.resolve();
+      this.failureWaiters.splice(
+        0,
+        this.failureWaiters.length,
+        ...this.failureWaiters.filter(({ count }) => count > this.failureCount),
+      );
     }
   }
 }
@@ -171,7 +182,11 @@ describe('CompositionRoot achievements of the move events', () => {
         move: PlaceStack.on(TraySlot.of(1), hex(1, 0)),
       }),
     );
-    await logger.failureLogged;
+    const countedEvents = [...(first.events ?? []), ...(second.events ?? [])].filter(
+      countsForAchievements,
+    );
+    expect(countedEvents).toHaveLength(1);
+    await logger.failuresLogged(countedEvents.length);
 
     expect(first.outcome).toEqual(Outcome.playing);
     expect(second.outcome).toEqual(Outcome.victory);

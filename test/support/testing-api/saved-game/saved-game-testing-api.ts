@@ -571,9 +571,9 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   thenTheSavedGameTextIsNotTheNotedText(): this {
-    expect(this.store.saved(savedGameKeyOf(this.gameId, this.figure))).not.toBe(
-      this.notedSavedGameText,
-    );
+    const savedText = this.store.saved(savedGameKeyOf(this.gameId, this.figure));
+    expect(savedText).toBeDefined();
+    expect(savedText).not.toBe(this.notedSavedGameText);
     return this;
   }
 

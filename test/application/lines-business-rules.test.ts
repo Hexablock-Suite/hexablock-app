@@ -212,7 +212,7 @@ describe('LIN-15 the game ends when no tray piece fits after the clear and the r
       [one(), three()],
     ).whenAPieceIsPlaced(square(0, 0));
 
-    api.thenTheOutcomeIs(Outcome.playing).thenTheOutcomeIs(Outcome.playing);
+    api.thenTheOutcomeIs(Outcome.playing);
   });
 });
 
