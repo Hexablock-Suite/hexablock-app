@@ -117,6 +117,13 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
     return this.arrange(() => saveIn(this.progress, progress));
   }
 
+  // The first Fit level is already won before this ListLevels scenario begins.
+  givenTheFirstFitLevelWasWon(result: GameResult): this {
+    return this.arrange(async () => {
+      this.saves.push(await this.save.execute(result));
+    });
+  }
+
   // A level is won when `SaveProgress` saves its result.
   async whenAPlayOfTheFirstFitLevelIsSaved(result: GameResult): Promise<this> {
     await this.arranged();

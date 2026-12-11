@@ -50,6 +50,15 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
 
   // --- Given
 
+  // No accepted action has been saved, so FindSavedGame must find no continuation.
+  givenAGameWithNoAcceptedMove(): this {
+    return this.arrange(async () => {
+      await this.whenTheGameStarts();
+      await this.whenAMoveOffTheBoardIsPlayed();
+      this.thenItFailsWith('move-rejected');
+    });
+  }
+
   // A device with no secure storage, as the web build: no player can sign in on it.
   givenADeviceWithNoSecureStorage(): this {
     return this.arrange(() => this.secrets.haveNoStorage());

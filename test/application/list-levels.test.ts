@@ -43,13 +43,11 @@ describe('ListLevels', () => {
   // Done when of issue #168: level N+1 opens when level N is won (S3-12).
   // Four moves in 30 s win the three stars of `fit-01`.
   it('should_open_level_2_and_lock_level_3_when_fit_level_1_is_won', async () => {
-    const api = new ListLevelsTestingApi();
+    const api = new ListLevelsTestingApi().givenTheFirstFitLevelWasWon(fitPlay(4, 30_000));
 
-    await api.whenAPlayOfTheFirstFitLevelIsSaved(fitPlay(4, 30_000));
     await api.whenTheLevelsAreListed(onHex);
 
     api
-      .thenTheSaveSucceeds(Result.success({ newRecord: true }))
       .thenTheRowsBeforeTheLockedLaterLevelsAre(
         { level: 'fit-01', status: 'completed', stars: 3 },
         { level: 'fit-02', status: 'open' },
@@ -57,12 +55,19 @@ describe('ListLevels', () => {
       .thenTheFirstLaterLevelIs('fit-03');
   });
 
+  it('should_save_a_fit_level_result_when_the_level_is_won', async () => {
+    const api = new ListLevelsTestingApi();
+
+    await api.whenAPlayOfTheFirstFitLevelIsSaved(fitPlay(4, 30_000));
+
+    api.thenTheSaveSucceeds(Result.success({ newRecord: true }));
+  });
+
   // Done when of issue #168: thirteen moves pass every move limit of `fit-01`, so the play
   // wins zero stars (D22). The level is still won, so the next level opens.
   it('should_open_the_next_level_when_a_level_is_won_with_zero_stars', async () => {
-    const api = new ListLevelsTestingApi();
+    const api = new ListLevelsTestingApi().givenTheFirstFitLevelWasWon(fitPlay(13, 1000));
 
-    await api.whenAPlayOfTheFirstFitLevelIsSaved(fitPlay(13, 1000));
     await api.whenTheLevelsAreListed(onHex);
 
     api.thenTheRowsBeforeTheLockedLaterLevelsAre(
@@ -74,9 +79,8 @@ describe('ListLevels', () => {
   // LEA-05 (#576): `ListLevels` decides which level offers its leaderboard (APP-FR-14, #47).
   // Only the completed level offers it. The open level and the locked levels do not.
   it('should_offer_the_leaderboard_only_for_the_completed_levels_when_the_levels_are_listed', async () => {
-    const api = new ListLevelsTestingApi();
+    const api = new ListLevelsTestingApi().givenTheFirstFitLevelWasWon(fitPlay(4, 30_000));
 
-    await api.whenAPlayOfTheFirstFitLevelIsSaved(fitPlay(4, 30_000));
     await api.whenTheLevelsAreListed(onHex);
 
     api.thenTheLeaderboardOffersBeforeTheLaterLevelsAre(['fit-01', true], ['fit-02', false]);
@@ -85,9 +89,8 @@ describe('ListLevels', () => {
   // LEA-05 (#576): a level won with zero stars is completed (D22), so it offers its leaderboard.
   // Thirteen moves pass every move limit of `fit-01`.
   it('should_offer_the_leaderboard_when_a_level_was_completed_with_0_stars', async () => {
-    const api = new ListLevelsTestingApi();
+    const api = new ListLevelsTestingApi().givenTheFirstFitLevelWasWon(fitPlay(13, 1000));
 
-    await api.whenAPlayOfTheFirstFitLevelIsSaved(fitPlay(13, 1000));
     await api.whenTheLevelsAreListed(onHex);
 
     api

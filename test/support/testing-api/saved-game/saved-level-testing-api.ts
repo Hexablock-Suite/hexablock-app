@@ -85,6 +85,16 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     });
   }
 
+  // The saved level remains continuable after its progress no longer opens it.
+  givenASavedLevelWhoseProgressNoLongerOpensIt(levelId: string): this {
+    return this.arrange(async () => {
+      await this.whenTheLevelStarts(levelId);
+      await this.whenAMoveIsPlayed();
+      await this.whenTheProgressIsRemoved();
+      await this.whenTheAppRestarts();
+    });
+  }
+
   // --- When
 
   whenTheLevelStarts(levelId: string): Promise<this> {

@@ -4,6 +4,7 @@ import type { HexCoord } from '../../../../src/domain/engine/geometry/hex-topolo
 import type { LevelId } from '../../../../src/domain/progress/level-id';
 import { GameId } from '../../../../src/domain/shared/game-id';
 import { FitFactory } from '../../../../src/domain/variants/hexa-fit/fit-factory';
+import type { FitMove } from '../../../../src/domain/variants/hexa-fit/fit-move';
 import type { FitLevel } from '../../../../src/domain/variants/hexa-fit/fit-level';
 import type { FitView } from '../../../../src/domain/variants/hexa-fit/fit-state';
 import type { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
@@ -54,6 +55,7 @@ function freeKeys(result: Moved<unknown, unknown>): string[] {
 export class FitMovesTestingApi extends MovesTestingApi<unknown, unknown, unknown> {
   private moves: AppliesMoves<unknown, unknown, unknown> | undefined;
   private tried: { name: string; result: Result<unknown> }[] = [];
+  private readonly givenRefusals: Result<unknown>[] = [];
 
   protected applyMove(): AppliesMoves<unknown, unknown, unknown> {
     if (this.moves === undefined) throw new RangeError('No given method opened a game.');
@@ -79,6 +81,19 @@ export class FitMovesTestingApi extends MovesTestingApi<unknown, unknown, unknow
     return this.arrange(async () => {
       valueOf(await startGame.execute({}));
     });
+  }
+
+  // A refused move is part of the Given state when the next action must show that it changed
+  // nothing. Its own response is covered by a separate one-action case.
+  givenARefusedMove(move: FitMove<HexCoord>): this {
+    return this.arrange(async () => {
+      this.givenRefusals.push(await this.applyMove().execute({ move }));
+    });
+  }
+
+  thenTheGivenMovesWereRejected(): this {
+    this.givenRefusals.forEach((result) => expect(errorOf(result).code).toBe('move-rejected'));
+    return this;
   }
 
   // Plays each move in turn and keeps its answer under its name.

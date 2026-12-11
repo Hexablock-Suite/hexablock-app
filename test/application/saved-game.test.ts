@@ -29,7 +29,7 @@ describe('ApplyMove, UndoMove and RedoMove keep the pending score (SAV-05)', () 
   });
 
   it('should_write_nothing_when_the_rules_reject_a_move', async () => {
-    const api = await new SavedGameTestingApi(GameIdMother.lines()).whenTheGameStarts();
+    const api = new SavedGameTestingApi(GameIdMother.lines()).givenAStartedGame();
 
     await api.whenAMoveOffTheBoardIsPlayed();
 
@@ -37,7 +37,7 @@ describe('ApplyMove, UndoMove and RedoMove keep the pending score (SAV-05)', () 
   });
 
   it('should_write_nothing_when_there_is_no_move_to_undo', async () => {
-    const api = await merge().whenTheGameStarts();
+    const api = merge().givenAStartedGame();
 
     await api.whenTheMoveIsUndone();
 

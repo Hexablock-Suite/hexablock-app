@@ -86,9 +86,7 @@ describe('ContinueSavedGame continues a saved game (SAV-09)', () => {
   });
 
   it('should_find_no_saved_game_when_no_action_was_accepted', async () => {
-    const api = lines();
-    await api.whenTheGameStarts();
-    await api.whenAMoveOffTheBoardIsPlayed();
+    const api = lines().givenAGameWithNoAcceptedMove();
 
     await api.whenTheSavedGameIsLookedFor();
 

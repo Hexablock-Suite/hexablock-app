@@ -21,27 +21,39 @@ const fit01 = () => new FitMovesTestingApi().givenAStartedBundledLevel(LevelId.o
 
 describe('FIT-01 a piece is placed only inside the figure', () => {
   it('should_answer_move_rejected_when_one_cell_of_a_fit_piece_leaves_the_figure', async () => {
-    // `b` at (2, 0) covers (2, 0) and (3, 0). The cell (3, 0) is outside the figure.
     const api = await fit01().whenAMoveIsPlayed(place(B, 0, 2, 0));
+
     api.thenItFailsWith('move-rejected');
+  });
+
+  it('should_keep_the_board_unchanged_when_a_fit_piece_leaves_the_figure', async () => {
+    const api = fit01().givenARefusedMove(place(B, 0, 2, 0));
 
     await api.whenAMoveIsPlayed(place(C, 0, 0, 0));
 
-    api.thenTheMoveShows({ cells: ['0,0:c'], tray: ['a', 'b'], placed: ['c'], moves: 1 });
+    api
+      .thenTheGivenMovesWereRejected()
+      .thenTheMoveShows({ cells: ['0,0:c'], tray: ['a', 'b'], placed: ['c'], moves: 1 });
   });
 });
 
 describe('FIT-02 two pieces never overlap', () => {
   it('should_answer_move_rejected_when_a_fit_piece_overlaps_a_placed_piece', async () => {
-    // `b` at (1, 0) covers (1, 0), a cell of `a`, and the free cell (2, 0).
     const api = await fit01()
       .givenAPlayedMove(place(A, 0, 0, 0))
       .whenAMoveIsPlayed(place(B, 0, 1, 0));
+
     api.thenItFailsWith('move-rejected');
+  });
+
+  it('should_keep_the_placed_piece_when_an_overlapping_fit_piece_is_refused', async () => {
+    const api = fit01()
+      .givenAPlayedMove(place(A, 0, 0, 0))
+      .givenARefusedMove(place(B, 0, 1, 0));
 
     await api.whenAMoveIsPlayed(place(C, 0, 2, 1));
 
-    api.thenTheMoveShows({
+    api.thenTheGivenMovesWereRejected().thenTheMoveShows({
       cells: ['0,0:a', '0,1:a', '1,0:a', '2,1:c'],
       tray: ['b'],
       placed: ['a', 'c'],
@@ -91,16 +103,22 @@ describe('FIT-06 a placed piece turns only when the turned piece fits', () => {
     });
   });
 
-  it('should_answer_move_rejected_and_keep_the_piece_when_the_turned_piece_leaves_the_figure', async () => {
-    // Two steps turn the cell (1, 0) of `b` to (-1, 1), outside the figure.
+  it('should_answer_move_rejected_when_a_turn_leaves_the_figure', async () => {
     const api = await fit01()
       .givenAPlayedMove(place(B, 0, 0, 0))
       .whenAMoveIsPlayed(rotate(B, 2));
+
     api.thenItFailsWith('move-rejected');
+  });
+
+  it('should_keep_the_piece_when_a_turn_that_leaves_the_figure_is_refused', async () => {
+    const api = fit01()
+      .givenAPlayedMove(place(B, 0, 0, 0))
+      .givenARefusedMove(rotate(B, 2));
 
     await api.whenAMoveIsPlayed(place(C, 0, 2, 0));
 
-    api.thenTheMoveShows({
+    api.thenTheGivenMovesWereRejected().thenTheMoveShows({
       cells: ['0,0:b', '1,0:b', '2,0:c'],
       tray: ['a'],
       placed: ['b', 'c'],
@@ -108,17 +126,24 @@ describe('FIT-06 a placed piece turns only when the turned piece fits', () => {
     });
   });
 
-  it('should_answer_move_rejected_and_keep_the_piece_when_the_turned_piece_overlaps_another_piece', async () => {
-    // One step turns the cell (1, 0) of `b` to (0, 1), the cell of `c`.
+  it('should_answer_move_rejected_when_a_turn_overlaps_another_piece', async () => {
     const api = await fit01()
       .givenAPlayedMove(place(B, 0, 0, 0))
       .givenAPlayedMove(place(C, 0, 0, 1))
       .whenAMoveIsPlayed(rotate(B, 1));
+
     api.thenItFailsWith('move-rejected');
+  });
+
+  it('should_keep_the_placed_piece_when_a_turn_that_overlaps_another_piece_is_refused', async () => {
+    const api = fit01()
+      .givenAPlayedMove(place(B, 0, 0, 0))
+      .givenAPlayedMove(place(C, 0, 0, 1))
+      .givenARefusedMove(rotate(B, 1));
 
     await api.whenAMoveIsPlayed(remove(C));
 
-    api.thenTheMoveShows({
+    api.thenTheGivenMovesWereRejected().thenTheMoveShows({
       cells: ['0,0:b', '1,0:b'],
       tray: ['a', 'c'],
       placed: ['b'],
@@ -128,26 +153,40 @@ describe('FIT-06 a placed piece turns only when the turned piece fits', () => {
 });
 
 describe('FIT-08 a rotation of no net turn is rejected and counts no move', () => {
-  it('should_answer_move_rejected_and_keep_the_move_count_when_a_rotation_turns_a_piece_by_zero_steps', async () => {
+  it('should_answer_move_rejected_when_a_placed_piece_is_rotated_by_zero_steps', async () => {
     const api = await fit01()
       .givenAPlayedMove(place(B, 0, 0, 0))
       .whenAMoveIsPlayed(rotate(B, 0));
+
     api.thenItFailsWith('move-rejected');
-
-    await api.whenAMoveIsPlayed(place(C, 0, 2, 0));
-
-    api.thenTheMoveCountIs(2);
   });
 
-  it('should_answer_move_rejected_and_keep_the_move_count_when_a_rotation_turns_a_piece_by_a_full_turn', async () => {
+  it('should_answer_move_rejected_when_a_placed_piece_is_rotated_by_a_full_turn', async () => {
     const api = await fit01()
       .givenAPlayedMove(place(B, 0, 0, 0))
       .whenAMoveIsPlayed(rotate(B, 6));
+
     api.thenItFailsWith('move-rejected');
+  });
+
+  it('should_keep_the_move_count_when_a_rotation_turns_a_piece_by_zero_steps', async () => {
+    const api = fit01()
+      .givenAPlayedMove(place(B, 0, 0, 0))
+      .givenARefusedMove(rotate(B, 0));
 
     await api.whenAMoveIsPlayed(place(C, 0, 2, 0));
 
-    api.thenTheMoveCountIs(2);
+    api.thenTheGivenMovesWereRejected().thenTheMoveCountIs(2);
+  });
+
+  it('should_keep_the_move_count_when_a_rotation_turns_a_piece_by_a_full_turn', async () => {
+    const api = fit01()
+      .givenAPlayedMove(place(B, 0, 0, 0))
+      .givenARefusedMove(rotate(B, 6));
+
+    await api.whenAMoveIsPlayed(place(C, 0, 2, 0));
+
+    api.thenTheGivenMovesWereRejected().thenTheMoveCountIs(2);
   });
 });
 
@@ -187,17 +226,15 @@ describe('FIT-11 each accepted place, turn or removal counts 1 move', () => {
   });
 
   it('should_keep_the_move_count_when_a_fit_move_is_rejected', async () => {
-    const api = fit01().givenAPlayedMove(place(B, 0, 0, 0));
-
-    // A rejected place, a rejected turn and a rejected removal.
-    await api.whenAMoveIsPlayed(place(C, 0, 1, 0));
-    await api.whenAMoveIsPlayed(rotate(B, 2));
-    await api.whenAMoveIsPlayed(remove(A));
-    api.thenTheRefusalCodesAre(['move-rejected', 'move-rejected', 'move-rejected']);
+    const api = fit01()
+      .givenAPlayedMove(place(B, 0, 0, 0))
+      .givenARefusedMove(place(C, 0, 1, 0))
+      .givenARefusedMove(rotate(B, 2))
+      .givenARefusedMove(remove(A));
 
     await api.whenAMoveIsPlayed(place(C, 0, 2, 0));
 
-    api.thenTheMoveCountIs(2);
+    api.thenTheGivenMovesWereRejected().thenTheMoveCountIs(2);
   });
 });
 

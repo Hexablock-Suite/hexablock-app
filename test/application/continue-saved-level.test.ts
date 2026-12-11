@@ -87,10 +87,9 @@ describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
   });
 
   it('should_continue_a_level_when_the_progress_no_longer_opens_it', async () => {
-    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-02');
-    await api.whenTheProgressIsRemoved();
-
-    await api.whenTheAppRestarts();
+    const api = fit()
+      .givenTheWonLevels('fit-01')
+      .givenASavedLevelWhoseProgressNoLongerOpensIt('fit-02');
     await api.whenTheSavedGameIsContinued();
 
     api.thenItSucceeds().thenTheBoardHasSpaces(7);
