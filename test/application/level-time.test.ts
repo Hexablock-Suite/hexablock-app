@@ -60,6 +60,16 @@ describe('The time of a Fit level', () => {
     api.thenTheAnswerTook(3_000).thenTheGameCountsMoves(2);
   });
 
+  it('should_start_the_level_clock_on_the_first_accepted_move_when_the_first_move_is_rejected', async () => {
+    const api = await new LevelTimeTestingApi().givenAFitLevelOfThreeDominoes().whenTheGameStarts();
+
+    await api.whenTheFirstMoveIsRejected();
+    await api.whenTimePasses(9_000);
+    await api.whenTheMoveIsPlayed(GameMoveMother.placeA());
+
+    api.thenTheFirstCallHasMoves(0).thenTheAnswerTook(0).thenTheGameTimeIs(0);
+  });
+
   it('should_give_no_elapsed_ms_field_when_the_variant_has_no_timer', async () => {
     const api = await new LevelTimeTestingApi().whenTheGamesWithNoTimerPlayTheirFirstTurn();
 

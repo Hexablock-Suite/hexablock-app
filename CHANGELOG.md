@@ -6,6 +6,8 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#571](https://github.com/Hexablock-Suite/hexablock-app/issues/571): replaced progress, star and time summary rules with sourced rule rows, clarified pending-score behavior of `LoadProgress`, and added use-case coverage for rejected-first-move timing and progress-result ranking.
+
 ## [0.4.0] - 2026-12-10
 
 This version holds all the work on `main` up to the merge of the pull request of [#550](https://github.com/Hexablock-Suite/hexablock-app/issues/550), the Sprint 5 work that is already merged included. Sprint 4 closes late, with this tag, after the release APK points to the published API (`docs/ROADMAP.md`); the work of Sprint 4 and of Sprint 5 that no earlier tag holds is in this section.
