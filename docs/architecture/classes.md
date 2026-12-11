@@ -2637,6 +2637,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A root with no store throws a `RangeError`.
     The map opens the selector for a game with levels and the game route for a game with none.
     `RegisteredGame.kind` is the `GameKind` that `registered()` takes (#808): `LevelGameKind` for Fit and Sort, which also take a `LevelVariant`, and `EndlessGameKind` for Lines and Merge. `useGameRoutes(figure)` reads its route, so no screen branches on the game id.
+    `GameKind.takesLevels` says whether a game takes a `LevelVariant`, and `registered()` throws a `RangeError` when the level variant of an entry does not agree with it.
     The web export renders one page of the route for each game with levels, from `levelRouteIds()`.
     Since #307 the view model also holds `unavailable`, an `UnavailableSection` with its title and one `LevelChoice` per unavailable level of the game, only when the game has one.
     A choice of the section names its level by its id, shows the text `levels.status.unavailable` and is not playable, and it has no button of a leaderboard.

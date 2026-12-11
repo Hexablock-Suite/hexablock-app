@@ -45,6 +45,9 @@ export interface KeeperParts<TState extends BoardState<unknown, unknown> & Clone
 export interface GameKind {
   // The route that a tap on the game opens.
   readonly route: GameRoute;
+  // True when the game takes a `LevelVariant`. `registered()` reads it. A registry entry whose
+  // level variant does not agree with its kind throws a RangeError.
+  readonly takesLevels: boolean;
   // The `GameEnd` of the `FinishGame` of the game `gameId` (#704, decision 61).
   endOf(gameId: GameId, record: RecordLoad): GameEnd;
   // The keeper of the saved game of the game of `parts` (#529, #531).
@@ -59,6 +62,7 @@ export interface GameKind {
 // saves its result, the saved game holds the level in progress, and the score sign shows no best.
 export class LevelGameKind implements GameKind {
   readonly route = '/levels/[gameId]';
+  readonly takesLevels = true;
 
   endOf(gameId: GameId): GameEnd {
     return new LevelGameEnd(gameId);
@@ -80,6 +84,7 @@ export class LevelGameKind implements GameKind {
 // the best score through `LoadProgress`. A root with no local store reads no best score.
 export class EndlessGameKind implements GameKind {
   readonly route = '/game/[gameId]';
+  readonly takesLevels = false;
 
   endOf(gameId: GameId, record: RecordLoad): GameEnd {
     return new EndlessGameEnd(gameId, record);

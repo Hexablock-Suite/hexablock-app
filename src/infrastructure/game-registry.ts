@@ -108,6 +108,8 @@ export interface RegisteredGame {
 // its move mapper turns into the moves of that factory (#175, #405).
 // The last argument `parts` holds the optional parts of the game (#809), so an entry names each
 // part that it gives and writes nothing for a part that its game lacks.
+// `kind` says whether the game takes `parts.levels`. A level variant that does not agree with
+// `kind.takesLevels` throws a RangeError, so a kind with levels never gets a game with none (#808).
 export function registered<
   TCell,
   TCoord,
@@ -129,6 +131,9 @@ export function registered<
     throw new RangeError('The factory does not build the game of this id.');
   }
   const { levels, offer, codec } = parts;
+  if ((levels !== undefined) !== kind.takesLevels) {
+    throw new RangeError('The kind of the game does not agree with its level variant.');
+  }
   return Object.freeze({
     gameId,
     screen,

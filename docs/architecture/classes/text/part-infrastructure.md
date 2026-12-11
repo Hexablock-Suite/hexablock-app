@@ -225,6 +225,7 @@ namespace Layer_4_Frameworks_and_drivers {
   }
   class EndlessGameKind {
     +route: #quot;/game/[gameId]#quot;
+    +takesLevels: false
     +endOf(gameId: GameId, record: RecordLoad) GameEnd
     +keeperOf(parts: KeeperParts#lt;TState#gt;) SavedGameKeeper
     +bestScoreOf(gameId: GameId, record: RecordLoad) BestScoreSource
@@ -232,6 +233,7 @@ namespace Layer_4_Frameworks_and_drivers {
   class GameKind {
     <<interface>>
     +route: GameRoute
+    +takesLevels: boolean
     +endOf(gameId: GameId, record: RecordLoad) GameEnd
     +keeperOf(parts: KeeperParts#lt;TState#gt;) SavedGameKeeper
     +bestScoreOf(gameId: GameId, record: RecordLoad) BestScoreSource
@@ -251,6 +253,7 @@ namespace Layer_4_Frameworks_and_drivers {
   }
   class LevelGameKind {
     +route: #quot;/levels/[gameId]#quot;
+    +takesLevels: true
     +endOf(gameId: GameId) GameEnd
     +keeperOf(parts: KeeperParts#lt;TState#gt;) SavedGameKeeper
     +bestScoreOf() BestScoreSource
