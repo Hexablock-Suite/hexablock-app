@@ -24,19 +24,19 @@ const MERGE = GameIdMother.merge();
 const ADA = SessionMother.ada();
 
 // The result of one play of the Fit level `fit-01`.
-const fitPlay = (moves: number, ms: number) =>
+const fitPlay = (moves: number, ms: number, score = 0) =>
   GameResult.of({
     gameId: FIT,
-    score: Score.of(0),
+    score: Score.of(score),
     moves: Moves.of(moves),
     levelId: LevelId.of('fit-01'),
     elapsedMs: ElapsedTime.ofMs(ms),
   });
 // The record that the Fit progress keeps for one play of `fit-01`.
-const fitRecord = (stars: number, moves: number, ms: number) =>
+const fitRecord = (stars: number, moves: number, ms: number, score = 0) =>
   ProgressRecord.of({
     gameId: FIT,
-    score: Score.of(0),
+    score: Score.of(score),
     levelId: LevelId.of('fit-01'),
     stars: Stars.of(stars),
     moves: Moves.of(moves),
@@ -107,6 +107,56 @@ describe('SaveProgress', () => {
       .thenTheFitProgressDoesNotKeep(fitRecord(1, 1, 3000))
       .thenTheLinesProgressKeeps(linesRecord(40))
       .thenTheLinesProgressDoesNotKeep(linesRecord(36));
+  });
+
+  it('should_keep_the_existing_high_score_when_a_tied_score_is_saved', async () => {
+    const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 3000), linesPlay(36));
+
+    await api.whenALinesResultIsSaved(linesPlay(36));
+    await api.whenTheProgressIsReadAfterARestart();
+
+    api
+      .thenTheAnswersAre(Result.success({ newRecord: false }))
+      .thenTheLinesProgressKeeps(linesRecord(36));
+  });
+
+  it('should_keep_the_original_record_when_a_level_result_is_tied_in_every_ranking_field', async () => {
+    const api = new SaveProgressTestingApi().givenTheSavedResults(
+      fitPlay(1, 3000, 17),
+      linesPlay(0),
+    );
+
+    await api.whenAFitResultIsSaved(fitPlay(1, 3000, 93));
+    await api.whenTheProgressIsReadAfterARestart();
+
+    api
+      .thenTheAnswersAre(Result.success({ newRecord: false }))
+      .thenTheFitProgressKeeps(fitRecord(1, 1, 3000, 17))
+      .thenTheFitProgressDoesNotKeep(fitRecord(1, 1, 3000, 93));
+  });
+
+  it('should_rank_fewer_moves_first_when_level_results_have_equal_stars', async () => {
+    const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(3, 3000), linesPlay(0));
+
+    await api.whenAFitResultIsSaved(fitPlay(2, 5000));
+    await api.whenTheProgressIsReadAfterARestart();
+
+    api
+      .thenTheNewRecordAnswersAre(true)
+      .thenTheFitProgressKeeps(fitRecord(0, 2, 5000))
+      .thenTheFitProgressDoesNotKeep(fitRecord(0, 3, 3000));
+  });
+
+  it('should_rank_shorter_time_first_when_level_results_have_equal_stars_and_moves', async () => {
+    const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 4000), linesPlay(0));
+
+    await api.whenAFitResultIsSaved(fitPlay(1, 3000));
+    await api.whenTheProgressIsReadAfterARestart();
+
+    api
+      .thenTheNewRecordAnswersAre(true)
+      .thenTheFitProgressKeeps(fitRecord(1, 1, 3000))
+      .thenTheFitProgressDoesNotKeep(fitRecord(1, 1, 4000));
   });
 
   // RES-03, issue #294: the answer says when the progress keeps the result as a new record, so the

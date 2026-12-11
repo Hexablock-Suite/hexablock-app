@@ -2,6 +2,10 @@ import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { BoardState } from '../../../../src/domain/engine/board/board-state';
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import type { Outcome } from '../../../../src/domain/engine/events/outcome';
+import { square } from '../../engine/square-topology';
+import { PlaceFitPiece } from '../../../../src/domain/variants/hexa-fit/fit-move';
+import { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
+import { Turns } from '../../../../src/domain/engine/geometry/turns';
 import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
 import { GameResult } from '../../../../src/domain/progress/progress-model';
 import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
@@ -67,6 +71,12 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
     return this.act(() => this.game!.play(move));
   }
 
+  whenTheFirstMoveIsRejected(): Promise<this> {
+    return this.act(() =>
+      this.game!.play(new PlaceFitPiece(PieceId.of('missing'), Turns.of(0), square(0, 0))),
+    );
+  }
+
   whenTheFirstValidMoveIsPlayed(): Promise<this> {
     return this.act(() => this.game!.play(this.game!.firstMove()));
   }
@@ -104,6 +114,12 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
 
   thenEveryCallSucceeds(): this {
     expect(this.results().map((result) => result.ok)).not.toContain(false);
+    return this;
+  }
+
+  thenTheSecondCallFailsWith(code: string): this {
+    const second = this.results()[1];
+    expect(second?.ok ? undefined : second?.error.code).toBe(code);
     return this;
   }
 
