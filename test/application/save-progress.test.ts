@@ -210,12 +210,22 @@ describe('SaveProgress', () => {
     api.thenTheAnswersAre(Result.success({ newRecord: false }));
   });
 
-  it('should_answer_new_record_false_when_save_progress_saves_a_tied_lines_score', async () => {
-    const api = new SaveProgressTestingApi().givenALinesResultIsSaved(linesPlay(36));
+  it('should_answer_new_record_false_when_a_tied_lines_score_follows_a_worse_score', async () => {
+    const api = new SaveProgressTestingApi()
+      .givenALinesResultIsSaved(linesPlay(36))
+      .givenALinesResultIsSaved(linesPlay(20));
 
     await api.whenALinesResultIsSaved(linesPlay(36));
+    await api.thenTheProgressIsReadAfterARestart();
 
-    api.thenTheAnswersAre(Result.success({ newRecord: false }));
+    api
+      .thenTheGivenAnswersAre(
+        Result.success({ newRecord: true }),
+        Result.success({ newRecord: false }),
+      )
+      .thenTheAnswersAre(Result.success({ newRecord: false }))
+      .thenTheLinesProgressKeeps(linesRecord(36))
+      .thenTheLinesProgressDoesNotKeep(linesRecord(20));
   });
 
   // RES-03, issue #294: the score sign shows a best of 0 when nothing is stored (#678), so a first
@@ -296,11 +306,22 @@ describe('SaveProgress', () => {
   });
 
   it('should_answer_new_record_true_when_save_progress_saves_a_sort_result_with_more_stars', async () => {
-    const api = new SaveProgressTestingApi().givenASortResultIsSaved(sortPlay(5));
+    const api = new SaveProgressTestingApi()
+      .givenASortResultIsSaved(sortPlay(5))
+      .givenASortResultIsSaved(sortPlay(4))
+      .givenASortResultIsSaved(sortPlay(4))
+      .givenASortResultIsSaved(sortPlay(6));
 
     await api.whenASortResultIsSaved(sortPlay(3));
 
-    api.thenTheNewRecordAnswersAre(true);
+    api
+      .thenTheGivenAnswersAre(
+        Result.success({ newRecord: true }),
+        Result.success({ newRecord: true }),
+        Result.success({ newRecord: false }),
+        Result.success({ newRecord: false }),
+      )
+      .thenTheAnswersAre(Result.success({ newRecord: true }));
   });
 
   it('should_answer_new_record_true_when_save_progress_saves_a_sort_result_with_fewer_moves', async () => {
@@ -312,11 +333,18 @@ describe('SaveProgress', () => {
   });
 
   it('should_answer_new_record_false_when_save_progress_saves_a_tied_sort_result', async () => {
-    const api = new SaveProgressTestingApi().givenASortResultIsSaved(sortPlay(4));
+    const api = new SaveProgressTestingApi()
+      .givenASortResultIsSaved(sortPlay(5))
+      .givenASortResultIsSaved(sortPlay(4));
 
     await api.whenASortResultIsSaved(sortPlay(4));
 
-    api.thenTheAnswersAre(Result.success({ newRecord: false }));
+    api
+      .thenTheGivenAnswersAre(
+        Result.success({ newRecord: true }),
+        Result.success({ newRecord: true }),
+      )
+      .thenTheAnswersAre(Result.success({ newRecord: false }));
   });
 
   it('should_answer_new_record_false_when_save_progress_saves_a_sort_result_with_fewer_stars', async () => {
@@ -336,11 +364,18 @@ describe('SaveProgress', () => {
   });
 
   it('should_answer_new_record_false_when_save_progress_saves_a_tied_fit_result', async () => {
-    const api = new SaveProgressTestingApi().givenAFitResultIsSaved(fitPlay(1, 2500));
+    const api = new SaveProgressTestingApi()
+      .givenAFitResultIsSaved(fitPlay(1, 3000))
+      .givenAFitResultIsSaved(fitPlay(1, 2500));
 
     await api.whenAFitResultIsSaved(fitPlay(1, 2500));
 
-    api.thenTheAnswersAre(Result.success({ newRecord: false }));
+    api
+      .thenTheGivenAnswersAre(
+        Result.success({ newRecord: true }),
+        Result.success({ newRecord: true }),
+      )
+      .thenTheAnswersAre(Result.success({ newRecord: false }));
   });
 
   // No exception leaves `execute()` (decision 28).
