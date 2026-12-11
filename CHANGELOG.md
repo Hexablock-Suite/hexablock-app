@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [hexablock-api#481](https://github.com/Hexablock-Suite/hexablock-api/issues/481): section 6 of `docs/REQUIREMENTS.md` records the sentence of API-NFR-01 that the backend proposed on the shape of a Testing API and of a case, with its two backend lint rules `hexablock/no-static-testing-api` and `hexablock/one-when-per-case`; the proposal is for the team to confirm, and the tests of the app (APP-NFR-14) do not change.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): kept the paused and resumed `ReadPlayTime` observations on the same game to verify that a paused read cannot corrupt the clock used after resuming.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): restored same-instance repeated `ReadPlayTime` reads and game-screen ticks so later observations detect regressions on the existing game and screen; documented why these are ordered exceptions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): separated independent pause/resume failures and clock samples in the remaining approved time-test cut, retained explicitly order-dependent timing journeys, and documented the audited files and pending inventory.

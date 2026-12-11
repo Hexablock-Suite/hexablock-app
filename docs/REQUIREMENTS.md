@@ -95,6 +95,8 @@ On 2026-11-06 the team closed two sync rules. The detail is in `hexablock-api/do
 
 On 2026-10-31 the backend moved its `Clock` port to the application layer (API-NFR-11): `src/application` reads the time from the `Clock` port in `src/application/ports/clock.ts` and passes the instant to `src/domain` as a parameter, because ports live in the application layer and the domain never imports it.
 
+On 2026-12-11 the backend proposed one more sentence of its test rule API-NFR-01 on [hexablock-api#481](https://github.com/Hexablock-Suite/hexablock-api/issues/481): «A Testing API has `given…`, `when…` and `then…` methods and no static member, and a case calls one `when…` method.» Two lint rules of `scripts/lint/hexablock-plugin.js` of the backend hold that shape: `hexablock/no-static-testing-api` and `hexablock/one-when-per-case`. The proposal is for the team to confirm on that issue. The tests of the app (APP-NFR-14) do not change by it.
+
 On 2026-11-06 the team also closed the order of the level results, which DS-12 uses. The detail is in `hexablock-api/docs/REQUIREMENTS.md` §4, under DS-4:
 
 - **DS-4 — Leaderboard order.** One order ranks the results of a level: more `stars` wins; on equal stars, fewer `moves` wins; on equal moves, less `elapsedMs` wins. On a full tie, the stored result stays, so a player never loses a best result. The same order ranks the per-level leaderboard of Fit and Sort, because both variants give stars (D22). Closed on 2026-11-06 ([hexablock-api#24](https://github.com/Hexablock-Suite/hexablock-api/issues/24)).
