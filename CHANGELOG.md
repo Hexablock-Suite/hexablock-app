@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#572](https://github.com/Hexablock-Suite/hexablock-app/issues/572): added the level unlock rules LVL-01 to LVL-03, LVL-05, LVL-06, LVL-08 and LVL-11 to section 12 of `docs/REQUIREMENTS.md`, removed the three summary rows of won, open and ordered levels, and added two cases with invented levels: `ListLevels` keeps the repository order of two levels of one order, and `StartGame` starts the level after a level won with 0 stars.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): kept the paused and resumed `ReadPlayTime` observations on the same game to verify that a paused read cannot corrupt the clock used after resuming.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): restored same-instance repeated `ReadPlayTime` reads and game-screen ticks so later observations detect regressions on the existing game and screen; documented why these are ordered exceptions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): separated independent pause/resume failures and clock samples in the remaining approved time-test cut, retained explicitly order-dependent timing journeys, and documented the audited files and pending inventory.

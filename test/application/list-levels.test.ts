@@ -214,6 +214,22 @@ describe('ListLevels', () => {
     );
   });
 
+  // LVL-05 (#572): the `order` of each file places the level. Two levels of one order keep the
+  // order of the repository, because the sort is stable. The levels are invented, not bundled.
+  it('should_keep_the_repository_order_when_two_levels_have_the_same_order', async () => {
+    const level = (id: string, order: number) => ({ ...fitLevelFile(), levelId: id, order });
+
+    const api = await new ListLevelsTestingApi()
+      .givenOnlyTheLevelFiles(level('fit-later', 2), level('fit-tie-b', 1), level('fit-tie-a', 1))
+      .whenTheLevelsAreListed(onHex);
+
+    api.thenTheRowsAre(
+      { level: 'fit-tie-b', status: 'open' },
+      { level: 'fit-tie-a', status: 'locked' },
+      { level: 'fit-later', status: 'locked' },
+    );
+  });
+
   // Issue #679: the list gives the stars that the levels of the chosen figure keep, as one sum, so
   // the map shows the stars of each world and their total with no rule of its own. A level of
   // another figure keeps its stars, but they count on its own figure only.
