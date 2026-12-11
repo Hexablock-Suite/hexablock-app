@@ -48,13 +48,15 @@ describe('FinishGame and the save (SAV-03, SAV-04)', () => {
     const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(won('fit-square-01'));
 
     api.thenThereIsNoFailure();
-    api.thenTheListedLevelHasStars().thenTheListedLevelIs('fit-square-01', LevelStatus.completed);
+    await api.thenTheLevelIsListed('fit-square-01');
+    api.thenTheListedLevelHasStars().thenTheListedLevelIs(LevelStatus.completed);
   });
 
   it('should_save_nothing_when_the_level_is_lost', async () => {
     const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(lost('fit-square-01'));
 
     api.thenThereIsNoFailure();
+    await api.thenTheSavedProgressIsReadAfterARestart();
     api.thenNoProgressIsSaved();
   });
 
@@ -62,6 +64,7 @@ describe('FinishGame and the save (SAV-03, SAV-04)', () => {
     const api = new FinishGameTestingApi(LINES);
 
     await api.whenTheGameEnds(ending(Outcome.gameOver, 130));
+    await api.thenTheSavedProgressIsReadAfterARestart();
 
     api.thenTheSavedHighScoreIs(Score.of(130));
   });
@@ -70,6 +73,7 @@ describe('FinishGame and the save (SAV-03, SAV-04)', () => {
     const api = new FinishGameTestingApi(LINES).givenTheGameHasEnded(ending(Outcome.gameOver, 130));
 
     await api.whenTheGameEnds(ending(Outcome.victory, 240));
+    await api.thenTheSavedProgressIsReadAfterARestart();
 
     api.thenTheSavedHighScoreIs(Score.of(240));
   });
@@ -89,6 +93,7 @@ describe('FinishGame and the next step of the player (RES-01, RES-02)', () => {
 
     await api.whenTheGameEnds(won('fit-square-03'));
 
+    await api.thenTheLevelIsListed('fit-square-03');
     api.thenThereIsNoFailure().thenTheNextChoiceIs(undefined);
   });
 
@@ -98,8 +103,9 @@ describe('FinishGame and the next step of the player (RES-01, RES-02)', () => {
       .givenAFullDisk()
       .whenTheGameEnds(won('fit-square-01'));
 
+    await api.thenTheLevelIsListed('fit-square-02');
     api
-      .thenTheListedLevelIs('fit-square-02', LevelStatus.locked)
+      .thenTheListedLevelIs(LevelStatus.locked)
       .thenTheNextChoiceIs(undefined)
       .thenTheFailureOfTheEndIs('save-failed');
   });
@@ -133,6 +139,7 @@ describe('FinishGame and the result sign (#679)', () => {
   it('should_answer_the_kept_stars_of_the_won_level_when_a_level_is_won', async () => {
     const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(won('fit-square-01'));
 
+    await api.thenTheLevelIsListed('fit-square-01');
     api
       .thenTheAnsweredStarsAre(3)
       .thenTheListedLevelHasStars()
@@ -280,7 +287,7 @@ describe('FinishGame and the sync after the save (SYN-07)', () => {
     const api = await new FinishGameTestingApi(LINES)
       .givenASignedInPlayer(SessionMother.ada())
       .givenTheBackendRefusesTheToken()
-      .whenTheGameEnds(ending(Outcome.gameOver, 130));
+      .givenThePendingSyncIsHandedBack(ending(Outcome.gameOver, 130));
 
     await api.whenThePendingSyncRuns();
 

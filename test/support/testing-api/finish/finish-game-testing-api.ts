@@ -23,6 +23,7 @@ import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { TestingApi } from '../testing-api';
 import { finishGameOver } from '../wiring/finish-wiring';
 import { fitLevels } from '../game/level-variants';
+import { loadProgressOver } from '../wiring/progress-wiring';
 
 // The text of the level id of the next level of `finished`, or the kind of its choice.
 function choiceOf(finished: FinishedGame): string | undefined {
@@ -40,9 +41,9 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
   private readonly backend = new ProgressGatewayDouble();
   private readonly useCases: ReturnType<typeof finishGameOver>;
   private syncAnswer: Result<void> | undefined;
+  private pendingSync: FinishedGame['sync'];
   private saved: ProgressSummary | undefined | 'not read' = 'not read';
   private level: LevelSummary | undefined;
-  private listedLevels: readonly LevelSummary[] = [];
 
   constructor(private readonly gameId: GameId) {
     super();
@@ -77,28 +78,32 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this.arrange(async () => {
       const result = await this.useCases.finishGame.execute(request);
       expect(result.ok).toBe(true);
+      if (result.ok) expect(result.value.failure).toBeUndefined();
     });
   }
 
-  // Each end of a game must give a success.
+  givenThePendingSyncIsHandedBack(request: FinishGameRequest): this {
+    return this.arrange(async () => {
+      const result = await this.useCases.finishGame.execute(request);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value.failure).toBeUndefined();
+      expect(result.value.sync).toBeDefined();
+      this.pendingSync = result.value.sync;
+    });
+  }
+
+  // Each end of a game must return a FinishedGame answer.
   async whenTheGameEnds(request: FinishGameRequest): Promise<this> {
     await this.act(() => this.useCases.finishGame.execute(request));
-    this.value();
-    this.saved = valueOf(await this.useCases.loadProgress.execute({ gameId: this.gameId }));
-    if (request.levelId !== undefined) {
-      const list = valueOf(
-        await this.useCases.listLevels.execute({ gameId: this.gameId, figure: TopologyId.square }),
-      );
-      this.listedLevels = list.levels;
-      const levelId = delivered(request.levelId);
-      this.level = list.levels.find((summary) => delivered(summary.levelId) === levelId);
-    }
+    this.pendingSync = this.value().sync;
     return this;
   }
 
   async whenThePendingSyncRuns(): Promise<this> {
     await this.arranged();
-    this.syncAnswer = await this.value().sync!();
+    if (this.pendingSync === undefined) throw new RangeError('No pending sync was handed back.');
+    this.syncAnswer = await this.pendingSync();
     return this;
   }
 
@@ -154,6 +159,12 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
+  async thenTheSavedProgressIsReadAfterARestart(): Promise<this> {
+    const restarted = new LocalProgressRepository(this.store, this.sessions);
+    this.saved = valueOf(await loadProgressOver(restarted).execute({ gameId: this.gameId }));
+    return this;
+  }
+
   thenNoProgressIsSaved(): this {
     expect(this.saved).toBeUndefined();
     return this;
@@ -170,7 +181,16 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
-  // The stars of the answer are the stars of the level that `whenTheLevelIsListed()` read (#679).
+  async thenTheLevelIsListed(levelId: string): Promise<this> {
+    const list = valueOf(
+      await this.useCases.listLevels.execute({ gameId: this.gameId, figure: TopologyId.square }),
+    );
+    this.level = list.levels.find((summary) => delivered(summary.levelId) === levelId);
+    expect(this.level).toBeDefined();
+    return this;
+  }
+
+  // The stars of the answer are the stars of the level listed after the end (#679).
   thenTheAnsweredStarsAreTheListedStars(): this {
     const answered = this.value().stars;
     const listed = this.level?.stars;
@@ -214,9 +234,8 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
-  thenTheListedLevelIs(levelId: string, status: LevelStatus): this {
-    const level = this.listedLevels.find((summary) => delivered(summary.levelId) === levelId);
-    expect(level?.status.equals(status)).toBe(true);
+  thenTheListedLevelIs(status: LevelStatus): this {
+    expect(this.level?.status.equals(status)).toBe(true);
     return this;
   }
 }

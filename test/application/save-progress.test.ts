@@ -57,31 +57,23 @@ const sortPlay = (moves: number) =>
   });
 
 describe('SaveProgress', () => {
-  // Done when of issue #164: a saved Fit level result loads after a repository restart.
-  it('should_load_back_the_fit_level_result_when_it_is_saved', async () => {
+  // Done when of issue #164: both games' progress loads from the shared store after a restart.
+  it('should_load_back_fit_and_lines_progress_when_both_results_are_saved', async () => {
     const expectedFit = GameProgress.start(FIT);
     expectedFit.recordLevel(fitRecord(1, 1, 3000));
-    const api = new SaveProgressTestingApi();
-
-    await api.whenAFitResultIsSaved(fitPlay(1, 3000));
-    await api.thenTheProgressIsReadAfterARestart();
-
-    api
-      .thenTheAnswersAre(Result.success({ newRecord: true }))
-      .thenTheFitProgressKeeps(fitRecord(1, 1, 3000))
-      .thenTheFitProgressIs(expectedFit);
-  });
-
-  it('should_load_back_the_lines_high_score_when_it_is_saved', async () => {
     const expectedLines = GameProgress.start(LINES);
     expectedLines.recordScore(linesRecord(36));
-    const api = new SaveProgressTestingApi();
+    const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 3000), linesPlay(36));
 
-    await api.whenALinesResultIsSaved(linesPlay(36));
     await api.thenTheProgressIsReadAfterARestart();
 
     api
-      .thenTheAnswersAre(Result.success({ newRecord: true }))
+      .thenTheGivenAnswersAre(
+        Result.success({ newRecord: true }),
+        Result.success({ newRecord: true }),
+      )
+      .thenTheFitProgressKeeps(fitRecord(1, 1, 3000))
+      .thenTheFitProgressIs(expectedFit)
       .thenTheLinesProgressKeeps(linesRecord(36))
       .thenTheLinesProgressIs(expectedLines);
   });
@@ -439,7 +431,7 @@ describe('SaveProgress', () => {
       .thenTheFitProgressDoesNotKeep(fitRecord(2, 1, 1000));
   });
 
-  it('should_give_a_save_failed_failure_and_keep_lines_progress_when_a_merge_result_has_a_level_id', async () => {
+  it('should_give_a_save_failed_failure_and_keep_lines_progress_when_a_merge_result_is_saved_for_lines', async () => {
     const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 3000), linesPlay(36));
     const mergePlay = GameResult.of({ gameId: MERGE, score: Score.of(900), moves: Moves.of(4) });
 

@@ -97,6 +97,7 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
     GameIdMother.sort(),
   );
   private readonly noted = new Map<GameId, string | undefined>();
+  private givenAnswers: Result<SavedProgress>[] = [];
   private fit: GameProgress | undefined | 'not read' = 'not read';
   private lines: GameProgress | undefined | 'not read' = 'not read';
 
@@ -117,8 +118,11 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
   // Saves one result of each game, and notes the two saved texts.
   givenTheSavedResults(fit: GameResult, lines: GameResult): this {
     return this.arrange(async () => {
-      expect((await this.saveFit.execute(fit)).ok).toBe(true);
-      expect((await this.saveLines.execute(lines)).ok).toBe(true);
+      const fitAnswer = await this.saveFit.execute(fit);
+      const linesAnswer = await this.saveLines.execute(lines);
+      expect(fitAnswer.ok).toBe(true);
+      expect(linesAnswer.ok).toBe(true);
+      this.givenAnswers = [fitAnswer, linesAnswer];
       for (const gameId of [GameIdMother.fit(), GameIdMother.lines()]) {
         this.noted.set(gameId, this.store.saved(progressKeyOf(gameId)));
       }
@@ -176,6 +180,11 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
 
   thenTheAnswersAre(...answers: Result<SavedProgress>[]): this {
     expect(this.results()).toEqual(answers);
+    return this;
+  }
+
+  thenTheGivenAnswersAre(...answers: Result<SavedProgress>[]): this {
+    expect(this.givenAnswers).toEqual(answers);
     return this;
   }
 
