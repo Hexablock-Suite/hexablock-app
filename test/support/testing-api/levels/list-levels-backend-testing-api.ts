@@ -31,10 +31,12 @@ import { RecordingLogger } from '../../application/recording-logger';
 import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { TestingApi } from '../testing-api';
 import { levelGameOver } from '../wiring/game-wiring';
 import { listLevelsOver } from '../wiring/progress-wiring';
 import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
+import { fitLevelFile } from '../../variants/hexa-fit/fit-level-file';
 import { fitLevels } from '../game/level-variants';
 import { rowOf, type Row } from './level-rows';
 
@@ -49,22 +51,20 @@ export interface ListedAndStarted {
 
 // The Testing API of `ListLevels` and `StartGame` of Hexa Fit on the hexagon over backend levels,
 // with no saved progress (issue #495). The level repositories are real, and the transport of the
-// backend is a stub.
+// backend is a stub. Only the givens of a backend copy of `fit-01` read the bundled files, because
+// their rule says which copy of a bundled level wins. The others give the bundled repository
+// invented files or no bundled repository (issue #639). The registered game of a start with no
+// level id is the invented `fit-01`.
 export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   private readonly progress = new LocalProgressRepository(new InMemoryKeyValueStore());
-  private levels: LevelRepository = new BundledLevelRepository();
+  // Each case gives its levels. With none, the repository holds no level.
+  private levels: LevelRepository = new BundledLevelRepository([]);
   private deferred: DeferredLevelsApi | undefined;
   private started: ListedAndStarted | undefined;
   private refusal: string[] | undefined;
   private startRefusal: string | undefined;
   private hexFitIds: string[] = [];
   private readonly logger = new RecordingLogger();
-
-  // A subclass reads stored data after a `when...` call. This one reads the full bundled catalog
-  // of Hexa Fit on the hexagon, which no call of this file changes.
-  protected override async observe(): Promise<void> {
-    this.hexFitIds = await bundledHexFitIds();
-  }
 
   // The bundled files `fit-01` of the version `bundledVersion`, `fit-02` and `fit-03`, joined with
   // a backend that has answered a copy of `fit-01` of the version `backendVersion`. The copy holds
@@ -122,17 +122,20 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     });
   }
 
-  // The full bundled catalog joined with a backend whose first request no caller has answered
-  // yet (LVL-13). As `levelRepositoryOf()` of the composition root does, the repository starts
-  // its first refresh when it is built, and no use case waits for it. The case of the pending
-  // backend answers that request at its own point, after the first list has run.
-  givenTheBundledCatalogWhoseBackendAnswerStaysPending(): this {
+  // The bundled repository over the invented level files `levelIds` of Hexa Fit on the hexagon,
+  // joined with a backend whose first request no caller has answered yet (LVL-13). As
+  // `levelRepositoryOf()` of the composition root does, the repository starts its first refresh
+  // when it is built, and no use case waits for it. The case of the pending backend answers that
+  // request at its own point, after the first list has run.
+  givenTheLevelFilesWhoseBackendAnswerStaysPending(...levelIds: string[]): this {
     const api = new DeferredLevelsApi();
     this.deferred = api;
+    this.hexFitIds = levelIds;
     return this.arrange(() => {
       const backend = new ApiLevelRepository(api, this.logger);
       void backend.refresh();
-      this.levels = new CombinedLevelRepository(new BundledLevelRepository(), backend);
+      const files = levelIds.map((levelId) => LevelFileMother.invented(levelId));
+      this.levels = new CombinedLevelRepository(new BundledLevelRepository(files), backend);
     });
   }
 
@@ -229,7 +232,7 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     const variant = fitLevels(new HexGeometry(), new ManualClock());
     const { startGame } = levelGameOver({
       gameId: GameIdMother.fit(),
-      registered: variant.factoryOf(levelDefinitionOf(fit01)),
+      registered: variant.factoryOf(levelDefinitionOf(fitLevelFile())),
       levels: this.levels,
       levelVariant: variant,
       progress: this.progress,
@@ -262,7 +265,7 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     const variant = fitLevels(new HexGeometry(), new ManualClock());
     const { startGame } = levelGameOver({
       gameId: GameIdMother.fit(),
-      registered: variant.factoryOf(levelDefinitionOf(fit01)),
+      registered: variant.factoryOf(levelDefinitionOf(fitLevelFile())),
       levels: this.levels,
       levelVariant: variant,
       progress: this.progress,
@@ -279,7 +282,7 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     const variant = fitLevels(new HexGeometry(), new ManualClock());
     const { startGame } = levelGameOver({
       gameId: GameIdMother.fit(),
-      registered: variant.factoryOf(levelDefinitionOf(fit01)),
+      registered: variant.factoryOf(levelDefinitionOf(fitLevelFile())),
       levels: this.levels,
       levelVariant: variant,
       progress: this.progress,
@@ -306,8 +309,8 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     return this;
   }
 
-  // The rows of the last list are `first` and then every later bundled level of the hexagon,
-  // locked, as the id of each one says.
+  // The rows of the last list are `first` and then every later given level file, locked, as the
+  // id of each one says.
   thenTheRowsBeforeTheLockedLaterLevelsAre(...first: Row[]): this {
     expect(valueOf(this.result()).levels.map(rowOf)).toEqual([
       ...first,
@@ -375,14 +378,4 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     if (this.deferred === undefined) throw new RangeError('No deferred backend was given.');
     return this.deferred;
   }
-}
-
-// The text of the id of each bundled level of Hexa Fit on the hexagon, in the order of the
-// bundled repository (#354). The case of the pending backend reads it for the rows after the
-// ones it asserts and for the levels that it starts.
-export async function bundledHexFitIds(): Promise<string[]> {
-  const levels = await new BundledLevelRepository().list(GameIdMother.fit());
-  return levels
-    .filter((level) => level.isPlayedOn(TopologyId.hex))
-    .map((level) => delivered(level.levelId()));
 }

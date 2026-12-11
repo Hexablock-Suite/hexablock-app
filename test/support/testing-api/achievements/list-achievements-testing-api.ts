@@ -19,6 +19,7 @@ import type { LevelData } from '../../contracts/level-repository-contract';
 import { AchievementBrokenCountersDouble } from '../../doubles/achievement-broken-counters-double';
 import { delivered } from '../../engine/value-receiver';
 import { AchievementProgressMother } from '../../mothers/achievement-progress-mother';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { BrokenProgressRepository } from '../saved-progress/broken-progress-repository';
 import { TestingApi } from '../testing-api';
@@ -29,30 +30,34 @@ function rowsOf(result: Result<AchievementSummary[]>): [string, boolean][] | str
   return result.ok ? result.value.map(({ id, completed }) => [id, completed]) : result.error.code;
 }
 
-// The Testing API of `ListAchievements` (issue #495). By default it runs the real bundled levels
-// and the real local repositories of the progress and of the counters over a store in memory. No
-// game has saved progress or counters.
+// The Testing API of `ListAchievements` (issue #495). By default it runs the real
+// `BundledLevelRepository` over the invented level files of `LevelFileMother`, so no bundled level
+// is read (#639), and the real local repositories of the progress and of the counters over a
+// store in memory. No game has saved progress or counters.
 export class ListAchievementsTestingApi extends TestingApi<AchievementSummary[]> {
   private readonly store = new InMemoryKeyValueStore();
   private readonly progress = new LocalProgressRepository(this.store);
   private readonly counters = new LocalAchievementCounterRepository(this.store);
-  private levels: LevelRepository = new BundledLevelRepository();
+  private levels: LevelRepository = new BundledLevelRepository(LevelFileMother.inventedLevels());
   private listedProgress: ProgressRepository = this.progress;
   private listedCounters: AchievementCounterRepository = this.counters;
   private achievements: readonly Achievement[] = [];
-  private bundled: readonly string[] = [];
+  private files: readonly string[] = [];
 
   givenTheAchievements(...achievements: Achievement[]): this {
     this.achievements = achievements;
     return this;
   }
 
-  // The backend has answered `level`, joined with the bundled levels.
+  // The backend has answered `level`, joined with the level files.
   givenTheBackendHasTheLevel(level: LevelData): this {
     return this.arrange(async () => {
       const backend = new ApiLevelRepository(new AnsweringLevelsApi([level]));
       await backend.refresh();
-      this.levels = new CombinedLevelRepository(new BundledLevelRepository(), backend);
+      this.levels = new CombinedLevelRepository(
+        new BundledLevelRepository(LevelFileMother.inventedLevels()),
+        backend,
+      );
     });
   }
 
@@ -63,18 +68,18 @@ export class ListAchievementsTestingApi extends TestingApi<AchievementSummary[]>
     );
   }
 
-  // A saved result with `stars` stars and 3 moves of every bundled level of `gameId`.
-  givenEveryBundledLevelWonInThreeMoves(gameId: GameId, stars = 3): this {
+  // A saved result with `stars` stars and 3 moves of every level file of `gameId`.
+  givenEveryLevelFileWonInThreeMoves(gameId: GameId, stars = 3): this {
     return this.arrange(async () => {
-      const ids = await this.bundledIds(gameId);
+      const ids = await this.fileIds(gameId);
       await saveIn(this.progress, AchievementProgressMother.wonInThreeMoves(gameId, ids, stars));
     });
   }
 
-  // A saved result with `stars` stars of every bundled level of `gameId`, and of `others`.
-  givenEveryBundledLevelWon(gameId: GameId, stars: number, ...others: string[]): this {
+  // A saved result with `stars` stars of every level file of `gameId`, and of `others`.
+  givenEveryLevelFileWon(gameId: GameId, stars: number, ...others: string[]): this {
     return this.arrange(async () => {
-      const ids = await this.bundledIds(gameId);
+      const ids = await this.fileIds(gameId);
       await saveIn(this.progress, ProgressMother.won(gameId, stars, ...ids, ...others));
     });
   }
@@ -116,15 +121,16 @@ export class ListAchievementsTestingApi extends TestingApi<AchievementSummary[]>
     return this;
   }
 
-  // The count of the bundled levels that the last `givenEveryBundledLevel...` step read.
-  thenTheBundledLevelsCounted(count: number): this {
-    expect(this.bundled).toHaveLength(count);
+  // The count of the level files that the last `givenEveryLevelFile...` step read.
+  thenTheLevelFilesCounted(count: number): this {
+    expect(this.files).toHaveLength(count);
     return this;
   }
 
-  private async bundledIds(gameId: GameId): Promise<readonly string[]> {
-    const levels = await new BundledLevelRepository().list(gameId);
-    this.bundled = levels.map((level) => delivered(level.levelId()));
-    return this.bundled;
+  // The ids of the level files of `gameId` on every figure.
+  private async fileIds(gameId: GameId): Promise<readonly string[]> {
+    const levels = await new BundledLevelRepository(LevelFileMother.inventedLevels()).list(gameId);
+    this.files = levels.map((level) => delivered(level.levelId()));
+    return this.files;
   }
 }

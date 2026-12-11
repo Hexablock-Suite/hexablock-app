@@ -1,20 +1,24 @@
 import type { FailureCode, Result } from '../../../../src/application/result';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import type { HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
-import type { LevelId } from '../../../../src/domain/progress/level-id';
 import { GameId } from '../../../../src/domain/shared/game-id';
 import { FitFactory } from '../../../../src/domain/variants/hexa-fit/fit-factory';
 import type { FitMove } from '../../../../src/domain/variants/hexa-fit/fit-move';
 import type { FitLevel } from '../../../../src/domain/variants/hexa-fit/fit-level';
 import type { FitView } from '../../../../src/domain/variants/hexa-fit/fit-state';
 import type { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
+import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
 import { errorOf, gameUseCases, valueOf } from '../../application/game-use-cases';
+import { GameLevelRepositoryDouble } from '../../doubles/game-level-repository-double';
 import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
+import type { LevelFile } from '../../mothers/level-file-mother';
+import { LevelMother } from '../../mothers/level-mother';
 import type { FitTry } from '../../mothers/move-fit-mother';
 import { fitViewData } from '../../variants/view-data';
+import { fitLevels } from '../game/level-variants';
+import { levelGameOver } from '../wiring/game-wiring';
 import { type AppliesMoves, type Moved, MovesTestingApi } from './moves-testing-api';
-import { movesRoot } from './root-wiring';
 import { turnLinesOf } from './turn-lines';
 
 const hexTopology = new HexGeometry().createTopology();
@@ -63,12 +67,20 @@ export class FitMovesTestingApi extends MovesTestingApi<unknown, unknown, unknow
     return this.moves;
   }
 
-  // A new game of a bundled level, started through the composition root.
-  givenAStartedBundledLevel(levelId: LevelId): this {
-    const { startGame, applyMove } = movesRoot().gameUseCases(GameId.of('hexa-fit'));
-    this.moves = applyMove;
+  // A new game of the level of `file` on the hexagon. `StartGame` starts the level by its id over
+  // a level repository double that holds the one file, so no bundled level is read (#639).
+  givenAStartedLevelOfTheFile(file: LevelFile): this {
+    const variant = fitLevels(new HexGeometry(), new ManualClock());
+    const { startGame, applyMove } = levelGameOver({
+      gameId: GameId.of('hexa-fit'),
+      registered: variant.factoryOf(levelDefinitionOf(file)),
+      levels: new GameLevelRepositoryDouble([file]),
+      levelVariant: variant,
+      events: this.eventPublisher(),
+    });
+    this.moves = applyMove as unknown as AppliesMoves<unknown, unknown, unknown>;
     return this.arrange(async () => {
-      valueOf(await startGame.execute({ levelId }));
+      valueOf(await startGame.execute({ levelId: LevelMother.id(file.levelId) }));
     });
   }
 

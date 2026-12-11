@@ -19,6 +19,7 @@ import { ProgressGatewayDouble } from '../../doubles/progress-gateway-double';
 import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { TestingApi } from '../testing-api';
 import { finishGameOver } from '../wiring/finish-wiring';
@@ -32,7 +33,8 @@ function choiceOf(finished: FinishedGame): string | undefined {
 }
 
 // The Testing API of `FinishGame` of one game on the square (issue #495). It runs the real use
-// cases over the real local repository on a store in memory, the bundled levels and the real
+// cases over the real local repository on a store in memory, the real `BundledLevelRepository`
+// over the invented level files of `LevelFileMother` (#639) and the real
 // session manager on a secure store in memory. Hexa Fit has levels, and another game has none.
 export class FinishGameTestingApi extends TestingApi<FinishedGame> {
   private readonly store = new KeyValueStoreDouble();
@@ -49,7 +51,7 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     this.useCases = finishGameOver({
       game: { gameId, figure: TopologyId.square },
       hasLevels: gameId.equals(GameIdMother.fit()),
-      levels: new BundledLevelRepository(),
+      levels: new BundledLevelRepository(LevelFileMother.inventedLevels()),
       progress: new LocalProgressRepository(this.store, this.sessions),
       sessions: this.sessions,
       gateway: this.backend,
