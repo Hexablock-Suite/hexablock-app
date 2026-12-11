@@ -24,6 +24,9 @@ jobs:
       contents: write
     env:
       VP_GIT_HOOKS: '0'
+      # The published API. Expo writes this value into the JavaScript bundle at build time,
+      # so the tag defines the whole APK. HTTPS only: the APK enables no clear text traffic.
+      EXPO_PUBLIC_API_URL: https://hexablock-api-qb26.onrender.com
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -38,6 +41,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Require an HTTPS address for the API
+        run: |
+          case "$EXPO_PUBLIC_API_URL" in
+            https://?*) ;;
+            *) echo "EXPO_PUBLIC_API_URL must start with https:// and hold a host. Got: '$EXPO_PUBLIC_API_URL'" >&2; exit 1 ;;
+          esac
       # Continuous Native Generation: android/ comes from app.json and stays out of git.
       - run: npx expo prebuild --platform android
       # The generated android/app/build.gradle signs release with the template debug keystore.
