@@ -17,17 +17,12 @@ async function fitScreenInPlay(): Promise<SavedLevelTestingApi> {
 }
 
 describe('GamePresenter clock', () => {
-  it('should_show_the_time_of_the_level_clock_when_the_screen_ticks_after_twelve_seconds', async () => {
+  it('should_update_the_time_when_the_same_screen_ticks_again', async () => {
     const api = await fitScreenInPlay();
     await api.whenTimePasses(12_000);
     await api.whenTheScreenTicks();
-
     api.thenTheScreenShowsTheTime('0:12');
-  });
-
-  it('should_show_the_minutes_and_seconds_when_the_screen_ticks_after_more_than_a_minute', async () => {
-    const api = await fitScreenInPlay();
-    await api.whenTimePasses(73_000);
+    await api.whenTimePasses(61_000);
     await api.whenTheScreenTicks();
 
     api.thenTheScreenShowsTheTime('1:13');

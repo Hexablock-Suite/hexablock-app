@@ -15,18 +15,14 @@ const fitInPlay = () =>
     .givenAPlayedMove(GameMoveMother.placeA());
 
 describe('ReadPlayTime', () => {
-  it('should_give_the_elapsed_time_when_a_level_has_been_in_play_for_one_second', async () => {
+  it('should_give_a_later_elapsed_time_when_the_same_level_is_read_again', async () => {
     const api = fitInPlay().givenTimeHasPassed(1_000);
     await api.whenThePlayTimeIsRead();
-
     api.thenThePlayTimesAre(1_000);
-  });
-
-  it('should_give_the_later_time_when_the_clock_has_advanced_further', async () => {
-    const api = fitInPlay().givenTimeHasPassed(3_000);
+    api.givenTimeHasPassed(2_000);
     await api.whenThePlayTimeIsRead();
 
-    api.thenThePlayTimesAre(3_000);
+    api.thenThePlayTimesAre(1_000, 3_000);
   });
 
   // TIM-04: the time that a game is paused does not count in the time of a level.
