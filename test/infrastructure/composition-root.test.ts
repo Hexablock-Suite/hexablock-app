@@ -20,7 +20,7 @@ import { PieceId } from '../../src/domain/variants/hexa-fit/piece-id';
 import { SeededRandomSource } from '../../src/infrastructure/seeded-random-source';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
 import { EndlessGameKind, LevelGameKind, type GameKind } from '../../src/infrastructure/game-kind';
-import type { RegisteredGame } from '../../src/infrastructure/game-registry';
+import { registered, type RegisteredGame } from '../../src/infrastructure/game-registry';
 import { registeredGames, type BoardFigure } from '../../src/infrastructure/registered-games';
 import type { Clock } from '../../src/domain/engine/turn/clock';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
@@ -73,6 +73,7 @@ class LevelsAndHighScore implements GameKind {
   private readonly levels: GameKind = new LevelGameKind();
   private readonly highScore: GameKind = new EndlessGameKind();
   readonly route = this.levels.route;
+  readonly takesLevels = this.levels.takesLevels;
 
   endOf(...args: Parameters<GameKind['endOf']>) {
     return this.levels.endOf(...args);
@@ -628,6 +629,38 @@ describe('CompositionRoot', () => {
       const won = listed.levels.find((level) => level.levelId.equals(FIT_01));
       expect(won?.status).toBe(LevelStatus.completed);
       expect(won?.stars === undefined ? undefined : delivered(won.stars)).toBe(3);
+    });
+
+    // A kind that takes levels needs a `LevelVariant`, and a kind with no levels takes none. So
+    // `registered()` rejects Sort, which has a level variant, with `EndlessGameKind`, and Lines,
+    // which has none, with `LevelGameKind`.
+    it('should_throw_a_range_error_when_the_kind_of_a_game_and_its_level_variant_disagree', () => {
+      const registry = testRoot().registry(TopologyId.hex);
+      const withKind = (gameId: GameId, kind: GameKind) => () =>
+        registry.gameOf(gameId).withFactory({
+          use: (id, factory, levels, offer, codec) => {
+            const { screen, tone } = registry.gameOf(gameId);
+            return registered(id, factory, screen, tone, kind, levels, offer, codec);
+          },
+        });
+
+      const errors = [
+        withKind(GameId.of('hexa-sort'), new EndlessGameKind()),
+        withKind(GameId.of('hexa-lines'), new LevelGameKind()),
+      ].map((register) => {
+        try {
+          register();
+          return undefined;
+        } catch (error) {
+          return error;
+        }
+      });
+
+      const disagree = new RangeError(
+        'The kind of the game does not agree with its level variant.',
+      );
+      expect(errors).toEqual([disagree, disagree]);
+      expect(errors.every((error) => error instanceof RangeError)).toBe(true);
     });
 
     // The four games of the app keep their routes: the level selector of Fit and Sort, and the

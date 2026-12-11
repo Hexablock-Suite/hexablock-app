@@ -632,7 +632,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `GameRegistry` in `src/infrastructure/game-registry.ts` exists since #162: it maps each `GameId` to a `RegisteredGame`.
     The entry holds the id, the variant factory and the `ScreenParts` of the game: its state mapper, its cell renderer and `layoutOf(size)`, the layout of its figure for a cell size (#170).
     The factory keeps its id private and answers `isFor()` (decision 30, #234), and `GameFactory` cannot check the pair, because the engine never branches on a game id (rule `engine-no-variants`).
-    So `registered(gameId, factory, screen, tone, levels?)` is the one place that pairs an id with its factory: it asks the factory with `isFor()`, and a factory of another game throws a `RangeError`.
+    So `registered(gameId, factory, screen, tone, kind, levels?, offer?, codec?)` is the one place that pairs an id with its factory: it asks the factory with `isFor()`, and a factory of another game throws a `RangeError`.
     Its type parameters tie the mapper to the cell and the payload of the factory, the layout to its coordinate and the renderer to the cell view of the mapper.
     Two games with one id throw a `RangeError` too.
     The registry holds variants with different type arguments, so `RegisteredGame.withFactory(use: FactoryUse<TResult>)` gives the id and the typed factory to one call and keeps the type of the state, and `RegisteredGame.screen` holds the screen parts with their type arguments hidden: a screen only passes the cell views of the mapper to the renderer of the same entry.
@@ -2107,7 +2107,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A tap on a world opens `app/game/[gameId].tsx` with the text of the id and of the figure, and that route shows `GameScreen` (decision 55).
     Since #173 a tap on Fit or Sort opens the level selector `app/levels/[gameId].tsx` instead (decision 63): the `GameKind` of `RegisteredGame` gives the route of the game, and `useGameRoutes(figure)` reads it (#808), so the map does not branch on the game id.
     Since #298 the stone of a world takes the colors of its game, not of its place in the list.
-    Each entry of the registry declares them: `RegisteredGame.tone: WorldLook`, a required argument of `registered(gameId, factory, screen, tone, levels?)`, so the type checker makes a fifth variant declare its colors in its one registry entry.
+    Each entry of the registry declares them: `RegisteredGame.tone: WorldLook`, a required argument of `registered(gameId, factory, screen, tone, kind, levels?, offer?, codec?)`, so the type checker makes a fifth variant declare its colors in its one registry entry.
     Since #679 a `WorldLook` extends the two colors of `WorldTone` with the `landmark` of the world, a `LandmarkKind` (`'train'`, `'hive'`, `'towers'` or `'fountain'`), and an optional `nervousBelow`, the share of free spaces below which Hexi turns nervous.
     `registeredGames()` gives Lines, Fit, Sort and Merge the four colors of the prototype, `worldTone(0)` to `worldTone(3)`, and each one its landmark, on every figure.
     `useGameTones(figure)` in `src/infrastructure/ui/use-home-presenter.ts` reads the `WorldLook` of a `GameChoice` from the entry of its id in the registry of the figure, and the map passes the colors to the stone and the landmark to the world.
@@ -2631,6 +2631,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A root with no store throws a `RangeError`.
     The map opens the selector for a game with levels and the game route for a game with none.
     `RegisteredGame.kind` is the `GameKind` that `registered()` takes (#808): `LevelGameKind` for Fit and Sort, which also take a `LevelVariant`, and `EndlessGameKind` for Lines and Merge. `useGameRoutes(figure)` reads its route, so no screen branches on the game id.
+    `GameKind.takesLevels` says whether a game takes a `LevelVariant`, and `registered()` throws a `RangeError` when the level variant of an entry does not agree with it.
     The web export renders one page of the route for each game with levels, from `levelRouteIds()`.
     Since #307 the view model also holds `unavailable`, an `UnavailableSection` with its title and one `LevelChoice` per unavailable level of the game, only when the game has one.
     A choice of the section names its level by its id, shows the text `levels.status.unavailable` and is not playable, and it has no button of a leaderboard.

@@ -92,6 +92,8 @@ export interface RegisteredGame {
 // its move mapper turns into the moves of that factory (#175, #405).
 // A game with levels also takes `levels`, the `LevelVariant` that builds the variant factory
 // of each level. Its type arguments are those of `factory`, so the two give one state type (#172).
+// `kind` says whether the game takes `levels`. A level variant that does not agree with
+// `kind.takesLevels` throws a RangeError, so a kind with levels never gets a game with none (#808).
 // A game that offers to continue also takes `offer`, which reads the photos of those states (#578).
 // A game with a saved game also takes `codec`, which saves its moves (#530, #531).
 export function registered<
@@ -115,6 +117,9 @@ export function registered<
 ): RegisteredGame {
   if (!factory.isFor(gameId)) {
     throw new RangeError('The factory does not build the game of this id.');
+  }
+  if ((levels !== undefined) !== kind.takesLevels) {
+    throw new RangeError('The kind of the game does not agree with its level variant.');
   }
   return Object.freeze({
     gameId,
