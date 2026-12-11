@@ -58,20 +58,19 @@ const sortPlay = (moves: number) =>
 
 describe('SaveProgress', () => {
   // Done when of issue #164: both games' progress loads from the shared store after a restart.
-  it('should_load_back_fit_and_lines_progress_when_both_results_are_saved', async () => {
+  it('should_load_back_both_progresses_when_the_lines_result_is_saved_after_fit', async () => {
     const expectedFit = GameProgress.start(FIT);
     expectedFit.recordLevel(fitRecord(1, 1, 3000));
     const expectedLines = GameProgress.start(LINES);
     expectedLines.recordScore(linesRecord(36));
-    const api = new SaveProgressTestingApi().givenTheSavedResults(fitPlay(1, 3000), linesPlay(36));
+    const api = new SaveProgressTestingApi().givenAFitResultIsSaved(fitPlay(1, 3000));
 
+    await api.whenALinesResultIsSaved(linesPlay(36));
     await api.thenTheProgressIsReadAfterARestart();
 
     api
-      .thenTheGivenAnswersAre(
-        Result.success({ newRecord: true }),
-        Result.success({ newRecord: true }),
-      )
+      .thenTheGivenAnswersAre(Result.success({ newRecord: true }))
+      .thenTheAnswersAre(Result.success({ newRecord: true }))
       .thenTheFitProgressKeeps(fitRecord(1, 1, 3000))
       .thenTheFitProgressIs(expectedFit)
       .thenTheLinesProgressKeeps(linesRecord(36))
@@ -262,12 +261,19 @@ describe('SaveProgress', () => {
     api.thenTheAnswersAre(Result.success({ newRecord: false }));
   });
 
-  it('should_answer_new_record_false_when_save_progress_saves_a_tied_merge_score', async () => {
-    const api = new SaveProgressTestingApi().givenAMergeResultIsSaved(mergePlay(50));
+  it('should_answer_no_new_record_when_a_tied_merge_score_follows_a_lower_score', async () => {
+    const api = new SaveProgressTestingApi()
+      .givenAMergeResultIsSaved(mergePlay(50))
+      .givenAMergeResultIsSaved(mergePlay(30));
 
     await api.whenAMergeResultIsSaved(mergePlay(50));
 
-    api.thenTheAnswersAre(Result.success({ newRecord: false }));
+    api
+      .thenTheGivenAnswersAre(
+        Result.success({ newRecord: true }),
+        Result.success({ newRecord: false }),
+      )
+      .thenTheAnswersAre(Result.success({ newRecord: false }));
   });
 
   it('should_answer_new_record_true_when_save_progress_saves_a_higher_merge_score', async () => {

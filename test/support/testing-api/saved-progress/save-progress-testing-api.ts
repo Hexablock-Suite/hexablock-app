@@ -97,7 +97,7 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
     GameIdMother.sort(),
   );
   private readonly noted = new Map<GameId, string | undefined>();
-  private givenAnswers: Result<SavedProgress>[] = [];
+  private readonly givenAnswers: Result<SavedProgress>[] = [];
   private fit: GameProgress | undefined | 'not read' = 'not read';
   private lines: GameProgress | undefined | 'not read' = 'not read';
 
@@ -122,7 +122,7 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
       const linesAnswer = await this.saveLines.execute(lines);
       expect(fitAnswer.ok).toBe(true);
       expect(linesAnswer.ok).toBe(true);
-      this.givenAnswers = [fitAnswer, linesAnswer];
+      this.givenAnswers.push(fitAnswer, linesAnswer);
       for (const gameId of [GameIdMother.fit(), GameIdMother.lines()]) {
         this.noted.set(gameId, this.store.saved(progressKeyOf(gameId)));
       }
@@ -131,25 +131,33 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
 
   givenAFitResultIsSaved(result: GameResult): this {
     return this.arrange(async () => {
-      expect((await this.saveFit.execute(result)).ok).toBe(true);
+      const answer = await this.saveFit.execute(result);
+      expect(answer.ok).toBe(true);
+      this.givenAnswers.push(answer);
     });
   }
 
   givenALinesResultIsSaved(result: GameResult): this {
     return this.arrange(async () => {
-      expect((await this.saveLines.execute(result)).ok).toBe(true);
+      const answer = await this.saveLines.execute(result);
+      expect(answer.ok).toBe(true);
+      this.givenAnswers.push(answer);
     });
   }
 
   givenAMergeResultIsSaved(result: GameResult): this {
     return this.arrange(async () => {
-      expect((await this.saveMerge.execute(result)).ok).toBe(true);
+      const answer = await this.saveMerge.execute(result);
+      expect(answer.ok).toBe(true);
+      this.givenAnswers.push(answer);
     });
   }
 
   givenASortResultIsSaved(result: GameResult): this {
     return this.arrange(async () => {
-      expect((await this.saveSort.execute(result)).ok).toBe(true);
+      const answer = await this.saveSort.execute(result);
+      expect(answer.ok).toBe(true);
+      this.givenAnswers.push(answer);
     });
   }
 
