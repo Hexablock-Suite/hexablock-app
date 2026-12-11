@@ -3,9 +3,12 @@ import { UseCaseError } from '../../../../src/application/result';
 import type { Result } from '../../../../src/application/result';
 import type { BoardSnapshot } from '../../../../src/domain/engine/board/board-state';
 import { GameFactory } from '../../../../src/domain/engine/factory/game-factory';
-import type { Outcome } from '../../../../src/domain/engine/events/outcome';
+import { Outcome } from '../../../../src/domain/engine/events/outcome';
+import type { MatchId } from '../../../../src/domain/engine/match-id';
 import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
+import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import { GameId } from '../../../../src/domain/shared/game-id';
+import { Moves } from '../../../../src/domain/shared/moves';
 import { Score } from '../../../../src/domain/shared/score';
 import {
   factoriesOf,
@@ -49,6 +52,24 @@ import { applyMoveOver } from '../wiring/play-wiring';
 import { gameHandle, type Answer, type GameHandle } from './game-handle';
 
 type Answered = MoveResult<unknown, unknown, unknown>;
+
+// The data of one `GameEnded` event as plain values, apart from the id of the match.
+interface EndedData {
+  readonly gameId: string;
+  readonly matchId: MatchId;
+  readonly outcome: string;
+  readonly finalScore: number;
+}
+
+// The outcome, the undo flags, the time and the moves of a saved turn, as plain values.
+interface TurnFlags {
+  readonly outcome: string;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly hasUndo: boolean;
+  readonly elapsedMs: number;
+  readonly moves: number;
+}
 
 // What the running game holds before a call, so a test sees what the call changed.
 interface Noted {
@@ -260,14 +281,27 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this;
   }
 
-  thenTheOutcomeIs(outcome: Outcome): this {
-    expect(this.value().outcome).toBe(outcome);
+  // `outcome` is the text of the outcome, such as `'victory'`.
+  thenTheOutcomeIs(outcome: string): this {
+    expect(this.value().outcome).toBe(Outcome.of(outcome));
     return this;
   }
 
-  // The data of each event, with the name of the phase of the game when it arrived.
-  thenThePublisherReceived(...expected: [GameEndedData, string][]): this {
-    expect(this.phases.received).toEqual(expected);
+  // The data of each `GameEnded` event, with the name of the phase of the game when it arrived.
+  // The game, the outcome and the final score are plain values, such as `'hexa-fit'`, `'victory'`
+  // and `0`.
+  thenThePublisherReceived(...expected: [EndedData, string][]): this {
+    expect(this.phases.received).toEqual(
+      expected.map(([ended, phase]): [GameEndedData, string] => [
+        {
+          gameId: GameId.of(ended.gameId),
+          matchId: ended.matchId,
+          outcome: Outcome.of(ended.outcome),
+          finalScore: Score.of(ended.finalScore),
+        },
+        phase,
+      ]),
+    );
     return this;
   }
 
@@ -295,7 +329,13 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
 
   // The answer shows the saved winning turn of the Fit game, with the fields of `extra`,
   // and no other field than `failedDeliveries`.
-  thenTheAnswerShowsTheSavedTurn(extra: object): this {
+  thenTheAnswerShowsTheSavedTurn(flags: TurnFlags): this {
+    const extra = {
+      ...flags,
+      outcome: Outcome.of(flags.outcome),
+      elapsedMs: ElapsedTime.ofMs(flags.elapsedMs),
+      moves: Moves.of(flags.moves),
+    };
     const saved = this.game!.photo();
     // The events and the points of the turn have their own cases (#189, #294).
     const { failedDeliveries: _failed, events: _events, points: _points, ...turn } = this.value();
