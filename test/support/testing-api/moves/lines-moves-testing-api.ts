@@ -20,13 +20,16 @@ import { LinesMoveMother } from '../../mothers/move-lines-mother';
 import { delivered } from '../../engine/value-receiver';
 import { linesClearedDataOf } from '../../variants/hexa-lines/lines-cleared';
 import { piecePlacedDataOf } from '../../variants/hexa-lines/piece-placed';
+import { linesViewData } from '../../variants/view-data';
 import { linesFactory, linesGame, linesState, red } from '../../variants/hexa-lines/lines-game';
+import type { LinesView } from '../../../../src/domain/variants/hexa-lines/lines-state';
 import { type AppliesMoves, MovesTestingApi } from './moves-testing-api';
 
 // The cells and the tray of a chosen board.
 export interface LinesBoard<TCoord> {
   readonly filled: readonly TCoord[];
   readonly tray: Piece<Color, TCoord>[];
+  readonly source?: readonly Piece<Color, TCoord>[];
 }
 
 // The moves of a Hexa Lines game that starts from a chosen board, with the rules and the scoring
@@ -64,6 +67,22 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
 
   whenAPieceIsPlaced(at: TCoord, position = 0): Promise<this> {
     return this.whenAMoveIsPlayed(new PlacePiece(TrayPosition.of(position), at));
+  }
+
+  thenTheTraySizesAre(...sizes: number[]): this {
+    expect(
+      this.values().map((value) => linesViewData(value.payload as LinesView<TCoord>).tray.length),
+    ).toEqual(sizes);
+    return this;
+  }
+
+  thenTheOccupiedCellsAre(...cells: TCoord[]): this {
+    const actual = this.value()
+      .cells.map(([cell]) => delivered(this.topology().key(cell)))
+      .sort();
+    const expected = cells.map((cell) => delivered(this.topology().key(cell))).sort();
+    expect(actual).toEqual(expected);
+    return this;
   }
 
   // The event at `index` is a `PiecePlaced` event on the spaces `spaces`, in any order (#293).
