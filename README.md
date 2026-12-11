@@ -822,6 +822,8 @@ EXPO_PUBLIC_API_URL=http://192.168.1.20:3000 pnpm start
 
 To build the installable Android APK, push a version tag. The `Release APK` workflow runs `npx expo prebuild --platform android` and `./gradlew assembleRelease` on JDK 17, then attaches the APK to a GitHub Release. A manual run (Actions tab, `workflow_dispatch`) keeps the APK as a workflow artifact only. The APK is signed with the React Native debug keystore, so Android asks to allow installs from unknown sources.
 
+The workflow sets `EXPO_PUBLIC_API_URL` to the published API, `https://hexablock-api-qb26.onrender.com`, as a literal value, and a step fails the build when the value is empty or does not start with `https://` (#550). The APK uses HTTPS only: it enables no clear text traffic and sets no network security config. The API runs on the free plan of Render, which puts a web service to sleep after 15 idle minutes, so the first request after that takes about one minute ([Render, free services](https://render.com/docs/free)); the client waits up to 90 s for each answer (#465). A few minutes before a demo, the team opens `https://hexablock-api-qb26.onrender.com/v1/health` and signs in once.
+
 ```bash
 git tag v0.1.0 && git push origin v0.1.0
 ```
