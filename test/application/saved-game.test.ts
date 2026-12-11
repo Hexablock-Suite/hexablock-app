@@ -125,20 +125,24 @@ describe('LoadProgress shows the pending score (SAV-06)', () => {
     api.thenTheLoadedHighScoreMatchesTheNotedScore().thenTheStoredHighScoreIs(undefined);
   });
 
-  it('should_load_the_higher_of_the_stored_score_and_each_pending_score_when_two_figures_hold_a_game', async () => {
+  it('should_keep_the_stored_high_score_when_it_exceeds_each_pending_score', async () => {
     const stored = await merge()
       .givenAStoredHighScore(500)
       .givenTheSavedGameText(savedGameTextOf(40))
       .givenTheSavedGameText(savedGameTextOf(90), TopologyId.square)
       .whenTheProgressIsLoaded();
-    const pending = await merge()
+
+    stored.thenTheLoadedHighScoreIs(500);
+  });
+
+  it('should_load_the_highest_pending_score_when_it_exceeds_the_stored_high_score', async () => {
+    const api = await merge()
       .givenAStoredHighScore(50)
       .givenTheSavedGameText(savedGameTextOf(40))
       .givenTheSavedGameText(savedGameTextOf(90), TopologyId.square)
       .whenTheProgressIsLoaded();
 
-    stored.thenTheLoadedHighScoreIs(500);
-    pending.thenTheLoadedHighScoreIs(90).thenTheStoredHighScoreIs(50);
+    api.thenTheLoadedHighScoreIs(90).thenTheStoredHighScoreIs(50);
   });
 
   it('should_load_no_pending_score_of_the_anonymous_owner_when_a_user_is_signed_in', async () => {

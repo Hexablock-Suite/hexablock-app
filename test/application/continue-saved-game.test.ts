@@ -205,7 +205,19 @@ describe('a saved game that cannot be read (SAV-15)', () => {
       .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed');
   });
 
-  it('should_fail_with_read_failed_when_the_owner_cannot_be_read', async () => {
+  it('should_fail_with_read_failed_when_find_saved_game_cannot_read_the_owner', async () => {
+    const savedGame = {
+      savedPlayOf: () => Promise.resolve(undefined),
+      continueWith: () => {},
+    };
+    const progress = { owner: () => Promise.reject(new Error('The keychain refuses the read.')) };
+
+    const answer = await new FindSavedGame(savedGame, progress).execute({});
+
+    expect(answer.ok ? 'success' : answer.error.code).toBe('read-failed');
+  });
+
+  it('should_fail_with_read_failed_when_continue_saved_game_cannot_read_the_owner', async () => {
     const savedGame = {
       savedPlayOf: () => Promise.resolve(undefined),
       continueWith: () => {},
@@ -217,15 +229,9 @@ describe('a saved game that cannot be read (SAV-15)', () => {
       },
     };
 
-    const answers = [
-      await new FindSavedGame(savedGame, progress).execute({}),
-      await new ContinueSavedGame(savedGame, factories, progress).execute({}),
-    ];
+    const answer = await new ContinueSavedGame(savedGame, factories, progress).execute({});
 
-    expect(answers.map((answer) => (answer.ok ? 'success' : answer.error.code))).toEqual([
-      'read-failed',
-      'read-failed',
-    ]);
+    expect(answer.ok ? 'success' : answer.error.code).toBe('read-failed');
   });
 });
 
