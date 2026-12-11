@@ -38,6 +38,7 @@ Lines from these types to a type of another diagram:
 - `AchievementsScreen` use `AchievementsPresenter`: `presenter 1 · planned`
 - `AchievementsScreen` use `AchievementsViewModel`
 - `GameSelectorScreen` use `GameChoice`
+- `GameSelectorScreen` use `GameRoute`
 - `GameSelectorScreen` use `GameSelectorViewModel`
 - `GameSelectorScreen` use `RouteFigure`
 - `GameSelectorScreen` use `TutorialModel`
@@ -131,7 +132,7 @@ Lines from these types to a type of another diagram:
 |---|---|---|---|---|---|---|
 | `LevelSelectorScreen` | component | component | 4 | Infrastructure | `app/levels/[gameId].tsx` | |
 
-## Infrastructure · src/infrastructure
+## Infrastructure · src/infrastructure (1 of 2)
 
 ```mermaid
 classDiagram
@@ -165,7 +166,7 @@ namespace Layer_4_Frameworks_and_drivers {
     -leaderboards: LeaderboardBoards | undefined
     -keepsSession: boolean
     -texts: Texts
-    +constructor(drivers?: RootDrivers)
+    +constructor(drivers?: RootDrivers, gamesOf?: #40;figure: BoardFigure#lt;unknown#gt;, clock: Clock#41; =#gt; RegisteredGame[])
     +loadSettings() Promise#lt;void#gt;
     +adoptAnonymousProgress() Promise#lt;void#gt;
     +figures() TopologyId[]
@@ -179,7 +180,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +homePresenter(figure?: TopologyId) HomePresenter
     +gameIds(figure: TopologyId) GameId[]
     +gameTone(figure: TopologyId, gameId: GameId) WorldLook
-    +hasLevels(figure: TopologyId, gameId: GameId) boolean
+    +gameRoute(figure: TopologyId, gameId: GameId) GameRoute
     +achievementsPresenter() AchievementsPresenter
     +levelSelectorPresenter(gameId: GameId, figure: TopologyId) LevelSelectorPresenter
     +gameSession(gameId: GameId, figure?: TopologyId) GameSession
@@ -222,6 +223,41 @@ namespace Layer_4_Frameworks_and_drivers {
     +set(key: string, value: string) Promise#lt;void#gt;
     +remove(key: string) Promise#lt;void#gt;
   }
+  class EndlessGameKind {
+    +route: #quot;/game/[gameId]#quot;
+    +endOf(gameId: GameId, record: RecordLoad) GameEnd
+    +keeperOf(parts: KeeperParts#lt;TState#gt;) SavedGameKeeper
+    +bestScoreOf(gameId: GameId, record: RecordLoad) BestScoreSource
+  }
+  class GameKind {
+    <<interface>>
+    +route: GameRoute
+    +endOf(gameId: GameId, record: RecordLoad) GameEnd
+    +keeperOf(parts: KeeperParts#lt;TState#gt;) SavedGameKeeper
+    +bestScoreOf(gameId: GameId, record: RecordLoad) BestScoreSource
+  }
+  class GameRoute {
+    <<enumeration>>
+    '/levels/[gameId]'
+    '/game/[gameId]'
+  }
+  class KeeperParts["KeeperParts#lt;TState extends BoardState#lt;unknown, unknown#gt; & Cloneable#lt;TState#gt;#gt;"] {
+    <<interface>>
+    +local: LocalGameRepository#lt;unknown, unknown, unknown, TState#gt;
+    +progress: ProgressRepository
+    +saveLeftScore: UseCase#lt;OwnedResult, SavedProgress#gt;
+    +gameId: GameId
+    +syncProgress: UseCase#lt;SyncProgressRequest, void#gt; | undefined
+  }
+  class LevelGameKind {
+    +route: #quot;/levels/[gameId]#quot;
+    +endOf(gameId: GameId) GameEnd
+    +keeperOf(parts: KeeperParts#lt;TState#gt;) SavedGameKeeper
+    +bestScoreOf() BestScoreSource
+  }
+  class RecordLoad {
+    = UseCase#lt;LoadProgressRequest, ProgressSummary | undefined#gt; | undefined
+  }
   class FactoryUse["FactoryUse#lt;TResult#gt;"] {
     <<interface>>
     +use(gameId: GameId, factory: IVariantFactory#lt;unknown, unknown, unknown, TState, unknown#gt;, levels: LevelVariant#lt;unknown, unknown, unknown, TState#gt; | undefined, offer: ContinueOffer#lt;SnapshotOf#lt;TState#gt;#gt; | undefined, codec: MoveCodec#lt;unknown#gt; | undefined) TResult
@@ -237,7 +273,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +gameId: GameId
     +screen: ScreenParts#lt;unknown, unknown, unknown, unknown, unknown, unknown, unknown#gt;
     +tone: WorldLook
-    +hasLevels: boolean
+    +kind: GameKind
     +withFactory(use: FactoryUse#lt;TResult#gt;) TResult
   }
   class ScreenParts["ScreenParts#lt;TCell, TCoord, TView, TCellView, TPayloadView, TMove = unknown, TIntent = unknown#gt;"] {
@@ -281,7 +317,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +readableOwner: Pick#lt;ProgressRepository, 'owner'#gt;
     +store: KeyValueStore
     +codec: MoveCodec#lt;unknown#gt;
-    +hasLevels: boolean
+    +kind: GameKind
     +syncProgress: UseCase#lt;SyncProgressRequest, void#gt; | undefined
     +register(savedGame: SavedGame) void
   }
@@ -323,22 +359,30 @@ namespace Layer_4_Frameworks_and_drivers {
     +constructor(clock: Clock)
     +next() MatchId
   }
-  class SystemClock {
-    +now() ClockReading
-  }
 }
 CompositionRoot --> Aspect : decorate()
 CompositionRoot --> BoardFigure : boards 0..*
 CompositionRoot --> GameRegistry : games 0..*
+CompositionRoot --> GameRoute : gameRoute()
 CompositionRoot --> GameUseCases : wired 0..*
 CompositionRoot --> RegisteredGame : wired 0..*
 CompositionRoot --> RootDrivers : constructor()
 CompositionRoot --> SeededRandomSource : constructor()
 CompositionRoot --> SequentialMatchIds : «create»
 Decorate --> Aspect : uses
+EndlessGameKind ..|> GameKind
+EndlessGameKind --> KeeperParts : keeperOf()
+EndlessGameKind --> RecordLoad : endOf(), bestScoreOf()
+GameKind --> GameRoute : route 1
+GameKind --> KeeperParts : keeperOf()
+GameKind --> RecordLoad : endOf(), bestScoreOf()
 GameRegistry --> RegisteredGame : games 0..*
+LevelGameKind ..|> GameKind
+LevelGameKind --> KeeperParts : keeperOf()
 RegisteredGame --> FactoryUse : withFactory()
+RegisteredGame --> GameKind : kind 1
 RegisteredGame --> ScreenParts : screen 1
+SavedGameDrivers --> GameKind : kind 1
 SystemReducedMotion ..|> ReducedMotion
 ```
 
@@ -371,7 +415,6 @@ Lines from these types to a type of another diagram:
 - `CompositionRoot` use `CountMoveEvent`: `«create»`
 - `CompositionRoot` use `CountStars`: `«create»`
 - `CompositionRoot` use `CountStarsRequest`: `starCount 0..1`
-- `CompositionRoot` use `EndlessGameEnd`: `«create»`
 - `CompositionRoot` use `FinishGame`: `«create»`
 - `CompositionRoot` use `FinishGameRequest`: `finishGame()`
 - `CompositionRoot` use `FinishedGame`: `finishGame()`
@@ -386,7 +429,6 @@ Lines from these types to a type of another diagram:
 - `CompositionRoot` use `KeyValueStore`: `store 0..1`
 - `CompositionRoot` use `LeaderboardBoards`: `leaderboards 0..1`
 - `CompositionRoot` use `LeaderboardPresenter`: `«create»`
-- `CompositionRoot` use `LevelGameEnd`: `«create»`
 - `CompositionRoot` use `LevelGameFactories`: `«create»`
 - `CompositionRoot` use `LevelId`: `leaderboardPresenter()`
 - `CompositionRoot` use `LevelList`: `levelList 0..1`
@@ -438,12 +480,22 @@ Lines from these types to a type of another diagram:
 - `Decorate` use `UseCase`: `uses`
 - `DeviceKeyValueStore` implements `KeyValueStore`
 - `DeviceSecretStore` implements `SecretStore`
+- `EndlessGameKind` use `BestScoreSource`: `bestScoreOf()`
+- `EndlessGameKind` use `EndlessGameEnd`: `«create»`
+- `EndlessGameKind` use `GameEnd`: `endOf()`
+- `EndlessGameKind` use `GameId`: `endOf(), bestScoreOf()`
+- `EndlessGameKind` use `SavedGameKeeper`: `keeperOf()`
+- `EndlessGameKind` use `SavedGameScore`: `«create»`
 - `FactoryUse` use `ContinueOffer`: `use()`
 - `FactoryUse` use `GameId`: `use()`
 - `FactoryUse` use `IVariantFactory`: `use()`
 - `FactoryUse` use `LevelVariant`: `use()`
 - `FactoryUse` use `MoveCodec`: `use()`
 - `FactoryUse` use `SnapshotOf`: `use()`
+- `GameKind` use `BestScoreSource`: `bestScoreOf()`
+- `GameKind` use `GameEnd`: `endOf()`
+- `GameKind` use `GameId`: `endOf(), bestScoreOf()`
+- `GameKind` use `SavedGameKeeper`: `keeperOf()`
 - `GameRegistry` use `GameId`: `gameIds(), gameOf()`
 - `GameRegistry` use `WorldLook`: `tone 1 · planned`
 - `GameUseCases` use `ApplyMoveRequest`: `applyMove 1`
@@ -469,10 +521,26 @@ Lines from these types to a type of another diagram:
 - `GameUseCases` use `StartGameRequest`: `startGame 1, startNewGame 0..1, continueOrStartGame 0..1, …`
 - `GameUseCases` use `UndoMoveRequest`: `undoMove 1`
 - `GameUseCases` use `UseCase`: `startGame 1, applyMove 1, undoMove 1, …`
+- `KeeperParts` use `GameId`: `gameId 1`
+- `KeeperParts` use `LocalGameRepository`: `local 1`
+- `KeeperParts` use `OwnedResult`: `saveLeftScore 1`
+- `KeeperParts` use `ProgressRepository`: `progress 1`
+- `KeeperParts` use `SavedProgress`: `saveLeftScore 1`
+- `KeeperParts` use `SyncProgressRequest`: `syncProgress 0..1`
+- `KeeperParts` use `UseCase`: `saveLeftScore 1, syncProgress 0..1`
+- `LevelGameKind` use `BestScoreSource`: `bestScoreOf()`
+- `LevelGameKind` use `GameEnd`: `endOf()`
+- `LevelGameKind` use `GameId`: `endOf()`
+- `LevelGameKind` use `LevelGameEnd`: `«create»`
+- `LevelGameKind` use `SavedGameKeeper`: `keeperOf()`
+- `LevelGameKind` use `SavedLevelGame`: `«create»`
 - `LevelLock` use `GameId`: `gameId 1`
 - `LevelLock` use `LevelRepository`: `levels 1`
 - `LevelLock` use `ProgressRepository`: `progress 0..1`
 - `LevelLock` use `TopologyId`: `figure 1`
+- `RecordLoad` use `LoadProgressRequest`: `uses`
+- `RecordLoad` use `ProgressSummary`: `uses`
+- `RecordLoad` use `UseCase`: `uses`
 - `RegisteredGame` use `GameId`: `gameId 1`
 - `RegisteredGame` use `WorldLook`: `tone 1`
 - `RootDrivers` use `AccountApi`: `api 0..1`
@@ -504,8 +572,6 @@ Lines from these types to a type of another diagram:
 - `SequentialMatchIds` use `Clock`: `constructor()`
 - `SequentialMatchIds` use `MatchId`: `next()`
 - `SequentialMatchIds` implements `MatchIdGenerator`
-- `SystemClock` implements `Clock`
-- `SystemClock` use `ClockReading`: `now()`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
@@ -515,6 +581,12 @@ Lines from these types to a type of another diagram:
 | `Decorate` | type |  | 4 | Infrastructure | `src/infrastructure/decorate.ts` | |
 | `DeviceKeyValueStore` | class |  | 4 | Infrastructure | `src/infrastructure/device-key-value-store.ts` | |
 | `DeviceSecretStore` | class | driver | 4 | Infrastructure | `src/infrastructure/device-secret-store.ts` | |
+| `EndlessGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `GameKind` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `GameRoute` | union | enumeration | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `KeeperParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `LevelGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `RecordLoad` | type |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
 | `FactoryUse` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
 | `GameRegistry` | class |  | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
 | `RegisteredGame` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
@@ -527,6 +599,25 @@ Lines from these types to a type of another diagram:
 | `BoardFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/registered-games.ts` | |
 | `SeededRandomSource` | class |  | 4 | Infrastructure | `src/infrastructure/seeded-random-source.ts` | |
 | `SequentialMatchIds` | class |  | 4 | Infrastructure | `src/infrastructure/sequential-match-ids.ts` | |
+
+## Infrastructure · src/infrastructure (2 of 2)
+
+```mermaid
+classDiagram
+namespace Layer_4_Frameworks_and_drivers {
+  class SystemClock {
+    +now() ClockReading
+  }
+}
+```
+
+Lines from these types to a type of another diagram:
+
+- `SystemClock` implements `Clock`
+- `SystemClock` use `ClockReading`: `now()`
+
+| Type | Kind | Stereotypes | Layer | Part | File | Requirement |
+|---|---|---|---|---|---|---|
 | `SystemClock` | class |  | 4 | Infrastructure | `src/infrastructure/system-clock.ts` | |
 
 ## Infrastructure · src/infrastructure/api
@@ -933,7 +1024,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +homePresenter(figure: TopologyId) HomePresenter
     +gameIds(figure: TopologyId) GameId[]
     +gameTone(figure: TopologyId, gameId: GameId) WorldLook
-    +hasLevels(figure: TopologyId, gameId: GameId) boolean
+    +gameRoute(figure: TopologyId, gameId: GameId) GameRoute
     +figureShape(figure: TopologyId, size: number) CellShape
     +achievementsPresenter() AchievementsPresenter
     +levelSelectorPresenter(gameId: GameId, figure: TopologyId) LevelSelectorPresenter
@@ -1053,7 +1144,8 @@ Lines from these types to a type of another diagram:
 - `ScreenServices` use `AchievementsPresenter`: `achievementsPresenter()`
 - `ScreenServices` use `AnimationStep`: `playCues()`
 - `ScreenServices` use `CellShape`: `figureShape()`
-- `ScreenServices` use `GameId`: `gameIds(), gameTone(), hasLevels(), …`
+- `ScreenServices` use `GameId`: `gameIds(), gameTone(), gameRoute(), …`
+- `ScreenServices` use `GameRoute`: `gameRoute()`
 - `ScreenServices` use `HomePresenter`: `homePresenter()`
 - `ScreenServices` use `LeaderboardPresenter`: `leaderboardPresenter()`
 - `ScreenServices` use `LevelId`: `leaderboardPresenter()`

@@ -879,7 +879,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The root builds the presenter of each screen: `homePresenter(figure)`, `achievementsPresenter()`, `levelSelectorPresenter(gameId, figure)`, `accountPresenter()` (#45) and `gameSession(gameId, figure)`, whose `GamePresenter` takes the four game use cases of `gameUseCases()` and the state mapper and the move mapper (#405) of the registry entry of the game.
     The root knows every piece that a presenter takes, so the root is the one place that builds it, as it builds the use cases.
     Each call builds a new presenter, because a presenter keeps the state of one screen: the hook of the screen keeps it in React state for the life of that screen, and the hook keeps no other state.
-    `ScreenServices` in `src/infrastructure/ui/screen-services.ts` is the closed interface of the screens: the operations that a hook or a route reads, such as `gameIds(figure)`, `gameTone(figure, gameId)`, `hasLevels(figure, gameId)` and `figureShape(figure, size)`. The file lists them all.
+    `ScreenServices` in `src/infrastructure/ui/screen-services.ts` is the closed interface of the screens: the operations that a hook or a route reads, such as `gameIds(figure)`, `gameTone(figure, gameId)`, `gameRoute(figure, gameId)` and `figureShape(figure, size)`. The file lists them all.
     Since #519 `homePresenter(figure)` gives the presenter the one `LoadProgress` of the root, or none for a root with no store, and the presenter calls it when the map opens (decision 53).
     So `ScreenServices` has no `loadProgress()`, and no hook runs a use case.
     `CompositionRoot` implements it.
@@ -1418,11 +1418,11 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A level model given the result of a game with no levels throws a `RangeError` (`GameResult.starsByMoves()` and `starsByMovesAndTime()`), and `HighScoreProgress` given the result of a level makes `GameProgress.recordScore()` throw one, because a high score has no level id.
     `SaveProgress` turns the error into the failure `save-failed`, and `update()` of the repository saves nothing, so the stored progress stays as it was.
     `save-progress.test.ts` pins both pairs.
-    The root pairs the two kinds: the variant factory gives the model, and `RegisteredGame.hasLevels` picks the `GameEnd` that builds the result (decision 61); `result-progress.test.ts` saves a result of each kind through the root.
+    The root pairs the two kinds: the variant factory gives the model, and the `GameKind` of the registry entry, `RegisteredGame.kind`, gives the `GameEnd` that builds the result (decision 61, #808); `result-progress.test.ts` saves a result of each kind through the root.
     The cost of the split that was weighed: a level model that accepts only a level result needs a result type of its own, `LevelResult`, and a model that is generic over its result.
     That type parameter would pass through `IVariantFactory`, `GameFactory`, `GameFactories`, `PlayedCopy`, `GameRepository`, `StartGame`, `ContinueSavedGame`, `SaveProgress` and `SavedGameScore`: 20 files of `src/` and `test/` name `IProgressModel` and 30 name `GameResult`, and 8 views draw them.
     The gain would be a compile error for a wiring mistake that a test of the root already shows, so the team keeps one contract and writes the reason in `progress-model.ts`.
-    The reason does not hold if a fifth variant gets a model whose result kind the root cannot pair by `hasLevels`; then the split is the next step.
+    The reason does not hold if a fifth variant gets a model whose result kind no `GameKind` can pair with a `GameEnd`; then the split is the next step.
     View 4 draws a footnote with the reason.
     View 5 and view 1 of [extensibility.md](extensibility.md).
 32. **`IPieceSource` is Strategy and Iterator.**
@@ -2105,7 +2105,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A registered game that the catalog does not name throws a `RangeError`, now with the text of `text()` for the missing key `game.<id>.name`.
     So a fifth variant adds one registry entry and its two texts in each language, and the presenter and the routes do not change.
     A tap on a world opens `app/game/[gameId].tsx` with the text of the id and of the figure, and that route shows `GameScreen` (decision 55).
-    Since #173 a tap on Fit or Sort opens the level selector `app/levels/[gameId].tsx` instead (decision 63): `RegisteredGame.hasLevels` tells a game with levels, and `useGameLevels(figure)` reads it, so the map does not branch on the game id.
+    Since #173 a tap on Fit or Sort opens the level selector `app/levels/[gameId].tsx` instead (decision 63): the `GameKind` of `RegisteredGame` gives the route of the game, and `useGameRoutes(figure)` reads it (#808), so the map does not branch on the game id.
     Since #298 the stone of a world takes the colors of its game, not of its place in the list.
     Each entry of the registry declares them: `RegisteredGame.tone: WorldLook`, a required argument of `registered(gameId, factory, screen, tone, levels?)`, so the type checker makes a fifth variant declare its colors in its one registry entry.
     Since #679 a `WorldLook` extends the two colors of `WorldTone` with the `landmark` of the world, a `LandmarkKind` (`'train'`, `'hive'`, `'towers'` or `'fountain'`), and an optional `nervousBelow`, the share of free spaces below which Hexi turns nervous.
@@ -2500,7 +2500,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ResultPresenter.onFinish(response: MoveResult)` takes the place of the planned `onFinish(result: GameResult)`.
     Since #518 the presenter only shows the answer of the use case `FinishGame` of `src/application/game/finish-game.ts`. It calls it through the `UseCase` port with the response as the request.
     `FinishGame` builds the `GameResult` from the immutable objects of the response, so layer 4 builds no domain object, and layer 3 decides nothing about what is saved.
-    The kind of the game comes from the game: the root reads the `hasLevels` of the registry entry of the game and gives `FinishGame` its `GameEnd`, so no reader tells the two kinds apart by two missing fields of the response.
+    The kind of the game comes from the game: the root asks the `GameKind` of the registry entry of the game for its `GameEnd` and gives that `GameEnd` to `FinishGame` (#808), so no reader tells the two kinds apart by two missing fields of the response.
     Since #704 `FinishGame` holds no flag. `GameEnd` is an interface of `finish-game.ts` with `resultOf()`, `highScore()`, `choiceOf()` and `showsRecordRibbon()`. `EndlessGameEnd` holds the steps of a game with no levels, and `LevelGameEnd` those of a game with levels, as `SavedGameScore` and `SavedLevelGame` do for the saved game. A game with levels and a high score at the same time adds one class of `GameEnd` and its line in the root, and `FinishGame` stays.
     It saves a won level and every end of a game with no levels (SAV-03, SAV-04).
     A lost level saves nothing: a saved level result completes the level and opens the next one (S3-12).
@@ -2521,7 +2521,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #627 the two classes are collaborators of the decorated use cases, not application services: they implement no `UseCase`, and no aspect wraps them, so a step has no log entry of its own, and the entry of the use case that calls it carries the failure of the step. They have three operations because six use cases take the keeper, and each one needs one step that depends on the kind of game: `after()` for `ApplyMove`, `UndoMove`, `RedoMove` and `KeepSavedGame`, `endLeftGame()` for `EndSavedGame` and `saveEnded()` for `FinishGame`. The other option, one decorated use case for each operation, changes those six use cases and adds use cases that nobody asked for, so the team keeps the three operations.
     After each accepted action, `ApplyMove`, `UndoMove` and `RedoMove` write the saved game before they answer. A rejected action writes nothing, and the move that ends a game writes nothing.
     A failed write does not fail the action: `MoveResult.saveFailure` carries a `save-failed` error, and the logging aspect copies it into the log entry (decision 37). The screen shows no new text. A known limit: after a failed write of an undo, the record keeps the higher score.
-    Each game has a saved game since #531, and one place picks its keeper: the composition root reads `hasLevels` of the registry entry. A root with no local store has no saved game.
+    Each game has a saved game since #531, and one place picks its keeper: `buildGameUseCases()` asks the `GameKind` of the registry entry for it (#808). A root with no local store has no saved game.
     `FinishGame` removes the record of the ended game after `SaveProgress` saves its result, and a failed save keeps it. The record of a left game that still waits for its score stays.
     Since #530 a saved game ends when the player chooses a new game over it. The use case `EndSavedGame` records its pending score through `SaveProgress`, removes the record and hands back the pending sync (APP-FR-13). Since #627 `StartNewGame` calls it after `StartGame` (see below), and `GamePresenter` shows the board and then runs the sync, so the new game waits for no network.
     A sync of a left score that answers `session-expired` puts `GameViewModel.signIn` in the view model, with the texts of the result screen, so the game screen asks the player to sign in as the result screen does (SYN-07). Later answers keep it while the screen stays open. `GameStage` shows its text and a button that calls `onSignIn`, which opens the account screen.
@@ -2630,7 +2630,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `CompositionRoot.listLevels(): UseCase<ListLevelsRequest, LevelList>` gives the one `ListLevels` that the root builds through `decorate()` over its one level repository (decision 68) and its one `LocalProgressRepository`, the repository that `loadProgress()` and `ListAchievements` read (#323).
     A root with no store throws a `RangeError`.
     The map opens the selector for a game with levels and the game route for a game with none.
-    `RegisteredGame.hasLevels` is true when `registered()` takes a `LevelVariant`, today for Fit and Sort, and `useGameLevels(figure)` reads it, so no screen branches on the game id.
+    `RegisteredGame.kind` is the `GameKind` that `registered()` takes (#808): `LevelGameKind` for Fit and Sort, which also take a `LevelVariant`, and `EndlessGameKind` for Lines and Merge. `useGameRoutes(figure)` reads its route, so no screen branches on the game id.
     The web export renders one page of the route for each game with levels, from `levelRouteIds()`.
     Since #307 the view model also holds `unavailable`, an `UnavailableSection` with its title and one `LevelChoice` per unavailable level of the game, only when the game has one.
     A choice of the section names its level by its id, shows the text `levels.status.unavailable` and is not playable, and it has no button of a leaderboard.
