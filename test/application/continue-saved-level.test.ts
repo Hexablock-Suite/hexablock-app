@@ -145,7 +145,11 @@ describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
   });
 
   it('should_start_the_newer_backend_copy_when_the_level_is_started', async () => {
-    const api = sort().givenTheBackendLevels(NEWEST);
+    const api = sort().givenTheSavedLevelContinuedAfterBackendLevelsChanged(
+      'sort-01',
+      NEWER,
+      NEWEST,
+    );
 
     await api.whenTheLevelStarts('sort-01');
 
@@ -167,7 +171,9 @@ describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
   });
 
   it('should_refuse_to_start_a_missing_backend_level_when_the_backend_no_longer_lists_it', async () => {
-    const gone = sort().givenTheBundledSortLevelsAreWon().givenTheBackendLevels();
+    const gone = sort()
+      .givenTheBundledSortLevelsAreWon()
+      .givenTheSavedLevelContinuedAfterBackendLevelsChanged('sort-90', BACKEND_ONLY);
 
     await gone.whenTheLevelStarts('sort-90');
 
