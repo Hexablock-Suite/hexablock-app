@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#812](https://github.com/Hexablock-Suite/hexablock-app/issues/812): gave each planned mark of the class model a reason in `docs/architecture/classes.md`, the five module boxes of #707 and their lines included; moved two lines of view `ad-4-wiring` to the shape of the code (`gameUseCases` creates `InMemoryGameRepository`, and `CompositionRoot` reads `WorldLook` with `gameTone()`) and removed the stale line of view `map-4-adapters`; added the gate `test/docs/planned-marks.test.ts`, which fails on a planned mark with no reason and on a reason with no mark.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): kept the paused and resumed `ReadPlayTime` observations on the same game to verify that a paused read cannot corrupt the clock used after resuming.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): restored same-instance repeated `ReadPlayTime` reads and game-screen ticks so later observations detect regressions on the existing game and screen; documented why these are ordered exceptions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): separated independent pause/resume failures and clock samples in the remaining approved time-test cut, retained explicitly order-dependent timing journeys, and documented the audited files and pending inventory.
