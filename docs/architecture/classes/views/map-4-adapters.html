@@ -73,7 +73,7 @@
       >
         <title id="mapad-title">HexaBlock adapters map · UML class diagram</title>
         <desc id="mapad-desc">
-          Overview map of the 96 classes of layers 4 and 3 in 16 groups. Since #50 the sound group
+          Overview map of the 100 classes of layers 4 and 3 in 18 groups. Since #50 the sound group
           holds AudioManager, SoundPlayer and DeviceSoundPlayer. Since #525 the level file group of
           layer 3 holds LevelFileSection, FitSectionReader and SortSectionReader. Since #405 the
           move mappers group of layer 3 holds MoveMapper, LinesMoveMapper, FitMoveMapper,
@@ -91,13 +91,14 @@
           controls group holds MoveControls, FitControls and MergeControls, and the events group
           holds GameEventBus, GameEventListener and AchievementCounterListener. Each line joins two
           classes: GameScreen renders BoardView and keeps its GamePresenter and its MoveControls,
-          CompositionRoot creates InMemoryGameRepository, DeviceKeyValueStore implements
-          KeyValueStore, DeviceSecretStore implements SecretStore, GamePresenter keeps its
-          StateMapper and LocalProgressRepository keeps its KeyValueStore. No line touches a group
-          frame. Each group names the view that shows its members. Since #529 the local repositories
-          also name LocalGameRepository and LocalPendingScores. Since issue 530 the presenters group
-          holds SavedGameUseCases and the move mappers group also holds MoveCodec, LinesMoveCodec
-          and MergeMoveCodec, and since issue 531 FitMoveCodec and SortMoveCodec.
+          DeviceKeyValueStore implements KeyValueStore, DeviceSecretStore implements SecretStore,
+          GamePresenter keeps its StateMapper and LocalProgressRepository keeps its KeyValueStore.
+          No line touches a group frame. Each group names the view that shows its members. Since
+          #529 the local repositories also name LocalGameRepository and LocalPendingScores. Since
+          issue 530 the presenters group holds SavedGameUseCases and the move mappers group also
+          holds MoveCodec, LinesMoveCodec and MergeMoveCodec, and since issue 531 FitMoveCodec and
+          SortMoveCodec. Since #808 the game kind group of layer 4 holds RegisteredGame, GameKind,
+          LevelGameKind and EndlessGameKind.
         </desc>
         <defs>
           <marker
@@ -425,6 +426,41 @@
         >
           VIEW 4.4
         </text>
+        <!-- Group: game kind (#808) -->
+        <rect
+          x="724"
+          y="598"
+          width="264"
+          height="128"
+          rx="8"
+          fill="none"
+          stroke="rgba(106,93,87,0.55)"
+          stroke-width="1"
+          stroke-dasharray="4,4"
+        />
+        <text
+          x="736"
+          y="614"
+          fill="#6A5D57"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.14em"
+        >
+          GAME KIND · #808
+        </text>
+        <text
+          x="976"
+          y="614"
+          fill="#2B2522"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          text-anchor="end"
+          letter-spacing="0.14em"
+        >
+          VIEW 4.4
+        </text>
         <!-- Groups: layer 3 -->
         <!-- Group: presenters -->
         <rect
@@ -661,14 +697,6 @@
           stroke-width="1"
           marker-end="url(#mapad-open)"
         />
-        <!-- CompositionRoot creates InMemoryGameRepository: use with a verb, down into layer 3 (view 4.4). It enters the repositories group between its two labels, so it crosses no label. -->
-        <path
-          d="M696 643 L724 643 L724 1024 L776 1024 L776 1068"
-          fill="none"
-          stroke="#6A5D57"
-          stroke-width="1"
-          marker-end="url(#mapad-open)"
-        />
         <!-- DeviceKeyValueStore implements KeyValueStore: realization, down into layer 3 (view 4.2) -->
         <path
           d="M968 209 L1000 209 L1000 851 L968 851"
@@ -739,18 +767,6 @@
           letter-spacing="0.06em"
         >
           presenter 1
-        </text>
-        <rect x="730" y="994" width="44" height="12" rx="2" fill="#F7C3C7" />
-        <text
-          x="752"
-          y="1003"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.06em"
-        >
-          CREATES
         </text>
         <rect x="266" y="1022" width="44" height="12" rx="2" fill="#F7C3C7" />
         <text
@@ -2627,6 +2643,97 @@
           <text x="636" y="1905" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               ApiFailure
+            </tspan>
+          </text>
+        </g>
+        <!-- Chips: game kind (#808) -->
+        <g data-class="RegisteredGame">
+          <rect
+            x="736"
+            y="626"
+            width="116"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#2B2522"
+            stroke-width="1"
+          />
+          <text
+            x="794"
+            y="638"
+            fill="#6A5D57"
+            font-size="7"
+            font-family="'Young Serif', serif"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="794" y="651" fill="#2B2522" text-anchor="middle">
+            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
+              RegisteredGame
+            </tspan>
+          </text>
+        </g>
+        <g data-class="GameKind">
+          <rect
+            x="864"
+            y="626"
+            width="116"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#2B2522"
+            stroke-width="1"
+          />
+          <text
+            x="922"
+            y="638"
+            fill="#6A5D57"
+            font-size="7"
+            font-family="'Young Serif', serif"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="922" y="651" fill="#2B2522" text-anchor="middle">
+            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
+              GameKind
+            </tspan>
+          </text>
+        </g>
+        <g data-class="LevelGameKind">
+          <rect
+            x="736"
+            y="676"
+            width="116"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#2B2522"
+            stroke-width="1"
+          />
+          <text x="794" y="697" fill="#2B2522" text-anchor="middle">
+            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
+              LevelGameKind
+            </tspan>
+          </text>
+        </g>
+        <g data-class="EndlessGameKind">
+          <rect
+            x="864"
+            y="676"
+            width="116"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#2B2522"
+            stroke-width="1"
+          />
+          <text x="922" y="697" fill="#2B2522" text-anchor="middle">
+            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
+              EndlessGameKind
             </tspan>
           </text>
         </g>

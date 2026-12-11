@@ -66,7 +66,7 @@
       <h1>Wiring: the drivers and the composition root</h1>
 
       <svg
-        viewBox="0 0 1100 2816"
+        viewBox="0 0 1428 2848"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adwiring-title adwiring-desc"
@@ -83,45 +83,62 @@
           each figure, which maps each GameId to its registered game, keeps the one LevelRepository,
           which is a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with
           the transport and BundledLevelRepository alone without it, and starts the first refresh()
-          of the backend levels (#48, decision 68), and creates GameEventBus, InMemoryGameRepository
-          and LevelGameFactories, which implements the GameFactories port, in layer 3, so
-          single-scope injection replaces a classic Singleton. With a store in its drivers it also
-          creates one LocalAchievementCounterRepository, which implements the
-          AchievementCounterRepository port, and builds CountMoveEvent over it once through
-          decorate() for the counter listener of the bus (#363, #557). With a store in its drivers
-          it creates LocalProgressRepository once, which implements ProgressRepository and
-          AnonymousProgress, keeps it as progress for every consumer of the saved progress, and
-          builds ListAchievements, LoadProgress and ListLevels over it once (#181, #188, #173,
-          #410). It creates the one SessionManager and the one ApiDtoMapper (#45), and gives
-          Register and Login the LocalProgressRepository in its anonymous role with the id of each
-          game, so a sign-in merges the anonymous progress (#46). With a store it also builds one
-          SaveProgress per game and figure over the LocalProgressRepository and the
-          InMemoryGameRepository of that game, which keeps the played copy (#523). For the sync
-          (#46) it creates ApiProgressGateway over the transport and that mapper, and builds
-          SyncProgress once through decorate() over SessionManager, LocalProgressRepository and the
-          gateway. It gives SyncProgress to the FinishGame of each game session, which the
-          ResultPresenter of gameSession() keeps, and to Register and Login, which the
-          AccountPresenter of accountPresenter() keeps through its AccountUseCases (#518, #466).
-          AnonymousAdoption of view 3.3 is a reference box here: the root creates it and gives it to
-          Register and Login (#565). Each of these use cases hands back the pending sync, and its
-          presenter runs it. CompositionRoot implements ScreenServices, the closed interface of the
-          screens, and builds the presenter of each screen (#411). For the leaderboards (#47) it
-          creates ApiLeaderboardGateway over the transport and the same mapper, builds
-          GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over SessionManager
-          and that gateway, and gives both to each LeaderboardPresenter of leaderboardPresenter().
-          Since #529 and issue 531 the root builds a LocalGameRepository, an EndSavedGame and a
-          SavedGameKeeper, SavedGameScore or SavedLevelGame, for each game and figure, and a
-          LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes the one
-          SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and, since issue
-          531, KeepSavedGame for each game and figure. Since issue 627 it also builds StartNewGame,
-          ContinueOrStartGame and OpenGame over them. Since issue 707 the root builds the use cases
-          of each game, of the account and of the leaderboards with the builder functions
-          buildGameUseCases() and savedGameUseCasesOf() of game-use-cases, buildAccountUseCases() of
-          account-use-cases and buildLeaderboardUseCases() of leaderboard-use-cases, each in its own
-          file of src/infrastructure/, and sessionAspect() of decorate; the root keeps the list of
-          what it offers and the order of the wiring.
+          of the backend levels (#48, decision 68), and creates GameEventBus and LevelGameFactories,
+          which implements the GameFactories port, in layer 3, so single-scope injection replaces a
+          classic Singleton. With a store in its drivers it also creates one
+          LocalAchievementCounterRepository, which implements the AchievementCounterRepository port,
+          and builds CountMoveEvent over it once through decorate() for the counter listener of the
+          bus (#363, #557). With a store in its drivers it creates LocalProgressRepository once,
+          which implements ProgressRepository and AnonymousProgress, keeps it as progress for every
+          consumer of the saved progress, and builds ListAchievements, LoadProgress and ListLevels
+          over it once (#181, #188, #173, #410). It creates the one SessionManager and the one
+          ApiDtoMapper (#45), and gives Register and Login the LocalProgressRepository in its
+          anonymous role with the id of each game, so a sign-in merges the anonymous progress (#46).
+          With a store it also builds one SaveProgress per game and figure over the
+          LocalProgressRepository and the InMemoryGameRepository of that game, which keeps the
+          played copy (#523). For the sync (#46) it creates ApiProgressGateway over the transport
+          and that mapper, and builds SyncProgress once through decorate() over SessionManager,
+          LocalProgressRepository and the gateway. It gives SyncProgress to the FinishGame of each
+          game session, which the ResultPresenter of gameSession() keeps, and to Register and Login,
+          which the AccountPresenter of accountPresenter() keeps through its AccountUseCases (#518,
+          #466). AnonymousAdoption of view 3.3 is a reference box here: the root creates it and
+          gives it to Register and Login (#565). Each of these use cases hands back the pending
+          sync, and its presenter runs it. CompositionRoot implements ScreenServices, the closed
+          interface of the screens, and builds the presenter of each screen (#411). For the
+          leaderboards (#47) it creates ApiLeaderboardGateway over the transport and the same
+          mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over
+          SessionManager and that gateway, and gives both to each LeaderboardPresenter of
+          leaderboardPresenter(). Since #529 and issue 531 the root builds a LocalGameRepository, an
+          EndSavedGame and a SavedGameKeeper, SavedGameScore or SavedLevelGame, for each game and
+          figure, and a LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes
+          the one SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and,
+          since issue 531, KeepSavedGame for each game and figure. Since issue 627 it also builds
+          StartNewGame, ContinueOrStartGame and OpenGame over them. Since issue 707 the root builds
+          the use cases of each game, of the account and of the leaderboards with the builder
+          functions buildGameUseCases() and savedGameUseCasesOf() of game-use-cases,
+          buildAccountUseCases() of account-use-cases and buildLeaderboardUseCases() of
+          leaderboard-use-cases, each in its own file of src/infrastructure/, and sessionAspect() of
+          decorate; the root keeps the list of what it offers and the order of the wiring.
+          buildGameUseCases() creates the InMemoryGameRepository of each game and figure. The root
+          reads the WorldLook of a game with gameTone(), and the registered game of the registry
+          keeps it as tone (#720). Since #808 RegisteredGame stands next to GameRegistry, which
+          keeps it as games, and RegisteredGame keeps WorldLook as tone and the GameKind of its game
+          as kind. LevelGameKind, the kind of Fit and Sort, and EndlessGameKind, the kind of Lines
+          and Merge, implement GameKind, which gives the route, the GameEnd, the keeper of the saved
+          game and the best score of a game. The root reads the route with gameRoute().
         </desc>
         <defs>
+          <marker
+            id="adwiring-triangle"
+            markerWidth="16"
+            markerHeight="12"
+            refX="15"
+            refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+          </marker>
           <marker
             id="adwiring-open"
             markerWidth="10"
@@ -139,7 +156,7 @@
         <rect
           x="24"
           y="24"
-          width="1052"
+          width="1380"
           height="1534"
           rx="8"
           fill="#CBE4F8"
@@ -161,7 +178,7 @@
         <rect
           x="24"
           y="1566"
-          width="1052"
+          width="1380"
           height="560"
           rx="8"
           fill="#F7C3C7"
@@ -183,7 +200,7 @@
         <rect
           x="24"
           y="2134"
-          width="1052"
+          width="1380"
           height="108"
           rx="8"
           fill="#C9EEDD"
@@ -327,12 +344,10 @@
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <!-- CompositionRoot creates one InMemoryGameRepository per game and figure: use «create», down from layer 4 to layer 3 -->
-        <line
-          x1="640"
-          y1="730"
-          x2="640"
-          y2="1614"
+        <!-- buildGameUseCases() of gameUseCases creates one InMemoryGameRepository per game and figure: use «create», down from layer 4 to layer 3 (#707, #812) -->
+        <path
+          d="M716 1110 H652 V1614"
+          fill="none"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
@@ -436,25 +451,25 @@
           «create»
         </text>
 
-        <!-- GameRegistry keeps the WorldLook of each RegisteredGame as tone: use with role and multiplicity (#720) -->
+        <!-- CompositionRoot reads the WorldLook of a game with gameTone(): use with a verb, inside layer 4 (#720, #812). Since #808 the view also draws RegisteredGame, which keeps it as tone. -->
         <path
-          d="M908 434 V766 H820 V790"
+          d="M728 450 H1072 V585 H1104"
           fill="none"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <rect x="824" y="772" width="27.5" height="12" rx="2" fill="#CBE4F8" />
+        <rect x="1076" y="505" width="58" height="12" rx="2" fill="#CBE4F8" />
         <text
-          x="826"
-          y="781"
-          fill="#2B2522"
+          x="1078"
+          y="514"
+          fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
           text-anchor="start"
+          letter-spacing="0.06em"
         >
-          tone
-          <tspan font-weight="600">1</tspan>
+          gameTone()
         </text>
         <!-- CompositionRoot calls the builder functions of src/infrastructure/ (#707): use -->
         <path
@@ -484,6 +499,54 @@
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
+        />
+        <!-- GameRegistry keeps the RegisteredGame of each game in its games attribute: use with role and multiplicity, inside layer 4 (#808) -->
+        <line
+          x1="1040"
+          y1="384"
+          x2="1104"
+          y2="384"
+          stroke="#6A5D57"
+          stroke-width="1"
+          marker-end="url(#adwiring-open)"
+        />
+        <!-- RegisteredGame keeps the WorldLook of its game as tone: use with role and multiplicity (#720, #808) -->
+        <line
+          x1="1160"
+          y1="498"
+          x2="1160"
+          y2="540"
+          stroke="#6A5D57"
+          stroke-width="1"
+          marker-end="url(#adwiring-open)"
+        />
+        <!-- RegisteredGame keeps the GameKind of its game as kind: use with role and multiplicity (#808) -->
+        <line
+          x1="1350"
+          y1="498"
+          x2="1350"
+          y2="676"
+          stroke="#6A5D57"
+          stroke-width="1"
+          marker-end="url(#adwiring-open)"
+        />
+        <!-- LevelGameKind implements GameKind: realization (#808) -->
+        <path
+          d="M1170 908 V860"
+          fill="none"
+          stroke="#2B2522"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adwiring-triangle)"
+        />
+        <!-- EndlessGameKind implements GameKind: realization (#808) -->
+        <path
+          d="M1322 908 V860"
+          fill="none"
+          stroke="#2B2522"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adwiring-triangle)"
         />
         <!-- Arrow labels -->
         <rect x="132" y="304" width="46" height="12" rx="2" fill="#CBE4F8" />
@@ -570,9 +633,9 @@
         >
           «create»
         </text>
-        <rect x="644" y="1593" width="46" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="656" y="1593" width="46" height="12" rx="2" fill="#F7C3C7" />
         <text
-          x="646"
+          x="658"
           y="1602"
           fill="#2B2522"
           font-size="8"
@@ -713,6 +776,42 @@
           text-anchor="start"
         >
           mapper
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="1044" y="369" width="56" height="12" rx="2" fill="#CBE4F8" />
+        <text
+          x="1046"
+          y="378"
+          fill="#2B2522"
+          font-size="8"
+          font-family="'Young Serif', serif"
+          text-anchor="start"
+        >
+          games
+          <tspan font-weight="600">0..*</tspan>
+        </text>
+        <rect x="1164" y="519" width="31" height="12" rx="2" fill="#CBE4F8" />
+        <text
+          x="1166"
+          y="528"
+          fill="#2B2522"
+          font-size="8"
+          font-family="'Young Serif', serif"
+          text-anchor="start"
+        >
+          tone
+          <tspan font-weight="600">1</tspan>
+        </text>
+        <rect x="1354" y="651" width="30" height="12" rx="2" fill="#CBE4F8" />
+        <text
+          x="1356"
+          y="660"
+          fill="#2B2522"
+          font-size="8"
+          font-family="'Young Serif', serif"
+          text-anchor="start"
+        >
+          kind
           <tspan font-weight="600">1</tspan>
         </text>
         <!-- Class: AudioManager (audio facade, single scope, #50) -->
@@ -1633,8 +1732,8 @@
         </text>
         <!-- Class: WorldLook (src/infrastructure/ui/theme.ts, #720) -->
         <rect
-          x="720"
-          y="790"
+          x="1104"
+          y="540"
           width="200"
           height="90"
           rx="6"
@@ -1643,8 +1742,8 @@
           stroke-width="1"
         />
         <text
-          x="820"
-          y="808"
+          x="1204"
+          y="558"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1654,8 +1753,8 @@
           «interface»
         </text>
         <text
-          x="820"
-          y="826"
+          x="1204"
+          y="576"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -1664,19 +1763,179 @@
         >
           WorldLook
         </text>
-        <line x1="720" y1="838" x2="920" y2="838" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="736" y="854" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="1104" y1="588" x2="1304" y2="588" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="1120" y="604" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + landmark: LandmarkKind
         </text>
         <text
-          x="736"
-          y="870"
+          x="1120"
+          y="620"
           fill="#2B2522"
           font-size="9"
           font-family="'Young Serif', serif"
           fill-opacity="0.75"
         >
           extends WorldTone
+        </text>
+
+        <!-- Class: RegisteredGame (one game of the registry, src/infrastructure/game-registry.ts, #808) -->
+        <rect
+          x="1104"
+          y="328"
+          width="284"
+          height="170"
+          rx="6"
+          fill="#ffffff"
+          stroke="#2B2522"
+          stroke-width="1"
+        />
+        <text
+          x="1246"
+          y="346"
+          fill="#6A5D57"
+          font-size="8"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="1246"
+          y="364"
+          fill="#2B2522"
+          font-size="12"
+          font-weight="600"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          RegisteredGame
+        </text>
+        <line x1="1104" y1="376" x2="1388" y2="376" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="1120" y="392" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + gameId: GameId
+        </text>
+        <text x="1120" y="406" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + screen: ScreenParts‹unknown, unknown, unknown,
+        </text>
+        <text x="1131" y="420" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          unknown, unknown, unknown, unknown›
+        </text>
+        <text x="1120" y="434" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + tone: WorldLook
+        </text>
+        <text x="1120" y="448" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + kind: GameKind
+        </text>
+        <line x1="1104" y1="458" x2="1388" y2="458" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="1120" y="474" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + withFactory‹TResult›(use: FactoryUse‹TResult›):
+        </text>
+        <text x="1131" y="488" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          TResult
+        </text>
+        <!-- Class: GameKind (the kind of a game, src/infrastructure/game-kind.ts, #808) -->
+        <rect
+          x="1104"
+          y="676"
+          width="284"
+          height="184"
+          rx="6"
+          fill="#ffffff"
+          stroke="#2B2522"
+          stroke-width="1"
+        />
+        <text
+          x="1246"
+          y="694"
+          fill="#6A5D57"
+          font-size="8"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="1246"
+          y="712"
+          fill="#2B2522"
+          font-size="12"
+          font-weight="600"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          GameKind
+        </text>
+        <line x1="1104" y1="724" x2="1388" y2="724" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="1120" y="740" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + route: GameRoute
+        </text>
+        <text x="1120" y="754" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + takesLevels: boolean
+        </text>
+        <line x1="1104" y1="764" x2="1388" y2="764" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="1120" y="780" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + endOf(gameId: GameId, record: RecordLoad):
+        </text>
+        <text x="1131" y="794" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          GameEnd
+        </text>
+        <text x="1120" y="808" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + keeperOf‹TState›(parts: KeeperParts‹TState›):
+        </text>
+        <text x="1131" y="822" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          SavedGameKeeper
+        </text>
+        <text x="1120" y="836" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + bestScoreOf(gameId: GameId, record: RecordLoad):
+        </text>
+        <text x="1131" y="850" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          BestScoreSource
+        </text>
+        <!-- Class: LevelGameKind (the kind of Fit and Sort, #808) -->
+        <rect
+          x="1104"
+          y="908"
+          width="132"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#2B2522"
+          stroke-width="1"
+        />
+        <text
+          x="1170"
+          y="933"
+          fill="#2B2522"
+          font-size="12"
+          font-weight="600"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          LevelGameKind
+        </text>
+        <!-- Class: EndlessGameKind (the kind of Lines and Merge, #808) -->
+        <rect
+          x="1256"
+          y="908"
+          width="132"
+          height="40"
+          rx="6"
+          fill="#ffffff"
+          stroke="#2B2522"
+          stroke-width="1"
+        />
+        <text
+          x="1322"
+          y="933"
+          fill="#2B2522"
+          font-size="12"
+          font-weight="600"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          EndlessGameKind
         </text>
 
         <!-- Class: gameUseCases (src/infrastructure/game-use-cases.ts) -->
@@ -1897,8 +2156,8 @@
           Only registered-games.ts names a variant factory. Q9 can move the root.
         </text>
         <text x="24" y="2298" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The root builds one StartGame, ApplyMove, UndoMove and RedoMove per game and figure over
-          one InMemoryGameRepository. decorate() wraps each one in LoggingAspect (view 3.1).
+          buildGameUseCases() creates one InMemoryGameRepository per game and figure and builds
+          StartGame, ApplyMove, UndoMove and RedoMove over it, each in LoggingAspect (view 3.1).
         </text>
         <text x="24" y="2314" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           One GameEventBus goes to every ApplyMove, with AchievementCounterListener and AudioManager
@@ -1999,18 +2258,26 @@
           buildLeaderboardUseCases(), each in its own file. The root keeps the list of what it
           offers and the order of the wiring (decision 18).
         </text>
+        <text x="24" y="2698" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+          Since #808 each RegisteredGame keeps the GameKind of its game: LevelGameKind for Fit and
+          Sort, and EndlessGameKind for Lines and Merge.
+        </text>
+        <text x="24" y="2714" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+          The root asks the kind for the GameEnd of FinishGame, the keeper of the saved game, the
+          best score and the route of gameRoute().
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="2706"
-          x2="1076"
-          y2="2706"
+          y1="2738"
+          x2="1404"
+          y2="2738"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="2724"
+          y="2756"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -2020,19 +2287,32 @@
         </text>
         <line
           x1="24"
-          y1="2742"
+          y1="2774"
           x2="52"
-          y2="2742"
+          y2="2774"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <text x="60" y="2746" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="2778" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
+        </text>
+        <line
+          x1="300"
+          y1="2774"
+          x2="328"
+          y2="2774"
+          stroke="#2B2522"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#adwiring-triangle)"
+        />
+        <text x="336" y="2778" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          Realization · class to the interface it implements
         </text>
         <rect
           x="24"
-          y="2762"
+          y="2794"
           width="28"
           height="12"
           rx="2"
@@ -2042,7 +2322,7 @@
         />
         <rect
           x="56"
-          y="2762"
+          y="2794"
           width="28"
           height="12"
           rx="2"
@@ -2052,7 +2332,7 @@
         />
         <rect
           x="88"
-          y="2762"
+          y="2794"
           width="28"
           height="12"
           rx="2"
@@ -2060,12 +2340,12 @@
           stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
-        <text x="124" y="2771" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="124" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zones · layers 4, 3 and 2
         </text>
         <rect
           x="248"
-          y="2762"
+          y="2794"
           width="28"
           height="12"
           rx="2"
@@ -2074,12 +2354,12 @@
           stroke-width="1"
           stroke-dasharray="4,4"
         />
-        <text x="284" y="2771" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="284" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Dashed frame · GoF pattern or principle
         </text>
         <rect
           x="472"
-          y="2762"
+          y="2794"
           width="28"
           height="12"
           rx="2"
@@ -2088,12 +2368,12 @@
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
-        <text x="508" y="2771" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="508" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Corner box · type parameters
         </text>
         <rect
           x="648"
-          y="2762"
+          y="2794"
           width="28"
           height="12"
           rx="2"
@@ -2102,12 +2382,12 @@
           stroke-width="1"
           stroke-dasharray="4,3"
         />
-        <text x="684" y="2771" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="684" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Reference box · detailed in another view
         </text>
         <rect
           x="872"
-          y="2762"
+          y="2794"
           width="28"
           height="12"
           rx="2"
@@ -2115,12 +2395,12 @@
           stroke="#B03A24"
           stroke-width="1"
         />
-        <text x="908" y="2771" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="908" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
-        <line x1="24" y1="2792" x2="40" y2="2792" stroke="#2B2522" stroke-width="1" />
-        <circle cx="45" cy="2792" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="60" y="2796" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <line x1="24" y1="2824" x2="40" y2="2824" stroke="#2B2522" stroke-width="1" />
+        <circle cx="45" cy="2824" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="60" y="2828" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lollipop · interface or port it implements + binding
         </text>
 

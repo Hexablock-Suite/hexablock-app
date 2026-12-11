@@ -2,7 +2,7 @@
 
 # Class diagrams of hexablock-app as text
 
-Each file of this folder holds Mermaid class diagrams of the class model: 594 types and 2386 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
+Each file of this folder holds Mermaid class diagrams of the class model: 594 types and 2385 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
 
 ## How to read a diagram
 
@@ -22,7 +22,7 @@ A view file draws what one class view draws.
 | [view-ad-1-presenter.md](view-ad-1-presenter.md) | 21 | 22 |
 | [view-ad-2-repositories.md](view-ad-2-repositories.md) | 18 | 16 |
 | [view-ad-3-events.md](view-ad-3-events.md) | 10 | 10 |
-| [view-ad-4-wiring.md](view-ad-4-wiring.md) | 25 | 25 |
+| [view-ad-4-wiring.md](view-ad-4-wiring.md) | 29 | 30 |
 | [view-ad-5-moves.md](view-ad-5-moves.md) | 13 | 9 |
 | [view-engine-1-turn.md](view-engine-1-turn.md) | 13 | 13 |
 | [view-engine-2-board.md](view-engine-2-board.md) | 8 | 7 |
@@ -37,7 +37,7 @@ A view file draws what one class view draws.
 | [view-flow-4-undo-move.md](view-flow-4-undo-move.md) | 12 | 12 |
 | [view-flow-5-login.md](view-flow-5-login.md) | 16 | 15 |
 | [view-map-3-usecases.md](view-map-3-usecases.md) | 145 | 9 |
-| [view-map-4-adapters.md](view-map-4-adapters.md) | 96 | 8 |
+| [view-map-4-adapters.md](view-map-4-adapters.md) | 100 | 7 |
 | [view-overview-engine.md](view-overview-engine.md) | 85 | 14 |
 | [view-uc-1-contract.md](view-uc-1-contract.md) | 7 | 7 |
 | [view-uc-2-game.md](view-uc-2-game.md) | 10 | 13 |
