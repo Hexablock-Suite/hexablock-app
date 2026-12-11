@@ -117,9 +117,9 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
     return this;
   }
 
-  thenTheFirstCallHasMoves(moves: number): this {
-    const first = this.results()[0];
-    expect(first?.ok && first.value.moves).toEqual(Moves.of(moves));
+  thenTheSecondCallFailsWith(code: string): this {
+    const second = this.results()[1];
+    expect(second?.ok ? undefined : second?.error.code).toBe(code);
     return this;
   }
 

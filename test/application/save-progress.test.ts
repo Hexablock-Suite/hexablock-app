@@ -115,7 +115,9 @@ describe('SaveProgress', () => {
     await api.whenALinesResultIsSaved(linesPlay(36));
     await api.whenTheProgressIsReadAfterARestart();
 
-    api.thenTheNewRecordAnswersAre(false).thenTheLinesProgressKeeps(linesRecord(36));
+    api
+      .thenTheAnswersAre(Result.success({ newRecord: false }))
+      .thenTheLinesProgressKeeps(linesRecord(36));
   });
 
   it('should_keep_the_original_record_when_a_level_result_is_tied_in_every_ranking_field', async () => {
@@ -128,7 +130,7 @@ describe('SaveProgress', () => {
     await api.whenTheProgressIsReadAfterARestart();
 
     api
-      .thenTheNewRecordAnswersAre(false)
+      .thenTheAnswersAre(Result.success({ newRecord: false }))
       .thenTheFitProgressKeeps(fitRecord(1, 1, 3000, 17))
       .thenTheFitProgressDoesNotKeep(fitRecord(1, 1, 3000, 93));
   });

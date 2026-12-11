@@ -67,7 +67,7 @@ describe('The time of a Fit level', () => {
     await api.whenTimePasses(9_000);
     await api.whenTheMoveIsPlayed(GameMoveMother.placeA());
 
-    api.thenTheFirstCallHasMoves(0).thenTheAnswerTook(0).thenTheGameTimeIs(0);
+    api.thenTheSecondCallFailsWith('move-rejected').thenTheAnswerTook(0).thenTheGameTimeIs(0);
   });
 
   it('should_give_no_elapsed_ms_field_when_the_variant_has_no_timer', async () => {
