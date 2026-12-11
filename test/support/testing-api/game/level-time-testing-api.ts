@@ -1,20 +1,16 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
-import type { BoardState } from '../../../../src/domain/engine/board/board-state';
-import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import type { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { square } from '../../engine/square-topology';
 import { PlaceFitPiece } from '../../../../src/domain/variants/hexa-fit/fit-move';
 import { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
 import { Turns } from '../../../../src/domain/engine/geometry/turns';
-import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
 import { GameResult } from '../../../../src/domain/progress/progress-model';
 import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import { Moves } from '../../../../src/domain/shared/moves';
 import type { FitView } from '../../../../src/domain/variants/hexa-fit/fit-state';
-import { gameUseCases, valueOf } from '../../application/game-use-cases';
+import { valueOf } from '../../application/game-use-cases';
 import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
-import { firstMoveOf } from '../../engine/variant-game';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { threeDominoFitFactory } from '../../variants/hexa-fit/fit-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
@@ -23,21 +19,6 @@ import { sortFactory } from '../../variants/hexa-sort/sort-game';
 import { fitViewData } from '../../variants/view-data';
 import { TestingApi } from '../testing-api';
 import { gameHandle, type GameHandle } from './game-handle';
-
-// The field names of the responses of `StartGame` and of one played move.
-async function firstTurnFields<
-  TCell,
-  TCoord,
-  TMove,
-  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
-  TPiece,
->(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>): Promise<string[]> {
-  const { startGame, applyMove } = gameUseCases(factory);
-  const started = valueOf(await startGame.execute({}));
-  const move = firstMoveOf(factory);
-  const played = valueOf(await applyMove.execute({ move }));
-  return [...Object.keys(started), ...Object.keys(played)];
-}
 
 // The Testing API of the time of a level in the game use cases (issues #157, #46 and #495).
 // A manual clock times each game.
@@ -63,6 +44,22 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
     return this;
   }
 
+  givenAStartedLinesGame(): this {
+    this.game = gameHandle(linesFactory());
+    return this.arrange(async () => {
+      const started = valueOf(await this.game!.start());
+      this.fields.push(Object.keys(started));
+    });
+  }
+
+  givenAStartedMergeGame(): this {
+    this.game = gameHandle(mergeFactory());
+    return this.arrange(async () => {
+      const started = valueOf(await this.game!.start());
+      this.fields.push(Object.keys(started));
+    });
+  }
+
   whenTheGameStarts(): Promise<this> {
     return this.act(() => this.game!.start());
   }
@@ -78,7 +75,11 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
   }
 
   whenTheFirstValidMoveIsPlayed(): Promise<this> {
-    return this.act(() => this.game!.play(this.game!.firstMove()));
+    return this.act(async () => {
+      const answer = await this.game!.play(this.game!.firstMove());
+      this.fields.push(Object.keys(valueOf(answer)));
+      return answer;
+    });
   }
 
   whenTheLastMoveIsUndone(): Promise<this> {
@@ -102,13 +103,6 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
   async whenTimePasses(ms: number): Promise<this> {
     await this.arranged();
     this.clock.advance(ms);
-    return this;
-  }
-
-  // Lines and Merge have no timer. Each one starts and plays its first turn.
-  async whenTheGamesWithNoTimerPlayTheirFirstTurn(): Promise<this> {
-    await this.arranged();
-    this.fields = [await firstTurnFields(linesFactory()), await firstTurnFields(mergeFactory())];
     return this;
   }
 
