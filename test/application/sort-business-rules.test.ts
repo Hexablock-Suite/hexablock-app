@@ -159,7 +159,7 @@ describe('SOR-14 the level is won when it reaches its goals', () => {
     api
       .thenTheOutcomeIs(Outcome.victory)
       .thenTheClearedStacksAre(ClearedStacks.of(1))
-      .thenAnEventSaysTheGameEnded(3, Outcome.victory);
+      .thenOneGameEndedEventSays(Outcome.victory);
   });
 
   it('should_answer_victory_when_the_last_goal_is_reached_and_no_stack_is_left_to_offer', async () => {
@@ -186,8 +186,7 @@ describe('SOR-15 the game is lost when the board is full', () => {
       .thenTheOutcomeIs(Outcome.gameOver)
       .thenNoSpaceIsFree()
       .thenTheClearedStacksAre(ClearedStacks.of(0))
-      .thenTheEventCountIs(2)
-      .thenAnEventSaysTheGameEnded(1, Outcome.gameOver);
+      .thenOneGameEndedEventSays(Outcome.gameOver);
   });
 });
 
@@ -200,8 +199,7 @@ describe('SOR-16 the game is lost when no stack is left to offer', () => {
       .thenTheOutcomeIs(Outcome.gameOver)
       .thenTheFreeSpaceCountIs(2)
       .thenTheClearedStacksAre(ClearedStacks.of(0))
-      .thenTheEventCountIs(2)
-      .thenAnEventSaysTheGameEnded(1, Outcome.gameOver);
+      .thenOneGameEndedEventSays(Outcome.gameOver);
   });
 });
 

@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#638](https://github.com/Hexablock-Suite/hexablock-app/issues/638): removed incidental event and undo-history ordering assertions from retained rule tests, asserted outcomes and authenticated session results, and compared Merge scores through delivered points.
 - [#568](https://github.com/Hexablock-Suite/hexablock-app/issues/568): documented the Hexa Lines tray, seeded-piece and placement rules, with eight controlled StartGame and ApplyMove cases.
 - [#571](https://github.com/Hexablock-Suite/hexablock-app/issues/571): replaced progress, star and time summary rules with sourced rule rows, clarified pending-score behavior of `LoadProgress`, and added use-case coverage for rejected-first-move timing and progress-result ranking.
 

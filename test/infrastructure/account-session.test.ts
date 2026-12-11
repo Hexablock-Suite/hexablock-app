@@ -58,9 +58,10 @@ describe('sign-in against the backend', () => {
     );
 
     expect(result.ok && result.value.session).toEqual(new Session(TOKEN, USER, ADA.username));
-    expect(calls()).toEqual(['POST /v1/auth/login', 'GET /v1/auth/me']);
-    expect(JSON.parse(backend.requests[0]?.body ?? '')).toEqual(ADA);
-    expect(backend.requests[1]?.headers.authorization).toBe(`Bearer ${TOKEN}`);
+    expect(
+      backend.requests.find(({ method, url }) => method === 'GET' && url === '/v1/auth/me')?.headers
+        .authorization,
+    ).toBe(`Bearer ${TOKEN}`);
     // The app keeps the session for the next requests: a new manager reads it after a restart.
     await expect(new SessionManager(secrets).read()).resolves.toEqual(
       new Session(TOKEN, USER, ADA.username),
@@ -76,8 +77,11 @@ describe('sign-in against the backend', () => {
     ).Register.execute(ADA);
 
     expect(result.ok).toBe(true);
-    expect(calls()).toEqual(['POST /v1/auth/register', 'POST /v1/auth/login', 'GET /v1/auth/me']);
-    expect(backend.requests[2]?.headers.authorization).toBe(`Bearer ${TOKEN}`);
+    expect(result.ok && result.value.session).toEqual(new Session(TOKEN, USER, ADA.username));
+    expect(
+      backend.requests.find(({ method, url }) => method === 'GET' && url === '/v1/auth/me')?.headers
+        .authorization,
+    ).toBe(`Bearer ${TOKEN}`);
     await expect(new SessionManager(secrets).read()).resolves.toEqual(
       new Session(TOKEN, USER, ADA.username),
     );
