@@ -133,26 +133,26 @@ function savedGameUseCases<TState extends BoardState<unknown, unknown> & Cloneab
   parts: {
     readonly local: LocalGameRepository<unknown, unknown, unknown, TState>;
     readonly factories: LevelGameFactories<unknown, unknown, unknown, TState>;
-    readonly savedGame: SavedGameKeeper;
+    readonly keeper: SavedGameKeeper;
     readonly readableOwner: Pick<ProgressRepository, 'owner'>;
   },
   startGame: UseCase<StartGameRequest, MoveResult<unknown, unknown, ViewOf<TState>>>,
   decorate: Decorate,
 ): SavedGameParts<unknown, unknown, ViewOf<TState>> {
-  const { local, factories, savedGame, readableOwner } = parts;
+  const { local, factories, keeper, readableOwner } = parts;
   const findSavedGame = decorate(new FindSavedGame(local, readableOwner), 'FindSavedGame');
   const continueSavedGame = decorate(
     new ContinueSavedGame(local, factories, readableOwner),
     'ContinueSavedGame',
   );
-  const endSavedGame = decorate(new EndSavedGame(savedGame), 'EndSavedGame');
+  const endSavedGame = decorate(new EndSavedGame(keeper), 'EndSavedGame');
   const startNewGame = decorate(new StartNewGame(startGame, endSavedGame), 'StartNewGame');
   return {
-    keeper: savedGame,
+    keeper,
     findSavedGame,
     continueSavedGame,
     endSavedGame,
-    keepSavedGame: decorate(new KeepSavedGame(local, savedGame), 'KeepSavedGame'),
+    keepSavedGame: decorate(new KeepSavedGame(local, keeper), 'KeepSavedGame'),
     startNewGame,
     continueOrStartGame: decorate(
       new ContinueOrStartGame(continueSavedGame, startNewGame),
@@ -222,7 +222,7 @@ export function buildGameUseCases<TState extends BoardState<unknown, unknown> & 
   const saveProgress = plainSave === undefined ? undefined : decorate(plainSave, 'SaveProgress');
   // The one home of «only a game with no levels has a pending score» (#529): the kind of the
   // registry entry of the game gives the keeper of its saved game (#808).
-  let savedGame: SavedGameKeeper | undefined;
+  let keeper: SavedGameKeeper | undefined;
   if (
     saved !== undefined &&
     local !== undefined &&
@@ -232,7 +232,7 @@ export function buildGameUseCases<TState extends BoardState<unknown, unknown> & 
     // The save of a left score takes the owner of its record (#619), and the log names it as
     // `SaveProgress` too.
     const saveLeftScore = decorate(new SaveOwnedProgress(plainSave), 'SaveProgress');
-    savedGame = saved.kind.keeperOf({
+    keeper = saved.kind.keeperOf({
       local,
       progress: lock.progress,
       saveLeftScore,
@@ -245,19 +245,19 @@ export function buildGameUseCases<TState extends BoardState<unknown, unknown> & 
     'StartGame',
   );
   return {
-    ...(saved === undefined || local === undefined || savedGame === undefined
+    ...(saved === undefined || local === undefined || keeper === undefined
       ? {}
       : {
           savedGame: savedGameUseCases(
-            { local, factories, savedGame, readableOwner: saved.readableOwner },
+            { local, factories, keeper, readableOwner: saved.readableOwner },
             startGame,
             decorate,
           ),
         }),
     startGame,
-    applyMove: decorate(new ApplyMove(games, events, offer, savedGame), 'ApplyMove'),
-    undoMove: decorate(new UndoMove(games, savedGame), 'UndoMove'),
-    redoMove: decorate(new RedoMove(games, savedGame), 'RedoMove'),
+    applyMove: decorate(new ApplyMove(games, events, offer, keeper), 'ApplyMove'),
+    undoMove: decorate(new UndoMove(games, keeper), 'UndoMove'),
+    redoMove: decorate(new RedoMove(games, keeper), 'RedoMove'),
     pauseGame: decorate(new PauseGame(games), 'PauseGame'),
     resumeGame: decorate(new ResumeGame(games), 'ResumeGame'),
     readPlayTime: decorate(new ReadPlayTime(games), 'ReadPlayTime'),
