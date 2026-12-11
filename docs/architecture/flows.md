@@ -1,6 +1,6 @@
 # Use case flows
 
-Status: draft for team review, 2026-11-04.
+Status: updated on 2026-12-09. First written for team review on 2026-11-04.
 
 This page shows how one use case crosses the four Clean layers of the client. In the class of 2026-11-03 the professor asked to see a pair of use cases and how the layers interact in each. He also wanted to see how the product talks to the backend. So this page has one flow for each path that shows something new: `ApplyMove` stays inside the app, `SaveProgress` saves a result on the device and `SyncProgress` then sends it to `hexablock-api` (D27), `StartGame` wires a variant from its factory, `UndoMove` runs the Command history, and `Login` signs in against the backend and keeps the session. The other use cases follow one of these paths, and the table [Other use cases](#other-use-cases) names it. Each flow has two views with the same class names:
 
