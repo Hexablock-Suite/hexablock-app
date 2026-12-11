@@ -2,7 +2,7 @@
 
 # View `map-4-adapters` of hexablock-app
 
-This file draws the class view `map-4-adapters`: 96 types and 8 lines that the view draws.
+This file draws the class view `map-4-adapters`: 96 types and 7 lines that the view draws.
 
 The diagram draws names only, because the view is too large for one diagram with members. The part files give the members of each type.
 
@@ -200,7 +200,6 @@ namespace Layer_3_Interface_adapters {
     <<interface>>
   }
 }
-CompositionRoot --> InMemoryGameRepository : «create» · planned
 DeviceKeyValueStore ..|> KeyValueStore
 DeviceSecretStore ..|> SecretStore
 GamePresenter --> StateMapper : constructor()

@@ -42,7 +42,7 @@ GitHub shows a D2 file as text and does not draw it. The program `d2` draws one 
 | [view-flow-4-undo-move.d2](view-flow-4-undo-move.d2) | 12 | 12 |
 | [view-flow-5-login.d2](view-flow-5-login.d2) | 16 | 15 |
 | [view-map-3-usecases.d2](view-map-3-usecases.d2) | 145 | 9 |
-| [view-map-4-adapters.d2](view-map-4-adapters.d2) | 96 | 8 |
+| [view-map-4-adapters.d2](view-map-4-adapters.d2) | 96 | 7 |
 | [view-overview-engine.d2](view-overview-engine.d2) | 85 | 14 |
 | [view-uc-1-contract.d2](view-uc-1-contract.d2) | 7 | 7 |
 | [view-uc-2-game.d2](view-uc-2-game.d2) | 10 | 13 |

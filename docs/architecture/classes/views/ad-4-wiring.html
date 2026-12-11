@@ -83,43 +83,45 @@
           each figure, which maps each GameId to its registered game, keeps the one LevelRepository,
           which is a CombinedLevelRepository over BundledLevelRepository and ApiLevelRepository with
           the transport and BundledLevelRepository alone without it, and starts the first refresh()
-          of the backend levels (#48, decision 68), and creates GameEventBus, InMemoryGameRepository
-          and LevelGameFactories, which implements the GameFactories port, in layer 3, so
-          single-scope injection replaces a classic Singleton. With a store in its drivers it also
-          creates one LocalAchievementCounterRepository, which implements the
-          AchievementCounterRepository port, and builds CountMoveEvent over it once through
-          decorate() for the counter listener of the bus (#363, #557). With a store in its drivers
-          it creates LocalProgressRepository once, which implements ProgressRepository and
-          AnonymousProgress, keeps it as progress for every consumer of the saved progress, and
-          builds ListAchievements, LoadProgress and ListLevels over it once (#181, #188, #173,
-          #410). It creates the one SessionManager and the one ApiDtoMapper (#45), and gives
-          Register and Login the LocalProgressRepository in its anonymous role with the id of each
-          game, so a sign-in merges the anonymous progress (#46). With a store it also builds one
-          SaveProgress per game and figure over the LocalProgressRepository and the
-          InMemoryGameRepository of that game, which keeps the played copy (#523). For the sync
-          (#46) it creates ApiProgressGateway over the transport and that mapper, and builds
-          SyncProgress once through decorate() over SessionManager, LocalProgressRepository and the
-          gateway. It gives SyncProgress to the FinishGame of each game session, which the
-          ResultPresenter of gameSession() keeps, and to Register and Login, which the
-          AccountPresenter of accountPresenter() keeps through its AccountUseCases (#518, #466).
-          AnonymousAdoption of view 3.3 is a reference box here: the root creates it and gives it to
-          Register and Login (#565). Each of these use cases hands back the pending sync, and its
-          presenter runs it. CompositionRoot implements ScreenServices, the closed interface of the
-          screens, and builds the presenter of each screen (#411). For the leaderboards (#47) it
-          creates ApiLeaderboardGateway over the transport and the same mapper, builds
-          GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over SessionManager
-          and that gateway, and gives both to each LeaderboardPresenter of leaderboardPresenter().
-          Since #529 and issue 531 the root builds a LocalGameRepository, an EndSavedGame and a
-          SavedGameKeeper, SavedGameScore or SavedLevelGame, for each game and figure, and a
-          LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes the one
-          SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and, since issue
-          531, KeepSavedGame for each game and figure. Since issue 627 it also builds StartNewGame,
-          ContinueOrStartGame and OpenGame over them. Since issue 707 the root builds the use cases
-          of each game, of the account and of the leaderboards with the builder functions
-          buildGameUseCases() and savedGameUseCasesOf() of game-use-cases, buildAccountUseCases() of
-          account-use-cases and buildLeaderboardUseCases() of leaderboard-use-cases, each in its own
-          file of src/infrastructure/, and sessionAspect() of decorate; the root keeps the list of
-          what it offers and the order of the wiring.
+          of the backend levels (#48, decision 68), and creates GameEventBus and LevelGameFactories,
+          which implements the GameFactories port, in layer 3, so single-scope injection replaces a
+          classic Singleton. With a store in its drivers it also creates one
+          LocalAchievementCounterRepository, which implements the AchievementCounterRepository port,
+          and builds CountMoveEvent over it once through decorate() for the counter listener of the
+          bus (#363, #557). With a store in its drivers it creates LocalProgressRepository once,
+          which implements ProgressRepository and AnonymousProgress, keeps it as progress for every
+          consumer of the saved progress, and builds ListAchievements, LoadProgress and ListLevels
+          over it once (#181, #188, #173, #410). It creates the one SessionManager and the one
+          ApiDtoMapper (#45), and gives Register and Login the LocalProgressRepository in its
+          anonymous role with the id of each game, so a sign-in merges the anonymous progress (#46).
+          With a store it also builds one SaveProgress per game and figure over the
+          LocalProgressRepository and the InMemoryGameRepository of that game, which keeps the
+          played copy (#523). For the sync (#46) it creates ApiProgressGateway over the transport
+          and that mapper, and builds SyncProgress once through decorate() over SessionManager,
+          LocalProgressRepository and the gateway. It gives SyncProgress to the FinishGame of each
+          game session, which the ResultPresenter of gameSession() keeps, and to Register and Login,
+          which the AccountPresenter of accountPresenter() keeps through its AccountUseCases (#518,
+          #466). AnonymousAdoption of view 3.3 is a reference box here: the root creates it and
+          gives it to Register and Login (#565). Each of these use cases hands back the pending
+          sync, and its presenter runs it. CompositionRoot implements ScreenServices, the closed
+          interface of the screens, and builds the presenter of each screen (#411). For the
+          leaderboards (#47) it creates ApiLeaderboardGateway over the transport and the same
+          mapper, builds GetGlobalLeaderboard and GetLevelLeaderboard once through decorate() over
+          SessionManager and that gateway, and gives both to each LeaderboardPresenter of
+          leaderboardPresenter(). Since #529 and issue 531 the root builds a LocalGameRepository, an
+          EndSavedGame and a SavedGameKeeper, SavedGameScore or SavedLevelGame, for each game and
+          figure, and a LocalPendingScores for LoadProgress. Since issue 530 each StartGame takes
+          the one SeededRandomSource, and the root builds FindSavedGame, ContinueSavedGame and,
+          since issue 531, KeepSavedGame for each game and figure. Since issue 627 it also builds
+          StartNewGame, ContinueOrStartGame and OpenGame over them. Since issue 707 the root builds
+          the use cases of each game, of the account and of the leaderboards with the builder
+          functions buildGameUseCases() and savedGameUseCasesOf() of game-use-cases,
+          buildAccountUseCases() of account-use-cases and buildLeaderboardUseCases() of
+          leaderboard-use-cases, each in its own file of src/infrastructure/, and sessionAspect() of
+          decorate; the root keeps the list of what it offers and the order of the wiring.
+          buildGameUseCases() creates the InMemoryGameRepository of each game and figure. The root
+          reads the WorldLook of a game with gameTone(), and the registered game of the registry
+          keeps it as tone (#720).
         </desc>
         <defs>
           <marker
@@ -327,12 +329,10 @@
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <!-- CompositionRoot creates one InMemoryGameRepository per game and figure: use «create», down from layer 4 to layer 3 -->
-        <line
-          x1="640"
-          y1="730"
-          x2="640"
-          y2="1614"
+        <!-- buildGameUseCases() of gameUseCases creates one InMemoryGameRepository per game and figure: use «create», down from layer 4 to layer 3 (#707, #812) -->
+        <path
+          d="M716 1110 H652 V1614"
+          fill="none"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
@@ -436,25 +436,25 @@
           «create»
         </text>
 
-        <!-- GameRegistry keeps the WorldLook of each RegisteredGame as tone: use with role and multiplicity (#720) -->
+        <!-- CompositionRoot reads the WorldLook of a game with gameTone(): use with a verb, inside layer 4 (#720, #812). The registered game of the registry keeps it as tone. -->
         <path
-          d="M908 434 V766 H820 V790"
+          d="M712 730 V760 H820 V790"
           fill="none"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <rect x="824" y="772" width="27.5" height="12" rx="2" fill="#CBE4F8" />
+        <rect x="824" y="769" width="58" height="12" rx="2" fill="#CBE4F8" />
         <text
           x="826"
-          y="781"
-          fill="#2B2522"
+          y="778"
+          fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
           text-anchor="start"
+          letter-spacing="0.06em"
         >
-          tone
-          <tspan font-weight="600">1</tspan>
+          gameTone()
         </text>
         <!-- CompositionRoot calls the builder functions of src/infrastructure/ (#707): use -->
         <path
@@ -570,9 +570,9 @@
         >
           «create»
         </text>
-        <rect x="644" y="1593" width="46" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="656" y="1593" width="46" height="12" rx="2" fill="#F7C3C7" />
         <text
-          x="646"
+          x="658"
           y="1602"
           fill="#2B2522"
           font-size="8"
@@ -1897,8 +1897,8 @@
           Only registered-games.ts names a variant factory. Q9 can move the root.
         </text>
         <text x="24" y="2298" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The root builds one StartGame, ApplyMove, UndoMove and RedoMove per game and figure over
-          one InMemoryGameRepository. decorate() wraps each one in LoggingAspect (view 3.1).
+          buildGameUseCases() creates one InMemoryGameRepository per game and figure and builds
+          StartGame, ApplyMove, UndoMove and RedoMove over it, each in LoggingAspect (view 3.1).
         </text>
         <text x="24" y="2314" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
           One GameEventBus goes to every ApplyMove, with AchievementCounterListener and AudioManager
