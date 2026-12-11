@@ -1,23 +1,23 @@
 /** @jest-environment node */
 import { Outcome } from '../../src/domain/engine/events/outcome';
-import { LevelId } from '../../src/domain/progress/level-id';
+import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { FitMoveMother } from '../support/mothers/move-fit-mother';
 import { FitMovesTestingApi } from '../support/testing-api/moves/fit-moves-testing-api';
 import { A, B, C } from '../support/variants/hexa-fit/fit-game';
 
-// The place, turn, remove, move count and no-defeat rules of Hexa Fit, FIT-01 to FIT-13 of
-// section 12 of `docs/REQUIREMENTS.md` (issue #560). Each case plays its moves through `ApplyMove`
-// on the real engine. Most cases start the bundled level `fit-01` through the composition root.
-// Its figure has the 6 cells (0, 0), (1, 0), (2, 0), (0, 1), (1, 1) and (2, 1). Its pieces are
-// `a`, a triangle of 3 cells, `b`, a domino, and `c`, one cell. A rejected move gives no state,
-// so a case then plays one valid move and reads the state after it.
-// The cases of FIT-03, FIT-07, FIT-10 and FIT-19 are in `apply-move-fit-pieces.test.ts` and
-// `start-game-fit-level.test.ts` (issue #579).
+// The place, turn, remove, move count and no-defeat rules of Hexa Fit, FIT-01 to FIT-13 of section
+// 12 of `docs/REQUIREMENTS.md` (issue #560). Each case plays its moves through `ApplyMove` on the
+// real engine. Most cases start the invented level `fit-01` of `LevelFileMother.fit()` through
+// `StartGame`, so no case reads a bundled level (issue #639). Its figure has the 6 cells (0, 0),
+// (1, 0), (2, 0), (0, 1), (1, 1) and (2, 1). Its pieces are `a`, a triangle of 3 cells, `b`, a
+// domino, and `c`, one cell. A rejected move gives no state, so a case then plays one valid move
+// and reads the state after it. The cases of FIT-03, FIT-07, FIT-10 and FIT-19 are in
+// `apply-move-fit-pieces.test.ts` and `start-game-fit-level.test.ts` (issue #579).
 
 const { place, rotate, remove } = FitMoveMother;
 
-// A new game of the bundled level `fit-01`, started through the composition root.
-const fit01 = () => new FitMovesTestingApi().givenAStartedBundledLevel(LevelId.of('fit-01'));
+// A new game of the invented level `fit-01`.
+const fit01 = () => new FitMovesTestingApi().givenAStartedLevelOfTheFile(LevelFileMother.fit());
 
 describe('FIT-01 a piece is placed only inside the figure', () => {
   it('should_answer_move_rejected_when_one_cell_of_a_fit_piece_leaves_the_figure', async () => {

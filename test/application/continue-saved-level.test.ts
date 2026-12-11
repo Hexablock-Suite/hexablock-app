@@ -8,7 +8,8 @@ import { SavedLevelTestingApi } from '../support/testing-api/saved-game/saved-le
 
 // Issue #531 (SAV-12 to SAV-14): a saved game of a Fit or Sort level keeps the copy of the level
 // that the player played and its time. The tests run the use cases of a real composition root
-// over the real repositories. A restart builds a new root over the same stores.
+// over the real repositories. A restart builds a new root over the same stores. The backend gives
+// invented copies of the levels that the cases play, so no case plays a bundled file (#639).
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -22,6 +23,8 @@ const FIT_LEVELS = [
 ] as const;
 
 // No bundled Sort level uses a seed (#553), so the hexagon plays a seeded level of the backend.
+// A level that only the backend has comes after the bundled Sort levels of the hexagon, so a case
+// of `sort-90` reads their ids and wins each of them first (S3-12, issue #639).
 const SORT_LEVELS = [
   [TopologyId.hex, 'sort-90', 3],
   [TopologyId.square, 'sort-square-01', 1],

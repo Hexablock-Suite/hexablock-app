@@ -7,6 +7,8 @@ import { LevelStartTestingApi } from '../support/testing-api/game/level-start-te
 // one `StartGame` for each game, so one `StartGame` starts every level of its game.
 // The tests run the real `LevelGameFactories` of layer 3 over the real `BundledLevelRepository`.
 // Each expected start comes from a factory that the Testing API builds from the level file alone.
+// They read the bundled level files on purpose: the rule is the start of a bundled level by its
+// id, so the load of the bundled copy is part of it (issue #639).
 
 describe('StartGame with a level id', () => {
   // Done when of issue #172. `fit-02` has seven cells, and the radius 2 of `sort-01` gives 19.

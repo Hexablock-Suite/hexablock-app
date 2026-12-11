@@ -10,8 +10,9 @@ import { GameIdMother } from '../support/mothers/game-id-mother';
 import { CountStarsTestingApi } from '../support/testing-api/levels/count-stars-testing-api';
 
 // `CountStars` gives the total of the stars that the levels of a figure keep, over the games
-// of its request (STA-08, issue #712). The tests run the real bundled levels and the real
-// `LocalProgressRepository` over the in-memory `KeyValueStore`.
+// of its request (STA-08, issue #712). The tests run the real `BundledLevelRepository` over the
+// invented level files of `LevelFileMother`, so no case reads a bundled level (issue #639), and the
+// real `LocalProgressRepository` over the in-memory `KeyValueStore`.
 
 const FIT = GameIdMother.fit();
 const SORT = GameIdMother.sort();
