@@ -126,7 +126,7 @@ const markReasons: PlannedMark[] = [
   {
     mark: 'CompositionRoot use gameUseCases: uses',
     reason:
-      'The root calls buildGameUseCases() and savedGameUseCasesOf(). A module of plain functions, game-use-cases.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
+      'The root calls buildGameUseCases(). A module of plain functions, game-use-cases.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
   },
   {
     mark: 'CompositionRoot use leaderboardUseCases: uses',

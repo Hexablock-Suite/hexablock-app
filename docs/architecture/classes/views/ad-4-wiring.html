@@ -115,17 +115,21 @@
           since issue 531, KeepSavedGame for each game and figure. Since issue 627 it also builds
           StartNewGame, ContinueOrStartGame and OpenGame over them. Since issue 707 the root builds
           the use cases of each game, of the account and of the leaderboards with the builder
-          functions buildGameUseCases() and savedGameUseCasesOf() of game-use-cases,
-          buildAccountUseCases() of account-use-cases and buildLeaderboardUseCases() of
-          leaderboard-use-cases, each in its own file of src/infrastructure/, and sessionAspect() of
-          decorate; the root keeps the list of what it offers and the order of the wiring.
-          buildGameUseCases() creates the InMemoryGameRepository of each game and figure. The root
-          reads the WorldLook of a game with gameTone(), and the registered game of the registry
-          keeps it as tone (#720). Since #808 RegisteredGame stands next to GameRegistry, which
-          keeps it as games, and RegisteredGame keeps WorldLook as tone and the GameKind of its game
-          as kind. LevelGameKind, the kind of Fit and Sort, and EndlessGameKind, the kind of Lines
-          and Merge, implement GameKind, which gives the route, the GameEnd, the keeper of the saved
-          game and the best score of a game. The root reads the route with gameRoute().
+          function buildGameUseCases() of game-use-cases, buildAccountUseCases() of
+          account-use-cases and buildLeaderboardUseCases() of leaderboard-use-cases, each in its own
+          file of src/infrastructure/, and sessionAspect() of decorate; the root keeps the list of
+          what it offers and the order of the wiring. buildGameUseCases() creates the
+          InMemoryGameRepository of each game and figure. The root reads the WorldLook of a game
+          with gameTone(), and the registered game of the registry keeps it as tone (#720). Since
+          #808 RegisteredGame stands next to GameRegistry, which keeps it as games, and
+          RegisteredGame keeps WorldLook as tone and the GameKind of its game as kind.
+          LevelGameKind, the kind of Fit and Sort, and EndlessGameKind, the kind of Lines and Merge,
+          implement GameKind, which gives the route, the GameEnd, the keeper of the saved game and
+          the best score of a game. The root reads the route with gameRoute(). Since #809
+          GameUseCases holds the saved game of a game in one optional savedGame, a SavedGameParts
+          with its keeper as keeper, so game-use-cases holds buildGameUseCases() alone, and
+          registered() takes the optional levels, offer and codec of a game as one last
+          OptionalGameParts.
         </desc>
         <defs>
           <marker
@@ -346,7 +350,7 @@
         />
         <!-- buildGameUseCases() of gameUseCases creates one InMemoryGameRepository per game and figure: use «create», down from layer 4 to layer 3 (#707, #812) -->
         <path
-          d="M716 1110 H652 V1614"
+          d="M716 1062 H652 V1614"
           fill="none"
           stroke="#6A5D57"
           stroke-width="1"
@@ -1943,7 +1947,7 @@
           x="716"
           y="912"
           width="236"
-          height="215"
+          height="167"
           rx="6"
           fill="#ffffff"
           stroke="#2B2522"
@@ -1992,15 +1996,6 @@
         </text>
         <text x="743" y="1069" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           SavedGameDrivers): GameUseCases
-        </text>
-        <text x="732" y="1085" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + savedGameUseCasesOf(game:
-        </text>
-        <text x="743" y="1101" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          GameUseCases): SavedGameUseCases |
-        </text>
-        <text x="743" y="1117" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          undefined
         </text>
 
         <!-- Class: accountUseCases (src/infrastructure/account-use-cases.ts) -->

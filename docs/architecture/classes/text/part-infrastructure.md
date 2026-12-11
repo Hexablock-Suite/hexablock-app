@@ -1256,7 +1256,6 @@ namespace Layer_4_Frameworks_and_drivers {
   class gameUseCases {
     <<module, planned>>
     +buildGameUseCases(factories: LevelGameFactories, lock: LevelLock, random: RandomSource, events: GameEventPublisher, decorate: Decorate, offer: ContinueOffer, saved: SavedGameDrivers) GameUseCases
-    +savedGameUseCasesOf(game: GameUseCases) SavedGameUseCases | undefined
   }
   class leaderboardUseCases {
     <<module, planned>>
