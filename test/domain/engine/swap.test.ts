@@ -244,8 +244,9 @@ describe('swapping the piece source, the scoring policy and the progress model',
     ).toBe(true);
   });
 
-  it('should_place_the_same_pieces_when_a_turn_throws_with_each_source', () => {
-    for (const make of [sources.counting, sources.constant]) {
+  it.each([sources.counting, sources.constant])(
+    'should_place_the_same_pieces_when_a_turn_throws_with_each_source',
+    (make) => {
       const plain = playGame(make(), new OnePerMove(), new ScoreProgress());
       const retried = playGame(
         make(),
@@ -264,8 +265,8 @@ describe('swapping the piece source, the scoring policy and the progress model',
           ProgressRecord.of({ gameId: GameId.of('fake-game'), score: Score.of(4) }),
         ),
       ).toBe(true);
-    }
-  });
+    },
+  );
 
   const combinations = [
     ['counting', 'one_per_move', 'score'],

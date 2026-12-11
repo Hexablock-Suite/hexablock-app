@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#374](https://github.com/Hexablock-Suite/hexablock-app/issues/374): each test whose body ran several cases in a loop now runs them as `it.each` rows, one case per row, in the settings, undo, engine, Lines, Merge, Sort and board-notice tests. The Fit level time case is three cases with Given steps, its `starsOf()` check on constants is gone, and a `SaveProgress` case covers a Fit time that equals the limit. No file of `src/` or `app/` changes; the test count goes from 1280 to 1307.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): kept the paused and resumed `ReadPlayTime` observations on the same game to verify that a paused read cannot corrupt the clock used after resuming.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): restored same-instance repeated `ReadPlayTime` reads and game-screen ticks so later observations detect regressions on the existing game and screen; documented why these are ordered exceptions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): separated independent pause/resume failures and clock samples in the remaining approved time-test cut, retained explicitly order-dependent timing journeys, and documented the audited files and pending inventory.
