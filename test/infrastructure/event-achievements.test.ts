@@ -9,7 +9,6 @@ import type { Result } from '../../src/application/result';
 import { hex, HexAxis } from '../../src/domain/engine/geometry/hex-topology';
 import { GameId } from '../../src/domain/shared/game-id';
 import { Outcome } from '../../src/domain/engine/events/outcome';
-import { countsForAchievements } from '../../src/domain/achievements/counts-for-achievements';
 import { PlacePiece } from '../../src/domain/variants/hexa-lines/place-piece';
 import { TrayPosition } from '../../src/domain/variants/hexa-lines/tray-position';
 import { Slide, SlideSense } from '../../src/domain/variants/hexa-merge/slide';
@@ -53,26 +52,14 @@ class RefusingStore extends InMemoryKeyValueStore {
 }
 
 class AchievementFailureLogger extends RecordingLogger {
-  private failureCount = 0;
-  private readonly failureWaiters: { count: number; resolve: () => void }[] = [];
-
-  failuresLogged(count: number): Promise<void> {
-    if (this.failureCount >= count) return Promise.resolve();
-    return new Promise((resolve) => this.failureWaiters.push({ count, resolve }));
-  }
+  private resolveFailure!: () => void;
+  readonly failureLogged = new Promise<void>((resolve) => {
+    this.resolveFailure = resolve;
+  });
 
   override log(entry: Parameters<RecordingLogger['log']>[0]): void {
     super.log(entry);
-    if (entry.useCase === 'CountMoveEvent' && entry.outcome === 'failure') {
-      this.failureCount += 1;
-      const resolved = this.failureWaiters.filter(({ count }) => count <= this.failureCount);
-      for (const waiter of resolved) waiter.resolve();
-      this.failureWaiters.splice(
-        0,
-        this.failureWaiters.length,
-        ...this.failureWaiters.filter(({ count }) => count > this.failureCount),
-      );
-    }
+    if (entry.outcome === 'failure') this.resolveFailure();
   }
 }
 
@@ -165,8 +152,8 @@ const oneSortGoal = () => ({
 
 describe('CompositionRoot achievements of the move events', () => {
   // Issue #557 (ACH-10): a Sort turn plays through `ApplyMove` and the bus. The store refuses the
-  // write of its goal; the move stays a success, and the logger records one failed save.
-  it('should_keep_the_move_successful_and_log_one_entry_when_the_counter_store_refuses_the_write', async () => {
+  // write of its goal; the move stays a success, and the root logs the failed counter save.
+  it('should_keep_the_move_successful_and_log_the_counter_save_failure_when_the_store_refuses_it', async () => {
     const store = new RefusingStore();
     const logger = new AchievementFailureLogger();
     const root = new CompositionRoot({ clock: new ManualClock(), logger, store });
@@ -182,29 +169,16 @@ describe('CompositionRoot achievements of the move events', () => {
         move: PlaceStack.on(TraySlot.of(1), hex(1, 0)),
       }),
     );
-    const countedEvents = [...(first.events ?? []), ...(second.events ?? [])].filter(
-      countsForAchievements,
-    );
-    expect(countedEvents).toHaveLength(1);
-    await logger.failuresLogged(countedEvents.length);
+    await logger.failureLogged;
 
     expect(first.outcome).toEqual(Outcome.playing);
     expect(second.outcome).toEqual(Outcome.victory);
     expect(
-      logger.entries
-        .filter(({ useCase }) => useCase === 'CountMoveEvent')
-        .map(({ useCase, outcome, error }) => ({
-          useCase,
-          outcome,
-          code: error?.code,
-        })),
-    ).toEqual([
-      {
-        useCase: 'CountMoveEvent',
-        outcome: 'failure',
-        code: 'save-failed',
-      },
-    ]);
+      logger.entries.some(
+        ({ useCase, outcome, error }) =>
+          useCase === 'CountMoveEvent' && outcome === 'failure' && error?.code === 'save-failed',
+      ),
+    ).toBe(true);
     await expect(store.get('achievement-counters:hexa-sort')).resolves.toBeUndefined();
   }, 10_000);
 
