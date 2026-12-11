@@ -101,11 +101,9 @@ describe('ApplyMove, UndoMove and RedoMove keep the pending score (SAV-05)', () 
   });
 
   it('should_answer_the_ending_move_after_the_earlier_writes_when_one_still_runs', async () => {
-    const probe = await merge().whenTheGameStarts();
-    await probe.whenTheGameIsPlayedToItsEnd();
-    probe.givenThePlayedMovesAreNoted();
-
-    const api = await merge().whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlowFrom(probe);
+    const api = await merge()
+      .givenAGameThatEndsOnItsSecondSlide()
+      .whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlow();
 
     api
       .thenTheCallsEndedInTheOrder('first', 'ending')

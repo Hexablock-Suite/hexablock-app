@@ -42,6 +42,19 @@ function registeredMergeFactory(root: CompositionRoot = movesRoot()): MergeFacto
   return factory as MergeFactory<HexCoord>;
 }
 
+// Makes each start of the Merge game of `root` on the hexagon take back the photo of the board
+// `chosen`, which has the size that the root registers. The start still reads the draw of the
+// match, and the registered target stays (#810).
+export function startTheMergeGameOfWith(root: CompositionRoot, chosen: HexMergeState): void {
+  const factory = registeredMergeFactory(root);
+  const createInitialState = factory.createInitialState.bind(factory);
+  jest.spyOn(factory, 'createInitialState').mockImplementation((matchId, _stateId, _id, draw) => {
+    const state = createInitialState(matchId, STATE_ID, BOARD_ID, draw) as unknown as HexMergeState;
+    state.restore(chosen.snapshot() as MergeSnapshot<MergeTile, HexCoord, HexAxis>);
+    return state as unknown as ReturnType<typeof createInitialState>;
+  });
+}
+
 // The slides of a Hexa Merge game that starts from a chosen board, with `MergeRules` and
 // `MergeScoring` (issue #495).
 export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, Slide<HexAxis>> {
@@ -96,18 +109,7 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
   // of a chosen board of the same size. The registered target stays.
   givenTheGameOfTheRootThatStartsWith(chosen: HexMergeState): this {
     const root = movesRoot();
-    const factory = registeredMergeFactory(root);
-    const createInitialState = factory.createInitialState.bind(factory);
-    jest.spyOn(factory, 'createInitialState').mockImplementation((matchId, _stateId, _id, draw) => {
-      const state = createInitialState(
-        matchId,
-        STATE_ID,
-        BOARD_ID,
-        draw,
-      ) as unknown as HexMergeState;
-      state.restore(chosen.snapshot() as MergeSnapshot<MergeTile, HexCoord, HexAxis>);
-      return state as unknown as ReturnType<typeof createInitialState>;
-    });
+    startTheMergeGameOfWith(root, chosen);
     const game = root.gameUseCases(GameId.of('hexa-merge'));
     this.moves = game.applyMove as unknown as AppliesMoves<MergeTile, HexCoord, Slide<HexAxis>>;
     this.undo = () => game.undoMove.execute({}) as Promise<Result<Moved<MergeTile, HexCoord>>>;

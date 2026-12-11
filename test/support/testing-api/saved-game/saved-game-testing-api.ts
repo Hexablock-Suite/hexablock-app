@@ -13,6 +13,7 @@ import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-ge
 import { TriangleGeometry } from '../../../../src/domain/engine/geometry/triangle-geometry';
 import type { LevelId } from '../../../../src/domain/progress/level-id';
 import type { GameId } from '../../../../src/domain/shared/game-id';
+import { HexAxis } from '../../../../src/domain/engine/geometry/hex-topology';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { Turns } from '../../../../src/domain/engine/geometry/turns';
 import { PlaceFitPiece } from '../../../../src/domain/variants/hexa-fit/fit-move';
@@ -35,11 +36,13 @@ import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { fakeFetch, requestsBesideLevels, useFakeFetch } from '../../fake-fetch';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { MergeMoveMother } from '../../mothers/move-merge-mother';
 import { LevelMother } from '../../mothers/level-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
 import { textCatalog } from '../../../../src/adapters/texts/text-catalog';
+import { startTheMergeGameOfWith } from '../moves/merge-moves-testing-api';
 import { TestingApi } from '../testing-api';
 
 const BACKEND = 'http://backend.test';
@@ -129,7 +132,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   private notedAdaSavedGameText: string | undefined;
   private notedScore: number | undefined;
   private notedSlideScore: number | undefined;
-  private notedMoves: readonly unknown[] | undefined;
+  private slidesToTheEnd: readonly unknown[] | undefined;
   private settledInOrder: string[] = [];
   private secondLastScore: number | undefined;
   protected readonly accepted: unknown[] = [];
@@ -249,6 +252,15 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.arrange(() => this.store.refuseReadsOf('saved-game:'));
   }
 
+  // A Merge game of the root that starts from a full board and ends on its second slide (#810).
+  // So a test plays the last two moves of a game with no whole game before them.
+  givenAGameThatEndsOnItsSecondSlide(): this {
+    startTheMergeGameOfWith(this.root, MergeMoveMother.endsOnTheSecondSlide());
+    const slide = MergeMoveMother.forward(HexAxis.q);
+    this.slidesToTheEnd = [slide, slide];
+    return this;
+  }
+
   givenTheProgressTextIsNoted(): this {
     return this.arrange(() => void (this.noted = this.progressText()));
   }
@@ -332,17 +344,19 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  // Plays the moves of `moves` of an equal run, holding the write of the one before the last.
-  async whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlow(
-    moves: readonly unknown[],
-  ): Promise<this> {
+  // Starts the game of `givenAGameThatEndsOnItsSecondSlide()` and plays its two slides. The disk
+  // holds the write of the first slide while the second slide ends the game.
+  async whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlow(): Promise<this> {
     await this.arranged();
+    if (this.slidesToTheEnd === undefined) {
+      throw new RangeError('No given method chose the slides.');
+    }
+    const [move, last] = this.slidesToTheEnd;
     valueOf(await this.game().startGame.execute({}));
-    for (const move of moves.slice(0, -2)) valueOf(await this.game().applyMove.execute({ move }));
     const held = this.store.holdNextWriteOf('saved-game:');
-    const first = this.noting('first', this.game().applyMove.execute({ move: moves.at(-2) }));
+    const first = this.noting('first', this.game().applyMove.execute({ move }));
     await held.reached;
-    const ending = this.noting('ending', this.game().applyMove.execute({ move: moves.at(-1) }));
+    const ending = this.noting('ending', this.game().applyMove.execute({ move: last }));
     await this.release(held);
     this.secondLastScore = delivered(valueOf((await first) as Answer).score);
     return this.act(() => ending);
@@ -486,23 +500,9 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.arrange(() => void (this.notedSlideScore = this.ahead().before));
   }
 
-  givenThePlayedMovesAreNoted(): this {
-    this.notedMoves = [...this.accepted];
-    return this;
-  }
-
   givenTheScreenScoreIsNoted(): this {
     this.notedScore = this.screenScore();
     return this;
-  }
-
-  async whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlowFrom(
-    previous: SavedGameTestingApi,
-  ): Promise<this> {
-    if (previous.notedMoves === undefined) {
-      throw new RangeError('No given method noted the moves of the previous game.');
-    }
-    return this.whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlow(previous.notedMoves);
   }
 
   thenTheScreenShowsItsBestScore(): this {
