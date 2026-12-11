@@ -156,18 +156,15 @@ class CountingRedoHistory extends MoveHistory<FakeMove, FakeSnapshot> implements
 
 // A history that the test writes by hand. It is no `MoveHistory`: it only implements
 // `IUndoable`, the capability that the root depends on (issue #414, classes.md decision 27).
-// It writes the name of each call, so a test sees what the root asks.
+// It keeps the commands needed to answer the root's observable undo offer.
 class HandHistory implements IUndoable<FakeMove, FakeSnapshot> {
-  readonly calls: string[] = [];
   private readonly done: MoveCommand<FakeMove, FakeSnapshot>[] = [];
 
   record(command: MoveCommand<FakeMove, FakeSnapshot>): void {
-    this.calls.push('record');
     this.done.push(command);
   }
 
   clear(): void {
-    this.calls.push('clear');
     this.done.length = 0;
   }
 
@@ -176,7 +173,6 @@ class HandHistory implements IUndoable<FakeMove, FakeSnapshot> {
   }
 
   undo(): void {
-    this.calls.push('undo');
     this.done.at(-1)?.undo();
     this.done.pop();
   }
@@ -206,7 +202,7 @@ describe('GameEngine undo through IUndoable', () => {
     expect(filled(engine.snapshot().boardCopy())).toEqual([]);
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
     expect([engine.canUndo(), engine.canRedo()]).toEqual([false, false]);
-    expect(history.calls).toEqual(['clear', 'record', 'undo']);
+    expect(engine.offersUndo()).toBe(true);
   });
 
   it('should_give_the_game_the_history_of_the_factory_when_the_factory_creates_an_iundoable', () => {
@@ -219,7 +215,6 @@ describe('GameEngine undo through IUndoable', () => {
     playMove(engine, moveAt(0));
 
     expect(engine.offersUndo()).toBe(true);
-    expect(history.calls).toEqual(['clear', 'record']);
   });
 });
 

@@ -79,9 +79,10 @@ describe('ContinueSavedGame continues a saved game (SAV-09)', () => {
     await api.whenAMoveIsPlayed();
 
     api
+      .givenTheShownScoreIsNoted()
       .thenNoSaveFailureIsAnswered()
       .thenTheStoredHighScoreIs(undefined)
-      .thenTheSavedPendingScoreIs(api.scoreShown());
+      .thenTheSavedPendingScoreMatchesTheNotedScore();
   });
 
   it('should_find_no_saved_game_when_no_action_was_accepted', async () => {
@@ -136,7 +137,7 @@ describe('a saved game that cannot be continued (SAV-11)', () => {
     async (_kind, alter, keepsTheScore) => {
       const api = merge().givenAStoredHighScore(STORED).givenAGameInProgress();
       await api.whenAMoveIsPlayed();
-      const pending = api.scoreShown();
+      api.givenTheShownScoreIsNoted();
       await api.whenTheAppRestarts();
       await api.whenTheRecordIsAltered(alter);
 
@@ -147,7 +148,7 @@ describe('a saved game that cannot be continued (SAV-11)', () => {
       await api.whenTheGameStarts();
       api.thenItSucceeds().thenTheScoreShownIs(0);
       await api.whenTheLeftGameIsEnded();
-      api.thenItSucceeds().thenTheStoredHighScoreIs(keepsTheScore ? pending : STORED);
+      api.thenItSucceeds().thenTheStoredHighScoreIsTheNotedScoreIf(keepsTheScore, STORED);
     },
   );
 
@@ -156,7 +157,7 @@ describe('a saved game that cannot be continued (SAV-11)', () => {
     async (_kind, alter, keepsTheScore) => {
       const api = merge().givenAStoredHighScore(STORED).givenAGameInProgress();
       await api.whenAMoveIsPlayed();
-      const pending = api.scoreShown();
+      api.givenTheShownScoreIsNoted();
       await api.whenTheAppRestarts();
       await api.whenTheRecordIsAltered(alter);
 
@@ -166,7 +167,7 @@ describe('a saved game that cannot be continued (SAV-11)', () => {
         .thenItSucceeds()
         .thenTheScoreShownIs(0)
         .thenTheLogKeepsTheFailureOf('ContinueSavedGame')
-        .thenTheStoredHighScoreIs(keepsTheScore ? pending : STORED);
+        .thenTheStoredHighScoreIsTheNotedScoreIf(keepsTheScore, STORED);
     },
   );
 
@@ -234,7 +235,7 @@ describe('OpenGame and ContinueOrStartGame over a saved game that cannot be read
   it('should_start_no_game_and_keep_the_record_when_the_search_for_the_saved_game_fails', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const record = api.recordText();
+    api.givenTheSavedGameTextIsNoted();
     await api.whenTheNextReadOfTheSavedGameFails();
 
     await api.whenTheGameIsOpened();
@@ -242,13 +243,13 @@ describe('OpenGame and ContinueOrStartGame over a saved game that cannot be read
     api
       .thenItFailsWith('read-failed')
       .thenTheLogKeepsTheFailureOf('FindSavedGame', 'read-failed')
-      .thenTheSavedGameTextIs(record);
+      .thenTheSavedGameTextMatchesTheNotedText();
   });
 
   it('should_start_no_game_and_keep_the_record_when_the_read_of_the_game_to_continue_fails', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const record = api.recordText();
+    api.givenTheSavedGameTextIsNoted();
     await api.whenTheNextReadOfTheSavedGameFails();
 
     await api.whenTheSavedGameIsContinuedOrANewGameStarts();
@@ -256,7 +257,7 @@ describe('OpenGame and ContinueOrStartGame over a saved game that cannot be read
     api
       .thenItFailsWith('read-failed')
       .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed')
-      .thenTheSavedGameTextIs(record);
+      .thenTheSavedGameTextMatchesTheNotedText();
   });
 });
 
@@ -272,7 +273,7 @@ describe('OpenGame opens a game (SAV-09, SAV-11)', () => {
   it('should_start_nothing_and_change_nothing_when_a_saved_game_waits', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const record = api.recordText();
+    api.givenTheSavedGameTextIsNoted();
     await api.whenTheAppRestarts();
 
     await api.whenTheGameIsOpened();
@@ -280,13 +281,13 @@ describe('OpenGame opens a game (SAV-09, SAV-11)', () => {
     api
       .thenItSucceeds()
       .thenTheOpeningWaitsForTheAnswerOfThePlayer(true)
-      .thenTheSavedGameTextIs(record);
+      .thenTheSavedGameTextMatchesTheNotedText();
   });
 
   it('should_start_a_new_game_when_the_saved_game_that_is_found_cannot_be_continued', async () => {
     const api = merge().givenAStoredHighScore(STORED).givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const pending = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
     await api.whenTheAppRestarts();
     await api.whenTheRecordIsAltered((record) => JSON.stringify({ ...record, version: 99 }));
 
@@ -297,7 +298,7 @@ describe('OpenGame opens a game (SAV-09, SAV-11)', () => {
       .thenTheOpeningWaitsForTheAnswerOfThePlayer(false)
       .thenTheScoreShownIs(0)
       .thenTheLogKeepsTheFailureOf('FindSavedGame')
-      .thenTheStoredHighScoreIs(pending);
+      .thenTheStoredHighScoreMatchesTheNotedScore();
   });
 });
 
@@ -305,21 +306,21 @@ describe('the question of the game screen', () => {
   it('should_play_nothing_when_a_move_arrives_while_the_question_is_open', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const record = api.recordText();
+    api.givenTheSavedGameTextIsNoted();
     await api.whenTheGameScreenOpens();
 
     await api.whenAMoveArrivesOnTheScreen();
 
     api
       .thenTheScreenAsksToContinue(true)
-      .thenTheSavedGameTextIs(record)
+      .thenTheSavedGameTextMatchesTheNotedText()
       .thenTheScreenShowsNoError();
   });
 
   it('should_change_nothing_when_the_player_leaves_the_question', async () => {
     const api = merge().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const record = api.recordText();
+    api.givenTheSavedGameTextIsNoted();
     await api.whenTheAppRestarts();
 
     await api.whenTheGameScreenOpens();
@@ -328,7 +329,7 @@ describe('the question of the game screen', () => {
     api
       .thenTheScreenAsksToContinue(true)
       .thenTheStoredHighScoreIs(undefined)
-      .thenTheSavedGameTextIs(record);
+      .thenTheSavedGameTextMatchesTheNotedText();
   });
 });
 
@@ -336,7 +337,7 @@ describe('EndSavedGame and a new game over a saved one', () => {
   it('should_save_the_old_score_once_when_the_player_starts_a_new_game_over_a_saved_one', async () => {
     const api = merge().givenASignedInPlayer().givenAGameInProgress();
     await api.whenAMoveIsPlayed();
-    const pending = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
     await api.whenTheAppRestarts();
     await api.whenTheSavedGameIsLookedFor();
     api.thenASavedGameIsFound(true);
@@ -348,9 +349,9 @@ describe('EndSavedGame and a new game over a saved one', () => {
 
     api
       .thenNoPendingSyncIsHandedBack()
-      .thenTheStoredHighScoreIs(pending, SessionMother.adaId())
+      .thenTheStoredHighScoreMatchesTheNotedScore(SessionMother.adaId())
       .thenAdaHasNoSavedGame()
-      .thenTheSentHighScoresAre(pending);
+      .thenTheSentHighScoresIncludeTheNotedScore();
     await api.whenTheSavedGameIsLookedFor();
     api.thenASavedGameIsFound(false);
   });

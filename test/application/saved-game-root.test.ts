@@ -30,12 +30,14 @@ describe('the saved game of the composition root', () => {
       const api = new SavedGameTestingApi(gameId, figure);
       await api.whenTheGameStarts();
       await api.whenAMoveIsPlayed();
-      const pending = api.scoreShown();
+      api.givenTheShownScoreIsNoted();
 
       await api.whenTheAppRestarts();
       await api.whenTheProgressIsLoaded();
 
-      api.thenTheLoadedHighScoreIs(pending).thenTheSavedPendingScoreIs(pending);
+      api
+        .thenTheLoadedHighScoreMatchesTheNotedScore()
+        .thenTheSavedPendingScoreMatchesTheNotedScore();
     },
   );
 
@@ -66,7 +68,10 @@ describe('the best score of the game screen', () => {
 
     await api.whenTheScreenSlidesUntilItScores();
 
-    api.thenTheScreenShowsTheBest(api.scoreOnTheScreen());
+    api
+      .givenTheScreenScoreIsNoted()
+      .thenTheScreenShowsTheNotedScoreAsItsBest()
+      .thenTheScreenScoreMatchesTheNotedScore();
   });
 
   it('should_show_no_best_when_the_game_has_levels', async () => {
@@ -227,9 +232,9 @@ async function level(api: SavedLevelTestingApi, levelId: string) {
 // A restarted app with a saved game, and its record.
 async function stopped(arrange: () => Promise<ContinueSavedGameTestingApi>) {
   const api = await arrange();
-  const record = api.recordText();
+  api.givenTheSavedGameTextIsNoted();
   await api.whenTheAppRestarts();
-  return { api, record };
+  return api;
 }
 
 function open(api: ContinueSavedGameTestingApi, levelId: string | undefined) {
@@ -242,57 +247,56 @@ describe('a saved game that one read cannot get (SAV-15)', () => {
   it.each(SAVED_GAMES)(
     'should_keep_the_saved_game_when_the_read_fails_as_the_screen_opens',
     async (_game, arrange, levelId) => {
-      const { api, record } = await stopped(arrange);
+      const api = await stopped(arrange);
       await api.whenTheNextReadOfTheSavedGameFails();
 
       await open(api, levelId);
 
       api
-        .thenTheSavedGameTextIs(record)
+        .thenTheSavedGameTextMatchesTheNotedText()
         .thenTheScreenAsksAboutAnUnreadGame()
         .thenTheScreenShowsNoBoard()
         .thenTheLogKeepsTheFailureOf('FindSavedGame', 'read-failed');
       await api.whenThePlayerContinuesOnTheScreen();
-      api.thenTheScreenAsksTheUsualQuestion().thenTheSavedGameTextIs(record);
+      api.thenTheScreenAsksTheUsualQuestion().thenTheSavedGameTextMatchesTheNotedText();
       await api.whenThePlayerContinuesOnTheScreen();
       api.thenTheScreenAsksToContinue(false).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
-      api.thenTheSavedGameTextIs(record);
+      api.thenTheSavedGameTextMatchesTheNotedText();
     },
   );
 
   it.each(SAVED_GAMES)(
     'should_keep_the_saved_game_when_the_read_fails_as_the_player_continues',
     async (_game, arrange, levelId) => {
-      const { api, record } = await stopped(arrange);
+      const api = await stopped(arrange);
       await open(api, levelId);
       await api.whenTheNextReadOfTheSavedGameFails();
 
       await api.whenThePlayerContinuesOnTheScreen();
 
       api
-        .thenTheSavedGameTextIs(record)
+        .thenTheSavedGameTextMatchesTheNotedText()
         .thenTheScreenAsksAboutAnUnreadGame()
         .thenTheScreenShowsNoBoard()
         .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed');
       await api.whenThePlayerContinuesOnTheScreen();
       api.thenTheScreenAsksToContinue(false).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
-      api.thenTheSavedGameTextIs(record);
+      api.thenTheSavedGameTextMatchesTheNotedText();
     },
   );
 
   it('should_end_the_saved_game_when_the_player_chooses_a_new_game_after_a_failed_read', async () => {
-    const { api, record } = await stopped(() => noLevels(GameIdMother.lines()));
-    const { pendingScore } = JSON.parse(record!) as { pendingScore: number };
+    const api = await stopped(() => noLevels(GameIdMother.lines()));
     await api.whenTheNextReadOfTheSavedGameFails();
     await api.whenTheGameScreenOpens();
-    api.thenTheScreenAsksAboutAnUnreadGame().thenTheSavedGameTextIs(record);
+    api.thenTheScreenAsksAboutAnUnreadGame().thenTheSavedGameTextMatchesTheNotedText();
 
     await api.whenThePlayerChoosesANewGameOnTheScreen();
 
     api
       .thenTheScreenAsksToContinue(false)
       .thenTheScreenShowsABoard()
-      .thenTheStoredHighScoreIs(pendingScore)
+      .thenTheStoredHighScoreMatchesTheNotedSavedGameScore()
       .thenTheSavedGameTextIs(undefined);
   });
 });
@@ -310,48 +314,47 @@ async function stoppedAsAda(build: () => ContinueSavedGameTestingApi, levelId?: 
     await api.whenTheLevelStarts(levelId);
   } else await api.whenTheGameStarts();
   await api.whenAMoveIsPlayed();
-  const record = api.recordTextOfAda();
-  expect(record).toBeDefined();
+  api.givenTheSavedGameTextOfAdaIsNoted().thenTheNotedAdaSavedGameTextExists();
   await api.whenTheAppRestarts();
-  return { api, record };
+  return api;
 }
 
 describe('a session read that fails for a signed-in player (SAV-15)', () => {
   it.each(SAVED_GAMES_OF_ADA)(
     'should_keep_the_saved_game_of_the_player_when_the_session_read_fails_as_the_screen_opens',
     async (_game, build, levelId) => {
-      const { api, record } = await stoppedAsAda(build, levelId);
+      const api = await stoppedAsAda(build, levelId);
       await api.whenTheNextReadOfTheSessionFails();
 
       await open(api, levelId);
 
       api
-        .thenTheSavedGameTextOfAdaIs(record)
+        .thenTheSavedGameTextOfAdaMatchesTheNotedText()
         .thenTheScreenAsksAboutAnUnreadGame()
         .thenTheLogKeepsTheFailureOf('FindSavedGame', 'read-failed');
       await api.whenThePlayerContinuesOnTheScreen();
-      api.thenTheScreenAsksTheUsualQuestion().thenTheSavedGameTextOfAdaIs(record);
+      api.thenTheScreenAsksTheUsualQuestion().thenTheSavedGameTextOfAdaMatchesTheNotedText();
     },
   );
 
   it.each(SAVED_GAMES_OF_ADA)(
     'should_keep_the_saved_game_of_the_player_when_the_session_read_fails_as_the_player_continues',
     async (_game, build, levelId) => {
-      const { api, record } = await stoppedAsAda(build, levelId);
+      const api = await stoppedAsAda(build, levelId);
       await open(api, levelId);
       await api.whenTheNextReadOfTheSessionFails();
 
       await api.whenThePlayerContinuesOnTheScreen();
 
       api
-        .thenTheSavedGameTextOfAdaIs(record)
+        .thenTheSavedGameTextOfAdaMatchesTheNotedText()
         .thenTheScreenAsksAboutAnUnreadGame()
         .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed');
       await api.whenThePlayerContinuesOnTheScreen();
       api
         .thenTheScreenShowsABoard()
         .thenTheScreenShowsNoError()
-        .thenTheSavedGameTextOfAdaIs(record);
+        .thenTheSavedGameTextOfAdaMatchesTheNotedText();
     },
   );
 
@@ -415,7 +418,8 @@ async function fitWithAHistory() {
   await api.whenTheWitnessMoveIsPlayed(1);
   await api.whenTheMoveIsUndone();
   api.thenItSucceeds();
-  return { api, record: api.recordText() };
+  api.givenTheSavedGameTextIsNoted();
+  return api;
 }
 
 // The Fit intent that takes the first witness piece back.
@@ -427,12 +431,12 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
   it.each(INPUTS)(
     'should_play_nothing_when_an_input_arrives_while_the_saved_game_is_looked_for',
     async (input) => {
-      const { api, record } = await fitWithAHistory();
+      const api = await fitWithAHistory();
 
       await api.whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(input, REMOVE, 'fit-01');
 
       api
-        .thenTheSavedGameTextIs(record)
+        .thenTheSavedGameTextMatchesTheNotedText()
         .thenTheScreenAsksToContinue(true)
         .thenTheScreenShowsNoError();
     },
@@ -441,30 +445,33 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
   it.each(INPUTS)(
     'should_play_nothing_when_an_input_arrives_while_the_saved_game_is_continued',
     async (input) => {
-      const { api, record } = await fitWithAHistory();
+      const api = await fitWithAHistory();
       await api.whenTheScreenOfTheLevelOpens('fit-01');
 
       await api.whenAnInputArrivesWhileTheScreenContinuesTheSavedGame(input, REMOVE);
 
-      api.thenTheSavedGameTextIs(record).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+      api
+        .thenTheSavedGameTextMatchesTheNotedText()
+        .thenTheScreenShowsABoard()
+        .thenTheScreenShowsNoError();
     },
   );
 
   it.each(INPUTS)(
     'should_play_the_input_when_the_screen_has_continued_the_saved_game',
     async (input) => {
-      const { api, record } = await fitWithAHistory();
+      const api = await fitWithAHistory();
       await api.whenTheScreenOfTheLevelOpens('fit-01');
       await api.whenThePlayerContinuesOnTheScreen();
 
       await api.whenAnInputArrivesOnTheScreen(input, REMOVE);
 
-      api.thenTheSavedGameTextIsNot(record).thenTheScreenShowsNoError();
+      api.thenTheSavedGameTextIsNotTheNotedText().thenTheScreenShowsNoError();
     },
   );
 
   it('should_show_the_text_of_a_missing_level_when_start_game_answers_level_not_found', async () => {
-    const { api } = await fitWithAHistory();
+    const api = await fitWithAHistory();
 
     await api.whenTheScreenOfTheLevelOpens('fit-99');
 
@@ -472,11 +479,11 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
   });
 
   it('should_play_nothing_when_a_move_arrives_on_a_screen_whose_start_is_refused', async () => {
-    const { api, record } = await fitWithAHistory();
+    const api = await fitWithAHistory();
     await api.whenTheScreenOfTheLevelOpens('fit-02');
 
     await api.whenAnInputArrivesOnTheScreen('move', REMOVE);
 
-    api.thenTheSavedGameTextIs(record).thenTheScreenShowsTheLockedLevel();
+    api.thenTheSavedGameTextMatchesTheNotedText().thenTheScreenShowsTheLockedLevel();
   });
 });

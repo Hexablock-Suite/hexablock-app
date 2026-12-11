@@ -124,6 +124,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   private loaded: ProgressSummary | undefined;
   private scoring: { slide: unknown; before: number; after: number } | undefined;
   private noted: string | undefined;
+  private notedAda: string | undefined;
+  private notedSavedGameText: string | undefined;
+  private notedAdaSavedGameText: string | undefined;
+  private notedScore: number | undefined;
+  private notedSlideScore: number | undefined;
+  private notedMoves: readonly unknown[] | undefined;
   private settledInOrder: string[] = [];
   private secondLastScore: number | undefined;
   protected readonly accepted: unknown[] = [];
@@ -191,6 +197,18 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   givenTheSavedGameTextOfAda(text: string, figure: TopologyId = this.figure): this {
     const key = savedGameKeyOf(this.gameId, figure, SessionMother.adaId());
     return this.arrange(() => this.store.set(key, text));
+  }
+
+  givenTheSavedGameTextIsNoted(): this {
+    this.notedSavedGameText = this.store.saved(savedGameKeyOf(this.gameId, this.figure));
+    return this;
+  }
+
+  givenTheSavedGameTextOfAdaIsNoted(): this {
+    this.notedAdaSavedGameText = this.store.saved(
+      savedGameKeyOf(this.gameId, this.figure, SessionMother.adaId()),
+    );
+    return this;
   }
 
   givenTheStoreRefusesTheWritesOf(prefix: 'progress:' | 'saved-game:'): this {
@@ -414,7 +432,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   async whenTheScreenSlidesUntilItScores(): Promise<this> {
     for (let slide = 0; slide < 40; slide += 1) {
       await this.whenTheScreenSlides();
-      if (this.scoreOnTheScreen() > 0) return this;
+      if (this.screenScore() > 0) return this;
     }
     throw new RangeError('No slide of the screen scored.');
   }
@@ -452,8 +470,56 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
 
   // --- Reads for a test that compares runs
 
-  scoreShown(): number {
-    return delivered(this.running().score);
+  givenTheShownScoreIsNoted(): this {
+    this.notedScore = delivered(this.running().score);
+    return this;
+  }
+
+  givenTheScoreBeforeTheSlideIsNoted(): this {
+    return this.arrange(() => void (this.notedSlideScore = this.ahead().before));
+  }
+
+  givenThePlayedMovesAreNoted(): this {
+    this.notedMoves = [...this.accepted];
+    return this;
+  }
+
+  givenTheScreenScoreIsNoted(): this {
+    this.notedScore = this.screenScore();
+    return this;
+  }
+
+  async whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlowFrom(
+    previous: SavedGameTestingApi,
+  ): Promise<this> {
+    if (previous.notedMoves === undefined) {
+      throw new RangeError('No given method noted the moves of the previous game.');
+    }
+    return this.whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlow(previous.notedMoves);
+  }
+
+  thenTheScreenShowsItsBestScore(): this {
+    expect(this.opened().presenter.viewModel().score).toBe(delivered(this.running().score));
+    return this;
+  }
+
+  thenTheScreenShowsTheNotedScoreAsItsBest(): this {
+    return this.thenTheScreenShowsTheBest(this.requireNoted(this.notedScore));
+  }
+
+  thenTheScreenScoreMatchesTheNotedScore(): this {
+    expect(this.opened().presenter.viewModel().score).toBe(this.requireNoted(this.notedScore));
+    return this;
+  }
+
+  thenTheSentHighScoresIncludeTheHigherOfStoredAndShownScore(
+    ...prefix: (number | undefined)[]
+  ): this {
+    return this.thenTheSentHighScoresAre(...prefix, Math.max(50, delivered(this.running().score)));
+  }
+
+  thenTheSentHighScoresIncludeTheNotedScore(...prefix: (number | undefined)[]): this {
+    return this.thenTheSentHighScoresAre(...prefix, this.requireNoted(this.notedScore));
   }
 
   // One second of the clock of the game screen: its presenter asks the time of play (#685).
@@ -478,18 +544,6 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   // The score that the game screen shows (#678).
-  scoreOnTheScreen(): number {
-    return this.opened().presenter.viewModel().score;
-  }
-
-  scoreBeforeTheSlide(): number {
-    return this.ahead().before;
-  }
-
-  movesPlayed(): readonly unknown[] {
-    return [...this.accepted];
-  }
-
   // --- Then
 
   // The time of play that the game screen shows, such as `0:12`, or `undefined` with no time.
@@ -509,6 +563,32 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
+  thenTheSavedGameTextMatchesTheNotedText(): this {
+    expect(this.store.saved(savedGameKeyOf(this.gameId, this.figure))).toBe(
+      this.notedSavedGameText,
+    );
+    return this;
+  }
+
+  thenTheSavedGameTextIsNotTheNotedText(): this {
+    const savedText = this.store.saved(savedGameKeyOf(this.gameId, this.figure));
+    expect(savedText).toBeDefined();
+    expect(savedText).not.toBe(this.notedSavedGameText);
+    return this;
+  }
+
+  thenTheSavedGameTextOfAdaMatchesTheNotedText(): this {
+    expect(this.store.saved(savedGameKeyOf(this.gameId, this.figure, SessionMother.adaId()))).toBe(
+      this.notedAdaSavedGameText,
+    );
+    return this;
+  }
+
+  thenTheNotedAdaSavedGameTextExists(): this {
+    expect(this.notedAdaSavedGameText).toBeDefined();
+    return this;
+  }
+
   thenASavedGameIsKept(): this {
     expect(this.pendingScoreAt(savedGameKeyOf(this.gameId, this.figure))).toEqual(
       expect.any(Number),
@@ -519,6 +599,43 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   thenTheSavedPendingScoreIs(score: number): this {
     expect(this.pendingScoreAt(savedGameKeyOf(this.gameId, this.figure))).toBe(score);
     return this;
+  }
+
+  thenTheSavedPendingScoreMatchesTheNotedScore(): this {
+    return this.thenTheSavedPendingScoreIs(this.requireNoted(this.notedScore));
+  }
+
+  thenTheSavedPendingScoreMatchesTheNotedSlideScore(): this {
+    return this.thenTheSavedPendingScoreIs(this.requireNoted(this.notedSlideScore));
+  }
+
+  thenTheLoadedHighScoreMatchesTheNotedSlideScore(): this {
+    return this.thenTheLoadedHighScoreIs(this.requireNoted(this.notedSlideScore));
+  }
+
+  thenTheLoadedHighScoreMatchesTheNotedScore(): this {
+    return this.thenTheLoadedHighScoreIs(this.requireNoted(this.notedScore));
+  }
+
+  thenTheStoredHighScoreMatchesTheNotedScore(userId?: string): this {
+    return this.thenTheStoredHighScoreIs(this.requireNoted(this.notedScore), userId);
+  }
+
+  thenTheStoredHighScoreMatchesTheNotedSavedGameScore(): this {
+    if (this.notedSavedGameText === undefined) {
+      throw new RangeError('No given method noted a saved game.');
+    }
+    return this.thenTheStoredHighScoreIs(
+      (JSON.parse(this.notedSavedGameText) as StoredRecord).pendingScore,
+    );
+  }
+
+  thenTheStoredHighScoreIsTheNotedScoreIf(kept: boolean, fallback: number): this {
+    return this.thenTheStoredHighScoreIs(kept ? this.requireNoted(this.notedScore) : fallback);
+  }
+
+  thenTheSavedPendingScoreOfAdaMatchesTheNotedScore(): this {
+    return this.thenTheSavedPendingScoreOfAdaIs(this.requireNoted(this.notedScore));
   }
 
   thenTheSavedPendingScoreOfAdaIs(score: number): this {
@@ -548,8 +665,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   thenTheScoreShownIs(score: number): this {
-    expect(this.scoreShown()).toBe(score);
+    expect(delivered(this.running().score)).toBe(score);
     return this;
+  }
+
+  private screenScore(): number {
+    return this.opened().presenter.viewModel().score;
   }
 
   thenTheCallsEndedInTheOrder(...names: string[]): this {
@@ -753,6 +874,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   private ahead(): { slide: unknown; before: number; after: number } {
     if (this.scoring === undefined) throw new RangeError('No scoring slide is ahead.');
     return this.scoring;
+  }
+
+  private requireNoted(value: number | undefined): number {
+    if (value === undefined) throw new RangeError('No given method noted a score.');
+    return value;
   }
 
   // Lets the calls run as far as they can, releases the held write and lets them end.

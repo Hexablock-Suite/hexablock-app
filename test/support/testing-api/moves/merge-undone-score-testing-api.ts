@@ -11,6 +11,7 @@ import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store'
 import { gameUseCases, valueOf } from '../../application/game-use-cases';
 import { RecordingPublisher } from '../../application/recording-publisher';
 import { dataOf, gameEndedEventsIn } from '../../engine/game-ended';
+import { delivered } from '../../engine/value-receiver';
 import { seededRandom } from '../../engine/step-random';
 import { firstValidMove } from '../../engine/variant-game';
 import { mergeFactory, mergeStateOf } from '../../variants/hexa-merge/merge-game';
@@ -49,7 +50,12 @@ async function playToTheEnd(factory: MergeFactory<HexCoord>, undoOnce: boolean) 
     );
     const played = valueOf(await applyMove.execute({ move: slide }));
     kept += 1;
-    if (undoOnce && undone === undefined && played.canUndo && played.score.isHigherThan(score)) {
+    if (
+      undoOnce &&
+      undone === undefined &&
+      played.canUndo &&
+      delivered(played.score) > delivered(score)
+    ) {
       const back = valueOf(await undoMove.execute({}));
       undone = { before: score, after: played.score, undone: back.score };
       kept -= 1;
@@ -102,7 +108,7 @@ export class MergeUndoneScoreTestingApi extends TestingApi<SavedProgress> {
   // The undone slide scored, and the undo took its points back.
   thenTheUndoTookBackThePointsOfTheSlide(): this {
     const { undone } = this.played(this.withUndo);
-    expect(undone?.after.isHigherThan(undone.before)).toBe(true);
+    expect(delivered(undone!.after)).toBeGreaterThan(delivered(undone!.before));
     expect(undone?.undone).toEqual(undone?.before);
     return this;
   }

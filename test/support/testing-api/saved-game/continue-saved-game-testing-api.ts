@@ -249,13 +249,15 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   }
 
   thenTheSavedGameTextIsNot(text: string | undefined): this {
-    expect(this.recordText()).toBeDefined();
-    expect(this.recordText()).not.toBe(text);
+    expect(this.store.saved(savedGameKeyOf(this.gameId, this.figure))).toBeDefined();
+    expect(this.store.saved(savedGameKeyOf(this.gameId, this.figure))).not.toBe(text);
     return this;
   }
 
   thenTheSavedGameTextOfAdaIs(text: string | undefined): this {
-    expect(this.recordTextOfAda()).toBe(text);
+    expect(this.store.saved(savedGameKeyOf(this.gameId, this.figure, SessionMother.adaId()))).toBe(
+      text,
+    );
     return this;
   }
 
@@ -341,16 +343,6 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   thenTheBoardIs(board: unknown): this {
     expect(this.boardNow()).toEqual(board);
     return this;
-  }
-
-  // --- Reads
-
-  recordText(): string | undefined {
-    return this.store.saved(savedGameKeyOf(this.gameId, this.figure));
-  }
-
-  recordTextOfAda(): string | undefined {
-    return this.store.saved(savedGameKeyOf(this.gameId, this.figure, SessionMother.adaId()));
   }
 
   // --- Parts

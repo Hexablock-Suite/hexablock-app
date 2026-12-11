@@ -20,15 +20,17 @@ describe('the saved game that a sign-in moves to the account (SAV-17)', () => {
   it('should_continue_the_game_and_show_its_high_score_when_a_player_signs_in_after_a_merge_game_with_no_account', async () => {
     const api = new AnonymousSavedGameTestingApi().givenAGameInProgress();
     await api.whenThePlayerSignsIn();
-    const pending = api.scoreShown();
+    api.givenTheShownScoreIsNoted();
 
     await api.whenTheAppRestarts();
     await api.whenTheGameScreenOpens();
     api.thenTheScreenAsksToContinue(true);
     await api.whenThePlayerContinuesOnTheScreen();
 
-    api.thenTheScreenShowsABoard().thenTheScreenShowsTheBest(pending);
-    expect(api.scoreOnTheScreen()).toBe(pending);
+    api
+      .thenTheScreenShowsABoard()
+      .thenTheScreenShowsTheNotedScoreAsItsBest()
+      .thenTheScreenScoreMatchesTheNotedScore();
   });
 
   it.each(GAMES.flatMap((gameId) => FIGURES.map((figure) => [gameId, figure] as const)))(
@@ -49,7 +51,8 @@ describe('the saved game that a sign-in moves to the account (SAV-17)', () => {
     await api.whenThePlayerSignsIn();
 
     api
-      .thenTheSavedPendingScoreOfAdaIs(api.scoreShown())
+      .givenTheShownScoreIsNoted()
+      .thenTheSavedPendingScoreOfAdaMatchesTheNotedScore()
       .thenNoSyncRequestCarriesAScore()
       .thenTheStoredHighScoreIs(undefined, SessionMother.adaId());
   });
@@ -62,7 +65,8 @@ describe('the saved game that a sign-in moves to the account (SAV-17)', () => {
 
     api
       .thenTheStoredHighScoreIs(undefined, SessionMother.adaId())
-      .thenTheSavedPendingScoreOfAdaIs(api.scoreShown());
+      .givenTheShownScoreIsNoted()
+      .thenTheSavedPendingScoreOfAdaMatchesTheNotedScore();
   });
 
   it('should_record_the_score_of_the_moved_game_once_when_the_player_starts_a_new_game_after_the_sign_in', async () => {
