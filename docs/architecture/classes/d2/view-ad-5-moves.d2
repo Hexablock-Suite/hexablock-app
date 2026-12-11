@@ -81,7 +81,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-playTime": "UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>"
     "-previewMove": "UseCase<PreviewMoveRequest<TMove>, MovePreview>"
     "-account": "UseCase<void, Session | undefined>"
-    "+constructor(…)": ""
+    "+constructor(collaborators: GamePresenterCollaborators< TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent >)": ""
     "+attach(view: GameView<TCoord, TCellView, TPayloadView>)": "void"
     "+detach()": "void"
     "+viewModel()": "GameViewModel<TCoord, TCellView, TPayloadView>"

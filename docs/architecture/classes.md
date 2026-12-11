@@ -632,7 +632,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `GameRegistry` in `src/infrastructure/game-registry.ts` exists since #162: it maps each `GameId` to a `RegisteredGame`.
     The entry holds the id, the variant factory and the `ScreenParts` of the game: its state mapper, its cell renderer and `layoutOf(size)`, the layout of its figure for a cell size (#170).
     The factory keeps its id private and answers `isFor()` (decision 30, #234), and `GameFactory` cannot check the pair, because the engine never branches on a game id (rule `engine-no-variants`).
-    So `registered(gameId, factory, screen, tone, levels?)` is the one place that pairs an id with its factory: it asks the factory with `isFor()`, and a factory of another game throws a `RangeError`.
+    So `registered(gameId, factory, screen, tone, kind, parts?)` is the one place that pairs an id with its factory: it asks the factory with `isFor()`, and a factory of another game throws a `RangeError`.
     Its type parameters tie the mapper to the cell and the payload of the factory, the layout to its coordinate and the renderer to the cell view of the mapper.
     Two games with one id throw a `RangeError` too.
     The registry holds variants with different type arguments, so `RegisteredGame.withFactory(use: FactoryUse<TResult>)` gives the id and the typed factory to one call and keeps the type of the state, and `RegisteredGame.screen` holds the screen parts with their type arguments hidden: a screen only passes the cell views of the mapper to the renderer of the same entry.
@@ -839,6 +839,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     With a local store, each game and board figure gets a `LocalGameRepository`, one `SavedGameKeeper` and one `EndSavedGame` through `decorate()`, and its `ApplyMove`, `UndoMove`, `RedoMove`, `FinishGame` and `GamePresenter` take them (#529, #531, decision 61). Since #627 it also builds `StartNewGame`, `ContinueOrStartGame` and `OpenGame` over them, and the presenter takes those.
     The keeper is a `SavedLevelGame` for a game with levels and a `SavedGameScore` for a game with no levels.
     Since #530 the root also builds its `FindSavedGame` and `ContinueSavedGame`, and since #531 its `KeepSavedGame`, through `decorate()` for `GamePresenter`, and gives its `LocalGameRepository` the `MoveCodec` of the registry entry.
+    Since #809 `GameUseCases` holds the saved game of a game in one optional member, `savedGame: SavedGameParts`: its keeper as `keeper`, `FindSavedGame`, `ContinueSavedGame`, `EndSavedGame`, `KeepSavedGame`, `StartNewGame`, `ContinueOrStartGame` and `OpenGame`.
+    The code that reads one of them reads all of them, so a root with no local store, or a game with no move codec, has no `savedGame` at all, in place of eight optional members.
+    `gameSession()` gives `savedGame` to `GamePresenter` as its `SavedGameUseCases`, or `noSavedGame()` when it is missing, and `finishGame()` gives its `keeper` to `FinishGame`.
     Since #323 every use case of the root goes through one private `decorate(useCase, name)`.
     It builds the chain of aspects with `wrapInAspects()` of `src/application/aspects/use-case-aspect.ts`, from the outside in: the first aspect sees the call first and the result last.
     `decorate()` takes the inner aspects of each use case, so a later aspect enters a chain in one place.
@@ -877,6 +880,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The store stays optional: a root with no store offers none of them, so `listAchievements()`, `listLevels()` and `loadProgress()` throw a `RangeError`, as for a board figure that the root does not offer.
     **The screens (#411).**
     The root builds the presenter of each screen: `homePresenter(figure)`, `achievementsPresenter()`, `levelSelectorPresenter(gameId, figure)`, `accountPresenter()` (#45) and `gameSession(gameId, figure)`, whose `GamePresenter` takes the four game use cases of `gameUseCases()` and the state mapper and the move mapper (#405) of the registry entry of the game.
+    Since #809 `GamePresenter` takes its collaborators as one object, `GamePresenterCollaborators`, with a name for each, as `RootDrivers` names the drivers of the root: a reader of `new GamePresenter({ … })` sees which collaborator is which, and a new collaborator adds one member and moves none.
+    Every member stays required (#707).
+    Since #809 `registered()` also takes the optional parts of a game, `levels`, `offer` and `codec`, as one last object, `OptionalGameParts`, so a registry entry names each part that its game has and writes no `undefined`.
     The root knows every piece that a presenter takes, so the root is the one place that builds it, as it builds the use cases.
     Each call builds a new presenter, because a presenter keeps the state of one screen: the hook of the screen keeps it in React state for the life of that screen, and the hook keeps no other state.
     `ScreenServices` in `src/infrastructure/ui/screen-services.ts` is the closed interface of the screens: the operations that a hook or a route reads, such as `gameIds(figure)`, `gameTone(figure, gameId)`, `gameRoute(figure, gameId)` and `figureShape(figure, size)`. The file lists them all.
@@ -2107,7 +2113,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A tap on a world opens `app/game/[gameId].tsx` with the text of the id and of the figure, and that route shows `GameScreen` (decision 55).
     Since #173 a tap on Fit or Sort opens the level selector `app/levels/[gameId].tsx` instead (decision 63): the `GameKind` of `RegisteredGame` gives the route of the game, and `useGameRoutes(figure)` reads it (#808), so the map does not branch on the game id.
     Since #298 the stone of a world takes the colors of its game, not of its place in the list.
-    Each entry of the registry declares them: `RegisteredGame.tone: WorldLook`, a required argument of `registered(gameId, factory, screen, tone, levels?)`, so the type checker makes a fifth variant declare its colors in its one registry entry.
+    Each entry of the registry declares them: `RegisteredGame.tone: WorldLook`, a required argument of `registered(gameId, factory, screen, tone, kind, parts?)`, so the type checker makes a fifth variant declare its colors in its one registry entry.
     Since #679 a `WorldLook` extends the two colors of `WorldTone` with the `landmark` of the world, a `LandmarkKind` (`'train'`, `'hive'`, `'towers'` or `'fountain'`), and an optional `nervousBelow`, the share of free spaces below which Hexi turns nervous.
     `registeredGames()` gives Lines, Fit, Sort and Merge the four colors of the prototype, `worldTone(0)` to `worldTone(3)`, and each one its landmark, on every figure.
     `useGameTones(figure)` in `src/infrastructure/ui/use-home-presenter.ts` reads the `WorldLook` of a `GameChoice` from the entry of its id in the registry of the figure, and the map passes the colors to the stone and the landmark to the world.

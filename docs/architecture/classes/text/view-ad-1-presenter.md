@@ -120,7 +120,7 @@ namespace Layer_3_Interface_adapters {
     -playTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;
     -previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#gt;
     -account: UseCase#lt;void, Session | undefined#gt;
-    +constructor(startGame: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, applyMove: UseCase#lt;ApplyMoveRequest#lt;TMove#gt;, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, undoMove: UseCase#lt;UndoMoveRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, redoMove: UseCase#lt;RedoMoveRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, mapper: StateMapper#lt;TCell, TView, TCellView, TPayloadView, TCoord#gt;, moves: MoveMapper#lt;TIntent, TMove#gt;, texts: Texts, ended: GameEndListener, savedGame: SavedGameUseCases#lt;TCell, TCoord, TView#gt;, pauseUseCases: PauseUseCases, bestScore: BestScoreSource, playTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;, previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#gt;, account: UseCase#lt;void, Session | undefined#gt;)
+    +constructor(collaborators: GamePresenterCollaborators#lt; TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent #gt;)
     +attach(view: GameView#lt;TCoord, TCellView, TPayloadView#gt;) void
     +detach() void
     +viewModel() GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;
@@ -246,7 +246,7 @@ FitStateMapper ..|> StateMapper
 GamePresenter --> GameEndListener : ended 1
 GamePresenter --> GameViewModel : model 1
 GamePresenter --> PauseUseCases : pauseUseCases 1
-GamePresenter --> StateMapper : constructor()
+GamePresenter --> StateMapper : nextAnimation(), modelOf(), messageOf()
 GamePresenter --> UseCase : startGame 1, applyMove 1, undoMove 1, …
 GameScreen --> BoardView : RENDERS · planned
 GameScreen --> GamePresenter

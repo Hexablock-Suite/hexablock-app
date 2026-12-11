@@ -73,7 +73,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-playTime": "UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>"
     "-previewMove": "UseCase<PreviewMoveRequest<TMove>, MovePreview>"
     "-account": "UseCase<void, Session | undefined>"
-    "+constructor(…)": ""
+    "+constructor(collaborators: GamePresenterCollaborators< TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent >)": ""
     "+attach(view: GameView<TCoord, TCellView, TPayloadView>)": "void"
     "+detach()": "void"
     "+viewModel()": "GameViewModel<TCoord, TCellView, TPayloadView>"
@@ -311,7 +311,7 @@ layer_1."GameEngine" -> layer_1."IGameRules": "rules 1" { class: use }
 layer_3."GamePresenter" -> layer_3."GameView": "view 0..1" { class: use }
 layer_3."GamePresenter" -> layer_3."GameViewModel": "model 1" { class: use }
 layer_3."GamePresenter" -> layer_3."MoveMapper": "moves 1" { class: use }
-layer_3."GamePresenter" -> layer_3."StateMapper": "constructor()" { class: use }
+layer_3."GamePresenter" -> layer_3."StateMapper": "nextAnimation(), modelOf(), messageOf()" { class: use }
 layer_3."GamePresenter" -> layer_2."UseCase": "startGame 1, applyMove 1, undoMove 1, …" { class: use }
 layer_2."GameRepository" -> layer_1."GameEngine": "current(), replace()" { class: use }
 layer_4."GameScreen" -> layer_3."GamePresenter": { class: use }

@@ -268,6 +268,12 @@ namespace Layer_4_Frameworks_and_drivers {
     +gameIds() GameId[]
     +gameOf(gameId: GameId) RegisteredGame
   }
+  class OptionalGameParts["OptionalGameParts#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
+    <<interface>>
+    +levels?: LevelVariant#lt;TCell, TCoord, TMove, TState#gt;
+    +offer?: ContinueOffer#lt;SnapshotOf#lt;TState#gt;#gt;
+    +codec?: MoveCodec#lt;TMove#gt;
+  }
   class RegisteredGame {
     <<interface>>
     +gameId: GameId
@@ -295,14 +301,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +resumeGame: UseCase#lt;ResumeGameRequest, void#gt;
     +readPlayTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;
     +previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#gt;
-    +savedGame?: SavedGameKeeper
-    +findSavedGame?: UseCase#lt;FindSavedGameRequest, FoundSavedGame#gt;
-    +continueSavedGame?: UseCase#lt;ContinueSavedGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    +endSavedGame?: UseCase#lt;EndSavedGameRequest, EndedSavedGame#gt;
-    +keepSavedGame?: UseCase#lt;KeepSavedGameRequest, KeptSavedGame#gt;
-    +startNewGame?: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    +continueOrStartGame?: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    +openGame?: UseCase#lt;StartGameRequest, OpenedGame#lt;TCell, TCoord, TView#gt;#gt;
+    +savedGame?: SavedGameParts#lt;TCell, TCoord, TView#gt;
     +saveProgress() UseCase#lt;GameResult, SavedProgress#gt;
   }
   class LevelLock {
@@ -320,6 +319,17 @@ namespace Layer_4_Frameworks_and_drivers {
     +kind: GameKind
     +syncProgress: UseCase#lt;SyncProgressRequest, void#gt; | undefined
     +register(savedGame: SavedGame) void
+  }
+  class SavedGameParts["SavedGameParts#lt;TCell = unknown, TCoord = unknown, TView = unknown#gt;"] {
+    <<interface>>
+    +keeper: SavedGameKeeper
+    +findSavedGame: UseCase#lt;FindSavedGameRequest, FoundSavedGame#gt;
+    +continueSavedGame: UseCase#lt;ContinueSavedGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
+    +endSavedGame: UseCase#lt;EndSavedGameRequest, EndedSavedGame#gt;
+    +keepSavedGame: UseCase#lt;KeepSavedGameRequest, KeptSavedGame#gt;
+    +startNewGame: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
+    +continueOrStartGame: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
+    +openGame: UseCase#lt;StartGameRequest, OpenedGame#lt;TCell, TCoord, TView#gt;#gt;
   }
   class ReducedMotion {
     <<interface>>
@@ -345,20 +355,6 @@ namespace Layer_4_Frameworks_and_drivers {
     +fitPlacementAt(at: TCoord, rotation: Turns) TCoord
     +layoutOf(size: number) BoardLayout#lt;TCoord#gt;
   }
-  class SeededRandomSource {
-    -generator: RandomSource
-    -seed: Seed
-    +constructor(seed: Seed)
-    +fromClock(clock: Clock)$ SeededRandomSource
-    +next() RandomDraw
-    +clone() SeededRandomSource
-  }
-  class SequentialMatchIds {
-    -run: string
-    -made: number
-    +constructor(clock: Clock)
-    +next() MatchId
-  }
 }
 CompositionRoot --> Aspect : decorate()
 CompositionRoot --> BoardFigure : boards 0..*
@@ -367,8 +363,6 @@ CompositionRoot --> GameRoute : gameRoute()
 CompositionRoot --> GameUseCases : wired 0..*
 CompositionRoot --> RegisteredGame : wired 0..*
 CompositionRoot --> RootDrivers : constructor()
-CompositionRoot --> SeededRandomSource : constructor()
-CompositionRoot --> SequentialMatchIds : «create»
 Decorate --> Aspect : uses
 EndlessGameKind ..|> GameKind
 EndlessGameKind --> KeeperParts : keeperOf()
@@ -377,6 +371,7 @@ GameKind --> GameRoute : route 1
 GameKind --> KeeperParts : keeperOf()
 GameKind --> RecordLoad : endOf(), bestScoreOf()
 GameRegistry --> RegisteredGame : games 0..*
+GameUseCases --> SavedGameParts : savedGame 0..1
 LevelGameKind ..|> GameKind
 LevelGameKind --> KeeperParts : keeperOf()
 RegisteredGame --> FactoryUse : withFactory()
@@ -459,6 +454,8 @@ Lines from these types to a type of another diagram:
 - `CompositionRoot` use `SavedGameUseCases`: `gameSession()`
 - `CompositionRoot` use `SavedProgress`: `finishGame()`
 - `CompositionRoot` implements `ScreenServices`
+- `CompositionRoot` use `SeededRandomSource`: `constructor()`
+- `CompositionRoot` use `SequentialMatchIds`: `«create»`
 - `CompositionRoot` use `SessionManager`: `«create»`
 - `CompositionRoot` use `Settings`: `settings 1`
 - `CompositionRoot` use `SettingsStore`: `settingsOver()`
@@ -499,26 +496,17 @@ Lines from these types to a type of another diagram:
 - `GameRegistry` use `GameId`: `gameIds(), gameOf()`
 - `GameRegistry` use `WorldLook`: `tone 1 · planned`
 - `GameUseCases` use `ApplyMoveRequest`: `applyMove 1`
-- `GameUseCases` use `ContinueSavedGameRequest`: `continueSavedGame 0..1`
 - `GameUseCases` use `ElapsedTime`: `readPlayTime 1`
-- `GameUseCases` use `EndSavedGameRequest`: `endSavedGame 0..1`
-- `GameUseCases` use `EndedSavedGame`: `endSavedGame 0..1`
-- `GameUseCases` use `FindSavedGameRequest`: `findSavedGame 0..1`
-- `GameUseCases` use `FoundSavedGame`: `findSavedGame 0..1`
 - `GameUseCases` use `GameResult`: `saveProgress()`
-- `GameUseCases` use `KeepSavedGameRequest`: `keepSavedGame 0..1`
-- `GameUseCases` use `KeptSavedGame`: `keepSavedGame 0..1`
 - `GameUseCases` use `MovePreview`: `previewMove 1`
 - `GameUseCases` use `MoveResult`: `startGame 1, applyMove 1, undoMove 1, …`
-- `GameUseCases` use `OpenedGame`: `openGame 0..1`
 - `GameUseCases` use `PauseGameRequest`: `pauseGame 1`
 - `GameUseCases` use `PreviewMoveRequest`: `previewMove 1`
 - `GameUseCases` use `ReadPlayTimeRequest`: `readPlayTime 1`
 - `GameUseCases` use `RedoMoveRequest`: `redoMove 1`
 - `GameUseCases` use `ResumeGameRequest`: `resumeGame 1`
-- `GameUseCases` use `SavedGameKeeper`: `savedGame 0..1`
 - `GameUseCases` use `SavedProgress`: `saveProgress()`
-- `GameUseCases` use `StartGameRequest`: `startGame 1, startNewGame 0..1, continueOrStartGame 0..1, …`
+- `GameUseCases` use `StartGameRequest`: `startGame 1`
 - `GameUseCases` use `UndoMoveRequest`: `undoMove 1`
 - `GameUseCases` use `UseCase`: `startGame 1, applyMove 1, undoMove 1, …`
 - `KeeperParts` use `GameId`: `gameId 1`
@@ -538,6 +526,10 @@ Lines from these types to a type of another diagram:
 - `LevelLock` use `LevelRepository`: `levels 1`
 - `LevelLock` use `ProgressRepository`: `progress 0..1`
 - `LevelLock` use `TopologyId`: `figure 1`
+- `OptionalGameParts` use `ContinueOffer`: `offer 0..1`
+- `OptionalGameParts` use `LevelVariant`: `levels 0..1`
+- `OptionalGameParts` use `MoveCodec`: `codec 0..1`
+- `OptionalGameParts` use `SnapshotOf`: `offer 0..1`
 - `RecordLoad` use `LoadProgressRequest`: `uses`
 - `RecordLoad` use `ProgressSummary`: `uses`
 - `RecordLoad` use `UseCase`: `uses`
@@ -558,20 +550,24 @@ Lines from these types to a type of another diagram:
 - `SavedGameDrivers` use `SavedGame`: `register()`
 - `SavedGameDrivers` use `SyncProgressRequest`: `syncProgress 0..1`
 - `SavedGameDrivers` use `UseCase`: `syncProgress 0..1`
+- `SavedGameParts` use `ContinueSavedGameRequest`: `continueSavedGame 1`
+- `SavedGameParts` use `EndSavedGameRequest`: `endSavedGame 1`
+- `SavedGameParts` use `EndedSavedGame`: `endSavedGame 1`
+- `SavedGameParts` use `FindSavedGameRequest`: `findSavedGame 1`
+- `SavedGameParts` use `FoundSavedGame`: `findSavedGame 1`
+- `SavedGameParts` use `KeepSavedGameRequest`: `keepSavedGame 1`
+- `SavedGameParts` use `KeptSavedGame`: `keepSavedGame 1`
+- `SavedGameParts` use `MoveResult`: `continueSavedGame 1, startNewGame 1, continueOrStartGame 1`
+- `SavedGameParts` use `OpenedGame`: `openGame 1`
+- `SavedGameParts` use `SavedGameKeeper`: `keeper 1`
+- `SavedGameParts` use `StartGameRequest`: `startNewGame 1, continueOrStartGame 1, openGame 1`
+- `SavedGameParts` use `UseCase`: `findSavedGame 1, continueSavedGame 1, endSavedGame 1, …`
 - `ScreenParts` use `BoardLayout`: `layoutOf()`
 - `ScreenParts` use `CellRenderer`: `renderer 1`
 - `ScreenParts` use `GameScene`: `scene 1`
 - `ScreenParts` use `MoveControls`: `controls 1`
 - `ScreenParts` use `MoveMapper`: `moves 1`
 - `ScreenParts` use `StateMapper`: `mapper 1`
-- `SeededRandomSource` use `Clock`: `fromClock()`
-- `SeededRandomSource` use `Mulberry32Random`: `constructor()`
-- `SeededRandomSource` use `RandomDraw`: `next()`
-- `SeededRandomSource` implements `RandomSource`
-- `SeededRandomSource` use `Seed`: `seed 1`
-- `SequentialMatchIds` use `Clock`: `constructor()`
-- `SequentialMatchIds` use `MatchId`: `next()`
-- `SequentialMatchIds` implements `MatchIdGenerator`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
@@ -589,22 +585,36 @@ Lines from these types to a type of another diagram:
 | `RecordLoad` | type |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
 | `FactoryUse` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
 | `GameRegistry` | class |  | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
+| `OptionalGameParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
 | `RegisteredGame` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
 | `ScreenParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
 | `GameUseCases` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
 | `LevelLock` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
 | `SavedGameDrivers` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
+| `SavedGameParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
 | `ReducedMotion` | interface | interface | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
 | `SystemReducedMotion` | class |  | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
 | `BoardFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/registered-games.ts` | |
-| `SeededRandomSource` | class |  | 4 | Infrastructure | `src/infrastructure/seeded-random-source.ts` | |
-| `SequentialMatchIds` | class |  | 4 | Infrastructure | `src/infrastructure/sequential-match-ids.ts` | |
 
 ## Infrastructure · src/infrastructure (2 of 2)
 
 ```mermaid
 classDiagram
 namespace Layer_4_Frameworks_and_drivers {
+  class SeededRandomSource {
+    -generator: RandomSource
+    -seed: Seed
+    +constructor(seed: Seed)
+    +fromClock(clock: Clock)$ SeededRandomSource
+    +next() RandomDraw
+    +clone() SeededRandomSource
+  }
+  class SequentialMatchIds {
+    -run: string
+    -made: number
+    +constructor(clock: Clock)
+    +next() MatchId
+  }
   class SystemClock {
     +now() ClockReading
   }
@@ -613,11 +623,21 @@ namespace Layer_4_Frameworks_and_drivers {
 
 Lines from these types to a type of another diagram:
 
+- `SeededRandomSource` use `Clock`: `fromClock()`
+- `SeededRandomSource` use `Mulberry32Random`: `constructor()`
+- `SeededRandomSource` use `RandomDraw`: `next()`
+- `SeededRandomSource` implements `RandomSource`
+- `SeededRandomSource` use `Seed`: `seed 1`
+- `SequentialMatchIds` use `Clock`: `constructor()`
+- `SequentialMatchIds` use `MatchId`: `next()`
+- `SequentialMatchIds` implements `MatchIdGenerator`
 - `SystemClock` implements `Clock`
 - `SystemClock` use `ClockReading`: `now()`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `SeededRandomSource` | class |  | 4 | Infrastructure | `src/infrastructure/seeded-random-source.ts` | |
+| `SequentialMatchIds` | class |  | 4 | Infrastructure | `src/infrastructure/sequential-match-ids.ts` | |
 | `SystemClock` | class |  | 4 | Infrastructure | `src/infrastructure/system-clock.ts` | |
 
 ## Infrastructure · src/infrastructure/api
