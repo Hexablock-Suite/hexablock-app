@@ -428,7 +428,6 @@ Lines from these types to a type of another diagram:
 - `CompositionRoot` use `GameResult`: `finishGame()`
 - `CompositionRoot` use `GameSession`: `gameSession()`
 - `CompositionRoot` use `HomePresenter`: `«create»`
-- `CompositionRoot` use `InMemoryGameRepository`: `«create» · planned`
 - `CompositionRoot` use `KeyValueStore`: `store 0..1`
 - `CompositionRoot` use `LeaderboardBoards`: `leaderboards 0..1`
 - `CompositionRoot` use `LeaderboardPresenter`: `«create»`
@@ -500,7 +499,6 @@ Lines from these types to a type of another diagram:
 - `GameKind` use `GameId`: `endOf(), bestScoreOf()`
 - `GameKind` use `SavedGameKeeper`: `keeperOf()`
 - `GameRegistry` use `GameId`: `gameIds(), gameOf()`
-- `GameRegistry` use `WorldLook`: `tone 1 · planned`
 - `GameUseCases` use `ApplyMoveRequest`: `applyMove 1`
 - `GameUseCases` use `ContinueSavedGameRequest`: `continueSavedGame 0..1`
 - `GameUseCases` use `ElapsedTime`: `readPlayTime 1`
@@ -1246,6 +1244,10 @@ namespace Layer_4_Frameworks_and_drivers {
   }
 }
 ```
+
+Lines from these types to a type of another diagram:
+
+- `gameUseCases` use `InMemoryGameRepository`: `«create» · planned`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|

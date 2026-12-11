@@ -78,7 +78,6 @@ CompositionRoot --> BoardFigure : boards 0..*
 CompositionRoot --> ConsoleLogger : «create» · planned
 CompositionRoot --> GameEventBus : «create»
 CompositionRoot --> GameRegistry : games 0..*
-CompositionRoot --> InMemoryGameRepository : «create» · planned
 CompositionRoot --> LevelGameFactories : «create»
 CompositionRoot --> LocalAchievementCounterRepository : «create»
 CompositionRoot --> LocalProgressRepository : «create»
@@ -87,11 +86,12 @@ CompositionRoot --> SeededRandomSource : constructor()
 CompositionRoot --> SequentialMatchIds : «create»
 CompositionRoot --> SessionManager : «create»
 CompositionRoot --> SyncProgress : «create»
+CompositionRoot --> WorldLook : gameTone()
 CompositionRoot --> accountUseCases : uses · planned
 CompositionRoot --> decorate : uses · planned
 CompositionRoot --> gameUseCases : uses · planned
 CompositionRoot --> leaderboardUseCases : uses · planned
-GameRegistry --> WorldLook : tone 1 · planned
+gameUseCases --> InMemoryGameRepository : «create» · planned
 ```
 
 ## Types

@@ -343,7 +343,6 @@ layer_4."CompositionRoot" -> layer_4."BoardFigure": "boards 0..*" { class: use }
 layer_4."CompositionRoot" -> layer_3."ConsoleLogger": "«create» · planned" { class: use }
 layer_4."CompositionRoot" -> layer_3."GameEventBus": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_4."GameRegistry": "games 0..*" { class: use }
-layer_4."CompositionRoot" -> layer_3."InMemoryGameRepository": "«create» · planned" { class: use }
 layer_4."CompositionRoot" -> layer_3."LevelGameFactories": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_3."LocalAchievementCounterRepository": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_3."LocalProgressRepository": "«create»" { class: use }
@@ -352,8 +351,9 @@ layer_4."CompositionRoot" -> layer_4."SeededRandomSource": "constructor()" { cla
 layer_4."CompositionRoot" -> layer_4."SequentialMatchIds": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_3."SessionManager": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_2."SyncProgress": "«create»" { class: use }
+layer_4."CompositionRoot" -> layer_4."WorldLook": "gameTone()" { class: use }
 layer_4."CompositionRoot" -> layer_4."accountUseCases": "uses · planned" { class: use }
 layer_4."CompositionRoot" -> layer_4."decorate": "uses · planned" { class: use }
 layer_4."CompositionRoot" -> layer_4."gameUseCases": "uses · planned" { class: use }
 layer_4."CompositionRoot" -> layer_4."leaderboardUseCases": "uses · planned" { class: use }
-layer_4."GameRegistry" -> layer_4."WorldLook": "tone 1 · planned" { class: use }
+layer_4."gameUseCases" -> layer_3."InMemoryGameRepository": "«create» · planned" { class: use }

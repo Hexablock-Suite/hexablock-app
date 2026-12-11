@@ -91,13 +91,13 @@
           controls group holds MoveControls, FitControls and MergeControls, and the events group
           holds GameEventBus, GameEventListener and AchievementCounterListener. Each line joins two
           classes: GameScreen renders BoardView and keeps its GamePresenter and its MoveControls,
-          CompositionRoot creates InMemoryGameRepository, DeviceKeyValueStore implements
-          KeyValueStore, DeviceSecretStore implements SecretStore, GamePresenter keeps its
-          StateMapper and LocalProgressRepository keeps its KeyValueStore. No line touches a group
-          frame. Each group names the view that shows its members. Since #529 the local repositories
-          also name LocalGameRepository and LocalPendingScores. Since issue 530 the presenters group
-          holds SavedGameUseCases and the move mappers group also holds MoveCodec, LinesMoveCodec
-          and MergeMoveCodec, and since issue 531 FitMoveCodec and SortMoveCodec.
+          DeviceKeyValueStore implements KeyValueStore, DeviceSecretStore implements SecretStore,
+          GamePresenter keeps its StateMapper and LocalProgressRepository keeps its KeyValueStore.
+          No line touches a group frame. Each group names the view that shows its members. Since
+          #529 the local repositories also name LocalGameRepository and LocalPendingScores. Since
+          issue 530 the presenters group holds SavedGameUseCases and the move mappers group also
+          holds MoveCodec, LinesMoveCodec and MergeMoveCodec, and since issue 531 FitMoveCodec and
+          SortMoveCodec.
         </desc>
         <defs>
           <marker
@@ -661,14 +661,6 @@
           stroke-width="1"
           marker-end="url(#mapad-open)"
         />
-        <!-- CompositionRoot creates InMemoryGameRepository: use with a verb, down into layer 3 (view 4.4). It enters the repositories group between its two labels, so it crosses no label. -->
-        <path
-          d="M696 643 L724 643 L724 1024 L776 1024 L776 1068"
-          fill="none"
-          stroke="#6A5D57"
-          stroke-width="1"
-          marker-end="url(#mapad-open)"
-        />
         <!-- DeviceKeyValueStore implements KeyValueStore: realization, down into layer 3 (view 4.2) -->
         <path
           d="M968 209 L1000 209 L1000 851 L968 851"
@@ -739,18 +731,6 @@
           letter-spacing="0.06em"
         >
           presenter 1
-        </text>
-        <rect x="730" y="994" width="44" height="12" rx="2" fill="#F7C3C7" />
-        <text
-          x="752"
-          y="1003"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.06em"
-        >
-          CREATES
         </text>
         <rect x="266" y="1022" width="44" height="12" rx="2" fill="#F7C3C7" />
         <text
