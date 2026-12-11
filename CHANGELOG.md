@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#811](https://github.com/Hexablock-Suite/hexablock-app/issues/811): the use case tests take their domain data from an Object Mother or a Testing API (APP-NFR-14). `save-progress`, `list-levels` and `game-use-cases` keep no helper that builds a class of `src/domain/`, and nine more files import no file of `src/domain/`. `pnpm lint` now rejects an import of `src/domain/` in `test/application/`; `vite.config.ts` lists the 18 files that keep one, each with its reason. No file of `src/` changes, and no test is added or removed.
 - [#639](https://github.com/Hexablock-Suite/hexablock-app/issues/639): the use case tests whose rule is not about the bundled levels read invented level files of `LevelFileMother`, so a new or changed bundled level breaks only the tests about the bundled levels; each test that keeps a bundled file says why. No file of `src/` changes.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): kept the paused and resumed `ReadPlayTime` observations on the same game to verify that a paused read cannot corrupt the clock used after resuming.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): restored same-instance repeated `ReadPlayTime` reads and game-screen ticks so later observations detect regressions on the existing game and screen; documented why these are ordered exceptions.
