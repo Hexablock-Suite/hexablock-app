@@ -13,6 +13,7 @@ import type { CellRenderer } from './board/cell-renderer';
 import type { GameScene } from './ui/game-scenes';
 import type { MoveControls } from './ui/move-controls';
 import type { WorldLook } from './ui/theme';
+import type { GameKind } from './game-kind';
 
 // What a caller does with the id, the variant factory and the level variant of one registered game.
 // The registry holds variants with different type arguments, so it hides them.
@@ -62,9 +63,11 @@ export interface ScreenParts<
 }
 
 // One game of the registry: its id, its variant factory, its optional level variant,
-// its screen parts and its world colors, with the type arguments hidden.
-// `hasLevels` tells whether the game has a level variant. The map opens the level selector
-// for a game with levels, and the game route for a game with none (#173).
+// its screen parts, its world colors and its kind, with the type arguments hidden.
+// `kind` is the `GameKind` of the game (#808). Every reader of the kind asks it: the root for the
+// end of the game, the keeper of the saved game and the best score, and the map and the web export
+// for the route. The map opens the level selector for a game with levels, and the game route for a
+// game with none (#173).
 // The map draws the world of the game in `tone` on every figure (#298), so a game keeps its
 // color when the list of a figure has no entry for another game. `registered()` checks that the parts fit the factory,
 // so a screen only passes the cell views of the mapper to the renderer of the same entry.
@@ -74,13 +77,13 @@ export interface RegisteredGame {
   readonly gameId: GameId;
   readonly screen: ScreenParts<unknown, unknown, unknown, unknown, unknown, unknown, unknown>;
   readonly tone: WorldLook;
-  readonly hasLevels: boolean;
+  readonly kind: GameKind;
   withFactory<TResult>(use: FactoryUse<TResult>): TResult;
 }
 
-// The registered game `gameId` with the variant factory `factory`, the screen parts `screen`
-// and the world colors `tone` of the game on the map (#298). The colors are required,
-// so the type checker makes a fifth variant declare its own. This is the one place that pairs a `GameId` with its factory. The factory keeps
+// The registered game `gameId` with the variant factory `factory`, the screen parts `screen`,
+// the world colors `tone` of the game on the map (#298) and its kind `kind` (#808). The colors and
+// the kind are required, so the type checker makes a fifth variant declare its own. This is the one place that pairs a `GameId` with its factory. The factory keeps
 // its id private and answers `isFor()` (classes.md decision 30, issue #234), and `GameFactory`
 // cannot check the pair, because the engine never branches on a game id. So the entry asks
 // the factory here. A factory that does not build the game of `gameId` throws a RangeError.
@@ -105,6 +108,7 @@ export function registered<
   factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>,
   screen: ScreenParts<TCell, TCoord, ViewOf<TState>, TCellView, TPayloadView, TMove, TIntent>,
   tone: WorldLook,
+  kind: GameKind,
   levels?: LevelVariant<TCell, TCoord, TMove, TState>,
   offer?: ContinueOffer<SnapshotOf<TState>>,
   codec?: MoveCodec<TMove>,
@@ -116,7 +120,7 @@ export function registered<
     gameId,
     screen,
     tone,
-    hasLevels: levels !== undefined,
+    kind,
     withFactory: <TResult>(use: FactoryUse<TResult>) =>
       use.use(gameId, factory, levels, offer, codec),
   });

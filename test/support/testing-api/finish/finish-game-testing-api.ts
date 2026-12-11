@@ -12,6 +12,7 @@ import type { LevelStatus } from '../../../../src/domain/progress/level-status';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import type { Score } from '../../../../src/domain/shared/score';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
+import { EndlessGameKind, LevelGameKind } from '../../../../src/infrastructure/game-kind';
 import { InMemorySecretStore } from '../../adapters/in-memory-secret-store';
 import { valueOf } from '../../application/game-use-cases';
 import { KeyValueStoreDouble } from '../../doubles/key-value-store-double';
@@ -48,7 +49,7 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     const variant = fitLevels(new SquareGeometry(), new ManualClock());
     this.useCases = finishGameOver({
       game: { gameId, figure: TopologyId.square },
-      hasLevels: gameId.equals(GameIdMother.fit()),
+      kind: gameId.equals(GameIdMother.fit()) ? new LevelGameKind() : new EndlessGameKind(),
       levels: new BundledLevelRepository(),
       progress: new LocalProgressRepository(this.store, this.sessions),
       sessions: this.sessions,

@@ -28,8 +28,6 @@ import {
 } from '../application/game/keep-saved-game';
 import { OpenGame, type OpenedGame } from '../application/game/open-game';
 import type { SavedGameKeeper } from '../application/game/saved-game-keeper';
-import { SavedGameScore } from '../application/game/saved-game-score';
-import { SavedLevelGame } from '../application/game/saved-level-game';
 import type { LevelRepository } from '../application/ports/level-repository';
 import type { MoveResult, ViewOf } from '../application/game/move-result';
 import type { ProgressRepository } from '../application/ports/progress-repository';
@@ -61,6 +59,7 @@ import type { GameId } from '../domain/shared/game-id';
 import type { GameResult } from '../domain/progress/progress-model';
 import { TopologyId } from '../domain/shared/topology-id';
 import type { Decorate } from './decorate';
+import type { GameKind } from './game-kind';
 
 // The game use cases of one game. Each one is behind the `UseCase` input port (decision 9)
 // and inside its aspects, so a presenter never sees a concrete use case.
@@ -110,13 +109,13 @@ export interface LevelLock {
 }
 
 // The drivers of the saved game of a game (#529), with the move codec of the registered game
-// (#530) and whether the game has levels (#531). `readableOwner` gives the owner to the search
+// (#530) and the kind of the game, which gives the keeper of its saved game (#531, #808). `readableOwner` gives the owner to the search
 // and the continue of the saved game, and rejects when the read of the secure storage fails (#620).
 export interface SavedGameDrivers {
   readonly readableOwner: Pick<ProgressRepository, 'owner'>;
   readonly store: KeyValueStore;
   readonly codec: MoveCodec<unknown>;
-  readonly hasLevels: boolean;
+  readonly kind: GameKind;
   readonly syncProgress: UseCase<SyncProgressRequest, void> | undefined;
   readonly register: (savedGame: SavedGame) => void;
 }
@@ -184,8 +183,8 @@ function savedGameUseCases<TState extends BoardState<unknown, unknown> & Cloneab
 // level (#180, #523).
 // The saved game (#529 to #531): for each game and figure on a root with a local store, the
 // repository of the running game is a `LocalGameRepository` with the move codec of the registered
-// game. Over it the builder makes one `SavedGameKeeper`, which is a `SavedGameScore` for a game with
-// no levels and a `SavedLevelGame` for a game with levels, and one `FindSavedGame`, one
+// game. Over it the builder makes one `SavedGameKeeper`, which the kind of the game gives (#808): a
+// `SavedGameScore` for a game with no levels and a `SavedLevelGame` for a game with levels, and one `FindSavedGame`, one
 // `ContinueSavedGame`, one `EndSavedGame` and one `KeepSavedGame` through `decorate()`. It gives the
 // keeper to `ApplyMove`, `UndoMove`, `RedoMove` and `FinishGame`, and the use cases to `GamePresenter`.
 // `FindSavedGame` and `ContinueSavedGame` read the owner with `readableOwner()` of the repository of
@@ -227,16 +226,25 @@ export function buildGameUseCases<TState extends BoardState<unknown, unknown> & 
   const plainSave =
     lock.progress === undefined ? undefined : new SaveProgress(lock.progress, games, lock.gameId);
   const saveProgress = plainSave === undefined ? undefined : decorate(plainSave, 'SaveProgress');
-  // The one home of «only a game with no levels has a pending score» (#529): the registry entry
-  // of the game says whether it has levels.
+  // The one home of «only a game with no levels has a pending score» (#529): the kind of the
+  // registry entry of the game gives the keeper of its saved game (#808).
   let savedGame: SavedGameKeeper | undefined;
-  if (local !== undefined && lock.progress !== undefined && plainSave !== undefined) {
+  if (
+    saved !== undefined &&
+    local !== undefined &&
+    lock.progress !== undefined &&
+    plainSave !== undefined
+  ) {
     // The save of a left score takes the owner of its record (#619), and the log names it as
     // `SaveProgress` too.
     const saveLeftScore = decorate(new SaveOwnedProgress(plainSave), 'SaveProgress');
-    savedGame = saved?.hasLevels
-      ? new SavedLevelGame(local, lock.progress, local)
-      : new SavedGameScore(local, lock.progress, saveLeftScore, lock.gameId, saved?.syncProgress);
+    savedGame = saved.kind.keeperOf({
+      local,
+      progress: lock.progress,
+      saveLeftScore,
+      gameId: lock.gameId,
+      syncProgress: saved.syncProgress,
+    });
   }
   const startGame = decorate(
     new StartGame(factories, games, lock.levels, lock.progress, lock.gameId, lock.figure, random),

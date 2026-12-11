@@ -19,6 +19,10 @@ import { PlaceFitPiece } from '../../src/domain/variants/hexa-fit/fit-move';
 import { PieceId } from '../../src/domain/variants/hexa-fit/piece-id';
 import { SeededRandomSource } from '../../src/infrastructure/seeded-random-source';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
+import { EndlessGameKind, LevelGameKind, type GameKind } from '../../src/infrastructure/game-kind';
+import type { RegisteredGame } from '../../src/infrastructure/game-registry';
+import { registeredGames, type BoardFigure } from '../../src/infrastructure/registered-games';
+import type { Clock } from '../../src/domain/engine/turn/clock';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
 import { errorOf, valueOf } from '../support/application/game-use-cases';
 import { RecordingLogger } from '../support/application/recording-logger';
@@ -57,6 +61,30 @@ function firstMoveIn(
     .registry(figure)
     .gameOf(gameId)
     .withFactory({ use: (_gameId, factory) => firstMoveOf(factory, draw) });
+}
+
+// Lets every pending step of the app run.
+const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+// The kind of a game with levels and a high score at the same time (#808). It takes the route,
+// the keeper of the saved game and the end of a game with levels, and the best score of a game
+// with no levels.
+class LevelsAndHighScore implements GameKind {
+  private readonly levels: GameKind = new LevelGameKind();
+  private readonly highScore: GameKind = new EndlessGameKind();
+  readonly route = this.levels.route;
+
+  endOf(...args: Parameters<GameKind['endOf']>) {
+    return this.levels.endOf(...args);
+  }
+
+  keeperOf(...args: Parameters<GameKind['keeperOf']>) {
+    return this.levels.keeperOf(...args);
+  }
+
+  bestScoreOf(...args: Parameters<GameKind['bestScoreOf']>) {
+    return this.highScore.bestScoreOf(...args);
+  }
 }
 
 describe('CompositionRoot', () => {
@@ -543,6 +571,84 @@ describe('CompositionRoot', () => {
       }
 
       expect(outcomes).toEqual([1, 2, 3].map(() => [Outcome.playing, Outcome.victory]));
+    });
+  });
+  // Issue #808: a game kind that none of the four games has, with levels and a high score at the
+  // same time. The registry entry of the game gives its kind, and the root asks the kind for the
+  // route, the best score of the score sign, the keeper of the saved game and the end of the game.
+  // So the mix is one class of the kind and one entry, and no reader of the root changes.
+  describe('game kinds', () => {
+    // The hexagon registry of the app, with Hexa Fit of the kind `LevelsAndHighScore`.
+    const withMixedFit = (figure: BoardFigure<unknown>, clock: Clock): RegisteredGame[] =>
+      registeredGames(figure, clock).map((game) =>
+        game.gameId.equals(GameId.of('hexa-fit'))
+          ? { ...game, kind: new LevelsAndHighScore() }
+          : game,
+      );
+
+    it('should_open_the_level_selector_show_a_best_score_and_save_the_won_level_when_a_game_has_levels_and_a_high_score', async () => {
+      const FIT = GameId.of('hexa-fit');
+      const FIT_01 = LevelId.of('fit-01');
+      const hex = new HexGeometry();
+      const witness = [
+        new PlaceFitPiece(PieceId.of('a'), Turns.of(0), hex.createCoord([0, 0])),
+        new PlaceFitPiece(PieceId.of('b'), Turns.of(1), hex.createCoord([2, 0])),
+        new PlaceFitPiece(PieceId.of('c'), Turns.of(0), hex.createCoord([1, 1])),
+      ];
+      const root = new CompositionRoot(
+        {
+          clock: new ManualClock(),
+          logger: new RecordingLogger(),
+          store: new InMemoryKeyValueStore(),
+        },
+        withMixedFit,
+      );
+      const session = root.gameSession(FIT);
+      const { applyMove, findSavedGame } = root.gameUseCases(FIT);
+      const find = async () => valueOf(await findSavedGame!.execute({ levelId: FIT_01 })).saved;
+
+      await session.presenter.onOpen(FIT_01);
+      await settle();
+      const best = session.presenter.viewModel().best?.value;
+      valueOf(await applyMove.execute({ move: witness[0] }));
+      const keptInPlay = await find();
+      valueOf(await applyMove.execute({ move: witness[1] }));
+      const last = valueOf(await applyMove.execute({ move: witness[2] }));
+      await session.result.onFinish(last);
+      const listed = valueOf(
+        await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex }),
+      );
+
+      expect(root.gameRoute(TopologyId.hex, FIT)).toBe('/levels/[gameId]');
+      expect(best).toBe(0);
+      expect(keptInPlay).toBe(true);
+      expect(last.outcome).toBe(Outcome.victory);
+      expect(session.result.viewModel()?.stars).toBe(3);
+      expect(await find()).toBe(false);
+      const won = listed.levels.find((level) => level.levelId.equals(FIT_01));
+      expect(won?.status).toBe(LevelStatus.completed);
+      expect(won?.stars === undefined ? undefined : delivered(won.stars)).toBe(3);
+    });
+
+    // The four games of the app keep their routes: the level selector of Fit and Sort, and the
+    // game screen of Lines and Merge, on each board figure (#173, #808).
+    it('should_open_the_level_selector_of_fit_and_sort_and_the_game_screen_of_lines_and_merge_when_the_map_asks_the_route_of_each_game', () => {
+      const root = testRoot();
+
+      const routes = root
+        .figures()
+        .map((figure) =>
+          root.gameIds(figure).map((id) => [delivered(id), root.gameRoute(figure, id)]),
+        );
+
+      expect(routes).toEqual(
+        root.figures().map(() => [
+          ['hexa-lines', '/game/[gameId]'],
+          ['hexa-fit', '/levels/[gameId]'],
+          ['hexa-sort', '/levels/[gameId]'],
+          ['hexa-merge', '/game/[gameId]'],
+        ]),
+      );
     });
   });
 });
