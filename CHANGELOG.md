@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#577](https://github.com/Hexablock-Suite/hexablock-app/issues/577): listed the achievement rules ACH-06 to ACH-09 in section 12 of `docs/REQUIREMENTS.md`, with ACH-06 in place of the summary row «Which event of a move counts for which achievement», and added the ACH-07 case through `ApplyMove`, `UndoMove` and `ListAchievements` of the composition root: an undone merge keeps its achievement reached.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): kept the paused and resumed `ReadPlayTime` observations on the same game to verify that a paused read cannot corrupt the clock used after resuming.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): restored same-instance repeated `ReadPlayTime` reads and game-screen ticks so later observations detect regressions on the existing game and screen; documented why these are ordered exceptions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): separated independent pause/resume failures and clock samples in the remaining approved time-test cut, retained explicitly order-dependent timing journeys, and documented the audited files and pending inventory.
