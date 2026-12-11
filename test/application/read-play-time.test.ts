@@ -25,27 +25,20 @@ describe('ReadPlayTime', () => {
     api.thenThePlayTimesAre(1_000, 3_000);
   });
 
-  // TIM-04: the time that a game is paused does not count in the time of a level.
-  it('should_keep_the_time_still_when_the_level_is_paused', async () => {
-    const api = fitInPlay()
-      .givenTimeHasPassed(1_000)
-      .givenTheGameIsPaused()
-      .givenTimeHasPassed(60_000);
+  // TIM-04: pause time does not count, and the same running clock continues after resume.
+  it('should_exclude_paused_time_and_continue_the_same_clock_when_the_level_resumes', async () => {
+    const api = fitInPlay().givenTimeHasPassed(1_000);
     await api.whenThePlayTimeIsRead();
-
     api.thenThePlayTimesAre(1_000);
-  });
 
-  it('should_continue_from_the_same_play_time_when_the_level_is_resumed', async () => {
-    const api = fitInPlay()
-      .givenTimeHasPassed(1_000)
-      .givenTheGameIsPaused()
-      .givenTimeHasPassed(60_000)
-      .givenTheGameIsResumed()
-      .givenTimeHasPassed(2_000);
+    api.givenTheGameIsPaused().givenTimeHasPassed(60_000);
+    await api.whenThePlayTimeIsRead();
+    api.thenThePlayTimesAre(1_000, 1_000);
+
+    api.givenTheGameIsResumed().givenTimeHasPassed(2_000);
     await api.whenThePlayTimeIsRead();
 
-    api.thenThePlayTimesAre(3_000);
+    api.thenThePlayTimesAre(1_000, 1_000, 3_000);
   });
 
   it('should_keep_the_time_still_when_the_level_has_ended', async () => {
