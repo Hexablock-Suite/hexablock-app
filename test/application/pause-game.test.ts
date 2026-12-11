@@ -32,7 +32,13 @@ describe('PauseGame and ResumeGame', () => {
       .thenTheGameIsAsRemembered();
   });
 
-  it('should_go_on_from_the_same_board_and_score_when_the_player_pauses_and_continues', async () => {
+  it('should_pause_the_running_game_when_the_player_pauses', async () => {
+    const api = await fitAfterOneMove().givenTheGameIsRemembered().whenTheGameIsPaused();
+
+    api.thenEveryPauseAndResumeSucceeds();
+  });
+
+  it('should_accept_a_move_when_a_paused_game_is_resumed', async () => {
     const api = await fitAfterOneMove().givenTheGameIsRemembered().whenTheGameIsPaused();
     await api.whenTheGameIsResumed();
     api.thenEveryPauseAndResumeSucceeds().thenTheGameIsAsRemembered();
@@ -42,26 +48,32 @@ describe('PauseGame and ResumeGame', () => {
     api.thenItSucceeds();
   });
 
-  it('should_return_a_no_running_game_failure_when_no_game_is_running', async () => {
+  it('should_return_a_no_running_game_failure_when_the_player_pauses_without_a_running_game', async () => {
     const api = await new PauseGameTestingApi().givenAThreeDominoFitGame().whenTheGameIsPaused();
-    await api.whenTheGameIsResumed();
 
-    api.thenThePauseAnswersFailWith(
-      ['no-running-game', 'No game is running.'],
-      ['no-running-game', 'No game is running.'],
-    );
+    api.thenThePauseAnswersFailWith(['no-running-game', 'No game is running.']);
   });
 
-  it('should_return_a_pause_failed_and_a_resume_failed_failure_when_the_repository_throws', async () => {
+  it('should_return_a_no_running_game_failure_when_the_player_resumes_without_a_running_game', async () => {
+    const api = await new PauseGameTestingApi().givenAThreeDominoFitGame().whenTheGameIsResumed();
+
+    api.thenThePauseAnswersFailWith(['no-running-game', 'No game is running.']);
+  });
+
+  it('should_return_a_pause_failed_failure_when_the_repository_throws_during_pause', async () => {
     const api = await new PauseGameTestingApi()
       .givenAGameRepositoryThatCannotRead()
       .whenTheGameIsPaused();
-    await api.whenTheGameIsResumed();
 
-    api.thenThePauseAnswersFailWith(
-      ['pause-failed', 'The repository cannot read.'],
-      ['resume-failed', 'The repository cannot read.'],
-    );
+    api.thenThePauseAnswersFailWith(['pause-failed', 'The repository cannot read.']);
+  });
+
+  it('should_return_a_resume_failed_failure_when_the_repository_throws_during_resume', async () => {
+    const api = await new PauseGameTestingApi()
+      .givenAGameRepositoryThatCannotRead()
+      .whenTheGameIsResumed();
+
+    api.thenThePauseAnswersFailWith(['resume-failed', 'The repository cannot read.']);
   });
 });
 

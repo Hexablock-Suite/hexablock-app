@@ -43,33 +43,21 @@ export class ReadPlayTimeTestingApi extends TestingApi<PlayTime> {
     return this.arrange(async () => void (await this.played(move)));
   }
 
+  givenTimeHasPassed(ms: number): this {
+    return this.arrange(() => this.clock.advance(ms));
+  }
+
+  givenTheGameIsPaused(): this {
+    return this.arrange(async () => void valueOf(await this.handle().pause()));
+  }
+
+  givenTheGameIsResumed(): this {
+    return this.arrange(async () => void valueOf(await this.handle().resume()));
+  }
+
   givenAGameRepositoryThatCannotRead(): this {
     const readPlayTime = readPlayTimeOver(new UnreadableGameRepositoryDouble());
     this.read = () => readPlayTime.execute({});
-    return this;
-  }
-
-  async whenTheMoveIsPlayed(move: unknown): Promise<this> {
-    await this.arranged();
-    await this.played(move);
-    return this;
-  }
-
-  async whenTimePasses(ms: number): Promise<this> {
-    await this.arranged();
-    this.clock.advance(ms);
-    return this;
-  }
-
-  async whenTheGameIsPaused(): Promise<this> {
-    await this.arranged();
-    valueOf(await this.handle().pause());
-    return this;
-  }
-
-  async whenTheGameIsResumed(): Promise<this> {
-    await this.arranged();
-    valueOf(await this.handle().resume());
     return this;
   }
 

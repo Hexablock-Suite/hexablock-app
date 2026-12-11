@@ -15,40 +15,39 @@ const fitInPlay = () =>
     .givenAPlayedMove(GameMoveMother.placeA());
 
 describe('ReadPlayTime', () => {
-  it('should_give_a_time_that_goes_up_with_the_clock_when_a_level_is_in_play', async () => {
-    const api = fitInPlay();
-    await api.whenTimePasses(1_000);
+  it('should_give_a_later_elapsed_time_when_the_same_level_is_read_again', async () => {
+    const api = fitInPlay().givenTimeHasPassed(1_000);
     await api.whenThePlayTimeIsRead();
-    await api.whenTimePasses(2_000);
-
+    api.thenThePlayTimesAre(1_000);
+    api.givenTimeHasPassed(2_000);
     await api.whenThePlayTimeIsRead();
 
     api.thenThePlayTimesAre(1_000, 3_000);
   });
 
-  // TIM-04: the time that a game is paused does not count in the time of a level.
-  it('should_keep_the_time_still_when_the_level_is_paused', async () => {
-    const api = fitInPlay();
-    await api.whenTimePasses(1_000);
-    await api.whenTheGameIsPaused();
-    await api.whenTimePasses(60_000);
+  // TIM-04: pause time does not count, and the same running clock continues after resume.
+  it('should_exclude_paused_time_and_continue_the_same_clock_when_the_level_resumes', async () => {
+    const api = fitInPlay().givenTimeHasPassed(1_000);
     await api.whenThePlayTimeIsRead();
-    await api.whenTheGameIsResumed();
-    await api.whenTimePasses(2_000);
+    api.thenThePlayTimesAre(1_000);
 
+    api.givenTheGameIsPaused().givenTimeHasPassed(60_000);
+    await api.whenThePlayTimeIsRead();
+    api.thenThePlayTimesAre(1_000, 1_000);
+
+    api.givenTheGameIsResumed().givenTimeHasPassed(2_000);
     await api.whenThePlayTimeIsRead();
 
-    api.thenThePlayTimesAre(1_000, 3_000);
+    api.thenThePlayTimesAre(1_000, 1_000, 3_000);
   });
 
   it('should_keep_the_time_still_when_the_level_has_ended', async () => {
-    const api = fitInPlay();
-    await api.whenTimePasses(2_000);
-    await api.whenTheMoveIsPlayed(GameMoveMother.placeB());
-    await api.whenTimePasses(3_000);
-    await api.whenTheMoveIsPlayed(GameMoveMother.placeC());
-    await api.whenTimePasses(60_000);
-
+    const api = fitInPlay()
+      .givenTimeHasPassed(2_000)
+      .givenAPlayedMove(GameMoveMother.placeB())
+      .givenTimeHasPassed(3_000)
+      .givenAPlayedMove(GameMoveMother.placeC())
+      .givenTimeHasPassed(60_000);
     await api.whenThePlayTimeIsRead();
 
     api.thenTheGameHasEnded().thenThePlayTimesAre(5_000);

@@ -70,8 +70,18 @@ describe('The time of a Fit level', () => {
     api.thenTheSecondCallFailsWith('move-rejected').thenTheAnswerTook(0).thenTheGameTimeIs(0);
   });
 
-  it('should_give_no_elapsed_ms_field_when_the_variant_has_no_timer', async () => {
-    const api = await new LevelTimeTestingApi().whenTheGamesWithNoTimerPlayTheirFirstTurn();
+  it('should_give_no_elapsed_ms_field_when_lines_has_no_timer', async () => {
+    const api = await new LevelTimeTestingApi().givenAStartedLinesGame();
+
+    await api.whenTheFirstValidMoveIsPlayed();
+
+    api.thenNoAnswerHasTheField('elapsedMs');
+  });
+
+  it('should_give_no_elapsed_ms_field_when_merge_has_no_timer', async () => {
+    const api = await new LevelTimeTestingApi().givenAStartedMergeGame();
+
+    await api.whenTheFirstValidMoveIsPlayed();
 
     api.thenNoAnswerHasTheField('elapsedMs');
   });

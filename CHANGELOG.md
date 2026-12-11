@@ -6,6 +6,9 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): kept the paused and resumed `ReadPlayTime` observations on the same game to verify that a paused read cannot corrupt the clock used after resuming.
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): restored same-instance repeated `ReadPlayTime` reads and game-screen ticks so later observations detect regressions on the existing game and screen; documented why these are ordered exceptions.
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): separated independent pause/resume failures and clock samples in the remaining approved time-test cut, retained explicitly order-dependent timing journeys, and documented the audited files and pending inventory.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): split independent Fit rejection and level-listing assertions into one-action cases, and moved saved-game setup into Testing API Given scenarios while retaining continuation journeys that require multiple steps.
 - [#638](https://github.com/Hexablock-Suite/hexablock-app/issues/638): removed incidental event and undo-history ordering assertions, replaced saved-game value captures with Testing API notes and outcome assertions, asserted authenticated session results, and asserted the presence of an achievement counter-save failure through the composition root's public game use cases.
 - [#568](https://github.com/Hexablock-Suite/hexablock-app/issues/568): documented the Hexa Lines tray, seeded-piece and placement rules, with eight controlled StartGame and ApplyMove cases.
