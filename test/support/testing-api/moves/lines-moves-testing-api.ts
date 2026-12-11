@@ -20,13 +20,16 @@ import { LinesMoveMother } from '../../mothers/move-lines-mother';
 import { delivered } from '../../engine/value-receiver';
 import { linesClearedDataOf } from '../../variants/hexa-lines/lines-cleared';
 import { piecePlacedDataOf } from '../../variants/hexa-lines/piece-placed';
+import { linesViewData } from '../../variants/view-data';
 import { linesFactory, linesGame, linesState, red } from '../../variants/hexa-lines/lines-game';
+import type { LinesView } from '../../../../src/domain/variants/hexa-lines/lines-state';
 import { type AppliesMoves, MovesTestingApi } from './moves-testing-api';
 
 // The cells and the tray of a chosen board.
 export interface LinesBoard<TCoord> {
   readonly filled: readonly TCoord[];
   readonly tray: Piece<Color, TCoord>[];
+  readonly source?: readonly Piece<Color, TCoord>[];
 }
 
 // The moves of a Hexa Lines game that starts from a chosen board, with the rules and the scoring
@@ -37,6 +40,10 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
   PlacePiece<TCoord>
 > {
   private moves: AppliesMoves<Color, TCoord, PlacePiece<TCoord>> | undefined;
+  private previewPlacement:
+    | ((move: PlacePiece<TCoord>) => Promise<number | undefined | null>)
+    | undefined;
+  private previewAccepted: number | undefined | null = null;
 
   protected abstract topology(): GridTopology<TCoord>;
 
@@ -50,10 +57,14 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
 
   givenABoard(size: number, board: LinesBoard<TCoord>): this {
     const factory = this.factoryFor(size);
-    const { games, applyMove } = gameUseCases(factory, this.eventPublisher());
+    const { games, applyMove, previewMove } = gameUseCases(factory, this.eventPublisher());
     const initial = linesState(this.topology(), size, board);
     games.replace(linesGame(initial, factory.createScoring()).engine);
     this.moves = applyMove;
+    this.previewPlacement = async (move) => {
+      const result = await previewMove.execute({ moves: [move] });
+      return result.ok ? result.value.accepted : null;
+    };
     return this;
   }
 
@@ -64,6 +75,37 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
 
   whenAPieceIsPlaced(at: TCoord, position = 0): Promise<this> {
     return this.whenAMoveIsPlayed(new PlacePiece(TrayPosition.of(position), at));
+  }
+
+  async whenAPiecePlacementIsPreviewed(at: TCoord, position = 0): Promise<this> {
+    if (this.previewPlacement === undefined) {
+      throw new RangeError('No given method opened a game.');
+    }
+    this.previewAccepted = await this.previewPlacement(
+      new PlacePiece(TrayPosition.of(position), at),
+    );
+    return this;
+  }
+
+  thenThePreviewRejectsThePlacement(): this {
+    expect(this.previewAccepted).toBeUndefined();
+    return this;
+  }
+
+  thenTheTraySizesAre(...sizes: number[]): this {
+    expect(
+      this.values().map((value) => linesViewData(value.payload as LinesView<TCoord>).tray.length),
+    ).toEqual(sizes);
+    return this;
+  }
+
+  thenTheOccupiedCellsAre(...cells: TCoord[]): this {
+    const actual = this.value()
+      .cells.map(([cell]) => delivered(this.topology().key(cell)))
+      .sort();
+    const expected = cells.map((cell) => delivered(this.topology().key(cell))).sort();
+    expect(actual).toEqual(expected);
+    return this;
   }
 
   // The event at `index` is a `PiecePlaced` event on the spaces `spaces`, in any order (#293).

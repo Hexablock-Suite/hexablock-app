@@ -40,8 +40,9 @@ function squareGame(
   size: number,
   filled: readonly SquareCoord[],
   tray: ReturnType<typeof piece<SquareCoord>>[],
+  source: ReturnType<typeof piece<SquareCoord>>[] = [],
 ) {
-  return new SquareLinesMovesTestingApi().givenABoard(size, { filled, tray });
+  return new SquareLinesMovesTestingApi().givenABoard(size, { filled, tray, source });
 }
 
 describe('LIN-09 a full line on any axis clears', () => {
@@ -220,6 +221,69 @@ describe('LIN-15 the game ends when no tray piece fits after the clear and the r
       .thenTheOutcomeIs(Outcome.playing)
       .thenTheEventCountIs(2)
       .thenAnEventClearsLines(1, LineCount.of(1));
+  });
+});
+
+describe('Hexa Lines rejects overlapping and out-of-board placements', () => {
+  it('should_reject_a_piece_over_an_occupied_cell_when_the_piece_overlaps_the_board', async () => {
+    const api = await squareGame(3, [square(0, 0)], [one(), one()]).whenAPieceIsPlaced(
+      square(0, 0),
+    );
+
+    api.thenItFailsWith('move-rejected');
+  });
+
+  it('should_reject_a_piece_outside_the_figure_when_its_origin_is_out_of_bounds', async () => {
+    const api = squareGame(3, [], [one(), one()]);
+
+    await api.whenAPiecePlacementIsPreviewed(square(3, 0));
+    await api.whenAPieceIsPlaced(square(3, 0));
+
+    api.thenThePreviewRejectsThePlacement().thenItFailsWith('move-rejected');
+  });
+});
+
+describe('Hexa Lines refills the tray only after its last piece is placed', () => {
+  it('should_keep_remaining_pieces_without_refilling_when_the_first_and_second_pieces_are_placed', async () => {
+    const api = await squareGame(
+      3,
+      [],
+      [one(), one(), one()],
+      [one(), one(), one()],
+    ).whenAPieceIsPlaced(square(0, 0));
+
+    await api.whenAPieceIsPlaced(square(1, 0));
+
+    api.thenTheTraySizesAre(2, 1);
+  });
+
+  it('should_draw_three_new_pieces_when_the_last_piece_of_the_tray_is_placed', async () => {
+    const api = await squareGame(
+      3,
+      [],
+      [one(), one(), one()],
+      [one(), one(), one()],
+    ).whenAPieceIsPlaced(square(0, 0));
+
+    await api.whenAPieceIsPlaced(square(1, 0));
+    await api.whenAPieceIsPlaced(square(2, 0));
+
+    api.thenTheTraySizesAre(2, 1, 3);
+  });
+});
+
+describe('Hexa Lines does not apply gravity after clearing a line', () => {
+  it('should_leave_other_cells_in_place_when_a_full_line_is_cleared', async () => {
+    const api = await squareGame(
+      3,
+      [square(1, 0), square(2, 0), square(0, 1)],
+      [one(), one()],
+    ).whenAPieceIsPlaced(square(0, 0));
+
+    api
+      .thenTheCellCountIs(1)
+      .thenTheOccupiedCellsAre(square(0, 1))
+      .thenTheOutcomeIs(Outcome.playing);
   });
 });
 

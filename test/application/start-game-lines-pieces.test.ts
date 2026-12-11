@@ -24,11 +24,33 @@ describe('StartGame of Hexa Lines', () => {
 // two picks changes the tray. The tray comes from the seed 0 and the seeded generator of the
 // engine, which gives the same numbers for one seed (APP-NFR-07).
 describe('StartGame of Hexa Lines with a fixed seed', () => {
+  it('should_start_with_three_pieces_when_a_new_lines_game_is_started', async () => {
+    const api = await new LinesPiecesTestingApi()
+      .givenALinesGameOfTwoShapesAndTwoColorsWithTheSeedZero()
+      .whenTheGameStarts();
+
+    api.thenTheTrayHasThreePieces();
+  });
+
   it('should_pick_the_shape_with_the_first_number_and_the_color_with_the_second_when_a_tray_piece_is_drawn', async () => {
     const api = await new LinesPiecesTestingApi()
       .givenALinesGameOfTwoShapesAndTwoColorsWithTheSeedZero()
       .whenTheGameStarts();
 
     api.thenTheTrayPiecesAre([1, 'red'], [1, 'red'], [1, 'blue']);
+  });
+
+  it('should_draw_the_same_ordered_shapes_and_colors_when_the_match_draw_is_the_same', async () => {
+    const api = await new LinesPiecesTestingApi()
+      .givenALinesGameOfTwoShapesAndTwoColorsWithTheSeedZero()
+      .whenTwoGamesStartWithTheSameDraw();
+
+    api.thenTheTwoTraysAreEqual();
+  });
+
+  it('should_draw_different_ordered_shapes_or_colors_when_the_match_draw_is_different', async () => {
+    const api = await new LinesPiecesTestingApi().whenGamesStartWithDifferentDraws();
+
+    api.thenTheTwoTraysAreDifferent();
   });
 });

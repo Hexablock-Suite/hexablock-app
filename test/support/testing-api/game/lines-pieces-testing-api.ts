@@ -87,10 +87,20 @@ async function checkFigure<TCoord>(geometry: GeometryFactory<TCoord>) {
 export class LinesPiecesTestingApi extends TestingApi<MoveResult<unknown, unknown, unknown>> {
   private figures: Awaited<ReturnType<typeof checkFigure>>[] = [];
   private start: (() => Promise<Result<MoveResult<unknown, unknown, unknown>>>) | undefined;
+  private trays: [number, string][][] = [];
 
   // A hexagon Lines game with a shape of one cell, a shape of two cells, two colors and the
   // seed 0 for its match.
   givenALinesGameOfTwoShapesAndTwoColorsWithTheSeedZero(): this {
+    return this.givenALinesGameOfTwoShapesAndTwoColorsWithSeed(0);
+  }
+
+  private givenALinesGameOfTwoShapesAndTwoColorsWithSeed(seed: number): this {
+    this.start = this.startForSeed(seed);
+    return this;
+  }
+
+  private startForSeed(seed: number): () => Promise<Result<MoveResult<unknown, unknown, unknown>>> {
     const [red, blue] = GameBoardMother.linesColors();
     const factory = new LinesFactory(
       GameBoardMother.hexFigure(),
@@ -100,8 +110,26 @@ export class LinesPiecesTestingApi extends TestingApi<MoveResult<unknown, unknow
         [red, blue],
       ),
     );
-    const { startGame } = gameUseCases(factory, undefined, undefined, new StepRandom([0]));
-    this.start = () => startGame.execute({});
+    const { startGame } = gameUseCases(
+      factory,
+      undefined,
+      undefined,
+      new StepRandom([seed / 2 ** 32]),
+    );
+    return () => startGame.execute({});
+  }
+
+  async whenTwoGamesStartWithTheSameDraw(): Promise<this> {
+    const first = valueOf(await this.startForSeed(0)());
+    const second = valueOf(await this.startForSeed(0)());
+    this.trays = [this.trayOf(first), this.trayOf(second)];
+    return this;
+  }
+
+  async whenGamesStartWithDifferentDraws(): Promise<this> {
+    const first = valueOf(await this.startForSeed(0)());
+    const second = valueOf(await this.startForSeed(1)());
+    this.trays = [this.trayOf(first), this.trayOf(second)];
     return this;
   }
 
@@ -132,5 +160,25 @@ export class LinesPiecesTestingApi extends TestingApi<MoveResult<unknown, unknow
       tray.map((piece) => [piece.coveredCoordinates().length, delivered(piece.occupant())]),
     ).toEqual(expected);
     return this;
+  }
+
+  thenTheTrayHasThreePieces(): this {
+    expect(this.trayOf(this.value())).toHaveLength(3);
+    return this;
+  }
+
+  thenTheTwoTraysAreEqual(): this {
+    expect(this.trays[0]).toEqual(this.trays[1]);
+    return this;
+  }
+
+  thenTheTwoTraysAreDifferent(): this {
+    expect(this.trays[0]).not.toEqual(this.trays[1]);
+    return this;
+  }
+
+  private trayOf(answer: MoveResult<unknown, unknown, unknown>): [number, string][] {
+    const { tray } = linesViewData(answer.payload as LinesView<unknown>);
+    return tray.map((piece) => [piece.coveredCoordinates().length, delivered(piece.occupant())]);
   }
 }
