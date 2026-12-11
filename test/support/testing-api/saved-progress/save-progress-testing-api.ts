@@ -117,11 +117,35 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
   // Saves one result of each game, and notes the two saved texts.
   givenTheSavedResults(fit: GameResult, lines: GameResult): this {
     return this.arrange(async () => {
-      await this.saveFit.execute(fit);
-      await this.saveLines.execute(lines);
+      expect((await this.saveFit.execute(fit)).ok).toBe(true);
+      expect((await this.saveLines.execute(lines)).ok).toBe(true);
       for (const gameId of [GameIdMother.fit(), GameIdMother.lines()]) {
         this.noted.set(gameId, this.store.saved(progressKeyOf(gameId)));
       }
+    });
+  }
+
+  givenAFitResultIsSaved(result: GameResult): this {
+    return this.arrange(async () => {
+      expect((await this.saveFit.execute(result)).ok).toBe(true);
+    });
+  }
+
+  givenALinesResultIsSaved(result: GameResult): this {
+    return this.arrange(async () => {
+      expect((await this.saveLines.execute(result)).ok).toBe(true);
+    });
+  }
+
+  givenAMergeResultIsSaved(result: GameResult): this {
+    return this.arrange(async () => {
+      expect((await this.saveMerge.execute(result)).ok).toBe(true);
+    });
+  }
+
+  givenASortResultIsSaved(result: GameResult): this {
+    return this.arrange(async () => {
+      expect((await this.saveSort.execute(result)).ok).toBe(true);
     });
   }
 
@@ -142,7 +166,7 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
   }
 
   // A new repository over the same store reads the progress, as after a restart.
-  async whenTheProgressIsReadAfterARestart(): Promise<this> {
+  async thenTheProgressIsReadAfterARestart(): Promise<this> {
     await this.arranged();
     const restarted = new LocalProgressRepository(this.store);
     this.fit = await restarted.load(ProgressOwner.anonymous, GameIdMother.fit());

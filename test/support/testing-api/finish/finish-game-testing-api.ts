@@ -42,6 +42,7 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
   private syncAnswer: Result<void> | undefined;
   private saved: ProgressSummary | undefined | 'not read' = 'not read';
   private level: LevelSummary | undefined;
+  private listedLevels: readonly LevelSummary[] = [];
 
   constructor(private readonly gameId: GameId) {
     super();
@@ -72,32 +73,32 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
+  givenTheGameHasEnded(request: FinishGameRequest): this {
+    return this.arrange(async () => {
+      const result = await this.useCases.finishGame.execute(request);
+      expect(result.ok).toBe(true);
+    });
+  }
+
   // Each end of a game must give a success.
   async whenTheGameEnds(request: FinishGameRequest): Promise<this> {
     await this.act(() => this.useCases.finishGame.execute(request));
     this.value();
+    this.saved = valueOf(await this.useCases.loadProgress.execute({ gameId: this.gameId }));
+    if (request.levelId !== undefined) {
+      const list = valueOf(
+        await this.useCases.listLevels.execute({ gameId: this.gameId, figure: TopologyId.square }),
+      );
+      this.listedLevels = list.levels;
+      const levelId = delivered(request.levelId);
+      this.level = list.levels.find((summary) => delivered(summary.levelId) === levelId);
+    }
     return this;
   }
 
   async whenThePendingSyncRuns(): Promise<this> {
     await this.arranged();
     this.syncAnswer = await this.value().sync!();
-    return this;
-  }
-
-  async whenTheSavedProgressIsRead(): Promise<this> {
-    await this.arranged();
-    this.saved = valueOf(await this.useCases.loadProgress.execute({ gameId: this.gameId }));
-    return this;
-  }
-
-  // Reads the level `levelId` of the list of the levels of the square.
-  async whenTheLevelIsListed(levelId: string): Promise<this> {
-    await this.arranged();
-    const list = valueOf(
-      await this.useCases.listLevels.execute({ gameId: this.gameId, figure: TopologyId.square }),
-    );
-    this.level = list.levels.find((summary) => delivered(summary.levelId) === levelId);
     return this;
   }
 
@@ -179,6 +180,12 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
+  thenTheAnsweredStarsAre(stars: number): this {
+    const answered = this.value().stars;
+    expect(answered === undefined ? undefined : delivered(answered)).toBe(stars);
+    return this;
+  }
+
   thenNoStarsAreAnswered(): this {
     expect(this.value().stars).toBeUndefined();
     return this;
@@ -207,8 +214,9 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
-  thenTheListedLevelIs(status: LevelStatus): this {
-    expect(this.level?.status.equals(status)).toBe(true);
+  thenTheListedLevelIs(levelId: string, status: LevelStatus): this {
+    const level = this.listedLevels.find((summary) => delivered(summary.levelId) === levelId);
+    expect(level?.status.equals(status)).toBe(true);
     return this;
   }
 }
