@@ -356,26 +356,28 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   whenTheLeftGameIsEnded(): Promise<this> {
-    return this.act(() => this.endSavedGame().execute({}));
+    return this.act(() => this.savedGame().endSavedGame.execute({}));
   }
 
   // A new game starts through `StartNewGame`, which ends the saved game that it replaces.
   // A new game of a level that the game does not hold: `StartGame` answers `level-not-found`.
   whenANewGameOfAMissingLevelStarts(): Promise<this> {
     return this.act(() =>
-      this.startNewGame().execute({ levelId: LevelMother.id('missing') }),
+      this.savedGame().startNewGame.execute({ levelId: LevelMother.id('missing') }),
     ) as Promise<this>;
   }
 
   whenANewGameStarts(): Promise<this> {
-    return this.act(async () => this.keep((await this.startNewGame().execute({})) as Answer));
+    return this.act(async () =>
+      this.keep((await this.savedGame().startNewGame.execute({})) as Answer),
+    );
   }
 
   // The new game moves while the disk holds the progress write of the left game.
   async whenAMoveIsPlayedWhileTheLeftScoreIsSavedSlowly(): Promise<this> {
     await this.arranged();
     const held = this.store.holdNextWriteOf('progress:');
-    const ended = this.endSavedGame().execute({});
+    const ended = this.savedGame().endSavedGame.execute({});
     await held.reached;
     const move = this.accept();
     await this.release(held);
@@ -821,16 +823,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.screen;
   }
 
-  protected startNewGame(): NonNullable<Game['startNewGame']> {
-    const { startNewGame } = this.game();
-    if (startNewGame === undefined) throw new RangeError('The game has no saved game.');
-    return startNewGame;
-  }
-
-  protected endSavedGame(): NonNullable<Game['endSavedGame']> {
-    const { endSavedGame } = this.game();
-    if (endSavedGame === undefined) throw new RangeError('The game has no saved game.');
-    return endSavedGame;
+  // The saved game of the game (#809). A game with no saved game throws a RangeError.
+  protected savedGame(): NonNullable<Game['savedGame']> {
+    const { savedGame } = this.game();
+    if (savedGame === undefined) throw new RangeError('The game has no saved game.');
+    return savedGame;
   }
 
   protected keep(answer: Answer): Answer {

@@ -126,17 +126,20 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
   whenTheLevelStartsOverTheSavedGame(levelId: string): Promise<this> {
     return this.act(async () =>
       this.keep(
-        (await this.startNewGame().execute({ levelId: LevelMother.id(levelId) })) as Answer,
+        (await this.savedGame().startNewGame.execute({
+          levelId: LevelMother.id(levelId),
+        })) as Answer,
       ),
     );
   }
 
   whenTheSavedGameOfTheLevelIsLookedFor(levelId: string): Promise<this> {
-    return this.act(async () => {
-      const find = this.game().findSavedGame;
-      if (find === undefined) throw new RangeError('The game has no saved game.');
-      return (await find.execute({ levelId: LevelMother.id(levelId) })) as Answer;
-    });
+    return this.act(
+      async () =>
+        (await this.savedGame().findSavedGame.execute({
+          levelId: LevelMother.id(levelId),
+        })) as Answer,
+    );
   }
 
   // Reads the time of play of the running game through `ReadPlayTime` (#685).
@@ -145,11 +148,7 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
   }
 
   whenTheGameIsKept(): Promise<this> {
-    return this.act(async () => {
-      const keep = this.game().keepSavedGame;
-      if (keep === undefined) throw new RangeError('The game has no saved game.');
-      return (await keep.execute({})) as Answer;
-    });
+    return this.act(async () => (await this.savedGame().keepSavedGame.execute({})) as Answer);
   }
 
   async whenTimePasses(ms: number): Promise<this> {

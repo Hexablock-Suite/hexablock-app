@@ -193,6 +193,34 @@ const ERROR_TEXTS: Readonly<Record<FailureCode, TextKey>> = {
   'unexpected-failure': 'play.error',
 };
 
+// The collaborators of `GamePresenter`, each one with its name (#809), as `RootDrivers` names the
+// drivers of the root. A caller that builds the presenter sees which collaborator is which, and a
+// new collaborator adds one member and moves none. Every member is required (#707).
+export interface GamePresenterCollaborators<
+  TCell,
+  TCoord,
+  TMove,
+  TView,
+  TCellView,
+  TPayloadView,
+  TIntent,
+> {
+  readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
+  readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>;
+  readonly undoMove: UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, TView>>;
+  readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>;
+  readonly mapper: StateMapper<TCell, TView, TCellView, TPayloadView, TCoord>;
+  readonly moves: MoveMapper<TIntent, TMove>;
+  readonly texts: Texts;
+  readonly ended: GameEndListener;
+  readonly savedGame: SavedGameUseCases<TCell, TCoord, TView>;
+  readonly pauseUseCases: PauseUseCases;
+  readonly bestScore: BestScoreSource;
+  readonly playTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>;
+  readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview>;
+  readonly account: UseCase<void, Session | undefined>;
+}
+
 // The presenter of the game screen (MVP, issue #170). It lives in layer 3 and imports no React.
 // It calls `StartGame`, `ApplyMove`, `UndoMove` and `RedoMove` (#178) through the `UseCase`
 // input port (decision 9), so it never sees a concrete use case. It reads only the plain `MoveResult` (decision 29): it never calls
@@ -284,27 +312,51 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   private actions = 0;
   private failedAction = 0;
 
+  private readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>;
+  private readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>;
+  private readonly undoMove: UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, TView>>;
+  private readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>;
+  private readonly moves: MoveMapper<TIntent, TMove>;
+  private readonly texts: Texts;
+  private readonly ended: GameEndListener;
+  private readonly savedGame: SavedGameUseCases<TCell, TCoord, TView>;
+  private readonly pauseUseCases: PauseUseCases;
+  private readonly bestScore: BestScoreSource;
+  private readonly playTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>;
+  private readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview>;
+  private readonly account: UseCase<void, Session | undefined>;
+
   constructor(
-    private readonly startGame: UseCase<StartGameRequest, MoveResult<TCell, TCoord, TView>>,
-    private readonly applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>,
-    private readonly undoMove: UseCase<UndoMoveRequest, MoveResult<TCell, TCoord, TView>>,
-    private readonly redoMove: UseCase<RedoMoveRequest, MoveResult<TCell, TCoord, TView>>,
-    mapper: StateMapper<TCell, TView, TCellView, TPayloadView, TCoord>,
-    private readonly moves: MoveMapper<TIntent, TMove>,
-    private readonly texts: Texts,
-    private readonly ended: GameEndListener,
-    private readonly savedGame: SavedGameUseCases<TCell, TCoord, TView>,
-    private readonly pauseUseCases: PauseUseCases,
-    private readonly bestScore: BestScoreSource,
-    private readonly playTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>,
-    private readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview>,
-    private readonly account: UseCase<void, Session | undefined>,
+    collaborators: GamePresenterCollaborators<
+      TCell,
+      TCoord,
+      TMove,
+      TView,
+      TCellView,
+      TPayloadView,
+      TIntent
+    >,
   ) {
-    this.mapper = withDefaultAnswers(mapper);
+    ({
+      startGame: this.startGame,
+      applyMove: this.applyMove,
+      undoMove: this.undoMove,
+      redoMove: this.redoMove,
+      moves: this.moves,
+      texts: this.texts,
+      ended: this.ended,
+      savedGame: this.savedGame,
+      pauseUseCases: this.pauseUseCases,
+      bestScore: this.bestScore,
+      playTime: this.playTime,
+      previewMove: this.previewMove,
+      account: this.account,
+    } = collaborators);
+    this.mapper = withDefaultAnswers(collaborators.mapper);
     this.model = {
       ...this.labels(),
       score: 0,
-      outcome: texts['play.starting'],
+      outcome: this.texts['play.starting'],
       cells: [],
     };
   }

@@ -604,8 +604,9 @@ describe('CompositionRoot', () => {
         withMixedFit,
       );
       const session = root.gameSession(FIT);
-      const { applyMove, findSavedGame } = root.gameUseCases(FIT);
-      const find = async () => valueOf(await findSavedGame!.execute({ levelId: FIT_01 })).saved;
+      const { applyMove, savedGame } = root.gameUseCases(FIT);
+      const find = async () =>
+        valueOf(await savedGame!.findSavedGame.execute({ levelId: FIT_01 })).saved;
 
       await session.presenter.onOpen(FIT_01);
       await settle();
