@@ -63,6 +63,23 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     });
   }
 
+  // A saved copy is active after continuation, while the next new game uses current backend levels.
+  givenTheSavedLevelContinuedAfterBackendLevelsChanged(
+    levelId: string,
+    originalLevel: unknown,
+    ...currentLevels: readonly unknown[]
+  ): this {
+    return this.arrange(async () => {
+      this.backendLevels = [originalLevel];
+      await this.whenTheAppRestarts();
+      await this.whenTheLevelStarts(levelId);
+      await this.whenAMoveIsPlayed();
+      await this.whenTheGameIsNotedAndPlayedAhead(1);
+      await this.givenTheBackendLevels(...currentLevels).whenTheSavedGameIsContinued();
+      this.thenItSucceeds().thenTheGameIsAsNoted();
+    });
+  }
+
   // The progress keeps a result of each level of `levelIds`, so the next level is open.
   givenTheWonLevels(...levelIds: string[]): this {
     return this.arrange(async () => {
@@ -82,6 +99,16 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
       await this.whenTheLevelStarts(levelId);
       await this.whenAMoveIsPlayed();
       this.thenItSucceeds();
+    });
+  }
+
+  // The saved level remains continuable after its progress no longer opens it.
+  givenASavedLevelWhoseProgressNoLongerOpensIt(levelId: string): this {
+    return this.arrange(async () => {
+      await this.whenTheLevelStarts(levelId);
+      await this.whenAMoveIsPlayed();
+      await this.whenTheProgressIsRemoved();
+      await this.whenTheAppRestarts();
     });
   }
 

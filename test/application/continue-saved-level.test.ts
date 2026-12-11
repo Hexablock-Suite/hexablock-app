@@ -87,10 +87,9 @@ describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
   });
 
   it('should_continue_a_level_when_the_progress_no_longer_opens_it', async () => {
-    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-02');
-    await api.whenTheProgressIsRemoved();
-
-    await api.whenTheAppRestarts();
+    const api = fit()
+      .givenTheWonLevels('fit-01')
+      .givenASavedLevelWhoseProgressNoLongerOpensIt('fit-02');
     await api.whenTheSavedGameIsContinued();
 
     api.thenItSucceeds().thenTheBoardHasSpaces(7);
@@ -134,7 +133,7 @@ const BACKEND_ONLY = LevelFileMother.fixedSort({
 });
 
 describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
-  it('should_play_the_saved_copy_when_a_newer_copy_arrives_or_the_level_is_gone', async () => {
+  it('should_play_the_saved_copy_when_a_newer_copy_arrives', async () => {
     const api = sort().givenTheBackendLevels(NEWER);
     await api.whenTheLevelStarts('sort-01');
     await api.whenAMoveIsPlayed();
@@ -143,10 +142,22 @@ describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
     await api.givenTheBackendLevels(NEWEST).whenTheSavedGameIsContinued();
 
     api.thenItSucceeds().thenTheGameIsAsNoted();
+  });
+
+  it('should_start_the_newer_backend_copy_when_the_level_is_started', async () => {
+    const api = sort().givenTheSavedLevelContinuedAfterBackendLevelsChanged(
+      'sort-01',
+      NEWER,
+      NEWEST,
+    );
+
     await api.whenTheLevelStarts('sort-01');
+
     // The region of the radius 1 has 7 cells, and the saved copy has 19.
     api.thenItSucceeds().thenTheFreeSpacesShownAre(7);
+  });
 
+  it('should_continue_the_saved_copy_when_the_level_is_gone', async () => {
     const gone = sort().givenTheBundledSortLevelsAreWon().givenTheBackendLevels(BACKEND_ONLY);
     await gone.whenTheLevelStarts('sort-90');
     await gone.whenAMoveIsPlayed();
@@ -157,7 +168,15 @@ describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
     gone.thenItSucceeds().thenTheGameIsAsNoted();
     await gone.whenTheMovesPlayedAheadArePlayed();
     gone.thenTheMovesAnswerAsTheyDidWithNoRestart();
+  });
+
+  it('should_refuse_to_start_a_missing_backend_level_when_the_backend_no_longer_lists_it', async () => {
+    const gone = sort()
+      .givenTheBundledSortLevelsAreWon()
+      .givenTheSavedLevelContinuedAfterBackendLevelsChanged('sort-90', BACKEND_ONLY);
+
     await gone.whenTheLevelStarts('sort-90');
+
     gone.thenItFailsWith('level-not-found');
   });
 });

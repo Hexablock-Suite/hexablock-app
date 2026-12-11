@@ -179,6 +179,13 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     });
   }
 
+  // A started game before its first accepted move.
+  givenAStartedGame(): this {
+    return this.arrange(async () => {
+      valueOf((await this.game().startGame.execute({})) as Answer);
+    });
+  }
+
   // A running game whose next slide adds points: that slide was played and then undone.
   givenAGameWithAScoringSlideAhead(): this {
     return this.arrange(async () => {
