@@ -28,7 +28,6 @@ import { listLevelsOver, saveProgressOver } from '../wiring/progress-wiring';
 import { rowOf, type Row } from './level-rows';
 import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
 import { FitSectionReader } from '../../../../src/adapters/fit-section-reader';
-import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 
 type LevelFiles = NonNullable<ConstructorParameters<typeof BundledLevelRepository>[0]>;
 
@@ -78,7 +77,6 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
   private readonly save = saveProgressOver(this.progress, fit01Model(), GameIdMother.fit());
   private levels: LevelRepository = new BundledLevelRepository(LevelFileMother.inventedLevels());
   private listedProgress: ProgressRepository = this.progress;
-  private readonly saves: Result<SavedProgress>[] = [];
 
   givenOnlyTheLevelFiles(...files: LevelFiles): this {
     this.levels = new BundledLevelRepository(files);
@@ -117,20 +115,8 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
     });
   }
 
-  // A level is won when `SaveProgress` saves its result.
-  async whenAPlayOfTheFirstFitLevelIsSaved(result: GameResult): Promise<this> {
-    await this.arranged();
-    this.saves.push(await this.save.execute(result));
-    return this;
-  }
-
   whenTheLevelsAreListed(request: ListLevelsRequest): Promise<this> {
     return this.act(() => listLevelsOver(this.levels, this.listedProgress).execute(request));
-  }
-
-  thenTheSaveSucceeds(answer: Result<SavedProgress>): this {
-    expect(this.saves.at(-1)).toEqual(answer);
-    return this;
   }
 
   thenTheRowsAre(...rows: Row[]): this {

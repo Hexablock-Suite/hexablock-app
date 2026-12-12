@@ -106,22 +106,6 @@ describe('The time of a Fit level', () => {
 
     api.thenTheAnswerTook(0);
   });
-
-  it('should_give_no_elapsed_ms_field_when_lines_has_no_timer', async () => {
-    const api = await new LevelTimeTestingApi().givenAStartedLinesGame();
-
-    await api.whenTheFirstValidMoveIsPlayed();
-
-    api.thenNoAnswerHasTheField('elapsedMs');
-  });
-
-  it('should_give_no_elapsed_ms_field_when_merge_has_no_timer', async () => {
-    const api = await new LevelTimeTestingApi().givenAStartedMergeGame();
-
-    await api.whenTheFirstValidMoveIsPlayed();
-
-    api.thenNoAnswerHasTheField('elapsedMs');
-  });
 });
 
 // Issue #46: the backend asks for the time of each level result (DS-5), so Sort times its levels

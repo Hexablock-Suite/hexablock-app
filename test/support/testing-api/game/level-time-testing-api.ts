@@ -10,8 +10,6 @@ import { errorOf, valueOf } from '../../application/game-use-cases';
 import { ManualClock } from '../../engine/manual-clock';
 import { GameMoveMother } from '../../mothers/game-move-mother';
 import { threeDominoFitFactory } from '../../variants/hexa-fit/fit-game';
-import { linesFactory } from '../../variants/hexa-lines/lines-game';
-import { mergeFactory } from '../../variants/hexa-merge/merge-game';
 import { sortFactory } from '../../variants/hexa-sort/sort-game';
 import { TestingApi } from '../testing-api';
 import { gameHandle, type GameHandle } from './game-handle';
@@ -21,7 +19,6 @@ import { gameHandle, type GameHandle } from './game-handle';
 export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown, unknown>> {
   private readonly clock = new ManualClock();
   private game: GameHandle | undefined;
-  private fields: string[][] = [];
 
   // A Fit level of one row of six cells and three dominoes.
   givenAFitLevelOfThreeDominoes(): this {
@@ -70,22 +67,6 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
     return this;
   }
 
-  givenAStartedLinesGame(): this {
-    this.game = gameHandle(linesFactory());
-    return this.arrange(async () => {
-      const started = valueOf(await this.game!.start());
-      this.fields.push(Object.keys(started));
-    });
-  }
-
-  givenAStartedMergeGame(): this {
-    this.game = gameHandle(mergeFactory());
-    return this.arrange(async () => {
-      const started = valueOf(await this.game!.start());
-      this.fields.push(Object.keys(started));
-    });
-  }
-
   givenAStartedSortLevel(): this {
     return this.givenASortLevel().arrange(async () => void valueOf(await this.game!.start()));
   }
@@ -117,11 +98,7 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
   }
 
   whenTheFirstValidMoveIsPlayed(): Promise<this> {
-    return this.act(async () => {
-      const answer = await this.game!.play(this.game!.firstMove());
-      this.fields.push(Object.keys(valueOf(answer)));
-      return answer;
-    });
+    return this.act(() => this.game!.play(this.game!.firstMove()));
   }
 
   whenTheLastMoveIsUndone(): Promise<this> {
@@ -150,14 +127,6 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
 
   thenTheGameTimeIs(ms: number): this {
     expect(this.game!.engine().elapsedTime()).toEqual(ElapsedTime.ofMs(ms));
-    return this;
-  }
-
-  thenNoAnswerHasTheField(name: string): this {
-    for (const fields of this.fields) {
-      expect(fields).not.toContain(name);
-    }
-    expect(this.fields).toHaveLength(2);
     return this;
   }
 }

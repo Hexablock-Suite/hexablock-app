@@ -57,14 +57,6 @@ describe('StartGame with a level id', () => {
     api.thenTheStartIsANewGameOfTheRegisteredFactory();
   });
 
-  // A start with no level id keeps the behavior of the time before #172:
-  // the game starts with the factory that the composition root registered.
-  it('should_start_the_registered_factory_when_a_game_with_levels_gets_no_level_id', async () => {
-    const api = await new LevelStartTestingApi().givenAFitGame().whenAGameStartsWithNoLevel();
-
-    api.thenTheStartIsThatOfTheFitLevel(LevelFileMother.fit01());
-  });
-
   // The list of the game does not hold the level, and `StartGame` answers `level-not-found` (#706).
   // A failed start keeps the running game (classes.md decision 40).
   it('should_fail_with_level_not_found_when_the_level_id_does_not_exist', async () => {
@@ -175,7 +167,7 @@ describe('StartGame with a locked level', () => {
   });
 
   // A start with no level id reads no level and no progress: Lines, Merge and the first level
-  // of a game with levels start as before.
+  // of a game with levels start with the factory that the composition root registered.
   it('should_read_no_progress_when_the_request_names_no_level', async () => {
     const api = await new LevelStartTestingApi().givenAFitGame().whenAGameStartsWithNoLevel();
 

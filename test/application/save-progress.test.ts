@@ -172,22 +172,6 @@ describe('SaveProgress', () => {
 
   // RES-03, issue #294: a worse result and a tie keep the stored record, so neither is a new
   // record.
-  it('should_answer_new_record_false_when_save_progress_saves_a_worse_fit_result', async () => {
-    const api = new SaveProgressTestingApi().givenAFitResultIsSaved(fitResult(1, 3000));
-
-    await api.whenAFitResultIsSaved(fitResult(2, 1000));
-
-    api.thenTheAnswersAre(Result.success({ newRecord: false }));
-  });
-
-  it('should_answer_new_record_false_when_save_progress_saves_a_worse_lines_score', async () => {
-    const api = new SaveProgressTestingApi().givenALinesResultIsSaved(scoreResult(LINES, 36));
-
-    await api.whenALinesResultIsSaved(scoreResult(LINES, 20));
-
-    api.thenTheAnswersAre(Result.success({ newRecord: false }));
-  });
-
   it('should_answer_new_record_false_when_a_tied_lines_score_follows_a_worse_score', async () => {
     const api = new SaveProgressTestingApi()
       .givenALinesResultIsSaved(scoreResult(LINES, 36))
@@ -311,24 +295,6 @@ describe('SaveProgress', () => {
     const api = new SaveProgressTestingApi().givenASortResultIsSaved(sortResult(5));
 
     await api.whenASortResultIsSaved(sortResult(6));
-
-    api.thenTheAnswersAre(Result.success({ newRecord: false }));
-  });
-
-  it('should_answer_new_record_true_when_save_progress_saves_a_fit_result_with_faster_time', async () => {
-    const api = new SaveProgressTestingApi().givenAFitResultIsSaved(fitResult(1, 3000));
-
-    await api.whenAFitResultIsSaved(fitResult(1, 2500));
-
-    api.thenTheNewRecordAnswersAre(true);
-  });
-
-  it('should_answer_new_record_false_when_save_progress_saves_a_tied_fit_result', async () => {
-    const api = new SaveProgressTestingApi()
-      .givenAFitResultIsSaved(fitResult(1, 3000))
-      .givenAFitResultIsSaved(fitResult(1, 2500));
-
-    await api.whenAFitResultIsSaved(fitResult(1, 2500));
 
     api.thenTheAnswersAre(Result.success({ newRecord: false }));
   });

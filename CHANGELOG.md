@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#864](https://github.com/Hexablock-Suite/hexablock-app/issues/864) and [#863](https://github.com/Hexablock-Suite/hexablock-app/issues/863): 138 of the 162 listed test cases are gone, each one only after a broken rule line turned it and its cover red, and 24 stay because no other case checks their fact. No double replaces a topology of the domain any more. `docs/REVIEW-DEMO.md` has the results of a new run. No file of `src/` changes.
 - [#863](https://github.com/Hexablock-Suite/hexablock-app/issues/863), part 3: the listed cases of `test/infrastructure/` and `test/adapters/` have one condition each, check the result and not an instance or a text of the screen, and play invented levels except where the real ones are the subject. No file of `src/` changes.
 - [#863](https://github.com/Hexablock-Suite/hexablock-app/issues/863), part 2: the 24 listed cases of `test/domain/variants/` check the rules of each game and not a seed, a tile or a color alone. The gate `test/gates/bundled-levels.test.ts` checks the data of the bundled level files. No file of `src/` changes.
 - [#863](https://github.com/Hexablock-Suite/hexablock-app/issues/863), part 1: the 51 listed cases of `test/domain/engine/` and `test/domain/progress/` check what a game shows and not its inner objects, and no double replaces the move history. No file of `src/` changes.

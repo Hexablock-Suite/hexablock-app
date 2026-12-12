@@ -18,11 +18,9 @@ import { Turns } from '../../../../src/domain/engine/geometry/turns';
 import {
   PlaceFitPiece,
   RemoveFitPiece,
-  RotateFitPiece,
   type FitMove,
 } from '../../../../src/domain/variants/hexa-fit/fit-move';
 import { FitRules } from '../../../../src/domain/variants/hexa-fit/fit-rules';
-import { Placement } from '../../../../src/domain/variants/hexa-fit/placement';
 import { FitState, type FitSnapshot } from '../../../../src/domain/variants/hexa-fit/fit-state';
 import { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
 import { fitStateOf } from '../../../support/variants/hexa-fit/fit-game';
@@ -49,8 +47,8 @@ const A = PieceId.of('a');
 const B = PieceId.of('b');
 const NO_TURN = Turns.of(0);
 
-// These tests give no points. The Fit scoring, the accepted rule of issue #59 (D22),
-// has its own suite.
+// These tests give no points. The use case tests check the Fit scoring,
+// the accepted rule of issue #59 (D22).
 const noPoints: IScoringPolicy<FitState<SquareCoord>> = { score: () => Score.of(0) };
 
 function piece<TCoord>(id: PieceId, cells: TCoord[]): Piece<PieceId, TCoord> {
@@ -81,15 +79,12 @@ function photoOf<TCoord>(state: FitState<TCoord> | FitSnapshot<TCoord>): FitSnap
   return state instanceof FitState ? state.snapshot() : state;
 }
 
-function engineOn(
-  initial: FitState<SquareCoord>,
-  scoring: IScoringPolicy<FitState<SquareCoord>> = noPoints,
-) {
+function engineOn(initial: FitState<SquareCoord>) {
   const engine = new GameEngine<PieceId, SquareCoord, FitMove<SquareCoord>, FitState<SquareCoord>>(
     MATCH_ID,
     GameId.of('hexa-fit'),
     new FitRules<SquareCoord>(),
-    scoring,
+    noPoints,
   );
   engine.start(initial);
   return engine;
@@ -109,80 +104,6 @@ function trayOf<TCoord>(state: FitState<TCoord> | FitSnapshot<TCoord>): string[]
 }
 
 describe('Hexa Fit rules', () => {
-  it('should_put_the_piece_on_its_cells_and_take_it_from_the_tray_when_it_lies_on_free_figure_cells', () => {
-    const engine = engineOn(dominoLevel());
-
-    const outcome = playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)));
-
-    expect(outcome).toBe(Outcome.playing);
-    expect(cellsOf(engine.snapshot())).toEqual(['0,0=a', '1,0=a']);
-    expect(trayOf(engine.snapshot())).toEqual(['b']);
-  });
-
-  it('should_reject_the_piece_and_keep_the_board_when_it_overlaps_another_piece', () => {
-    const engine = engineOn(dominoLevel());
-    playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)));
-
-    // Both cells lie inside the figure, and both hold the piece a.
-    const outcome = playMove(engine, new PlaceFitPiece(B, NO_TURN, square(0, 0)));
-
-    expect(outcome).toBe(Outcome.playing);
-    expect(cellsOf(engine.snapshot())).toEqual(['0,0=a', '1,0=a']);
-    expect(trayOf(engine.snapshot())).toEqual(['b']);
-  });
-
-  it('should_reject_the_piece_and_keep_the_board_when_it_leaves_the_figure', () => {
-    const engine = engineOn(dominoLevel());
-
-    const outcome = playMove(engine, new PlaceFitPiece(A, NO_TURN, square(1, 1)));
-
-    expect(outcome).toBe(Outcome.playing);
-    expect(cellsOf(engine.snapshot())).toEqual([]);
-    expect(trayOf(engine.snapshot())).toEqual(['a', 'b']);
-  });
-
-  it('should_place_the_piece_turned_by_its_rotation_when_the_place_move_has_one', () => {
-    const engine = engineOn(dominoLevel());
-
-    // A quarter turn maps the cells (0,0) and (1,0) to (0,0) and (0,1).
-    playMove(engine, new PlaceFitPiece(A, Turns.of(1), square(1, 0)));
-
-    expect(cellsOf(engine.snapshot())).toEqual(['1,0=a', '1,1=a']);
-  });
-
-  it('should_free_the_cells_and_return_the_piece_to_the_tray_when_a_placed_piece_is_removed', () => {
-    const engine = engineOn(dominoLevel());
-    playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)));
-
-    const outcome = playMove(engine, new RemoveFitPiece(A));
-
-    expect(outcome).toBe(Outcome.playing);
-    expect(cellsOf(engine.snapshot())).toEqual([]);
-    expect(trayOf(engine.snapshot())).toEqual(['a', 'b']);
-  });
-
-  it('should_turn_the_piece_over_its_own_cell_when_the_turned_piece_keeps_that_cell', () => {
-    const engine = engineOn(dominoLevel());
-    playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)));
-
-    // A quarter turn keeps the cell (0,0), which the piece a already holds.
-    const outcome = playMove(engine, new RotateFitPiece(A, Turns.of(1)));
-
-    expect(outcome).toBe(Outcome.playing);
-    expect(cellsOf(engine.snapshot())).toEqual(['0,0=a', '0,1=a']);
-  });
-
-  it('should_reject_a_rotation_and_keep_the_board_when_the_turned_piece_leaves_the_figure', () => {
-    const engine = engineOn(dominoLevel());
-    playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 1)));
-
-    // A quarter turn would put the second cell on (0,2), below the figure.
-    const outcome = playMove(engine, new RotateFitPiece(A, Turns.of(1)));
-
-    expect(outcome).toBe(Outcome.playing);
-    expect(cellsOf(engine.snapshot())).toEqual(['0,1=a', '1,1=a']);
-  });
-
   it('should_win_when_the_pieces_cover_the_figure_exactly', () => {
     const engine = engineOn(dominoLevel());
     playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)));
@@ -245,22 +166,6 @@ describe('Hexa Fit rules', () => {
 
 // Edge cases of the walkthrough of PR #106 (issue #120).
 describe('FitRules edge cases', () => {
-  // Tells if the piece lies at `at` with a rotation of `turns` topology steps.
-  // `Placement` keeps its fields private, so `equals()` compares the two placements.
-  function isPlaced(
-    state: FitState<SquareCoord> | FitSnapshot<SquareCoord>,
-    id: PieceId,
-    turns: number,
-    at: SquareCoord,
-  ): boolean {
-    const expected = Placement.of(Turns.of(turns), at, squareTopology);
-    return photoOf(state)
-      .piecePlacements()
-      .some(
-        ([placed, placement]) => placed.equals(id) && placement.equals(expected, squareTopology),
-      );
-  }
-
   it('should_keep_playing_with_an_empty_tray_and_no_valid_move_when_the_level_has_no_piece', () => {
     // The game is won only when the pieces cover the figure, and Fit has no defeat (fit-rules.ts).
     // A level without pieces never covers its figure.
@@ -317,130 +222,5 @@ describe('FitRules edge cases', () => {
     expect(phaseShownBy(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe('playing');
     expect(cellsOf(engine.snapshot())).toEqual([]);
     expect(trayOf(engine.snapshot())).toEqual(['a', 'b']);
-  });
-
-  it('should_throw_and_keep_the_game_when_the_topology_throws_during_a_move', () => {
-    // An exception leaves the board, the score and the phase (game-engine.ts).
-    const failing: GridTopology<SquareCoord> = {
-      ...squareTopology,
-      rotate: (c, turns) => {
-        if (turns.equals(Turns.of(2))) throw new Error('The topology failed.');
-        return squareTopology.rotate(c, turns);
-      },
-    };
-    const domino = [square(0, 0), square(1, 0)];
-    const engine = engineOn(
-      FitState.start(
-        STATE_ID,
-        MATCH_ID,
-        figure(failing, failing.region(RegionSize.of(2))),
-        new FixedListPieceSource([piece(A, domino), piece(B, domino)]),
-      ),
-    );
-
-    expect(() => playMove(engine, new PlaceFitPiece(A, Turns.of(2), square(1, 0)))).toThrow(
-      'The topology failed.',
-    );
-
-    expect(phaseShownBy(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe('playing');
-    expect(cellsOf(engine.snapshot())).toEqual([]);
-    expect(trayOf(engine.snapshot())).toEqual(['a', 'b']);
-    expect(playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe(Outcome.playing);
-    expect(cellsOf(engine.snapshot())).toEqual(['0,0=a', '1,0=a']);
-  });
-
-  it('should_reject_the_rotation_and_keep_the_board_when_the_topology_turns_a_cell_outside_the_figure', () => {
-    // Every cell of a placed piece lies inside the figure (fit-move.ts, `fits()`).
-    const outward: GridTopology<SquareCoord> = {
-      ...squareTopology,
-      rotate: (c, turns) =>
-        turns.equals(Turns.of(1)) ? square(9, 9) : squareTopology.rotate(c, turns),
-    };
-    const domino = [square(0, 0), square(1, 0)];
-    const engine = engineOn(
-      FitState.start(
-        STATE_ID,
-        MATCH_ID,
-        figure(outward, outward.region(RegionSize.of(2))),
-        new FixedListPieceSource([piece(A, domino), piece(B, domino)]),
-      ),
-    );
-    playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)));
-
-    const outcome = playMove(engine, new RotateFitPiece(A, Turns.of(1)));
-
-    expect(outcome).toBe(Outcome.playing);
-    expect(phaseShownBy(engine, new RemoveFitPiece(A))).toBe('playing');
-    expect(cellsOf(engine.snapshot())).toEqual(['0,0=a', '1,0=a']);
-    expect(isPlaced(engine.snapshot(), A, 0, square(0, 0))).toBe(true);
-  });
-});
-
-// The move count of issue #60: every accepted place, rotate and remove counts one move.
-// The state holds the count, so the clone that undo keeps holds it too (classes.md decision 34).
-describe('FitRules move count', () => {
-  it('should_add_one_to_the_move_count_when_a_place_a_rotate_or_a_remove_is_accepted', () => {
-    const engine = engineOn(dominoLevel());
-    const counts = [engine.snapshot().moveCount()];
-
-    for (const move of [
-      new PlaceFitPiece(A, NO_TURN, square(0, 0)),
-      new RotateFitPiece(A, Turns.of(1)),
-      new RemoveFitPiece(A),
-    ]) {
-      expect(engine.tryPlay(move).wasAccepted()).toBe(true);
-      counts.push(engine.snapshot().moveCount());
-    }
-
-    expect(counts).toEqual([0, 1, 2, 3].map((count) => Moves.of(count)));
-  });
-
-  it('should_keep_the_move_count_when_a_move_is_rejected', () => {
-    const engine = engineOn(dominoLevel());
-    playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 1)));
-
-    // B overlaps A, a quarter turn puts A below the figure, and B is not on the figure.
-    const reports = [
-      engine.tryPlay(new PlaceFitPiece(B, NO_TURN, square(0, 1))),
-      engine.tryPlay(new RotateFitPiece(A, Turns.of(1))),
-      engine.tryPlay(new RemoveFitPiece(B)),
-    ];
-
-    expect(reports.map((r) => r.wasAccepted())).toEqual([false, false, false]);
-    expect(engine.snapshot().moveCount()).toEqual(Moves.of(1));
-    expect(cellsOf(engine.snapshot())).toEqual(['0,1=a', '1,1=a']);
-  });
-});
-
-// R7: the Fit state is an entity, so it keeps its object. A move changes it in place.
-describe('FitRules in place', () => {
-  // The engine plays a turn on a copy of its state. So a turn that throws after the move
-  // changed the copy leaves the state of the game as it was (classes.md decision 34).
-  it('should_keep_the_snapshot_when_the_turn_throws_after_the_move_changed_the_state', () => {
-    const failing: IScoringPolicy<FitState<SquareCoord>> = {
-      score: () => {
-        throw new Error('The scoring fails.');
-      },
-    };
-    const engine = engineOn(dominoLevel(), failing);
-    const playing = engineOn(dominoLevel());
-    playMove(playing, new PlaceFitPiece(A, NO_TURN, square(0, 0)));
-    const placed = engineOn(fitStateOf(playing.snapshot(), dominoPieces()), failing);
-    const facts = (state: FitSnapshot<SquareCoord>) => ({
-      cells: cellsOf(state),
-      tray: trayOf(state),
-      moves: state.moveCount(),
-      score: state.scoreSoFar(),
-    });
-    const before = [facts(engine.snapshot()), facts(placed.snapshot())];
-
-    expect(() => playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toThrow(
-      'The scoring fails.',
-    );
-    expect(() => playMove(placed, new RotateFitPiece(A, Turns.of(1)))).toThrow(
-      'The scoring fails.',
-    );
-    expect(() => playMove(placed, new RemoveFitPiece(A))).toThrow('The scoring fails.');
-    expect([facts(engine.snapshot()), facts(placed.snapshot())]).toEqual(before);
   });
 });

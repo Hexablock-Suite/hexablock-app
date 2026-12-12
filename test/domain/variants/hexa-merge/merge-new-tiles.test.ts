@@ -1,7 +1,5 @@
 /** @jest-environment node */
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
-import { Score } from '../../../../src/domain/shared/score';
-import { GameId } from '../../../../src/domain/shared/game-id';
 import { phaseShownBy } from '../../../support/engine/phase-name';
 import { hex, HexAxis } from '../../../../src/domain/engine/geometry/hex-topology';
 import { SeededPieceSource } from '../../../../src/domain/engine/random/piece-source';
@@ -19,8 +17,6 @@ import {
   type HexMergeState,
   mergeStateOf,
 } from '../../../support/variants/hexa-merge/merge-game';
-import { dataOf, gameEndedEventsIn } from '../../../support/engine/game-ended';
-import { MATCH_ID } from '../../../support/engine/match-id';
 import { playMove } from '../../../support/engine/play-move';
 import { TileAdded } from '../../../../src/domain/variants/hexa-merge/tile-added';
 import { TilesSlid } from '../../../../src/domain/variants/hexa-merge/tiles-slid';
@@ -44,22 +40,6 @@ function playFirstSlides(game: Game, turns: number): MergePhoto[] {
     photos.push(game.engine.snapshot());
   }
   return photos;
-}
-
-// The cells that `after` has and `before` has not, with their values.
-function added(
-  before: Record<string, number>,
-  after: Record<string, number>,
-): Record<string, number> {
-  return Object.fromEntries(Object.entries(after).filter(([key]) => !(key in before)));
-}
-
-// The board after the slide alone, before the new tile appears. The state slides a copy
-// with its own business method, because the steps of the rules are protected (issue #413).
-function slidOnly(state: HexMergeState, slide: Slide<HexAxis>): Record<string, number> {
-  const copy = state.clone();
-  copy.slide(slide);
-  return values(copy.snapshot());
 }
 
 // What the new tile of each of the first `turns` slides adds to the board: one tile and its value.
@@ -105,76 +85,6 @@ describe('Merge new tiles', () => {
       expect(slides.map(({ value }) => value)).toEqual(Array(10).fill(newTile));
     },
   );
-
-  it('should_give_the_same_new_tile_again_when_the_game_goes_back_to_a_cloned_state', () => {
-    const game = mergeGame(seeded(31));
-    playFirstSlides(game, 3);
-    const saved = mergeStateOf(game.engine.snapshot());
-    const slide = [...game.rules.validMoves(saved)][0] as Slide<HexAxis>;
-
-    playMove(game.engine, slide);
-    const played = values(game.engine.snapshot());
-    // Undo restores the state with its source, so the same slide gives the same new tile.
-    game.engine.start(saved);
-    playMove(game.engine, slide);
-    const replayed = values(game.engine.snapshot());
-
-    // The rules change the state that they get in place, and a `Resolution` holds no state.
-    const copy = saved.clone();
-    game.rules.playTurn(copy, slide);
-    const viaClone = values(copy.snapshot());
-    game.rules.playTurn(saved, slide);
-    const viaOriginal = values(saved.snapshot());
-    const slid = slidOnly(saved, slide);
-
-    expect(Object.keys(added(slid, played))).toHaveLength(1);
-    expect(replayed).toEqual(played);
-    expect(viaClone).toEqual(played);
-    expect(viaOriginal).toEqual(played);
-  });
-
-  it('should_end_the_game_when_an_accepted_slide_and_its_new_tile_leave_no_slide_that_changes_the_board', () => {
-    // A full hexagon of seven cells. The slide merges the two 4s of the row r = 1,
-    // so one cell is empty. The new tile is a 4 on it, and no two neighbors are equal then.
-    const { engine, rules } = mergeGame(
-      mergeState(
-        [
-          [hex(0, 0), 2],
-          [hex(1, 0), 4],
-          [hex(1, -1), 8],
-          [hex(0, -1), 4],
-          [hex(-1, 0), 8],
-          [hex(-1, 1), 4],
-          [hex(0, 1), 4],
-        ],
-        2,
-        mergeTileSource(Seed.of(3), Chance.of(1)),
-      ),
-    );
-
-    const outcome = playMove(engine, Slide.of(HexAxis.q, SlideSense.forward));
-
-    expect(outcome).toBe(Outcome.gameOver);
-    expect(values(engine.snapshot())).toEqual({
-      '0,0': 2,
-      '1,0': 4,
-      '1,-1': 8,
-      '0,-1': 4,
-      '-1,0': 8,
-      '-1,1': 4,
-      '0,1': 8,
-    });
-    expect([...rules.validMoves(mergeStateOf(engine.snapshot()))]).toEqual([]);
-    expect(phaseShownBy(engine, Slide.of(HexAxis.q, SlideSense.forward))).toBe('game-over');
-    expect(gameEndedEventsIn(engine.takeEvents()).map(dataOf)).toEqual([
-      {
-        gameId: GameId.of('hexa-merge'),
-        matchId: MATCH_ID,
-        outcome: Outcome.gameOver,
-        finalScore: Score.of(0),
-      },
-    ]);
-  });
 });
 
 // Edge cases of the walkthrough of PR #111 (issue #120).

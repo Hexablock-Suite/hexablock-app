@@ -149,12 +149,6 @@ describe('Login and the progress played with no account', () => {
       .thenTheSavedProgressWithNoAccountIs(FIT, ANONYMOUS);
   });
 
-  it('should_succeed_and_list_no_failed_merge_when_the_merged_progress_is_saved', async () => {
-    const api = await signingIn().whenThePlayerAsks(ADA);
-
-    api.thenItGivesTheSession(SESSION).thenTheFailedMergesAre(0);
-  });
-
   it('should_succeed_and_list_the_failed_merge_when_a_sign_up_cannot_save_the_merged_progress', async () => {
     const api = await new AccountTestingApi('Register')
       .givenTheBackendSignsIn(SESSION)

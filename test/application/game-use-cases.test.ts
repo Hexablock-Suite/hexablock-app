@@ -163,19 +163,6 @@ describe('StartGame and ApplyMove', () => {
     api.thenItFailsWith('no-running-game');
   });
 
-  it('should_return_a_move_failed_failure_and_throw_nothing_when_the_engine_throws', async () => {
-    // The game is over after the first Fit move, so a second move makes the engine throw.
-    const api = await session()
-      .givenAFitGame()
-      .givenTheGameIsStarted()
-      .givenTheFirstValidMoveIsPlayed()
-      .whenTheFirstValidMoveIsPlayed();
-
-    api
-      .thenItFailsWith('move-failed')
-      .thenTheFailureMessageIs('The game cannot accept a move in the victory phase.');
-  });
-
   // The engine saves the turn before it publishes, so the answer shows the saved turn
   // and carries the publisher failure as a failed delivery (issues 132 and #342, G117.2,
   // classes.md decision 29). `ApplyMove` takes no logger: `LoggingAspect` writes the log.

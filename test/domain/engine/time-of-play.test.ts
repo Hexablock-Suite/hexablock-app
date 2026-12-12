@@ -50,7 +50,7 @@ function timedGame(size = 2, scoring: IScoringPolicy<FakeState> = new OnePointSc
     timer,
   );
   engine.start(emptyState(size));
-  return { clock, timer, engine };
+  return { clock, engine };
 }
 
 // A scoring that throws the first time a turn ends the game, after the rules have run.
@@ -87,37 +87,6 @@ function factsOf(
 }
 
 describe('the time of play around any rules', () => {
-  it('should_time_the_game_from_the_first_turn_when_the_clock_moves_between_turns', () => {
-    const { clock, timer, engine } = timedGame();
-    // The time before the first turn does not count.
-    clock.advance(9 * SECOND);
-
-    playMove(engine, moveAt(0));
-    const atFirstTurn = timer.elapsedMs();
-    clock.advance(SECOND);
-    const afterOneSecond = timer.elapsedMs();
-    playMove(engine, moveAt(1));
-    clock.advance(SECOND);
-
-    expect(atFirstTurn).toEqual(ElapsedTime.ofMs(0));
-    expect(afterOneSecond).toEqual(ElapsedTime.ofMs(SECOND));
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(2 * SECOND));
-  });
-
-  it('should_stop_the_timer_and_keep_the_time_when_the_turn_ends_the_game', () => {
-    const game = timedGame();
-    playMove(game.engine, moveAt(0));
-    game.clock.advance(3 * SECOND);
-    playMove(game.engine, moveAt(1));
-    playMove(game.engine, moveAt(0, 1));
-
-    const last = playMove(game.engine, moveAt(1, 1));
-    game.clock.advance(4 * SECOND);
-
-    expect(last).toBe(Outcome.gameOver);
-    expect(game.timer.elapsedMs()).toEqual(ElapsedTime.ofMs(3 * SECOND));
-  });
-
   it('should_read_zero_when_one_turn_starts_and_ends_the_game', () => {
     const { clock, engine } = timedGame(1);
 
@@ -126,22 +95,6 @@ describe('the time of play around any rules', () => {
 
     expect(outcome).toBe(Outcome.gameOver);
     expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(0));
-  });
-
-  it('should_leave_the_timer_alone_when_the_first_move_is_rejected', () => {
-    const { clock, timer, engine } = timedGame();
-    clock.advance(SECOND);
-
-    const turn = engine.tryPlay(outsideTheBoard);
-    clock.advance(2 * SECOND);
-    const afterRejected = timer.elapsedMs();
-    playMove(engine, moveAt(0));
-    clock.advance(SECOND);
-
-    expect(turn.wasAccepted()).toBe(false);
-    expect(afterRejected).toEqual(ElapsedTime.ofMs(0));
-    // The first accepted turn starts the timer.
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(SECOND));
   });
 
   it('should_keep_the_timer_running_when_a_later_move_is_rejected', () => {

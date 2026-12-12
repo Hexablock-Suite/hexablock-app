@@ -163,34 +163,6 @@ describe('CompositionRoot decorate', () => {
     ]).toEqual([['fit-01'], ['fit-square-01']]);
   });
 
-  it('should_log_each_use_case_under_its_own_name_when_the_root_decorates_it', async () => {
-    const logger = new RecordingLogger();
-    const root = new CompositionRoot({
-      clock: new ManualClock(),
-      logger,
-      store: new InMemoryKeyValueStore(),
-    });
-    const { startGame, applyMove, undoMove, redoMove } = root.gameUseCases(GameId.of('hexa-lines'));
-
-    await applyMove.execute({ move: undefined });
-    await startGame.execute({});
-    await undoMove.execute({});
-    await redoMove.execute({});
-    await root.listAchievements().execute({});
-    await root.loadProgress().execute({ gameId: GameId.of('hexa-lines') });
-    await root.listLevels().execute({ gameId: GameId.of('hexa-fit'), figure: TopologyId.hex });
-
-    expect(logger.entries.map((entry) => [entry.useCase, entry.outcome])).toEqual([
-      ['ApplyMove', 'failure'],
-      ['StartGame', 'success'],
-      ['UndoMove', 'failure'],
-      ['RedoMove', 'failure'],
-      ['ListAchievements', 'success'],
-      ['LoadProgress', 'success'],
-      ['ListLevels', 'success'],
-    ]);
-  });
-
   // The root gives `LoggingAspect` the clock of its drivers (issue #343).
   // `LoadProgress` reads no clock, so the aspect reads it twice: one step of 7 ms.
   it('should_log_the_duration_from_the_clock_of_its_drivers_when_the_root_decorates_a_use_case', async () => {

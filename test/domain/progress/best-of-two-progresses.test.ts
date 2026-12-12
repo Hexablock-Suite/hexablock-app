@@ -55,27 +55,6 @@ describe('the merge of two progresses of one game', () => {
     },
   );
 
-  it('should_keep_the_best_result_of_each_level_when_a_progress_merges_another_progress_of_its_game', () => {
-    const local = fitWith(
-      levelRecord('fit-01', 2, 12, 9000, 40),
-      levelRecord('fit-02', 3, 9, 5000),
-    );
-    const remote = fitWith(
-      levelRecord('fit-01', 3, 20, 9000),
-      levelRecord('fit-02', 3, 9, 7000),
-      levelRecord('fit-03', 1, 30, 4000),
-    );
-
-    local.mergeWith(remote);
-
-    const levels = contentOf(local).levels;
-    expect(levels).toHaveLength(3);
-    expect(local.keeps(levelRecord('fit-01', 3, 20, 9000))).toBe(true);
-    expect(local.keeps(levelRecord('fit-02', 3, 9, 5000))).toBe(true);
-    expect(local.keeps(levelRecord('fit-03', 1, 30, 4000))).toBe(true);
-    expect(local.keeps(levelRecord('fit-01', 2, 12, 9000, 40))).toBe(false);
-  });
-
   // DS-12: a full tie keeps the stored record, so the local score of a level stays.
   it('should_keep_its_own_record_when_the_other_progress_holds_a_full_tie_of_a_level', () => {
     const local = fitWith(levelRecord('fit-01', 2, 12, 9000, 40));

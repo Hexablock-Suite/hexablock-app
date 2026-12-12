@@ -27,41 +27,6 @@ const levelRecord = (level: string, stars: number, moves: number, ms?: number) =
   });
 
 describe('the best records of the progress of one game', () => {
-  it('should_keep_the_higher_high_score_when_two_scores_are_recorded', () => {
-    const progress = GameProgress.start(gameId);
-
-    expect(progress.keeps(highScore(35))).toBe(false);
-    progress.recordScore(highScore(35));
-    progress.recordScore(highScore(36));
-    progress.recordScore(highScore(20));
-
-    expect(progress.keeps(highScore(36))).toBe(true);
-    expect(progress.keeps(highScore(35))).toBe(false);
-    expect(progress.keeps(highScore(20))).toBe(false);
-  });
-
-  it('should_keep_the_best_result_of_a_level_when_two_results_of_the_level_are_recorded', () => {
-    const progress = GameProgress.start(gameId);
-
-    progress.recordLevel(levelRecord('l1', 1, 9, 1000));
-    progress.recordLevel(levelRecord('l1', 2, 30, 9000));
-    expect(progress.keeps(levelRecord('l1', 2, 30, 9000))).toBe(true);
-    expect(progress.keeps(levelRecord('l1', 1, 9, 1000))).toBe(false);
-
-    // On equal stars, fewer moves win. On equal moves, less time wins (DS-4).
-    progress.recordLevel(levelRecord('l1', 2, 20, 9000));
-    progress.recordLevel(levelRecord('l1', 2, 20, 8000));
-    expect(progress.keeps(levelRecord('l1', 2, 20, 8000))).toBe(true);
-    expect(progress.keeps(levelRecord('l1', 2, 20, 9000))).toBe(false);
-    expect(progress.keeps(levelRecord('l1', 2, 30, 9000))).toBe(false);
-
-    // A worse result and a full tie keep the stored result (DS-12).
-    progress.recordLevel(levelRecord('l1', 0, 5, 100));
-    progress.recordLevel(levelRecord('l1', 2, 20, 8000));
-    expect(progress.keeps(levelRecord('l1', 2, 20, 8000))).toBe(true);
-    expect(progress.keeps(levelRecord('l1', 0, 5, 100))).toBe(false);
-  });
-
   it('should_keep_one_result_per_level_when_results_of_two_levels_are_recorded', () => {
     const progress = GameProgress.start(gameId);
 
@@ -72,26 +37,6 @@ describe('the best records of the progress of one game', () => {
     expect(progress.keeps(levelRecord('l1', 3, 10))).toBe(true);
     expect(progress.keeps(levelRecord('l2', 2, 50))).toBe(true);
     expect(progress.keeps(levelRecord('l2', 1, 40))).toBe(false);
-  });
-
-  // The fields are private. A repository of the edge receives them through `deliverTo()`
-  // (issue #164), and the delivery returns nothing.
-  it('should_deliver_the_game_id_the_high_score_and_each_level_result_when_a_receiver_takes_the_progress', () => {
-    const progress = GameProgress.start(gameId);
-    progress.recordLevel(levelRecord('l2', 1, 40));
-    progress.recordScore(highScore(35));
-    progress.recordLevel(levelRecord('l1', 3, 10, 2000));
-    progress.recordLevel(levelRecord('l2', 2, 50));
-
-    const content = contentOf(progress);
-
-    expect(content.gameId.equals(gameId)).toBe(true);
-    expect(content.highScore?.equals(highScore(35))).toBe(true);
-    // One result per level, in the order of the first result of each level.
-    expect(content.levels).toHaveLength(2);
-    expect(content.levels[0].equals(levelRecord('l2', 2, 50))).toBe(true);
-    expect(content.levels[1].equals(levelRecord('l1', 3, 10, 2000))).toBe(true);
-    expect(progress.deliverTo({ receive: () => undefined })).toBeUndefined();
   });
 
   // The delivery gives a copy of the list, so a later result does not change it.
@@ -113,19 +58,6 @@ describe('the best records of the progress of one game', () => {
 
     expect(progress.equals(GameProgress.start(GameId.of('fake-game')))).toBe(true);
     expect(progress.equals(GameProgress.start(GameId.of('other-game')))).toBe(false);
-  });
-
-  // Issue #168: the list of levels asks the progress for the stars of each level.
-  // A level won with zero stars keeps a result, so it gives `Stars.of(0)`.
-  it('should_give_the_stars_of_the_best_result_of_a_level_when_the_progress_keeps_results_of_it', () => {
-    const progress = GameProgress.start(gameId);
-
-    progress.recordLevel(levelRecord('l1', 1, 9, 1000));
-    progress.recordLevel(levelRecord('l1', 2, 30, 9000));
-    progress.recordLevel(levelRecord('l2', 0, 50));
-
-    expect(progress.starsOf(LevelId.of('l1'))?.equals(Stars.of(2))).toBe(true);
-    expect(progress.starsOf(LevelId.of('l2'))?.equals(Stars.of(0))).toBe(true);
   });
 
   it('should_give_no_stars_when_the_progress_keeps_no_result_of_the_level', () => {

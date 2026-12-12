@@ -17,7 +17,6 @@ import { LevelId } from '../../src/domain/progress/level-id';
 import { LevelStatus } from '../../src/domain/progress/level-status';
 import { Stars } from '../../src/domain/progress/stars';
 import { GameId } from '../../src/domain/shared/game-id';
-import { Score } from '../../src/domain/shared/score';
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { PlaceFitPiece } from '../../src/domain/variants/hexa-fit/fit-move';
 import { PieceId } from '../../src/domain/variants/hexa-fit/piece-id';
@@ -217,21 +216,6 @@ describe('CompositionRoot results', () => {
 
     expect(await starsOfFirstFitLevel(stored)).toEqual(Stars.of(3));
     expect(await starsOfFirstFitLevel(replayed)).toEqual(Stars.of(0));
-  });
-
-  // SAV-04 over the played copy of #523: a game with no levels keeps a copy with no level, so
-  // the save of its score still reaches the progress.
-  it('should_save_the_high_score_when_a_game_with_no_levels_ends_through_the_root', async () => {
-    const root = rootOver(new InMemoryKeyValueStore());
-    const lines = GameId.of('hexa-lines');
-    const started = valueOf(await root.gameUseCases(lines).startGame.execute({}));
-
-    await root
-      .gameSession(lines)
-      .result.onFinish({ ...started, outcome: Outcome.gameOver, score: Score.of(130) });
-    const saved = valueOf(await root.loadProgress().execute({ gameId: lines }));
-
-    expect(saved?.highScore).toEqual(Score.of(130));
   });
 
   // Done when of #180 (changed on 2026-11-26): «win every Hexa Fit level» asks for every level of

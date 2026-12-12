@@ -5,9 +5,6 @@ import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
 import { GameFactory } from '../../../src/domain/engine/factory/game-factory';
 import { GameId } from '../../../src/domain/shared/game-id';
 import { MatchId } from '../../../src/domain/engine/match-id';
-import { ElapsedTime } from '../../../src/domain/shared/elapsed-time';
-import { LevelTimer } from '../../../src/domain/engine/turn/level-timer';
-import { LevelTimerId } from '../../../src/domain/engine/turn/level-timer-id';
 import { MoveHistory } from '../../../src/domain/engine/history/move-history';
 import { fakeCell } from '../../support/engine/fake-cell';
 import {
@@ -19,7 +16,6 @@ import {
 import { CountingMatchIds } from '../../support/engine/match-id';
 import { seededDraw } from '../../support/engine/step-random';
 import { dataOf } from '../../support/engine/game-ended';
-import { ManualClock } from '../../support/engine/manual-clock';
 import { phaseShownBy } from '../../support/engine/phase-name';
 import { square } from '../../support/engine/square-topology';
 import { playMove } from '../../support/engine/play-move';
@@ -129,27 +125,5 @@ describe('a new match of a variant', () => {
 
     expect(game.offersUndo()).toBe(true);
     expect(game.snapshot().boardCopy().occupiedCells()).toEqual([]);
-  });
-
-  // The variant factory gives the timer as an optional part, as it gives the history.
-  // `GameFactory` wraps the rules in `TimedRulesDecorator` with that timer and gives the
-  // same timer to the root (issue #234, classes.md decisions 19 and 27).
-  it('should_time_each_game_with_its_own_timer_when_the_variant_factory_gives_one', () => {
-    const clock = new ManualClock();
-    const timed = {
-      ...fakeGameFactory(),
-      createTimer: (matchId: MatchId) => new LevelTimer(LevelTimerId.of(matchId), clock),
-    };
-    const games = new GameFactory(FAKE_GAME, timed, new CountingMatchIds());
-    const first = games.createGame(seededDraw(1));
-    const second = games.createGame(seededDraw(1));
-    // The time before the first turn does not count.
-    clock.advance(5_000);
-
-    playMove(first, moveAt(0));
-    clock.advance(1_000);
-
-    expect(first.elapsedTime()).toEqual(ElapsedTime.ofMs(1_000));
-    expect(second.elapsedTime()).toEqual(ElapsedTime.ofMs(0));
   });
 });
