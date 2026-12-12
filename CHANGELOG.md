@@ -6,6 +6,10 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
+
+The final delivery (APP-NFR-23). This version holds all the work on `main` after `v0.4.0`, up to the merge of the pull request that opens this section ([#556](https://github.com/Hexablock-Suite/hexablock-app/issues/556)).
+
 - [#857](https://github.com/Hexablock-Suite/hexablock-app/issues/857): in Hexa Sort, each run of a cascade lifts off its stack, crosses to its neighbor and lands on it, one transfer after the other, and each stack changes only when its run leaves or lands. `RunTransferred` and `StackPlaced` carry the tiles as a `ColorStack`. With reduced motion on, the board shows the end of the move at once.
 - [#864](https://github.com/Hexablock-Suite/hexablock-app/issues/864) and [#863](https://github.com/Hexablock-Suite/hexablock-app/issues/863): 138 of the 162 listed test cases are gone, each one only after a broken rule line turned it and its cover red, and 24 stay because no other case checks their fact. No double replaces a topology of the domain any more. `docs/REVIEW-DEMO.md` has the results of a new run. No file of `src/` changes.
 - [#863](https://github.com/Hexablock-Suite/hexablock-app/issues/863), part 3: the listed cases of `test/infrastructure/` and `test/adapters/` have one condition each, check the result and not an instance or a text of the screen, and play invented levels except where the real ones are the subject. No file of `src/` changes.
