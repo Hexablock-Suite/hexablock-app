@@ -25,6 +25,11 @@ const TILE_SCALE = 0.9;
 export class MergeCellRenderer implements CellRenderer<MergeCellView> {
   private readonly spaces = new SpaceCellRenderer();
 
+  // A tile follows the finger during a swipe, and a free space does not (#825).
+  follows(cell: MergeCellView): boolean {
+    return cell.value !== undefined;
+  }
+
   render(cell: MergeCellView, shape: CellShape): ReactNode {
     return cell.value === undefined ? (
       this.spaces.render({ occupied: false }, shape)
