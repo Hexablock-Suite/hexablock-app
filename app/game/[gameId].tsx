@@ -16,8 +16,8 @@ import {
 } from '../../src/infrastructure/ui/use-home-presenter';
 import { gameRouteIds } from '../../src/infrastructure/route-ids';
 
-// The game screen, the route of one game (issue #170, S3-07 in #151, a proposal that waits
-// for the team). The game selector map opens it with the id of a registered game and the text
+// The game screen, the route of one game (issue #170, S3-07 in #151).
+// The game selector map opens it with the id of a registered game and the text
 // of the board figure (#171). It keeps the session of that game on that figure: the presenter
 // over the use cases of the composition root, and the cell renderer, the move controls and the
 // figure layout of its registry entry (#175). `GameStage` shows the board, the score, the outcome

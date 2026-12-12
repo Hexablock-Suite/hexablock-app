@@ -87,8 +87,8 @@ export interface GameStageProps<TCellView> {
   readonly onMotion?: (lengthMs: number) => void;
 }
 
-// The stage of the game screen, the MVP view of `GamePresenter` (issue #170, S3-07 in #151,
-// a proposal that waits for the team). `GameScreen`, the game route, renders it with the session
+// The stage of the game screen, the MVP view of `GamePresenter` (issue #170, S3-07 in #151).
+// `GameScreen`, the game route, renders it with the session
 // of its game. It keeps the presenter, the cell renderer and the figure layout that it receives.
 // It opens the game of the presenter, with the level of `levelId` when the route names one (#173).
 // With a saved game, the view model holds a question, and `ContinueQuestion` shows it over the

@@ -346,7 +346,7 @@ function fitOn<TCoord>(figure: BoardFigure<TCoord>, clock: Clock): RegisteredGam
   ];
 }
 
-// The screen parts of Hexa Lines (#174, S3-07 proposed). The move mapper takes the step
+// The screen parts of Hexa Lines (#174, S3-07 in #151). The move mapper takes the step
 // of the figure from a pressed space to the offset of the move (#405). The controls take the
 // origin cell of the figure, the anchor of a dragged piece (#291).
 function linesScreen<TCoord>(

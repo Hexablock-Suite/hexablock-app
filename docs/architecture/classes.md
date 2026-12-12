@@ -149,7 +149,6 @@ The files of both folders come from the same class model as `classes.drawio`. `p
   A repository port carries `«repository»` next to `«port»`, and a repository adapter carries `«repository»` only.
   A box with no stereotype of the domain design is a piece of a design pattern: the title of its frame or a note of the view names the pattern (decision 23).
   `GameRepository` carries `«repository»` next to `«port»`: it is the repository of the running game (decision 10).
-  A question in the stereotype line, such as `«composition root» · Q9`, marks a placement that the professor's answer can move.
   The screens, such as `GameScreen`, and `BoardView` are React components of layer 4, not classes.
   No box carries a label for it: a note of each view that draws one says so.
 - The code holds the engine in `src/domain/engine/`, its shared leaves in `src/domain/shared/`, the progress and the levels in `src/domain/progress/`, the achievements in `src/domain/achievements/` (decision 64) and the four variants in `src/domain/variants/`.
@@ -610,7 +609,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 13. **Singleton in the composition root.**
     Replaced by decision 18 on 2026-10-30.
     This draft gave `CompositionRoot` a static `instance()`, the classic form of §3.3.
-    Q9 still decides its file.
+    Its file is `src/infrastructure/composition-root.ts` (S3-06 in #151, Q9).
 14. **State mappers, cell renderers and move controls.**
     `StateMapper<TCell, TView, TCellView, TPayloadView>` in layer 3, `src/adapters/state-mapper.ts`, turns the plain response into the data of the screen (decision 29, #170).
     `toView(cell)` gives the view of a space that a cell occupies, `freeView()` gives the view of a free space, and `toPayload(payload)` gives the view of the `payload`.
@@ -627,9 +626,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `GamePresenter` holds one mapper and builds `GameViewModel` (decision 55).
     `GameViewModel.cells` holds one pair of a coordinate and a cell view for each space of the board, free or occupied: the occupied cells of `MoveResult.cells`, then the coordinates of `MoveResult.freeSpaces`.
     One `CellRenderer` per variant draws the cell views (D3).
-    Q8 decides where the renderers live and whether the variant factory provides them.
-    The game registry of the composition root ties each game to them (S3-07 in #151, «Propuesta, pendiente del equipo»).
-    Since #165, `CellRenderer<TCellView>` and `BoardView` live in layer 4, `src/infrastructure/board/`, by the same proposal, and Q8 can still move them.
+    The variant factory does not provide the renderers, because the domain does not know React (Q8).
+    The game registry of the composition root ties each game to them (S3-07 in #151).
+    Since #165, `CellRenderer<TCellView>` and `BoardView` live in layer 4, `src/infrastructure/board/`, by the same decision.
     `CellRenderer.render(cell: TCellView, shape: CellShape): ReactNode` draws one cell in the box of its shape.
     Since #296 the renderer draws the outline that the shape gives, so a space shows the figure of its cell: a hexagon, a square, or a triangle that points up or down.
     `BoardView` takes the pairs of `GameViewModel.cells`, the `BoardLayout` of the figure (decision 17), the `CellRenderer` of the variant and the accessible name of the board, a text of the catalog.
@@ -835,7 +834,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `SessionManager` was `SecureSessionStore`, and it implements `SessionStore`.
     Team decision D12.
     Views 4.3 and 4.4.
-    Since #162, `CompositionRoot` lives in `src/infrastructure/composition-root.ts` (S3-06 in #151, «Propuesta, pendiente del equipo»), and Q9 can still move it.
+    Since #162, `CompositionRoot` lives in `src/infrastructure/composition-root.ts` (S3-06 in #151).
     It is the only module that imports from every layer, and `app/_layout.tsx` only calls it through `CompositionRootProvider`.
     It takes a `RootDrivers` with a `Clock` and a `Logger`: the app gets `SystemClock` and `ConsoleLogger` of layer 3, and a test passes its own.
     From the clock it builds `SeededRandomSource`, the one `RandomSource` of the root, and every `StartGame` takes it: it gives one `RandomDraw` to each new game (#530, decision 25).

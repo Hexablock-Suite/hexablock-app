@@ -9,8 +9,7 @@ import type { TextKey } from './texts/text-catalog';
 // `TCell` and `TView` are the cell and the payload of `MoveResult`. `TCellView` is the data
 // of one space for the cell renderer of the game, and `TPayloadView` is the data of the payload
 // for the screen. The game registry of the composition root pairs the mapper of a game with
-// its cell renderer, so both name the same `TCellView` (S3-07 in #151, «Propuesta,
-// pendiente del equipo»).
+// its cell renderer, so both name the same `TCellView` (S3-07 in #151).
 // `TCoord` is the coordinate of the board, for the spaces of the animation steps (#293). A mapper
 // with no animation can leave it out.
 export interface StateMapper<TCell, TView, TCellView, TPayloadView, TCoord = unknown> {

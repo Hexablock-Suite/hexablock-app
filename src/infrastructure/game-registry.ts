@@ -36,7 +36,7 @@ export interface FactoryUse<TResult> {
 }
 
 // The parts of the game screen that one game chooses (classes.md decision 14, issue #170,
-// S3-07 in #151, «Propuesta, pendiente del equipo»): the state mapper of layer 3, the cell
+// S3-07 in #151): the state mapper of layer 3, the cell
 // renderer of layer 4, the move controls of layer 4 (#175), the move mapper of layer 3 (#405)
 // and the layout of layer 3 of the board figure for a cell size in density-independent pixels.
 // Since #678 the parts also hold the scene of layer 4 behind the game screen, so each game brings
