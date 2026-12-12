@@ -105,8 +105,9 @@
           use cases over the GameRepository port: PauseGame and ResumeGame answer void, ReadPlayTime
           answers the ElapsedTime of a timed game, and PreviewMove takes a PreviewMoveRequest with
           the moves of one drop and answers a MovePreview with the position of the first move that
-          the rules accept (#295, #685, #291, #715). The last zone holds DeviceSavedGames, the port
-          that gives the sign-in each SavedGame of the device (#532).
+          the rules accept and the spaces that it would clear (#295, #685, #291, #715, #825). The
+          last zone holds DeviceSavedGames, the port that gives the sign-in each SavedGame of the
+          device (#532).
         </desc>
         <defs>
           <marker
@@ -2603,7 +2604,7 @@
           + execute(request: PreviewMoveRequest&lt;TMove&gt;):
         </text>
         <text x="368" y="3862" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          Promise&lt;Result&lt;MovePreview&gt;&gt;
+          Promise&lt;Result&lt;MovePreview&lt;SpaceOf&lt;TState&gt;&gt;&gt;&gt;
         </text>
         <!-- Class: PreviewMoveRequest (interface) -->
         <rect
@@ -2647,7 +2648,7 @@
           x="760"
           y="3866"
           width="200"
-          height="74"
+          height="90"
           rx="6"
           fill="#ffffff"
           stroke="#2B2522"
@@ -2678,6 +2679,9 @@
         <line x1="760" y1="3914" x2="960" y2="3914" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="776" y="3930" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + accepted: number [0..1]
+        </text>
+        <text x="776" y="3946" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + cleared: readonly TCoord[]
         </text>
         <!-- Reference box: ElapsedTime -->
         <rect
@@ -2819,6 +2823,27 @@
         >
           TMove
         </text>
+        <rect
+          x="900"
+          y="3856"
+          width="64"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#6A5D57"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="932"
+          y="3868"
+          fill="#6A5D57"
+          font-size="8.5"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          TCoord
+        </text>
         <line x1="360" y1="3200" x2="360" y2="3184" stroke="#2B2522" stroke-width="1" />
         <circle cx="360" cy="3179" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
         <text x="371" y="3182" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -2837,7 +2862,7 @@
         <line x1="360" y1="3746" x2="360" y2="3730" stroke="#2B2522" stroke-width="1" />
         <circle cx="360" cy="3725" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
         <text x="371" y="3728" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          UseCase‹PreviewMoveRequest‹TMove›, MovePreview›
+          UseCase‹PreviewMoveRequest‹TMove›, MovePreview‹SpaceOf‹TState›››
         </text>
         <rect x="242" y="3522" width="38" height="12" rx="2" fill="#C9EEDD" />
         <text
@@ -2892,7 +2917,8 @@
           elapsedTime()
         </text>
         <text x="56" y="3914" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
-          and PreviewMove calls accepts(): each one asks only the root (decision 26).
+          and PreviewMove calls accepts() and spacesClearedBy(): each one asks only the root
+          (decision 26).
         </text>
         <text x="56" y="3930" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           PauseGameRequest, ResumeGameRequest and ReadPlayTimeRequest are empty records

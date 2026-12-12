@@ -84,23 +84,23 @@
           ITimed, from the factory and keeps it with a use named timer 0..1. BoardState declares no
           board member: each variant state keeps its Board, and the Hexa Lines view draws that use.
           The reference box of ITimed names view 3. IGameRules declares validMoves(), playTurn()
-          and, since #291, accepts() (decision 21). The optional history, an IUndoable that declares
-          the five members the root calls (decision 27), and the optional timer stay inside: the
-          root answers for them with undo(), redo(), canUndo(), canRedo(), offersUndo() and
-          elapsedTime(). BoardState is a part of GameEngine: its own GameStateId is its identity, it
-          keeps the MatchId of its game, its fields are private, and it changes in place only
-          through its business methods. Its snapshot() creates a BoardSnapshot, the immutable photo
-          of the Memento pattern: GameEngine.snapshot() returns it, IScoringPolicy reads two of them
-          as SnapshotOf of its TState, the photo type that snapshot() gives, and the history keeps
-          them for the undo. BoardSnapshot is abstract and its fields are private: a reader asks
-          isPhotoOf(), belongsTo(), boardCopy() and scoreSoFar(), and each variant photo implements
-          view(). Resolution holds no state: its two fields are private, a reader asks
-          wasAccepted(), endsTheGame(), phaseAfter() and leadsTo(), and equals() compares accepted
-          and outcome. Score is the class of the score and of the points of a turn: IScoringPolicy
-          returns one, BoardState adds it, and BoardSnapshot gives the score with scoreSoFar().
-          GameEngine also keeps the draw that started the game and its accepted actions: replay()
-          plays saved actions on a new game, and deliverTo() gives both to the repository that saves
-          the game (issue 530).
+          and, since #291, accepts() and, since #825, spacesClearedBy() (decision 21). The optional
+          history, an IUndoable that declares the five members the root calls (decision 27), and the
+          optional timer stay inside: the root answers for them with undo(), redo(), canUndo(),
+          canRedo(), offersUndo() and elapsedTime(). BoardState is a part of GameEngine: its own
+          GameStateId is its identity, it keeps the MatchId of its game, its fields are private, and
+          it changes in place only through its business methods. Its snapshot() creates a
+          BoardSnapshot, the immutable photo of the Memento pattern: GameEngine.snapshot() returns
+          it, IScoringPolicy reads two of them as SnapshotOf of its TState, the photo type that
+          snapshot() gives, and the history keeps them for the undo. BoardSnapshot is abstract and
+          its fields are private: a reader asks isPhotoOf(), belongsTo(), boardCopy() and
+          scoreSoFar(), and each variant photo implements view(). Resolution holds no state: its two
+          fields are private, a reader asks wasAccepted(), endsTheGame(), phaseAfter() and
+          leadsTo(), and equals() compares accepted and outcome. Score is the class of the score and
+          of the points of a turn: IScoringPolicy returns one, BoardState adds it, and BoardSnapshot
+          gives the score with scoreSoFar(). GameEngine also keeps the draw that started the game
+          and its accepted actions: replay() plays saved actions on a new game, and deliverTo()
+          gives both to the repository that saves the game (issue 530).
         </desc>
         <defs>
           <marker
@@ -782,13 +782,24 @@
         >
           + equals(other: GameEngine&lt;TCell, TCoord, TMove, TState&gt;): boolean
         </text>
+        <text
+          x="396"
+          y="676"
+          fill="#2B2522"
+          font-size="9"
+          font-family="'Young Serif', serif"
+          textLength="278"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          + spacesClearedBy(move: TMove): readonly SpaceOf&lt;TState&gt;[]
+        </text>
 
         <!-- Class: IGameRules (interface) -->
         <rect
           x="52"
           y="200"
           width="280"
-          height="120"
+          height="152"
           rx="6"
           fill="#ffffff"
           stroke="#2B2522"
@@ -828,6 +839,12 @@
         </text>
         <text x="68" y="312" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + accepts(state: TState, move: TMove): boolean
+        </text>
+        <text x="68" y="328" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + spacesClearedBy(state: TState, move: TMove):
+        </text>
+        <text x="84" y="344" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          readonly SpaceOf&lt;TState&gt;[]
         </text>
         <!-- Class: IScoringPolicy (interface) -->
         <rect
@@ -1612,8 +1629,8 @@
           <g transform="translate(0, 16)">
             <text x="24" y="800" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
               start() runs in any phase. tryPlay(), undo() and redo() run only in the playing phase,
-              and undo() and redo() need a move in the history. accepts() only asks the rules
-              (#291).
+              and undo() and redo() need a move in the history. accepts() and spacesClearedBy() only
+              ask.
             </text>
             <text x="24" y="816" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
               pause() and goOnFrom() need a started game, and goOnFrom() moves only the clock
