@@ -9,8 +9,6 @@ classDiagram
 namespace Layer_4_Frameworks_and_drivers {
   class GameScreen {
     <<route, component>>
-    «planned» -presenter: GamePresenter
-    «planned» -controls: MoveControls
   }
 }
 namespace Layer_3_Interface_adapters {
@@ -79,7 +77,6 @@ namespace Layer_3_Interface_adapters {
     -labels() Pick#lt; GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'back' | 'board' | 'scoreLabel' #gt;
     -outcomeText(outcome: Outcome) string
     -errorText(error: UseCaseError) string
-    «Sprint 4» +onEvent(event: GameEvent) void
   }
   class InMemoryGameRepository["InMemoryGameRepository#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
     <<repository>>
@@ -292,7 +289,7 @@ LevelGameFactories --> GameFactory : registered 1
 LinesFactory --> BoardBuilder : «create»
 LinesFactory --> GeometryFactory : geometry 1
 LinesFactory ..|> IVariantFactory
-StartGame --> Board : OCCUPIEDCELLS(), FREESPACES() · planned
+StartGame --> Board : OCCUPIEDCELLS(), FREESPACES()
 StartGame --> GameFactories : factories 1
 StartGame --> GameFactory : execute()
 StartGame --> GameRepository : games 1

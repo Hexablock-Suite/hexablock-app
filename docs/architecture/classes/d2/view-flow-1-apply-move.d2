@@ -42,8 +42,6 @@ classes: {
 layer_4: "Layer 4: Frameworks and drivers" {
   "GameScreen": "«route, component»\nGameScreen" {
     shape: class
-    "-«planned» presenter": "GamePresenter"
-    "-«planned» controls": "MoveControls"
   }
 }
 
@@ -114,7 +112,6 @@ layer_3: "Layer 3: Interface adapters" {
     "-labels()": "Pick< GameViewModel<TCoord, TCellView, TPayloadView>, 'back' | 'board' | 'scoreLabel' >"
     "-outcomeText(outcome: Outcome)": "string"
     "-errorText(error: UseCaseError)": "string"
-    "+«Sprint 4» onEvent(event: GameEvent)": "void"
   }
   "GameView": "«interface»\nGameView<TCoord, TCellView, TPayloadView>" {
     shape: class
@@ -305,7 +302,7 @@ layer_1: "Layer 1: Entities" {
 }
 
 layer_2."ApplyMove" -> layer_2."ApplyMoveRequest": "«bind», execute()" { class: use }
-layer_2."ApplyMove" -> layer_1."Board": "OCCUPIEDCELLS(), FREESPACES() · planned" { class: use }
+layer_2."ApplyMove" -> layer_1."Board": "OCCUPIEDCELLS(), FREESPACES()" { class: use }
 layer_2."ApplyMove" -> layer_2."ContinueOffer": "offer 1" { class: use }
 layer_2."ApplyMove" -> layer_1."GameEngine": "execute()" { class: use }
 layer_2."ApplyMove" -> layer_2."GameRepository": "games 1" { class: use }
@@ -319,6 +316,6 @@ layer_3."GamePresenter" -> layer_3."StateMapper": "nextAnimation(), modelOf(), m
 layer_3."GamePresenter" -> layer_2."UseCase": "startGame 1, applyMove 1, undoMove 1, …" { class: use }
 layer_2."GameRepository" -> layer_1."GameEngine": "current(), replace()" { class: use }
 layer_4."GameScreen" -> layer_3."GamePresenter": { class: use }
-layer_4."GameScreen" -> layer_3."GameViewModel": "READS · planned" { class: use }
+layer_4."GameScreen" -> layer_3."GameViewModel": "READS" { class: use }
 layer_3."InMemoryGameRepository" -> layer_1."GameEngine": "game 0..1" { class: use }
 layer_3."InMemoryGameRepository" -> layer_2."GameRepository": { class: implements }

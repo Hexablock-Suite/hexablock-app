@@ -2,7 +2,7 @@
 
 # Class diagrams of hexablock-app as text
 
-Each file of this folder holds Mermaid class diagrams of the class model: 602 types and 2406 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
+Each file of this folder holds Mermaid class diagrams of the class model: 602 types and 2405 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
 
 ## How to read a diagram
 
@@ -11,7 +11,6 @@ Each file of this folder holds Mermaid class diagrams of the class model: 602 ty
 - `A ..|> B` is implements, and `A --|> B` is extends.
 - `A o-- B` is an aggregation and `A *-- B` is a composition. The diamond is at the holder `A`.
 - A member in italics is abstract. An underlined member is static.
-- «planned» or «Sprint N» marks a type or a member that only a class view draws. A planned line says `planned` in its label.
 
 ## Views
 
@@ -21,7 +20,7 @@ A view file draws what one class view draws.
 |---|---|---|
 | [view-ad-1-presenter.md](view-ad-1-presenter.md) | 21 | 22 |
 | [view-ad-2-repositories.md](view-ad-2-repositories.md) | 18 | 16 |
-| [view-ad-3-events.md](view-ad-3-events.md) | 10 | 10 |
+| [view-ad-3-events.md](view-ad-3-events.md) | 9 | 9 |
 | [view-ad-4-wiring.md](view-ad-4-wiring.md) | 29 | 30 |
 | [view-ad-5-moves.md](view-ad-5-moves.md) | 13 | 9 |
 | [view-engine-1-turn.md](view-engine-1-turn.md) | 13 | 13 |
@@ -62,5 +61,5 @@ A part file draws each type of the part once, with its members.
 | [part-engine.md](part-engine.md) | 130 | 13 |
 | [part-variants.md](part-variants.md) | 95 | 5 |
 | [part-usecases.md](part-usecases.md) | 139 | 12 |
-| [part-adapters.md](part-adapters.md) | 147 | 10 |
-| [part-infrastructure.md](part-infrastructure.md) | 91 | 12 |
+| [part-adapters.md](part-adapters.md) | 147 | 9 |
+| [part-infrastructure.md](part-infrastructure.md) | 91 | 11 |

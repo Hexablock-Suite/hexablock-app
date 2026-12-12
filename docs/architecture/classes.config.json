@@ -57,5 +57,174 @@
     { "type": "Slide", "member": "direction", "equivalent": ["Slide.axis", "Slide.toward"] },
     { "type": "SortLevel", "member": "board", "equivalent": ["SortLevel.size"] },
     { "type": "SortLevel", "member": "goals", "equivalent": ["SortLevel.goalsNeeded"] }
-  ]
+  ],
+  "confirmed": {
+    "types": [
+      {
+        "name": "absentCollaborators",
+        "file": "src/adapters/absent-collaborators.ts",
+        "reason": "The module holds noSavedGame(), NO_BEST_SCORE and NO_ACCOUNT. The generator makes no code type of a module of plain functions."
+      },
+      {
+        "name": "accountUseCases",
+        "file": "src/infrastructure/account-use-cases.ts",
+        "reason": "The module holds buildAccountUseCases(). The generator makes no code type of a module of plain functions."
+      },
+      {
+        "name": "decorate",
+        "file": "src/infrastructure/decorate.ts",
+        "reason": "The module holds sessionAspect(). The generator makes no code type of a module of plain functions."
+      },
+      {
+        "name": "gameUseCases",
+        "file": "src/infrastructure/game-use-cases.ts",
+        "reason": "The module holds buildGameUseCases(). The generator makes no code type of a module of plain functions."
+      },
+      {
+        "name": "leaderboardUseCases",
+        "file": "src/infrastructure/leaderboard-use-cases.ts",
+        "reason": "The module holds buildLeaderboardUseCases(). The generator makes no code type of a module of plain functions."
+      }
+    ],
+    "lines": [
+      {
+        "from": "AccountScreen",
+        "kind": "use",
+        "to": "AccountPresenter",
+        "reason": "The route calls the presenter through useAccount(), a function of another file."
+      },
+      {
+        "from": "AchievementsScreen",
+        "kind": "use",
+        "to": "AchievementsPresenter",
+        "reason": "The route reads the presenter through useAchievements(), a function of another file."
+      },
+      {
+        "from": "ApplyMove",
+        "kind": "use",
+        "to": "Board",
+        "reason": "ApplyMove reads the cells and the free spaces of the board through moveResultOf() of move-result.ts, another file, which asks the ReadonlyBoard that Board implements."
+      },
+      {
+        "from": "CompositionRoot",
+        "kind": "use",
+        "to": "ApiClient",
+        "reason": "The root types drivers.api with the transport interfaces, and CompositionRootProvider passes an ApiClient."
+      },
+      {
+        "from": "CompositionRoot",
+        "kind": "use",
+        "to": "ConsoleLogger",
+        "reason": "The root creates the logger in the default value of a constructor parameter."
+      },
+      {
+        "from": "CompositionRoot",
+        "kind": "use",
+        "to": "accountUseCases",
+        "reason": "The root calls buildAccountUseCases() of account-use-cases.ts."
+      },
+      {
+        "from": "CompositionRoot",
+        "kind": "use",
+        "to": "decorate",
+        "reason": "The root calls sessionAspect() of decorate.ts."
+      },
+      {
+        "from": "CompositionRoot",
+        "kind": "use",
+        "to": "gameUseCases",
+        "reason": "The root calls buildGameUseCases() of game-use-cases.ts."
+      },
+      {
+        "from": "CompositionRoot",
+        "kind": "use",
+        "to": "leaderboardUseCases",
+        "reason": "The root calls buildLeaderboardUseCases() of leaderboard-use-cases.ts."
+      },
+      {
+        "from": "FitRules",
+        "kind": "implements",
+        "to": "IGameRules",
+        "reason": "FitRules extends BaseGameRules, which implements IGameRules."
+      },
+      {
+        "from": "GamePresenter",
+        "kind": "use",
+        "to": "ResultPresenter",
+        "reason": "GamePresenter keeps a GameEndListener, and the root gives it the ResultPresenter of the session."
+      },
+      {
+        "from": "GameScreen",
+        "kind": "use",
+        "to": "BoardView",
+        "reason": "The route renders BoardView through GameStage, a component of another file."
+      },
+      {
+        "from": "GameScreen",
+        "kind": "use",
+        "to": "GameViewModel",
+        "reason": "The route reads the view model through GameStage, a component of another file."
+      },
+      {
+        "from": "GameScreen",
+        "kind": "use",
+        "to": "MoveControls",
+        "reason": "The route gives the controls of its session to GameStage, a component of another file, which renders them."
+      },
+      {
+        "from": "LeaderboardGateway",
+        "kind": "use",
+        "to": "LeaderboardFailure",
+        "reason": "The contract of the port says in a comment that a known failure throws this error. A signature names no thrown type."
+      },
+      {
+        "from": "LinesRules",
+        "kind": "implements",
+        "to": "IGameRules",
+        "reason": "LinesRules extends BaseGameRules, which implements IGameRules."
+      },
+      {
+        "from": "MergeRules",
+        "kind": "implements",
+        "to": "IGameRules",
+        "reason": "MergeRules extends BaseGameRules, which implements IGameRules."
+      },
+      {
+        "from": "ResultPresenter",
+        "kind": "implements",
+        "to": "GameEndListener",
+        "reason": "ResultPresenter has onFinish() and no implements clause, because TypeScript matches a type by its shape."
+      },
+      {
+        "from": "SortRules",
+        "kind": "implements",
+        "to": "IGameRules",
+        "reason": "SortRules extends BaseGameRules, which implements IGameRules."
+      },
+      {
+        "from": "StartGame",
+        "kind": "use",
+        "to": "Board",
+        "reason": "StartGame reads the cells and the free spaces of the board through moveResultOf() of move-result.ts, another file, which asks the ReadonlyBoard that Board implements."
+      },
+      {
+        "from": "UndoMove",
+        "kind": "use",
+        "to": "Board",
+        "reason": "UndoMove reads the cells and the free spaces of the board through moveResultOf() of move-result.ts, another file, which asks the ReadonlyBoard that Board implements."
+      },
+      {
+        "from": "absentCollaborators",
+        "kind": "use",
+        "to": "GamePresenter",
+        "reason": "The null objects have the types BestScoreSource and SavedGameUseCases of game-presenter.ts, the file of GamePresenter."
+      },
+      {
+        "from": "gameUseCases",
+        "kind": "use",
+        "to": "InMemoryGameRepository",
+        "reason": "buildGameUseCases() creates the repository of a game with no saved game."
+      }
+    ]
+  }
 }

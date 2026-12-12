@@ -13,7 +13,7 @@ pnpm diagrams:export  # write the class model as text: Mermaid into docs/archite
 pnpm diagrams:check   # fail when a file of those folders does not match the code
 pnpm test             # every Jest project: behavior, gates and contract
 pnpm test:behavior    # domain, application, adapters, infrastructure: 109 files, 1235 tests (2026-12-12)
-pnpm test:gates       # gate and document tests: 15 files, 122 tests (2026-12-12)
+pnpm test:gates       # gate and document tests: 16 files, 124 tests (2026-12-12)
 BACKEND_URL=http://localhost:3001 pnpm contract:verify  # pact against the provider composition of hexablock-api (#151)
 BACKEND_URL=http://localhost:3000 pnpm api:check        # generated API types against it
 BACKEND_URL=http://localhost:3000 LEVEL_EDITOR_TOKEN=<token> pnpm levels:load  # send the bundled levels to PUT /v1/levels

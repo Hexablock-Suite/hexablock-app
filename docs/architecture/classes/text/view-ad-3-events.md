@@ -2,7 +2,7 @@
 
 # View `ad-3-events` of hexablock-app
 
-This file draws the class view `ad-3-events`: 10 types and 10 lines that the view draws.
+This file draws the class view `ad-3-events`: 9 types and 9 lines that the view draws.
 
 ```mermaid
 classDiagram
@@ -64,73 +64,6 @@ namespace Layer_3_Interface_adapters {
     <<interface>>
     +onEvent(event: GameEvent) void
   }
-  class GamePresenter["GamePresenter#lt;TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent#gt;"] {
-    -model: GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;
-    -mapper: CompleteStateMapper#lt;TCell, TView, TCellView, TPayloadView, TCoord#gt;
-    -view: GameView#lt;TCoord, TCellView, TPayloadView#gt; | undefined
-    -openedLevel: LevelId | undefined
-    -playing: boolean
-    -searchFailed: boolean
-    -animationTurn: number
-    -record: Score | undefined
-    -actions: number
-    -failedAction: number
-    -startGame: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    -applyMove: UseCase#lt;ApplyMoveRequest#lt;TMove#gt;, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    -undoMove: UseCase#lt;UndoMoveRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    -redoMove: UseCase#lt;RedoMoveRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    -moves: MoveMapper#lt;TIntent, TMove#gt;
-    -texts: Texts
-    -ended: GameEndListener
-    -savedGame: SavedGameUseCases#lt;TCell, TCoord, TView#gt;
-    -pauseUseCases: PauseUseCases
-    -bestScore: BestScoreSource
-    -playTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;
-    -previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#lt;TCoord#gt;#gt;
-    -account: UseCase#lt;void, Session | undefined#gt;
-    +constructor(collaborators: GamePresenterCollaborators#lt; TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent #gt;)
-    +attach(view: GameView#lt;TCoord, TCellView, TPayloadView#gt;) void
-    +detach() void
-    +viewModel() GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;
-    +onOpen(levelId?: LevelId) Promise#lt;void#gt;
-    +onContinue() Promise#lt;void#gt;
-    +onNewGame() Promise#lt;void#gt;
-    +onKeep() Promise#lt;void#gt;
-    +onStart(levelId?: LevelId) Promise#lt;void#gt;
-    -begin(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;) Promise#lt;void#gt;
-    +onMove(intent: TIntent) Promise#lt;void#gt;
-    +onPreview(intents: readonly TIntent[]) Promise#lt;MovePreview#lt;TCoord#gt; | undefined#gt;
-    +onUndo() Promise#lt;void#gt;
-    +onRedo() Promise#lt;void#gt;
-    +onPause() Promise#lt;void#gt;
-    +onResume() Promise#lt;void#gt;
-    +onRestart() Promise#lt;void#gt;
-    +onTick() Promise#lt;void#gt;
-    -readRecord() Promise#lt;void#gt;
-    -canAct() boolean
-    -askToContinue() void
-    -askAfterAFailedRead() void
-    -ask(title: TextKey, answer: TextKey) void
-    -closeQuestion() boolean
-    -presentAndSync(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;, action: number) Promise#lt;void#gt;
-    -sync(pending: PendingSync | undefined) Promise#lt;void#gt;
-    -present(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;, action?: number) Promise#lt;void#gt;
-    -startAction() number
-    -errorOfALaterAction(action: number) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'error'#gt;
-    -forgetSignInOfASignedInPlayer() Promise#lt;void#gt;
-    -nextAnimation(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;) BoardAnimation#lt;TCoord#gt;
-    -modelOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;
-    -bestOf() Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'best'#gt;
-    -messageOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'message' | 'shake'#gt;
-    -pointsOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'points'#gt;
-    -signInOf(model: GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'signIn'#gt;
-    -historyOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'undo' | 'redo'#gt;
-    -pauseOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'pause'#gt;
-    -labels() Pick#lt; GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'back' | 'board' | 'scoreLabel' #gt;
-    -outcomeText(outcome: Outcome) string
-    -errorText(error: UseCaseError) string
-    «Sprint 4» +onEvent(event: GameEvent) void
-  }
 }
 namespace Layer_2_Use_cases {
   class GameEventPublisher {
@@ -159,7 +92,6 @@ DeviceSoundPlayer ..|> SoundPlayer
 GameEventBus --> GameEventListener : listeners 0..*
 GameEventBus ..|> GameEventPublisher
 GameEventPublisher --> GameEvent : publish()
-GamePresenter ..|> GameEventListener : planned
 ```
 
 ## Types
@@ -172,7 +104,6 @@ GamePresenter ..|> GameEventListener : planned
 | `AchievementCounterListener` | class |  | 3 | Adapters | `src/adapters/achievement-counter-listener.ts` | |
 | `GameEventBus` | class |  | 3 | Adapters | `src/adapters/game-event-bus.ts` | |
 | `GameEventListener` | interface | interface | 3 | Adapters | `src/adapters/game-event-listener.ts` | |
-| `GamePresenter` | class |  | 3 | Adapters | `src/adapters/game-presenter.ts` | |
 | `GameEventPublisher` | interface | interface, port | 2 | Use cases | `src/application/ports/game-event-publisher.ts` | |
 | `SoundSwitch` | interface | interface, port | 2 | Use cases | `src/application/ports/sound-switch.ts` | |
 | `GameEvent` | class | abstract | 1 | Engine | `src/domain/engine/events/game-events.ts` | |

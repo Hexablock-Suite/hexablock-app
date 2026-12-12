@@ -2,7 +2,7 @@
 
 # Part Engine of hexablock-app
 
-This file draws each type of the part `engine` once, with its members. One diagram holds the types of one group: an aggregate, or a source folder. A group with more than 24 types has more than one diagram.
+This file draws each type of the part `engine` once, with its members. One diagram holds the types of one group: a source folder. A group with more than 24 types has more than one diagram.
 
 ## Engine · src/domain/achievements
 

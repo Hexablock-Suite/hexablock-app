@@ -106,7 +106,6 @@ namespace Layer_3_Interface_adapters {
     -labels() Pick#lt; GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'back' | 'board' | 'scoreLabel' #gt;
     -outcomeText(outcome: Outcome) string
     -errorText(error: UseCaseError) string
-    «Sprint 4» +onEvent(event: GameEvent) void
   }
   class LocalProgressRepository {
     <<repository>>
@@ -298,7 +297,7 @@ ApiProgressGateway --> ApiDtoMapper : mapper 1
 ApiProgressGateway --> ProgressApi : api 1
 ApiProgressGateway ..|> ProgressGateway
 FinishGame ..|> UseCase
-GamePresenter --> ResultPresenter : ended 0..1 · planned
+GamePresenter --> ResultPresenter : ended 1
 GameProgress --> ProgressRecord : highScore 0..1, levels 0..*
 GameResult --> ProgressRecord : recordWith()
 IProgressModel --> GameProgress : record()

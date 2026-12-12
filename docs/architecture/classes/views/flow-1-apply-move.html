@@ -65,7 +65,7 @@
       <p class="eyebrow">Use case flow · ApplyMove · class view</p>
       <h1>ApplyMove across the four layers: the classes of one move</h1>
       <svg
-        viewBox="0 0 1040 1710"
+        viewBox="0 0 1040 1690"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flowmove-title flowmove-desc"
@@ -201,7 +201,7 @@
           LAYER 1 · ENTITIES · src/domain/engine/
         </text>
         <!-- Relationships (drawn before boxes) -->
-        <!-- GameScreen keeps the GamePresenter it receives as the presenter prop: use with role and multiplicity, down from layer 4 to layer 3 -->
+        <!-- GameScreen calls the GamePresenter of its session: use with a verb, down from layer 4 to layer 3 -->
         <path
           d="M500 156 V224"
           fill="none"
@@ -425,17 +425,17 @@
           OCCUPIEDCELLS(), FREESPACES()
         </text>
         <!-- Role names and multiplicities at the part end -->
-        <rect x="502" y="209" width="59.9" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="502" y="209" width="34" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="504"
           y="218"
-          fill="#2B2522"
+          fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
           text-anchor="start"
+          letter-spacing="0.06em"
         >
-          presenter
-          <tspan font-weight="600">1</tspan>
+          CALLS
         </text>
         <rect x="270" y="281" width="45.2" height="12" rx="2" fill="#E2EBF8" />
         <text
@@ -566,10 +566,7 @@
           app/game/[gameId].tsx
         </text>
         <line x1="400" y1="116" x2="680" y2="116" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="416" y="132" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          - presenter: GamePresenter
-        </text>
-        <text x="416" y="148" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
+        <text x="416" y="139" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           renders GameViewModel, sends moves
         </text>
         <!-- Class: GamePresenter -->
@@ -612,13 +609,9 @@
           + onMove(intent: TIntent): Promise&lt;void&gt;
         </text>
         <text x="336" y="376" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + onEvent(event: GameEvent): void
-          <tspan data-requirement="APP-FR-10" fill="#6A5D57" font-size="8">«Sprint 4»</tspan>
-        </text>
-        <text x="336" y="392" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + viewModel(): GameViewModel
         </text>
-        <text x="336" y="408" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="336" y="392" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + attach(view: GameView): void
         </text>
         <!-- Class: MoveMapper (interface of a Strategy: only «interface», and the footnote names the pattern, decision 23) -->
@@ -1860,14 +1853,6 @@
               font-family="'Young Serif', serif"
             >
               Red · focal class
-            </text>
-            <!-- Legend: the «Sprint N» marker of a planned class or member -->
-            <text x="24" y="1629" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
-              «Sprint N»
-            </text>
-            <text x="92" y="1629" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-              Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the
-              requirement it serves
             </text>
           </g>
         </g>

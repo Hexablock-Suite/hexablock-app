@@ -81,7 +81,7 @@
           GameViewModel, mapping each occupied cell, each free space and the payload of the plain
           MoveResult through the StateMapper strategy that FitStateMapper and MergeStateMapper
           implement, and calling the UseCase input port of layer 2, which returns a Result.
-          GameScreen also keeps the MoveControls strategy of the game, which FitControls and
+          GameScreen also renders the MoveControls strategy of the game, which FitControls and
           MergeControls implement; the controls take a press on a space of BoardView and play a
           move. Each variant registers its own state mapper, cell renderer and move controls, and
           the registry has no default parts. GamePresenter also undoes and redoes a move through the
@@ -216,21 +216,19 @@
           width="600"
           height="350"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="412"
-          y="76"
+          y="73"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.08em"
         >
-          BOARD · STRATEGY · D3
+          PATTERN · STRATEGY · BOARD · D3
         </text>
         <rect
           x="400"
@@ -238,10 +236,8 @@
           width="600"
           height="224"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="412"
@@ -252,7 +248,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          LAYOUT · STRATEGY · D4
+          PATTERN · STRATEGY · LAYOUT · D4
         </text>
 
         <rect
@@ -261,21 +257,30 @@
           width="256"
           height="788"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="44"
-          y="860"
+          y="858"
           fill="#2B2522"
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.06em"
         >
-          STRATEGY · §3.3 · D3
+          PATTERN · STRATEGY
+        </text>
+        <text
+          x="44"
+          y="868.5"
+          fill="#2B2522"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.06em"
+        >
+          §3.3 · D3
         </text>
 
         <rect
@@ -284,10 +289,8 @@
           width="672"
           height="788"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="340"
@@ -312,7 +315,7 @@
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <!-- GameScreen keeps the GamePresenter it receives as presenter: use with role and multiplicity, down from layer 4 to layer 3 -->
+        <!-- GameScreen calls the GamePresenter of its session: use with a verb, down from layer 4 to layer 3 -->
         <path
           d="M352 184 H360 Q368 184 368 192 V820 Q368 828 376 828 H536 Q544 828 544 836 V876"
           fill="none"
@@ -421,7 +424,7 @@
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <!-- GameScreen keeps the MoveControls of the game: use with role and multiplicity -->
+        <!-- GameScreen, with the GameStage that it renders, renders the MoveControls of the game: use with a verb -->
         <line
           x1="124"
           y1="214"
@@ -486,7 +489,7 @@
         >
           RENDERS
         </text>
-        <rect x="844" y="848" width="32" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="844" y="848" width="32" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="860"
           y="857"
@@ -498,7 +501,7 @@
         >
           READS
         </text>
-        <rect x="762" y="928" width="44" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="762" y="928" width="44" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="784"
           y="937"
@@ -510,7 +513,7 @@
         >
           BUILDS
         </text>
-        <rect x="499" y="722" width="74" height="24" rx="2" fill="#E2EBF8" />
+        <rect x="499" y="722" width="74" height="24" rx="2" fill="#D6DDE8" />
         <text
           x="536"
           y="731"
@@ -533,7 +536,7 @@
         >
           → HexCoord
         </text>
-        <rect x="662" y="722" width="76" height="24" rx="2" fill="#E2EBF8" />
+        <rect x="662" y="722" width="76" height="24" rx="2" fill="#D6DDE8" />
         <text
           x="700"
           y="731"
@@ -556,7 +559,7 @@
         >
           → SquareCoord
         </text>
-        <rect x="822" y="722" width="76" height="24" rx="2" fill="#E2EBF8" />
+        <rect x="822" y="722" width="76" height="24" rx="2" fill="#D6DDE8" />
         <text
           x="860"
           y="731"
@@ -579,7 +582,7 @@
         >
           → TriangleCoord
         </text>
-        <rect x="672" y="118" width="54" height="12" rx="2" fill="#CFDCF3" />
+        <rect x="672" y="118" width="54" height="12" rx="2" fill="#C5CFE3" />
         <text
           x="674"
           y="127"
@@ -591,7 +594,7 @@
           renderer
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="644" y="604" width="44" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="644" y="604" width="44" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="646"
           y="613"
@@ -637,7 +640,7 @@
         >
           TIntent → FitIntent‹TCoord›
         </text>
-        <rect x="70" y="1311" width="176" height="46" rx="2" fill="#E2EBF8" />
+        <rect x="70" y="1311" width="176" height="46" rx="2" fill="#D6DDE8" />
         <text
           x="158"
           y="1320"
@@ -686,13 +689,13 @@
         <text
           x="130"
           y="234"
-          fill="#2B2522"
+          fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
           text-anchor="start"
+          letter-spacing="0.06em"
         >
-          controls
-          <tspan font-weight="600">1</tspan>
+          RENDERS
         </text>
         <rect x="80" y="436" width="170" height="36" rx="2" fill="#CFDCF3" />
         <text
@@ -728,7 +731,7 @@
         >
           TIntent → MergeIntent
         </text>
-        <rect x="58" y="1186" width="176" height="66" rx="2" fill="#E2EBF8" />
+        <rect x="58" y="1186" width="176" height="66" rx="2" fill="#D6DDE8" />
         <text
           x="146"
           y="1195"
@@ -797,7 +800,7 @@
         >
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="582" y="1618" width="62" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="582" y="1618" width="62" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="584"
           y="1627"
@@ -823,17 +826,17 @@
           <tspan font-weight="600">1</tspan>
         </text>
 
-        <rect x="485" y="863" width="57" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="508" y="863" width="34" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="540"
           y="872"
-          fill="#2B2522"
+          fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
           text-anchor="end"
+          letter-spacing="0.06em"
         >
-          presenter
-          <tspan font-weight="600">1</tspan>
+          CALLS
         </text>
         <!-- Class: GameScreen (component, route) -->
         <rect
@@ -879,16 +882,10 @@
         >
           app/game/[gameId].tsx
         </text>
-        <text x="128" y="160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          - presenter: GamePresenter
-        </text>
-        <text x="128" y="176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          - controls: MoveControls
-        </text>
-        <text x="128" y="192" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
+        <text x="128" y="176" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           renders GameViewModel,
         </text>
-        <text x="128" y="206" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
+        <text x="128" y="190" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           starts the game
         </text>
 
@@ -1113,7 +1110,7 @@
           width="424"
           height="438"
           rx="6"
-          fill="rgba(176,58,36,0.05)"
+          fill="#E0E2ED"
           stroke="#B03A24"
           stroke-width="1"
         />
@@ -1214,7 +1211,7 @@
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <rect x="432" y="1429" width="34" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="432" y="1429" width="34" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="434"
           y="1438"
@@ -1624,9 +1621,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="528"
@@ -1914,7 +1910,7 @@
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <rect x="684" y="1307" width="70" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="684" y="1307" width="70" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="686"
           y="1316"
@@ -1982,7 +1978,7 @@
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <rect x="668" y="286" width="56" height="12" rx="2" fill="#CFDCF3" />
+        <rect x="668" y="286" width="56" height="12" rx="2" fill="#C5CFE3" />
         <text
           x="670"
           y="295"
@@ -2153,7 +2149,7 @@
           </text>
           <text x="24" y="1844" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             MoveResult is plain data with no Board (decision 29). A failed Result puts its text in
-            GameViewModel.error (decision 28). onEvent() is planned (view 4.3).
+            GameViewModel.error (decision 28).
           </text>
           <text x="24" y="1860" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             The view in the payload keeps its fields private, so toPayload() receives its data with
@@ -2169,7 +2165,7 @@
           </text>
           <text x="24" y="1908" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             The GameScreen box stands for the route and the GameStage that it renders: GameStage
-            holds presenter and controls, reads GameViewModel and renders BoardView.
+            calls the presenter, reads GameViewModel and renders BoardView and the controls.
           </text>
           <text x="24" y="1924" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             BoardView receives only the cells of GameViewModel, and its six props are public and
@@ -2288,13 +2284,11 @@
             width="28"
             height="12"
             rx="2"
-            fill="none"
-            stroke="rgba(106,93,87,0.55)"
-            stroke-width="1"
-            stroke-dasharray="4,4"
+            fill="rgba(106,93,87,0.10)"
+            stroke="none"
           />
           <text x="540" y="2093" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-            Dashed frame · GoF pattern or principle
+            Plate · group or design pattern
           </text>
           <rect
             x="744"
@@ -2318,9 +2312,8 @@
             height="12"
             rx="2"
             fill="#ffffff"
-            stroke="#6A5D57"
+            stroke="#A99888"
             stroke-width="1"
-            stroke-dasharray="4,3"
           />
           <text x="60" y="2118" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · detailed in another view

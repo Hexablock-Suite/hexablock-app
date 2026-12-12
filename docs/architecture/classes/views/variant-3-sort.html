@@ -185,10 +185,8 @@
           width="368"
           height="168"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="60"
@@ -199,7 +197,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          ABSTRACT FACTORY · §3.3
+          PATTERN · ABSTRACT FACTORY · §3.3
         </text>
 
         <rect
@@ -208,10 +206,8 @@
           width="344"
           height="280"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="524"
@@ -222,7 +218,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          STRATEGY · §3.3 · D1
+          PATTERN · STRATEGY · §3.3 · D1
         </text>
 
         <rect
@@ -231,21 +227,30 @@
           width="440"
           height="680"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="60"
-          y="256"
+          y="254"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          BUILDER · §3.3 · §5.1.5 · D9
+          PATTERN · BUILDER
+        </text>
+        <text
+          x="60"
+          y="264.5"
+          fill="#6A5D57"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.14em"
+        >
+          §3.3 · §5.1.5 · D9
         </text>
 
         <!-- Relationships (drawn before boxes) -->
@@ -296,7 +301,6 @@
           stroke-width="1"
           marker-end="url(#sort-open)"
         />
-        <rect x="846" y="281" width="52" height="12" rx="2" fill="#F9F4DC" />
         <text
           x="896"
           y="290"
@@ -310,7 +314,7 @@
         </text>
 
         <!-- Arrow labels -->
-        <rect x="320" y="126" width="48" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="320" y="126" width="48" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="344"
           y="135"
@@ -322,7 +326,7 @@
         >
           «create»
         </text>
-        <rect x="320" y="178" width="48" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="320" y="178" width="48" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="344"
           y="187"
@@ -334,7 +338,7 @@
         >
           «create»
         </text>
-        <rect x="196" y="258" width="36" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="196" y="258" width="36" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="214"
           y="267"
@@ -346,7 +350,7 @@
         >
           level
         </text>
-        <rect x="192" y="599" width="56" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="192" y="599" width="56" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="220"
           y="608"
@@ -360,7 +364,7 @@
         </text>
 
         <!-- Multiplicities -->
-        <rect x="248" y="258" width="12" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="248" y="258" width="12" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="254"
           y="267"
@@ -545,7 +549,7 @@
           goalsNeeded
           <tspan font-weight="600">0..1</tspan>
         </text>
-        <!-- Class: SortFactory (factory; a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
+        <!-- Class: SortFactory (factory; a piece of the Abstract Factory pattern: the plate names it, decision 23) -->
         <rect
           x="64"
           y="120"
@@ -589,7 +593,7 @@
           - clock: Clock
         </text>
 
-        <!-- Class: SortScoring (a piece of the Strategy pattern: the frame names it, decision 23). The note follows the code: the policy adds the points of each cleared stack (D22, issue 232). -->
+        <!-- Class: SortScoring (a piece of the Strategy pattern: the plate names it, decision 23). The note follows the code: the policy adds the points of each cleared stack (D22, issue 232). -->
         <rect
           x="528"
           y="120"
@@ -616,14 +620,14 @@
           points of the cleared stacks
         </text>
 
-        <!-- Class: SortRules (focal; a piece of the Strategy pattern: the frame names it, decision 23) -->
+        <!-- Class: SortRules (focal; a piece of the Strategy pattern: the plate names it, decision 23) -->
         <rect
           x="528"
           y="240"
           width="312"
           height="88"
           rx="6"
-          fill="rgba(176,58,36,0.05)"
+          fill="#F5EBD3"
           stroke="#B03A24"
           stroke-width="1"
         />
@@ -975,7 +979,7 @@
         <text x="80" y="574" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: SortLevel): boolean
         </text>
-        <!-- Class: SortLevelBuilder (a piece of the Builder pattern: the frame names it, decision 23) -->
+        <!-- Class: SortLevelBuilder (a piece of the Builder pattern: the plate names it, decision 23) -->
         <rect
           x="64"
           y="620"
@@ -1759,13 +1763,11 @@
               width="28"
               height="12"
               rx="2"
-              fill="none"
-              stroke="rgba(106,93,87,0.55)"
-              stroke-width="1"
-              stroke-dasharray="4,4"
+              fill="rgba(106,93,87,0.10)"
+              stroke="none"
             />
             <text x="220" y="993" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-              Dashed frame · GoF pattern or principle
+              Plate · design pattern
             </text>
             <rect
               x="424"

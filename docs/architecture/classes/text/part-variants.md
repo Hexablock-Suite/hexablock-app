@@ -2,7 +2,7 @@
 
 # Part Variants of hexablock-app
 
-This file draws each type of the part `variants` once, with its members. One diagram holds the types of one group: an aggregate, or a source folder. A group with more than 24 types has more than one diagram.
+This file draws each type of the part `variants` once, with its members. One diagram holds the types of one group: a source folder. A group with more than 24 types has more than one diagram.
 
 ## Variants · src/domain/variants/hexa-fit
 
@@ -316,7 +316,7 @@ Lines from these types to a type of another diagram:
 - `FitPlay` use `Moves`: `moves 1`
 - `FitRules` extends `BaseGameRules`
 - `FitRules` use `GridAxis`: `validMoves()`
-- `FitRules` implements `IGameRules`: `planned`
+- `FitRules` implements `IGameRules`
 - `FitRules` use `Outcome`: `evaluate()`
 - `FitRules` use `Piece`: `validMoves()`
 - `FitRules` use `ReadonlyBoard`: `validMoves()`
@@ -654,7 +654,7 @@ Lines from these types to a type of another diagram:
 - `LinesRules` extends `BaseGameRules`
 - `LinesRules` use `Color`: `validMoves()`
 - `LinesRules` use `GridAxis`: `validMoves()`
-- `LinesRules` implements `IGameRules`: `planned`
+- `LinesRules` implements `IGameRules`
 - `LinesRules` use `Outcome`: `evaluate()`
 - `LinesRules` use `Piece`: `validMoves()`
 - `LinesRules` use `ReadonlyBoard`: `validMoves()`
@@ -977,7 +977,7 @@ Lines from these types to a type of another diagram:
 - `MergeFactory` use `SeededPieceSource`: `createPieceSource()`
 - `MergeFactory` use `UndoLimit`: `createHistory()`
 - `MergeRules` extends `BaseGameRules`
-- `MergeRules` implements `IGameRules`: `planned`
+- `MergeRules` implements `IGameRules`
 - `MergeRules` use `Outcome`: `evaluate()`
 - `MergeRules` use `Resolution`: `resolve()`
 - `MergeScoring` implements `IScoringPolicy`
@@ -1395,7 +1395,7 @@ Lines from these types to a type of another diagram:
 - `SortRules` extends `BaseGameRules`
 - `SortRules` use `Color`: `resolve()`
 - `SortRules` use `GridAxis`: `resolve()`
-- `SortRules` implements `IGameRules`: `planned`
+- `SortRules` implements `IGameRules`
 - `SortRules` use `Outcome`: `evaluate()`
 - `SortRules` use `ReadonlyBoard`: `resolve()`
 - `SortRules` use `Resolution`: `resolve()`

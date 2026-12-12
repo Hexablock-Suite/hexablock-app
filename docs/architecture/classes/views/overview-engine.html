@@ -81,7 +81,7 @@
           with the parts that it owns: BoardState, Board and LevelTimer. Each line joins two
           classes: GameEngine keeps its IGameRules, its GamePhase, its optional IUndoable and its
           IScoringPolicy and records GameEvent objects, IVariantFactory creates the IGameRules and
-          GeometryFactory creates the piece shapes. No line touches a group frame. Each group names
+          GeometryFactory creates the piece shapes. No line touches a group plate. Each group names
           the view that shows its members. The lifecycle group also draws the inheritance of the
           phases: PlayingPhase and the abstract RefusingPhase implement GamePhase, ResolvingPhase,
           PausedPhase and the abstract EndedPhase extend RefusingPhase, and GameOverPhase and
@@ -164,7 +164,7 @@
           LAYER 1 · ENTITIES · src/domain/engine/ · src/domain/shared/ · src/domain/progress/
         </text>
 
-        <!-- Groups: one dashed frame per PlantUML package -->
+        <!-- Groups: one plate per PlantUML package -->
         <!-- Group: shared -->
         <rect
           x="56"
@@ -172,10 +172,8 @@
           width="216"
           height="78"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -195,10 +193,8 @@
           width="232"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="764"
@@ -287,10 +283,8 @@
           width="440"
           height="78"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="300"
@@ -322,10 +316,8 @@
           width="240"
           height="78"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="756"
@@ -357,10 +349,8 @@
           width="168"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="540"
@@ -369,7 +359,7 @@
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.05em"
         >
           EVENTS · OBSERVER
         </text>
@@ -392,10 +382,8 @@
           width="344"
           height="162"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -427,10 +415,8 @@
           width="280"
           height="78"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -439,7 +425,7 @@
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.05em"
         >
           VARIANT FACTORY · ABSTRACT FACTORY
         </text>
@@ -462,10 +448,8 @@
           width="272"
           height="264"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="724"
@@ -497,10 +481,8 @@
           width="288"
           height="328"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -532,21 +514,30 @@
           width="360"
           height="328"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="380"
-          y="692"
+          y="687.5"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          SCORING AND PROGRESS · STRATEGY · DECORATOR
+          SCORING AND PROGRESS
+        </text>
+        <text
+          x="380"
+          y="698"
+          fill="#6A5D57"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.14em"
+        >
+          STRATEGY · DECORATOR
         </text>
         <text
           x="716"
@@ -567,10 +558,8 @@
           width="232"
           height="278"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="764"
@@ -602,10 +591,8 @@
           width="288"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -637,10 +624,8 @@
           width="224"
           height="228"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="428"
@@ -672,10 +657,8 @@
           width="272"
           height="178"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="724"
@@ -707,10 +690,8 @@
           width="536"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -742,10 +723,8 @@
           width="368"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="628"
@@ -771,7 +750,7 @@
           VIEWS 1, 2, 3
         </text>
 
-        <!-- Dependencies between classes of two groups (drawn before chips). Each line starts on the class that holds or calls and ends on the class it needs. No line touches a frame. -->
+        <!-- Dependencies between classes of two groups (drawn before chips). Each line starts on the class that holds or calls and ends on the class it needs. No line touches a plate. -->
         <!-- GameEngine keeps its GamePhase as current: use with role and multiplicity (view 1) -->
         <path
           d="M820 520 L820 422"
@@ -780,7 +759,7 @@
           stroke-width="1"
           marker-end="url(#ovengine-open)"
         />
-        <!-- GameEngine keeps zero or one IUndoable as history: use with role and multiplicity (view 1, decision 27). The line passes right of the history and the level section frames. -->
+        <!-- GameEngine keeps zero or one IUndoable as history: use with role and multiplicity (view 1, decision 27). The line passes right of the history and the level section plates. -->
         <path
           d="M808 554 L808 664 L998 664 L998 1118 L890 1118 L890 1156"
           fill="none"
@@ -804,7 +783,7 @@
           stroke-width="1"
           marker-end="url(#ovengine-open)"
         />
-        <!-- GameEngine keeps the GameEvent objects it records as recorded: use with role and multiplicity (view 1). The line leaves the frame right of its label. -->
+        <!-- GameEngine keeps the GameEvent objects it records as recorded: use with role and multiplicity (view 1). The line leaves the plate right of its label. -->
         <path
           d="M776 520 L776 470 L612 470 L612 286"
           fill="none"
@@ -926,7 +905,7 @@
         >
           scoring 1
         </text>
-        <rect x="548" y="515" width="40" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="548" y="515" width="40" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="568"
           y="524"
@@ -2344,7 +2323,7 @@
             width="200"
             height="34"
             rx="4"
-            fill="rgba(176,58,36,0.10)"
+            fill="#F2E1CA"
             stroke="#B03A24"
             stroke-width="1"
           />
@@ -2571,10 +2550,8 @@
           width="928"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -2797,10 +2774,8 @@
           width="928"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -2986,7 +2961,7 @@
           marker-end="url(#ovengine-open)"
         />
         <text x="60" y="1722" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-          Use · class to class: role and multiplicity, or a verb; no line touches a frame
+          Use · class to class: role and multiplicity, or a verb; no line touches a plate
         </text>
         <line
           x1="432"
@@ -3032,13 +3007,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text x="220" y="1747" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-          Dashed frame · group (pattern and source)
+          Plate · group or design pattern
         </text>
         <rect
           x="432"

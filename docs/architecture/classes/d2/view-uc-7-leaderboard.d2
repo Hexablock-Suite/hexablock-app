@@ -100,5 +100,5 @@ layer_2."GetLevelLeaderboard" -> layer_2."SessionStore": "sessions 1" { class: u
 layer_2."GetLevelLeaderboard" -> layer_2."UseCase": { class: implements }
 layer_2."Leaderboard" -> layer_2."LeaderboardRow": "rows 0..*" { class: use }
 layer_2."LeaderboardGateway" -> layer_2."Leaderboard": "globalBoard(), levelBoard()" { class: use }
-layer_2."LeaderboardGateway" -> layer_2."LeaderboardFailure": "THROWS · planned" { class: use }
+layer_2."LeaderboardGateway" -> layer_2."LeaderboardFailure": "THROWS" { class: use }
 layer_2."LeaderboardRow" -> layer_2."LeaderboardRecord": "record 1" { class: use }

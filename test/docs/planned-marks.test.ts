@@ -4,11 +4,12 @@ import path from 'node:path';
 
 import { repoRoot } from '../support/run-tool';
 
-// A dashed box «planned», a «planned» member and a line marked `planned` are design that the views
-// draw and the generator does not see in the code (docs/architecture/classes.md, «Whole model in
-// draw.io»). Each one needs a reason (#812). The generated part files of the class text list every
-// type of the model once, so this gate reads them. `pnpm diagrams:check` keeps them in step with the
-// code and the views.
+// A mark «planned» says that a view draws a thing that the code does not have. A class view draws
+// only what the code has, so the model carries no such mark (docs/architecture/classes.md,
+// decision 74). When the code has the thing and the generator does not read it, its entry goes in
+// the key `confirmed` of docs/architecture/classes.config.json. The generated part files of the
+// class text list every type of the model once, so this gate reads them. `pnpm diagrams:check`
+// keeps them in step with the code and the views.
 const textFolder = 'docs/architecture/classes/text';
 
 // The names of the generated part files, such as `part-engine.md`.
@@ -73,195 +74,32 @@ function plannedMarks(): string[] {
   return [...new Set(marks)].sort();
 }
 
-// Each entry names one planned mark as plannedMarks() writes it, and the reason to keep it.
-// docs/architecture/classes.md gives the same reasons in «Whole model in draw.io».
-type PlannedMark = { mark: string; reason: string };
-
-const markReasons: PlannedMark[] = [
-  {
-    mark: 'AccountScreen member -presenter: AccountPresenter',
-    reason:
-      'The route reaches AccountPresenter through useAccount(), a function of another file, and keeps it in no attribute.',
-  },
-  {
-    mark: 'AccountScreen use AccountPresenter: presenter 1',
-    reason:
-      'The route reaches AccountPresenter through useAccount(), a function of another file, which the generator does not read.',
-  },
-  {
-    mark: 'AchievementsScreen member -presenter: AchievementsPresenter',
-    reason:
-      'The route reaches AchievementsPresenter through useAchievements(), a function of another file, and keeps it in no attribute.',
-  },
-  {
-    mark: 'AchievementsScreen use AchievementsPresenter: presenter 1',
-    reason:
-      'The route reaches AchievementsPresenter through useAchievements(), a function of another file, which the generator does not read.',
-  },
-  {
-    mark: 'ApplyMove use Board: OCCUPIEDCELLS(), FREESPACES()',
-    reason:
-      'ApplyMove reads the cells and the free spaces through moveResultOf() of move-result.ts, another file, over a ReadonlyBoard.',
-  },
-  {
-    mark: 'CompositionRoot use ApiClient: drivers.api',
-    reason:
-      'The root types drivers.api with the transport interfaces, and CompositionRootProvider passes an ApiClient.',
-  },
-  {
-    mark: 'CompositionRoot use ConsoleLogger: «create»',
-    reason:
-      'The root creates ConsoleLogger in the default value of a constructor parameter, which the generator does not read.',
-  },
-  {
-    mark: 'CompositionRoot use accountUseCases: uses',
-    reason:
-      'The root calls buildAccountUseCases(). A module of plain functions, account-use-cases.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'CompositionRoot use decorate: uses',
-    reason:
-      'The root calls sessionAspect(). A module of plain functions, decorate.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'CompositionRoot use gameUseCases: uses',
-    reason:
-      'The root calls buildGameUseCases(). A module of plain functions, game-use-cases.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'CompositionRoot use leaderboardUseCases: uses',
-    reason:
-      'The root calls buildLeaderboardUseCases(). A module of plain functions, leaderboard-use-cases.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'FitRules implements IGameRules',
-    reason:
-      'FitRules extends BaseGameRules, which implements IGameRules, so the realization is indirect.',
-  },
-  {
-    mark: 'GamePresenter implements GameEventListener',
-    reason: 'Design of view ad-3-events that the code does not have yet.',
-  },
-  {
-    mark: 'GamePresenter member +onEvent(event: GameEvent) void',
-    reason:
-      'The «Sprint 4» member of the planned realization of GameEventListener in view ad-3-events.',
-  },
-  {
-    mark: 'GamePresenter use ResultPresenter: ended 0..1',
-    reason:
-      'GamePresenter keeps its listener as a GameEndListener, and the root gives it the ResultPresenter of the session.',
-  },
-  {
-    mark: 'GameScreen member -controls: MoveControls',
-    reason:
-      'The route reaches MoveControls through GameStage, a component of another file, and keeps it in no attribute.',
-  },
-  {
-    mark: 'GameScreen member -presenter: GamePresenter',
-    reason:
-      'The route reaches GamePresenter through useGameSession(), a function of another file, and keeps it in no attribute.',
-  },
-  {
-    mark: 'GameScreen use BoardView: RENDERS',
-    reason:
-      'The route renders BoardView through GameStage, a component of another file, which the generator does not read.',
-  },
-  {
-    mark: 'GameScreen use GameViewModel: READS',
-    reason:
-      'The route reads GameViewModel through useGameSession(), a function of another file, which the generator does not read.',
-  },
-  {
-    mark: 'GameScreen use MoveControls: controls 1',
-    reason:
-      'The route reaches MoveControls through GameStage, a component of another file, which the generator does not read.',
-  },
-  {
-    mark: 'LeaderboardGateway use LeaderboardFailure: THROWS',
-    reason:
-      'The contract of the port says in a comment that a known failure throws this error, and a signature names no thrown type.',
-  },
-  {
-    mark: 'LinesRules implements IGameRules',
-    reason:
-      'LinesRules extends BaseGameRules, which implements IGameRules, so the realization is indirect.',
-  },
-  {
-    mark: 'MergeRules implements IGameRules',
-    reason:
-      'MergeRules extends BaseGameRules, which implements IGameRules, so the realization is indirect.',
-  },
-  {
-    mark: 'ResultPresenter implements GameEndListener',
-    reason:
-      'ResultPresenter has no implements clause, because TypeScript matches a type by its shape.',
-  },
-  {
-    mark: 'SortRules implements IGameRules',
-    reason:
-      'SortRules extends BaseGameRules, which implements IGameRules, so the realization is indirect.',
-  },
-  {
-    mark: 'StartGame use Board: OCCUPIEDCELLS(), FREESPACES()',
-    reason:
-      'StartGame reads the cells and the free spaces through moveResultOf() of move-result.ts, another file, over a ReadonlyBoard.',
-  },
-  {
-    mark: 'UndoMove use Board: OCCUPIEDCELLS(), FREESPACES()',
-    reason:
-      'UndoMove reads the cells and the free spaces through moveResultOf() of move-result.ts, another file, over a ReadonlyBoard.',
-  },
-  {
-    mark: 'absentCollaborators use GamePresenter: uses',
-    reason:
-      'The null objects take the types BestScoreSource and SavedGameUseCases of game-presenter.ts. A module of plain functions, absent-collaborators.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'gameUseCases use InMemoryGameRepository: «create»',
-    reason:
-      'buildGameUseCases() creates the repository of a game with no saved game. A module of plain functions, game-use-cases.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'type absentCollaborators',
-    reason:
-      'A module of plain functions, src/adapters/absent-collaborators.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'type accountUseCases',
-    reason:
-      'A module of plain functions, src/infrastructure/account-use-cases.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'type decorate',
-    reason:
-      'A module of plain functions, src/infrastructure/decorate.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'type gameUseCases',
-    reason:
-      'A module of plain functions, src/infrastructure/game-use-cases.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-  {
-    mark: 'type leaderboardUseCases',
-    reason:
-      'A module of plain functions, src/infrastructure/leaderboard-use-cases.ts, is no class, interface, type alias or function component, so the generator gives it no code type (#707).',
-  },
-];
+// One part file with a planned type, a planned member and two planned lines.
+const sample = [
+  'classDiagram',
+  '  class GamePresenter {',
+  '    «Sprint 4» +onEvent(event: GameEvent) void',
+  '    +viewModel() GameViewModel',
+  '  }',
+  'GamePresenter ..|> GameEventListener : planned',
+  'GamePresenter --> StateMapper : mapper 1',
+  '| `decorate` | module | 0 | 1 | - | planned |',
+  '| `GamePresenter` | class | 14 | 12 | - | src/adapters/game-presenter.ts |',
+  '- `CompositionRoot` use `decorate`: `uses · planned`',
+].join('\n');
 
 describe('planned marks of the class model', () => {
-  it('should_list_no_mark_when_every_planned_mark_has_a_reason', () => {
-    const missing = plannedMarks().filter(
-      (mark) => !markReasons.some((entry) => entry.mark === mark),
-    );
-    expect(missing).toEqual([]);
+  it('should_list_no_mark_when_the_generated_text_draws_only_the_code', () => {
+    expect(partFiles()).not.toEqual([]);
+    expect(plannedMarks()).toEqual([]);
   });
 
-  it('should_list_no_entry_when_each_entry_still_matches_a_planned_mark', () => {
-    const found = plannedMarks();
-    const stale = markReasons
-      .filter((entry) => !found.includes(entry.mark))
-      .map((entry) => entry.mark);
-    expect(stale).toEqual([]);
+  it('should_name_each_mark_when_a_text_draws_planned_design', () => {
+    expect(marksOf(sample)).toEqual([
+      'GamePresenter member +onEvent(event: GameEvent) void',
+      'GamePresenter implements GameEventListener',
+      'type decorate',
+      'CompositionRoot use decorate: uses',
+    ]);
   });
 });

@@ -141,7 +141,6 @@ layer_3: "Layer 3: Interface adapters" {
     "-labels()": "Pick< GameViewModel<TCoord, TCellView, TPayloadView>, 'back' | 'board' | 'scoreLabel' >"
     "-outcomeText(outcome: Outcome)": "string"
     "-errorText(error: UseCaseError)": "string"
-    "+«Sprint 4» onEvent(event: GameEvent)": "void"
   }
   "LocalProgressRepository": "«repository»\nLocalProgressRepository" {
     shape: class
@@ -342,7 +341,7 @@ layer_3."ApiProgressGateway" -> layer_3."ApiDtoMapper": "mapper 1" { class: use 
 layer_3."ApiProgressGateway" -> layer_3."ProgressApi": "api 1" { class: use }
 layer_3."ApiProgressGateway" -> layer_2."ProgressGateway": { class: implements }
 layer_2."FinishGame" -> layer_2."UseCase": { class: implements }
-layer_3."GamePresenter" -> layer_3."ResultPresenter": "ended 0..1 · planned" { class: use }
+layer_3."GamePresenter" -> layer_3."ResultPresenter": "ended 1" { class: use }
 layer_1."GameProgress" -> layer_1."ProgressRecord": "highScore 0..1, levels 0..*" { class: use }
 layer_1."GameResult" -> layer_1."ProgressRecord": "recordWith()" { class: use }
 layer_1."IProgressModel" -> layer_1."GameProgress": "record()" { class: use }

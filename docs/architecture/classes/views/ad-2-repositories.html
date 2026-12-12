@@ -206,10 +206,8 @@
           width="1020"
           height="178"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="52"
@@ -220,7 +218,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          ADAPTER · §3.3 · DRIVERS
+          PATTERN · ADAPTER · §3.3 · DRIVERS
         </text>
         <rect
           x="40"
@@ -228,10 +226,8 @@
           width="312"
           height="144"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="52"
@@ -250,10 +246,8 @@
           width="692"
           height="820"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="380"
@@ -264,7 +258,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          ADAPTER · §3.3 · §3.4 · DECISION 22
+          PATTERN · ADAPTER · §3.3 · §3.4 · DECISION 22
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- DeviceKeyValueStore implements KeyValueStore: realization, down from layer 4 to layer 3 -->
@@ -429,7 +423,6 @@
         />
 
         <!-- Role names and multiplicities at the part end -->
-        <rect x="340" y="331" width="40" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="342"
           y="340"
@@ -441,7 +434,6 @@
           store
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="206" y="415" width="40" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="208"
           y="424"
@@ -453,7 +445,7 @@
           store
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="844" y="407" width="30" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="844" y="407" width="30" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="846"
           y="416"
@@ -465,7 +457,7 @@
           api
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="944" y="565" width="45" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="944" y="565" width="45" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="946"
           y="574"
@@ -489,7 +481,7 @@
           sessions
           <tspan font-weight="600">0..1</tspan>
         </text>
-        <rect x="864" y="892" width="30" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="864" y="892" width="30" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="866"
           y="901"
@@ -526,7 +518,7 @@
           <tspan font-weight="600">1</tspan>
         </text>
 
-        <!-- Class: DeviceKeyValueStore (a driver; a piece of the Adapter pattern: the frame names it, decision 23) -->
+        <!-- Class: DeviceKeyValueStore (a driver; a piece of the Adapter pattern: the plate names it, decision 23) -->
         <rect
           x="48"
           y="88"
@@ -703,14 +695,14 @@
         <text x="792" y="386" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           body: SyncProgressDto): Promise&lt;ProgressDto&gt;
         </text>
-        <!-- Class: ApiProgressGateway (focal; a piece of the Adapter pattern: the frame names it, decisions 22 and 66) -->
+        <!-- Class: ApiProgressGateway (focal; a piece of the Adapter pattern: the plate names it, decisions 22 and 66) -->
         <rect
           x="760"
           y="430"
           width="284"
           height="124"
           rx="6"
-          fill="rgba(176,58,36,0.05)"
+          fill="#E0E2ED"
           stroke="#B03A24"
           stroke-width="1"
         />
@@ -798,7 +790,7 @@
         <text x="776" y="698" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           account mappings: flow 5
         </text>
-        <!-- Class: LocalProgressRepository (a piece of the Adapter pattern: the frame names it, decision 23; two roles since #46, decision 66; the owner and the queue since its judgment-day round 1) -->
+        <!-- Class: LocalProgressRepository (a piece of the Adapter pattern: the plate names it, decision 23; two roles since #46, decision 66; the owner and the queue since its judgment-day round 1) -->
         <rect
           x="384"
           y="310"
@@ -869,7 +861,7 @@
         <text x="416" y="558" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           gameId: GameId): Promise&lt;void&gt;
         </text>
-        <!-- Class: LocalAchievementCounterRepository (adapter of AchievementCounterRepository over KeyValueStore, #363; a piece of the Adapter pattern: the frame names it) -->
+        <!-- Class: LocalAchievementCounterRepository (adapter of AchievementCounterRepository over KeyValueStore, #363; a piece of the Adapter pattern: the plate names it) -->
         <rect
           x="384"
           y="574"
@@ -936,17 +928,15 @@
         >
           LocalAchievementCounterRepository
         </text>
-        <!-- Frame: CombinedLevelRepository joins two sources of its own port (decision 68) -->
+        <!-- Plate: CombinedLevelRepository joins two sources of its own port (decision 68) -->
         <rect
           x="40"
           y="804"
           width="316"
           height="232"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="52"
@@ -1014,7 +1004,7 @@
           Promise&lt;LevelId[]&gt;
         </text>
 
-        <!-- Class: BundledLevelRepository (the level files of the app; a piece of the Adapter pattern: the frame names it) -->
+        <!-- Class: BundledLevelRepository (the level files of the app; a piece of the Adapter pattern: the plate names it) -->
         <rect
           x="452"
           y="828"
@@ -1100,7 +1090,7 @@
           + getLevels(): Promise&lt;LevelsDto&gt;
         </text>
 
-        <!-- Class: ApiLevelRepository (keeps the last good answer of GET /v1/levels, decision 68, #48; a piece of the Adapter pattern: the frame names it) -->
+        <!-- Class: ApiLevelRepository (keeps the last good answer of GET /v1/levels, decision 68, #48; a piece of the Adapter pattern: the plate names it) -->
         <rect
           x="772"
           y="912"
@@ -1166,9 +1156,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="260"
@@ -1202,9 +1191,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="438"
@@ -1237,9 +1225,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="612"
@@ -1272,9 +1259,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="756"
@@ -1307,9 +1293,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="884"
@@ -1342,9 +1327,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="1008"
@@ -1466,9 +1450,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="138"
@@ -1500,9 +1483,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="468"
@@ -1534,9 +1516,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="880"
@@ -1903,10 +1884,8 @@
                   width="28"
                   height="12"
                   rx="2"
-                  fill="none"
-                  stroke="rgba(106,93,87,0.55)"
-                  stroke-width="1"
-                  stroke-dasharray="4,4"
+                  fill="rgba(106,93,87,0.10)"
+                  stroke="none"
                 />
                 <text
                   x="540"
@@ -1915,7 +1894,7 @@
                   font-size="8.5"
                   font-family="'Young Serif', serif"
                 >
-                  Dashed frame · GoF pattern or principle
+                  Plate · group or design pattern
                 </text>
                 <rect
                   x="760"
@@ -1924,9 +1903,8 @@
                   height="12"
                   rx="2"
                   fill="#ffffff"
-                  stroke="#6A5D57"
+                  stroke="#A99888"
                   stroke-width="1"
-                  stroke-dasharray="4,3"
                 />
                 <text
                   x="796"
@@ -1967,9 +1945,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="636"
@@ -2009,9 +1986,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="138"

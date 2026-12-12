@@ -83,7 +83,7 @@
           board. The four variants and the declared Hexa Fill implement them, one package each, and
           each declares its own open GameId. The lines start on classes: LinesFactory implements
           IVariantFactory, LinesRules extends BaseGameRules and MergeScoring implements
-          IScoringPolicy, one line per kind for every variant. No line touches a frame or a package.
+          IScoringPolicy, one line per kind for every variant. No line touches a plate or a package.
           GameEngine keeps its IGameRules as rules and its IScoringPolicy as scoring: two uses with
           the attribute name and its multiplicity. No box carries a role label of a pattern: a
           footnote names the pattern of each extension point. Since issue 530 createPieceSource()
@@ -198,10 +198,8 @@
           width="952"
           height="680"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="60"
@@ -221,10 +219,8 @@
           width="912"
           height="96"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="76"
@@ -318,7 +314,7 @@
           marker-end="url(#ext1-open)"
         />
         <!-- Arrow labels: the attribute name and its multiplicity at the target end -->
-        <rect x="462.0" y="587" width="12" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="462.0" y="587" width="12" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="468"
           y="596"
@@ -330,7 +326,7 @@
         >
           1
         </text>
-        <rect x="790.0" y="587" width="12" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="790.0" y="587" width="12" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="796"
           y="596"
@@ -342,7 +338,7 @@
         >
           1
         </text>
-        <rect x="416" y="587" width="36" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="416" y="587" width="36" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="434"
           y="596"
@@ -354,7 +350,7 @@
         >
           rules
         </text>
-        <rect x="732" y="587" width="48" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="732" y="587" width="48" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="756"
           y="596"
@@ -504,7 +500,6 @@
           fill="rgba(43,37,34,0.02)"
           stroke="rgba(43,37,34,0.35)"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="824.0"
@@ -515,7 +510,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          HEXA FILL · PLACEHOLDER
+          EXTENSION · HEXA FILL · PLACEHOLDER
         </text>
         <text
           x="824.0"
@@ -634,7 +629,6 @@
           fill="rgba(43,37,34,0.02)"
           stroke="rgba(43,37,34,0.35)"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="824.0"
@@ -645,7 +639,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          HEXA FILL · PLACEHOLDER
+          EXTENSION · HEXA FILL · PLACEHOLDER
         </text>
         <text
           x="824.0"
@@ -757,7 +751,6 @@
           fill="rgba(43,37,34,0.02)"
           stroke="rgba(43,37,34,0.35)"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="824.0"
@@ -768,7 +761,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          HEXA FILL · PLACEHOLDER
+          EXTENSION · HEXA FILL · PLACEHOLDER
         </text>
         <text
           x="824.0"
@@ -1090,7 +1083,7 @@
           width="256"
           height="136"
           rx="6"
-          fill="rgba(176,58,36,0.05)"
+          fill="#F5EBD3"
           stroke="#B03A24"
           stroke-width="1"
         />
@@ -1304,9 +1297,8 @@
           height="112"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="520.0"
@@ -1330,15 +1322,7 @@
         >
           TCell · TMove · TState
         </text>
-        <line
-          x1="392"
-          y1="896"
-          x2="648"
-          y2="896"
-          stroke="#6A5D57"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
+        <line x1="392" y1="896" x2="648" y2="896" stroke="#A99888" stroke-width="1" />
         <text x="408" y="914" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           TCell: what a cell holds
         </text>
@@ -1797,18 +1781,17 @@
         <text x="632" y="1370" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
           TileMerged
         </text>
-        <rect x="804" y="1196" width="64" height="16" rx="2" fill="#F9F4DC" />
+        <rect x="804" y="1196" width="64" height="14" rx="2" fill="#F9F4DC" />
         <rect x="804" y="1210" width="168" height="198" rx="4" fill="#F9F4DC" />
         <rect
           x="804"
           y="1196"
           width="64"
-          height="16"
+          height="14"
           rx="2"
           fill="rgba(43,37,34,0.02)"
           stroke="rgba(43,37,34,0.35)"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <rect
           x="804"
@@ -1819,7 +1802,6 @@
           fill="rgba(43,37,34,0.02)"
           stroke="rgba(43,37,34,0.35)"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="816"
@@ -1832,17 +1814,9 @@
           Hexa Fill
         </text>
         <text x="816" y="1246" fill="#6A5D57" font-size="8" font-family="'Young Serif', serif">
-          hexa-fill/ · §3.1 example
+          hexa-fill/ · §3.1 · EXTENSION
         </text>
-        <line
-          x1="804"
-          y1="1256"
-          x2="972"
-          y2="1256"
-          stroke="rgba(43,37,34,0.35)"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
+        <line x1="804" y1="1256" x2="972" y2="1256" stroke="rgba(43,37,34,0.35)" stroke-width="1" />
         <text x="816" y="1274" fill="#6A5D57" font-size="9.5" font-family="'Young Serif', serif">
           FillFactory
         </text>
@@ -1865,7 +1839,7 @@
           names are placeholders
         </text>
         <text x="24" y="1460" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A fifth variant implements the interfaces in the frame and binds TCell, TMove and TState.
+          A fifth variant implements the interfaces in the plate and binds TCell, TMove and TState.
           It changes no engine file (APP-NFR-06).
         </text>
         <text x="24" y="1556" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
@@ -1898,8 +1872,8 @@
           MoveHistory, RedoableHistory or nothing (decision 3).
         </text>
         <text x="24" y="1540" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Hexa Fill is the example of statement §3.1. Its dashed boxes are declared extensions with
-          no class yet.
+          Hexa Fill is the example of statement §3.1. Its boxes say EXTENSION: they are declared
+          extensions with no class yet.
         </text>
         <!-- Footnote: the pattern of each extension point. No box carries a role label (decision 23). -->
         <text x="24" y="1492" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
@@ -2085,13 +2059,11 @@
             width="28"
             height="12"
             rx="2"
-            fill="none"
-            stroke="rgba(106,93,87,0.55)"
-            stroke-width="1"
-            stroke-dasharray="4,4"
+            fill="rgba(106,93,87,0.10)"
+            stroke="none"
           />
           <text x="812" y="1695" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-            Dashed frame · group and source
+            Plate · group of classes
           </text>
           <rect
             x="24"
@@ -2116,10 +2088,9 @@
             fill="rgba(43,37,34,0.02)"
             stroke="rgba(43,37,34,0.35)"
             stroke-width="1"
-            stroke-dasharray="4,3"
           />
           <text x="300" y="1719" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-            Dashed box · declared, no class yet
+            Extension box · declared, no class yet
           </text>
         </g>
       </svg>

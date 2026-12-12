@@ -171,10 +171,8 @@
           width="352"
           height="224"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="292"
@@ -185,7 +183,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          STRATEGY · ITERATOR · §3.3 · D1
+          PATTERN · STRATEGY · ITERATOR · §3.3 · D1
         </text>
         <rect
           x="232"
@@ -193,10 +191,8 @@
           width="440"
           height="332"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="244"
@@ -205,9 +201,9 @@
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.06em"
         >
-          TEMPLATE METHOD · §3.3 · D13
+          PATTERN · TEMPLATE METHOD · §3.3 · D13
         </text>
         <rect
           x="688"
@@ -215,21 +211,30 @@
           width="312"
           height="360"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="700"
-          y="320"
+          y="318"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.06em"
         >
-          DECORATOR · §3.3
+          PATTERN · DECORATOR
+        </text>
+        <text
+          x="700"
+          y="328.5"
+          fill="#6A5D57"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.06em"
+        >
+          §3.3
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- GameEngine keeps the IGameRules it receives as rules: use with role and multiplicity (decision 23) -->
@@ -319,7 +324,6 @@
           stroke="#6A5D57"
         />
         <!-- Arrow labels -->
-        <rect x="256" y="152" width="36" height="12" rx="2" fill="#F9F4DC" />
         <text
           x="274"
           y="161"
@@ -331,7 +335,6 @@
         >
           rules
         </text>
-        <rect x="622" y="112" width="48" height="12" rx="2" fill="#F9F4DC" />
         <text
           x="646"
           y="121"
@@ -343,7 +346,7 @@
         >
           decorate
         </text>
-        <rect x="848" y="588" width="36" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="848" y="588" width="36" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="866"
           y="597"
@@ -356,7 +359,6 @@
           timer
         </text>
         <!-- Multiplicities -->
-        <rect x="278" y="172" width="12" height="12" rx="2" fill="#F9F4DC" />
         <text
           x="284"
           y="181"
@@ -368,7 +370,6 @@
         >
           1
         </text>
-        <rect x="622" y="132" width="12" height="12" rx="2" fill="#F9F4DC" />
         <text
           x="628"
           y="141"
@@ -380,7 +381,7 @@
         >
           1
         </text>
-        <rect x="824" y="588" width="12" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="824" y="588" width="12" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="830"
           y="597"
@@ -404,7 +405,7 @@
         >
           RETURNS
         </text>
-        <rect x="235.5" y="407" width="41" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="235.5" y="407" width="41" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="256"
           y="416"
@@ -468,14 +469,14 @@
         <text x="328" y="244" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           readonly SpaceOf&lt;TState&gt;[]
         </text>
-        <!-- Class: BaseGameRules (abstract, focal; playTurn() is the template method that the frame and the footnote name, decision 23) -->
+        <!-- Class: BaseGameRules (abstract, focal; playTurn() is the template method that the plate and the footnote name, decision 23) -->
         <rect
           x="284"
           y="336"
           width="352"
           height="232"
           rx="6"
-          fill="rgba(176,58,36,0.05)"
+          fill="#F5EBD3"
           stroke="#B03A24"
           stroke-width="1"
         />
@@ -587,7 +588,7 @@
         <text x="316" y="560" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           readonly SpaceOf&lt;TState&gt;[]
         </text>
-        <!-- Class: TimedRulesDecorator (a piece of the Decorator pattern: the frame names it, decision 23). It times playTurn() and passes the three other members to its inner rules (decisions 21 and 33). -->
+        <!-- Class: TimedRulesDecorator (a piece of the Decorator pattern: the plate names it, decision 23). It times playTurn() and passes the three other members to its inner rules (decisions 21 and 33). -->
         <rect
           x="704"
           y="336"
@@ -643,9 +644,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="128"
@@ -678,9 +678,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="360"
@@ -713,9 +712,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="552"
@@ -748,9 +746,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="844"
@@ -1027,13 +1024,11 @@
             width="28"
             height="12"
             rx="2"
-            fill="none"
-            stroke="rgba(106,93,87,0.55)"
-            stroke-width="1"
-            stroke-dasharray="4,4"
+            fill="rgba(106,93,87,0.10)"
+            stroke="none"
           />
           <text x="220" y="837" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-            Dashed frame · GoF pattern or principle
+            Plate · design pattern
           </text>
           <rect
             x="440"
@@ -1056,9 +1051,8 @@
             height="12"
             rx="2"
             fill="#ffffff"
-            stroke="#6A5D57"
+            stroke="#A99888"
             stroke-width="1"
-            stroke-dasharray="4,3"
           />
           <text x="684" y="837" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · detailed in another view

@@ -9,8 +9,6 @@ classDiagram
 namespace Layer_4_Frameworks_and_drivers {
   class GameScreen {
     <<route, component>>
-    «planned» -presenter: GamePresenter
-    «planned» -controls: MoveControls
   }
   class BoardMotion["BoardMotion#lt;TCoord#gt;"] {
     <<interface>>
@@ -57,6 +55,12 @@ namespace Layer_4_Frameworks_and_drivers {
   }
 }
 namespace Layer_3_Interface_adapters {
+  class absentCollaborators {
+    <<module>>
+    +NO_BEST_SCORE: BestScoreSource
+    +NO_ACCOUNT: UseCase#lt;void, Session | undefined#gt;
+    +noSavedGame(startGame: UseCase#lt;StartGameRequest, MoveResult#gt;) SavedGameUseCases
+  }
   class BoardLayout["BoardLayout#lt;TCoord#gt;"] {
     <<interface>>
     +cellSize() number
@@ -162,7 +166,6 @@ namespace Layer_3_Interface_adapters {
     -labels() Pick#lt; GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'back' | 'board' | 'scoreLabel' #gt;
     -outcomeText(outcome: Outcome) string
     -errorText(error: UseCaseError) string
-    «Sprint 4» +onEvent(event: GameEvent) void
   }
   class GameViewModel["GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;"] {
     <<interface>>
@@ -226,12 +229,6 @@ namespace Layer_3_Interface_adapters {
     +shakesScreen(events: readonly GameEvent[]) boolean
     +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
   }
-  class absentCollaborators {
-    <<module, planned>>
-    +NO_BEST_SCORE: BestScoreSource
-    +NO_ACCOUNT: UseCase#lt;void, Session | undefined#gt;
-    +noSavedGame(startGame: UseCase#lt;StartGameRequest, MoveResult#gt;) SavedGameUseCases
-  }
 }
 namespace Layer_2_Use_cases {
   class UseCase["UseCase#lt;TRequest, TResponse#gt;"] {
@@ -249,18 +246,18 @@ GamePresenter --> GameViewModel : model 1
 GamePresenter --> PauseUseCases : pauseUseCases 1
 GamePresenter --> StateMapper : nextAnimation(), modelOf(), messageOf()
 GamePresenter --> UseCase : startGame 1, applyMove 1, undoMove 1, …
-GameScreen --> BoardView : RENDERS · planned
+GameScreen --> BoardView : RENDERS
 GameScreen --> GamePresenter
-GameScreen --> GameViewModel : READS · planned
-GameScreen --> MoveControls : controls 1 · planned
+GameScreen --> GameViewModel : READS
+GameScreen --> MoveControls : RENDERS
 HexLayout ..|> BoardLayout
 MergeControls ..|> MoveControls
 MergeStateMapper ..|> StateMapper
-ResultPresenter ..|> GameEndListener : planned
+ResultPresenter ..|> GameEndListener
 ResultPresenter --> UseCase : finishGame 1
 SquareLayout ..|> BoardLayout
 TriangleLayout ..|> BoardLayout
-absentCollaborators --> GamePresenter : uses · planned
+absentCollaborators --> GamePresenter : uses
 ```
 
 ## Types
@@ -274,6 +271,7 @@ absentCollaborators --> GamePresenter : uses · planned
 | `FitControls` | class |  | 4 | Infrastructure | `src/infrastructure/ui/fit-controls.tsx` | |
 | `MergeControls` | class |  | 4 | Infrastructure | `src/infrastructure/ui/merge-controls.tsx` | |
 | `MoveControls` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/move-controls.ts` | |
+| `absentCollaborators` | class | module | 3 | Adapters | `src/adapters/absent-collaborators.ts` | |
 | `BoardLayout` | interface | interface | 3 | Adapters | `src/adapters/board/board-layout.ts` | |
 | `HexLayout` | class |  | 3 | Adapters | `src/adapters/board/hex-layout.ts` | |
 | `SquareLayout` | class |  | 3 | Adapters | `src/adapters/board/square-layout.ts` | |
@@ -286,5 +284,4 @@ absentCollaborators --> GamePresenter : uses · planned
 | `MergeStateMapper` | class |  | 3 | Adapters | `src/adapters/merge-state-mapper.ts` | |
 | `ResultPresenter` | class |  | 3 | Adapters | `src/adapters/result-presenter.ts` | |
 | `StateMapper` | interface | interface | 3 | Adapters | `src/adapters/state-mapper.ts` | |
-| `absentCollaborators` | class | module, planned | 3 | Adapters | planned | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |

@@ -265,7 +265,7 @@ layer_1."SortLevelBuilder" -> layer_1."GoalCount": "goalsNeeded 0..1" { class: u
 layer_1."SortLevelBuilder" -> layer_1."SortLevel": "«bind», build()" { class: use }
 layer_1."SortLevelBuilder" -> layer_1."SortStarThreshold": "stars 0..*" { class: use }
 layer_1."SortRules" -> layer_1."GoalRun": "resolve()" { class: use }
-layer_1."SortRules" -> layer_1."IGameRules": "planned" { class: implements }
+layer_1."SortRules" -> layer_1."IGameRules": { class: implements }
 layer_1."SortScoring" -> layer_1."IScoringPolicy": { class: implements }
 layer_1."SortStarThreshold" -> layer_1."IStarThreshold": { class: implements }
 layer_1."SortState" -> layer_1."ClearedStacks": "goalsDone 1" { class: use }

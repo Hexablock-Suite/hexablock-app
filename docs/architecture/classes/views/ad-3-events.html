@@ -66,7 +66,7 @@
       <h1>Game events and sound: Observer and Facade</h1>
 
       <svg
-        viewBox="0 0 1040 1176"
+        viewBox="0 0 1040 1156"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adevents-title adevents-desc"
@@ -82,8 +82,7 @@
           SoundSwitch port of layer 2, and playing through the SoundPlayer interface of layer 4,
           which DeviceSoundPlayer implements with expo-audio (#50). Its playCues() plays the cues of
           the steps of a move (#699), and tap() and invalid() play the press of a button and a
-          refused move (#294). GamePresenter is a planned listener, and GameEventPublisher publishes
-          GameEvent of layer 1.
+          refused move (#294). GameEventPublisher publishes GameEvent of layer 1.
         </desc>
         <defs>
           <marker
@@ -221,10 +220,8 @@
           width="560"
           height="276"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="316"
@@ -235,7 +232,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          FACADE · §3.3 · §5.1.10
+          PATTERN · FACADE · §3.3 · §5.1.10
         </text>
 
         <rect
@@ -244,10 +241,8 @@
           width="688"
           height="276"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="316"
@@ -258,7 +253,18 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          OBSERVER · §3.3
+          PATTERN · OBSERVER
+        </text>
+        <text
+          x="316"
+          y="431"
+          fill="#2B2522"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.14em"
+        >
+          §3.3
         </text>
 
         <!-- Relationships (drawn before boxes) -->
@@ -302,17 +308,6 @@
           stroke-dasharray="5,4"
           marker-end="url(#adevents-triangle)"
         />
-        <!-- GamePresenter implements GameEventListener: realization -->
-        <line
-          x1="244"
-          y1="484"
-          x2="320"
-          y2="484"
-          stroke="#2B2522"
-          stroke-width="1"
-          stroke-dasharray="5,4"
-          marker-end="url(#adevents-triangle)"
-        />
         <!-- GameEventBus keeps the GameEventListener objects it receives as listeners: use with role and multiplicity (decision 23) -->
         <line
           x1="656"
@@ -344,19 +339,7 @@
         />
 
         <!-- Arrow labels -->
-        <!-- The realization of GameEventListener by GamePresenter is planned -->
-        <text
-          data-requirement="APP-FR-10"
-          x="270"
-          y="477"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-        >
-          «Sprint 4»
-        </text>
-        <rect x="570" y="108" width="60" height="12" rx="2" fill="#CFDCF3" />
+        <rect x="570" y="108" width="60" height="12" rx="2" fill="#C5CFE3" />
         <text
           x="600"
           y="117"
@@ -382,7 +365,7 @@
         </text>
 
         <!-- Role names and multiplicities at the part end -->
-        <rect x="562" y="469" width="72" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="562" y="469" width="72" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="564"
           y="478"
@@ -395,7 +378,7 @@
           <tspan font-weight="600">0..*</tspan>
         </text>
 
-        <!-- Class: AudioManager (single scope; a piece of the Facade pattern: the frame names it, decision 23) -->
+        <!-- Class: AudioManager (single scope; a piece of the Facade pattern: the plate names it, decision 23) -->
         <rect
           x="320"
           y="92"
@@ -685,7 +668,7 @@
           width="328"
           height="104"
           rx="6"
-          fill="rgba(176,58,36,0.05)"
+          fill="#E0E2ED"
           stroke="#B03A24"
           stroke-width="1"
         />
@@ -712,42 +695,6 @@
         </text>
         <text x="672" y="528" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + publish(event: GameEvent): void
-        </text>
-
-        <!-- Reference box: GamePresenter, detailed in view 4.1 -->
-        <rect
-          x="64"
-          y="464"
-          width="180"
-          height="40"
-          rx="6"
-          fill="#ffffff"
-          stroke="#6A5D57"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="154"
-          y="478"
-          fill="#6A5D57"
-          font-size="7"
-          font-weight="500"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.14em"
-        >
-          VIEW 4.1
-        </text>
-        <text
-          x="154"
-          y="494"
-          fill="#2B2522"
-          font-size="12"
-          font-weight="600"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-        >
-          GamePresenter
         </text>
 
         <!-- Class: GameEventPublisher (interface, output port of layer 2, issue 233) -->
@@ -796,9 +743,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="530"
@@ -971,10 +917,8 @@
                 width="28"
                 height="12"
                 rx="2"
-                fill="none"
-                stroke="rgba(106,93,87,0.55)"
-                stroke-width="1"
-                stroke-dasharray="4,4"
+                fill="rgba(106,93,87,0.10)"
+                stroke="none"
               />
               <text
                 x="300"
@@ -983,7 +927,7 @@
                 font-size="8.5"
                 font-family="'Young Serif', serif"
               >
-                Dashed frame · GoF pattern or principle
+                Plate · design pattern
               </text>
               <rect
                 x="488"
@@ -992,9 +936,8 @@
                 height="12"
                 rx="2"
                 fill="#ffffff"
-                stroke="#6A5D57"
+                stroke="#A99888"
                 stroke-width="1"
-                stroke-dasharray="4,3"
               />
               <text
                 x="524"
@@ -1023,26 +966,6 @@
                 font-family="'Young Serif', serif"
               >
                 Red · focal class
-              </text>
-              <!-- Legend: the «Sprint N» marker of a planned class or member -->
-              <text
-                x="24"
-                y="989"
-                fill="#2B2522"
-                font-size="8.5"
-                font-family="'Young Serif', serif"
-              >
-                «Sprint N»
-              </text>
-              <text
-                x="92"
-                y="989"
-                fill="#6A5D57"
-                font-size="8.5"
-                font-family="'Young Serif', serif"
-              >
-                Planned design, not in the code yet · N is the docs/ROADMAP.md sprint of the
-                requirement it serves
               </text>
             </g>
           </g>

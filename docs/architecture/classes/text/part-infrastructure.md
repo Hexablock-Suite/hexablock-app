@@ -2,7 +2,7 @@
 
 # Part Infrastructure of hexablock-app
 
-This file draws each type of the part `infrastructure` once, with its members. One diagram holds the types of one group: an aggregate, or a source folder. A group with more than 24 types has more than one diagram.
+This file draws each type of the part `infrastructure` once, with its members. One diagram holds the types of one group: a source folder. A group with more than 24 types has more than one diagram.
 
 ## Infrastructure · app
 
@@ -14,11 +14,9 @@ namespace Layer_4_Frameworks_and_drivers {
   }
   class AccountScreen {
     <<route, component>>
-    «planned» -presenter: AccountPresenter
   }
   class AchievementsScreen {
     <<route, component>>
-    «planned» -presenter: AchievementsPresenter
   }
   class HomeScreen {
     <<component>>
@@ -32,10 +30,10 @@ namespace Layer_4_Frameworks_and_drivers {
 Lines from these types to a type of another diagram:
 
 - `AccountScreen` use `AccountForm`
-- `AccountScreen` use `AccountPresenter`: `presenter 1 · planned`
+- `AccountScreen` use `AccountPresenter`: `CALLS`
 - `AccountScreen` use `AccountViewModel`
 - `AchievementsScreen` use `AchievementSection`
-- `AchievementsScreen` use `AchievementsPresenter`: `presenter 1 · planned`
+- `AchievementsScreen` use `AchievementsPresenter`: `READS`
 - `AchievementsScreen` use `AchievementsViewModel`
 - `GameSelectorScreen` use `GameChoice`
 - `GameSelectorScreen` use `GameRoute`
@@ -58,23 +56,21 @@ classDiagram
 namespace Layer_4_Frameworks_and_drivers {
   class GameScreen {
     <<route, component>>
-    «planned» -presenter: GamePresenter
-    «planned» -controls: MoveControls
   }
 }
 ```
 
 Lines from these types to a type of another diagram:
 
-- `GameScreen` use `BoardView`: `RENDERS · planned`
+- `GameScreen` use `BoardView`: `RENDERS`
 - `GameScreen` use `DefeatScreen`
 - `GameScreen` use `GameChoice`
 - `GameScreen` use `GameId`
 - `GameScreen` use `GamePresenter`
 - `GameScreen` use `GameSession`
-- `GameScreen` use `GameViewModel`: `READS · planned`
+- `GameScreen` use `GameViewModel`: `READS`
 - `GameScreen` use `LevelId`
-- `GameScreen` use `MoveControls`: `controls 1 · planned`
+- `GameScreen` use `MoveControls`: `RENDERS`
 - `GameScreen` use `ResultViewModel`
 - `GameScreen` use `RouteFigure`
 - `GameScreen` use `VictoryScreen`
@@ -137,6 +133,10 @@ Lines from these types to a type of another diagram:
 ```mermaid
 classDiagram
 namespace Layer_4_Frameworks_and_drivers {
+  class accountUseCases {
+    <<module>>
+    +buildAccountUseCases(api: AccountApi, session: SessionStore, mapper: ApiDtoMapper, decorate: Decorate, adoption: AnonymousAdoption, sync: SignInSync) AccountUseCases
+  }
   class CompositionRoot {
     <<composition root>>
     -games: ReadonlyMap#lt;TopologyId, GameRegistry#gt;
@@ -210,6 +210,10 @@ namespace Layer_4_Frameworks_and_drivers {
   }
   class Decorate {
     = #lt;TRequest, TResponse#gt;#40; useCase: UseCase#lt;TRequest, TResponse#gt;, name: string, aspects?: readonly Aspect#lt;TRequest, TResponse#gt;[], #41; =#gt; UseCase#lt;TRequest, TResponse#gt;
+  }
+  class decorate {
+    <<module>>
+    +sessionAspect(sessions: SessionStore, need: SessionNeed) Aspect
   }
   class DeviceKeyValueStore {
     +get(key: string) Promise#lt;string | undefined#gt;
@@ -334,38 +338,20 @@ namespace Layer_4_Frameworks_and_drivers {
     +continueOrStartGame: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
     +openGame: UseCase#lt;StartGameRequest, OpenedGame#lt;TCell, TCoord, TView#gt;#gt;
   }
-  class ReducedMotion {
-    <<interface>>
-    +isOn() boolean
-  }
-  class SystemReducedMotion {
-    -on: boolean
-    -live: boolean
-    -followers: #40;#40;on: boolean#41; =#gt; void#41;[]
-    -subscription: #123; remove#40;#41;: void #125;
-    +constructor()
-    +isOn() boolean
-    +follow(follower: #40;on: boolean#41; =#gt; void) void
-    +stop() void
-    -answer(on: boolean) void
-  }
-  class BoardFigure["BoardFigure#lt;TCoord#gt;"] {
-    <<interface>>
-    +id: TopologyId
-    +geometry: GeometryFactory#lt;TCoord#gt;
-    +fitLevel?: FitLevel#lt;TCoord#gt;
-    +linesPlacementAt(at: TCoord) TCoord
-    +fitPlacementAt(at: TCoord, rotation: Turns) TCoord
-    +layoutOf(size: number) BoardLayout#lt;TCoord#gt;
+  class gameUseCases {
+    <<module>>
+    +buildGameUseCases(factories: LevelGameFactories, lock: LevelLock, random: RandomSource, events: GameEventPublisher, decorate: Decorate, offer: ContinueOffer, saved: SavedGameDrivers) GameUseCases
   }
 }
 CompositionRoot --> Aspect : decorate()
-CompositionRoot --> BoardFigure : boards 0..*
 CompositionRoot --> GameRegistry : games 0..*
 CompositionRoot --> GameRoute : gameRoute()
 CompositionRoot --> GameUseCases : wired 0..*
 CompositionRoot --> RegisteredGame : wired 0..*
 CompositionRoot --> RootDrivers : constructor()
+CompositionRoot --> accountUseCases : uses
+CompositionRoot --> decorate : uses
+CompositionRoot --> gameUseCases : uses
 Decorate --> Aspect : uses
 EndlessGameKind ..|> GameKind
 EndlessGameKind --> KeeperParts : keeperOf()
@@ -381,17 +367,11 @@ RegisteredGame --> FactoryUse : withFactory()
 RegisteredGame --> GameKind : kind 1
 RegisteredGame --> ScreenParts : screen 1
 SavedGameDrivers --> GameKind : kind 1
-SystemReducedMotion ..|> ReducedMotion
 ```
 
 Lines from these types to a type of another diagram:
 
 - `Aspect` use `UseCase`: `uses`
-- `BoardFigure` use `BoardLayout`: `layoutOf()`
-- `BoardFigure` use `FitLevel`: `fitLevel 0..1`
-- `BoardFigure` use `GeometryFactory`: `geometry 1`
-- `BoardFigure` use `TopologyId`: `id 1`
-- `BoardFigure` use `Turns`: `fitPlacementAt()`
 - `CompositionRoot` use `AccountPresenter`: `«create»`
 - `CompositionRoot` use `AccountUseCases`: `account 0..1`
 - `CompositionRoot` use `AchievementCounterListener`: `«create»`
@@ -399,17 +379,18 @@ Lines from these types to a type of another diagram:
 - `CompositionRoot` use `AchievementsPresenter`: `«create»`
 - `CompositionRoot` use `AnimationStep`: `playCues()`
 - `CompositionRoot` use `AnonymousAdoption`: `«create»`
-- `CompositionRoot` use `ApiClient`: `drivers.api · planned`
+- `CompositionRoot` use `ApiClient`: `drivers.api`
 - `CompositionRoot` use `ApiDtoMapper`: `«create»`
 - `CompositionRoot` use `ApiLeaderboardGateway`: `«create»`
 - `CompositionRoot` use `ApiLevelRepository`: `«create»`
 - `CompositionRoot` use `ApiProgressGateway`: `«create»`
 - `CompositionRoot` use `AudioManager`: `audio 0..1`
+- `CompositionRoot` use `BoardFigure`: `boards 0..*`
 - `CompositionRoot` use `BundledLevelRepository`: `«create»`
 - `CompositionRoot` use `CellShape`: `figureShape()`
 - `CompositionRoot` use `Clock`: `clock 1`
 - `CompositionRoot` use `CombinedLevelRepository`: `«create»`
-- `CompositionRoot` use `ConsoleLogger`: `«create» · planned`
+- `CompositionRoot` use `ConsoleLogger`: `«create»`
 - `CompositionRoot` use `CountMoveEvent`: `«create»`
 - `CompositionRoot` use `CountStars`: `«create»`
 - `CompositionRoot` use `CountStarsRequest`: `starCount 0..1`
@@ -472,10 +453,7 @@ Lines from these types to a type of another diagram:
 - `CompositionRoot` use `UpdateSettingsRequest`: `settingsOver()`
 - `CompositionRoot` use `UseCase`: `achievements 0..1, levelList 0..1, starCount 0..1, …`
 - `CompositionRoot` use `WorldLook`: `gameTone()`
-- `CompositionRoot` use `accountUseCases`: `uses · planned`
-- `CompositionRoot` use `decorate`: `uses · planned`
-- `CompositionRoot` use `gameUseCases`: `uses · planned`
-- `CompositionRoot` use `leaderboardUseCases`: `uses · planned`
+- `CompositionRoot` use `leaderboardUseCases`: `uses`
 - `Decorate` use `UseCase`: `uses`
 - `DeviceKeyValueStore` implements `KeyValueStore`
 - `DeviceSecretStore` implements `SecretStore`
@@ -569,13 +547,16 @@ Lines from these types to a type of another diagram:
 - `ScreenParts` use `MoveControls`: `controls 1`
 - `ScreenParts` use `MoveMapper`: `moves 1`
 - `ScreenParts` use `StateMapper`: `mapper 1`
+- `gameUseCases` use `InMemoryGameRepository`: `«create»`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `accountUseCases` | class | module | 4 | Infrastructure | `src/infrastructure/account-use-cases.ts` | |
 | `CompositionRoot` | class | composition root | 4 | Infrastructure | `src/infrastructure/composition-root.ts` | |
 | `RootDrivers` | interface | interface | 4 | Infrastructure | `src/infrastructure/composition-root.ts` | |
 | `Aspect` | type |  | 4 | Infrastructure | `src/infrastructure/decorate.ts` | |
 | `Decorate` | type |  | 4 | Infrastructure | `src/infrastructure/decorate.ts` | |
+| `decorate` | class | module | 4 | Infrastructure | `src/infrastructure/decorate.ts` | |
 | `DeviceKeyValueStore` | class |  | 4 | Infrastructure | `src/infrastructure/device-key-value-store.ts` | |
 | `DeviceSecretStore` | class | driver | 4 | Infrastructure | `src/infrastructure/device-secret-store.ts` | |
 | `EndlessGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
@@ -593,15 +574,41 @@ Lines from these types to a type of another diagram:
 | `LevelLock` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
 | `SavedGameDrivers` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
 | `SavedGameParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
-| `ReducedMotion` | interface | interface | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
-| `SystemReducedMotion` | class |  | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
-| `BoardFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/registered-games.ts` | |
+| `gameUseCases` | class | module | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
 
 ## Infrastructure · src/infrastructure (2 of 2)
 
 ```mermaid
 classDiagram
 namespace Layer_4_Frameworks_and_drivers {
+  class leaderboardUseCases {
+    <<module>>
+    +buildLeaderboardUseCases(gateway: ApiLeaderboardGateway, session: SessionStore, decorate: Decorate) LeaderboardBoards
+  }
+  class ReducedMotion {
+    <<interface>>
+    +isOn() boolean
+  }
+  class SystemReducedMotion {
+    -on: boolean
+    -live: boolean
+    -followers: #40;#40;on: boolean#41; =#gt; void#41;[]
+    -subscription: #123; remove#40;#41;: void #125;
+    +constructor()
+    +isOn() boolean
+    +follow(follower: #40;on: boolean#41; =#gt; void) void
+    +stop() void
+    -answer(on: boolean) void
+  }
+  class BoardFigure["BoardFigure#lt;TCoord#gt;"] {
+    <<interface>>
+    +id: TopologyId
+    +geometry: GeometryFactory#lt;TCoord#gt;
+    +fitLevel?: FitLevel#lt;TCoord#gt;
+    +linesPlacementAt(at: TCoord) TCoord
+    +fitPlacementAt(at: TCoord, rotation: Turns) TCoord
+    +layoutOf(size: number) BoardLayout#lt;TCoord#gt;
+  }
   class SeededRandomSource {
     -generator: RandomSource
     -seed: Seed
@@ -620,10 +627,16 @@ namespace Layer_4_Frameworks_and_drivers {
     +now() ClockReading
   }
 }
+SystemReducedMotion ..|> ReducedMotion
 ```
 
 Lines from these types to a type of another diagram:
 
+- `BoardFigure` use `BoardLayout`: `layoutOf()`
+- `BoardFigure` use `FitLevel`: `fitLevel 0..1`
+- `BoardFigure` use `GeometryFactory`: `geometry 1`
+- `BoardFigure` use `TopologyId`: `id 1`
+- `BoardFigure` use `Turns`: `fitPlacementAt()`
 - `SeededRandomSource` use `Clock`: `fromClock()`
 - `SeededRandomSource` use `Mulberry32Random`: `constructor()`
 - `SeededRandomSource` use `RandomDraw`: `next()`
@@ -637,6 +650,10 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `leaderboardUseCases` | class | module | 4 | Infrastructure | `src/infrastructure/leaderboard-use-cases.ts` | |
+| `ReducedMotion` | interface | interface | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
+| `SystemReducedMotion` | class |  | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
+| `BoardFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/registered-games.ts` | |
 | `SeededRandomSource` | class |  | 4 | Infrastructure | `src/infrastructure/seeded-random-source.ts` | |
 | `SequentialMatchIds` | class |  | 4 | Infrastructure | `src/infrastructure/sequential-match-ids.ts` | |
 | `SystemClock` | class |  | 4 | Infrastructure | `src/infrastructure/system-clock.ts` | |
@@ -1289,38 +1306,3 @@ Lines from these types to a type of another diagram:
 | `AccountForm` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/use-account.ts` | |
 | `RouteFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/use-home-presenter.ts` | |
 | `MapWorld` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/world-map.tsx` | |
-
-## Infrastructure · planned
-
-```mermaid
-classDiagram
-namespace Layer_4_Frameworks_and_drivers {
-  class accountUseCases {
-    <<module, planned>>
-    +buildAccountUseCases(api: AccountApi, session: SessionStore, mapper: ApiDtoMapper, decorate: Decorate, adoption: AnonymousAdoption, sync: SignInSync) AccountUseCases
-  }
-  class decorate {
-    <<module, planned>>
-    +sessionAspect(sessions: SessionStore, need: SessionNeed) Aspect
-  }
-  class gameUseCases {
-    <<module, planned>>
-    +buildGameUseCases(factories: LevelGameFactories, lock: LevelLock, random: RandomSource, events: GameEventPublisher, decorate: Decorate, offer: ContinueOffer, saved: SavedGameDrivers) GameUseCases
-  }
-  class leaderboardUseCases {
-    <<module, planned>>
-    +buildLeaderboardUseCases(gateway: ApiLeaderboardGateway, session: SessionStore, decorate: Decorate) LeaderboardBoards
-  }
-}
-```
-
-Lines from these types to a type of another diagram:
-
-- `gameUseCases` use `InMemoryGameRepository`: `«create» · planned`
-
-| Type | Kind | Stereotypes | Layer | Part | File | Requirement |
-|---|---|---|---|---|---|---|
-| `accountUseCases` | class | module, planned | 4 | Infrastructure | planned | |
-| `decorate` | class | module, planned | 4 | Infrastructure | planned | |
-| `gameUseCases` | class | module, planned | 4 | Infrastructure | planned | |
-| `leaderboardUseCases` | class | module, planned | 4 | Infrastructure | planned | |

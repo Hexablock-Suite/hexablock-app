@@ -40,6 +40,10 @@ classes: {
 }
 
 layer_4: "Layer 4: Frameworks and drivers" {
+  "accountUseCases": "«module»\naccountUseCases" {
+    shape: class
+    "+buildAccountUseCases(api: AccountApi, session: SessionStore, mapper: ApiDtoMapper, decorate: Decorate, adoption: AnonymousAdoption, sync: SignInSync)": "AccountUseCases"
+  }
   "ApiClient": "«driver»\nApiClient" {
     shape: class
     "= HealthApi & AccountApi & ProgressApi & LeaderboardApi & LevelsApi"
@@ -103,6 +107,10 @@ layer_4: "Layer 4: Frameworks and drivers" {
     "-allGameIds()": "GameId[]"
     "-decorate(useCase: UseCase<TRequest, TResponse>, name: string, aspects?: readonly Aspect<TRequest, TResponse>[])": "UseCase<TRequest, TResponse>"
   }
+  "decorate": "«module»\ndecorate" {
+    shape: class
+    "+sessionAspect(sessions: SessionStore, need: SessionNeed)": "Aspect"
+  }
   "EndlessGameKind": {
     shape: class
     "+route": "\"/game/[gameId]\""
@@ -141,6 +149,14 @@ layer_4: "Layer 4: Frameworks and drivers" {
     "+tone": "WorldLook"
     "+kind": "GameKind"
     "+withFactory(use: FactoryUse<TResult>)": "TResult"
+  }
+  "gameUseCases": "«module»\ngameUseCases" {
+    shape: class
+    "+buildGameUseCases(factories: LevelGameFactories, lock: LevelLock, random: RandomSource, events: GameEventPublisher, decorate: Decorate, offer: ContinueOffer, saved: SavedGameDrivers)": "GameUseCases"
+  }
+  "leaderboardUseCases": "«module»\nleaderboardUseCases" {
+    shape: class
+    "+buildLeaderboardUseCases(gateway: ApiLeaderboardGateway, session: SessionStore, decorate: Decorate)": "LeaderboardBoards"
   }
   "BoardFigure": "«interface»\nBoardFigure<TCoord>" {
     shape: class
@@ -190,22 +206,6 @@ layer_4: "Layer 4: Frameworks and drivers" {
     shape: class
     "+landmark": "LandmarkKind"
     "+nervousBelow?": "number"
-  }
-  "accountUseCases": "«module, planned»\naccountUseCases" {
-    shape: class
-    "+buildAccountUseCases(api: AccountApi, session: SessionStore, mapper: ApiDtoMapper, decorate: Decorate, adoption: AnonymousAdoption, sync: SignInSync)": "AccountUseCases"
-  }
-  "decorate": "«module, planned»\ndecorate" {
-    shape: class
-    "+sessionAspect(sessions: SessionStore, need: SessionNeed)": "Aspect"
-  }
-  "gameUseCases": "«module, planned»\ngameUseCases" {
-    shape: class
-    "+buildGameUseCases(factories: LevelGameFactories, lock: LevelLock, random: RandomSource, events: GameEventPublisher, decorate: Decorate, offer: ContinueOffer, saved: SavedGameDrivers)": "GameUseCases"
-  }
-  "leaderboardUseCases": "«module, planned»\nleaderboardUseCases" {
-    shape: class
-    "+buildLeaderboardUseCases(gateway: ApiLeaderboardGateway, session: SessionStore, decorate: Decorate)": "LeaderboardBoards"
   }
 }
 
@@ -366,12 +366,12 @@ layer_2: "Layer 2: Use cases" {
 layer_3."ApiProgressGateway" -> layer_3."ApiDtoMapper": "mapper 1" { class: use }
 layer_4."CompositionRoot" -> layer_3."AccountPresenter": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_2."AnonymousAdoption": "«create»" { class: use }
-layer_4."CompositionRoot" -> layer_4."ApiClient": "drivers.api · planned" { class: use }
+layer_4."CompositionRoot" -> layer_4."ApiClient": "drivers.api" { class: use }
 layer_4."CompositionRoot" -> layer_3."ApiDtoMapper": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_3."ApiProgressGateway": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_4."AudioManager": "audio 0..1" { class: use }
 layer_4."CompositionRoot" -> layer_4."BoardFigure": "boards 0..*" { class: use }
-layer_4."CompositionRoot" -> layer_3."ConsoleLogger": "«create» · planned" { class: use }
+layer_4."CompositionRoot" -> layer_3."ConsoleLogger": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_3."GameEventBus": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_4."GameRegistry": "games 0..*" { class: use }
 layer_4."CompositionRoot" -> layer_3."LevelGameFactories": "«create»" { class: use }
@@ -383,13 +383,13 @@ layer_4."CompositionRoot" -> layer_4."SequentialMatchIds": "«create»" { class:
 layer_4."CompositionRoot" -> layer_3."SessionManager": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_2."SyncProgress": "«create»" { class: use }
 layer_4."CompositionRoot" -> layer_4."WorldLook": "gameTone()" { class: use }
-layer_4."CompositionRoot" -> layer_4."accountUseCases": "uses · planned" { class: use }
-layer_4."CompositionRoot" -> layer_4."decorate": "uses · planned" { class: use }
-layer_4."CompositionRoot" -> layer_4."gameUseCases": "uses · planned" { class: use }
-layer_4."CompositionRoot" -> layer_4."leaderboardUseCases": "uses · planned" { class: use }
+layer_4."CompositionRoot" -> layer_4."accountUseCases": "uses" { class: use }
+layer_4."CompositionRoot" -> layer_4."decorate": "uses" { class: use }
+layer_4."CompositionRoot" -> layer_4."gameUseCases": "uses" { class: use }
+layer_4."CompositionRoot" -> layer_4."leaderboardUseCases": "uses" { class: use }
 layer_4."EndlessGameKind" -> layer_4."GameKind": { class: implements }
 layer_4."GameRegistry" -> layer_4."RegisteredGame": "games 0..*" { class: use }
 layer_4."LevelGameKind" -> layer_4."GameKind": { class: implements }
 layer_4."RegisteredGame" -> layer_4."GameKind": "kind 1" { class: use }
 layer_4."RegisteredGame" -> layer_4."WorldLook": "tone 1" { class: use }
-layer_4."gameUseCases" -> layer_3."InMemoryGameRepository": "«create» · planned" { class: use }
+layer_4."gameUseCases" -> layer_3."InMemoryGameRepository": "«create»" { class: use }

@@ -166,7 +166,7 @@ MergeFactory ..|> IVariantFactory
 MergeFactory --> MergeRules : «create»
 MergeFactory --> MergeScoring : «create»
 MergeFactory --> MergeSettings : settings 1
-MergeRules ..|> IGameRules : planned
+MergeRules ..|> IGameRules
 MergeScoring ..|> IScoringPolicy
 MergeSettings --> Chance : fourChance 1
 MergeSettings --> MergeTile : target 1

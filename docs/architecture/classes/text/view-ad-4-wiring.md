@@ -9,11 +9,17 @@ The diagram draws names only, because the view is too large for one diagram with
 ```mermaid
 classDiagram
 namespace Layer_4_Frameworks_and_drivers {
+  class accountUseCases {
+    <<module>>
+  }
   class ApiClient {
     <<driver>>
   }
   class CompositionRoot {
     <<composition root>>
+  }
+  class decorate {
+    <<module>>
   }
   class EndlessGameKind
   class GameKind {
@@ -24,6 +30,12 @@ namespace Layer_4_Frameworks_and_drivers {
   class RegisteredGame {
     <<interface>>
   }
+  class gameUseCases {
+    <<module>>
+  }
+  class leaderboardUseCases {
+    <<module>>
+  }
   class BoardFigure["BoardFigure#lt;TCoord#gt;"] {
     <<interface>>
   }
@@ -32,18 +44,6 @@ namespace Layer_4_Frameworks_and_drivers {
   class AudioManager
   class WorldLook {
     <<interface>>
-  }
-  class accountUseCases {
-    <<module, planned>>
-  }
-  class decorate {
-    <<module, planned>>
-  }
-  class gameUseCases {
-    <<module, planned>>
-  }
-  class leaderboardUseCases {
-    <<module, planned>>
   }
 }
 namespace Layer_3_Interface_adapters {
@@ -78,12 +78,12 @@ namespace Layer_2_Use_cases {
 ApiProgressGateway --> ApiDtoMapper : mapper 1
 CompositionRoot --> AccountPresenter : «create»
 CompositionRoot --> AnonymousAdoption : «create»
-CompositionRoot --> ApiClient : drivers.api · planned
+CompositionRoot --> ApiClient : drivers.api
 CompositionRoot --> ApiDtoMapper : «create»
 CompositionRoot --> ApiProgressGateway : «create»
 CompositionRoot --> AudioManager : audio 0..1
 CompositionRoot --> BoardFigure : boards 0..*
-CompositionRoot --> ConsoleLogger : «create» · planned
+CompositionRoot --> ConsoleLogger : «create»
 CompositionRoot --> GameEventBus : «create»
 CompositionRoot --> GameRegistry : games 0..*
 CompositionRoot --> LevelGameFactories : «create»
@@ -95,38 +95,38 @@ CompositionRoot --> SequentialMatchIds : «create»
 CompositionRoot --> SessionManager : «create»
 CompositionRoot --> SyncProgress : «create»
 CompositionRoot --> WorldLook : gameTone()
-CompositionRoot --> accountUseCases : uses · planned
-CompositionRoot --> decorate : uses · planned
-CompositionRoot --> gameUseCases : uses · planned
-CompositionRoot --> leaderboardUseCases : uses · planned
+CompositionRoot --> accountUseCases : uses
+CompositionRoot --> decorate : uses
+CompositionRoot --> gameUseCases : uses
+CompositionRoot --> leaderboardUseCases : uses
 EndlessGameKind ..|> GameKind
 GameRegistry --> RegisteredGame : games 0..*
 LevelGameKind ..|> GameKind
 RegisteredGame --> GameKind : kind 1
 RegisteredGame --> WorldLook : tone 1
-gameUseCases --> InMemoryGameRepository : «create» · planned
+gameUseCases --> InMemoryGameRepository : «create»
 ```
 
 ## Types
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `accountUseCases` | class | module | 4 | Infrastructure | `src/infrastructure/account-use-cases.ts` | |
 | `ApiClient` | type | driver | 4 | Infrastructure | `src/infrastructure/api/client.ts` | |
 | `CompositionRoot` | class | composition root | 4 | Infrastructure | `src/infrastructure/composition-root.ts` | |
+| `decorate` | class | module | 4 | Infrastructure | `src/infrastructure/decorate.ts` | |
 | `EndlessGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
 | `GameKind` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
 | `LevelGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
 | `GameRegistry` | class |  | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
 | `RegisteredGame` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
+| `gameUseCases` | class | module | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
+| `leaderboardUseCases` | class | module | 4 | Infrastructure | `src/infrastructure/leaderboard-use-cases.ts` | |
 | `BoardFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/registered-games.ts` | |
 | `SeededRandomSource` | class |  | 4 | Infrastructure | `src/infrastructure/seeded-random-source.ts` | |
 | `SequentialMatchIds` | class |  | 4 | Infrastructure | `src/infrastructure/sequential-match-ids.ts` | |
 | `AudioManager` | class |  | 4 | Infrastructure | `src/infrastructure/sound/audio-manager.ts` | |
 | `WorldLook` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
-| `accountUseCases` | class | module, planned | 4 | Infrastructure | planned | |
-| `decorate` | class | module, planned | 4 | Infrastructure | planned | |
-| `gameUseCases` | class | module, planned | 4 | Infrastructure | planned | |
-| `leaderboardUseCases` | class | module, planned | 4 | Infrastructure | planned | |
 | `AccountPresenter` | class |  | 3 | Adapters | `src/adapters/account-presenter.ts` | |
 | `ApiDtoMapper` | class | mapper | 3 | Adapters | `src/adapters/api/api-dto-mapper.ts` | |
 | `ApiProgressGateway` | class | gateway | 3 | Adapters | `src/adapters/api/api-progress-gateway.ts` | |
