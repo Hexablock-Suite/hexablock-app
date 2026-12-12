@@ -120,15 +120,24 @@ describe('GetGlobalLeaderboard and GetLevelLeaderboard', () => {
 // check rejects. The root decorates each leaderboard with `LoggingAspect` outside `SessionAspect`
 // (decision 69), so the one entry of the rejected call reaches the log, and the screen shows the
 // sign-in answer of the rejection while no board reaches the backend.
-describe('The log of a call that the session check rejects', () => {
-  it('should_log_one_failure_entry_of_the_rejected_call_when_an_unsigned_player_opens_the_global_board', async () => {
-    const api = await new LeaderboardRootTestingApi()
-      .givenAnUnsignedDevice()
-      .whenTheGlobalBoardOpens();
+describe('A call that the session check rejects', () => {
+  const unsigned = () => new LeaderboardRootTestingApi().givenAnUnsignedDevice();
 
-    api
-      .thenTheBoardAsksThePlayerToSignIn()
-      .thenNoBoardWasAsked()
-      .thenTheLogHoldsOnlyThe('GetGlobalLeaderboard', 'failure', 'sign-in-required');
+  it('should_log_one_failure_entry_of_the_rejected_call_when_an_unsigned_player_opens_the_global_board', async () => {
+    const api = await unsigned().whenTheGlobalBoardOpens();
+
+    api.thenTheLogHoldsOnlyThe('GetGlobalLeaderboard', 'failure', 'sign-in-required');
+  });
+
+  it('should_ask_the_player_to_sign_in_when_an_unsigned_player_opens_the_global_board', async () => {
+    const api = await unsigned().whenTheGlobalBoardOpens();
+
+    api.thenTheBoardAsksThePlayerToSignIn();
+  });
+
+  it('should_ask_the_backend_for_no_board_when_an_unsigned_player_opens_the_global_board', async () => {
+    const api = await unsigned().whenTheGlobalBoardOpens();
+
+    api.thenNoBoardWasAsked();
   });
 });

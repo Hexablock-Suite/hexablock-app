@@ -19,8 +19,6 @@ const MERGE = GameIdMother.merge();
 const { levelsWon, everyLevelWon, bestCount, totalCount } = AchievementGoalMother;
 
 describe('ListAchievements', () => {
-  // The counter transition is an approved ordered exception (#637,
-  // issuecomment-7648919819).
   // «Win 3 levels of Hexa Fit»: three won levels complete it, two do not.
   // A level is won when the progress keeps a result of it, zero stars included (S3-12).
   it('should_complete_a_count_of_won_levels_when_the_progress_keeps_that_many_levels', async () => {
@@ -53,19 +51,13 @@ describe('ListAchievements', () => {
   });
 
   // «Win every Hexa Fit level»: every level of the level repository needs a result.
-  // A game with no levels never completes it.
   it('should_complete_every_level_won_only_when_each_level_of_the_game_is_won', async () => {
-    const achievements = [
-      { id: 'fit-all', goal: everyLevelWon(FIT) },
-      { id: 'lines-all', goal: everyLevelWon(LINES) },
-    ];
-
-    const every = await new ListAchievementsTestingApi()
-      .givenTheAchievements(...achievements)
+    const api = await new ListAchievementsTestingApi()
+      .givenTheAchievements({ id: 'fit-all', goal: everyLevelWon(FIT) })
       .givenEveryLevelFileWonInThreeMoves(FIT)
       .whenTheAchievementsAreListed();
 
-    every.thenTheRowsAre(['fit-all', true], ['lines-all', false]);
+    api.thenTheRowsAre(['fit-all', true]);
   });
 
   it('should_keep_every_level_won_in_progress_when_only_some_levels_are_won', async () => {
@@ -90,9 +82,18 @@ describe('ListAchievements', () => {
     api.thenTheLevelFilesCounted(0).thenTheRowsAre(['lines-all', false]);
   });
 
-  // An achievement with no goal waits for the game event that gives its data, so it stays
-  // in progress. The list keeps the order of the achievements and their ids.
-  it('should_keep_the_order_and_leave_an_achievement_with_no_goal_in_progress_when_listed', async () => {
+  // ACH-09: an achievement with no goal waits for the game event that gives its data, so it stays
+  // in progress.
+  it('should_leave_an_achievement_with_no_goal_in_progress_when_the_achievements_are_listed', async () => {
+    const api = await new ListAchievementsTestingApi()
+      .givenTheLevelsWon(FIT, ['fit-01', 'fit-02', 'fit-03'])
+      .givenTheAchievements({ id: 'merge-256' })
+      .whenTheAchievementsAreListed();
+
+    api.thenTheRowsAre(['merge-256', false]);
+  });
+
+  it('should_keep_the_order_of_the_achievements_when_they_are_listed', async () => {
     const api = await new ListAchievementsTestingApi()
       .givenTheLevelsWon(FIT, ['fit-01', 'fit-02', 'fit-03'])
       .givenTheAchievements(
@@ -102,30 +103,36 @@ describe('ListAchievements', () => {
       )
       .whenTheAchievementsAreListed();
 
-    api.thenTheRowsAre(['merge-256', false], ['fit-3', true], ['sort-goals', false]);
+    api.thenTheListedIdsAre('merge-256', 'fit-3', 'sort-goals');
   });
 
   // The goals of the counters read the saved counters of their game (issue #364): a best count
   // and a total. The counters of one game never count for another game.
-  it('should_complete_a_goal_of_the_counters_when_the_saved_counters_of_its_game_reach_its_count', async () => {
-    const api = new ListAchievementsTestingApi()
-      .givenTheAchievements(
-        { id: 'merge-256', goal: bestCount(MERGE, 256) },
-        { id: 'merge-2048', goal: bestCount(MERGE, 2048) },
-        { id: 'sort-goals', goal: totalCount(SORT, 10) },
-        { id: 'lines-combo', goal: bestCount(LINES, 3) },
-      )
-      .givenTheLevelsWon(FIT, []);
+  const COUNTED = [
+    { id: 'merge-256', goal: bestCount(MERGE, 256) },
+    { id: 'merge-2048', goal: bestCount(MERGE, 2048) },
+    { id: 'sort-goals', goal: totalCount(SORT, 10) },
+    { id: 'lines-combo', goal: bestCount(LINES, 3) },
+  ];
 
-    await api.whenTheAchievementsAreListed();
+  it('should_keep_the_goals_of_the_counters_in_progress_when_no_counters_are_saved', async () => {
+    const api = await new ListAchievementsTestingApi()
+      .givenTheAchievements(...COUNTED)
+      .whenTheAchievementsAreListed();
+
     api.thenTheRowsAre(
       ['merge-256', false],
       ['merge-2048', false],
       ['sort-goals', false],
       ['lines-combo', false],
     );
-    await api.whenTheCountersAreSaved(AchievementProgressMother.counters(MERGE, 256, 10));
-    await api.whenTheAchievementsAreListed();
+  });
+
+  it('should_complete_a_goal_of_the_counters_when_the_saved_counters_of_its_game_reach_its_count', async () => {
+    const api = await new ListAchievementsTestingApi()
+      .givenTheAchievements(...COUNTED)
+      .givenTheSavedCounters(AchievementProgressMother.counters(MERGE, 256, 10))
+      .whenTheAchievementsAreListed();
 
     api.thenTheRowsAre(
       ['merge-256', true],

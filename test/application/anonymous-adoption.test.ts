@@ -98,20 +98,15 @@ describe('the adoption of the anonymous progress', () => {
       .thenTheAnonymousProgressIs(FIT, false);
   });
 
-  // The first screen of a signed-in player reads the adopted progress, as before #565.
-  // The before/start/after sequence is an approved ordered exception:
-  // https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644475463
-  it('should_show_the_adopted_progress_when_the_levels_are_listed_after_the_app_start', async () => {
+  // Only the app start adopts the progress. `progress-owner.test.ts` checks what the player sees
+  // after it.
+  it('should_show_no_progress_to_the_signed_in_player_when_the_app_start_has_not_run', async () => {
     const api = await new ProgressOwnerTestingApi()
       .givenAProgressSavedWithNoAccount(ProgressMother.won(FIT, 3, 'fit-01'))
       .givenASignedInPlayer(ADA)
       .whenTheDeviceShowsHexaFit();
+
     api.thenItShows({ loaded: false, listed: [undefined, undefined] });
-
-    await api.whenTheAppStarts();
-    await api.whenTheDeviceShowsHexaFit();
-
-    api.thenItShows({ loaded: true, listed: [3, undefined] });
   });
 
   it('should_write_nothing_when_the_progress_is_only_read', async () => {

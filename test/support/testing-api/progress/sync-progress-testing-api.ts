@@ -4,12 +4,11 @@ import {
 } from '../../../../src/application/ports/progress-gateway';
 import type { Session } from '../../../../src/application/ports/session';
 import type { GameProgress } from '../../../../src/domain/progress/game-progress';
-import type { ProgressRecord } from '../../../../src/domain/progress/progress-model';
 import { userIdOf } from '../../application/session-parts';
 import { ProgressGatewayDouble } from '../../doubles/progress-gateway-double';
 import { SessionStoreDouble } from '../../doubles/session-store-double';
 import { TwoSpacesProgressDouble } from '../../doubles/two-spaces-progress-double';
-import { contentOf, sameContent } from '../../engine/progress-content';
+import { sameContent } from '../../engine/progress-content';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { TestingApi } from '../testing-api';
 import { syncProgressOver } from '../wiring/progress-wiring';
@@ -95,17 +94,6 @@ export class SyncProgressTestingApi extends TestingApi<void> {
 
   thenTheProgressOfTheAccountIs(progress: GameProgress): this {
     expect(sameContent(this.spaces.ownProgress()!, progress)).toBe(true);
-    return this;
-  }
-
-  thenTheProgressOfTheAccountKeeps(...records: ProgressRecord[]): this {
-    const kept = this.spaces.ownProgress()!;
-    for (const record of records) expect(kept.keeps(record)).toBe(true);
-    return this;
-  }
-
-  thenTheProgressOfTheAccountHasLevels(count: number): this {
-    expect(contentOf(this.spaces.ownProgress()!).levels).toHaveLength(count);
     return this;
   }
 
