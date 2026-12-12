@@ -49,7 +49,6 @@ export abstract class HistoryTestingApi extends TestingApi<Played> {
   private game: HistoryGame | undefined;
   private start: Played | undefined;
   private readonly applied: Played[] = [];
-  private readonly undone: Played[] = [];
   private readonly remembered = new Map<string, unknown>();
 
   // A game of one row of six cells and three dominoes.
@@ -73,7 +72,13 @@ export abstract class HistoryTestingApi extends TestingApi<Played> {
 
   givenAnUndoneMove(): this {
     return this.arrange(async () => {
-      this.undone.push(valueOf(await this.opened().undoMove()));
+      valueOf(await this.opened().undoMove());
+    });
+  }
+
+  givenARedoneMove(): this {
+    return this.arrange(async () => {
+      valueOf(await this.opened().redoMove());
     });
   }
 
@@ -92,6 +97,15 @@ export abstract class HistoryTestingApi extends TestingApi<Played> {
   thenTheGameIsAsRemembered(name = 'before'): this {
     expect(this.remembered.has(name)).toBe(true);
     expect(this.facts()).toEqual(this.remembered.get(name));
+    return this;
+  }
+
+  // The answer is the answer of the move `number` of the Given part, counted from 1, with the
+  // history flags `flags`. An undo and a redo play no turn, so their answer carries no events (#189)
+  // and no points (#294).
+  thenTheAnswerIsThatOfTheMove(number: number, flags: Pick<Played, 'canUndo' | 'canRedo'>): this {
+    const { events: _events, points: _points, ...move } = this.applied[number - 1];
+    expect(this.value()).toEqual({ ...move, ...flags });
     return this;
   }
 
@@ -128,11 +142,6 @@ export abstract class HistoryTestingApi extends TestingApi<Played> {
   // The answers of the moves of the Given part, in play order.
   protected appliedAnswers(): readonly Played[] {
     return this.applied;
-  }
-
-  // The answers of the undos of the Given part, in call order.
-  protected undoneAnswers(): readonly Played[] {
-    return this.undone;
   }
 
   // The running game in plain facts, so a failed call can prove that it changed nothing.
