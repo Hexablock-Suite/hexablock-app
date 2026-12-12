@@ -101,7 +101,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-startAction()": "number"
     "-errorOfALaterAction(action: number)": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'error'>"
     "-forgetSignInOfASignedInPlayer()": "Promise<void>"
-    "-nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>)": "BoardAnimation<TCoord>"
+    "-nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>, before: readonly (readonly [TCoord, TCellView])[])": "BoardAnimation<TCoord, TCellView>"
     "-modelOf(response: MoveResult<TCell, TCoord, TView>)": "GameViewModel<TCoord, TCellView, TPayloadView>"
     "-bestOf()": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'best'>"
     "-messageOf(response: MoveResult<TCell, TCoord, TView>)": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'message' | 'shake'>"
@@ -139,7 +139,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+shake?": "true"
     "+points?": "number"
     "+error?": "string"
-    "+animation?": "BoardAnimation<TCoord>"
+    "+animation?": "BoardAnimation<TCoord, TCellView>"
     "+signIn?": "{ readonly text: string; readonly label: string }"
     "+payload?": "TPayloadView"
   }
@@ -162,7 +162,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+toPayload(payload: TView)": "TPayloadView"
     "+messageOf(events: readonly GameEvent[])": "TextKey | undefined"
     "+shakesScreen(events: readonly GameEvent[])": "boolean"
-    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
+    "+animationOf(events: readonly GameEvent[], before: readonly (readonly [TCoord, TCellView])[])": "readonly AnimationStep<TCoord, TCellView>[]"
   }
 }
 

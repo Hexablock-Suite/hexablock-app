@@ -43,12 +43,13 @@ layer_4: "Layer 4: Frameworks and drivers" {
   "GameScreen": "«route, component»\nGameScreen" {
     shape: class
   }
-  "BoardMotion": "«interface»\nBoardMotion<TCoord>" {
+  "BoardMotion": "«interface»\nBoardMotion<TCoord, TCellView = unknown>" {
     shape: class
     "+board(children: ReactNode)": "ReactNode"
-    "+space(at: TCoord, size: number, children: ReactNode)": "ReactNode"
+    "+space(at: TCoord, size: number, cell: TCellView, draw: (cell: TCellView) => ReactNode)": "ReactNode"
     "+raised(at: TCoord)": "number"
     "+preview(turn: number, fits: boolean, children: ReactNode)": "ReactNode"
+    "+travels(drawOn: (at: TCoord, cell: TCellView) => ReactNode)": "ReactNode"
     "+effects(spotOf: (at: TCoord) => ScreenPoint)": "ReactNode"
   }
   "BoardView": "«component»\nBoardView<TCellView, TCoord>" {
@@ -59,7 +60,7 @@ layer_4: "Layer 4: Frameworks and drivers" {
     "+label": "string"
     "+onPressSpace?": "(at: TCoord, cell: TCellView) => void"
     "+ref?": "Ref<BoardTarget<TCoord>>"
-    "+motion?": "BoardMotion<TCoord>"
+    "+motion?": "BoardMotion<TCoord, TCellView>"
     "+base?": "boolean"
     "+preview?": "BoardPreview<TCoord, TCellView>"
   }
@@ -68,6 +69,7 @@ layer_4: "Layer 4: Frameworks and drivers" {
     "+render(cell: TCellView, shape: CellShape)": "ReactNode"
     "+colorOf(cell: TCellView)": "string | undefined"
     "+follows(cell: TCellView)": "boolean"
+    "+restsOf(part: TCellView, giver: TCellView, receiver: TCellView, shape: CellShape)": "readonly [number, number]"
   }
   "FitControls": "FitControls<TCoord>" {
     shape: class
@@ -133,7 +135,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+constructor(topology: GridTopology<TCoord>)": ""
     "+toView(cell: PieceId)": "FitCellView"
     "+freeView()": "FitCellView"
-    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
+    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord, FitCellView>[]"
     "+toPayload(payload: FitView<TCoord>)": "FitPayloadView<TCoord>"
     "-trayPiece(piece: Piece<PieceId, TCoord>)": "FitTrayPiece<TCoord>"
   }
@@ -196,7 +198,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-startAction()": "number"
     "-errorOfALaterAction(action: number)": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'error'>"
     "-forgetSignInOfASignedInPlayer()": "Promise<void>"
-    "-nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>)": "BoardAnimation<TCoord>"
+    "-nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>, before: readonly (readonly [TCoord, TCellView])[])": "BoardAnimation<TCoord, TCellView>"
     "-modelOf(response: MoveResult<TCell, TCoord, TView>)": "GameViewModel<TCoord, TCellView, TPayloadView>"
     "-bestOf()": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'best'>"
     "-messageOf(response: MoveResult<TCell, TCoord, TView>)": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'message' | 'shake'>"
@@ -230,7 +232,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+shake?": "true"
     "+points?": "number"
     "+error?": "string"
-    "+animation?": "BoardAnimation<TCoord>"
+    "+animation?": "BoardAnimation<TCoord, TCellView>"
     "+signIn?": "{ readonly text: string; readonly label: string }"
     "+payload?": "TPayloadView"
   }
@@ -244,7 +246,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+toView(cell: MergeTile)": "MergeCellView"
     "+freeView()": "MergeCellView"
     "+toPayload(payload: MergeView)": "MergePayloadView"
-    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
+    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord, MergeCellView>[]"
   }
   "ResultPresenter": {
     shape: class
@@ -270,7 +272,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+toPayload(payload: TView)": "TPayloadView"
     "+messageOf(events: readonly GameEvent[])": "TextKey | undefined"
     "+shakesScreen(events: readonly GameEvent[])": "boolean"
-    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
+    "+animationOf(events: readonly GameEvent[], before: readonly (readonly [TCoord, TCellView])[])": "readonly AnimationStep<TCoord, TCellView>[]"
   }
 }
 

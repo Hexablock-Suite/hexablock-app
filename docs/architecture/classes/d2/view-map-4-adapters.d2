@@ -76,7 +76,7 @@ layer_4: "Layer 4: Frameworks and drivers" {
     "+label": "string"
     "+onPressSpace?": "(at: TCoord, cell: TCellView) => void"
     "+ref?": "Ref<BoardTarget<TCoord>>"
-    "+motion?": "BoardMotion<TCoord>"
+    "+motion?": "BoardMotion<TCoord, TCellView>"
     "+base?": "boolean"
     "+preview?": "BoardPreview<TCoord, TCellView>"
   }
@@ -85,6 +85,7 @@ layer_4: "Layer 4: Frameworks and drivers" {
     "+render(cell: TCellView, shape: CellShape)": "ReactNode"
     "+colorOf(cell: TCellView)": "string | undefined"
     "+follows(cell: TCellView)": "boolean"
+    "+restsOf(part: TCellView, giver: TCellView, receiver: TCellView, shape: CellShape)": "readonly [number, number]"
   }
   "FitCellRenderer": {
     shape: class
@@ -107,6 +108,7 @@ layer_4: "Layer 4: Frameworks and drivers" {
     shape: class
     "-spaces": "SpaceCellRenderer"
     "+colorOf(cell: SortCellView)": "string | undefined"
+    "+restsOf(run: SortCellView, giver: SortCellView, receiver: SortCellView, shape: CellShape)": "readonly [number, number]"
     "+render(cell: SortCellView, shape: CellShape)": "ReactNode"
   }
   "SpaceCellRenderer": {
@@ -555,7 +557,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+constructor(topology: GridTopology<TCoord>)": ""
     "+toView(cell: PieceId)": "FitCellView"
     "+freeView()": "FitCellView"
-    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
+    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord, FitCellView>[]"
     "+toPayload(payload: FitView<TCoord>)": "FitPayloadView<TCoord>"
     "-trayPiece(piece: Piece<PieceId, TCoord>)": "FitTrayPiece<TCoord>"
   }
@@ -624,7 +626,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-startAction()": "number"
     "-errorOfALaterAction(action: number)": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'error'>"
     "-forgetSignInOfASignedInPlayer()": "Promise<void>"
-    "-nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>)": "BoardAnimation<TCoord>"
+    "-nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>, before: readonly (readonly [TCoord, TCellView])[])": "BoardAnimation<TCoord, TCellView>"
     "-modelOf(response: MoveResult<TCell, TCoord, TView>)": "GameViewModel<TCoord, TCellView, TPayloadView>"
     "-bestOf()": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'best'>"
     "-messageOf(response: MoveResult<TCell, TCoord, TView>)": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'message' | 'shake'>"
@@ -658,7 +660,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+shake?": "true"
     "+points?": "number"
     "+error?": "string"
-    "+animation?": "BoardAnimation<TCoord>"
+    "+animation?": "BoardAnimation<TCoord, TCellView>"
     "+signIn?": "{ readonly text: string; readonly label: string }"
     "+payload?": "TPayloadView"
   }
@@ -814,7 +816,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+freeView()": "LinesCellView"
     "+messageOf(events: readonly GameEvent[])": "TextKey | undefined"
     "+shakesScreen(events: readonly GameEvent[])": "boolean"
-    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
+    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord, LinesCellView>[]"
     "+toPayload(payload: LinesView<TCoord>)": "LinesPayloadView<TCoord>"
   }
   "LocalAchievementCounterRepository": "«repository»\nLocalAchievementCounterRepository" {
@@ -893,7 +895,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+toView(cell: MergeTile)": "MergeCellView"
     "+freeView()": "MergeCellView"
     "+toPayload(payload: MergeView)": "MergePayloadView"
-    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
+    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord, MergeCellView>[]"
   }
   "MoveCodec": "«interface»\nMoveCodec<TMove>" {
     shape: class
@@ -961,9 +963,11 @@ layer_3: "Layer 3: Interface adapters" {
   }
   "SortStateMapper": "SortStateMapper<TCoord>" {
     shape: class
+    "-topology": "GridTopology<TCoord>"
+    "+constructor(topology: GridTopology<TCoord>)": ""
     "+toView(cell: ColorStack)": "SortCellView"
     "+freeView()": "SortCellView"
-    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
+    "+animationOf(events: readonly GameEvent[], before: readonly (readonly [TCoord, SortCellView])[])": "readonly AnimationStep<TCoord, SortCellView>[]"
     "+toPayload(payload: SortView)": "SortPayloadView"
   }
   "SpaceView": "«interface»\nSpaceView" {
@@ -977,7 +981,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+toPayload(payload: TView)": "TPayloadView"
     "+messageOf(events: readonly GameEvent[])": "TextKey | undefined"
     "+shakesScreen(events: readonly GameEvent[])": "boolean"
-    "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
+    "+animationOf(events: readonly GameEvent[], before: readonly (readonly [TCoord, TCellView])[])": "readonly AnimationStep<TCoord, TCellView>[]"
   }
 }
 

@@ -703,12 +703,13 @@ namespace Layer_4_Frameworks_and_drivers {
     +pull: BoardPull
     +follows(cell: TCellView) boolean
   }
-  class BoardMotion["BoardMotion#lt;TCoord#gt;"] {
+  class BoardMotion["BoardMotion#lt;TCoord, TCellView = unknown#gt;"] {
     <<interface>>
     +board(children: ReactNode) ReactNode
-    +space(at: TCoord, size: number, children: ReactNode) ReactNode
+    +space(at: TCoord, size: number, cell: TCellView, draw: #40;cell: TCellView#41; =#gt; ReactNode) ReactNode
     +raised(at: TCoord) number
     +preview(turn: number, fits: boolean, children: ReactNode) ReactNode
+    +travels(drawOn: #40;at: TCoord, cell: TCellView#41; =#gt; ReactNode) ReactNode
     +effects(spotOf: #40;at: TCoord#41; =#gt; ScreenPoint) ReactNode
   }
   class BoardPreview["BoardPreview#lt;TCoord, TCellView#gt;"] {
@@ -731,7 +732,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +label: string
     +onPressSpace?: #40;at: TCoord, cell: TCellView#41; =#gt; void
     +ref?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
-    +motion?: BoardMotion#lt;TCoord#gt;
+    +motion?: BoardMotion#lt;TCoord, TCellView#gt;
     +base?: boolean
     +preview?: BoardPreview#lt;TCoord, TCellView#gt;
   }
@@ -742,7 +743,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +renderer: CellRenderer#lt;TCellView#gt;
     +label: string
     +ref?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
-    +motion?: BoardMotion#lt;TCoord#gt;
+    +motion?: BoardMotion#lt;TCoord, TCellView#gt;
     +base?: boolean
     +preview?: BoardPreview#lt;TCoord, TCellView#gt;
     +onPressSpace(at: TCoord, cell: TCellView) void
@@ -767,6 +768,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +render(cell: TCellView, shape: CellShape) ReactNode
     +colorOf(cell: TCellView) string | undefined
     +follows(cell: TCellView) boolean
+    +restsOf(part: TCellView, giver: TCellView, receiver: TCellView, shape: CellShape) readonly [number, number]
   }
   class FitCellRenderer {
     -spaces: SpaceCellRenderer
@@ -790,9 +792,18 @@ namespace Layer_4_Frameworks_and_drivers {
     +spotOf(at: TCoord) ScreenPoint
     +colorOf(at: TCoord) string | undefined
   }
+  class TravelingRun {
+    <<interface>>
+    +drawing: ReactNode
+    +back: ScreenPoint
+    +rest: number
+    +startMs: number
+    +lift: number
+  }
   class SortCellRenderer {
     -spaces: SpaceCellRenderer
     +colorOf(cell: SortCellView) string | undefined
+    +restsOf(run: SortCellView, giver: SortCellView, receiver: SortCellView, shape: CellShape) readonly [number, number]
     +render(cell: SortCellView, shape: CellShape) ReactNode
   }
   class SpaceCellRenderer {
@@ -828,7 +839,7 @@ Lines from these types to a type of another diagram:
 - `BoardView` use `BoardLayout`: `layout 1`
 - `BoardView` use `ScreenPoint`
 - `BoardViewProps` use `BoardLayout`: `layout 1`
-- `CellRenderer` use `CellShape`: `render()`
+- `CellRenderer` use `CellShape`: `render(), restsOf()`
 - `FitCellRenderer` use `CellShape`: `render()`
 - `FitCellRenderer` use `FitCellView`: `«bind», render()`
 - `FitCellRenderer` use `SpaceView`: `render()`
@@ -840,10 +851,11 @@ Lines from these types to a type of another diagram:
 - `MergeCellRenderer` use `TileTone`: `render()`
 - `MoveEffectsProps` use `AnimationStep`: `steps 0..*`
 - `MoveEffectsProps` use `ScreenPoint`: `spotOf()`
-- `SortCellRenderer` use `CellShape`: `render()`
-- `SortCellRenderer` use `SortCellView`: `«bind», colorOf(), render()`
+- `SortCellRenderer` use `CellShape`: `restsOf(), render()`
+- `SortCellRenderer` use `SortCellView`: `«bind», colorOf(), restsOf(), …`
 - `SpaceCellRenderer` use `CellShape`: `render()`
 - `SpaceCellRenderer` use `SpaceView`: `«bind», render()`
+- `TravelingRun` use `ScreenPoint`: `back 1`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
@@ -862,6 +874,7 @@ Lines from these types to a type of another diagram:
 | `LinesCellRenderer` | class |  | 4 | Infrastructure | `src/infrastructure/board/lines-cell-renderer.tsx` | |
 | `MergeCellRenderer` | class |  | 4 | Infrastructure | `src/infrastructure/board/merge-cell-renderer.tsx` | |
 | `MoveEffectsProps` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/move-effects.tsx` | |
+| `TravelingRun` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/run-travel.tsx` | |
 | `SortCellRenderer` | class |  | 4 | Infrastructure | `src/infrastructure/board/sort-cell-renderer.tsx` | |
 | `SpaceCellRenderer` | class |  | 4 | Infrastructure | `src/infrastructure/board/space-cell-renderer.tsx` | |
 

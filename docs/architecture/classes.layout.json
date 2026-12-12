@@ -272,6 +272,7 @@
             "StackClearedReceiver",
             "SortScoring",
             "CascadeStep",
+            "PlaceStep",
             "TransferStep",
             "ClearStep",
             "RunTransferred",
@@ -654,6 +655,7 @@
             "FitCellRenderer",
             "MergeCellRenderer",
             "OutlineLayer",
+            "TravelingRun",
             "BoardView",
             "LinesCellRenderer",
             "SortCellRenderer"
@@ -1108,6 +1110,7 @@
             "TraySlot",
             "SortPlay",
             "CascadeStep",
+            "PlaceStep",
             "TransferStep",
             "ClearStep",
             "RunTransferred",
@@ -2036,6 +2039,7 @@
             "BoardViewProps",
             "FitCellRenderer",
             "OutlineLayer",
+            "TravelingRun",
             "BoardView",
             "SortCellRenderer",
             "LinesCellRenderer"

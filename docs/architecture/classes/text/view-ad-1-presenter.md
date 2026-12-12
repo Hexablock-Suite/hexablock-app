@@ -10,12 +10,13 @@ namespace Layer_4_Frameworks_and_drivers {
   class GameScreen {
     <<route, component>>
   }
-  class BoardMotion["BoardMotion#lt;TCoord#gt;"] {
+  class BoardMotion["BoardMotion#lt;TCoord, TCellView = unknown#gt;"] {
     <<interface>>
     +board(children: ReactNode) ReactNode
-    +space(at: TCoord, size: number, children: ReactNode) ReactNode
+    +space(at: TCoord, size: number, cell: TCellView, draw: #40;cell: TCellView#41; =#gt; ReactNode) ReactNode
     +raised(at: TCoord) number
     +preview(turn: number, fits: boolean, children: ReactNode) ReactNode
+    +travels(drawOn: #40;at: TCoord, cell: TCellView#41; =#gt; ReactNode) ReactNode
     +effects(spotOf: #40;at: TCoord#41; =#gt; ScreenPoint) ReactNode
   }
   class BoardView["BoardView#lt;TCellView, TCoord#gt;"] {
@@ -26,7 +27,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +label: string
     +onPressSpace?: #40;at: TCoord, cell: TCellView#41; =#gt; void
     +ref?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
-    +motion?: BoardMotion#lt;TCoord#gt;
+    +motion?: BoardMotion#lt;TCoord, TCellView#gt;
     +base?: boolean
     +preview?: BoardPreview#lt;TCoord, TCellView#gt;
   }
@@ -35,6 +36,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +render(cell: TCellView, shape: CellShape) ReactNode
     +colorOf(cell: TCellView) string | undefined
     +follows(cell: TCellView) boolean
+    +restsOf(part: TCellView, giver: TCellView, receiver: TCellView, shape: CellShape) readonly [number, number]
   }
   class FitControls["FitControls#lt;TCoord#gt;"] {
     -anchorAt: #40;turn: number#41; =#gt; TCoord
@@ -93,7 +95,7 @@ namespace Layer_3_Interface_adapters {
     +constructor(topology: GridTopology#lt;TCoord#gt;)
     +toView(cell: PieceId) FitCellView
     +freeView() FitCellView
-    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
+    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord, FitCellView#gt;[]
     +toPayload(payload: FitView#lt;TCoord#gt;) FitPayloadView#lt;TCoord#gt;
     -trayPiece(piece: Piece#lt;PieceId, TCoord#gt;) FitTrayPiece#lt;TCoord#gt;
   }
@@ -155,7 +157,7 @@ namespace Layer_3_Interface_adapters {
     -startAction() number
     -errorOfALaterAction(action: number) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'error'#gt;
     -forgetSignInOfASignedInPlayer() Promise#lt;void#gt;
-    -nextAnimation(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;) BoardAnimation#lt;TCoord#gt;
+    -nextAnimation(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;, before: readonly #40;readonly [TCoord, TCellView]#41;[]) BoardAnimation#lt;TCoord, TCellView#gt;
     -modelOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;
     -bestOf() Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'best'#gt;
     -messageOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'message' | 'shake'#gt;
@@ -189,7 +191,7 @@ namespace Layer_3_Interface_adapters {
     +shake?: true
     +points?: number
     +error?: string
-    +animation?: BoardAnimation#lt;TCoord#gt;
+    +animation?: BoardAnimation#lt;TCoord, TCellView#gt;
     +signIn?: #123; readonly text: string; readonly label: string #125;
     +payload?: TPayloadView
   }
@@ -202,7 +204,7 @@ namespace Layer_3_Interface_adapters {
     +toView(cell: MergeTile) MergeCellView
     +freeView() MergeCellView
     +toPayload(payload: MergeView) MergePayloadView
-    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
+    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord, MergeCellView#gt;[]
   }
   class ResultPresenter {
     -model: ResultViewModel | undefined
@@ -227,7 +229,7 @@ namespace Layer_3_Interface_adapters {
     +toPayload(payload: TView) TPayloadView
     +messageOf(events: readonly GameEvent[]) TextKey | undefined
     +shakesScreen(events: readonly GameEvent[]) boolean
-    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
+    +animationOf(events: readonly GameEvent[], before: readonly #40;readonly [TCoord, TCellView]#41;[]) readonly AnimationStep#lt;TCoord, TCellView#gt;[]
   }
 }
 namespace Layer_2_Use_cases {

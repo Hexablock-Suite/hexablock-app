@@ -66,7 +66,7 @@ namespace Layer_3_Interface_adapters {
     -startAction() number
     -errorOfALaterAction(action: number) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'error'#gt;
     -forgetSignInOfASignedInPlayer() Promise#lt;void#gt;
-    -nextAnimation(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;) BoardAnimation#lt;TCoord#gt;
+    -nextAnimation(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;, before: readonly #40;readonly [TCoord, TCellView]#41;[]) BoardAnimation#lt;TCoord, TCellView#gt;
     -modelOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;
     -bestOf() Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'best'#gt;
     -messageOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'message' | 'shake'#gt;
@@ -104,7 +104,7 @@ namespace Layer_3_Interface_adapters {
     +shake?: true
     +points?: number
     +error?: string
-    +animation?: BoardAnimation#lt;TCoord#gt;
+    +animation?: BoardAnimation#lt;TCoord, TCellView#gt;
     +signIn?: #123; readonly text: string; readonly label: string #125;
     +payload?: TPayloadView
   }
@@ -127,7 +127,7 @@ namespace Layer_3_Interface_adapters {
     +toPayload(payload: TView) TPayloadView
     +messageOf(events: readonly GameEvent[]) TextKey | undefined
     +shakesScreen(events: readonly GameEvent[]) boolean
-    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
+    +animationOf(events: readonly GameEvent[], before: readonly #40;readonly [TCoord, TCellView]#41;[]) readonly AnimationStep#lt;TCoord, TCellView#gt;[]
   }
 }
 namespace Layer_2_Use_cases {
