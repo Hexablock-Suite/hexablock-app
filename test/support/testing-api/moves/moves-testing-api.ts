@@ -1,12 +1,11 @@
 import type { ApplyMoveRequest } from '../../../../src/application/game/apply-move';
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { GameEventPublisher } from '../../../../src/application/ports/game-event-publisher';
-import type { FailureCode } from '../../../../src/application/result';
 import type { UseCase } from '../../../../src/application/use-case';
 import type { GameEvent } from '../../../../src/domain/engine/events/game-events';
-import type { Outcome } from '../../../../src/domain/engine/events/outcome';
-import type { Score } from '../../../../src/domain/shared/score';
-import { errorOf, valueOf } from '../../application/game-use-cases';
+import { Outcome } from '../../../../src/domain/engine/events/outcome';
+import { Score } from '../../../../src/domain/shared/score';
+import { valueOf } from '../../application/game-use-cases';
 import { RecordingPublisher } from '../../application/recording-publisher';
 import { dataOf, gameEndedEventsIn } from '../../engine/game-ended';
 import { TestingApi } from '../testing-api';
@@ -17,6 +16,13 @@ export type AppliesMoves<TCell, TCoord, TMove> = UseCase<
   ApplyMoveRequest<TMove>,
   Moved<TCell, TCoord>
 >;
+
+// A case gives an outcome as its text, such as `'victory'`, and a score as its number (#862).
+// The domain object also works, for the cases that still build it.
+const outcomeOf = (outcome: Outcome | string): Outcome =>
+  typeof outcome === 'string' ? Outcome.of(outcome) : outcome;
+const scoreOf = (score: Score | number): Score =>
+  typeof score === 'number' ? Score.of(score) : score;
 
 // The base of the Testing APIs that play moves through `ApplyMove` (issue #495).
 // A subclass builds the game and gives its `ApplyMove`.
@@ -53,31 +59,19 @@ export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
     return this.act(() => this.applyMove().execute({ move }));
   }
 
-  thenTheOutcomeIs(outcome: Outcome): this {
-    expect(this.value().outcome).toBe(outcome);
+  thenTheOutcomeIs(outcome: Outcome | string): this {
+    expect(this.value().outcome).toBe(outcomeOf(outcome));
     return this;
   }
 
-  thenTheScoreIs(score: Score): this {
-    expect(this.value().score).toEqual(score);
-    return this;
-  }
-
-  // The score of the answer of every `when...` call, in call order.
-  thenTheScoresAre(...scores: Score[]): this {
-    expect(this.values().map((value) => value.score)).toEqual(scores);
+  thenTheScoreIs(score: Score | number): this {
+    expect(this.value().score).toEqual(scoreOf(score));
     return this;
   }
 
   // The points of the turn of the answer of every `when...` call, in call order (#294).
-  thenThePointsOfTheTurnAre(...points: Score[]): this {
-    expect(this.values().map((value) => value.points)).toEqual(points);
-    return this;
-  }
-
-  // The error code of the answer of every `when...` call, in call order.
-  thenTheRefusalCodesAre(codes: FailureCode[]): this {
-    expect(this.results().map((result) => errorOf(result).code)).toEqual(codes);
+  thenThePointsOfTheTurnAre(...points: (Score | number)[]): this {
+    expect(this.values().map((value) => value.points)).toEqual(points.map(scoreOf));
     return this;
   }
 
@@ -114,11 +108,6 @@ export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
     return this;
   }
 
-  thenNoEventIsPublished(): this {
-    expect(this.events()).toEqual([]);
-    return this;
-  }
-
   thenTheEventCountIs(count: number): this {
     expect(this.events()).toHaveLength(count);
     return this;
@@ -130,10 +119,10 @@ export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
     return this;
   }
 
-  thenOneGameEndedEventSays(outcome: Outcome): this {
+  thenOneGameEndedEventSays(outcome: Outcome | string): this {
     const ended = gameEndedEventsIn(this.events());
     expect(ended).toHaveLength(1);
-    expect(dataOf(ended[0]).outcome).toBe(outcome);
+    expect(dataOf(ended[0]).outcome).toBe(outcomeOf(outcome));
     return this;
   }
 

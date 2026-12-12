@@ -23,23 +23,24 @@ describe('CountStars', () => {
 
     await api.whenTheStarsAreCounted({ gameIds: [FIT, SORT], figure: FigureMother.hex() });
 
-    api.thenTheTotalsAre(6);
+    api.thenTheTotalIs(6);
   });
 
   // A level of another figure keeps its stars, but they count on its own figure only.
-  // Exception to one action per case (#637, comment 7638750061): the ordered reads share
-  // one progress store, so the later totals also check the effect of the earlier reads.
-  it('should_leave_out_the_stars_of_another_figure_when_the_total_is_asked', async () => {
-    const api = new CountStarsTestingApi().givenTheSavedProgress(
-      withStars(FIT, ['fit-01', 2], ['fit-square-01', 3]),
-    );
+  it.each([
+    { figure: FigureMother.hex(), total: 2 },
+    { figure: FigureMother.square(), total: 3 },
+    { figure: FigureMother.triangle(), total: 0 },
+  ])(
+    'should_leave_out_the_stars_of_another_figure_when_the_total_is_asked',
+    async ({ figure, total }) => {
+      const api = await new CountStarsTestingApi()
+        .givenTheSavedProgress(withStars(FIT, ['fit-01', 2], ['fit-square-01', 3]))
+        .whenTheStarsAreCounted({ gameIds: [FIT], figure });
 
-    await api.whenTheStarsAreCounted({ gameIds: [FIT], figure: FigureMother.hex() });
-    await api.whenTheStarsAreCounted({ gameIds: [FIT], figure: FigureMother.square() });
-    await api.whenTheStarsAreCounted({ gameIds: [FIT], figure: FigureMother.triangle() });
-
-    api.thenTheTotalsAre(2, 3, 0);
-  });
+      api.thenTheTotalIs(total);
+    },
+  );
 
   // A list that fails adds nothing, as the map showed no stars for a game whose list failed.
   it('should_give_zero_stars_when_no_list_of_levels_answers', async () => {
@@ -47,7 +48,7 @@ describe('CountStars', () => {
 
     await api.whenTheStarsAreCounted({ gameIds: [FIT, SORT], figure: FigureMother.hex() });
 
-    api.thenTheTotalsAre(0);
+    api.thenTheTotalIs(0);
   });
 
   // A request with no game has no stars.
@@ -56,6 +57,6 @@ describe('CountStars', () => {
 
     await api.whenTheStarsAreCounted({ gameIds: [], figure: FigureMother.hex() });
 
-    api.thenTheTotalsAre(0);
+    api.thenTheTotalIs(0);
   });
 });

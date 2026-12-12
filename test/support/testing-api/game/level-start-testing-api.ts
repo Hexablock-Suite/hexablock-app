@@ -71,6 +71,7 @@ export class LevelStartTestingApi extends TestingApi<Started> {
   private build: (() => ReturnType<typeof levelHandle>) | undefined;
   private built: ReturnType<typeof levelHandle> | undefined;
   private runningBefore: unknown;
+  private registeredStart: (() => unknown) | undefined;
 
   // The registered factory of each game with levels is a level that the tests do not start.
   // The first two Fit levels are won, so `fit-02` and `fit-03` are open.
@@ -106,6 +107,11 @@ export class LevelStartTestingApi extends TestingApi<Started> {
     return this;
   }
 
+  // The game already started this level. A refused start fails the test.
+  givenTheLevelIsStarted(levelId: string): this {
+    return this.arrange(async () => void valueOf(await this.game().start(levelId)));
+  }
+
   givenASortGame(): this {
     const variant = sortLevels(new HexGeometry(), new ManualClock());
     this.progress = GameProgressDouble.withWon(GameIdMother.sort());
@@ -122,6 +128,7 @@ export class LevelStartTestingApi extends TestingApi<Started> {
 
   givenALinesGame(): this {
     this.progress = GameProgressDouble.withWon(GameIdMother.lines());
+    this.registeredStart = () => startOf(linesFactory());
     this.build = () =>
       levelHandle({
         gameId: GameIdMother.lines(),
@@ -134,6 +141,7 @@ export class LevelStartTestingApi extends TestingApi<Started> {
 
   givenAMergeGame(): this {
     this.progress = GameProgressDouble.withWon(GameIdMother.merge());
+    this.registeredStart = () => startOf(mergeFactory());
     this.build = () =>
       levelHandle({
         gameId: GameIdMother.merge(),
@@ -148,22 +156,12 @@ export class LevelStartTestingApi extends TestingApi<Started> {
     return this.start(levelId);
   }
 
-  async whenTheLevelsStart(...levelIds: string[]): Promise<this> {
-    for (const levelId of levelIds) await this.start(levelId);
-    return this;
-  }
-
   whenAGameStartsWithNoLevel(): Promise<this> {
     return this.start();
   }
 
-  thenTheStartsAnswer(...codes: string[]): this {
-    expect(this.codes()).toEqual(codes);
-    return this;
-  }
-
-  thenTheStartsAreThoseOfTheFitLevels(...files: LevelFile[]): this {
-    expect(this.startedParts()).toEqual(files.map((file) => startOf(fitFactoryOf(file))));
+  thenTheStartIsThatOfTheFitLevel(file: LevelFile): this {
+    expect(partsOf(this.value())).toEqual(startOf(fitFactoryOf(file)));
     return this;
   }
 
@@ -172,13 +170,9 @@ export class LevelStartTestingApi extends TestingApi<Started> {
     return this;
   }
 
-  thenTheStartIsANewLinesGame(): this {
-    expect(this.startedParts()).toEqual([startOf(linesFactory())]);
-    return this;
-  }
-
-  thenTheStartIsANewMergeGame(): this {
-    expect(this.startedParts()).toEqual([startOf(mergeFactory())]);
+  // The start is a new game of the factory that the root registers for the Lines or Merge game.
+  thenTheStartIsANewGameOfTheRegisteredFactory(): this {
+    expect(partsOf(this.value())).toEqual(this.registeredStart!());
     return this;
   }
 
@@ -196,11 +190,6 @@ export class LevelStartTestingApi extends TestingApi<Started> {
   thenTheRunningGameIsKept(): this {
     expect(this.runningBefore).toBeDefined();
     expect(this.game().current() === this.runningBefore).toBe(true);
-    return this;
-  }
-
-  thenAGameRuns(): this {
-    expect(this.game().current()).toBeDefined();
     return this;
   }
 
@@ -238,13 +227,5 @@ export class LevelStartTestingApi extends TestingApi<Started> {
       this.runningBefore = this.game().current();
       return this.game().start(levelId);
     });
-  }
-
-  private codes(): string[] {
-    return this.results().map((result) => (result.ok ? 'started' : result.error.code));
-  }
-
-  private startedParts() {
-    return this.results().map((result) => partsOf(valueOf(result)));
   }
 }

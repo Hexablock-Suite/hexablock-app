@@ -9,6 +9,8 @@ import { linesState, piece } from '../variants/hexa-lines/lines-game';
 const hexTopology = new HexGeometry().createTopology();
 
 export const LinesMoveMother = {
+  // The cell (q, r) of a hexagon.
+  hexAt: (q: number, r: number): HexCoord => hex(q, r),
   // The keys of the cells, sorted, so a test compares boards by value.
   hexKeys: (cells: readonly HexCoord[]): string[] =>
     cells.map((c) => delivered(hexTopology.key(c))).sort(),

@@ -117,12 +117,6 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
-  // The choice of every end of a game, in call order.
-  thenTheNextChoicesAre(...choices: string[]): this {
-    expect(this.results().map((result) => choiceOf(valueOf(result)))).toEqual(choices);
-    return this;
-  }
-
   thenAPendingSyncIsHandedBack(): this {
     expect(this.value().sync).toBeDefined();
     return this;
