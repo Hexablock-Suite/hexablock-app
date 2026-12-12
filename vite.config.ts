@@ -62,9 +62,6 @@ export default defineConfig({
           '**/test/application/account.test.ts',
           '**/test/application/achievement-owners.test.ts',
           '**/test/application/anonymous-adoption.test.ts',
-          '**/test/application/anonymous-saved-game.test.ts',
-          '**/test/application/continue-saved-game.test.ts',
-          '**/test/application/continue-saved-level.test.ts',
           '**/test/application/finish-game.test.ts',
           '**/test/application/fit-business-rules.test.ts',
           '**/test/application/game-screen-clock.test.ts',
@@ -83,8 +80,6 @@ export default defineConfig({
           '**/test/application/progress-owner.test.ts',
           '**/test/application/read-play-time.test.ts',
           '**/test/application/redo-move.test.ts',
-          '**/test/application/saved-game-root.test.ts',
-          '**/test/application/saved-game.test.ts',
           '**/test/application/sort-business-rules.test.ts',
           '**/test/application/turn-points.test.ts',
           '**/test/application/undo-move.test.ts',
@@ -98,8 +93,6 @@ export default defineConfig({
         // input that its case is about, or the expected value of a `then...` step. A later pull
         // request moves the data into a mother and removes the entry.
         files: [
-          // Its `then...` steps compare the shown outcome with an `Outcome`.
-          '**/test/application/continue-saved-level.test.ts',
           // It builds the `StackCleared` event that the case counts: the input of the case.
           '**/test/application/count-move-event.test.ts',
           // It builds the end of the game that each case gives (the input), and its `then...` steps compare a `LevelStatus` and a `Score`.

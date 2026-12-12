@@ -1,9 +1,8 @@
 /** @jest-environment node */
-import { Outcome } from '../../src/domain/engine/events/outcome';
-import { TopologyId } from '../../src/domain/shared/topology-id';
+import { FigureMother, type Figure } from '../support/mothers/figure-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { LevelFileMother } from '../support/mothers/level-file-mother';
-import type { RecordData } from '../support/testing-api/saved-game/continue-saved-game-testing-api';
+import { SavedRecordMother } from '../support/mothers/saved-record-mother';
 import { SavedLevelTestingApi } from '../support/testing-api/saved-game/saved-level-testing-api';
 
 // Issue #531 (SAV-12 to SAV-14): a saved game of a Fit or Sort level keeps the copy of the level
@@ -17,76 +16,134 @@ const fit = () => new SavedLevelTestingApi();
 const sort = () => new SavedLevelTestingApi(GameIdMother.sort());
 
 const FIT_LEVELS = [
-  [TopologyId.hex, 'fit-01'],
-  [TopologyId.square, 'fit-square-01'],
-  [TopologyId.triangle, 'fit-triangle-01'],
+  [FigureMother.hex(), 'fit-01'],
+  [FigureMother.square(), 'fit-square-01'],
+  [FigureMother.triangle(), 'fit-triangle-01'],
 ] as const;
 
 // No bundled Sort level uses a seed (#553), so the hexagon plays a seeded level of the backend.
 // A level that only the backend has comes after the bundled Sort levels of the hexagon, so a case
 // of `sort-90` reads their ids and wins each of them first (S3-12, issue #639).
 const SORT_LEVELS = [
-  [TopologyId.hex, 'sort-90', 3],
-  [TopologyId.square, 'sort-square-01', 1],
-  [TopologyId.triangle, 'sort-triangle-01', 1],
+  [FigureMother.hex(), 'sort-90', 3],
+  [FigureMother.square(), 'sort-square-01', 1],
+  [FigureMother.triangle(), 'sort-triangle-01', 1],
 ] as const;
 
 const SEEDED = LevelFileMother.seededSort('sort-90');
 
+// A level that plays `ahead` moves more with no restart, and then the app restarts.
+const leftFitLevel = (figure: Figure, levelId: string) =>
+  new SavedLevelTestingApi(GameIdMother.fit(), figure)
+    .givenAStartedGame(levelId)
+    .givenEveryKindOfFitMoveIsPlayed()
+    .givenMovesPlayedAhead(3)
+    .givenTheAppHasRestarted();
+const leftSortLevel = (figure: Figure, levelId: string, ahead: number) =>
+  new SavedLevelTestingApi(GameIdMother.sort(), figure)
+    .givenTheBundledSortLevelsAreWon()
+    .givenTheBackendLevels(SEEDED)
+    .givenALevelInProgress(levelId)
+    .givenAPlayedMove()
+    .givenMovesPlayedAhead(ahead)
+    .givenTheAppHasRestarted();
+
+// The id of each level, the level that the player left before a restart, and the count of the
+// moves that it played ahead.
+const LEFT_LEVELS: readonly (readonly [string, () => SavedLevelTestingApi, number])[] = [
+  ...FIT_LEVELS.map(([figure, id]) => [id, () => leftFitLevel(figure, id), 3] as const),
+  ...SORT_LEVELS.map(
+    ([figure, id, ahead]) => [id, () => leftSortLevel(figure, id, ahead), ahead] as const,
+  ),
+];
+
 describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
   it.each(FIT_LEVELS)(
-    'should_answer_the_same_state_when_a_fit_or_sort_level_is_continued_after_a_restart',
+    'should_save_each_kind_of_move_when_a_placed_and_turned_fit_piece_is_taken_back',
     async (figure, levelId) => {
-      const api = new SavedLevelTestingApi(GameIdMother.fit(), figure);
-      await api.whenTheLevelStarts(levelId);
-      await api.whenEveryKindOfFitMoveIsPlayed();
+      const api = new SavedLevelTestingApi(GameIdMother.fit(), figure)
+        .givenAStartedGame(levelId)
+        .givenATurnedPiece();
+
+      await api.whenThePieceIsTakenBack();
+
       api.thenTheRecordHoldsEachKindOfFitMove().thenTheSavedLevelIs(levelId);
-      await api.whenTheGameIsNotedAndPlayedAhead(3);
-
-      await api.whenTheAppRestarts();
-      await api.whenTheSavedGameOfTheLevelIsLookedFor(levelId);
-      api.thenASavedGameIsFound(true);
-      await api.whenTheSavedGameIsContinued();
-
-      api.thenItSucceeds().thenTheGameIsAsNoted();
-      await api.whenTheMovesPlayedAheadArePlayed();
-      api.thenTheMovesAnswerAsTheyDidWithNoRestart();
     },
   );
 
-  it.each(SORT_LEVELS)(
+  it.each(LEFT_LEVELS)(
+    'should_find_the_saved_game_when_a_fit_or_sort_level_was_left_before_a_restart',
+    async (levelId, leftLevel) => {
+      const api = leftLevel();
+
+      await api.whenTheSavedGameOfTheLevelIsLookedFor(levelId);
+
+      api.thenASavedGameIsFound(true);
+    },
+  );
+
+  it.each(LEFT_LEVELS)(
     'should_answer_the_same_state_when_a_fit_or_sort_level_is_continued_after_a_restart',
-    async (figure, levelId, ahead) => {
-      const api = new SavedLevelTestingApi(GameIdMother.sort(), figure)
-        .givenTheBundledSortLevelsAreWon()
-        .givenTheBackendLevels(SEEDED);
-      await api.whenTheLevelStarts(levelId);
-      await api.whenAMoveIsPlayed();
-      await api.whenAMoveIsPlayed();
-      await api.whenTheGameIsNotedAndPlayedAhead(ahead);
+    async (_levelId, leftLevel) => {
+      const api = leftLevel();
 
-      await api.whenTheAppRestarts();
-      await api.whenTheSavedGameOfTheLevelIsLookedFor(levelId);
-      api.thenASavedGameIsFound(true);
       await api.whenTheSavedGameIsContinued();
 
       api.thenItSucceeds().thenTheGameIsAsNoted();
-      await api.whenTheMovesPlayedAheadArePlayed();
-      api.thenTheMovesAnswerAsTheyDidWithNoRestart();
     },
   );
 
-  it('should_match_a_game_that_never_stopped_when_a_continued_fit_level_undoes_twice_and_redoes_once', async () => {
-    const api = fit();
-    await api.whenTheLevelStarts('fit-01');
-    await api.whenEveryKindOfFitMoveIsPlayed();
-    await api.whenTheHistoryRunsWithNoStop();
+  // The number of a move that the level played ahead starts at 1.
+  it.each(
+    LEFT_LEVELS.flatMap(([id, leftLevel, ahead]) =>
+      Array.from({ length: ahead }, (_, index) => [id, index + 1, leftLevel] as const),
+    ),
+  )(
+    'should_answer_the_same_next_moves_when_a_continued_fit_or_sort_level_plays_on',
+    async (_levelId, number, leftLevel) => {
+      const api = leftLevel()
+        .givenTheSavedGameIsContinued()
+        .givenTheMovesAheadArePlayedAgain(number - 1);
 
-    await api.whenTheAppRestarts();
-    await api.whenTheSavedGameIsContinued();
-    await api.whenTheHistoryRunsAgain();
+      await api.whenTheNextMoveAheadIsPlayedAgain();
 
-    api.thenTheContinuedHistoryMatches();
+      api.thenItSucceeds().thenTheMoveAnswersAsItDidWithNoRestart();
+    },
+  );
+
+  // The continued `fit-01`. Its state after the history `steps` with no stop is noted.
+  const continuedAfter = (...steps: ('undo' | 'redo')[]) =>
+    fit()
+      .givenAStartedGame('fit-01')
+      .givenEveryKindOfFitMoveIsPlayed()
+      .givenTheStateWithNoStopIsNotedAfter(...steps)
+      .givenTheAppHasRestarted()
+      .givenTheSavedGameIsContinued();
+
+  it('should_match_a_game_that_never_stopped_when_a_continued_fit_level_undoes_a_move', async () => {
+    const api = continuedAfter('undo');
+
+    await api.whenTheMoveIsUndone();
+
+    api.thenItSucceeds().thenTheGameIsAsNoted();
+  });
+
+  it('should_match_a_game_that_never_stopped_when_a_continued_fit_level_undoes_a_second_move', async () => {
+    const api = continuedAfter('undo', 'undo').givenTheMoveIsUndone();
+
+    await api.whenTheMoveIsUndone();
+
+    api.thenItSucceeds().thenTheGameIsAsNoted();
+  });
+
+  it('should_match_a_game_that_never_stopped_when_a_continued_fit_level_redoes_a_move', async () => {
+    const api = continuedAfter('undo', 'undo', 'redo')
+      .givenTheMoveIsUndone()
+      .givenTheMoveIsUndone();
+
+    await api.whenTheMoveIsRedone();
+
+    api.thenItSucceeds().thenTheGameIsAsNoted();
   });
 
   it('should_continue_a_level_when_the_progress_no_longer_opens_it', async () => {
@@ -98,22 +155,23 @@ describe('ContinueSavedGame continues a saved level (SAV-09)', () => {
     api.thenItSucceeds().thenTheBoardHasSpaces(7);
   });
 
-  it('should_keep_the_achievement_counters_when_a_sort_level_with_cleared_stacks_is_continued', async () => {
+  it('should_keep_the_achievement_counters_when_a_continued_sort_level_with_cleared_stacks_plays_a_move', async () => {
     const level = LevelFileMother.fixedSort({
       levelId: 'sort-90',
       goals: 2,
       stacks: [Array<string>(10).fill('red'), ['green'], ['blue'], ['green']],
     });
-    const api = sort().givenTheBundledSortLevelsAreWon().givenTheBackendLevels(level);
-    await api.whenTheLevelStarts('sort-90');
-    await api.whenAMoveCountsForAnAchievement();
+    const api = sort()
+      .givenTheBundledSortLevelsAreWon()
+      .givenTheBackendLevels(level)
+      .givenAStartedGame('sort-90')
+      .givenAMoveCountedForAnAchievement()
+      .givenTheAppHasRestarted()
+      .givenTheSavedGameIsContinued();
 
-    await api.whenTheAppRestarts();
-    await api.whenTheSavedGameIsContinued();
     await api.whenAMoveIsPlayed();
-    await api.whenTheResultSyncSettles();
 
-    api.thenItSucceeds().thenNoAchievementCounterIsWrittenAgain();
+    await api.thenItSucceeds().thenNoAchievementCounterIsWrittenAgain();
   });
 });
 
@@ -137,12 +195,13 @@ const BACKEND_ONLY = LevelFileMother.fixedSort({
 
 describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
   it('should_play_the_saved_copy_when_a_newer_copy_arrives', async () => {
-    const api = sort().givenTheBackendLevels(NEWER);
-    await api.whenTheLevelStarts('sort-01');
-    await api.whenAMoveIsPlayed();
-    await api.whenTheGameIsNotedAndPlayedAhead(1);
+    const api = sort()
+      .givenTheBackendLevels(NEWER)
+      .givenALevelInProgress('sort-01')
+      .givenMovesPlayedAhead(1)
+      .givenTheBackendLevels(NEWEST);
 
-    await api.givenTheBackendLevels(NEWEST).whenTheSavedGameIsContinued();
+    await api.whenTheSavedGameIsContinued();
 
     api.thenItSucceeds().thenTheGameIsAsNoted();
   });
@@ -154,23 +213,33 @@ describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
       NEWEST,
     );
 
-    await api.whenTheLevelStarts('sort-01');
+    await api.whenTheGameStarts('sort-01');
 
     // The region of the radius 1 has 7 cells, and the saved copy has 19.
     api.thenItSucceeds().thenTheFreeSpacesShownAre(7);
   });
 
   it('should_continue_the_saved_copy_when_the_level_is_gone', async () => {
-    const gone = sort().givenTheBundledSortLevelsAreWon().givenTheBackendLevels(BACKEND_ONLY);
-    await gone.whenTheLevelStarts('sort-90');
-    await gone.whenAMoveIsPlayed();
-    await gone.whenTheGameIsNotedAndPlayedAhead(1);
+    const gone = sort()
+      .givenTheBundledSortLevelsAreWon()
+      .givenTheBackendLevels(BACKEND_ONLY)
+      .givenALevelInProgress('sort-90')
+      .givenMovesPlayedAhead(1)
+      .givenTheBackendLevels();
 
-    await gone.givenTheBackendLevels().whenTheSavedGameIsContinued();
+    await gone.whenTheSavedGameIsContinued();
 
     gone.thenItSucceeds().thenTheGameIsAsNoted();
-    await gone.whenTheMovesPlayedAheadArePlayed();
-    gone.thenTheMovesAnswerAsTheyDidWithNoRestart();
+  });
+
+  it('should_answer_the_same_next_moves_when_a_continued_level_that_is_gone_plays_on', async () => {
+    const gone = sort()
+      .givenTheBundledSortLevelsAreWon()
+      .givenTheSavedLevelContinuedAfterBackendLevelsChanged('sort-90', BACKEND_ONLY);
+
+    await gone.whenTheNextMoveAheadIsPlayedAgain();
+
+    gone.thenItSucceeds().thenTheMoveAnswersAsItDidWithNoRestart();
   });
 
   it('should_refuse_to_start_a_missing_backend_level_when_the_backend_no_longer_lists_it', async () => {
@@ -178,41 +247,35 @@ describe('ContinueSavedGame plays the saved copy of the level (SAV-12)', () => {
       .givenTheBundledSortLevelsAreWon()
       .givenTheSavedLevelContinuedAfterBackendLevelsChanged('sort-90', BACKEND_ONLY);
 
-    await gone.whenTheLevelStarts('sort-90');
+    await gone.whenTheGameStarts('sort-90');
 
     gone.thenItFailsWith('level-not-found');
   });
 });
 
-const brokenCopy = (record: RecordData) =>
-  JSON.stringify({ ...record, level: { ...record.level, section: {} } });
-const noTime = (record: RecordData) => JSON.stringify({ ...record, elapsedMs: undefined });
-const badTime = (record: RecordData) => JSON.stringify({ ...record, elapsedMs: -1 });
-const noOrder = (record: RecordData) =>
-  JSON.stringify({ ...record, level: { ...record.level, order: 'first' } });
-
 describe('a saved level that cannot be continued (SAV-11)', () => {
-  it.each([
-    ['a copy that the builder refuses', brokenCopy],
-    ['no time', noTime],
-    ['a negative time', badTime],
-    ['a copy with a part of the wrong type', noOrder],
-  ])('should_fail_the_continue_when_the_saved_level_holds_a_bad_part', async (_part, alter) => {
-    const api = fit().givenALevelInProgress('fit-01');
-    await api.whenTheRecordIsAltered(alter);
+  it.each(SavedRecordMother.brokenLevels())(
+    'should_fail_the_continue_when_the_saved_level_holds_a_bad_part',
+    async (_part, alter) => {
+      const api = fit()
+        .givenALevelInProgress('fit-01')
+        .givenTheRecordIsAltered(alter)
+        .givenTheAppHasRestarted();
 
-    await api.whenTheAppRestarts();
-    await api.whenTheSavedGameIsContinued();
+      await api.whenTheSavedGameIsContinued();
 
-    api.thenItFailsWith('load-failed').thenTheLogKeepsTheFailureOf('ContinueSavedGame');
-  });
+      api.thenItFailsWith('load-failed').thenTheLogKeepsTheFailureOf('ContinueSavedGame');
+    },
+  );
 
   it('should_start_the_opened_level_anew_and_drop_the_record_when_the_screen_cannot_continue_it', async () => {
-    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-02');
-    await api.whenTheRecordIsAltered(brokenCopy);
-    await api.whenTheAppRestarts();
+    const api = fit()
+      .givenTheWonLevels('fit-01')
+      .givenALevelInProgress('fit-02')
+      .givenTheRecordIsAltered(SavedRecordMother.withBrokenLevelCopy)
+      .givenTheAppHasRestarted()
+      .givenTheGameScreenIsOpen('fit-02');
 
-    await api.whenTheScreenOfTheLevelOpens('fit-02');
     await api.whenThePlayerContinuesOnTheScreen();
 
     // `fit-02` has 7 cells, and the level of a start with no level id has 3.
@@ -221,77 +284,112 @@ describe('a saved level that cannot be continued (SAV-11)', () => {
 });
 
 describe('KeepSavedGame keeps the time of a level (SAV-13)', () => {
-  it('should_not_count_the_time_away_when_a_level_is_continued_after_an_hour', async () => {
-    const api = fit();
-    await api.whenTheLevelStarts('fit-01');
-    await api.whenTheWitnessMoveIsPlayed(0);
-    await api.whenTimePasses(10_000);
-    await api.whenTheGameIsKept();
-    api.thenItSucceeds().thenTheSavedTimeIs(10_000);
+  // `fit-01` after its first move and 10 seconds of play.
+  const playedFor10Seconds = () =>
+    fit().givenAStartedGame('fit-01').givenTheWitnessMovesArePlayed(0).givenTimeHasPassed(10_000);
+  const leftForAnHour = () =>
+    playedFor10Seconds()
+      .givenTheGameIsKept()
+      .givenTheAppHasRestarted()
+      .givenTimeHasPassed(3_600_000);
+  const oneMoveFromTheWinAfterAnHourAway = () =>
+    leftForAnHour()
+      .givenTheSavedGameIsContinued()
+      .givenTimeHasPassed(5_000)
+      .givenTheWitnessMovesArePlayed(1);
 
-    await api.whenTheAppRestarts();
-    await api.whenTimePasses(3_600_000);
+  it('should_save_the_time_of_play_when_a_level_is_kept', async () => {
+    const api = playedFor10Seconds();
+
+    await api.whenTheGameIsKept();
+
+    api.thenItSucceeds().thenTheSavedTimeIs(10_000);
+  });
+
+  it('should_not_count_the_time_away_when_a_level_is_continued_after_an_hour', async () => {
+    const api = leftForAnHour();
+
     await api.whenTheSavedGameIsContinued();
+
     api.thenTheTimeShownIs(10_000);
-    await api.whenTimePasses(5_000);
-    await api.whenTheWitnessMoveIsPlayed(1);
+  });
+
+  it('should_add_the_new_time_to_the_saved_time_when_a_continued_level_is_won', async () => {
+    const api = oneMoveFromTheWinAfterAnHourAway();
+
     await api.whenTheWitnessMoveIsPlayed(2);
-    api.thenTheOutcomeShownIs(Outcome.victory).thenTheTimeShownIs(15_000);
+
+    api.thenTheLevelIsWon().thenTheTimeShownIs(15_000);
+  });
+
+  it('should_store_the_time_of_play_with_no_time_away_when_the_result_of_a_continued_level_is_saved', async () => {
+    const api = oneMoveFromTheWinAfterAnHourAway().givenTheWitnessMovesArePlayed(2);
+
     await api.whenTheResultOfTheGameIsShown();
 
     await api.thenTheStoredResultOfTheLevelIs('fit-01', 3, 15_000);
   });
 
   it('should_go_on_from_the_saved_time_when_the_replay_of_a_level_takes_long', async () => {
-    const api = fit();
-    await api.whenTheLevelStarts('fit-01');
-    await api.whenTheWitnessMoveIsPlayed(0);
-    await api.whenTimePasses(10_000);
-    await api.whenTheGameIsKept();
+    const api = playedFor10Seconds().givenTheGameIsKept().givenTheAppHasRestarted();
 
-    await api.whenTheAppRestarts();
-    await api.whenTheDeviceTurnsSlow(60_000);
-    await api.whenTheSavedGameIsContinued();
+    await api.whenTheSavedGameIsContinuedWithASlowReplay(60_000);
 
-    // One reading of the clock lies between the saved time and the answer.
-    api.thenTheTimeShownIs(70_000);
+    api.thenTheTimeShownIs(10_000);
   });
 
   it('should_write_nothing_when_the_level_has_no_accepted_action', async () => {
-    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
-    await api.whenTheRecordIsNoted();
-    await api.whenTheLevelStarts('fit-02');
-    await api.whenTimePasses(1_000);
+    const api = fit()
+      .givenTheWonLevels('fit-01')
+      .givenALevelInProgress('fit-01')
+      .givenTheRecordIsNoted()
+      .givenAStartedGame('fit-02')
+      .givenTimeHasPassed(1_000);
 
     await api.whenTheGameIsKept();
 
     api.thenItSucceeds().thenTheRecordIsAsNoted();
   });
 
-  it('should_not_count_the_time_away_when_a_screen_closes_before_the_player_answers', async () => {
-    const api = fit();
-    await api.whenTheScreenOfTheLevelOpens('fit-01');
-    await api.whenTheWitnessMoveIsPlayed(0);
-    await api.whenTimePasses(10_000);
-    await api.whenTheScreenCloses();
-    api.thenTheSavedTimeIs(10_000);
-    await api.whenTimePasses(3_600_000);
+  const playedOnTheScreenFor10Seconds = () =>
+    fit()
+      .givenTheGameScreenIsOpen('fit-01')
+      .givenTheWitnessMovesArePlayed(0)
+      .givenTimeHasPassed(10_000);
+  const screenClosedForAnHour = () =>
+    playedOnTheScreenFor10Seconds().givenTheScreenIsClosed().givenTimeHasPassed(3_600_000);
 
-    await api.whenTheScreenOfTheLevelOpens('fit-01');
+  it('should_save_the_time_of_play_when_the_screen_of_a_level_closes', async () => {
+    const api = playedOnTheScreenFor10Seconds();
+
+    await api.whenTheScreenCloses();
+
+    api.thenTheSavedTimeIs(10_000);
+  });
+
+  it('should_ask_to_continue_when_the_screen_of_a_left_level_opens_again', async () => {
+    const api = screenClosedForAnHour();
+
+    await api.whenTheGameScreenOpens('fit-01');
+
     api.thenTheScreenAsksToContinue(true);
+  });
+
+  it('should_not_count_the_time_away_when_a_screen_closes_before_the_player_answers', async () => {
+    const api = screenClosedForAnHour().givenTheGameScreenIsOpen('fit-01');
+
     await api.whenTheScreenCloses();
 
     api.thenTheSavedTimeIs(10_000);
   });
 
   it('should_write_nothing_when_the_level_has_ended', async () => {
-    const api = fit();
-    await api.whenTheLevelStarts('fit-01');
-    await api.whenTheWitnessMoveIsPlayed(0);
-    await api.whenTheWitnessMoveIsPlayed(1);
-    await api.whenTheRecordIsNoted();
-    await api.whenTheWitnessMoveIsPlayed(2);
-    await api.whenTimePasses(1_000);
+    const api = fit()
+      .givenAStartedGame('fit-01')
+      .givenTheWitnessMovesArePlayed(0, 1)
+      .givenTheRecordIsNoted()
+      .givenTheWitnessMovesArePlayed(2)
+      .givenTimeHasPassed(1_000);
 
     await api.whenTheGameIsKept();
 
@@ -310,47 +408,68 @@ describe('KeepSavedGame keeps the time of a level (SAV-13)', () => {
 });
 
 describe('one saved level for each owner, game and figure (SAV-14)', () => {
-  it('should_keep_the_saved_game_when_the_player_only_looks_at_another_level', async () => {
-    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
-    await api.whenTheRecordIsNoted();
-    await api.whenTheAppRestarts();
+  // The player left `fit-01`, and `fit-02` is open too.
+  const savedFirstLevel = () =>
+    fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01').givenTheRecordIsNoted();
+
+  it('should_find_no_saved_game_and_keep_the_record_when_the_player_looks_at_another_level', async () => {
+    const api = savedFirstLevel().givenTheAppHasRestarted();
 
     await api.whenTheSavedGameOfTheLevelIsLookedFor('fit-02');
 
     api.thenASavedGameIsFound(false).thenTheRecordIsAsNoted();
+  });
+
+  it('should_find_the_saved_game_and_keep_the_record_when_the_player_looks_at_the_saved_level', async () => {
+    const api = savedFirstLevel().givenTheAppHasRestarted();
+
     await api.whenTheSavedGameOfTheLevelIsLookedFor('fit-01');
+
     api.thenASavedGameIsFound(true).thenTheRecordIsAsNoted();
   });
 
-  it('should_ask_only_for_the_saved_level_when_the_screen_of_a_level_opens', async () => {
-    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
-    await api.whenTheRecordIsNoted();
-    await api.whenTheAppRestarts();
+  it('should_show_the_level_with_no_question_when_the_screen_of_another_level_opens', async () => {
+    const api = savedFirstLevel().givenTheAppHasRestarted();
 
-    await api.whenTheScreenOfTheLevelOpens('fit-02');
+    await api.whenTheGameScreenOpens('fit-02');
 
     api.thenTheScreenAsksToContinue(false).thenTheScreenShowsSpaces(7).thenTheRecordIsAsNoted();
-    await api.whenTheScreenOfTheLevelOpens('fit-01');
+  });
+
+  it('should_ask_to_continue_when_the_screen_of_the_saved_level_opens', async () => {
+    const api = savedFirstLevel().givenTheAppHasRestarted();
+
+    await api.whenTheGameScreenOpens('fit-01');
+
     api.thenTheScreenAsksToContinue(true).thenTheRecordIsAsNoted();
   });
 
-  it('should_replace_the_saved_game_when_another_level_gets_its_first_move', async () => {
-    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
-    await api.whenTheRecordIsNoted();
-    await api.whenTheLevelStarts('fit-02');
+  it('should_keep_the_saved_game_when_another_level_starts', async () => {
+    const api = savedFirstLevel();
+
+    await api.whenTheGameStarts('fit-02');
+
     api.thenTheRecordIsAsNoted();
+  });
+
+  it('should_replace_the_saved_game_when_another_level_gets_its_first_move', async () => {
+    const api = savedFirstLevel().givenAStartedGame('fit-02');
 
     await api.whenAMoveIsPlayed();
 
     api.thenItSucceeds().thenTheSavedLevelIs('fit-02');
+  });
+
+  it('should_find_no_saved_game_when_another_level_replaced_the_saved_level', async () => {
+    const api = savedFirstLevel().givenALevelInProgress('fit-02');
+
     await api.whenTheSavedGameOfTheLevelIsLookedFor('fit-01');
+
     api.thenASavedGameIsFound(false);
   });
 
   it('should_keep_the_record_of_another_level_when_a_level_is_started_again', async () => {
-    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
-    await api.whenTheRecordIsNoted();
-    await api.whenTheAppRestarts();
+    const api = savedFirstLevel().givenTheAppHasRestarted();
 
     await api.whenTheLevelStartsOverTheSavedGame('fit-02');
 
@@ -358,8 +477,7 @@ describe('one saved level for each owner, game and figure (SAV-14)', () => {
   });
 
   it('should_remove_the_record_of_the_level_when_the_same_level_is_started_again', async () => {
-    const api = fit().givenTheWonLevels('fit-01').givenALevelInProgress('fit-01');
-    await api.whenTheAppRestarts();
+    const api = savedFirstLevel().givenTheAppHasRestarted();
 
     await api.whenTheLevelStartsOverTheSavedGame('fit-01');
 
@@ -367,9 +485,10 @@ describe('one saved level for each owner, game and figure (SAV-14)', () => {
   });
 
   it('should_remove_the_saved_level_at_once_when_the_player_chooses_a_new_game', async () => {
-    const api = fit().givenALevelInProgress('fit-01');
-    await api.whenTheAppRestarts();
-    await api.whenTheScreenOfTheLevelOpens('fit-01');
+    const api = fit()
+      .givenALevelInProgress('fit-01')
+      .givenTheAppHasRestarted()
+      .givenTheGameScreenIsOpen('fit-01');
 
     await api.whenThePlayerChoosesANewGameOnTheScreen();
 
@@ -396,35 +515,43 @@ describe('the end of a saved level', () => {
       const api = sort()
         .givenTheBundledSortLevelsAreWon()
         .givenTheBackendLevels(level)
-        .givenALevelInProgress('sort-01');
-      await api.whenTheRecordIsNoted();
-      await api.whenTheLevelStarts('sort-90');
+        .givenALevelInProgress('sort-01')
+        .givenTheRecordIsNoted()
+        .givenALevelInProgress('sort-90');
 
-      await api.whenAMoveIsPlayed();
       await api.whenTheResultOfTheGameIsShown();
 
       api.thenTheRecordIsAsNoted();
     },
   );
 
-  it('should_remove_the_saved_game_when_the_level_that_wrote_it_is_lost', async () => {
-    const level = LevelFileMother.fixedSort({ levelId: 'sort-90', stacks: [['red'], ['green']] });
-    const api = sort().givenTheBundledSortLevelsAreWon().givenTheBackendLevels(level);
-    await api.whenTheLevelStarts('sort-90');
+  // The source of this level has two stacks, and they clear nothing. So its second move loses it.
+  const lostOnItsSecondMove = () =>
+    sort()
+      .givenTheBundledSortLevelsAreWon()
+      .givenTheBackendLevels(
+        LevelFileMother.fixedSort({ levelId: 'sort-90', stacks: [['red'], ['green']] }),
+      )
+      .givenAStartedGame('sort-90');
+
+  it('should_save_the_level_when_a_move_does_not_end_it', async () => {
+    const api = lostOnItsSecondMove();
+
     await api.whenAMoveIsPlayed();
+
     api.thenTheSavedLevelIs('sort-90');
+  });
+
+  it('should_remove_the_saved_game_when_the_level_that_wrote_it_is_lost', async () => {
+    const api = lostOnItsSecondMove().givenAPlayedMove();
 
     await api.whenAMoveIsPlayed();
 
-    api.thenTheOutcomeShownIs(Outcome.gameOver).thenNoRecordIsSaved();
+    api.thenTheLevelIsLost().thenNoRecordIsSaved();
   });
 
   it('should_remove_the_saved_game_when_the_result_of_a_won_level_is_saved', async () => {
-    const api = fit();
-    await api.whenTheLevelStarts('fit-01');
-    await api.whenTheWitnessMoveIsPlayed(0);
-    await api.whenTheWitnessMoveIsPlayed(1);
-    await api.whenTheWitnessMoveIsPlayed(2);
+    const api = fit().givenAStartedGame('fit-01').givenTheWitnessMovesArePlayed(0, 1, 2);
 
     await api.whenTheResultOfTheGameIsShown();
 
@@ -432,16 +559,15 @@ describe('the end of a saved level', () => {
   });
 
   it('should_keep_the_saved_game_when_the_save_of_a_winning_move_fails', async () => {
-    const api = fit();
-    await api.whenTheLevelStarts('fit-01');
-    await api.whenTheWitnessMoveIsPlayed(0);
-    await api.whenTheWitnessMoveIsPlayed(1);
-    await api.whenTheRecordIsNoted();
-    api.givenTheStoreRefusesTheWritesOf('progress:');
+    const api = fit()
+      .givenAStartedGame('fit-01')
+      .givenTheWitnessMovesArePlayed(0, 1)
+      .givenTheRecordIsNoted()
+      .givenTheStoreRefusesTheWritesOf('progress:')
+      .givenTheWitnessMovesArePlayed(2);
 
-    await api.whenTheWitnessMoveIsPlayed(2);
     await api.whenTheResultOfTheGameIsShown();
 
-    api.thenTheOutcomeShownIs(Outcome.victory).thenTheRecordIsAsNoted();
+    api.thenTheLevelIsWon().thenTheRecordIsAsNoted();
   });
 });

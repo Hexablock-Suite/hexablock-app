@@ -880,7 +880,7 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; t
 
 | Project    | Folders                                                                                                                                                                           | Files | Tests | Script               |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/`                                                                               | 109   | 1270  | `pnpm test:behavior` |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/`                                                                               | 109   | 1418  | `pnpm test:behavior` |
 | `gates`    | `test/gates/`, `test/docs/`                                                                                                                                                       | 16    | 124   | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, no script of its own; it runs with the other projects inside `pnpm test`, and the CI job `contract` runs the delivery checks below, not Jest tests) | 1     | 16    | none                 |
 
