@@ -6,15 +6,8 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
-<<<<<<< HEAD
-
 - [hexablock-api#362](https://github.com/Hexablock-Suite/hexablock-api/issues/362): the «Checks» line of `docs/REQUIREMENTS.md` says that the checks that no gate holds are manual and that a person runs them, where it called them a proposal of 2026-10-30; `docs/REQUIREMENTS.md` of the backend says the same.
-  ||||||| 0ef5c99c
-  \=======
 - [#811](https://github.com/Hexablock-Suite/hexablock-app/issues/811): the use case tests take their domain data from an Object Mother or a Testing API (APP-NFR-14). `save-progress`, `list-levels` and `game-use-cases` keep no helper that builds a class of `src/domain/`, and nine more files import no file of `src/domain/`. `pnpm lint` now rejects an import of `src/domain/` in `test/application/`; `vite.config.ts` lists the 19 files that keep one, each with its reason. No file of `src/` changes, and no test is added or removed.
-
-> > > > > > > origin/main
-
 - [#639](https://github.com/Hexablock-Suite/hexablock-app/issues/639): the use case tests whose rule is not about the bundled levels read invented level files of `LevelFileMother`, so a new or changed bundled level breaks only the tests about the bundled levels; each test that keeps a bundled file says why. No file of `src/` changes.
 - [#577](https://github.com/Hexablock-Suite/hexablock-app/issues/577): listed the achievement rules ACH-06 to ACH-09 in section 12 of `docs/REQUIREMENTS.md`, with ACH-06 in place of the summary row «Which event of a move counts for which achievement», and added the ACH-07 case through `ApplyMove`, `UndoMove` and `ListAchievements` of the composition root: an undone merge keeps its achievement reached.
 - [#572](https://github.com/Hexablock-Suite/hexablock-app/issues/572): added the level unlock rules LVL-01 to LVL-03, LVL-05, LVL-06, LVL-08 and LVL-11 to section 12 of `docs/REQUIREMENTS.md`, removed the three summary rows of won, open and ordered levels, and added two cases with invented levels: `ListLevels` keeps the repository order of two levels of one order, and `StartGame` starts the level after a level won with 0 stars.
