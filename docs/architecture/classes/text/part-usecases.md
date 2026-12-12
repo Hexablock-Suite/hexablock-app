@@ -2,7 +2,7 @@
 
 # Part Use cases of hexablock-app
 
-This file draws each type of the part `usecases` once, with its members. One diagram holds the types of one group: an aggregate, or a source folder. A group with more than 24 types has more than one diagram.
+This file draws each type of the part `usecases` once, with its members. One diagram holds the types of one group: a source folder. A group with more than 24 types has more than one diagram.
 
 ## Use cases · src/application
 
@@ -509,7 +509,7 @@ LevelGameEnd --> NextChoice : choiceOf()
 
 Lines from these types to a type of another diagram:
 
-- `ApplyMove` use `Board`: `OCCUPIEDCELLS(), FREESPACES() · planned`
+- `ApplyMove` use `Board`: `OCCUPIEDCELLS(), FREESPACES()`
 - `ApplyMove` use `ContinueOffer`: `offer 1`
 - `ApplyMove` use `FailureCode`: `execute(), deliver()`
 - `ApplyMove` use `GameEngine`: `execute()`
@@ -879,7 +879,7 @@ Lines from these types to a type of another diagram:
 - `SavedLevelGame` use `SavedGame`: `savedGame 1`
 - `SavedLevelGame` use `SavedProgress`: `saveEnded()`
 - `SavedLevelGame` use `StoredRecord`: `endLeftGame()`
-- `StartGame` use `Board`: `OCCUPIEDCELLS(), FREESPACES() · planned`
+- `StartGame` use `Board`: `OCCUPIEDCELLS(), FREESPACES()`
 - `StartGame` use `FailureCode`: `execute()`
 - `StartGame` use `GameEngine`: `execute()`
 - `StartGame` use `GameFactories`: `factories 1`
@@ -906,7 +906,7 @@ Lines from these types to a type of another diagram:
 - `StartNewGame` use `MoveResult`: `startGame 1`
 - `StartNewGame` use `Result`: `execute()`
 - `StartNewGame` implements `UseCase`
-- `UndoMove` use `Board`: `OCCUPIEDCELLS(), FREESPACES() · planned`
+- `UndoMove` use `Board`: `OCCUPIEDCELLS(), FREESPACES()`
 - `UndoMove` use `FailureCode`: `execute()`
 - `UndoMove` use `GameEngine`: `execute()`
 - `UndoMove` use `GameRepository`: `games 1`
@@ -1223,7 +1223,7 @@ GameRepository --> PlayedCopy : replace()
 Leaderboard --> LeaderboardRow : rows 0..*
 LeaderboardFailure --> LeaderboardFailureCode : code 1
 LeaderboardGateway --> Leaderboard : globalBoard(), levelBoard()
-LeaderboardGateway --> LeaderboardFailure : THROWS · planned
+LeaderboardGateway --> LeaderboardFailure : THROWS
 LeaderboardRow --> LeaderboardRecord : record 1
 PlayedCopies --> PlayedCopy : playedCopyOf()
 SyncFailure --> SyncFailureCode : code 1

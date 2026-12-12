@@ -9,7 +9,6 @@ classDiagram
 namespace Layer_4_Frameworks_and_drivers {
   class AccountScreen {
     <<route, component>>
-    «planned» -presenter: AccountPresenter
   }
   class ApiClient {
     <<driver>>
@@ -138,7 +137,7 @@ namespace Layer_2_Use_cases {
 AccountGateway --> Session : register(), login()
 AccountPresenter --> AccountUseCases : account 0..1
 AccountPresenter --> UseCase : send()
-AccountScreen --> AccountPresenter : presenter 1 · planned
+AccountScreen --> AccountPresenter : CALLS
 ApiAccountGateway --> AccountApi : api 1
 ApiAccountGateway ..|> AccountGateway
 ApiAccountGateway --> ApiDtoMapper : mapper 1

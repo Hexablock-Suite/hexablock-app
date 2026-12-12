@@ -45,16 +45,12 @@ layer_4: "Layer 4: Frameworks and drivers" {
   }
   "AccountScreen": "«route, component»\nAccountScreen" {
     shape: class
-    "-«planned» presenter": "AccountPresenter"
   }
   "AchievementsScreen": "«route, component»\nAchievementsScreen" {
     shape: class
-    "-«planned» presenter": "AchievementsPresenter"
   }
   "GameScreen": "«route, component»\nGameScreen" {
     shape: class
-    "-«planned» presenter": "GamePresenter"
-    "-«planned» controls": "MoveControls"
   }
   "HomeScreen": "«component»\nHomeScreen" {
     shape: class
@@ -639,7 +635,6 @@ layer_3: "Layer 3: Interface adapters" {
     "-labels()": "Pick< GameViewModel<TCoord, TCellView, TPayloadView>, 'back' | 'board' | 'scoreLabel' >"
     "-outcomeText(outcome: Outcome)": "string"
     "-errorText(error: UseCaseError)": "string"
-    "+«Sprint 4» onEvent(event: GameEvent)": "void"
   }
   "GameViewModel": "«interface»\nGameViewModel<TCoord, TCellView, TPayloadView>" {
     shape: class
@@ -989,7 +984,7 @@ layer_3: "Layer 3: Interface adapters" {
 layer_4."DeviceKeyValueStore" -> layer_3."KeyValueStore": { class: implements }
 layer_4."DeviceSecretStore" -> layer_3."SecretStore": { class: implements }
 layer_3."GamePresenter" -> layer_3."StateMapper": "nextAnimation(), modelOf(), messageOf()" { class: use }
-layer_4."GameScreen" -> layer_4."BoardView": "RENDERS · planned" { class: use }
+layer_4."GameScreen" -> layer_4."BoardView": "RENDERS" { class: use }
 layer_4."GameScreen" -> layer_3."GamePresenter": { class: use }
-layer_4."GameScreen" -> layer_4."MoveControls": "controls 1 · planned" { class: use }
+layer_4."GameScreen" -> layer_4."MoveControls": "RENDERS" { class: use }
 layer_3."LocalProgressRepository" -> layer_3."KeyValueStore": "store 1" { class: use }

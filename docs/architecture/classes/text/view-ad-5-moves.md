@@ -86,7 +86,6 @@ namespace Layer_3_Interface_adapters {
     -labels() Pick#lt; GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'back' | 'board' | 'scoreLabel' #gt;
     -outcomeText(outcome: Outcome) string
     -errorText(error: UseCaseError) string
-    «Sprint 4» +onEvent(event: GameEvent) void
   }
   class LevelFileSection {
     -text: string

@@ -9,8 +9,6 @@ classDiagram
 namespace Layer_4_Frameworks_and_drivers {
   class GameScreen {
     <<route, component>>
-    «planned» -presenter: GamePresenter
-    «planned» -controls: MoveControls
   }
 }
 namespace Layer_3_Interface_adapters {
@@ -79,7 +77,6 @@ namespace Layer_3_Interface_adapters {
     -labels() Pick#lt; GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'back' | 'board' | 'scoreLabel' #gt;
     -outcomeText(outcome: Outcome) string
     -errorText(error: UseCaseError) string
-    «Sprint 4» +onEvent(event: GameEvent) void
   }
   class GameView["GameView#lt;TCoord, TCellView, TPayloadView#gt;"] {
     <<interface>>
@@ -265,7 +262,7 @@ namespace Layer_1_Entities {
   }
 }
 ApplyMove --> ApplyMoveRequest : «bind», execute()
-ApplyMove --> Board : OCCUPIEDCELLS(), FREESPACES() · planned
+ApplyMove --> Board : OCCUPIEDCELLS(), FREESPACES()
 ApplyMove --> ContinueOffer : offer 1
 ApplyMove --> GameEngine : execute()
 ApplyMove --> GameRepository : games 1
@@ -279,7 +276,7 @@ GamePresenter --> StateMapper : nextAnimation(), modelOf(), messageOf()
 GamePresenter --> UseCase : startGame 1, applyMove 1, undoMove 1, …
 GameRepository --> GameEngine : current(), replace()
 GameScreen --> GamePresenter
-GameScreen --> GameViewModel : READS · planned
+GameScreen --> GameViewModel : READS
 InMemoryGameRepository --> GameEngine : game 0..1
 InMemoryGameRepository ..|> GameRepository
 ```

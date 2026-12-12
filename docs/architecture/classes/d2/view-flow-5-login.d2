@@ -42,7 +42,6 @@ classes: {
 layer_4: "Layer 4: Frameworks and drivers" {
   "AccountScreen": "«route, component»\nAccountScreen" {
     shape: class
-    "-«planned» presenter": "AccountPresenter"
   }
   "ApiClient": "«driver»\nApiClient" {
     shape: class
@@ -178,7 +177,7 @@ layer_2: "Layer 2: Use cases" {
 layer_2."AccountGateway" -> layer_2."Session": "register(), login()" { class: use }
 layer_3."AccountPresenter" -> layer_3."AccountUseCases": "account 0..1" { class: use }
 layer_3."AccountPresenter" -> layer_2."UseCase": "send()" { class: use }
-layer_4."AccountScreen" -> layer_3."AccountPresenter": "presenter 1 · planned" { class: use }
+layer_4."AccountScreen" -> layer_3."AccountPresenter": "CALLS" { class: use }
 layer_3."ApiAccountGateway" -> layer_3."AccountApi": "api 1" { class: use }
 layer_3."ApiAccountGateway" -> layer_2."AccountGateway": { class: implements }
 layer_3."ApiAccountGateway" -> layer_3."ApiDtoMapper": "mapper 1" { class: use }

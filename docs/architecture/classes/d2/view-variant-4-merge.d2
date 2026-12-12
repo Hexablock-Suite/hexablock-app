@@ -210,7 +210,7 @@ layer_1."MergeFactory" -> layer_1."IVariantFactory": { class: implements }
 layer_1."MergeFactory" -> layer_1."MergeRules": "«create»" { class: use }
 layer_1."MergeFactory" -> layer_1."MergeScoring": "«create»" { class: use }
 layer_1."MergeFactory" -> layer_1."MergeSettings": "settings 1" { class: use }
-layer_1."MergeRules" -> layer_1."IGameRules": "planned" { class: implements }
+layer_1."MergeRules" -> layer_1."IGameRules": { class: implements }
 layer_1."MergeScoring" -> layer_1."IScoringPolicy": { class: implements }
 layer_1."MergeSettings" -> layer_1."Chance": "fourChance 1" { class: use }
 layer_1."MergeSettings" -> layer_1."MergeTile": "target 1" { class: use }

@@ -42,7 +42,6 @@ classes: {
 layer_4: "Layer 4: Frameworks and drivers" {
   "AchievementsScreen": "«route, component»\nAchievementsScreen" {
     shape: class
-    "-«planned» presenter": "AchievementsPresenter"
   }
 }
 
@@ -228,7 +227,7 @@ layer_2."AchievementCounterRepository" -> layer_1."AchievementCounters": "load()
 layer_1."AchievementGoal" -> layer_1."AchievementCounters": "isReachedBy()" { class: use }
 layer_3."AchievementsPresenter" -> layer_3."AchievementsViewModel": "model 1" { class: use }
 layer_3."AchievementsPresenter" -> layer_2."UseCase": "listAchievements 1" { class: use }
-layer_4."AchievementsScreen" -> layer_3."AchievementsPresenter": "presenter 1 · planned" { class: use }
+layer_4."AchievementsScreen" -> layer_3."AchievementsPresenter": "READS" { class: use }
 layer_3."AchievementsViewModel" -> layer_3."AchievementSection": "sections 0..*" { class: use }
 layer_2."CountMoveEvent" -> layer_2."AchievementCounterRepository": "counters 1" { class: use }
 layer_2."CountMoveEvent" -> layer_2."UseCase": { class: implements }

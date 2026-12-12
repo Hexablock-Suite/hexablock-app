@@ -208,7 +208,7 @@ LinesFactory --> ComboMultiplierDecorator : «create»
 LinesFactory ..|> IVariantFactory
 LinesFactory --> LinesRules : «create»
 LinesFactory --> LinesSettings : settings 1
-LinesRules ..|> IGameRules : planned
+LinesRules ..|> IGameRules
 LinesScoring ..|> IScoringPolicy
 LinesState --> Board : board 1
 LinesState ..|> BoardState

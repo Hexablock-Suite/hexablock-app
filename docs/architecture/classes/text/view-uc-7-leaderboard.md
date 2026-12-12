@@ -66,7 +66,7 @@ GetLevelLeaderboard --> SessionStore : sessions 1
 GetLevelLeaderboard ..|> UseCase
 Leaderboard --> LeaderboardRow : rows 0..*
 LeaderboardGateway --> Leaderboard : globalBoard(), levelBoard()
-LeaderboardGateway --> LeaderboardFailure : THROWS · planned
+LeaderboardGateway --> LeaderboardFailure : THROWS
 LeaderboardRow --> LeaderboardRecord : record 1
 ```
 

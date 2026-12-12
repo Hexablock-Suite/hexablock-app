@@ -42,8 +42,6 @@ classes: {
 layer_4: "Layer 4: Frameworks and drivers" {
   "GameScreen": "«route, component»\nGameScreen" {
     shape: class
-    "-«planned» presenter": "GamePresenter"
-    "-«planned» controls": "MoveControls"
   }
   "BoardMotion": "«interface»\nBoardMotion<TCoord>" {
     shape: class
@@ -93,6 +91,12 @@ layer_4: "Layer 4: Frameworks and drivers" {
 }
 
 layer_3: "Layer 3: Interface adapters" {
+  "absentCollaborators": "«module»\nabsentCollaborators" {
+    shape: class
+    "+NO_BEST_SCORE": "BestScoreSource"
+    "+NO_ACCOUNT": "UseCase<void, Session | undefined>"
+    "+noSavedGame(startGame: UseCase<StartGameRequest, MoveResult>)": "SavedGameUseCases"
+  }
   "BoardLayout": "«interface»\nBoardLayout<TCoord>" {
     shape: class
     "+cellSize()": "number"
@@ -203,7 +207,6 @@ layer_3: "Layer 3: Interface adapters" {
     "-labels()": "Pick< GameViewModel<TCoord, TCellView, TPayloadView>, 'back' | 'board' | 'scoreLabel' >"
     "-outcomeText(outcome: Outcome)": "string"
     "-errorText(error: UseCaseError)": "string"
-    "+«Sprint 4» onEvent(event: GameEvent)": "void"
   }
   "GameViewModel": "«interface»\nGameViewModel<TCoord, TCellView, TPayloadView>" {
     shape: class
@@ -269,12 +272,6 @@ layer_3: "Layer 3: Interface adapters" {
     "+shakesScreen(events: readonly GameEvent[])": "boolean"
     "+animationOf(events: readonly GameEvent[])": "readonly AnimationStep<TCoord>[]"
   }
-  "absentCollaborators": "«module, planned»\nabsentCollaborators" {
-    shape: class
-    "+NO_BEST_SCORE": "BestScoreSource"
-    "+NO_ACCOUNT": "UseCase<void, Session | undefined>"
-    "+noSavedGame(startGame: UseCase<StartGameRequest, MoveResult>)": "SavedGameUseCases"
-  }
 }
 
 layer_2: "Layer 2: Use cases" {
@@ -294,15 +291,15 @@ layer_3."GamePresenter" -> layer_3."GameViewModel": "model 1" { class: use }
 layer_3."GamePresenter" -> layer_3."PauseUseCases": "pauseUseCases 1" { class: use }
 layer_3."GamePresenter" -> layer_3."StateMapper": "nextAnimation(), modelOf(), messageOf()" { class: use }
 layer_3."GamePresenter" -> layer_2."UseCase": "startGame 1, applyMove 1, undoMove 1, …" { class: use }
-layer_4."GameScreen" -> layer_4."BoardView": "RENDERS · planned" { class: use }
+layer_4."GameScreen" -> layer_4."BoardView": "RENDERS" { class: use }
 layer_4."GameScreen" -> layer_3."GamePresenter": { class: use }
-layer_4."GameScreen" -> layer_3."GameViewModel": "READS · planned" { class: use }
-layer_4."GameScreen" -> layer_4."MoveControls": "controls 1 · planned" { class: use }
+layer_4."GameScreen" -> layer_3."GameViewModel": "READS" { class: use }
+layer_4."GameScreen" -> layer_4."MoveControls": "RENDERS" { class: use }
 layer_3."HexLayout" -> layer_3."BoardLayout": { class: implements }
 layer_4."MergeControls" -> layer_4."MoveControls": { class: implements }
 layer_3."MergeStateMapper" -> layer_3."StateMapper": { class: implements }
-layer_3."ResultPresenter" -> layer_3."GameEndListener": "planned" { class: implements }
+layer_3."ResultPresenter" -> layer_3."GameEndListener": { class: implements }
 layer_3."ResultPresenter" -> layer_2."UseCase": "finishGame 1" { class: use }
 layer_3."SquareLayout" -> layer_3."BoardLayout": { class: implements }
 layer_3."TriangleLayout" -> layer_3."BoardLayout": { class: implements }
-layer_3."absentCollaborators" -> layer_3."GamePresenter": "uses · planned" { class: use }
+layer_3."absentCollaborators" -> layer_3."GamePresenter": "uses" { class: use }

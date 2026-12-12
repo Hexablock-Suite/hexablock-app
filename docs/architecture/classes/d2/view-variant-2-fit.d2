@@ -268,7 +268,7 @@ layer_1."FitLevel" -> layer_1."IStarsByMovesAndTime": { class: implements }
 layer_1."FitLevelBuilder" -> layer_1."FitLevel": "«bind», build()" { class: use }
 layer_1."FitLevelBuilder" -> layer_1."FitStarThreshold": "stars 0..*" { class: use }
 layer_1."FitLevelBuilder" -> layer_1."ILevelBuilder": { class: implements }
-layer_1."FitRules" -> layer_1."IGameRules": "planned" { class: implements }
+layer_1."FitRules" -> layer_1."IGameRules": { class: implements }
 layer_1."FitScoring" -> layer_1."IScoringPolicy": { class: implements }
 layer_1."FitStarThreshold" -> layer_1."FitPlay": "«bind», isMetBy()" { class: use }
 layer_1."FitStarThreshold" -> layer_1."IStarThreshold": { class: implements }

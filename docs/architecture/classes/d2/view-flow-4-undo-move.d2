@@ -42,8 +42,6 @@ classes: {
 layer_4: "Layer 4: Frameworks and drivers" {
   "GameScreen": "«route, component»\nGameScreen" {
     shape: class
-    "-«planned» presenter": "GamePresenter"
-    "-«planned» controls": "MoveControls"
   }
 }
 
@@ -114,7 +112,6 @@ layer_3: "Layer 3: Interface adapters" {
     "-labels()": "Pick< GameViewModel<TCoord, TCellView, TPayloadView>, 'back' | 'board' | 'scoreLabel' >"
     "-outcomeText(outcome: Outcome)": "string"
     "-errorText(error: UseCaseError)": "string"
-    "+«Sprint 4» onEvent(event: GameEvent)": "void"
   }
   "InMemoryGameRepository": "«repository»\nInMemoryGameRepository<TCell, TCoord, TMove, TState extends BoardState<TCell, TCoord> & Cloneable<TState>>" {
     shape: class
@@ -295,7 +292,7 @@ layer_1."MoveCommand" -> layer_1."ReversibleGame": "game 1" { class: use }
 layer_1."MoveCommand" -> layer_1."UndoableCommand": { class: implements }
 layer_1."MoveHistory" -> layer_1."IUndoable": { class: implements }
 layer_1."MoveHistory" -> layer_1."UndoableCommand": "done 0..*" { class: use }
-layer_2."UndoMove" -> layer_1."Board": "OCCUPIEDCELLS(), FREESPACES() · planned" { class: use }
+layer_2."UndoMove" -> layer_1."Board": "OCCUPIEDCELLS(), FREESPACES()" { class: use }
 layer_2."UndoMove" -> layer_1."GameEngine": "execute()" { class: use }
 layer_2."UndoMove" -> layer_2."GameRepository": "games 1" { class: use }
 layer_2."UndoMove" -> layer_2."MoveResult": "«bind», execute()" { class: use }

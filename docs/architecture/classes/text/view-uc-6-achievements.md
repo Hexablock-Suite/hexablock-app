@@ -9,7 +9,6 @@ classDiagram
 namespace Layer_4_Frameworks_and_drivers {
   class AchievementsScreen {
     <<route, component>>
-    «planned» -presenter: AchievementsPresenter
   }
 }
 namespace Layer_3_Interface_adapters {
@@ -183,7 +182,7 @@ AchievementCounterRepository --> AchievementCounters : load(), save()
 AchievementGoal --> AchievementCounters : isReachedBy()
 AchievementsPresenter --> AchievementsViewModel : model 1
 AchievementsPresenter --> UseCase : listAchievements 1
-AchievementsScreen --> AchievementsPresenter : presenter 1 · planned
+AchievementsScreen --> AchievementsPresenter : READS
 AchievementsViewModel --> AchievementSection : sections 0..*
 CountMoveEvent --> AchievementCounterRepository : counters 1
 CountMoveEvent ..|> UseCase

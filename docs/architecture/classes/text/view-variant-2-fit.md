@@ -220,7 +220,7 @@ FitLevel ..|> IStarsByMovesAndTime
 FitLevelBuilder --> FitLevel : «bind», build()
 FitLevelBuilder --> FitStarThreshold : stars 0..*
 FitLevelBuilder ..|> ILevelBuilder
-FitRules ..|> IGameRules : planned
+FitRules ..|> IGameRules
 FitScoring ..|> IScoringPolicy
 FitStarThreshold --> FitPlay : «bind», isMetBy()
 FitStarThreshold ..|> IStarThreshold

@@ -217,7 +217,7 @@ SortLevelBuilder --> GoalCount : goalsNeeded 0..1
 SortLevelBuilder --> SortLevel : «bind», build()
 SortLevelBuilder --> SortStarThreshold : stars 0..*
 SortRules --> GoalRun : resolve()
-SortRules ..|> IGameRules : planned
+SortRules ..|> IGameRules
 SortScoring ..|> IScoringPolicy
 SortStarThreshold ..|> IStarThreshold
 SortState --> ClearedStacks : goalsDone 1

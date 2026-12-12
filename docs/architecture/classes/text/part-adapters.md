@@ -2,13 +2,19 @@
 
 # Part Adapters of hexablock-app
 
-This file draws each type of the part `adapters` once, with its members. One diagram holds the types of one group: an aggregate, or a source folder. A group with more than 24 types has more than one diagram.
+This file draws each type of the part `adapters` once, with its members. One diagram holds the types of one group: a source folder. A group with more than 24 types has more than one diagram.
 
 ## Adapters · src/adapters (1 of 5)
 
 ```mermaid
 classDiagram
 namespace Layer_3_Interface_adapters {
+  class absentCollaborators {
+    <<module>>
+    +NO_BEST_SCORE: BestScoreSource
+    +NO_ACCOUNT: UseCase#lt;void, Session | undefined#gt;
+    +noSavedGame(startGame: UseCase#lt;StartGameRequest, MoveResult#gt;) SavedGameUseCases
+  }
   class AccountFormLabels {
     <<interface>>
     +username: string
@@ -172,12 +178,6 @@ namespace Layer_3_Interface_adapters {
     <<interface>>
     +piece?: string
   }
-  class FitPayloadView["FitPayloadView#lt;TCoord#gt;"] {
-    <<interface>>
-    +tray: readonly FitTrayPiece#lt;TCoord#gt;[]
-    +placed: readonly string[]
-    +moves: number
-  }
 }
 AccountPresenter --> AccountUseCases : account 0..1
 AccountPresenter --> AccountView : view 0..1
@@ -248,7 +248,6 @@ Lines from these types to a type of another diagram:
 - `FitMoveMapper` use `PlaceFitPiece`: `«create»`
 - `FitMoveMapper` use `RemoveFitPiece`: `«create»`
 - `FitMoveMapper` use `Turns`: `placementAt 1`
-- `FitPayloadView` use `FitTrayPiece`: `tray 0..*`
 - `FitSectionReader` use `BoardShape`: `figureOf()`
 - `FitSectionReader` use `CellNode`: `«create»`
 - `FitSectionReader` use `ElapsedTime`: `read()`
@@ -263,9 +262,11 @@ Lines from these types to a type of another diagram:
 - `FitSectionReader` use `PieceId`: `piecesOf(), witnessOf()`
 - `FitSectionReader` use `ShapeGroup`: `«create»`
 - `FitSectionReader` use `Turns`: `witnessOf()`
+- `absentCollaborators` use `GamePresenter`: `uses`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `absentCollaborators` | class | module | 3 | Adapters | `src/adapters/absent-collaborators.ts` | |
 | `AccountFormLabels` | interface | interface | 3 | Adapters | `src/adapters/account-presenter.ts` | |
 | `AccountPresenter` | class |  | 3 | Adapters | `src/adapters/account-presenter.ts` | |
 | `AccountUseCases` | interface | interface | 3 | Adapters | `src/adapters/account-presenter.ts` | |
@@ -289,13 +290,18 @@ Lines from these types to a type of another diagram:
 | `FitMoveMapper` | class |  | 3 | Adapters | `src/adapters/fit-move-mapper.ts` | |
 | `FitSectionReader` | class |  | 3 | Adapters | `src/adapters/fit-section-reader.ts` | |
 | `FitCellView` | interface | interface | 3 | Adapters | `src/adapters/fit-state-mapper.ts` | |
-| `FitPayloadView` | interface | interface | 3 | Adapters | `src/adapters/fit-state-mapper.ts` | |
 
 ## Adapters · src/adapters (2 of 5)
 
 ```mermaid
 classDiagram
 namespace Layer_3_Interface_adapters {
+  class FitPayloadView["FitPayloadView#lt;TCoord#gt;"] {
+    <<interface>>
+    +tray: readonly FitTrayPiece#lt;TCoord#gt;[]
+    +placed: readonly string[]
+    +moves: number
+  }
   class FitStateMapper["FitStateMapper#lt;TCoord#gt;"] {
     -topology: GridTopology#lt;TCoord#gt;
     +constructor(topology: GridTopology#lt;TCoord#gt;)
@@ -391,7 +397,6 @@ namespace Layer_3_Interface_adapters {
     -labels() Pick#lt; GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'back' | 'board' | 'scoreLabel' #gt;
     -outcomeText(outcome: Outcome) string
     -errorText(error: UseCaseError) string
-    «Sprint 4» +onEvent(event: GameEvent) void
   }
   class GamePresenterCollaborators["GamePresenterCollaborators#lt;TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent#gt;"] {
     <<interface>>
@@ -560,19 +565,15 @@ namespace Layer_3_Interface_adapters {
     +updateSettings: UseCase#lt;UpdateSettingsRequest, Settings#gt;
     +subscribeToChanges(listener: #40;#41; =#gt; void) #40;#41; =#gt; void
   }
-  class SoundControlModel {
-    <<interface>>
-    +label: string
-    +muted: boolean
-  }
 }
+FitPayloadView --> FitTrayPiece : tray 0..*
+FitStateMapper --> FitPayloadView : «bind», toPayload()
 FitStateMapper --> FitTrayPiece : trayPiece()
 GameChoice --> EntryModel : entry 0..1
 GameChoice --> RibbonModel : best 0..1, levels 0..1
 GameEventBus --> GameEventListener : listeners 0..*
 GamePresenter --> BestScoreSource : bestScore 1
 GamePresenter --> GameEndListener : ended 1
-GamePresenter ..|> GameEventListener : planned
 GamePresenter --> GamePresenterCollaborators : constructor()
 GamePresenter --> GameView : view 0..1
 GamePresenter --> GameViewModel : model 1
@@ -595,10 +596,8 @@ HomePresenter --> LanguageChoice : languageChoices()
 HomePresenter --> LevelLister : levels 0..1
 HomePresenter --> RibbonModel : choiceOf(), bestOf()
 HomePresenter --> SettingsControl : settingsControl 0..1
-HomePresenter --> SoundControlModel : soundControl()
 HomeViewModel --> FigureChoice : figures 0..*
 HomeViewModel --> LanguageChoice : languages 0..*
-HomeViewModel --> SoundControlModel : sound 0..1
 ```
 
 Lines from these types to a type of another diagram:
@@ -607,7 +606,6 @@ Lines from these types to a type of another diagram:
 - `BestScoreSource` use `UseCase`: `uses`
 - `FitStateMapper` use `AnimationStep`: `animationOf()`
 - `FitStateMapper` use `FitCellView`: `«bind», toView(), freeView()`
-- `FitStateMapper` use `FitPayloadView`: `«bind», toPayload()`
 - `FitStateMapper` use `FitView`: `«bind», toPayload()`
 - `FitStateMapper` use `GameEvent`: `animationOf()`
 - `FitStateMapper` use `GridTopology`: `topology 1`
@@ -640,7 +638,7 @@ Lines from these types to a type of another diagram:
 - `GamePresenter` use `ReadPlayTimeRequest`: `playTime 1`
 - `GamePresenter` use `RedoMoveRequest`: `redoMove 1`
 - `GamePresenter` use `Result`: `onOpen(), onContinue(), onKeep(), …`
-- `GamePresenter` use `ResultPresenter`: `ended 0..1 · planned`
+- `GamePresenter` use `ResultPresenter`: `ended 1`
 - `GamePresenter` use `SavedGameNotes`: `onKeep()`
 - `GamePresenter` use `Score`: `record 0..1`
 - `GamePresenter` use `Session`: `account 1`
@@ -674,12 +672,14 @@ Lines from these types to a type of another diagram:
 - `HomePresenter` use `Result`: `readSummaries(), readLists(), readTotal()`
 - `HomePresenter` use `Score`: `bestOf()`
 - `HomePresenter` use `Settings`: `soundControl()`
+- `HomePresenter` use `SoundControlModel`: `soundControl()`
 - `HomePresenter` use `StarTotal`: `readTotal()`
 - `HomePresenter` use `TextKey`: `entryOf(), text()`
 - `HomePresenter` use `Texts`: `texts 1`
 - `HomePresenter` use `TopologyId`: `figures 0..*`
 - `HomePresenter` use `TutorialModel`: `choiceOf(), tutorialOf()`
 - `HomePresenter` use `UseCase`: `loadProgress 0..1`
+- `HomeViewModel` use `SoundControlModel`: `sound 0..1`
 - `LevelLister` use `CountStarsRequest`: `countStars 1`
 - `LevelLister` use `LevelList`: `listLevels 1`
 - `LevelLister` use `ListLevelsRequest`: `listLevels 1`
@@ -701,6 +701,7 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `FitPayloadView` | interface | interface | 3 | Adapters | `src/adapters/fit-state-mapper.ts` | |
 | `FitStateMapper` | class |  | 3 | Adapters | `src/adapters/fit-state-mapper.ts` | |
 | `FitTrayPiece` | interface | interface | 3 | Adapters | `src/adapters/fit-state-mapper.ts` | |
 | `GameEventBus` | class |  | 3 | Adapters | `src/adapters/game-event-bus.ts` | |
@@ -724,13 +725,17 @@ Lines from these types to a type of another diagram:
 | `LevelLister` | interface | interface | 3 | Adapters | `src/adapters/home-presenter.ts` | |
 | `RibbonModel` | interface | interface | 3 | Adapters | `src/adapters/home-presenter.ts` | |
 | `SettingsControl` | interface | interface | 3 | Adapters | `src/adapters/home-presenter.ts` | |
-| `SoundControlModel` | interface | interface | 3 | Adapters | `src/adapters/home-presenter.ts` | |
 
 ## Adapters · src/adapters (3 of 5)
 
 ```mermaid
 classDiagram
 namespace Layer_3_Interface_adapters {
+  class SoundControlModel {
+    <<interface>>
+    +label: string
+    +muted: boolean
+  }
   class TutorialModel {
     <<interface>>
     +title: string
@@ -904,15 +909,6 @@ namespace Layer_3_Interface_adapters {
     +color: string
     +cells: readonly TCoord[]
   }
-  class LocalAchievementCounterRepository {
-    <<repository>>
-    -store: KeyValueStore
-    +constructor(store: KeyValueStore)
-    +load(owner: ProgressOwner, gameId: GameId) Promise#lt;AchievementCounters | undefined#gt;
-    +save(owner: ProgressOwner, counters: AchievementCounters) Promise#lt;void#gt;
-    +mergeAnonymousInto(owner: ProgressOwner, gameId: GameId) Promise#lt;void#gt;
-    -loadAnonymousOrSetAside(gameId: GameId) Promise#lt;AchievementCounters | undefined#gt;
-  }
 }
 LeaderboardPresenter --> LeaderboardBoards : boards 0..1
 LeaderboardPresenter --> LeaderboardRequest : request 1
@@ -932,7 +928,6 @@ LinesMoveMapper --> LinesIntent : «bind», toMove()
 LinesPayloadView --> LinesTrayPiece : tray 0..*
 LinesStateMapper --> LinesCellView : «bind», toView(), freeView()
 LinesStateMapper --> LinesPayloadView : «bind», toPayload()
-LocalAchievementCounterRepository --> KeyValueStore : store 1
 UnavailableSection --> LevelChoice : levels 0..*
 ```
 
@@ -989,15 +984,10 @@ Lines from these types to a type of another diagram:
 - `LinesStateMapper` use `PiecePlaced`: `animationOf()`
 - `LinesStateMapper` implements `StateMapper`
 - `LinesStateMapper` use `TextKey`: `messageOf()`
-- `LocalAchievementCounterRepository` use `AchievementCount`: `load(), loadAnonymousOrSetAside()`
-- `LocalAchievementCounterRepository` implements `AchievementCounterRepository`
-- `LocalAchievementCounterRepository` use `AchievementCounters`: `load(), save(), mergeAnonymousInto(), …`
-- `LocalAchievementCounterRepository` implements `AnonymousCounters`
-- `LocalAchievementCounterRepository` use `GameId`: `load(), save(), mergeAnonymousInto(), …`
-- `LocalAchievementCounterRepository` use `ProgressOwner`: `load(), save(), mergeAnonymousInto(), …`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `SoundControlModel` | interface | interface | 3 | Adapters | `src/adapters/home-presenter.ts` | |
 | `TutorialModel` | interface | interface | 3 | Adapters | `src/adapters/home-presenter.ts` | |
 | `InMemoryGameRepository` | class | repository | 3 | Adapters | `src/adapters/in-memory-game-repository.ts` | |
 | `KeyValueStore` | interface | interface | 3 | Adapters | `src/adapters/key-value-store.ts` | |
@@ -1021,13 +1011,21 @@ Lines from these types to a type of another diagram:
 | `LinesPayloadView` | interface | interface | 3 | Adapters | `src/adapters/lines-state-mapper.ts` | |
 | `LinesStateMapper` | class |  | 3 | Adapters | `src/adapters/lines-state-mapper.ts` | |
 | `LinesTrayPiece` | interface | interface | 3 | Adapters | `src/adapters/lines-state-mapper.ts` | |
-| `LocalAchievementCounterRepository` | class | repository | 3 | Adapters | `src/adapters/local-achievement-counter-repository.ts` | |
 
 ## Adapters · src/adapters (4 of 5)
 
 ```mermaid
 classDiagram
 namespace Layer_3_Interface_adapters {
+  class LocalAchievementCounterRepository {
+    <<repository>>
+    -store: KeyValueStore
+    +constructor(store: KeyValueStore)
+    +load(owner: ProgressOwner, gameId: GameId) Promise#lt;AchievementCounters | undefined#gt;
+    +save(owner: ProgressOwner, counters: AchievementCounters) Promise#lt;void#gt;
+    +mergeAnonymousInto(owner: ProgressOwner, gameId: GameId) Promise#lt;void#gt;
+    -loadAnonymousOrSetAside(gameId: GameId) Promise#lt;AchievementCounters | undefined#gt;
+  }
   class LocalGameRepository["LocalGameRepository#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
     -writers: Map#lt;string, GameEngine#lt;TCell, TCoord, TMove, TState#gt;#gt;
     -lastTurn: Promise#lt;unknown#gt;
@@ -1196,13 +1194,6 @@ namespace Layer_3_Interface_adapters {
     -forgetToken(refused: Session) Promise#lt;void#gt;
     -kept() Promise#lt;Kept | undefined#gt;
   }
-  class SortMoveCodec["SortMoveCodec#lt;TCoord#gt;"] {
-    +version: 3
-    -geometry: GeometryFactory#lt;TCoord#gt;
-    +constructor(geometry: GeometryFactory#lt;TCoord#gt;)
-    +toData(move: PlaceStack#lt;TCoord#gt;) unknown
-    +toMove(data: unknown) PlaceStack#lt;TCoord#gt;
-  }
 }
 LocalGameRepository --> MoveCodec : codec 1
 LocalProgressRepository --> SavedProgress_src_adapters_local_progress_repository_ts : changeAt()
@@ -1220,11 +1211,17 @@ ResultView --> ResultViewModel : show()
 ScreenWay --> Compass : compass 1
 SessionManager --> SecretStore : secrets 1
 SlideWay --|> ScreenWay
-SortMoveCodec ..|> MoveCodec
 ```
 
 Lines from these types to a type of another diagram:
 
+- `LocalAchievementCounterRepository` use `AchievementCount`: `load(), loadAnonymousOrSetAside()`
+- `LocalAchievementCounterRepository` implements `AchievementCounterRepository`
+- `LocalAchievementCounterRepository` use `AchievementCounters`: `load(), save(), mergeAnonymousInto(), …`
+- `LocalAchievementCounterRepository` implements `AnonymousCounters`
+- `LocalAchievementCounterRepository` use `GameId`: `load(), save(), mergeAnonymousInto(), …`
+- `LocalAchievementCounterRepository` use `KeyValueStore`: `store 1`
+- `LocalAchievementCounterRepository` use `ProgressOwner`: `load(), save(), mergeAnonymousInto(), …`
 - `LocalGameRepository` use `BoardSnapshot`: `turnOf()`
 - `LocalGameRepository` implements `ContinuableSavedGame`
 - `LocalGameRepository` use `ElapsedTime`: `turnOf()`
@@ -1288,7 +1285,7 @@ Lines from these types to a type of another diagram:
 - `MergeStateMapper` use `TilesSlid`: `animationOf()`
 - `ResultPresenter` use `FinishGameRequest`: `finishGame 1`
 - `ResultPresenter` use `FinishedGame`: `finishGame 1`
-- `ResultPresenter` implements `GameEndListener`: `planned`
+- `ResultPresenter` implements `GameEndListener`
 - `ResultPresenter` use `MoveResult`: `onFinish()`
 - `ResultPresenter` use `NextChoice`: `choiceOf()`
 - `ResultPresenter` use `Outcome`: `onFinish()`
@@ -1301,13 +1298,10 @@ Lines from these types to a type of another diagram:
 - `SessionManager` implements `SessionStore`
 - `SlideWay` use `GridAxis`: `move 1`
 - `SlideWay` use `Slide`: `move 1`
-- `SortMoveCodec` use `Delivers`: `toData()`
-- `SortMoveCodec` use `GeometryFactory`: `geometry 1`
-- `SortMoveCodec` use `PlaceStack`: `«bind», toData(), toMove()`
-- `SortMoveCodec` use `TraySlot`: `toMove()`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `LocalAchievementCounterRepository` | class | repository | 3 | Adapters | `src/adapters/local-achievement-counter-repository.ts` | |
 | `LocalGameRepository` | class |  | 3 | Adapters | `src/adapters/local-game-repository.ts` | |
 | `LocalPendingScores` | class |  | 3 | Adapters | `src/adapters/local-pending-scores.ts` | |
 | `LocalProgressRepository` | class | repository | 3 | Adapters | `src/adapters/local-progress-repository.ts` | |
@@ -1331,13 +1325,19 @@ Lines from these types to a type of another diagram:
 | `JsonObject` | type |  | 3 | Adapters | `src/adapters/saved-json.ts` | |
 | `SecretStore` | interface | interface | 3 | Adapters | `src/adapters/secret-store.ts` | |
 | `SessionManager` | class |  | 3 | Adapters | `src/adapters/session-manager.ts` | |
-| `SortMoveCodec` | class |  | 3 | Adapters | `src/adapters/sort-move-codec.ts` | |
 
 ## Adapters · src/adapters (5 of 5)
 
 ```mermaid
 classDiagram
 namespace Layer_3_Interface_adapters {
+  class SortMoveCodec["SortMoveCodec#lt;TCoord#gt;"] {
+    +version: 3
+    -geometry: GeometryFactory#lt;TCoord#gt;
+    +constructor(geometry: GeometryFactory#lt;TCoord#gt;)
+    +toData(move: PlaceStack#lt;TCoord#gt;) unknown
+    +toMove(data: unknown) PlaceStack#lt;TCoord#gt;
+  }
   class SortIntent["SortIntent#lt;TCoord#gt;"] {
     <<interface>>
     +slot: number
@@ -1417,6 +1417,11 @@ StateMapper --> AnimationStep : animationOf()
 
 Lines from these types to a type of another diagram:
 
+- `SortMoveCodec` use `Delivers`: `toData()`
+- `SortMoveCodec` use `GeometryFactory`: `geometry 1`
+- `SortMoveCodec` implements `MoveCodec`
+- `SortMoveCodec` use `PlaceStack`: `«bind», toData(), toMove()`
+- `SortMoveCodec` use `TraySlot`: `toMove()`
 - `SortMoveMapper` implements `MoveMapper`
 - `SortMoveMapper` use `PlaceStack`: `«bind», toMove()`
 - `SortMoveMapper` use `TraySlot`: `toMove()`
@@ -1443,6 +1448,7 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `SortMoveCodec` | class |  | 3 | Adapters | `src/adapters/sort-move-codec.ts` | |
 | `SortIntent` | interface | interface | 3 | Adapters | `src/adapters/sort-move-mapper.ts` | |
 | `SortMoveMapper` | class |  | 3 | Adapters | `src/adapters/sort-move-mapper.ts` | |
 | `SortSectionReader` | class |  | 3 | Adapters | `src/adapters/sort-section-reader.ts` | |
@@ -1809,25 +1815,3 @@ Texts --> TextKey : uses
 |---|---|---|---|---|---|---|
 | `TextKey` | type |  | 3 | Adapters | `src/adapters/texts/text-catalog.ts` | |
 | `Texts` | type |  | 3 | Adapters | `src/adapters/texts/text-catalog.ts` | |
-
-## Adapters · planned
-
-```mermaid
-classDiagram
-namespace Layer_3_Interface_adapters {
-  class absentCollaborators {
-    <<module, planned>>
-    +NO_BEST_SCORE: BestScoreSource
-    +NO_ACCOUNT: UseCase#lt;void, Session | undefined#gt;
-    +noSavedGame(startGame: UseCase#lt;StartGameRequest, MoveResult#gt;) SavedGameUseCases
-  }
-}
-```
-
-Lines from these types to a type of another diagram:
-
-- `absentCollaborators` use `GamePresenter`: `uses · planned`
-
-| Type | Kind | Stereotypes | Layer | Part | File | Requirement |
-|---|---|---|---|---|---|---|
-| `absentCollaborators` | class | module, planned | 3 | Adapters | planned | |

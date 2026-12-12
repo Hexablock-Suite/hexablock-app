@@ -254,7 +254,7 @@ layer_1."LinesFactory" -> layer_1."ComboMultiplierDecorator": "«create»" { cla
 layer_1."LinesFactory" -> layer_1."IVariantFactory": { class: implements }
 layer_1."LinesFactory" -> layer_1."LinesRules": "«create»" { class: use }
 layer_1."LinesFactory" -> layer_1."LinesSettings": "settings 1" { class: use }
-layer_1."LinesRules" -> layer_1."IGameRules": "planned" { class: implements }
+layer_1."LinesRules" -> layer_1."IGameRules": { class: implements }
 layer_1."LinesScoring" -> layer_1."IScoringPolicy": { class: implements }
 layer_1."LinesState" -> layer_1."Board": "board 1" { class: use }
 layer_1."LinesState" -> layer_1."BoardState": { class: implements }

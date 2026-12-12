@@ -18,7 +18,6 @@ GitHub shows a D2 file as text and does not draw it. The program `d2` draws one 
 - `A <- B` with `class: aggregation` or `class: composition` has its diamond at the holder `A`.
 - «abstract» and «static» mark a member, because D2 has no italic row and no underlined row.
 - An operation shows `(…)` for its parameters when its row is longer than 518 bytes, because D2 reads no longer row.
-- «planned» or «Sprint N» marks a type or a member that only a class view draws. A planned line says `planned` in its label.
 
 ## Views
 
@@ -26,7 +25,7 @@ GitHub shows a D2 file as text and does not draw it. The program `d2` draws one 
 |---|---|---|
 | [view-ad-1-presenter.d2](view-ad-1-presenter.d2) | 21 | 22 |
 | [view-ad-2-repositories.d2](view-ad-2-repositories.d2) | 18 | 16 |
-| [view-ad-3-events.d2](view-ad-3-events.d2) | 10 | 10 |
+| [view-ad-3-events.d2](view-ad-3-events.d2) | 9 | 9 |
 | [view-ad-4-wiring.d2](view-ad-4-wiring.d2) | 29 | 30 |
 | [view-ad-5-moves.d2](view-ad-5-moves.d2) | 13 | 9 |
 | [view-engine-1-turn.d2](view-engine-1-turn.d2) | 13 | 13 |
