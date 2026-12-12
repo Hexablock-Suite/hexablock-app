@@ -2,8 +2,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { BundledLevelRepository } from '../../src/adapters/bundled-level-repository';
 import { Outcome } from '../../src/domain/engine/events/outcome';
+import { GameId } from '../../src/domain/shared/game-id';
 import { Moves } from '../../src/domain/shared/moves';
+import { delivered } from '../support/engine/value-receiver';
 import { repoRoot } from '../support/run-tool';
 import { type FitWitnessFile, witnessPlay } from '../support/variants/hexa-fit/fit-witness';
 
@@ -81,6 +84,20 @@ describe('the bundled level files', () => {
           order,
         })),
       ).toEqual(numbered);
+    },
+  );
+
+  // `BundledLevelRepository` imports each level file by hand (#581).
+  it.each(GAMES)(
+    'should_give_every_level_file_when_the_bundled_repository_lists_a_game',
+    async ({ game }) => {
+      const levels = await new BundledLevelRepository().list(GameId.of(`hexa-${game}`));
+
+      expect(levels.map((level) => delivered(level.levelId())).sort()).toEqual(
+        bundledFiles(game)
+          .map(({ file }) => file.levelId)
+          .sort(),
+      );
     },
   );
 

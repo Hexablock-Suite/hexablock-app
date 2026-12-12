@@ -1,7 +1,4 @@
 /** @jest-environment node */
-import { readdirSync, readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import type { ListLevelsRequest } from '../../src/application/levels/list-levels';
 import { Result } from '../../src/application/result';
 import { FigureMother } from '../support/mothers/figure-mother';
@@ -9,7 +6,6 @@ import { GameIdMother } from '../support/mothers/game-id-mother';
 import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { LevelMother } from '../support/mothers/level-mother';
 import { ProgressMother } from '../support/mothers/progress-mother';
-import { repoRoot } from '../support/run-tool';
 import { ListLevelsTestingApi } from '../support/testing-api/levels/list-levels-testing-api';
 import { fitLevelFile, squareFitLevelFile } from '../support/variants/hexa-fit/fit-level-file';
 
@@ -19,8 +15,8 @@ import { fitLevelFile, squareFitLevelFile } from '../support/variants/hexa-fit/f
 // `KeyValueStore`. A level is won when `SaveProgress` saves its result.
 // The levels are the invented files of `LevelFileMother`, so a new or changed bundled level changes
 // no list (#862). Fit has the levels `fit-01`, `fit-02` and `fit-03` on the hexagon. A case that
-// needs other levels gives its own files with `givenOnlyTheLevelFiles()` (issue #639). Only the last
-// case reads the bundled files: it checks that the app bundles each one.
+// needs other levels gives its own files with `givenOnlyTheLevelFiles()` (issue #639).
+// No case reads the bundled files: `test/gates/bundled-levels.test.ts` checks them.
 
 const FIT = GameIdMother.fit();
 const SORT = GameIdMother.sort();
@@ -339,42 +335,4 @@ describe('ListLevels', () => {
 
     noProgressStore.thenItFailsWithTheDetails(['list-failed', 'The store is gone.', error]);
   });
-
-  // Issue #581: `BundledLevelRepository` imports each level file by hand. Every file of the level
-  // folders is a level that `ListLevels` lists for its game on its figure.
-  it.each([
-    ['hexa-fit', 'fit', FIT, 'hex', HEX],
-    ['hexa-fit', 'fit', FIT, 'square', SQUARE],
-    ['hexa-fit', 'fit', FIT, 'triangle', TRIANGLE],
-    ['hexa-sort', 'sort', SORT, 'hex', HEX],
-    ['hexa-sort', 'sort', SORT, 'square', SQUARE],
-    ['hexa-sort', 'sort', SORT, 'triangle', TRIANGLE],
-  ] as const)(
-    'should_list_every_level_file_when_one_game_and_figure_are_queried',
-    async (game, folder, gameId, topology, figure) => {
-      const directory = path.join(repoRoot, 'src/adapters/levels', folder);
-      const files = readdirSync(directory)
-        .filter((name) => name.endsWith('.json'))
-        .map((name) => {
-          const level = JSON.parse(readFileSync(path.join(directory, name), 'utf8')) as {
-            gameId: string;
-            topology: string;
-            levelId: string;
-          };
-          return level;
-        });
-      expect(files.every((level) => level.gameId === game)).toBe(true);
-      expect(files.every((level) => ['hex', 'square', 'triangle'].includes(level.topology))).toBe(
-        true,
-      );
-      const expected = files
-        .filter((level) => level.topology === topology)
-        .map((level) => `${level.gameId} ${level.topology} ${level.levelId}`);
-      const api = await new ListLevelsTestingApi()
-        .givenTheBundledLevels()
-        .whenTheLevelsAreListed({ gameId, figure });
-
-      api.thenTheListedLevelsAre([`${game} ${topology}`], expected);
-    },
-  );
 });

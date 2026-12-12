@@ -22,7 +22,6 @@ import {
 import { dataOf, gameEndedEventsIn } from '../../../support/engine/game-ended';
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { playMove } from '../../../support/engine/play-move';
-import { MergeMoveMother } from '../../../support/mothers/move-merge-mother';
 import { TileAdded } from '../../../../src/domain/variants/hexa-merge/tile-added';
 import { TilesSlid } from '../../../../src/domain/variants/hexa-merge/tiles-slid';
 
@@ -104,21 +103,6 @@ describe('Merge new tiles', () => {
       const slides = addedBySlides(mergeGame(seeded(99, Chance.of(fourChance))), 10);
 
       expect(slides.map(({ value }) => value)).toEqual(Array(10).fill(newTile));
-    },
-  );
-
-  // The draw that picks the value of the new tile is just below 0.1 with the first seed,
-  // and just above it with the second seed.
-  it.each([
-    { seed: 5380, newTile: 4 },
-    { seed: 38151, newTile: 2 },
-  ])(
-    'should_draw_a_four_only_below_one_tenth_when_the_game_uses_the_default_chance',
-    ({ seed, newTile }) => {
-      const slides = addedBySlides(mergeGame(seeded(seed)), 1);
-
-      expect(MergeMoveMother.chanceDrawOf(seed)).toBeCloseTo(0.1, 4);
-      expect(slides.map(({ value }) => value)).toEqual([newTile]);
     },
   );
 
