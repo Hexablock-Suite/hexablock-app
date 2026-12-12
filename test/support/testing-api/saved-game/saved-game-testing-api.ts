@@ -423,8 +423,9 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  whenTheGameStarts(): Promise<this> {
-    return this.act(() => this.start());
+  // Starts a game, of the level `levelId` if it has one.
+  whenTheGameStarts(levelId?: string): Promise<this> {
+    return this.act(() => this.start(levelId));
   }
 
   // Plays the first move that the rules accept.
@@ -505,12 +506,6 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     const { sync } = this.value() as EndedSavedGame;
     if (sync === undefined) throw new RangeError('The answer has no pending sync.');
     valueOf(await sync());
-    return this;
-  }
-
-  // Lets the sync that the result screen runs after a save end.
-  async whenTheResultSyncSettles(): Promise<this> {
-    await settle();
     return this;
   }
 
