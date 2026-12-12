@@ -158,12 +158,14 @@ describe('MER-04 merging starts at the leading edge, and each tile merges once p
     ).whenAMoveIsPlayed(forward(axis.q));
 
     // Each tile of 4 merged once in this slide, so the two tiles of 4 do not merge again.
+    // Both merges score, although they make the same value.
     api
       .thenTheTilesAre([
         [1, 0, 4],
         [2, 0, 4],
       ])
-      .thenTheMergedTileValuesAre([4, 4]);
+      .thenTheMergedTileValuesAre([4, 4])
+      .thenTheScoreShows(4 + 4);
   });
 });
 
