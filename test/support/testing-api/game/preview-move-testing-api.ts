@@ -57,19 +57,11 @@ export class PreviewMoveTestingApi extends TestingApi<MovePreview> {
 
   // Keeps the cells, the score and the phase of the running game, so a later step compares them.
   // It also takes the events that the game holds now, so a later step sees only new events.
-  async whenTheGameIsRead(): Promise<this> {
-    await this.arranged();
-    this.reading = this.handle().reading();
-    this.handle().engine().takeEvents();
-    return this;
-  }
-
-  // Previews each move of `moves` in its own request. The answer of the last one is the answer of
-  // the step.
-  async whenTheMovesArePreviewed(moves: readonly unknown[]): Promise<this> {
-    await this.arranged();
-    for (const move of moves.slice(0, -1)) await this.handle().preview([move]);
-    return this.whenTheMoveIsPreviewed(moves[moves.length - 1]);
+  givenTheGameIsRead(): this {
+    return this.arrange(() => {
+      this.reading = this.handle().reading();
+      this.handle().engine().takeEvents();
+    });
   }
 
   whenTheMoveIsPreviewed(move: unknown): Promise<this> {

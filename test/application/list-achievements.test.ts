@@ -6,9 +6,12 @@ import {
   LevelsWon,
   TotalCountReached,
 } from '../../src/domain/achievements/achievement-goal';
+import { HexAxis } from '../../src/domain/engine/geometry/hex-topology';
 import { AchievementProgressMother } from '../support/mothers/achievement-progress-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
+import { MergeMoveMother } from '../support/mothers/move-merge-mother';
 import { ListAchievementsTestingApi } from '../support/testing-api/achievements/list-achievements-testing-api';
+import { UndoneMergeAchievementsTestingApi } from '../support/testing-api/achievements/undone-merge-achievements-testing-api';
 
 // `ListAchievements` gives each achievement of its list with its status: completed or in
 // progress (issue #188). The level achievements read the saved progress of a game and the levels
@@ -148,5 +151,30 @@ describe('ListAchievements', () => {
       .whenTheAchievementsAreListed();
 
     api.thenItFailsWith('list-failed').thenTheFailureMessageIs('The store is gone.');
+  });
+});
+
+// ACH-07 of section 12 of `docs/REQUIREMENTS.md` (issue #577): an undo takes no count back,
+// because an event is a fact that happened (decision 26). The case plays the Merge game of the
+// composition root over a store in memory, so `ApplyMove`, `UndoMove`, the counter listener and
+// `ListAchievements` are the ones of the root.
+describe('ACH-07 an undo takes no count back', () => {
+  // The slide merges two tiles of 128 into a tile of 256 and reaches `merge-256`. The undo gives
+  // the two tiles back, and the root still lists the achievement as reached.
+  it('should_keep_the_achievement_reached_when_the_merge_that_reached_it_is_undone', async () => {
+    const api = await new UndoneMergeAchievementsTestingApi()
+      .givenTheMergeGameOfTheRootThatStartsWith(
+        MergeMoveMother.boardOf(
+          [
+            [0, 0, 128],
+            [1, 0, 128],
+          ],
+          3,
+        ),
+      )
+      .givenAPlayedSlide(MergeMoveMother.forward(HexAxis.q))
+      .whenTheSlideIsUndone();
+
+    api.thenItSucceeds().thenTheCompletedAchievementsAre(['merge-256'], ['merge-256']);
   });
 });
