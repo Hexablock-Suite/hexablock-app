@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 
 import { repoRoot } from '../support/run-tool';
 
@@ -22,7 +23,10 @@ import { repoRoot } from '../support/run-tool';
 // file of neither group is no violation by design.
 
 // Runs `depcruise` of the repository with the real configuration file, from `cwd`, as
-// `pnpm arch` runs it over the real tree from the root of the repository.
+// `pnpm arch` runs it over the real tree from the root of the repository. In a color terminal
+// Jest starts each worker with FORCE_COLOR=1, and `depcruise` then writes color codes around
+// the names of its message. The output loses those codes here, so the asserted text is the same
+// on every machine (issue #851).
 function cruise(cwd: string, targets: string[]): { status: number | null; output: string } {
   const result = spawnSync(
     path.join(repoRoot, 'node_modules', '.bin', 'depcruise'),
@@ -35,7 +39,10 @@ function cruise(cwd: string, targets: string[]): { status: number | null; output
     ],
     { cwd, encoding: 'utf8' },
   );
-  return { status: result.status, output: `${result.stdout}${result.stderr}` };
+  return {
+    status: result.status,
+    output: stripVTControlCharacters(`${result.stdout}${result.stderr}`),
+  };
 }
 
 // The root of one fixture tree, which mirrors `src/adapters/`.
