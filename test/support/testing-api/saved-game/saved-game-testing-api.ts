@@ -10,6 +10,7 @@ import { FailureCode, type Result } from '../../../../src/application/result';
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import type { GeometryFactory } from '../../../../src/domain/engine/geometry/geometry-factory';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
+import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
 import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
 import { TriangleGeometry } from '../../../../src/domain/engine/geometry/triangle-geometry';
 import type { LevelId } from '../../../../src/domain/progress/level-id';
@@ -28,6 +29,7 @@ import {
   CompositionRoot,
   type GameUseCases,
 } from '../../../../src/infrastructure/composition-root';
+import { mergeOn } from '../../../../src/infrastructure/registered-games';
 import { saveIn } from '../../adapters/saved-progress';
 import { valueOf } from '../../application/game-use-cases';
 import { RecordingLogger } from '../../application/recording-logger';
@@ -37,13 +39,13 @@ import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { fakeFetch, requestsBesideLevels, useFakeFetch } from '../../fake-fetch';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { MergeSavedGameMother } from '../../mothers/merge-saved-game-mother';
 import { MergeMoveMother } from '../../mothers/move-merge-mother';
 import { LevelMother } from '../../mothers/level-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
 import { textCatalog } from '../../../../src/adapters/texts/text-catalog';
-import { rootMergeGameThatStartsWith } from '../moves/merge-moves-testing-api';
 import { TestingApi } from '../testing-api';
 
 const BACKEND = 'http://backend.test';
@@ -134,7 +136,6 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   private loaded: ProgressSummary | undefined;
   private scoring: { slide: unknown; before: number; after: number } | undefined;
   private noted: string | undefined;
-  private notedAda: string | undefined;
   private notedSavedGameText: string | undefined;
   private notedAdaSavedGameText: string | undefined;
   private notedScore: number | undefined;
@@ -312,13 +313,15 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.arrange(() => this.store.refuseReadsOf('saved-game:'));
   }
 
-  // A Merge game of the root that starts from a full board and ends on its second slide (#810).
-  // So a test plays the last two moves of a game with no whole game before them.
+  // A saved Merge game on a board of 7 cells, which the root continues (#810, #854). The game ends
+  // on its second slide from there, so a test plays the last two moves of a short game.
   givenAGameThatEndsOnItsSecondSlide(): this {
-    rootMergeGameThatStartsWith(this.root, MergeMoveMother.endsOnTheSecondSlide());
     const slide = MergeMoveMother.forward(HexAxis.q);
     this.slidesToTheEnd = [slide, slide];
-    return this;
+    this.root = this.newRoot((figure) => [mergeOn(figure, RegionSize.of(2))]);
+    return this.givenTheSavedGameText(MergeSavedGameMother.twoSlidesBeforeTheEnd()).arrange(
+      async () => void valueOf(await this.savedGame().continueSavedGame.execute({})),
+    );
   }
 
   givenTheProgressTextIsNoted(): this {
@@ -936,14 +939,18 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     throw new RangeError('The screen accepts no slide.');
   }
 
-  protected newRoot(): CompositionRoot {
-    return new CompositionRoot({
-      clock: this.clock,
-      logger: this.log,
-      store: this.store,
-      secrets: this.secrets,
-      api: createApiClient(BACKEND),
-    });
+  // `gamesOf` gives the games of the root, by default the registered ones.
+  protected newRoot(gamesOf?: ConstructorParameters<typeof CompositionRoot>[1]): CompositionRoot {
+    return new CompositionRoot(
+      {
+        clock: this.clock,
+        logger: this.log,
+        store: this.store,
+        secrets: this.secrets,
+        api: createApiClient(BACKEND),
+      },
+      gamesOf,
+    );
   }
 
   protected game(): Game {

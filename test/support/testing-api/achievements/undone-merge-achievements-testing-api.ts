@@ -2,14 +2,17 @@ import type { AchievementSummary } from '../../../../src/application/achievement
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { Result } from '../../../../src/application/result';
 import { HexAxis } from '../../../../src/domain/engine/geometry/hex-topology';
-import { CompositionRoot } from '../../../../src/infrastructure/composition-root';
+import {
+  CompositionRoot,
+  type GameUseCases,
+} from '../../../../src/infrastructure/composition-root';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 import { valueOf } from '../../application/game-use-cases';
 import { RecordingLogger } from '../../application/recording-logger';
 import { ManualClock } from '../../engine/manual-clock';
+import { GameIdMother } from '../../mothers/game-id-mother';
 import { MergeMoveMother } from '../../mothers/move-merge-mother';
-import type { HexMergeState } from '../../variants/hexa-merge/merge-game';
-import { rootMergeGameThatStartsWith } from '../moves/merge-moves-testing-api';
+import { continueMergeGame } from '../moves/merge-moves-testing-api';
 import { TestingApi } from '../testing-api';
 
 // The ids of the completed achievements of a success, or the code of a failure.
@@ -28,62 +31,56 @@ function countsSaved(): Promise<void> {
 // The achievements of a Hexa Merge game of the composition root over a store in memory (ACH-07,
 // issue #577). The root wires `ApplyMove`, `UndoMove`, the counter listener and
 // `ListAchievements` over that store, so the Testing API doubles only the clock and the logger.
-// The When part is the undo. After the slide of the Given part and after the undo, the Testing API
-// lists the achievements through the root.
+// After the When part, a slide or its undo, the Testing API lists the achievements through the root.
 export class UndoneMergeAchievementsTestingApi extends TestingApi<
   MoveResult<unknown, unknown, unknown>
 > {
+  private readonly store = new InMemoryKeyValueStore();
   private readonly root = new CompositionRoot({
     clock: new ManualClock(),
     logger: new RecordingLogger(),
-    store: new InMemoryKeyValueStore(),
+    store: this.store,
   });
-  private game: ReturnType<typeof rootMergeGameThatStartsWith> | undefined;
-  private readonly completed: (string[] | string)[] = [];
+  private completed: string[] | string | undefined;
 
-  givenTheMergeGameOfTheRootThatStartsWith(chosen: HexMergeState): this {
-    const game = rootMergeGameThatStartsWith(this.root, chosen);
-    this.game = game;
-    return this.arrange(async () => {
-      valueOf(await game.startGame.execute({}));
-    });
+  // The Hexa Merge game of the root continues the saved game `record`. A continued game counts
+  // nothing for the achievements (SAV-10), so only the next slides count.
+  givenTheSavedMergeGame(record: string): this {
+    return this.arrange(() => continueMergeGame(this.root, this.store, record));
   }
 
   // The slide forward on the axis q of the Given part. A failure fails the test with its error code.
   givenAPlayedSlideForwardOnQ(): this {
     return this.arrange(async () => {
-      const slide = MergeMoveMother.forward(HexAxis.q);
-      valueOf(await this.mergeGame().applyMove.execute({ move: slide as never }));
-      await this.listCompleted();
+      valueOf(await this.slideForwardOnQ());
+      await countsSaved();
     });
   }
 
-  whenTheSlideIsUndone(): Promise<this> {
-    return this.act(
-      () =>
-        this.mergeGame().undoMove.execute({}) as Promise<
-          Result<MoveResult<unknown, unknown, unknown>>
-        >,
-    );
+  whenASlideForwardOnQIsPlayed(): Promise<this> {
+    return this.act(() => this.slideForwardOnQ());
   }
 
-  // The completed achievements that the root listed after the slide and after the undo.
-  thenTheCompletedAchievementsAre(...lists: (string[] | string)[]): this {
-    expect(this.completed).toEqual(lists);
+  whenTheSlideIsUndone(): Promise<this> {
+    return this.act(() => this.mergeGame().undoMove.execute({}));
+  }
+
+  // The completed achievements that the root lists after the When part.
+  thenTheCompletedAchievementsAre(ids: string[]): this {
+    expect(this.completed).toEqual(ids);
     return this;
   }
 
-  protected override observe(): Promise<void> {
-    return this.listCompleted();
-  }
-
-  private mergeGame(): ReturnType<typeof rootMergeGameThatStartsWith> {
-    if (this.game === undefined) throw new RangeError('No given method opened a game.');
-    return this.game;
-  }
-
-  private async listCompleted(): Promise<void> {
+  protected override async observe(): Promise<void> {
     await countsSaved();
-    this.completed.push(completedOf(await this.root.listAchievements().execute({})));
+    this.completed = completedOf(await this.root.listAchievements().execute({}));
+  }
+
+  private slideForwardOnQ(): Promise<Result<MoveResult<unknown, unknown, unknown>>> {
+    return this.mergeGame().applyMove.execute({ move: MergeMoveMother.forward(HexAxis.q) });
+  }
+
+  private mergeGame(): GameUseCases {
+    return this.root.gameUseCases(GameIdMother.merge());
   }
 }

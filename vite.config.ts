@@ -58,10 +58,7 @@ export default defineConfig({
       {
         // These use case tests still have cases with several `when...` calls. Each later part of
         // issue #637 gives their cases one action and removes its files from this list.
-        files: [
-          '**/test/application/game-use-cases.test.ts',
-          '**/test/application/merge-business-rules.test.ts',
-        ],
+        files: ['**/test/application/game-use-cases.test.ts'],
         rules: {
           'hexablock/one-when-per-case': 'off',
         },
@@ -77,8 +74,6 @@ export default defineConfig({
           '**/test/application/game-lifecycle-rules.test.ts',
           // Its `then...` steps compare the loaded high score with a `Score`.
           '**/test/application/load-progress.test.ts',
-          // It slides along a `HexAxis` with a `Chance` of a 4 (the input), and its `then...` steps compare a `Score` and an `Outcome`.
-          '**/test/application/merge-business-rules.test.ts',
           // It builds the `Slide` that the case plays and the `hex()` cells of its board: the input of the case.
           '**/test/application/merge-tile-values.test.ts',
           // It builds the moves that the cases play (the input), and its `then...` steps compare the event data.
