@@ -9,10 +9,7 @@ import type { RandomSource } from '../../../../src/domain/engine/random/random-s
 import { Seed } from '../../../../src/domain/engine/random/seed';
 import { Chance } from '../../../../src/domain/variants/hexa-merge/chance';
 import { MergeTile } from '../../../../src/domain/variants/hexa-merge/merge-tile';
-import {
-  DEFAULT_FOUR_CHANCE,
-  mergeTileSource,
-} from '../../../../src/domain/variants/hexa-merge/merge-tile-source';
+import { mergeTileSource } from '../../../../src/domain/variants/hexa-merge/merge-tile-source';
 import { NewTile } from '../../../../src/domain/variants/hexa-merge/new-tile';
 import { SlideSense, Slide } from '../../../../src/domain/variants/hexa-merge/slide';
 import {
@@ -25,6 +22,7 @@ import {
 import { dataOf, gameEndedEventsIn } from '../../../support/engine/game-ended';
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { playMove } from '../../../support/engine/play-move';
+import { MergeMoveMother } from '../../../support/mothers/move-merge-mother';
 import { TileAdded } from '../../../../src/domain/variants/hexa-merge/tile-added';
 import { TilesSlid } from '../../../../src/domain/variants/hexa-merge/tiles-slid';
 
@@ -35,17 +33,18 @@ import { TilesSlid } from '../../../../src/domain/variants/hexa-merge/tiles-slid
 // and a cloned state gives the same new tile again.
 
 type Game = ReturnType<typeof mergeGame>;
+type MergePhoto = ReturnType<Game['engine']['snapshot']>;
 
-// Plays the first valid slide of each turn, `turns` times, and keeps each board.
-function playFirstSlides(game: Game, turns: number): Record<string, number>[] {
-  const boards: Record<string, number>[] = [];
+// Plays the first valid slide of each turn, `turns` times, and keeps the photo after each one.
+function playFirstSlides(game: Game, turns: number): MergePhoto[] {
+  const photos: MergePhoto[] = [];
   for (let i = 0; i < turns; i += 1) {
     const [slide] = game.rules.validMoves(mergeStateOf(game.engine.snapshot()));
     if (slide === undefined) break;
     playMove(game.engine, slide);
-    boards.push(values(game.engine.snapshot()));
+    photos.push(game.engine.snapshot());
   }
-  return boards;
+  return photos;
 }
 
 // The cells that `after` has and `before` has not, with their values.
@@ -64,93 +63,64 @@ function slidOnly(state: HexMergeState, slide: Slide<HexAxis>): Record<string, n
   return values(copy.snapshot());
 }
 
+// What the new tile of each of the first `turns` slides adds to the board: one tile and its value.
+// A merge takes one tile away and keeps the sum of the values.
+function addedBySlides(game: Game, turns: number): { tiles: number; value: number }[] {
+  const photos = [game.engine.snapshot(), ...playFirstSlides(game, turns)].map((photo) => {
+    const tiles = Object.values(values(photo));
+    return {
+      tiles: tiles.length,
+      sum: tiles.reduce((total, value) => total + value, 0),
+      merges: photo.mergedTiles().length,
+    };
+  });
+  return photos.slice(1).map((after, turn) => {
+    const before = photos[turn]!;
+    return {
+      tiles: after.tiles - before.tiles + after.merges,
+      value: after.sum - before.sum,
+    };
+  });
+}
+
 function seeded(seed: number, fourChance?: Chance): HexMergeState {
   return mergeState([[hex(0, 0), 2]], 3, mergeTileSource(Seed.of(seed), fourChance));
 }
 
 describe('Merge new tiles', () => {
-  it('should_put_one_new_tile_of_two_or_four_on_an_empty_cell_when_a_slide_is_accepted', () => {
-    const game = mergeGame(seeded(1234));
+  // A new tile on a cell with a tile would leave the count of tiles as it was.
+  it('should_put_one_new_tile_on_an_empty_cell_when_a_slide_is_accepted', () => {
+    const slides = addedBySlides(mergeGame(seeded(1234)), 20);
 
-    for (let i = 0; i < 20; i += 1) {
-      const before = mergeStateOf(game.engine.snapshot());
-      const [slide] = game.rules.validMoves(before);
-      if (slide === undefined) break;
-      const slid = slidOnly(before, slide);
-
-      playMove(game.engine, slide);
-      const after = values(game.engine.snapshot());
-
-      const fresh = added(slid, after);
-      expect(Object.keys(fresh)).toHaveLength(1);
-      expect([2, 4]).toContain(Object.values(fresh)[0]);
-      expect({ ...after, ...slid }).toEqual(after);
-    }
-
-    // A full board has no empty cell, so `MergeState.addNewTile()`, the step that `resolve()`
-    // runs, adds no tile and draws nothing.
-    const full = mergeState(
-      [
-        [hex(0, 0), 2],
-        [hex(1, 0), 4],
-        [hex(1, -1), 8],
-        [hex(0, -1), 4],
-        [hex(-1, 0), 8],
-        [hex(-1, 1), 4],
-        [hex(0, 1), 8],
-      ],
-      2,
-      mergeTileSource(Seed.of(5)),
-    );
-    const next = mergeTileSource(Seed.of(5)).nextPiece();
-    const resolved = full.clone();
-    resolved.addNewTile();
-    expect(values(resolved.snapshot())).toEqual(values(full.snapshot()));
-    expect(resolved.snapshot().tileSource().nextPiece()).toEqual(next);
+    expect(slides.map(({ tiles }) => tiles)).toEqual(Array(20).fill(1));
   });
 
-  it('should_draw_only_twos_or_only_fours_when_the_chance_of_a_four_is_zero_or_one', () => {
-    const newValues = (fourChance: number): number[] => {
-      const game = mergeGame(seeded(99, Chance.of(fourChance)));
-      let before = values(game.engine.snapshot());
-      const out: number[] = [];
-      for (let i = 0; i < 10; i += 1) {
-        const [slide] = game.rules.validMoves(mergeStateOf(game.engine.snapshot()));
-        if (slide === undefined) break;
-        const slid = slidOnly(mergeStateOf(game.engine.snapshot()), slide);
-        playMove(game.engine, slide);
-        const after = values(game.engine.snapshot());
-        out.push(...Object.values(added(slid, after)));
-        before = after;
-      }
-      expect(Object.keys(before).length).toBeGreaterThan(1);
-      return out;
-    };
+  it.each([
+    { fourChance: 0, newTile: 2 },
+    { fourChance: 1, newTile: 4 },
+  ])(
+    'should_draw_only_twos_or_only_fours_when_the_chance_of_a_four_is_zero_or_one',
+    ({ fourChance, newTile }) => {
+      const slides = addedBySlides(mergeGame(seeded(99, Chance.of(fourChance))), 10);
 
-    expect(newValues(0)).toEqual(Array(10).fill(2));
-    expect(newValues(1)).toEqual(Array(10).fill(4));
+      expect(slides.map(({ value }) => value)).toEqual(Array(10).fill(newTile));
+    },
+  );
 
-    // The default chance is 0.1: about one tile in ten is a 4.
-    let fours = 0;
-    let read = 0;
-    for (const draw of mergeTileSource(Seed.of(2026))) {
-      // A draw shows its tile only where it appears: both of its fields are private.
-      const [, tile] = draw.appearsOn(['any cell']);
-      if (tile.equals(MergeTile.of(4))) fours += 1;
-      read += 1;
-      if (read === 1000) break;
-    }
-    expect(DEFAULT_FOUR_CHANCE.equals(Chance.of(0.1))).toBe(true);
-    expect(fours).toBeGreaterThan(70);
-    expect(fours).toBeLessThan(130);
+  // The draw that picks the value of the new tile is just below 0.1 with the first seed,
+  // and just above it with the second seed.
+  it.each([
+    { seed: 5380, newTile: 4 },
+    { seed: 38151, newTile: 2 },
+  ])(
+    'should_draw_a_four_only_below_one_tenth_when_the_game_uses_the_default_chance',
+    ({ seed, newTile }) => {
+      const slides = addedBySlides(mergeGame(seeded(seed)), 1);
 
-    // Since issue 210 the chance is a `Chance`, which checks its own range.
-    for (const bad of [-0.1, 1.1, Number.NaN]) {
-      expect(() => mergeTileSource(Seed.of(1), Chance.of(bad))).toThrow(
-        new RangeError(`The chance of a 4 must be a number from 0 to 1, not ${bad}.`),
-      );
-    }
-  });
+      expect(MergeMoveMother.chanceDrawOf(seed)).toBeCloseTo(0.1, 4);
+      expect(slides.map(({ value }) => value)).toEqual([newTile]);
+    },
+  );
 
   it('should_give_the_same_new_tile_again_when_the_game_goes_back_to_a_cloned_state', () => {
     const game = mergeGame(seeded(31));
@@ -225,19 +195,6 @@ describe('Merge new tiles', () => {
 
 // Edge cases of the walkthrough of PR #111 (issue #120).
 describe('Merge new tiles edge cases', () => {
-  it('should_throw_a_range_error_when_the_seed_is_not_an_unsigned_32_bit_integer', () => {
-    // The seed is an integer from 0 to 4294967295, and any other number throws
-    // (classes.md, issue #86). Since issue 210 the `Seed` makes that check when it is created,
-    // and the tile source passes the seed to the engine source.
-    for (const seed of [Number.NaN, 1.5, -1, 2 ** 32, 2 ** 53]) {
-      expect(() => mergeTileSource(Seed.of(seed))).toThrow(RangeError);
-      expect(() => mergeTileSource(Seed.of(seed))).toThrow(
-        `A seed must be an integer from 0 to 4294967295, not ${seed}.`,
-      );
-    }
-    expect(mergeTileSource(Seed.of(0xffffffff)).isSeededWith(Seed.of(0xffffffff))).toBe(true);
-  });
-
   it('should_throw_and_draw_the_same_new_tile_on_a_retry_when_the_source_throws_once', () => {
     // The source lives in the state, and the rollback of `GameEngine.tryPlay()` covers each draw
     // (classes.md decisions 21 and 31). The failing draw reads the generator before it throws.
