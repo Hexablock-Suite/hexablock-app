@@ -17,11 +17,14 @@ import { PlaceStack } from '../../src/domain/variants/hexa-sort/place-stack';
 import { TraySlot } from '../../src/domain/variants/hexa-sort/tray-slot';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
+import { flushPromises } from '../support/adapters/levels-api-double';
 import { MemoryGameRepository, valueOf } from '../support/application/game-use-cases';
 import { RecordingLogger } from '../support/application/recording-logger';
 import { SecretStoreDouble } from '../support/doubles/secret-store-double';
 import { ManualClock } from '../support/engine/manual-clock';
 import { square, squareTopology } from '../support/engine/square-topology';
+import { rootWithLevels } from '../support/infrastructure/root-with-levels';
+import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { SessionMother } from '../support/mothers/session-mother';
 import { countMoveEventOver } from '../support/testing-api/wiring/achievement-wiring';
 import { applyMoveOver } from '../support/testing-api/wiring/play-wiring';
@@ -38,8 +41,8 @@ import {
 
 // Issue #364 (part 4 of #277): the four achievements of the move events. Games play through
 // `ApplyMove` and a `GameEventBus` with `AchievementCounterListener`, which saves the counters over
-// the store through `CountMoveEvent` (#557). The failed-save case plays through the composition
-// root's public game use cases and observes its logger and store.
+// the store through `CountMoveEvent` (#557). The failed-save cases play through the composition
+// root's public game use cases.
 
 // A local store that refuses every write, as a full disk does.
 class RefusingStore extends InMemoryKeyValueStore {
@@ -48,24 +51,6 @@ class RefusingStore extends InMemoryKeyValueStore {
       return Promise.reject(new Error('The store refuses the write.'));
     }
     return super.set(key, value);
-  }
-}
-
-class AchievementFailureLogger extends RecordingLogger {
-  private resolveFailure!: () => void;
-  readonly failureLogged = new Promise<void>((resolve) => {
-    this.resolveFailure = resolve;
-  });
-
-  override log(entry: Parameters<RecordingLogger['log']>[0]): void {
-    super.log(entry);
-    if (
-      entry.useCase === 'CountMoveEvent' &&
-      entry.outcome === 'failure' &&
-      entry.error?.code === 'save-failed'
-    ) {
-      this.resolveFailure();
-    }
   }
 }
 
@@ -157,44 +142,40 @@ const oneSortGoal = () => ({
 });
 
 describe('CompositionRoot achievements of the move events', () => {
-  // Issue #557 (ACH-10): a Sort turn plays through `ApplyMove` and the bus. The store refuses the
-  // write of its goal; the move stays a success, and the root logs the failed counter save.
-  it('should_keep_the_move_successful_and_log_the_counter_save_failure_when_the_store_refuses_it', async () => {
-    const store = new RefusingStore();
-    const logger = new AchievementFailureLogger();
-    let failureSignalResolved = false;
-    void logger.failureLogged.then(() => {
-      failureSignalResolved = true;
+  // Issue #557 (ACH-10): a Sort turn clears a stack through the root, and the store refuses the
+  // write of its goal. The invented `sort-01` needs one cleared stack.
+  describe('a store that refuses the counters', () => {
+    // Plays the three placements that clear the stack, and gives the answer of the last one.
+    async function clearOneStack(logger: RecordingLogger) {
+      const root = await rootWithLevels([LevelFileMother.invented('sort-01')], {
+        logger,
+        store: new RefusingStore(),
+      });
+      const { startGame, applyMove } = root.gameUseCases(GameId.of('hexa-sort'));
+      valueOf(await startGame.execute({ levelId: LevelId.of('sort-01') }));
+      valueOf(await applyMove.execute({ move: PlaceStack.on(TraySlot.of(0), hex(0, 0)) }));
+      valueOf(await applyMove.execute({ move: PlaceStack.on(TraySlot.of(1), hex(1, 0)) }));
+      const last = await applyMove.execute({ move: PlaceStack.on(TraySlot.of(2), hex(0, 1)) });
+      await flushPromises();
+      return last;
+    }
+
+    it('should_keep_the_move_successful_when_the_store_refuses_the_counters', async () => {
+      const last = await clearOneStack(new RecordingLogger());
+
+      expect(valueOf(last).outcome).toEqual(Outcome.victory);
     });
-    logger.log({ useCase: 'LoadSettings', outcome: 'failure' });
-    await Promise.resolve();
-    expect(failureSignalResolved).toBe(false);
 
-    const root = new CompositionRoot({ clock: new ManualClock(), logger, store });
-    const games = root.gameUseCases(GameId.of('hexa-sort'));
-    valueOf(await games.startGame.execute({ levelId: LevelId.of('sort-01') }));
-    const first = valueOf(
-      await games.applyMove.execute({
-        move: PlaceStack.on(TraySlot.of(0), hex(0, 0)),
-      }),
-    );
-    const second = valueOf(
-      await games.applyMove.execute({
-        move: PlaceStack.on(TraySlot.of(1), hex(1, 0)),
-      }),
-    );
-    await logger.failureLogged;
+    it('should_log_the_failed_save_of_the_counters_when_the_store_refuses_them', async () => {
+      const logger = new RecordingLogger();
 
-    expect(first.outcome).toEqual(Outcome.playing);
-    expect(second.outcome).toEqual(Outcome.victory);
-    expect(
-      logger.entries.some(
-        ({ useCase, outcome, error }) =>
-          useCase === 'CountMoveEvent' && outcome === 'failure' && error?.code === 'save-failed',
-      ),
-    ).toBe(true);
-    await expect(store.get('achievement-counters:hexa-sort')).resolves.toBeUndefined();
-  }, 10_000);
+      await clearOneStack(logger);
+
+      expect(logger.entries.filter(({ useCase }) => useCase === 'CountMoveEvent')).toMatchObject([
+        { outcome: 'failure', error: { code: 'save-failed' } },
+      ]);
+    });
+  });
 
   // Issue #467 (ACH-11): the listener counts for the owner of the progress. The goal of a signed-in
   // player lands under the key of that player, and the key of the player with no account stays empty.
@@ -212,38 +193,41 @@ describe('CompositionRoot achievements of the move events', () => {
     await expect(store.get('achievement-counters:hexa-sort')).resolves.toBeUndefined();
   });
 
+  // Each read of the achievements builds a new root over the store, so it reads them after a restart.
+  it('should_keep_clear_3_lines_at_once_in_progress_when_a_placement_clears_2_lines', async () => {
+    const store = new InMemoryKeyValueStore();
+    const { engine, move } = twoLines();
+
+    await playThrough(store, engine, move);
+
+    expect(await completedOver(store)).toEqual([]);
+  });
+
   it('should_complete_clear_3_lines_at_once_and_keep_it_after_a_restart_when_a_placement_clears_3_lines', async () => {
     const store = new InMemoryKeyValueStore();
-    const fewer = twoLines();
-    await playThrough(store, fewer.engine, fewer.move);
-    const afterTwo = await completedOver(store);
+    const { engine, move } = threeLines();
 
-    const three = threeLines();
-    await playThrough(store, three.engine, three.move);
+    await playThrough(store, engine, move);
 
-    expect(afterTwo).toEqual([]);
-    expect(await completedOver(store)).toEqual(['lines-combo']);
     expect(await completedOver(store)).toEqual(['lines-combo']);
   });
 
-  it('should_complete_reach_256_and_then_reach_2048_and_keep_them_after_a_restart_when_merges_make_those_tiles', async () => {
-    const store = new InMemoryKeyValueStore();
-    const small = mergeOf(64);
-    await playThrough(store, small.engine, small.move);
-    const after128 = await completedOver(store);
+  // A merge of two tiles of 64 makes 128, of 128 makes 256, and of 1024 makes 2048.
+  it.each([
+    [64, []],
+    [128, ['merge-256']],
+    [1024, ['merge-256', 'merge-2048']],
+  ])(
+    'should_complete_each_tile_that_a_merge_reaches_and_keep_it_after_a_restart_when_two_equal_tiles_merge',
+    async (value, completed) => {
+      const store = new InMemoryKeyValueStore();
+      const { engine, move } = mergeOf(value);
 
-    const middle = mergeOf(128);
-    await playThrough(store, middle.engine, middle.move);
-    const after256 = await completedOver(store);
+      await playThrough(store, engine, move);
 
-    const large = mergeOf(1024);
-    await playThrough(store, large.engine, large.move);
-
-    expect(after128).toEqual([]);
-    expect(after256).toEqual(['merge-256']);
-    expect(await completedOver(store)).toEqual(['merge-256', 'merge-2048']);
-    expect(await completedOver(store)).toEqual(['merge-256', 'merge-2048']);
-  });
+      expect(await completedOver(store)).toEqual(completed);
+    },
+  );
 
   // One Sort goal is one cleared stack (#361). The total adds the goals of every Sort game.
   it('should_complete_10_sort_goals_and_keep_it_after_a_restart_when_ten_sort_turns_clear_a_stack', async () => {
@@ -258,7 +242,6 @@ describe('CompositionRoot achievements of the move events', () => {
     await playThrough(store, tenth.engine, tenth.move);
 
     expect(afterNine).toEqual([]);
-    expect(await completedOver(store)).toEqual(['sort-goals']);
     expect(await completedOver(store)).toEqual(['sort-goals']);
   });
 });

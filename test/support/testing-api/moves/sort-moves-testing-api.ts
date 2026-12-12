@@ -1,12 +1,12 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { Result } from '../../../../src/application/result';
-import type { Moves } from '../../../../src/domain/shared/moves';
-import type { ClearedStacks } from '../../../../src/domain/variants/hexa-sort/cleared-stacks';
+import { Moves } from '../../../../src/domain/shared/moves';
+import { ClearedStacks } from '../../../../src/domain/variants/hexa-sort/cleared-stacks';
 import type { ColorStack } from '../../../../src/domain/variants/hexa-sort/color-stack';
 import type { PlaceStack } from '../../../../src/domain/variants/hexa-sort/place-stack';
 import type { SortView } from '../../../../src/domain/variants/hexa-sort/sort-state';
 import { StackCleared } from '../../../../src/domain/variants/hexa-sort/stack-cleared';
-import type { TileCount } from '../../../../src/domain/variants/hexa-sort/tile-count';
+import { TileCount } from '../../../../src/domain/variants/hexa-sort/tile-count';
 import { errorOf, gameUseCases } from '../../application/game-use-cases';
 import { square, squareTopology, type SquareCoord } from '../../engine/square-topology';
 import { delivered } from '../../engine/value-receiver';
@@ -87,8 +87,10 @@ export class SortMovesTestingApi extends MovesTestingApi<
   }
 
   // The count of cleared stacks that the Sort view of the answer delivers.
-  thenTheClearedStacksAre(count: ClearedStacks): this {
-    expect(sortViewData(this.value().payload as SortView).goalsDone).toEqual(count);
+  thenTheClearedStacksAre(count: number): this {
+    expect(sortViewData(this.value().payload as SortView).goalsDone).toEqual(
+      ClearedStacks.of(count),
+    );
     return this;
   }
 
@@ -100,8 +102,8 @@ export class SortMovesTestingApi extends MovesTestingApi<
     return this;
   }
 
-  thenTheMoveCountIs(count: Moves): this {
-    expect(this.value().moves).toEqual(count);
+  thenTheMoveCountIs(count: number): this {
+    expect(this.value().moves).toEqual(Moves.of(count));
     return this;
   }
 
@@ -110,9 +112,9 @@ export class SortMovesTestingApi extends MovesTestingApi<
     return this;
   }
 
-  // The cell key and the height of each `StackCleared` event. The `StackPlaced` and
-  // `RunTransferred` events of the turns do not count here (#293).
-  thenTheClearedStackEventsAre(expected: { at: string; height: TileCount }[]): this {
+  // The cell key and the height of each `StackCleared` event. The height is a count of tiles.
+  // The `StackPlaced` and `RunTransferred` events of the turns do not count here (#293).
+  thenTheClearedStackEventsAre(expected: { at: string; height: number }[]): this {
     expect(
       this.events()
         .filter((event) => event instanceof StackCleared)
@@ -120,7 +122,7 @@ export class SortMovesTestingApi extends MovesTestingApi<
           const data = stackClearedDataOf<SquareCoord>(event);
           return { at: delivered(squareTopology.key(data.at)), height: data.height };
         }),
-    ).toEqual(expected);
+    ).toEqual(expected.map(({ at, height }) => ({ at, height: TileCount.of(height) })));
     return this;
   }
 

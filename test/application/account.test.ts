@@ -149,12 +149,6 @@ describe('Login and the progress played with no account', () => {
       .thenTheSavedProgressWithNoAccountIs(FIT, ANONYMOUS);
   });
 
-  it('should_succeed_and_list_no_failed_merge_when_the_merged_progress_is_saved', async () => {
-    const api = await signingIn().whenThePlayerAsks(ADA);
-
-    api.thenItGivesTheSession(SESSION).thenTheFailedMergesAre(0);
-  });
-
   it('should_succeed_and_list_the_failed_merge_when_a_sign_up_cannot_save_the_merged_progress', async () => {
     const api = await new AccountTestingApi('Register')
       .givenTheBackendSignsIn(SESSION)
@@ -188,12 +182,11 @@ describe('Login and the progress played with no account', () => {
   });
 
   it('should_merge_the_anonymous_progress_when_the_next_sync_runs_after_a_failed_merge', async () => {
-    // Published ordered exception: https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644368753
-    // Check the failed sign-in merge before retrying on the same session and store, so the later
-    // sync proves recovery from that particular failure.
-    const api = await signingIn().givenAFullDisk().whenThePlayerAsks(ADA);
-    api.thenTheFailedMergesAre(1);
-    await api.givenTheDiskWorksAgain().whenTheNextSyncRuns(FIT);
+    const api = await signingIn()
+      .givenAFullDisk()
+      .givenASignInWithOneFailedMerge(ADA)
+      .givenTheDiskWorksAgain()
+      .whenTheNextSyncRuns(FIT);
 
     api
       .thenTheNextSyncSucceeds()

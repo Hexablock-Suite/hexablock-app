@@ -1,3 +1,4 @@
+import type { CountMoveEventRequest } from '../../../src/application/achievements/count-move-event';
 import { AchievementCount } from '../../../src/domain/achievements/achievement-count';
 import { AchievementCounters } from '../../../src/domain/achievements/achievement-counters';
 import { GameProgress } from '../../../src/domain/progress/game-progress';
@@ -7,6 +8,10 @@ import { Stars } from '../../../src/domain/progress/stars';
 import type { GameId } from '../../../src/domain/shared/game-id';
 import { Moves } from '../../../src/domain/shared/moves';
 import { Score } from '../../../src/domain/shared/score';
+import { StackCleared } from '../../../src/domain/variants/hexa-sort/stack-cleared';
+import { TileCount } from '../../../src/domain/variants/hexa-sort/tile-count';
+import { MATCH_ID } from '../engine/match-id';
+import { GameIdMother } from './game-id-mother';
 
 // The data that the goals of the achievements read (issue #495).
 
@@ -35,4 +40,10 @@ function counters(gameId: GameId, best: number, total: number): AchievementCount
   return counted;
 }
 
-export const AchievementProgressMother = { wonInThreeMoves, counters };
+// The event of one cleared stack of 6 tiles, with the id of its game. It is one goal of Hexa Sort.
+function sortGoal(): CountMoveEventRequest {
+  const gameId = GameIdMother.sort();
+  return { gameId, event: new StackCleared(gameId, MATCH_ID, 'a cell', TileCount.of(6)) };
+}
+
+export const AchievementProgressMother = { wonInThreeMoves, counters, sortGoal };

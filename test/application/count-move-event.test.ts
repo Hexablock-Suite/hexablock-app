@@ -1,7 +1,5 @@
 /** @jest-environment node */
-import { StackCleared } from '../../src/domain/variants/hexa-sort/stack-cleared';
-import { TileCount } from '../../src/domain/variants/hexa-sort/tile-count';
-import { MATCH_ID } from '../support/engine/match-id';
+import { AchievementProgressMother } from '../support/mothers/achievement-progress-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { CountMoveEventTestingApi } from '../support/testing-api/achievements/count-move-event-testing-api';
 
@@ -11,8 +9,7 @@ import { CountMoveEventTestingApi } from '../support/testing-api/achievements/co
 // in memory. One `StackCleared` is one goal of Hexa Sort: it adds one to the total.
 
 const SORT = GameIdMother.sort();
-const SORT_GOAL = new StackCleared(SORT, MATCH_ID, 'a cell', TileCount.of(6));
-const countingASortGoal = { gameId: SORT, event: SORT_GOAL };
+const countingASortGoal = AchievementProgressMother.sortGoal();
 
 describe('CountMoveEvent', () => {
   it('should_start_the_counters_and_save_them_when_the_game_has_none', async () => {

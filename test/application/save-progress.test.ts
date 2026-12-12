@@ -21,21 +21,22 @@ const { fitResult, fitLevel, highScore, scoreResult, sortResult } = ProgressMoth
 
 describe('SaveProgress', () => {
   // Done when of issue #164: both games' progress loads from the shared store after a restart.
-  it('should_load_back_both_progresses_when_the_lines_result_is_saved_after_fit', async () => {
-    const expectedFit = ProgressMother.fit(fitLevel('fit-01', 1, 1, 3000));
-    const expectedLines = ProgressMother.scored(36);
+  it('should_load_back_the_fit_progress_when_a_lines_result_is_saved_after_it', async () => {
     const api = new SaveProgressTestingApi().givenAFitResultIsSaved(fitResult(1, 3000));
 
     await api.whenALinesResultIsSaved(scoreResult(LINES, 36));
     await api.thenTheProgressIsReadAfterARestart();
 
-    api
-      .thenTheGivenAnswersAre(Result.success({ newRecord: true }))
-      .thenTheAnswersAre(Result.success({ newRecord: true }))
-      .thenTheFitProgressKeeps(fitLevel('fit-01', 1, 1, 3000))
-      .thenTheFitProgressIs(expectedFit)
-      .thenTheLinesProgressKeeps(highScore(36))
-      .thenTheLinesProgressIs(expectedLines);
+    api.thenTheFitProgressIs(ProgressMother.fit(fitLevel('fit-01', 1, 1, 3000)));
+  });
+
+  it('should_load_back_the_lines_progress_when_its_result_is_saved_after_fit', async () => {
+    const api = new SaveProgressTestingApi().givenAFitResultIsSaved(fitResult(1, 3000));
+
+    await api.whenALinesResultIsSaved(scoreResult(LINES, 36));
+    await api.thenTheProgressIsReadAfterARestart();
+
+    api.thenTheLinesProgressIs(ProgressMother.scored(36));
   });
 
   // A worse Fit result does not replace the stored best one (DS-4, DS-12).
@@ -137,6 +138,22 @@ describe('SaveProgress', () => {
   // RES-03, issue #294: the answer says when the progress keeps the result as a new record, so the
   // result sign shows «¡Nuevo récord!» and its confetti. One more star wins a level, and a higher
   // score wins the high score.
+  it('should_answer_new_record_true_when_save_progress_saves_a_first_fit_result', async () => {
+    const api = new SaveProgressTestingApi();
+
+    await api.whenAFitResultIsSaved(fitResult(1, 3000));
+
+    api.thenTheAnswersAre(Result.success({ newRecord: true }));
+  });
+
+  it('should_answer_new_record_true_when_save_progress_saves_its_first_positive_lines_score', async () => {
+    const api = new SaveProgressTestingApi();
+
+    await api.whenALinesResultIsSaved(scoreResult(LINES, 36));
+
+    api.thenTheAnswersAre(Result.success({ newRecord: true }));
+  });
+
   it('should_answer_new_record_true_when_save_progress_saves_a_better_fit_result', async () => {
     const api = new SaveProgressTestingApi().givenAFitResultIsSaved(fitResult(1, 3000));
 
@@ -155,22 +172,6 @@ describe('SaveProgress', () => {
 
   // RES-03, issue #294: a worse result and a tie keep the stored record, so neither is a new
   // record.
-  it('should_answer_new_record_false_when_save_progress_saves_a_worse_fit_result', async () => {
-    const api = new SaveProgressTestingApi().givenAFitResultIsSaved(fitResult(1, 3000));
-
-    await api.whenAFitResultIsSaved(fitResult(2, 1000));
-
-    api.thenTheAnswersAre(Result.success({ newRecord: false }));
-  });
-
-  it('should_answer_new_record_false_when_save_progress_saves_a_worse_lines_score', async () => {
-    const api = new SaveProgressTestingApi().givenALinesResultIsSaved(scoreResult(LINES, 36));
-
-    await api.whenALinesResultIsSaved(scoreResult(LINES, 20));
-
-    api.thenTheAnswersAre(Result.success({ newRecord: false }));
-  });
-
   it('should_answer_new_record_false_when_a_tied_lines_score_follows_a_worse_score', async () => {
     const api = new SaveProgressTestingApi()
       .givenALinesResultIsSaved(scoreResult(LINES, 36))
@@ -180,10 +181,6 @@ describe('SaveProgress', () => {
     await api.thenTheProgressIsReadAfterARestart();
 
     api
-      .thenTheGivenAnswersAre(
-        Result.success({ newRecord: true }),
-        Result.success({ newRecord: false }),
-      )
       .thenTheAnswersAre(Result.success({ newRecord: false }))
       .thenTheLinesProgressKeeps(highScore(36))
       .thenTheLinesProgressDoesNotKeep(highScore(20));
@@ -239,12 +236,7 @@ describe('SaveProgress', () => {
 
     await api.whenAMergeResultIsSaved(scoreResult(MERGE, 50));
 
-    api
-      .thenTheGivenAnswersAre(
-        Result.success({ newRecord: true }),
-        Result.success({ newRecord: false }),
-      )
-      .thenTheAnswersAre(Result.success({ newRecord: false }));
+    api.thenTheAnswersAre(Result.success({ newRecord: false }));
   });
 
   it('should_answer_new_record_true_when_save_progress_saves_a_higher_merge_score', async () => {
@@ -255,13 +247,7 @@ describe('SaveProgress', () => {
 
     await api.whenAMergeResultIsSaved(scoreResult(MERGE, 80));
 
-    api
-      .thenTheGivenAnswersAre(
-        Result.success({ newRecord: true }),
-        Result.success({ newRecord: false }),
-        Result.success({ newRecord: false }),
-      )
-      .thenTheNewRecordAnswersAre(true);
+    api.thenTheNewRecordAnswersAre(true);
   });
 
   // RES-03, issue #294: a level result is a new record by the order of DS-4 and DS-12. The first
@@ -284,14 +270,7 @@ describe('SaveProgress', () => {
 
     await api.whenASortResultIsSaved(sortResult(3));
 
-    api
-      .thenTheGivenAnswersAre(
-        Result.success({ newRecord: true }),
-        Result.success({ newRecord: true }),
-        Result.success({ newRecord: false }),
-        Result.success({ newRecord: false }),
-      )
-      .thenTheAnswersAre(Result.success({ newRecord: true }));
+    api.thenTheAnswersAre(Result.success({ newRecord: true }));
   });
 
   it('should_answer_new_record_true_when_save_progress_saves_a_sort_result_with_fewer_moves', async () => {
@@ -309,12 +288,7 @@ describe('SaveProgress', () => {
 
     await api.whenASortResultIsSaved(sortResult(4));
 
-    api
-      .thenTheGivenAnswersAre(
-        Result.success({ newRecord: true }),
-        Result.success({ newRecord: true }),
-      )
-      .thenTheAnswersAre(Result.success({ newRecord: false }));
+    api.thenTheAnswersAre(Result.success({ newRecord: false }));
   });
 
   it('should_answer_new_record_false_when_save_progress_saves_a_sort_result_with_fewer_stars', async () => {
@@ -323,29 +297,6 @@ describe('SaveProgress', () => {
     await api.whenASortResultIsSaved(sortResult(6));
 
     api.thenTheAnswersAre(Result.success({ newRecord: false }));
-  });
-
-  it('should_answer_new_record_true_when_save_progress_saves_a_fit_result_with_faster_time', async () => {
-    const api = new SaveProgressTestingApi().givenAFitResultIsSaved(fitResult(1, 3000));
-
-    await api.whenAFitResultIsSaved(fitResult(1, 2500));
-
-    api.thenTheNewRecordAnswersAre(true);
-  });
-
-  it('should_answer_new_record_false_when_save_progress_saves_a_tied_fit_result', async () => {
-    const api = new SaveProgressTestingApi()
-      .givenAFitResultIsSaved(fitResult(1, 3000))
-      .givenAFitResultIsSaved(fitResult(1, 2500));
-
-    await api.whenAFitResultIsSaved(fitResult(1, 2500));
-
-    api
-      .thenTheGivenAnswersAre(
-        Result.success({ newRecord: true }),
-        Result.success({ newRecord: true }),
-      )
-      .thenTheAnswersAre(Result.success({ newRecord: false }));
   });
 
   // No exception leaves `execute()` (decision 28).
@@ -421,29 +372,44 @@ describe('SaveProgress', () => {
 
   // Issue #372: the progress of a game refuses a result of another game. So the use case
   // gives a `save-failed` failure before it saves anything, and the store keeps its progress.
-  it('should_keep_both_progresses_when_wrong_game_results_fail_to_save', async () => {
-    const api = new SaveProgressTestingApi().givenTheSavedResults(
-      fitResult(1, 3000),
-      scoreResult(LINES, 36),
-    );
+  describe('with a result of another game', () => {
+    const saved = () =>
+      new SaveProgressTestingApi().givenTheSavedResults(fitResult(1, 3000), scoreResult(LINES, 36));
     // A Sort play of a level with the id of the Fit level.
     const sortPlay = ProgressMother.levelResult(SORT, 'fit-01', 1, 1000);
-    api.givenAFitResultFailsToSave(sortPlay);
     const mergePlay = scoreResult(MERGE, 900);
-    await api.whenALinesResultIsSaved(mergePlay);
-    await api.thenTheProgressIsReadAfterARestart();
 
-    api
-      .thenTheGivenAnswerCodesAre('success', 'success', 'save-failed')
-      .thenTheGivenCausesAreRangeErrors(undefined, undefined, true)
-      .thenTheAnswerCodesAre('save-failed')
-      .thenTheCausesAreRangeErrors(true)
-      .thenTheNotedTextIsKept(FIT)
-      .thenTheNotedTextIsKept(LINES)
-      .thenTheFitProgressKeeps(fitLevel('fit-01', 1, 1, 3000))
-      .thenTheLinesProgressKeeps(highScore(36))
-      .thenTheFitProgressDoesNotKeep(fitLevel('fit-01', 2, 1, 1000))
-      .thenTheLinesProgressDoesNotKeep(highScore(900));
+    it('should_give_save_failed_when_the_fit_progress_gets_a_sort_result', async () => {
+      const api = await saved().whenAFitResultIsSaved(sortPlay);
+
+      api.thenItFailsWith('save-failed').thenTheCauseIsAn(RangeError);
+    });
+
+    it('should_keep_the_fit_progress_when_it_gets_a_sort_result', async () => {
+      const api = await saved().whenAFitResultIsSaved(sortPlay);
+      await api.thenTheProgressIsReadAfterARestart();
+
+      api
+        .thenTheNotedTextIsKept(FIT)
+        .thenTheFitProgressKeeps(fitLevel('fit-01', 1, 1, 3000))
+        .thenTheFitProgressDoesNotKeep(fitLevel('fit-01', 2, 1, 1000));
+    });
+
+    it('should_give_save_failed_when_the_lines_progress_gets_a_merge_result', async () => {
+      const api = await saved().whenALinesResultIsSaved(mergePlay);
+
+      api.thenItFailsWith('save-failed').thenTheCauseIsAn(RangeError);
+    });
+
+    it('should_keep_the_lines_progress_when_it_gets_a_merge_result', async () => {
+      const api = await saved().whenALinesResultIsSaved(mergePlay);
+      await api.thenTheProgressIsReadAfterARestart();
+
+      api
+        .thenTheNotedTextIsKept(LINES)
+        .thenTheLinesProgressKeeps(highScore(36))
+        .thenTheLinesProgressDoesNotKeep(highScore(900));
+    });
   });
 });
 

@@ -2,7 +2,7 @@ import { Piece } from '../../../src/domain/engine/board/piece';
 import { GameEnded } from '../../../src/domain/engine/events/game-events';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
 import { hex } from '../../../src/domain/engine/geometry/hex-topology';
-import { CellNode } from '../../../src/domain/engine/geometry/shape-node';
+import { CellNode, ShapeGroup } from '../../../src/domain/engine/geometry/shape-node';
 import { MatchId } from '../../../src/domain/engine/match-id';
 import { ElapsedTime } from '../../../src/domain/shared/elapsed-time';
 import { GameId } from '../../../src/domain/shared/game-id';
@@ -21,13 +21,39 @@ import { A } from '../variants/hexa-fit/fit-game';
 import { red } from '../variants/hexa-lines/lines-game';
 import { stack } from '../variants/hexa-sort/sort-game';
 
-// The answers of `ApplyMove` to the first move of each variant that `VariantRunsTestingApi`
+// The answers of `ApplyMove` to the first move of each variant that `GameSessionTestingApi`
 // plays (issue #811). They are the answers of the code before #245, written out as values.
 // `freeSpaces` joins them since #170: the free spaces of the board, in the order of its shape.
 // A view keeps its fields private, so `payload` holds the data that the view delivers.
 
 // The id of the first match that the id generator of the variant runs gives.
 const FIRST_MATCH = MatchId.of('match-1');
+
+// The data of the view of each variant after its start (#862).
+// Lines fills its tray with three single cells.
+function linesStartPayload(): object {
+  const single = new Piece(new CellNode(square(0, 0)), red);
+  return { tray: [single, single, single] };
+}
+
+// Fit offers its one domino.
+function fitStartPayload(): object {
+  const cells = new ShapeGroup([new CellNode(square(0, 0)), new CellNode(square(1, 0))]);
+  return { remaining: [new Piece(cells, A)], placed: [], moves: Moves.of(0) };
+}
+
+// Sort offers its two stacks and leaves the third slot empty.
+function sortStartPayload(): object {
+  return {
+    tray: [stack('red'), stack('blue'), undefined],
+    goalsDone: ClearedStacks.of(0),
+    goalsNeeded: GoalCount.of(5),
+  };
+}
+
+function mergeStartPayload(): object {
+  return { targetReached: false };
+}
 
 // The Lines move places one cell on the corner of the square board.
 function firstLinesMove(): object {
@@ -128,4 +154,13 @@ function firstMergeMove(): object {
   };
 }
 
-export const MoveAnswerMother = { firstLinesMove, firstFitMove, firstSortMove, firstMergeMove };
+export const MoveAnswerMother = {
+  linesStartPayload,
+  fitStartPayload,
+  sortStartPayload,
+  mergeStartPayload,
+  firstLinesMove,
+  firstFitMove,
+  firstSortMove,
+  firstMergeMove,
+};

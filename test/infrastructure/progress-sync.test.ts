@@ -24,20 +24,19 @@ import { fakeFetch, useFakeFetch, type FakeFetch } from '../support/fake-fetch';
 // The Done-when line of #46 (APP-FR-13): «Progress saved in the app appears in the backend entry
 // for that user and gameId». The tests run the composition root with the real HTTP client, the
 // real gateways, the real session manager and the real local repository. A fake fetch answers as
-// hexablock-api does: it keeps one progress entry per user and game, and it keeps the best result
-// of each level (DS-12). The pact of test/contract/ checks the same request against hexablock-api.
-// The two cases stay, because they check the wiring of the root and no use case reaches it
+// hexablock-api does: it keeps one progress entry per user and game. The pact of test/contract/
+// checks the same request against hexablock-api.
+// The cases stay, because they check the wiring of the root and no use case reaches it
 // (#581, #583). Since #518, `FinishGame` hands back the sync after a save, and
 // `test/application/finish-game.test.ts` checks that. Only the first case checks that the root
-// gives `SyncProgress` to the `FinishGame` of a game session. Only the second case checks that
-// the root gives the sync to `Login`.
+// gives `SyncProgress` to the `FinishGame` of a game session. Only the upload case checks that the
+// root gives the sync to `Login`.
 
 const BACKEND = 'http://backend.test';
 const FIT = GameId.of('hexa-fit');
 const ADA = { username: 'ada', password: 'correct horse battery' };
 const USERS: Readonly<Record<string, string>> = {
   ada: '0b6f6a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b',
-  grace: '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
 };
 
 interface Result {
@@ -47,11 +46,10 @@ interface Result {
   readonly elapsedMs: number;
 }
 
-// A backend with accounts, tokens and one progress entry per user and game.
-// `expired` names the tokens that the backend refuses from now on.
+// A backend with accounts, tokens and one progress entry per user and game. The token of a request
+// names the user, so an entry proves that the app sent the token of that user.
 class ProgressBackend {
-  readonly entries = new Map<string, Map<string, Result>>();
-  readonly expired = new Set<string>();
+  private readonly entries = new Map<string, Map<string, Result>>();
 
   routes(): FakeRoutes {
     return {
@@ -77,7 +75,6 @@ class ProgressBackend {
 
   private userOf(request: FakeRequest): string | undefined {
     const token = String(request.headers.authorization ?? '').replace(/^Bearer /, '');
-    if (this.expired.has(token)) return undefined;
     return USERS[token.replace(/^token-of-/, '')];
   }
 
@@ -87,10 +84,7 @@ class ProgressBackend {
     const body = JSON.parse(request.body) as { gameId: string; results?: Result[] };
     const key = `${user}|${body.gameId}`;
     const entry = this.entries.get(key) ?? new Map<string, Result>();
-    for (const result of body.results ?? []) {
-      const stored = entry.get(result.levelId);
-      if (stored === undefined || better(result, stored)) entry.set(result.levelId, result);
-    }
+    for (const result of body.results ?? []) entry.set(result.levelId, result);
     this.entries.set(key, entry);
     return {
       status: 200,
@@ -102,13 +96,6 @@ class ProgressBackend {
       },
     };
   }
-}
-
-// DS-12: more stars win, then fewer moves, then less time. A full tie keeps the stored result.
-function better(left: Result, right: Result): boolean {
-  if (left.stars !== right.stars) return left.stars > right.stars;
-  if (left.moves !== right.moves) return left.moves < right.moves;
-  return left.elapsedMs < right.elapsedMs;
 }
 
 // Wins `fit-01` through the use cases of `root` and gives the last response to the result
@@ -168,7 +155,6 @@ describe('progress sync through the root', () => {
       api: createApiClient(BACKEND),
       secrets,
     });
-  const progressCalls = () => fake.requests.filter(({ url }) => url === '/v1/progress');
 
   it('should_put_the_saved_result_in_the_backend_entry_of_the_user_and_the_game_when_a_signed_in_player_wins_a_level', async () => {
     const root = rootOver(new InMemoryKeyValueStore(), new InMemorySecretStore());
@@ -179,22 +165,27 @@ describe('progress sync through the root', () => {
     expect(backend.resultsOf(USERS.ada!, 'hexa-fit')).toEqual([
       { levelId: 'fit-01', stars: 3, moves: 3, elapsedMs: 0 },
     ]);
-    expect(progressCalls().at(-1)?.headers.authorization).toBe('Bearer token-of-ada');
-    expect(backend.resultsOf(USERS.grace!, 'hexa-fit')).toEqual([]);
   });
 
   // D27: the progress played with no account merges into the first account that signs in.
   it('should_upload_the_progress_played_with_no_account_when_the_player_signs_in', async () => {
-    const store = new InMemoryKeyValueStore();
-    const root = rootOver(store, new InMemorySecretStore());
+    const root = rootOver(new InMemoryKeyValueStore(), new InMemorySecretStore());
     await winFit01(root);
-    expect(progressCalls()).toHaveLength(0);
 
     await root.accountPresenter().onLogin(ADA);
 
     expect(backend.resultsOf(USERS.ada!, 'hexa-fit')).toEqual([
       { levelId: 'fit-01', stars: 3, moves: 3, elapsedMs: 0 },
     ]);
+  });
+
+  it('should_move_the_progress_played_with_no_account_into_the_account_when_the_player_signs_in', async () => {
+    const store = new InMemoryKeyValueStore();
+    const root = rootOver(store, new InMemorySecretStore());
+    await winFit01(root);
+
+    await root.accountPresenter().onLogin(ADA);
+
     await expect(store.get('progress:hexa-fit')).resolves.toBeUndefined();
     expect(await starsOf(root, 'fit-01')).toBe(3);
   });

@@ -837,7 +837,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `decorate()` takes the inner aspects of each use case, so a later aspect enters a chain in one place.
     Decision 69 lists the chain of each use case (#344).
     `test/infrastructure/composition-root-decorate.test.ts` checks through the root that each use case of decision 69 leaves its own log entry.
-    It also checks that `LoggingAspect` sees a call of a leaderboard before `SessionAspect` and sees its result after it.
+    `test/infrastructure/composition-root-session.test.ts` checks that the log keeps a call of a leaderboard that `SessionAspect` rejects, so `LoggingAspect` is the outer aspect.
     `StartGame` takes one `LevelGameFactories` and the one `LevelRepository` of the root, so it starts every level of its game (decision 59).
     With a local store, the root also builds one `SaveProgress` per game and figure through `decorate()`, over the progress repository and that `InMemoryGameRepository`, and `GameUseCases.saveProgress()` gives it (decision 61, #523).
     **The board figure (#171, APP-FR-16).**
@@ -1200,7 +1200,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `BoardShape.first()` and `Chance.isAbove()` had no caller in `src/` either.
     They are gone with their test cases: `BoardShape.coordinates()` gives the first coordinate too, and `Chance.hits()` makes the one comparison that the game needs.
     Three more members with no production caller stay, with their reasons (#628).
-    `IRandomSeeded.isSeededWith(seed)` has one caller, `merge-new-tiles.test.ts`: the seed of a source stays private (decision 48), so a test asks the source whether it draws from a seed.
+    `IRandomSeeded.isSeededWith(seed)` has no caller since #863 removed the test that asked it: the seed of a source stays private (decision 48), so this query is the one way to ask a source whether it draws from a seed.
     `HealthApi.getHealth()` has one caller, `test/contract/health-contract.test.ts`: the pact of the health route of the backend runs through it, and `ApiClient` implements the interface, so `pnpm arch` finds no orphan.
     `Board.ring()` and the `ring()` of the three topologies stay for the Iterator pattern: decision 33 gives the reason.
     `GameEnded` is no member of this list: `AudioManager` reads it, and `GameEngine.pause()` and `resume()` have their callers in `PauseGame` and `ResumeGame` (#295).
@@ -1602,7 +1602,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     **The generator guarantees uniqueness** (decision of 2026-11-10 on #212): each `next()` of `MatchIdGenerator` gives an id that the generator did not give before.
     `GameFactory` does not check it and keeps no list of the ids that it gave: such a list would live only as long as one `GameFactory`, and no code compares two games of different matches.
     Each internal id keeps the `MatchId` of its match, so the states, the boards and the timers of two matches are different.
-    A generator that repeats an id gives two equal engines, and their states, boards and timers are equal too; the test `should_hold_equal_games_states_boards_and_timers_when_the_match_id_generator_repeats_an_id` in `test/domain/engine/entity-ids-regression.test.ts` pins that behaviour.
+    A generator that repeats an id gives two equal engines, and their states, boards and timers are equal too; the test `should_give_equal_games_states_and_boards_when_the_match_id_generator_repeats_an_id` in `test/domain/engine/entity-ids-regression.test.ts` pins that behaviour for the engines, the states and the boards.
     `SequentialMatchIds` in `src/infrastructure/sequential-match-ids.ts` is the generator of layer 4 (#162), and it must keep this contract.
     It joins the clock reading of its creation to a counter.
     `createGame(draw: RandomDraw): GameEngine<TCell, TCoord, TMove, TState>` asks the generator for one new `MatchId`, asks the variant factory for the timer with that `MatchId`, the rules, the scoring, the history and the first state with its three ids and the draw, wraps the rules of a timed game in `TimedRulesDecorator` with the timer, gives the same timer to the root (decision 19), and returns the started `GameEngine`.

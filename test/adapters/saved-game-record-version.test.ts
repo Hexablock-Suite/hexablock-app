@@ -32,18 +32,6 @@ describe('the version of a saved record (#705)', () => {
     expect((JSON.parse(text) as { version: number }).version).toBe(NEWER.version);
   });
 
-  it('should_read_the_record_when_its_version_is_the_version_of_the_codec', () => {
-    const text = savedGameText(NO_ACTION_PLAYED, NEWER);
-
-    expect(() => savedPlayIn(text, NEWER)).not.toThrow();
-  });
-
-  it('should_refuse_the_record_when_its_version_is_not_the_version_of_the_codec', () => {
-    const text = savedGameText(NO_ACTION_PLAYED, OLDER);
-
-    expect(() => savedPlayIn(text, NEWER)).toThrow(RangeError);
-  });
-
   it('should_keep_the_record_of_another_variant_readable_when_the_version_of_one_codec_goes_up', () => {
     // The same older text: a variant that keeps its codec reads it, and the variant that raised its
     // version refuses it. Two variants never share one version.

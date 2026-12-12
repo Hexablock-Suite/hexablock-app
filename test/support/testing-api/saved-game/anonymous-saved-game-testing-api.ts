@@ -1,5 +1,5 @@
 import { SessionManager } from '../../../../src/adapters/session-manager';
-import { Session } from '../../../../src/application/ports/session';
+import type { Session } from '../../../../src/application/ports/session';
 import { FailureCode } from '../../../../src/application/result';
 import type { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { SessionMother } from '../../mothers/session-mother';
@@ -36,14 +36,6 @@ export class AnonymousSavedGameTestingApi extends ContinueSavedGameTestingApi {
   thenTheSavedGameTextOfGraceIs(text: string | undefined): this {
     const key = savedGameKeyOf(this.gameId, this.figure, SessionMother.graceId());
     expect(this.store.saved(key)).toBe(text);
-    return this;
-  }
-
-  async thenTheKeptSessionIsOfAda(): Promise<this> {
-    const typed = SessionMother.credentials().username;
-    expect(await new SessionManager(this.secrets).read()).toEqual(
-      new Session('token-of-ada', SessionMother.adaId(), typed),
-    );
     return this;
   }
 

@@ -59,23 +59,20 @@ describe('SignOut', () => {
     const api = await new SignOutTestingApi()
       .givenAKeptSession(ADA)
       .givenASavedScore(100)
-      .whenThePlayerSignsOut();
+      .givenThePlayerSignedOut()
+      .whenAResultIsSaved(900);
 
-    await api.whenAResultIsSaved(900);
-
-    await api.thenTheStoredHighScoresAre(ADA_ID, { account: 100, anonymous: 900 });
+    await api.thenItSucceeds().thenTheStoredHighScoresAre(ADA_ID, { account: 100, anonymous: 900 });
   });
 
   it('should_show_the_account_progress_again_when_the_account_signs_in_after_a_sign_out', async () => {
     const api = await new SignOutTestingApi()
       .givenAKeptSession(ADA)
       .givenASavedScore(100)
-      .whenThePlayerSignsOut();
+      .givenThePlayerSignedOut()
+      .whenThePlayerLogsIn();
 
-    await api.whenThePlayerLogsIn();
-    await api.whenTheHighScoreIsLoaded();
-
-    api.thenTheOwnerIs(ADA_ID).thenTheShownHighScoreIs(100);
+    await api.thenItSucceeds().thenTheOwnerIs(ADA_ID).thenTheShownHighScoreIs(100);
   });
 
   it('should_give_sign_out_failed_and_keep_the_session_when_the_store_refuses_the_removal', async () => {

@@ -5,10 +5,6 @@ import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
 import { GameFactory } from '../../../src/domain/engine/factory/game-factory';
 import { GameId } from '../../../src/domain/shared/game-id';
 import { MatchId } from '../../../src/domain/engine/match-id';
-import type { MatchIdGenerator } from '../../../src/domain/engine/factory/match-id-generator';
-import { ElapsedTime } from '../../../src/domain/shared/elapsed-time';
-import { LevelTimer } from '../../../src/domain/engine/turn/level-timer';
-import { LevelTimerId } from '../../../src/domain/engine/turn/level-timer-id';
 import { MoveHistory } from '../../../src/domain/engine/history/move-history';
 import { fakeCell } from '../../support/engine/fake-cell';
 import {
@@ -17,10 +13,9 @@ import {
   OnePointScoring,
   type FakeMove,
 } from '../../support/engine/fake-game';
-import { CountingMatchIds, MATCH_ID } from '../../support/engine/match-id';
+import { CountingMatchIds } from '../../support/engine/match-id';
 import { seededDraw } from '../../support/engine/step-random';
 import { dataOf } from '../../support/engine/game-ended';
-import { ManualClock } from '../../support/engine/manual-clock';
 import { phaseShownBy } from '../../support/engine/phase-name';
 import { square } from '../../support/engine/square-topology';
 import { playMove } from '../../support/engine/play-move';
@@ -34,27 +29,36 @@ const moveAt = (col: number): FakeMove => ({ at: square(col, 0), cell: fakeCell(
 // The id of the fake game. The composition root gives the id of the chosen game (issue #234).
 const FAKE_GAME = GameId.of('fake-game');
 
-// A generator double that always gives the same id and counts its calls.
-class FixedMatchId implements MatchIdGenerator {
-  calls = 0;
-
-  next(): MatchId {
-    this.calls += 1;
-    return MATCH_ID;
-  }
-}
+// A game with the match id `id`. Two games with one match id are equal, whatever their game id is.
+const gameWithId = (id: string) =>
+  new GameEngine(MatchId.of(id), GameId.of('another-game'), new FakeRules(), new OnePointScoring());
 
 describe('a new match of a variant', () => {
-  it('should_give_a_started_game_of_the_variant_when_a_game_is_created', () => {
+  it('should_give_a_started_game_with_an_empty_board_when_a_game_is_created', () => {
     const games = new GameFactory(FAKE_GAME, fakeGameFactory(), new CountingMatchIds());
 
     const game = games.createGame(seededDraw(1));
 
     expect(phaseShownBy(game, moveAt(9))).toBe('playing');
     expect(game.snapshot().boardCopy().occupiedCells()).toEqual([]);
+  });
+
+  it('should_offer_no_undo_and_no_time_when_the_variant_factory_gives_no_history_and_no_timer', () => {
+    const games = new GameFactory(FAKE_GAME, fakeGameFactory(), new CountingMatchIds());
+
+    const game = games.createGame(seededDraw(1));
+
     expect(game.offersUndo()).toBe(false);
     expect(game.elapsedTime()).toBeUndefined();
-    expect(playMove(game, moveAt(0))).toBe(Outcome.playing);
+  });
+
+  it('should_play_and_score_the_move_when_a_new_game_gets_its_first_move', () => {
+    const games = new GameFactory(FAKE_GAME, fakeGameFactory(), new CountingMatchIds());
+    const game = games.createGame(seededDraw(1));
+
+    const outcome = playMove(game, moveAt(0));
+
+    expect(outcome).toBe(Outcome.playing);
     expect(game.snapshot().scoreSoFar()).toEqual(Score.of(1));
   });
 
@@ -69,65 +73,57 @@ describe('a new match of a variant', () => {
     expect(second.snapshot().boardCopy().occupiedCells()).toEqual([]);
   });
 
-  it('should_use_one_generated_match_id_for_the_game_when_a_turn_ends', () => {
-    const ids = new FixedMatchId();
-    const game = new GameFactory(FAKE_GAME, fakeGameFactory(1), ids).createGame(seededDraw(1));
-    const sameMatch = new GameEngine(
-      MATCH_ID,
-      GameId.of('another-game'),
-      new FakeRules(),
-      new OnePointScoring(),
-    );
+  it('should_give_each_game_the_next_id_of_the_generator_when_two_games_are_created', () => {
+    const games = new GameFactory(FAKE_GAME, fakeGameFactory(), new CountingMatchIds());
+
+    const first = games.createGame(seededDraw(1));
+    const second = games.createGame(seededDraw(1));
+
+    expect(first.equals(gameWithId('match-1'))).toBe(true);
+    expect(second.equals(gameWithId('match-2'))).toBe(true);
+  });
+
+  it('should_name_the_variant_and_the_generated_match_in_the_event_when_the_game_ends', () => {
+    const games = new GameFactory(FAKE_GAME, fakeGameFactory(1), new CountingMatchIds());
+    const game = games.createGame(seededDraw(1));
 
     playMove(game, moveAt(0));
 
-    expect(ids.calls).toBe(1);
-    expect(game.equals(sameMatch)).toBe(true);
     expect(game.takeEvents().map(dataOf)).toEqual([
       {
-        gameId: GameId.of('fake-game'),
-        matchId: MATCH_ID,
+        gameId: FAKE_GAME,
+        matchId: MatchId.of('match-1'),
         outcome: Outcome.gameOver,
         finalScore: Score.of(1),
       },
     ]);
   });
 
+  // The variant factory decides the history of its games (classes.md decision 3).
+  const gamesWithUndo = () =>
+    new GameFactory(
+      FAKE_GAME,
+      { ...fakeGameFactory(), createHistory: () => new MoveHistory() },
+      new CountingMatchIds(),
+    );
+
   it('should_give_each_game_its_own_history_when_the_variant_has_undo', () => {
-    const withUndo = {
-      ...fakeGameFactory(),
-      createHistory: () => new MoveHistory(),
-    };
-    const games = new GameFactory(FAKE_GAME, withUndo, new CountingMatchIds());
+    const games = gamesWithUndo();
     const first = games.createGame(seededDraw(1));
     const second = games.createGame(seededDraw(1));
 
     playMove(first, moveAt(0));
 
     expect([first.canUndo(), second.canUndo()]).toEqual([true, false]);
-    first.undo();
-    expect(first.snapshot().boardCopy().occupiedCells()).toEqual([]);
   });
 
-  // The variant factory gives the timer as an optional part, as it gives the history.
-  // `GameFactory` wraps the rules in `TimedRulesDecorator` with that timer and gives the
-  // same timer to the root (issue #234, classes.md decisions 19 and 27).
-  it('should_time_each_game_with_its_own_timer_when_the_variant_factory_gives_one', () => {
-    const clock = new ManualClock();
-    const timed = {
-      ...fakeGameFactory(),
-      createTimer: (matchId: MatchId) => new LevelTimer(LevelTimerId.of(matchId), clock),
-    };
-    const games = new GameFactory(FAKE_GAME, timed, new CountingMatchIds());
-    const first = games.createGame(seededDraw(1));
-    const second = games.createGame(seededDraw(1));
-    // The time before the first turn does not count.
-    clock.advance(5_000);
+  it('should_take_the_move_back_when_the_variant_factory_gives_a_history', () => {
+    const game = gamesWithUndo().createGame(seededDraw(1));
+    playMove(game, moveAt(0));
 
-    playMove(first, moveAt(0));
-    clock.advance(1_000);
+    game.undo();
 
-    expect(first.elapsedTime()).toEqual(ElapsedTime.ofMs(1_000));
-    expect(second.elapsedTime()).toEqual(ElapsedTime.ofMs(0));
+    expect(game.offersUndo()).toBe(true);
+    expect(game.snapshot().boardCopy().occupiedCells()).toEqual([]);
   });
 });

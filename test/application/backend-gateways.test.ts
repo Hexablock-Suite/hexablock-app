@@ -29,51 +29,79 @@ const wonFit = () => ProgressMother.fit(ProgressMother.fitLevel('fit-01', 3, 4, 
 const KEPT_FIT = { highScore: undefined, levels: [['fit-01', 3]] as const };
 const signedIn = () => new SyncProgressBackendTestingApi().givenASignedInDevice(ADA);
 
+// A device with a score of Lines and a won level of Fit. The backend keeps the best of each device
+// (DS-12): a higher score of Lines and a Fit level that another device won.
+const device = () =>
+  signedIn()
+    .givenTheProgressOfTheAccount(ProgressMother.scored(36))
+    .givenTheProgressOfTheAccount(wonFit())
+    .givenTheBackendKeeps({
+      gameId: 'hexa-lines',
+      highScore: 50,
+      updatedAt: '2026-12-03T10:00:00.000Z',
+      results: [],
+    })
+    .givenTheBackendKeeps({
+      gameId: 'hexa-fit',
+      highScore: null,
+      updatedAt: '2026-12-03T10:00:00.000Z',
+      results: [{ levelId: 'fit-02', stars: 2, moves: 6, elapsedMs: 12000 }],
+    });
+
+// Each kept text that the session manager cannot read, with its cause.
+const UNREADABLE_SESSIONS: [string, string][] = [
+  ['a text that is not JSON', 'eyJSECRETtoken'],
+  ['another version', JSON.stringify({ version: 4, userId: 'ada', token: 'SECRETtoken' })],
+  ['no user id', JSON.stringify({ version: 2, token: 'SECRETtoken' })],
+  ['a blank user id', JSON.stringify({ version: 2, userId: ' ', token: 'SECRETtoken' })],
+  ['version 1 with no token', JSON.stringify({ version: 1, userId: 'ada' })],
+  ['a list', JSON.stringify([{ version: 2, userId: 'ada', token: 'SECRETtoken' }])],
+];
+
 describe('SyncProgress over ApiProgressGateway', () => {
-  // The backend keeps the best of each device (DS-12): its answer brings a higher score of Lines
-  // and a Fit level that another device won, and the local progress keeps both.
-  // Published ordered exception: https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644834022
-  // The second sync must not disturb the first game's progress on the same device.
-  it('should_send_the_token_and_the_progress_and_keep_the_answer_when_the_backend_syncs', async () => {
-    const api = await signedIn()
-      .givenTheProgressOfTheAccount(ProgressMother.scored(36))
-      .givenTheProgressOfTheAccount(wonFit())
-      .givenTheBackendKeeps({
-        gameId: 'hexa-lines',
-        highScore: 50,
-        updatedAt: '2026-12-03T10:00:00.000Z',
-        results: [],
-      })
-      .givenTheBackendKeeps({
+  it('should_send_the_token_and_the_high_score_when_a_game_with_no_levels_syncs', async () => {
+    const api = await device().whenTheProgressSyncs(LINES);
+
+    api.thenEverySyncSucceeds().thenTheBackendCallsAre({
+      token: 'token-of-ada',
+      body: { gameId: 'hexa-lines', score: 36 },
+    });
+  });
+
+  it('should_send_the_token_and_the_level_results_when_a_game_with_levels_syncs', async () => {
+    const api = await device().whenTheProgressSyncs(FIT);
+
+    api.thenEverySyncSucceeds().thenTheBackendCallsAre({
+      token: 'token-of-ada',
+      body: {
         gameId: 'hexa-fit',
-        highScore: null,
-        updatedAt: '2026-12-03T10:00:00.000Z',
-        results: [{ levelId: 'fit-02', stars: 2, moves: 6, elapsedMs: 12000 }],
-      })
-      .whenTheProgressSyncs(LINES);
+        results: [{ levelId: 'fit-01', stars: 3, moves: 4, elapsedMs: 9000 }],
+      },
+    });
+  });
 
-    await api.whenTheProgressSyncs(FIT);
+  it('should_keep_the_higher_score_when_the_backend_answers_one_of_another_device', async () => {
+    const api = await device().whenTheProgressSyncs(LINES);
 
-    api
-      .thenEverySyncSucceeds()
-      .thenTheBackendCallsAre(
-        { token: 'token-of-ada', body: { gameId: 'hexa-lines', score: 36 } },
-        {
-          token: 'token-of-ada',
-          body: {
-            gameId: 'hexa-fit',
-            results: [{ levelId: 'fit-01', stars: 3, moves: 4, elapsedMs: 9000 }],
-          },
-        },
-      )
-      .thenTheDeviceKeeps(LINES, { highScore: 50, levels: [] })
-      .thenTheDeviceKeeps(FIT, {
-        highScore: undefined,
-        levels: [
-          ['fit-01', 3],
-          ['fit-02', 2],
-        ],
-      });
+    api.thenTheDeviceKeeps(LINES, { highScore: 50, levels: [] });
+  });
+
+  it('should_keep_the_levels_of_both_when_the_backend_answers_a_level_of_another_device', async () => {
+    const api = await device().whenTheProgressSyncs(FIT);
+
+    api.thenTheDeviceKeeps(FIT, {
+      highScore: undefined,
+      levels: [
+        ['fit-01', 3],
+        ['fit-02', 2],
+      ],
+    });
+  });
+
+  it('should_keep_the_synced_progress_of_a_game_when_another_game_syncs', async () => {
+    const api = await device().givenTheProgressSynced(LINES).whenTheProgressSyncs(FIT);
+
+    api.thenTheDeviceKeeps(LINES, { highScore: 50, levels: [] });
   });
 
   // A device that signed in under #45 kept a session of version 1. Its token still signs the sync.
@@ -107,16 +135,7 @@ describe('SyncProgress over ApiProgressGateway', () => {
 
   // A kept session that the manager cannot read gives no session, so the sync sends nothing.
   // The device holds anonymous progress, so a sync that reads any session has progress to send.
-  // V8 quotes the start of a text that is not JSON in the message of its error, and so the token.
-  // The answer and its cause hold no part of the kept text, so the log of the use case never shows it.
-  it.each<[string, string]>([
-    ['a text that is not JSON', 'eyJSECRETtoken'],
-    ['another version', JSON.stringify({ version: 4, userId: 'ada', token: 'SECRETtoken' })],
-    ['no user id', JSON.stringify({ version: 2, token: 'SECRETtoken' })],
-    ['a blank user id', JSON.stringify({ version: 2, userId: ' ', token: 'SECRETtoken' })],
-    ['version 1 with no token', JSON.stringify({ version: 1, userId: 'ada' })],
-    ['a list', JSON.stringify([{ version: 2, userId: 'ada', token: 'SECRETtoken' }])],
-  ])(
+  it.each(UNREADABLE_SESSIONS)(
     'should_answer_sync_failed_and_send_nothing_when_the_kept_session_cannot_be_read',
     async (_case, kept) => {
       const api = await signedIn()
@@ -124,7 +143,21 @@ describe('SyncProgress over ApiProgressGateway', () => {
         .givenTheKeptSessionText(kept)
         .whenTheProgressSyncs(FIT);
 
-      api.thenNothingIsSent().thenItFailsWith('sync-failed').thenTheFailureShowsNoPartOf('SECRET');
+      api.thenNothingIsSent().thenItFailsWith('sync-failed');
+    },
+  );
+
+  // V8 quotes the start of a text that is not JSON in the message of its error, and so the token.
+  // The answer and its cause hold no part of the kept text, so the log of the use case never shows it.
+  it.each(UNREADABLE_SESSIONS)(
+    'should_show_no_part_of_the_token_when_the_kept_session_cannot_be_read',
+    async (_case, kept) => {
+      const api = await signedIn()
+        .givenAProgressPlayedWithNoAccount(wonFit())
+        .givenTheKeptSessionText(kept)
+        .whenTheProgressSyncs(FIT);
+
+      api.thenTheFailureShowsNoPartOf('SECRET');
     },
   );
 });
@@ -178,53 +211,62 @@ const boards = () => new LeaderboardBackendTestingApi().givenASignedInDevice(ADA
 
 describe('GetGlobalLeaderboard and GetLevelLeaderboard over ApiLeaderboardGateway', () => {
   // A shared rank stays shared (1, 1, 3), and the rows keep the order of the backend (DS-4).
-  // Published ordered exception: https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644834022
-  // Both board reads and their token sequence stay on the same signed-in instance.
-  it('should_give_the_rows_with_the_ranks_and_the_order_of_the_backend_when_the_boards_are_read', async () => {
-    const api = await boards()
-      .givenTheBackendBoards(
+  it('should_give_the_rows_with_the_ranks_and_the_order_of_the_backend_when_the_global_board_is_read', async () => {
+    const global: GlobalLeaderboardDto = {
+      gameId: 'hexa-fit',
+      highScores: [
+        { rank: 1, userId: 'u1', username: 'ada', highScore: 900 },
+        { rank: 1, userId: 'u2', username: 'grace', highScore: 900 },
+        { rank: 3, userId: 'u3', username: 'alan', highScore: 400 },
+      ],
+      standings: [
         {
-          gameId: 'hexa-fit',
-          highScores: [
-            { rank: 1, userId: 'u1', username: 'ada', highScore: 900 },
-            { rank: 1, userId: 'u2', username: 'grace', highScore: 900 },
-            { rank: 3, userId: 'u3', username: 'alan', highScore: 400 },
-          ],
-          standings: [
-            {
-              rank: 1,
-              userId: 'u2',
-              username: 'grace',
-              stars: 9,
-              levelsCompleted: 3,
-              moves: 20,
-              elapsedMs: 61000,
-            },
-          ],
+          rank: 1,
+          userId: 'u2',
+          username: 'grace',
+          stars: 9,
+          levelsCompleted: 3,
+          moves: 20,
+          elapsedMs: 61000,
         },
-        {
-          gameId: 'hexa-fit',
-          levelId: 'fit-01',
-          entries: [
-            { rank: 1, userId: 'u3', username: 'alan', stars: 3, moves: 3, elapsedMs: 5000 },
-            { rank: 2, userId: 'u1', username: 'ada', stars: 2, moves: 4, elapsedMs: 7000 },
-          ],
-        },
-      )
-      .whenTheGlobalBoardIsRead();
+      ],
+    };
+
+    const api = await boards().givenTheBackendBoards(global, NO_LEVEL).whenTheGlobalBoardIsRead();
+
     api.thenTheRowsAre(
       [1, 'ada', 'score', 900],
       [1, 'grace', 'score', 900],
       [3, 'alan', 'score', 400],
       [1, 'grace', 'standing', 9, 3, 20, 61000],
     );
-
-    await api.whenTheLevelBoardIsRead();
-
-    api
-      .thenTheRowsAre([1, 'alan', 'level', 3, 3, 5000], [2, 'ada', 'level', 2, 4, 7000])
-      .thenTheSentTokensAre('token-of-ada', 'token-of-ada');
   });
+
+  it('should_give_the_rows_with_the_ranks_and_the_order_of_the_backend_when_the_level_board_is_read', async () => {
+    const level: LevelLeaderboardDto = {
+      gameId: 'hexa-fit',
+      levelId: 'fit-01',
+      entries: [
+        { rank: 1, userId: 'u3', username: 'alan', stars: 3, moves: 3, elapsedMs: 5000 },
+        { rank: 2, userId: 'u1', username: 'ada', stars: 2, moves: 4, elapsedMs: 7000 },
+      ],
+    };
+
+    const api = await boards().givenTheBackendBoards(NO_GLOBAL, level).whenTheLevelBoardIsRead();
+
+    api.thenTheRowsAre([1, 'alan', 'level', 3, 3, 5000], [2, 'ada', 'level', 2, 4, 7000]);
+  });
+
+  it.each<Board>(['global', 'level'])(
+    'should_send_the_token_of_the_player_when_a_board_is_read',
+    async (board) => {
+      const api = await boards()
+        .givenTheBackendBoards(NO_GLOBAL, NO_LEVEL)
+        .whenTheBoardIsRead(board);
+
+      api.thenItSucceeds().thenTheSentTokensAre('token-of-ada');
+    },
+  );
 
   it.each<[Board, number | undefined, FailureCode]>([
     ['global', 401, 'session-expired'],

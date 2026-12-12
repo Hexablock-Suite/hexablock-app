@@ -1,12 +1,11 @@
 import type { Piece } from '../../../../src/domain/engine/board/piece';
 import type { Color } from '../../../../src/domain/engine/color';
-import type { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import { hex, type HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
 import type { GridTopology } from '../../../../src/domain/engine/geometry/grid-topology';
 import { RegionSize } from '../../../../src/domain/engine/geometry/region-size';
 import { CellNode } from '../../../../src/domain/engine/geometry/shape-node';
-import type { LineCount } from '../../../../src/domain/variants/hexa-lines/line-count';
+import { LineCount } from '../../../../src/domain/variants/hexa-lines/line-count';
 import { LinesCleared } from '../../../../src/domain/variants/hexa-lines/lines-cleared';
 import {
   LinesFactory,
@@ -92,10 +91,8 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
     return this;
   }
 
-  thenTheTraySizesAre(...sizes: number[]): this {
-    expect(
-      this.values().map((value) => linesViewData(value.payload as LinesView<TCoord>).tray.length),
-    ).toEqual(sizes);
+  thenTheTraySizeIs(size: number): this {
+    expect(linesViewData(this.value().payload as LinesView<TCoord>).tray).toHaveLength(size);
     return this;
   }
 
@@ -123,8 +120,8 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
   }
 
   // The event at `index` is a `LinesCleared` event of `lines` lines.
-  thenAnEventClearsLines(index: number, lines: LineCount): this {
-    expect(linesClearedDataOf<TCoord>(this.events()[index]).lines).toEqual(lines);
+  thenAnEventClearsLines(index: number, lines: number): this {
+    expect(linesClearedDataOf<TCoord>(this.events()[index]).lines).toEqual(LineCount.of(lines));
     return this;
   }
 
@@ -140,11 +137,11 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
 }
 
 // What a placement on the hexagon shows: the lines and the cells of each `LinesCleared` event,
-// the occupied cells after the move and the outcome.
+// the occupied cells after the move and the text of the outcome.
 export interface HexPlacement {
-  readonly cleared: { lines: LineCount; cells: string[] }[];
+  readonly cleared: { lines: number; cells: string[] }[];
   readonly occupied: string[];
-  readonly outcome: Outcome;
+  readonly outcome: string;
 }
 
 export class HexLinesMovesTestingApi extends LinesMovesTestingApi<HexCoord> {
@@ -168,10 +165,10 @@ export class HexLinesMovesTestingApi extends LinesMovesTestingApi<HexCoord> {
         .filter((event) => event instanceof LinesCleared)
         .map((event) => {
           const data = linesClearedDataOf<HexCoord>(event);
-          return { lines: data.lines, cells: LinesMoveMother.hexKeys(data.cells) };
+          return { lines: delivered(data.lines), cells: LinesMoveMother.hexKeys(data.cells) };
         }),
       occupied: LinesMoveMother.hexKeys(result.cells.map(([c]) => c)),
-      outcome: result.outcome,
+      outcome: delivered(result.outcome),
     }).toEqual(expected);
     return this;
   }

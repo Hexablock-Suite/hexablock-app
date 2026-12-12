@@ -7,12 +7,10 @@ import { ProgressOwner } from '../../src/application/ports/progress-owner';
 import type { Logger, UseCaseLogEntry } from '../../src/application/aspects/logger';
 import { LoggingAspect } from '../../src/application/aspects/logging-aspect';
 import { GameId } from '../../src/domain/shared/game-id';
-import { hex, HexAxis } from '../../src/domain/engine/geometry/hex-topology';
 import { PlacePiece } from '../../src/domain/variants/hexa-lines/place-piece';
 import { TrayPosition } from '../../src/domain/variants/hexa-lines/tray-position';
 import { StackCleared } from '../../src/domain/variants/hexa-sort/stack-cleared';
 import { TileCount } from '../../src/domain/variants/hexa-sort/tile-count';
-import { Slide, SlideSense } from '../../src/domain/variants/hexa-merge/slide';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
 import { MemoryGameRepository, valueOf } from '../support/application/game-use-cases';
 import { RecordingLogger } from '../support/application/recording-logger';
@@ -22,15 +20,6 @@ import { square, squareTopology } from '../support/engine/square-topology';
 import { countMoveEventOver } from '../support/testing-api/wiring/achievement-wiring';
 import { applyMoveOver } from '../support/testing-api/wiring/play-wiring';
 import { linesGame, linesState, piece } from '../support/variants/hexa-lines/lines-game';
-import { mergeGame, mergeState } from '../support/variants/hexa-merge/merge-game';
-import {
-  placeFrom,
-  row,
-  sortGame,
-  sortState,
-  stack,
-  tiles,
-} from '../support/variants/hexa-sort/sort-game';
 
 // Issue #362: the first listener of `GameEventBus` counts the events of a move of each game.
 // Issue #363 gives it the `AchievementCounterRepository` port: it saves the counters of each game
@@ -44,7 +33,6 @@ import {
 // names no event class.
 
 const LINES = GameId.of('hexa-lines');
-const MERGE = GameId.of('hexa-merge');
 const SORT = GameId.of('hexa-sort');
 
 // Plays `move` on `engine` through `ApplyMove` and one bus with the listener.
@@ -120,53 +108,6 @@ const oneLine = () => ({
 const SORT_GOAL = new StackCleared(SORT, MATCH_ID, 'a cell', TileCount.of(6));
 
 describe('AchievementCounterListener', () => {
-  it('should_save_the_most_lines_the_highest_tile_and_the_sort_goals_when_apply_move_plays_through_the_bus', async () => {
-    const { counters, listener, bus } = counting();
-
-    const lines = threeLines();
-    await playThrough(bus, lines.engine, lines.move);
-    // Two pairs of equal tiles on one axis make a tile of 4 and a tile of 8 in one slide.
-    await playThrough(
-      bus,
-      mergeGame(
-        mergeState(
-          [
-            [hex(-2, 0), 2],
-            [hex(-1, 0), 2],
-            [hex(1, 0), 4],
-            [hex(2, 0), 4],
-          ],
-          3,
-        ),
-      ).engine,
-      Slide.of(HexAxis.q, SlideSense.forward),
-    );
-    await playThrough(
-      bus,
-      sortGame(
-        sortState({
-          board: row(2, [[square(0, 0), stack('green', ...tiles('red', 6))]]),
-          offered: [stack(...tiles('red', 4)), stack('blue')],
-        }),
-      ),
-      placeFrom(0, 1),
-    );
-    await listener.saved();
-
-    expect(countsOf(await counters.load(ProgressOwner.anonymous, LINES))).toEqual({
-      best: 3,
-      total: 0,
-    });
-    expect(countsOf(await counters.load(ProgressOwner.anonymous, MERGE))).toEqual({
-      best: 8,
-      total: 0,
-    });
-    expect(countsOf(await counters.load(ProgressOwner.anonymous, SORT))).toEqual({
-      best: 0,
-      total: 1,
-    });
-  });
-
   it('should_keep_the_best_count_and_add_to_the_total_when_the_app_restarts_between_two_games', async () => {
     const first = counting();
     const lines = threeLines();
@@ -192,11 +133,10 @@ describe('AchievementCounterListener', () => {
     });
   });
 
-  // Issue #384: a saved text that the repository cannot read stays in the store. Each failed
-  // save writes one `save-failed` entry to the logger when it fails, and the listener keeps no
-  // failure. The event of another game between them is still saved, and `saved()` only waits.
+  // Issue #384: the saved counters of Hexa Lines have a version that the app does not read. Two
+  // Lines moves fail to save their counts, and a Sort goal comes between them.
   // Issue #557: the saved event of the other game writes its own success entry.
-  it('should_log_one_save_failed_entry_per_failed_save_and_keep_the_unreadable_text_when_the_saved_counters_cannot_be_read', async () => {
+  async function afterTwoFailedSaves() {
     const logger = new RecordingLogger();
     const { store, counters, listener, bus } = counting(undefined, logger);
     await store.set('achievement-counters:hexa-lines', '{"version":9}');
@@ -207,12 +147,24 @@ describe('AchievementCounterListener', () => {
     listener.onEvent(SORT_GOAL);
     await playThrough(bus, second.engine, second.move);
     await listener.saved();
-    const afterTheSaves = logged(logger.entries);
-    await listener.saved();
+    return { logger, store, counters };
+  }
 
-    expect(afterTheSaves).toEqual([UNREADABLE, COUNTED, UNREADABLE]);
+  it('should_log_one_save_failed_entry_per_failed_save_when_the_saved_counters_cannot_be_read', async () => {
+    const { logger } = await afterTwoFailedSaves();
+
     expect(logged(logger.entries)).toEqual([UNREADABLE, COUNTED, UNREADABLE]);
+  });
+
+  it('should_keep_the_saved_text_when_the_saved_counters_cannot_be_read', async () => {
+    const { store } = await afterTwoFailedSaves();
+
     await expect(store.get('achievement-counters:hexa-lines')).resolves.toBe('{"version":9}');
+  });
+
+  it('should_save_the_event_of_another_game_when_the_saved_counters_of_one_game_cannot_be_read', async () => {
+    const { counters } = await afterTwoFailedSaves();
+
     expect(countsOf(await counters.load(ProgressOwner.anonymous, SORT))).toEqual({
       best: 0,
       total: 1,

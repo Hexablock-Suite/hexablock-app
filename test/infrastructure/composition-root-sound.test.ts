@@ -56,26 +56,35 @@ describe('CompositionRoot sound', () => {
     ]);
   });
 
+  it('should_play_the_tap_sound_when_a_button_is_pressed_with_the_sound_on', async () => {
+    const { root, player } = await loadedRoot(false);
+
+    root.tap();
+
+    expect(player.effects()).toEqual(['tap']);
+  });
+
   it('should_play_no_sound_when_a_button_is_pressed_with_the_sound_off', async () => {
-    const on = await loadedRoot(false);
-    const off = await loadedRoot(true);
+    const { root, player } = await loadedRoot(true);
 
-    on.root.tap();
-    off.root.tap();
+    root.tap();
 
-    expect(on.player.effects()).toEqual(['tap']);
-    expect(off.player.effects()).toEqual([]);
+    expect(player.effects()).toEqual([]);
   });
 
   it('should_play_the_cue_of_a_step_when_the_screen_hands_the_steps_to_the_root', async () => {
-    const on = await loadedRoot(false);
-    const off = await loadedRoot(true);
-    const steps = [{ kind: 'snap', spaces: [], cue: 'place' }] as const;
+    const { root, player } = await loadedRoot(false);
 
-    on.root.playCues(steps);
-    off.root.playCues(steps);
+    root.playCues([{ kind: 'snap', spaces: [], cue: 'place' }]);
 
-    expect(on.player.effects()).toEqual(['place']);
-    expect(off.player.effects()).toEqual([]);
+    expect(player.effects()).toEqual(['place']);
+  });
+
+  it('should_play_no_cue_when_the_screen_hands_the_steps_to_the_root_with_the_sound_off', async () => {
+    const { root, player } = await loadedRoot(true);
+
+    root.playCues([{ kind: 'snap', spaces: [], cue: 'place' }]);
+
+    expect(player.effects()).toEqual([]);
   });
 });

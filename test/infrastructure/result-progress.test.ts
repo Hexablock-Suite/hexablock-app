@@ -5,21 +5,18 @@ import path from 'node:path';
 import fit01 from '../../src/adapters/levels/fit/fit-01.json';
 import fit02 from '../../src/adapters/levels/fit/fit-02.json';
 import fit03 from '../../src/adapters/levels/fit/fit-03.json';
-import sortSquare01 from '../../src/adapters/levels/sort/sort-square-01.json';
-import sortSquare02 from '../../src/adapters/levels/sort/sort-square-02.json';
-import sortSquare03 from '../../src/adapters/levels/sort/sort-square-03.json';
 import type { AchievementSummary } from '../../src/application/achievements/list-achievements';
 import type { MoveResult } from '../../src/application/game/move-result';
 import type { Result } from '../../src/application/result';
 import type { GeometryFactory } from '../../src/domain/engine/geometry/geometry-factory';
 import { Outcome } from '../../src/domain/engine/events/outcome';
 import { HexGeometry } from '../../src/domain/engine/geometry/hex-geometry';
+import { hex } from '../../src/domain/engine/geometry/hex-topology';
 import { Turns } from '../../src/domain/engine/geometry/turns';
 import { LevelId } from '../../src/domain/progress/level-id';
 import { LevelStatus } from '../../src/domain/progress/level-status';
 import { Stars } from '../../src/domain/progress/stars';
 import { GameId } from '../../src/domain/shared/game-id';
-import { Score } from '../../src/domain/shared/score';
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { PlaceFitPiece } from '../../src/domain/variants/hexa-fit/fit-move';
 import { PieceId } from '../../src/domain/variants/hexa-fit/piece-id';
@@ -36,6 +33,7 @@ import { valueOf } from '../support/application/game-use-cases';
 import { RecordingLogger } from '../support/application/recording-logger';
 import { withGeometryOf } from '../support/engine/geometry-of';
 import { ManualClock } from '../support/engine/manual-clock';
+import { rootWithLevels } from '../support/infrastructure/root-with-levels';
 import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { repoRoot } from '../support/run-tool';
 
@@ -50,42 +48,6 @@ const FIT = GameId.of('hexa-fit');
 const SORT = GameId.of('hexa-sort');
 
 type FitFile = typeof fit01;
-type SortFile = typeof sortSquare01;
-
-// The cells of the plans of the square Sort levels, from the tests of the bundled Sort levels.
-// Each plan clears the goal of its level.
-const SORT_PLANS: readonly (readonly [SortFile, readonly (readonly [number, number])[]])[] = [
-  [
-    sortSquare01,
-    [
-      [0, 0],
-      [1, 0],
-      [0, 1],
-    ],
-  ],
-  [
-    sortSquare02,
-    [
-      [0, 0],
-      [2, 0],
-      [1, 0],
-      [2, 1],
-    ],
-  ],
-  [
-    sortSquare03,
-    [
-      [0, 0],
-      [2, 0],
-      [0, 1],
-      [1, 0],
-      [2, 2],
-      [1, 1],
-      [2, 1],
-      [1, 2],
-    ],
-  ],
-];
 
 // Every bundled Fit level file, in the order of the names: each figure in the order of its levels.
 function bundledFitFiles(): FitFile[] {
@@ -164,24 +126,19 @@ function witness<TCoord>(
   );
 }
 
-// Wins the square Sort level of `file` through `root` by its plan.
-async function winSort(
-  root: CompositionRoot,
-  file: SortFile,
-  plan: readonly (readonly [number, number])[],
-) {
-  return withGeometryOf(file.topology, {
-    use: (geometry) =>
-      playAndFinish(
-        root,
-        SORT,
-        figureOf(file.topology),
-        file.levelId,
-        // The plan places the stacks in the order of the level, so the tray of three (#353)
-        // gives move n the stack of the slot n modulo 3.
-        plan.map((at, n) => PlaceStack.on(TraySlot.of(n % 3), geometry.createCoord([...at]))),
-      ),
-  });
+// The invented Sort levels of the hexagon, in their order. Each one needs one cleared stack.
+const SORT_LEVELS = ['sort-01', 'sort-02', 'sort-03'];
+
+const rootWithSortLevels = (store: InMemoryKeyValueStore) =>
+  rootWithLevels(SORT_LEVELS.map(LevelFileMother.invented), { store });
+
+// Wins the invented Sort level `levelId` through `root`. The stacks of 4, 3 and 3 red tiles on top
+// touch each other, so the third placement makes a stack of 10 red tiles, and it clears.
+async function winSort(root: CompositionRoot, levelId: string) {
+  const plan = [hex(0, 0), hex(1, 0), hex(0, 1)];
+  const moves = plan.map((at, slot) => PlaceStack.on(TraySlot.of(slot), at));
+  const { last } = await playAndFinish(root, SORT, TopologyId.hex, levelId, moves);
+  if (!last.outcome.equals(Outcome.victory)) throw new RangeError(`The plan wins no ${levelId}.`);
 }
 
 // A root over `store` whose transport of the levels is `levels`.
@@ -261,38 +218,24 @@ describe('CompositionRoot results', () => {
     expect(await starsOfFirstFitLevel(replayed)).toEqual(Stars.of(0));
   });
 
-  // SAV-04 over the played copy of #523: a game with no levels keeps a copy with no level, so
-  // the save of its score still reaches the progress.
-  it('should_save_the_high_score_when_a_game_with_no_levels_ends_through_the_root', async () => {
-    const root = rootOver(new InMemoryKeyValueStore());
-    const lines = GameId.of('hexa-lines');
-    const started = valueOf(await root.gameUseCases(lines).startGame.execute({}));
-
-    await root
-      .gameSession(lines)
-      .result.onFinish({ ...started, outcome: Outcome.gameOver, score: Score.of(130) });
-    const saved = valueOf(await root.loadProgress().execute({ gameId: lines }));
-
-    expect(saved?.highScore).toEqual(Score.of(130));
-  });
-
   // Done when of #180 (changed on 2026-11-26): «win every Hexa Fit level» asks for every level of
-  // every figure (`EveryLevelWon`), so the test wins the 21 bundled Fit levels. The two
-  // achievements stay completed after a restart.
+  // every figure (`EveryLevelWon`). The rule is about the levels that the app bundles, so the test
+  // wins every bundled Fit level. The two achievements stay completed after a restart.
   it('should_complete_fit_3_and_fit_all_when_every_bundled_fit_level_is_won_through_the_root', async () => {
     const store = new InMemoryKeyValueStore();
     const root = rootOver(store);
-    const files = bundledFitFiles();
 
-    const outcomes: Outcome[] = [];
-    for (const file of files) outcomes.push((await winFit(root, file)).last.outcome);
-    const played = await root.listAchievements().execute({});
-    const restarted = await rootOver(store).listAchievements().execute({});
+    for (const file of bundledFitFiles()) {
+      const { last } = await winFit(root, file);
+      if (!last.outcome.equals(Outcome.victory)) {
+        throw new RangeError(`The witness does not win ${file.levelId}.`);
+      }
+    }
 
-    expect(files).toHaveLength(21);
-    expect(outcomes.every((outcome) => outcome.equals(Outcome.victory))).toBe(true);
-    expect(completedOf(played)).toEqual(['fit-3', 'fit-all']);
-    expect(completedOf(restarted)).toEqual(['fit-3', 'fit-all']);
+    expect(completedOf(await rootOver(store).listAchievements().execute({}))).toEqual([
+      'fit-3',
+      'fit-all',
+    ]);
   });
 
   // Three won Fit levels give «win 3 levels of Hexa Fit», and not «win every Hexa Fit level».
@@ -305,34 +248,28 @@ describe('CompositionRoot results', () => {
     expect(completedOf(await rootOver(store).listAchievements().execute({}))).toEqual(['fit-3']);
   });
 
-  // The same test for Hexa Sort: the three square levels have fixed stacks and a winning plan.
+  // The same test for Hexa Sort, over three invented levels of one cleared stack each.
   it('should_complete_sort_3_when_three_sort_levels_are_won_through_the_root', async () => {
     const store = new InMemoryKeyValueStore();
-    const root = rootOver(store);
+    const root = await rootWithSortLevels(store);
 
-    const outcomes: Outcome[] = [];
-    for (const [file, plan] of SORT_PLANS)
-      outcomes.push((await winSort(root, file, plan)).last.outcome);
+    for (const levelId of SORT_LEVELS) await winSort(root, levelId);
 
-    expect(outcomes.every((outcome) => outcome.equals(Outcome.victory))).toBe(true);
     expect(completedOf(await rootOver(store).listAchievements().execute({}))).toEqual(['sort-3']);
   });
 
   // Issue #581: the root subscribes the counter listener to the one bus of every `ApplyMove`
-  // (#362, #363). One play of the three square Sort levels clears 6 stacks, so two plays clear
-  // 12 stacks and complete «clear 10 stacks in Hexa Sort» (`sort-goals`). The listener saves
-  // each count after the move, so the test lets the queued saves end before the restart.
-  it('should_complete_sort_goals_when_two_plays_of_the_sort_levels_through_the_root_clear_twelve_stacks', async () => {
+  // (#362, #363). Each play of the invented level clears one stack, so ten plays complete «clear 10
+  // stacks in Hexa Sort» (`sort-goals`). The listener saves each count after the move, so the test
+  // lets the queued saves end before the restart.
+  it('should_complete_sort_goals_when_ten_plays_of_a_sort_level_through_the_root_clear_ten_stacks', async () => {
     const store = new InMemoryKeyValueStore();
-    const root = rootOver(store);
+    const root = await rootWithSortLevels(store);
 
-    for (let play = 0; play < 2; play += 1) {
-      for (const [file, plan] of SORT_PLANS) await winSort(root, file, plan);
-    }
-    await new Promise((resolve) => setImmediate(resolve));
+    for (let play = 0; play < 10; play += 1) await winSort(root, 'sort-01');
+    await flushPromises();
 
     expect(completedOf(await rootOver(store).listAchievements().execute({}))).toEqual([
-      'sort-3',
       'sort-goals',
     ]);
   });

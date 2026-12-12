@@ -1,17 +1,11 @@
 /** @jest-environment node */
-import { Outcome } from '../../src/domain/engine/events/outcome';
-import { Moves } from '../../src/domain/shared/moves';
-import { Score } from '../../src/domain/shared/score';
-import { ClearedStacks } from '../../src/domain/variants/hexa-sort/cleared-stacks';
-import type { ColorStack } from '../../src/domain/variants/hexa-sort/color-stack';
-import { TileCount } from '../../src/domain/variants/hexa-sort/tile-count';
-import { SortMoveMother } from '../support/mothers/move-sort-mother';
+import { SortMoveMother, type SortRow } from '../support/mothers/move-sort-mother';
 import { SortMovesTestingApi } from '../support/testing-api/moves/sort-moves-testing-api';
 import { stack, tiles } from '../support/variants/hexa-sort/sort-game';
 
-// The tray, placement, transfer, cascade, goal, score and end rules of Hexa Sort, SOR-02, SOR-03,
-// SOR-05 to SOR-16, SOR-18 and SOR-22 of section 12 of `docs/REQUIREMENTS.md` (issues #570, #561
-// and #524). The cases of SOR-01, SOR-02, SOR-04, SOR-19 and SOR-20 that `StartGame` answers are in
+// The tray, placement, transfer, cascade, goal, score and end rules of Hexa Sort, SOR-02 to SOR-16,
+// SOR-18 and SOR-22 of section 12 of `docs/REQUIREMENTS.md` (issues #570, #561 and #524).
+// The cases of SOR-01, SOR-02, SOR-04, SOR-19 and SOR-20 that `StartGame` answers are in
 // `start-game-board-size.test.ts` and `start-game-sort-level.test.ts`. Each case plays
 // its moves through `ApplyMove` on the real engine, with the rules of Hexa Sort and the scoring
 // that `SortFactory` gives a game. The Testing API keeps the events and reads each one as
@@ -24,9 +18,9 @@ import { stack, tiles } from '../support/variants/hexa-sort/sort-game';
 // the tray offers `offered` from a fixed list, and the level needs `goalsNeeded` cleared stacks.
 function sortRow(
   length: number,
-  content: readonly [number, ColorStack][],
-  offered: readonly ColorStack[],
-  goalsNeeded?: number,
+  content: SortRow['content'],
+  offered: SortRow['offered'],
+  goalsNeeded?: SortRow['goalsNeeded'],
 ) {
   return new SortMovesTestingApi().givenARow({ length, content, offered, goalsNeeded });
 }
@@ -74,12 +68,35 @@ describe('SOR-03 the tray takes 3 new stacks only when its three slots are used'
   });
 });
 
+describe('SOR-04 the tray offers the stacks that are left', () => {
+  it('should_offer_the_remaining_stack_when_the_third_stack_is_placed_and_the_fixed_list_holds_one_more', async () => {
+    // The fixed list holds 4 stacks, so the refill gives 1 stack and 2 empty slots.
+    const api = await sortRow(5, [], [stack('red'), stack('blue'), stack('green'), stack('yellow')])
+      .givenAPlacedStack(0, 0)
+      .givenAPlacedStack(1, 2)
+      .whenAStackIsPlaced(2, 4);
+
+    api.thenTheTrayShows([stack('yellow'), undefined, undefined]).thenTheOutcomeIs('playing');
+  });
+});
+
 describe('SOR-05 a stack is placed only from a filled tray slot', () => {
   it('should_answer_move_rejected_when_the_tray_slot_is_empty', async () => {
     // The first placement empties the slot 0, and the slot stays empty while the tray holds stacks.
     const api = await sortRow(3, [], [stack('red'), stack('blue'), stack('green')])
       .givenAPlacedStack(0, 0)
       .whenAStackIsPlaced(0, 2);
+
+    api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
+  });
+
+  it('should_answer_move_rejected_when_the_tray_has_no_such_slot', async () => {
+    // The tray has the slots 0 to 2.
+    const api = await sortRow(
+      3,
+      [],
+      [stack('red'), stack('blue'), stack('green')],
+    ).whenAStackIsPlaced(3, 2);
 
     api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
   });
@@ -105,17 +122,20 @@ describe('SOR-06 a stack is placed only on an empty cell of the board', () => {
 });
 
 describe('SOR-07 each placed stack counts 1 move', () => {
-  it('should_keep_the_move_count_when_a_sort_move_is_rejected', async () => {
+  // The first placement empties the slot 0 and fills the column 0. Each row gives the slot and
+  // the column of a refused placement: an empty slot, a filled cell, and a cell outside the board.
+  it.each([
+    [0, 2],
+    [1, 0],
+    [1, 5],
+  ])('should_keep_the_move_count_when_a_sort_move_is_rejected', async (slot, col) => {
     // A rejected move gives no state, so the case plays one valid move and reads its count.
-    const api = sortRow(5, [], [stack('red'), stack('blue'), stack('green')])
+    const api = await sortRow(5, [], [stack('red'), stack('blue'), stack('green')])
       .givenAPlacedStack(0, 0)
-      .givenARefusedPlacement(0, 2)
-      .givenARefusedPlacement(1, 0)
-      .givenARefusedPlacement(1, 5);
+      .givenARefusedPlacement(slot, col)
+      .whenAStackIsPlaced(1, 2);
 
-    await api.whenAStackIsPlaced(1, 2);
-
-    api.thenTheGivenMovesWereRejected().thenTheMoveCountIs(Moves.of(2));
+    api.thenTheGivenMovesWereRejected().thenTheMoveCountIs(2);
   });
 });
 
@@ -166,6 +186,32 @@ describe('SOR-09 the transfer goes to the stack with the longer top run', () => 
 
     api.thenTheRowShows([['green'], ['blue', ...red(4)], []]);
   });
+
+  it('should_move_the_run_to_the_longer_top_run_when_the_other_stack_holds_more_tiles', async () => {
+    // The stack of (0, 0) holds 4 tiles and 3 of them are red, but its top run is 1 red tile.
+    // The top run of the placed stack is 2 red tiles.
+    const api = await sortRow(
+      3,
+      [[0, stack('red', 'red', 'blue', 'red')]],
+      [stack('green', ...red(2)), stack('yellow')],
+    ).whenAStackIsPlaced(0, 1);
+
+    api.thenTheRowShows([['red', 'red', 'blue'], ['green', ...red(3)], []]);
+  });
+
+  it('should_move_only_the_placed_run_when_one_of_two_neighbors_of_its_color_has_the_longest_run', async () => {
+    // The stack of (0, 0) is no neighbor of the receiver (2, 0), so it keeps its red tile.
+    const api = await sortRow(
+      3,
+      [
+        [0, stack('blue', 'red')],
+        [2, stack(...red(3))],
+      ],
+      [stack(...red(2)), stack('green')],
+    ).whenAStackIsPlaced(0, 1);
+
+    api.thenTheRowShows([['blue', 'red'], [], red(5)]);
+  });
 });
 
 describe('SOR-10 on a tie, the stack with the first coordinate key receives the run', () => {
@@ -196,24 +242,39 @@ describe('SOR-11 transfers cascade until no transfer is left', () => {
 
     api.thenTheRowShows([['yellow', ...blue(3)], [], ['green', ...red(4)]]);
   });
+
+  it('should_resolve_the_next_transfer_when_a_neighbor_gives_its_run_and_uncovers_a_matching_color', async () => {
+    // The stack of (1, 0) gives its red tile to the placed stack of (2, 0). Its blue tile is then
+    // on top, and it goes to the longer blue run of (0, 0).
+    const api = await sortRow(
+      3,
+      [
+        [0, stack(...blue(2))],
+        [1, stack('blue', 'red')],
+      ],
+      [stack(...red(2)), stack('green')],
+    ).whenAStackIsPlaced(0, 2);
+
+    api.thenTheRowShows([blue(3), [], red(3)]);
+  });
 });
 
 describe('SOR-12 a top run of 10 or more tiles removes the whole stack', () => {
   // The placed stack gives its 3 red tiles to the 6 red tiles of (0, 0). A top run of 9 tiles
   // is below the goal run, so the stack stays with its blue tile.
-  it('should_keep_the_stack_when_a_transfer_makes_a_top_run_of_9_tiles', async () => {
-    const api = await sortRow(
-      3,
-      [[0, stack('blue', ...red(6))]],
-      [stack(...red(3)), stack('yellow')],
-    ).whenAStackIsPlaced(0, 1);
+  const topRunOf9 = () =>
+    sortRow(3, [[0, stack('blue', ...red(6))]], [stack(...red(3)), stack('yellow')]);
 
-    api
-      .thenTheRowShows([['blue', ...red(9)], [], []])
-      .thenTheClearedStacksAre(ClearedStacks.of(0))
-      .thenNoStackIsCleared()
-      .thenTheScoreIs(Score.of(0))
-      .thenTheOutcomeIs(Outcome.playing);
+  it('should_keep_the_stack_when_a_transfer_makes_a_top_run_of_9_tiles', async () => {
+    const api = await topRunOf9().whenAStackIsPlaced(0, 1);
+
+    api.thenTheRowShows([['blue', ...red(9)], [], []]).thenNoStackIsCleared();
+  });
+
+  it('should_count_no_goal_when_a_transfer_makes_a_top_run_of_9_tiles', async () => {
+    const api = await topRunOf9().whenAStackIsPlaced(0, 1);
+
+    api.thenTheClearedStacksAre(0);
   });
 });
 
@@ -222,13 +283,13 @@ describe('SOR-13 each removed stack counts 1 goal', () => {
     const api = await twoClearsInOneTurn().whenAStackIsPlaced(0, 1);
 
     api
-      .thenTheClearedStacksAre(ClearedStacks.of(2))
+      .thenTheClearedStacksAre(2)
       .thenTheClearedStackEventsAre([
-        { at: '0,0', height: TileCount.of(10) },
-        { at: '2,0', height: TileCount.of(11) },
+        { at: '0,0', height: 10 },
+        { at: '2,0', height: 11 },
       ])
       .thenTheRowShows([[], [], []])
-      .thenTheOutcomeIs(Outcome.playing);
+      .thenTheOutcomeIs('playing');
   });
 });
 
@@ -241,10 +302,7 @@ describe('SOR-14 the level is won when it reaches its goals', () => {
       1,
     ).whenAStackIsPlaced(0, 1);
 
-    api
-      .thenTheOutcomeIs(Outcome.victory)
-      .thenTheClearedStacksAre(ClearedStacks.of(1))
-      .thenOneGameEndedEventSays(Outcome.victory);
+    api.thenTheOutcomeIs('victory').thenTheClearedStacksAre(1).thenOneGameEndedEventSays('victory');
   });
 
   it('should_answer_victory_when_the_last_goal_is_reached_and_no_stack_is_left_to_offer', async () => {
@@ -254,7 +312,7 @@ describe('SOR-14 the level is won when it reaches its goals', () => {
       1,
     );
 
-    api.thenTheOutcomeIs(Outcome.victory).thenTheTrayShows([undefined, undefined, undefined]);
+    api.thenTheOutcomeIs('victory').thenTheTrayShows([undefined, undefined, undefined]);
   });
 });
 
@@ -268,10 +326,10 @@ describe('SOR-15 the game is lost when the board is full', () => {
     ).whenAStackIsPlaced(0, 1);
 
     api
-      .thenTheOutcomeIs(Outcome.gameOver)
+      .thenTheOutcomeIs('game-over')
       .thenNoSpaceIsFree()
-      .thenTheClearedStacksAre(ClearedStacks.of(0))
-      .thenOneGameEndedEventSays(Outcome.gameOver);
+      .thenTheClearedStacksAre(0)
+      .thenOneGameEndedEventSays('game-over');
   });
 });
 
@@ -281,10 +339,10 @@ describe('SOR-16 the game is lost when no stack is left to offer', () => {
     const api = await sortRow(3, [], [stack('red')]).whenAStackIsPlaced(0, 0);
 
     api
-      .thenTheOutcomeIs(Outcome.gameOver)
+      .thenTheOutcomeIs('game-over')
       .thenTheFreeSpaceCountIs(2)
-      .thenTheClearedStacksAre(ClearedStacks.of(0))
-      .thenOneGameEndedEventSays(Outcome.gameOver);
+      .thenTheClearedStacksAre(0)
+      .thenOneGameEndedEventSays('game-over');
   });
 });
 
@@ -297,7 +355,7 @@ describe('SOR-18 each removed stack gives 10 points for each of its tiles', () =
       [stack('green', ...red(2)), stack('yellow')],
     ).whenAStackIsPlaced(0, 1);
 
-    api.thenNoStackIsCleared().thenTheScoreIs(Score.of(0));
+    api.thenNoStackIsCleared().thenTheScoreIs(0);
   });
 
   it('should_give_10_points_per_tile_when_a_turn_removes_1_stack', async () => {
@@ -308,28 +366,28 @@ describe('SOR-18 each removed stack gives 10 points for each of its tiles', () =
       [stack(...red(4)), stack('blue')],
     ).whenAStackIsPlaced(0, 1);
 
-    api
-      .thenTheClearedStackEventsAre([{ at: '0,0', height: TileCount.of(11) }])
-      .thenTheScoreIs(Score.of(110));
+    api.thenTheClearedStackEventsAre([{ at: '0,0', height: 11 }]).thenTheScoreIs(110);
   });
 
   it('should_add_the_points_of_both_stacks_when_a_turn_removes_2_stacks', async () => {
     const api = await twoClearsInOneTurn().whenAStackIsPlaced(0, 1);
 
     // 10 points for each of the 10 tiles of the first stack and the 11 tiles of the second.
-    api.thenTheScoreIs(Score.of(100 + 110));
+    api.thenTheScoreIs(100 + 110);
   });
 });
 
 describe('SOR-22 a cell with no tiles is free again', () => {
   it('should_accept_a_stack_when_the_cell_lost_all_its_tiles_in_an_earlier_turn', async () => {
     // The first move puts one red tile on (1, 0), and it goes to the longer red run of (0, 0).
-    const api = sortRow(3, [[0, stack(...red(3))]], [stack('red'), stack('blue'), stack('green')]);
+    const api = await sortRow(
+      3,
+      [[0, stack(...red(3))]],
+      [stack('red'), stack('blue'), stack('green')],
+    )
+      .givenAPlacedStack(0, 1)
+      .whenAStackIsPlaced(1, 1);
 
-    await api.whenAStackIsPlaced(0, 1);
-    api.thenTheRowShows([red(4), [], []]);
-    await api.whenAStackIsPlaced(1, 1);
-
-    api.thenTheRowShows([red(4), ['blue'], []]).thenTheOutcomeIs(Outcome.playing);
+    api.thenTheRowShows([red(4), ['blue'], []]).thenTheOutcomeIs('playing');
   });
 });
