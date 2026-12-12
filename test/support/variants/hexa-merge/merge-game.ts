@@ -59,37 +59,26 @@ export function mergeBoard(size = 2): Board<MergeTile, HexCoord, HexAxis> {
   );
 }
 
-// The target of a state that a test builds, unless the test gives its own.
+// The target of a state that a test builds.
 export const TARGET = MergeTile.of(2048);
 
 // A hexagon of `size` rings with a tile of each given value at its coordinate.
-// The state keeps the target `target` (issue #426).
+// The state keeps the target `TARGET` (issue #426).
 export function mergeState(
   tiles: readonly [HexCoord, number][],
   size = 2,
   source: IPieceSource<NewTile<MergeTile>> = noNewTiles(),
   matchId: MatchId = MATCH_ID,
-  stateId: GameStateId = STATE_ID,
-  target: MergeTile = TARGET,
 ): HexMergeState {
   const board = mergeBoard(size);
   for (const [at, value] of tiles) board.occupy(at, MergeTile.of(value));
-  return new MergeState(stateId, matchId, board, source, target);
+  return new MergeState(STATE_ID, matchId, board, source, TARGET);
 }
 
 // The number of a tile. The field is private, and a tile is worth its value in points (issue #59).
 // The points are a `Score`, which delivers its number to a receiver (issue #228).
 export function valueOf(tile: MergeTile): number {
   return delivered(tile.points());
-}
-
-// A hexagon of `size` rings whose state keeps the target `target` (issue #426).
-export function mergeStateFor(
-  target: MergeTile,
-  tiles: readonly [HexCoord, number][],
-  size = 2,
-): HexMergeState {
-  return mergeState(tiles, size, noNewTiles(), MATCH_ID, STATE_ID, target);
 }
 
 // The value of each filled cell, by the topology key of its coordinate.
