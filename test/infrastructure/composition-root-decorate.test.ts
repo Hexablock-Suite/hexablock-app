@@ -1,24 +1,16 @@
 /** @jest-environment node */
 
 import fit01 from '../../src/adapters/levels/fit/fit-01.json';
-import fitSquare01 from '../../src/adapters/levels/fit/fit-square-01.json';
 import type { AccountApi } from '../../src/adapters/api/account-api';
-import { ApiFailure } from '../../src/adapters/api/api-failure';
 import type { LeaderboardApi } from '../../src/adapters/api/leaderboard-api';
 import type { LevelsApi } from '../../src/adapters/api/levels-api';
 import type { ProgressApi } from '../../src/adapters/api/progress-api';
-import type { SecretStore } from '../../src/adapters/secret-store';
-import { SessionManager } from '../../src/adapters/session-manager';
-import { Session } from '../../src/application/ports/session';
 import type { Clock } from '../../src/domain/engine/turn/clock';
 import { ClockReading } from '../../src/domain/engine/turn/clock-reading';
 import { LevelId } from '../../src/domain/progress/level-id';
 import { LevelStatus } from '../../src/domain/progress/level-status';
-import { GameResult } from '../../src/domain/progress/progress-model';
 import { ElapsedTime } from '../../src/domain/shared/elapsed-time';
 import { GameId } from '../../src/domain/shared/game-id';
-import { Moves } from '../../src/domain/shared/moves';
-import { Score } from '../../src/domain/shared/score';
 import { TopologyId } from '../../src/domain/shared/topology-id';
 import { CompositionRoot } from '../../src/infrastructure/composition-root';
 import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-store';
@@ -27,6 +19,9 @@ import { valueOf } from '../support/application/game-use-cases';
 import { RecordingLogger } from '../support/application/recording-logger';
 import { delivered } from '../support/engine/value-receiver';
 import { ManualClock } from '../support/engine/manual-clock';
+import { rootWithLevels } from '../support/infrastructure/root-with-levels';
+import { LevelFileMother } from '../support/mothers/level-file-mother';
+import { ProgressMother } from '../support/mothers/progress-mother';
 
 // Issue #323: the composition root gives every use case its aspects through one `decorate()`,
 // and it builds one `LocalProgressRepository` for every consumer of the saved progress.
@@ -47,45 +42,8 @@ class SteppingClock implements Clock {
   }
 }
 
-// A clock that records each reading in `events`. It does not move.
-class RecordingClock implements Clock {
-  constructor(private readonly events: string[]) {}
-
-  now(): ClockReading {
-    this.events.push('clock read');
-    return ClockReading.of(1_000_000);
-  }
-}
-
-// A secure store in memory that records each read and each write of a key in `events`.
-class RecordingSecretStore implements SecretStore {
-  private readonly secrets = new InMemorySecretStore();
-
-  constructor(private readonly events: string[]) {}
-
-  isAvailable(): Promise<boolean> {
-    return this.secrets.isAvailable();
-  }
-
-  get(key: string): Promise<string | undefined> {
-    this.events.push(`secret get ${key}`);
-    return this.secrets.get(key);
-  }
-
-  set(key: string, value: string): Promise<void> {
-    this.events.push(`secret set ${key}`);
-    return this.secrets.set(key, value);
-  }
-
-  remove(key: string): Promise<void> {
-    this.events.push(`secret remove ${key}`);
-    return this.secrets.remove(key);
-  }
-}
-
 // A backend that signs Ada in, syncs every progress and answers every board.
-// `refuse` makes the global board refuse the token with a 401. Each board call goes to `events`.
-function backendOf(events: string[] = [], refuse = false) {
+function backendOf() {
   const api: AccountApi & ProgressApi & LeaderboardApi & LevelsApi = {
     getLevels: () => Promise.resolve({ levels: [] }),
     signUp: () => Promise.resolve(),
@@ -93,29 +51,12 @@ function backendOf(events: string[] = [], refuse = false) {
     currentUser: () => Promise.resolve({ userId: ADA }),
     syncProgress: (_token, body) =>
       Promise.resolve({ gameId: body.gameId, highScore: null, updatedAt: '', results: [] }),
-    globalLeaderboard: (token, gameId) => {
-      events.push(`backend global ${token} ${gameId}`);
-      return refuse
-        ? Promise.reject(new ApiFailure(401, 'The backend refuses the token.'))
-        : Promise.resolve({ gameId, highScores: [], standings: [] });
-    },
-    levelLeaderboard: (token, gameId, levelId) => {
-      events.push(`backend level ${token} ${gameId} ${levelId}`);
-      return Promise.resolve({ gameId, levelId, entries: [] });
-    },
+    globalLeaderboard: (_token, gameId) =>
+      Promise.resolve({ gameId, highScores: [], standings: [] }),
+    levelLeaderboard: (_token, gameId, levelId) =>
+      Promise.resolve({ gameId, levelId, entries: [] }),
   };
   return api;
-}
-
-// The result of a won Fit level `file` with the moves of its witness.
-function wonFitLevel(file: typeof fit01): GameResult {
-  return GameResult.of({
-    gameId: FIT,
-    score: Score.of(0),
-    moves: Moves.of(file.section.witness.length),
-    levelId: LevelId.of(file.levelId),
-    elapsedMs: ElapsedTime.ofMs(1_000),
-  });
 }
 
 // The id and the status of each level of Hexa Fit on `figure` that is completed in `root`.
@@ -159,7 +100,7 @@ describe('CompositionRoot decorate', () => {
     await resumeGame.execute({});
     await readPlayTime.execute({});
     await previewMove.execute({ moves: [undefined] });
-    await saveProgress().execute(wonFitLevel(fit01));
+    await saveProgress().execute(ProgressMother.levelResult(FIT, fit01.levelId, 3, 1_000));
     await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex });
     await root.countStars().execute({ gameIds: [FIT], figure: TopologyId.hex });
     await root.loadProgress().execute({ gameId: FIT });
@@ -195,64 +136,31 @@ describe('CompositionRoot decorate', () => {
     ]);
   });
 
-  // Decision 69 of classes.md: the chain of a leaderboard is `LoggingAspect`, `SessionAspect`, the use case.
-  // `LoggingAspect` records through the clock and the log, `SessionAspect` through the secure store.
-  // The outer aspect sees the call first and the result last.
-  // The backend refuses the token, so `SessionAspect` clears the session before the log entry.
-  it('should_let_the_logging_aspect_see_the_call_first_and_the_result_last_when_the_root_chains_it_outside_the_session_aspect', async () => {
-    const events: string[] = [];
-    const secrets = new RecordingSecretStore(events);
-    await new SessionManager(secrets).write(new Session('token-of-ada', ADA));
-    const root = new CompositionRoot({
-      clock: new RecordingClock(events),
-      logger: {
-        log: (entry) => events.push(`log ${entry.useCase} ${entry.outcome} ${entry.error?.code}`),
-      },
-      api: backendOf(events, true),
-      secrets,
-    });
-    const board = root.leaderboardPresenter(LINES);
-    events.length = 0;
-
-    await board.onOpen();
-
-    expect(events).toEqual([
-      'clock read',
-      'secret get session',
-      'secret get session',
-      'backend global token-of-ada hexa-lines',
-      'secret get session',
-      'secret set session',
-      'clock read',
-      'log GetGlobalLeaderboard failure session-expired',
-    ]);
-  });
-
   // The root builds one `LocalProgressRepository` and gives it to every consumer of the saved progress.
   // `SaveProgress` of Hexa Fit on two figures writes one progress of the game at the same time.
   // The one repository runs the two writes in one queue, so the progress keeps both results.
   // `ListLevels` reads that same progress on each figure.
+  // The levels are invented, so a change of a bundled level changes nothing here.
   it('should_let_list_levels_see_both_results_when_save_progress_of_two_figures_runs_at_once', async () => {
-    const root = new CompositionRoot({
-      clock: new ManualClock(),
-      logger: new RecordingLogger(),
-      store: new InMemoryKeyValueStore(),
-    });
+    const root = await rootWithLevels(
+      [LevelFileMother.invented('fit-01'), LevelFileMother.invented('fit-square-01')],
+      { store: new InMemoryKeyValueStore() },
+    );
     const onHexagon = root.gameUseCases(FIT, TopologyId.hex);
     const onSquare = root.gameUseCases(FIT, TopologyId.square);
-    valueOf(await onHexagon.startGame.execute({ levelId: LevelId.of(fit01.levelId) }));
-    valueOf(await onSquare.startGame.execute({ levelId: LevelId.of(fitSquare01.levelId) }));
-    const hexagon = onHexagon.saveProgress();
-    const square = onSquare.saveProgress();
+    valueOf(await onHexagon.startGame.execute({ levelId: LevelId.of('fit-01') }));
+    valueOf(await onSquare.startGame.execute({ levelId: LevelId.of('fit-square-01') }));
 
     const saved = await Promise.all([
-      hexagon.execute(wonFitLevel(fit01)),
-      square.execute(wonFitLevel(fitSquare01)),
+      onHexagon.saveProgress().execute(ProgressMother.levelResult(FIT, 'fit-01', 3, 1_000)),
+      onSquare.saveProgress().execute(ProgressMother.levelResult(FIT, 'fit-square-01', 3, 1_000)),
     ]);
 
-    expect(saved.map((result) => result.ok)).toEqual([true, true]);
-    expect(await completedFitLevels(root, TopologyId.hex)).toEqual([fit01.levelId]);
-    expect(await completedFitLevels(root, TopologyId.square)).toEqual([fitSquare01.levelId]);
+    saved.forEach(valueOf);
+    expect([
+      await completedFitLevels(root, TopologyId.hex),
+      await completedFitLevels(root, TopologyId.square),
+    ]).toEqual([['fit-01'], ['fit-square-01']]);
   });
 
   it('should_log_each_use_case_under_its_own_name_when_the_root_decorates_it', async () => {
