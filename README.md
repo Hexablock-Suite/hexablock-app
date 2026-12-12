@@ -28,7 +28,7 @@ The full product table and every requirement are in [docs/REQUIREMENTS.md](docs/
 
 ## Demo / Screenshots
 
-The pictures come from the web build (`pnpm web:build`, [#287](https://github.com/Hexablock-Suite/hexablock-app/issues/287)), which lets the team open every screen in a browser. Each screen was captured at a phone viewport of 430 × 932 and at a desktop viewport of 1280 × 800; these are web captures, not phone screenshots. The web build is a tool for the team and not a deliverable. A person later reported partial checks on an Android phone with the `v0.4.0` APK ([#555](https://github.com/Hexablock-Suite/hexablock-app/issues/555)); they do not establish complete validation. [docs/web/prototype-differences.md](docs/web/prototype-differences.md) compares the screens with the team prototype. [How the screenshots were taken](docs/web/README.md#the-screenshots).
+The pictures come from the web build (`pnpm web:build`, [#287](https://github.com/Hexablock-Suite/hexablock-app/issues/287)), which lets the team open every screen in a browser. Each screen was captured at a phone viewport of 430 × 932 and at a desktop viewport of 1280 × 800. The web build is a tool for the team and not a deliverable: [no screen of this page was seen on a phone](docs/web/README.md), and [docs/web/prototype-differences.md](docs/web/prototype-differences.md) compares the screens with the team prototype. [How the screenshots were taken](docs/web/README.md#the-screenshots).
 
 **Game selector map**
 

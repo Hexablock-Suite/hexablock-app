@@ -6,7 +6,6 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
-- [#555](https://github.com/Hexablock-Suite/hexablock-app/issues/555): record the partial Android phone observations of the `v0.4.0` tag-push APK and distinguish them from the web screenshots; remaining manual checks are not presented as passed.
 - [hexablock-api#481](https://github.com/Hexablock-Suite/hexablock-api/issues/481): section 6 of `docs/REQUIREMENTS.md` says that the team confirmed on 2026-12-11 the sentence of API-NFR-01 on the shape of a Testing API and of a case, where it said that the proposal was for the team to confirm; `docs/REQUIREMENTS.md` of the backend says the same.
 - [hexablock-api#362](https://github.com/Hexablock-Suite/hexablock-api/issues/362): the «Checks» line of `docs/REQUIREMENTS.md` says that the checks that no gate holds are manual and that a person runs them, where it called them a proposal of 2026-10-30; `docs/REQUIREMENTS.md` of the backend says the same.
 - [#810](https://github.com/Hexablock-Suite/hexablock-app/issues/810): the saved-game case that pins the order of the ending move starts from a Merge board that ends on its second slide, so it takes about 10 ms in place of about 1 s. `jest.config.js` sets `testTimeout: 5000` for the three Jest projects, with the measure in a comment. No file of `src/` changes, and no test is added or removed.
