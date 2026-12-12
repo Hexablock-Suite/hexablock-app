@@ -24,7 +24,7 @@ namespace Layer_1_Entities {
     +createPieceSource(draw: RandomDraw) IPieceSource#lt;TPiece#gt; | undefined
     +createBoard(boardId: BoardId) Board#lt;TCell, TCoord#gt;
     +createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw) TState
-    +createHistory() IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt; | undefined
+    +createHistory() IUndoable | undefined
     +createProgressModel() IProgressModel
   }
   class RandomDraw {
@@ -68,7 +68,7 @@ namespace Layer_1_Entities {
     +createPieceSource(draw: RandomDraw) SeededPieceSource#lt;NewTile#lt;MergeTile#gt;#gt;
     +createBoard(boardId: BoardId) Board#lt;MergeTile, TCoord#gt;
     +createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw) MergeState#lt;MergeTile, TCoord, GridAxis#gt;
-    +createHistory() MoveHistory#lt;Slide#lt;GridAxis#gt;, MergeSnapshot#lt;MergeTile, TCoord, GridAxis#gt;#gt;
+    +createHistory() MoveHistory
     +createProgressModel() HighScoreProgress
   }
   class MergeSettings {

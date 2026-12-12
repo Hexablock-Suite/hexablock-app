@@ -24,7 +24,7 @@ namespace Layer_1_Entities {
     +createPieceSource(draw: RandomDraw) IPieceSource#lt;TPiece#gt; | undefined
     +createBoard(boardId: BoardId) Board#lt;TCell, TCoord#gt;
     +createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw) TState
-    +createHistory() IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt; | undefined
+    +createHistory() IUndoable | undefined
     +createProgressModel() IProgressModel
   }
   class IGameRules["IGameRules#lt;TMove, TState#gt;"] {
@@ -65,7 +65,7 @@ namespace Layer_1_Entities {
     +createPieceSource() FixedListPieceSource#lt;Piece#lt;PieceId, TCoord#gt;#gt;
     +createBoard(boardId: BoardId) Board#lt;PieceId, TCoord#gt;
     +createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId) FitState#lt;TCoord#gt;
-    +createHistory() RedoableHistory#lt;FitMove#lt;TCoord#gt;, FitSnapshot#lt;TCoord#gt;#gt;
+    +createHistory() RedoableHistory
     +createProgressModel() LevelProgress
   }
   class FitLevelBuilder["FitLevelBuilder#lt;TCoord#gt;"] {

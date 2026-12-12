@@ -19,7 +19,7 @@ import type { FitLevel } from './fit-level';
 import type { FitMove } from './fit-move';
 import { FitRules } from './fit-rules';
 import { FitScoring } from './fit-scoring';
-import { FitState, type FitSnapshot } from './fit-state';
+import { FitState } from './fit-state';
 import type { PieceId } from './piece-id';
 
 // Abstract Factory (classes.md decision 31): the whole family of one Hexa Fit level.
@@ -84,7 +84,7 @@ export class FitFactory<TCoord> implements IVariantFactory<
   }
 
   // Hexa Fit undoes and redoes with no limit (APP-FR-08, classes.md decisions 3 and 4, #178).
-  createHistory(): RedoableHistory<FitMove<TCoord>, FitSnapshot<TCoord>> {
+  createHistory(): RedoableHistory {
     return new RedoableHistory();
   }
 

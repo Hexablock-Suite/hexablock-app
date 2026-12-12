@@ -16,7 +16,6 @@ import {
   FakeRules,
   OnePointScoring,
   type FakeMove,
-  type FakeSnapshot,
 } from '../../support/engine/fake-game';
 import { CountingMatchIds, MATCH_ID } from '../../support/engine/match-id';
 import { seededDraw } from '../../support/engine/step-random';
@@ -97,7 +96,7 @@ describe('a new match of a variant', () => {
   it('should_give_each_game_its_own_history_when_the_variant_has_undo', () => {
     const withUndo = {
       ...fakeGameFactory(),
-      createHistory: () => new MoveHistory<FakeMove, FakeSnapshot>(),
+      createHistory: () => new MoveHistory(),
     };
     const games = new GameFactory(FAKE_GAME, withUndo, new CountingMatchIds());
     const first = games.createGame(seededDraw(1));

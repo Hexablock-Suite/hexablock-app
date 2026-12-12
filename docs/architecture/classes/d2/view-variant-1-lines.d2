@@ -88,7 +88,7 @@ layer_1: "Layer 1: Entities" {
     "+createPieceSource(draw: RandomDraw)": "IPieceSource<TPiece> | undefined"
     "+createBoard(boardId: BoardId)": "Board<TCell, TCoord>"
     "+createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw)": "TState"
-    "+createHistory()": "IUndoable<TMove, SnapshotOf<TState>> | undefined"
+    "+createHistory()": "IUndoable | undefined"
     "+createProgressModel()": "IProgressModel"
   }
   "IGameRules": "«interface»\nIGameRules<TMove, TState>" {

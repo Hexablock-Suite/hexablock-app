@@ -31,7 +31,9 @@
             "PlayedMove",
             "PlayedUndo",
             "PlayedRedo",
-            "PlayReceiver"
+            "PlayReceiver",
+            "MoveCommand",
+            "ReversibleGame"
           ]
         },
         {
@@ -87,7 +89,7 @@
         {
           "group": "engine|src/domain/engine/history",
           "types": [
-            "MoveCommand",
+            "UndoableCommand",
             "RedoableHistory",
             "IRedoable",
             "IUndoable",
@@ -736,7 +738,9 @@
             "PlayedMove",
             "PlayedUndo",
             "PlayedRedo",
-            "PlayReceiver"
+            "PlayReceiver",
+            "MoveCommand",
+            "ReversibleGame"
           ]
         },
         {
@@ -796,7 +800,7 @@
             "UndoLimit",
             "MoveHistory",
             "IRedoable",
-            "MoveCommand",
+            "UndoableCommand",
             "IUndoable"
           ]
         },

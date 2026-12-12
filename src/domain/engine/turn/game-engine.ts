@@ -5,13 +5,13 @@ import { GameEnded, type GameEvent } from '../events/game-events';
 import type { GameId } from '../../shared/game-id';
 import { PlayingPhase, type GamePhase } from './game-phase';
 import type { MatchId } from '../match-id';
-import { MoveCommand } from '../history/move-command';
+import { MoveCommand, type ReversibleGame } from './move-command';
 import type { Outcome } from '../events/outcome';
 import { Resolution } from './resolution';
 import type { IGameRules, SpaceOf } from './rules';
 import type { IScoringPolicy } from './scoring-policy';
 import type { ITimed } from './timed';
-import type { IRedoable, IUndoable } from '../history/undo-capabilities';
+import type { IRedoable, IUndoable, UndoableCommand } from '../history/undo-capabilities';
 import type { LevelId } from '../../progress/level-id';
 import { PlayedMove, PlayedRedo, PlayedUndo, type PlayedAction } from './played-action';
 import type { RandomDraw } from '../random/random-draw';
@@ -72,13 +72,19 @@ export class GameEngine<
   private readonly recorded: GameEvent[] = [];
   // The accepted actions since the start, in their order. A rejected action adds nothing.
   private readonly actions: PlayedAction<TMove>[] = [];
+  // The receiver of each `MoveCommand` (issue #838). It is private and reaches only the commands,
+  // so no other code can play a turn or write the state through it.
+  private readonly receiver: ReversibleGame<TMove, SnapshotOf<TState>> = {
+    playTurn: (move, keep) => this.playTurn(move, keep),
+    restore: (memento) => this.restore(memento),
+  };
 
   constructor(
     private readonly matchId: MatchId,
     private readonly gameId: GameId,
     private readonly rules: IGameRules<TMove, TState>,
     private readonly scoring: IScoringPolicy<TState>,
-    private readonly history?: IUndoable<TMove, SnapshotOf<TState>>,
+    private readonly history?: IUndoable,
     private readonly timer?: ITimed,
     private readonly levelId?: LevelId,
     private readonly draw?: RandomDraw,
@@ -173,53 +179,20 @@ export class GameEngine<
     return this.rules.spacesClearedBy(copy(this.started()), move);
   }
 
-  // One turn: receive the move, let the rules validate, apply, resolve and evaluate it
-  // (template method `playTurn()`), score it, record the events of the move, and record
-  // `GameEnded` when the game ends. It is the one entry of a turn (classes.md decision 26,
-  // issue #415): `ApplyMove` calls it.
+  // Plays one move. It is the one entry of a turn (classes.md decision 26, issue #415):
+  // `ApplyMove` calls it.
+  // It creates the `MoveCommand` of the move before the turn, and `execute()` plays the turn
+  // through `playTurn()` (classes.md decision 34, issue #838). The history then gets the command
+  // of an accepted move. Nobody keeps the command of a rejected move, and an error inside the
+  // turn goes out before the history gets anything.
   // It returns the `Resolution` of the turn, which also says
   // whether the rules accepted the move. So the `ApplyMove` use case can return a failure
   // for a rejected move (issue 100). A rejected move always has the outcome `playing`.
-  // An accepted turn records the events of its move, which the photo after the move gives
-  // (issue #361). A turn that ends the game also records one `GameEnded` event, after them,
-  // when the engine saves the turn (classes.md decision 29). A rejected move records no event. The engine builds the event inside the turn, so an error there
-  // leaves the turn unsaved. The engine calls no publisher, so no publisher failure reaches
-  // the turn (issue #233).
-  // The rollback covers the whole state and the phase. A piece source lives in the state
-  // (classes.md decision 31), and a draw replaces it only in the copy of the turn
-  // (classes.md decision 51). So a turn that throws after a draw leaves the source
-  // at its old position, and a retry draws the same piece.
-  // The rules change their copy in place (classes.md decision 7), and a `Resolution` holds
-  // no state. So the engine keeps the copy that it gave to the rules as the next state.
-  // Source: AI (Claude Code) wrote this turn cycle. The record names no outside source
-  // (docs/ai-usage-log.md, row of 2026-11-04, #71).
   tryPlay(move: TMove): Resolution {
-    const state = this.started();
-    // The phase gives the next phase: it refuses a move outside the playing phase, and it gives the
-    // resolving phase in the playing phase. The engine stores what the phase answers.
-    this.current = this.current.beginTurn();
-    // The rules and the scoring work on copies. The engine keeps its state until the turn
-    // and the next phase are known, so an exception leaves the board, the score and the phase.
-    let turn;
-    try {
-      turn = this.resolveTurn(state, move);
-    } catch (error) {
-      this.current = this.current.abandonTurn();
-      throw error;
-    }
-    // A rejected move ends no game, whatever outcome the rules give it.
-    if (turn === undefined) {
-      this.current = this.current.abandonTurn();
-      return Resolution.rejected();
-    }
-    this.state = turn.next;
-    this.current = turn.phase;
-    this.actions.push(new PlayedMove(move));
-    this.remember(move, turn.before, turn.after);
-    this.recorded.push(...turn.events);
-    // The engine builds the resolution, so the caller gets a real `Resolution` from any rules.
-    // It carries the points that the scoring added in the turn (#294).
-    return Resolution.resolved().evaluated(turn.outcome).scored(turn.points);
+    const command = new MoveCommand(move, this.receiver);
+    const resolution = command.execute();
+    if (resolution.wasAccepted()) this.remember(command);
+    return resolution;
   }
 
   // Plays `actions` in their order on this new game, through the same turn cycle as the player
@@ -280,6 +253,55 @@ export class GameEngine<
   // so a later move never changes it, and a change to it never changes the game.
   snapshot(): SnapshotOf<TState> {
     return photoOf(this.started());
+  }
+
+  // One turn, which `MoveCommand.execute()` calls: receive the move, let the rules validate, apply,
+  // resolve and evaluate it (template method `IGameRules.playTurn()`), score it, record the events
+  // of the move, and record `GameEnded` when the game ends.
+  // An accepted turn gives the photos before and after the move to `keep`, when the turn is saved.
+  // An accepted turn records the events of its move, which the photo after the move gives
+  // (issue #361). A turn that ends the game also records one `GameEnded` event, after them,
+  // when the engine saves the turn (classes.md decision 29). A rejected move records no event. The engine builds the event inside the turn, so an error there
+  // leaves the turn unsaved. The engine calls no publisher, so no publisher failure reaches
+  // the turn (issue #233).
+  // The rollback covers the whole state and the phase. A piece source lives in the state
+  // (classes.md decision 31), and a draw replaces it only in the copy of the turn
+  // (classes.md decision 51). So a turn that throws after a draw leaves the source
+  // at its old position, and a retry draws the same piece.
+  // The rules change their copy in place (classes.md decision 7), and a `Resolution` holds
+  // no state. So the engine keeps the copy that it gave to the rules as the next state.
+  // Source: AI (Claude Code) wrote this turn cycle. The record names no outside source
+  // (docs/ai-usage-log.md, row of 2026-11-04, #71).
+  private playTurn(
+    move: TMove,
+    keep: (before: SnapshotOf<TState>, after: SnapshotOf<TState>) => void,
+  ): Resolution {
+    const state = this.started();
+    // The phase gives the next phase: it refuses a move outside the playing phase, and it gives the
+    // resolving phase in the playing phase. The engine stores what the phase answers.
+    this.current = this.current.beginTurn();
+    // The rules and the scoring work on copies. The engine keeps its state until the turn
+    // and the next phase are known, so an exception leaves the board, the score and the phase.
+    let turn;
+    try {
+      turn = this.resolveTurn(state, move);
+    } catch (error) {
+      this.current = this.current.abandonTurn();
+      throw error;
+    }
+    // A rejected move ends no game, whatever outcome the rules give it.
+    if (turn === undefined) {
+      this.current = this.current.abandonTurn();
+      return Resolution.rejected();
+    }
+    this.state = turn.next;
+    this.current = turn.phase;
+    this.actions.push(new PlayedMove(move));
+    keep(turn.before, turn.after);
+    this.recorded.push(...turn.events);
+    // The engine builds the resolution, so the caller gets a real `Resolution` from any rules.
+    // It carries the points that the scoring added in the turn (#294).
+    return Resolution.resolved().evaluated(turn.outcome).scored(turn.points);
   }
 
   // Runs the rules and the scoring, and computes the next phase. It changes no engine field.
@@ -343,24 +365,20 @@ export class GameEngine<
     );
   }
 
-  // Keeps the undo and the redo of a saved turn. A finished game forgets its moves: the game
-  // over event is already recorded, and an undo cannot take it back. The check reads the new
-  // phase. A variant with no history keeps no command.
-  private remember(move: TMove, before: SnapshotOf<TState>, after: SnapshotOf<TState>): void {
+  // Gives the executed command of a saved turn to the history. A finished game forgets its moves:
+  // the game over event is already recorded, and an undo cannot take it back. The check reads the
+  // new phase. A variant with no history keeps no command.
+  private remember(command: UndoableCommand): void {
     if (this.current.canPlay()) {
-      this.history?.record(
-        new MoveCommand<TMove, SnapshotOf<TState>>(move, before, after, (memento) =>
-          this.restore(memento),
-        ),
-      );
+      this.history?.record(command);
     } else {
       this.history?.clear();
     }
   }
 
-  // The receiver of an undo and of a redo (issue 159, classes.md decision 34).
+  // Takes a photo back for an undo or a redo (issue 159, classes.md decision 34).
   // `MoveCommand.undo()` and `MoveCommand.redo()` call it. A paused game refuses both.
-  // It is private and reaches a command only as a function, so no caller can write the state.
+  // It is private and reaches a command only through `receiver`, so no caller can write the state.
   // The state takes its photo back in place. The photo is immutable, so it needs no copy.
   private restore(memento: SnapshotOf<TState>): void {
     this.current.checkAcceptsUndo();

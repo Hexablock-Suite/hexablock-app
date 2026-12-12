@@ -57,7 +57,7 @@ layer_1: "Layer 1: Entities" {
     "+createPieceSource(draw: RandomDraw)": "IPieceSource<TPiece> | undefined"
     "+createBoard(boardId: BoardId)": "Board<TCell, TCoord>"
     "+createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw)": "TState"
-    "+createHistory()": "IUndoable<TMove, SnapshotOf<TState>> | undefined"
+    "+createHistory()": "IUndoable | undefined"
     "+createProgressModel()": "IProgressModel"
   }
   "IGameRules": "«interface»\nIGameRules<TMove, TState>" {
@@ -98,7 +98,7 @@ layer_1: "Layer 1: Entities" {
     "+createPieceSource()": "FixedListPieceSource<Piece<PieceId, TCoord>>"
     "+createBoard(boardId: BoardId)": "Board<PieceId, TCoord>"
     "+createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId)": "FitState<TCoord>"
-    "+createHistory()": "RedoableHistory<FitMove<TCoord>, FitSnapshot<TCoord>>"
+    "+createHistory()": "RedoableHistory"
     "+createProgressModel()": "LevelProgress"
   }
   "FitLevelBuilder": "FitLevelBuilder<TCoord>" {

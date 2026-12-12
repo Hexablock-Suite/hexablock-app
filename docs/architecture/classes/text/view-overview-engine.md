@@ -70,13 +70,12 @@ namespace Layer_1_Entities {
   class SquareCoord
   class SquareTopology
   class Turns
-  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"]
-  class MoveHistory["MoveHistory#lt;TMove, TMemento#gt;"]
-  class RedoableHistory["RedoableHistory#lt;TMove, TMemento#gt;"]
+  class MoveHistory
+  class RedoableHistory
   class IRedoable {
     <<interface>>
   }
-  class IUndoable["IUndoable#lt;TMove, TMemento#gt;"] {
+  class IUndoable {
     <<interface>>
   }
   class MatchId
@@ -115,6 +114,7 @@ namespace Layer_1_Entities {
   class VictoryPhase
   class LevelTimerId
   class LevelTimer
+  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"]
   class ActionReceiver["ActionReceiver#lt;TMove#gt;"] {
     <<interface>>
   }
@@ -226,7 +226,6 @@ VictoryPhase --|> EndedPhase
 | `SquareCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `SquareTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `Turns` | class |  | 1 | Engine | `src/domain/engine/geometry/turns.ts` | |
-| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/history/move-command.ts` | |
 | `MoveHistory` | class |  | 1 | Engine | `src/domain/engine/history/move-history.ts` | |
 | `RedoableHistory` | class |  | 1 | Engine | `src/domain/engine/history/redoable-history.ts` | |
 | `IRedoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
@@ -251,6 +250,7 @@ VictoryPhase --|> EndedPhase
 | `VictoryPhase` | class |  | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
 | `LevelTimerId` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer-id.ts` | |
 | `LevelTimer` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer.ts` | |
+| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |
 | `ActionReceiver` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `Playable` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `PlayedAction` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
