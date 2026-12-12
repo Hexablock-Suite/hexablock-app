@@ -10,6 +10,8 @@ import { LevelFileMother, type FitFigure, type LevelFile } from '../../mothers/l
 import { LevelMother } from '../../mothers/level-mother';
 import { names } from '../../variants/hexa-sort/sort-game';
 import { sortViewData } from '../../variants/view-data';
+import { StepRandom } from '../../engine/step-random';
+import { valueOf } from '../../application/game-use-cases';
 import { TestingApi } from '../testing-api';
 import { levelGameOver } from '../wiring/game-wiring';
 import { levelDefinitionOf } from '../../../../src/adapters/level-file-section';
@@ -23,6 +25,13 @@ function runsOf(stack: ColorStack): number {
   let runs = 0;
   for (let rest = stack; !rest.isEmpty(); rest = rest.withoutTopRun()) runs += 1;
   return runs;
+}
+
+// The stacks of the first tray of a start. An empty slot gives no stack.
+function stacksOf(started: Started): ColorStack[] {
+  return sortViewData(started.payload as SortView).tray.flatMap((stack) =>
+    stack === undefined ? [] : [stack],
+  );
 }
 
 // The Testing API of `StartGame` over a level repository double that holds one level file
@@ -50,13 +59,25 @@ export class LevelFileStartTestingApi extends TestingApi<Started> {
   }
 
   // A `StartGame` of Hexa Sort on the hexagon over a repository that holds the one level `file`.
+  // Each match starts from the same draw, the seed 1.
   givenASortLevelFile(file: LevelFile): this {
+    return this.givenASortLevelFileWithDraws(file);
+  }
+
+  // The same `StartGame`, but the random source double gives each new match another draw:
+  // the first match picks the seed 0, and the next one the seed 1 (issue #570).
+  givenASortLevelFileWithANewDrawForEachMatch(file: LevelFile): this {
+    return this.givenASortLevelFileWithDraws(file, new StepRandom([0, 1 / 2 ** 32]));
+  }
+
+  private givenASortLevelFileWithDraws(file: LevelFile, random?: StepRandom): this {
     const variant = sortLevels(new HexGeometry(), new ManualClock());
     const { games, startGame } = levelGameOver({
       gameId: GameIdMother.sort(),
       registered: variant.factoryOf(levelDefinitionOf(LevelFileMother.sort01())),
       levels: new GameLevelRepositoryDouble([file]),
       levelVariant: variant,
+      random,
     });
     this.levelId = file.levelId;
     this.start = () => startGame.execute({ levelId: LevelMother.id(this.levelId) });
@@ -66,6 +87,24 @@ export class LevelFileStartTestingApi extends TestingApi<Started> {
 
   whenTheLevelOfTheFileStarts(): Promise<this> {
     return this.act(() => this.start!());
+  }
+
+  // The one `StartGame` starts the level of the file two times.
+  async whenTheLevelOfTheFileStartsTwice(): Promise<this> {
+    await this.act(() => this.start!());
+    return this.act(() => this.start!());
+  }
+
+  // For each seed of `seeds`, a new `StartGame` starts a seeded level of `colors` with that seed.
+  async whenTheSeededLevelStartsWithEachSeed(
+    colors: readonly string[],
+    seeds: readonly number[],
+  ): Promise<this> {
+    for (const seed of seeds) {
+      this.givenASortLevelFile(LevelFileMother.sortWith('source', { seed, colors }));
+      await this.act(() => this.start!());
+    }
+    return this;
   }
 
   // The code and the text of the failed start, and whether a game runs after it.
@@ -79,10 +118,29 @@ export class LevelFileStartTestingApi extends TestingApi<Started> {
     return this;
   }
 
-  thenTheTrayOffersThreeStacksOfAtMostRuns(most: number): this {
-    const runs = this.stacks().map(runsOf);
-    expect(runs).toHaveLength(3);
-    expect(Math.max(...runs)).toBeLessThanOrEqual(most);
+  // The most color runs of a stack of the first trays of every start: no stack has more,
+  // and one stack has that many.
+  thenTheMostRunsOfAnOfferedStackAre(most: number): this {
+    const runs = this.results().flatMap((result) => stacksOf(valueOf(result)).map(runsOf));
+    expect(Math.max(...runs)).toBe(most);
+    return this;
+  }
+
+  // The colors of each slot of the first tray, from the bottom tile up. An empty slot gives
+  // `undefined`.
+  thenTheTrayShows(...slots: (string[] | undefined)[]): this {
+    const { tray } = sortViewData(this.value().payload as SortView);
+    expect(tray.map((stack) => (stack === undefined ? undefined : names(stack)))).toEqual(slots);
+    return this;
+  }
+
+  // The first trays of the last two starts hold the same stacks in the same slots.
+  thenTheTwoTraysAreEqual(): this {
+    const [first, second] = this.results()
+      .slice(-2)
+      .map((result) => stacksOf(valueOf(result)).map((stack) => names(stack)));
+    expect(first).toHaveLength(3);
+    expect(second).toEqual(first);
     return this;
   }
 
@@ -97,9 +155,7 @@ export class LevelFileStartTestingApi extends TestingApi<Started> {
   }
 
   private stacks(): ColorStack[] {
-    return sortViewData(this.value().payload as SortView).tray.flatMap((stack) =>
-      stack === undefined ? [] : [stack],
-    );
+    return stacksOf(this.value());
   }
 
   // The colors of each stack of the first tray, from the bottom tile up.
