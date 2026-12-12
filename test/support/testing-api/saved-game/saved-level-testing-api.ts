@@ -198,11 +198,6 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
 
   // --- When
 
-  // The start of a level by the name that `read-play-time.test.ts` calls.
-  whenTheLevelStarts(levelId: string): Promise<this> {
-    return this.whenTheGameStarts(levelId);
-  }
-
   // A new game of the level starts through `StartNewGame`, which ends the saved game that it replaces.
   whenTheLevelStartsOverTheSavedGame(levelId: string): Promise<this> {
     return this.act(async () =>
@@ -230,11 +225,6 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
 
   whenTheGameIsKept(): Promise<this> {
     return this.act(() => this.keepTheGame());
-  }
-
-  async whenTimePasses(ms: number): Promise<this> {
-    await this.givenTimeHasPassed(ms).arranged();
-    return this;
   }
 
   // Continues the saved game with a replay that takes `ms`. The clock of a level starts with its
@@ -276,11 +266,6 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
 
   whenTheMoveIsRedone(): Promise<this> {
     return this.act(async () => this.keep((await this.game().redoMove.execute({})) as Answer));
-  }
-
-  // The opening of the screen by the name that `game-screen-clock.test.ts` calls.
-  whenTheScreenOfTheLevelOpens(levelId: string): Promise<this> {
-    return this.whenTheGameScreenOpens(levelId);
   }
 
   async whenTheScreenCloses(): Promise<this> {

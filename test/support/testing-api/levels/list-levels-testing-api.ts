@@ -217,14 +217,6 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
     );
   }
 
-  // The rows of each answer, in call order, with the label of its call.
-  thenTheLabelledRowsAre(labels: readonly string[], expected: [string, Row[]][]): this {
-    expect(this.results().map((result, index) => [labels[index], rowsOf(result)])).toEqual(
-      expected,
-    );
-    return this;
-  }
-
   thenTheRowsAndTheUnavailableLevelsAre(rows: Row[], unavailable: string[]): this {
     expect([rowsOf(this.result()), unavailableOf(this.result())]).toEqual([rows, unavailable]);
     return this;

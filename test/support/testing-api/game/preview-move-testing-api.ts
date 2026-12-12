@@ -118,20 +118,16 @@ export class PreviewMoveTestingApi extends TestingApi<MovePreview<unknown>> {
     return this;
   }
 
-  async whenTimePasses(ms: number): Promise<this> {
-    await this.arranged();
-    this.clock.advance(ms);
-    return this;
-  }
-
   thenTheGameIsAsItWasRead(): this {
     expect(this.handle().reading()).toEqual(this.reading);
     return this;
   }
 
-  // The time of play of the level clock now. The clock starts with the first accepted turn.
-  thenThePlayTimeIs(ms: number): this {
-    expect(this.handle().engine().elapsedTime()).toEqual(ElapsedTime.ofMs(ms));
+  // The level clock starts with the first accepted turn. So 5 s later, a clock that a preview
+  // started shows 5 s, and a clock that never started shows 0.
+  thenTheLevelClockHasNotStarted(): this {
+    this.clock.advance(5_000);
+    expect(this.handle().engine().elapsedTime()).toEqual(ElapsedTime.ofMs(0));
     return this;
   }
 

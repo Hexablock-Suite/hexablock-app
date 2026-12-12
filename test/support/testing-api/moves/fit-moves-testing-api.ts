@@ -1,4 +1,4 @@
-import type { FailureCode, Result } from '../../../../src/application/result';
+import type { Result } from '../../../../src/application/result';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import type { HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
 import { GameId } from '../../../../src/domain/shared/game-id';
@@ -58,7 +58,6 @@ function freeKeys(result: Moved<unknown, unknown>): string[] {
 // The moves of a Hexa Fit game on the real engine (issue #495).
 export class FitMovesTestingApi extends MovesTestingApi<unknown, unknown, unknown> {
   private moves: AppliesMoves<unknown, unknown, unknown> | undefined;
-  private tried: { name: string; result: Result<unknown> }[] = [];
   private readonly givenRefusals: Result<unknown>[] = [];
   private readonly givenMoveCounts: number[] = [];
 
@@ -127,31 +126,6 @@ export class FitMovesTestingApi extends MovesTestingApi<unknown, unknown, unknow
     return this;
   }
 
-  // Plays each move in turn and keeps its answer under its name.
-  async whenEachMoveIsTried(tries: readonly FitTry[]): Promise<this> {
-    this.tried = [];
-    for (const { name, move } of tries) {
-      await this.whenAMoveIsPlayed(move);
-      this.tried.push({ name, result: this.result() });
-    }
-    return this;
-  }
-
-  // No tried move has another answer than `move-rejected`.
-  thenEveryTriedMoveIsRejected(): this {
-    const accepted = this.tried
-      .filter(({ result }) => result.ok || result.error.code !== 'move-rejected')
-      .map(({ name }) => name);
-    expect(accepted).toEqual([]);
-    return this;
-  }
-
-  // Every tried move fails, and `code` is the only error code.
-  thenTheTriedMovesFailOnlyWith(code: FailureCode): this {
-    expect(new Set(this.tried.map(({ result }) => errorOf(result).code))).toEqual(new Set([code]));
-    return this;
-  }
-
   thenTheMoveShows(expected: FitShown): this {
     expect(shown(this.value())).toEqual(expected);
     return this;
@@ -169,12 +143,6 @@ export class FitMovesTestingApi extends MovesTestingApi<unknown, unknown, unknow
 
   thenTheMoveCountIs(count: number): this {
     expect(shown(this.value()).moves).toBe(count);
-    return this;
-  }
-
-  // The move count of the answer of every `when...` call, in call order.
-  thenTheMoveCountsAre(counts: number[]): this {
-    expect(this.values().map((value) => shown(value).moves)).toEqual(counts);
     return this;
   }
 

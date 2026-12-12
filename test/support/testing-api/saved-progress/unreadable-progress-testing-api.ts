@@ -1,6 +1,5 @@
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
 import { SessionManager } from '../../../../src/adapters/session-manager';
-import type { SignedIn } from '../../../../src/application/account/signed-in';
 import type { Session } from '../../../../src/application/ports/session';
 import { Result } from '../../../../src/application/result';
 import { LoadProgress } from '../../../../src/application/progress/load-progress';
@@ -57,7 +56,6 @@ export class UnreadableProgressTestingApi extends TestingApi<unknown> {
       gameIds: [GameIdMother.lines()],
     },
   );
-  private signedIn: SignedIn | undefined;
 
   givenASignedInPlayer(session: Session): this {
     return this.arrange(() => this.sessions.write(session));
@@ -98,17 +96,8 @@ export class UnreadableProgressTestingApi extends TestingApi<unknown> {
     return this.act(() => save.execute(ProgressMother.endlessResult(gameId, score)));
   }
 
-  async whenThePlayerLogsIn(): Promise<this> {
-    return this.act(async () => {
-      const result = await this.accounts.Login.execute(SessionMother.credentials());
-      if (result.ok) this.signedIn = result.value;
-      return result;
-    });
-  }
-
-  // Runs the pending sync of the last sign-in.
-  whenThePendingSyncRuns(): Promise<this> {
-    return this.act(() => this.signedIn!.sync());
+  whenThePlayerLogsIn(): Promise<this> {
+    return this.act(() => this.accounts.Login.execute(SessionMother.credentials()));
   }
 
   whenTheProgressIsSynced(gameId: GameId): Promise<this> {
@@ -117,11 +106,6 @@ export class UnreadableProgressTestingApi extends TestingApi<unknown> {
 
   thenTheAnswerIs(answer: Result<unknown>): this {
     expect(this.result()).toEqual(answer);
-    return this;
-  }
-
-  thenTheValueIs(value: unknown): this {
-    expect(valueOf(this.result())).toEqual(value);
     return this;
   }
 

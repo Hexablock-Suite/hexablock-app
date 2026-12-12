@@ -1,12 +1,11 @@
 import type { ApplyMoveRequest } from '../../../../src/application/game/apply-move';
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { GameEventPublisher } from '../../../../src/application/ports/game-event-publisher';
-import type { FailureCode } from '../../../../src/application/result';
 import type { UseCase } from '../../../../src/application/use-case';
 import type { GameEvent } from '../../../../src/domain/engine/events/game-events';
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Score } from '../../../../src/domain/shared/score';
-import { errorOf, valueOf } from '../../application/game-use-cases';
+import { valueOf } from '../../application/game-use-cases';
 import { RecordingPublisher } from '../../application/recording-publisher';
 import { dataOf, gameEndedEventsIn } from '../../engine/game-ended';
 import { TestingApi } from '../testing-api';
@@ -70,21 +69,9 @@ export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
     return this;
   }
 
-  // The score of the answer of every `when...` call, in call order.
-  thenTheScoresAre(...scores: Score[]): this {
-    expect(this.values().map((value) => value.score)).toEqual(scores);
-    return this;
-  }
-
   // The points of the turn of the answer of every `when...` call, in call order (#294).
   thenThePointsOfTheTurnAre(...points: (Score | number)[]): this {
     expect(this.values().map((value) => value.points)).toEqual(points.map(scoreOf));
-    return this;
-  }
-
-  // The error code of the answer of every `when...` call, in call order.
-  thenTheRefusalCodesAre(codes: FailureCode[]): this {
-    expect(this.results().map((result) => errorOf(result).code)).toEqual(codes);
     return this;
   }
 
@@ -118,11 +105,6 @@ export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
     const result = this.result();
     expect(result.ok ? result.value.events : undefined).toBeUndefined();
     expect(result).not.toHaveProperty('value');
-    return this;
-  }
-
-  thenNoEventIsPublished(): this {
-    expect(this.events()).toEqual([]);
     return this;
   }
 
