@@ -3,7 +3,7 @@ import type { IRedoable, UndoableCommand } from './undo-capabilities';
 
 // The history of a variant that undoes and redoes (APP-FR-08, classes.md decisions 3 and 4,
 // issue #178). It is the Command invoker of `MoveHistory` with redo: it keeps each undone
-// command in `undone`, newest last, and `redo()` plays the newest one again.
+// command in `undone`, newest last, and `redo()` calls `redo()` of the newest one.
 // `FitFactory` gives it no `UndoLimit`, so Hexa Fit undoes and redoes with no limit.
 // A new move, a new game and a finished game forget the undone commands,
 // because a redo after them would give back a board of another line of play.

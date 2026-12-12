@@ -45,7 +45,7 @@ export class MoveHistory implements IUndoable {
   }
 
   // The hook of an undone command (issue #178). A plain history forgets the command.
-  // `RedoableHistory` keeps it, so a redo can play it again.
+  // `RedoableHistory` keeps it, so a redo can give its move back.
   protected keepUndone(_command: UndoableCommand): void {
     return;
   }

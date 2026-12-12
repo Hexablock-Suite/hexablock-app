@@ -49,8 +49,8 @@ export interface PlayReceiver<TMove> {
 // and the root hands out neither part (issue #234). `GameFactory` gives the same timer
 // to the root and to the `TimedRulesDecorator` that starts and stops it.
 // The root pauses and resumes the timer with the game, so a pause stops the clock (issue #428).
-// The engine is the Memento originator (decision 34). Each saved turn keeps the photo of the
-// state before the move, and `restore()` gives that photo back to the state.
+// The engine is the Memento originator (decision 34). The command of a saved turn keeps
+// the photos before and after the move, and `restore()` gives one of them back to the state.
 // The root only records its events, and it tells nobody (classes.md decision 52).
 // `ApplyMove` takes them with `takeEvents()` after the turn and delivers them (decision 29).
 // `levelId` names the level of the match, as `gameId` names the variant (decision 61, #180).
@@ -183,8 +183,8 @@ export class GameEngine<
   // `ApplyMove` calls it.
   // It creates the `MoveCommand` of the move before the turn, and `execute()` plays the turn
   // through `playTurn()` (classes.md decision 34, issue #838). The history then gets the command
-  // of an accepted move. Nobody keeps the command of a rejected move, and an error inside the
-  // turn goes out before the history gets anything.
+  // of an accepted move, if the game goes on. Nobody keeps the command of a rejected move, and an
+  // error inside the turn goes out before the history gets anything.
   // It returns the `Resolution` of the turn, which also says
   // whether the rules accepted the move. So the `ApplyMove` use case can return a failure
   // for a rejected move (issue 100). A rejected move always has the outcome `playing`.
