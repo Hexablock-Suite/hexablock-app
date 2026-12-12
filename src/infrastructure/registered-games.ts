@@ -396,7 +396,9 @@ function fitScreen<TCoord>(
   };
 }
 
-// The screen parts of Hexa Sort (#176). The stacks of the tray use the outline of the origin cell (#353).
+// The screen parts of Hexa Sort (#176). The topology of the figure gives its state mapper the key of
+// each space, for the stacks of a cascade (#857). The stacks of the tray use the outline of the
+// origin cell (#353).
 function sortScreen<TCoord>(
   figure: BoardFigure<TCoord>,
 ): ScreenParts<
@@ -409,7 +411,7 @@ function sortScreen<TCoord>(
   SortIntent<TCoord>
 > {
   return {
-    mapper: new SortStateMapper(),
+    mapper: new SortStateMapper(figure.geometry.createTopology()),
     renderer: new SortCellRenderer(),
     controls: new SortControls(originShape(figure, SORT_PREVIEW_SIZE), (size) =>
       originCellShape(figure, size),

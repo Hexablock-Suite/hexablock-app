@@ -59,8 +59,8 @@ export class FitStateMapper<TCoord> implements StateMapper<
 
   // One `snap` of the spaces of each `PieceFitted` event, which plays `place` when it starts
   // (#699). A remove move gives no event, so no step.
-  animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
-    return events.flatMap((event): AnimationStep<TCoord>[] =>
+  animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord, FitCellView>[] {
+    return events.flatMap((event): AnimationStep<TCoord, FitCellView>[] =>
       event instanceof PieceFitted
         ? [{ kind: 'snap', spaces: fittedSpaces(event), cue: 'place' }]
         : [],

@@ -4,11 +4,10 @@ import { GameEventBus } from '../../src/adapters/game-event-bus';
 import { LinesStateMapper } from '../../src/adapters/lines-state-mapper';
 import { MergeStateMapper } from '../../src/adapters/merge-state-mapper';
 import { SortStateMapper } from '../../src/adapters/sort-state-mapper';
-import type { AnimationStep } from '../../src/adapters/state-mapper';
+import { type StateMapper, withDefaultAnswers } from '../../src/adapters/state-mapper';
 import type { ApplyMoveRequest } from '../../src/application/game/apply-move';
 import type { MoveResult } from '../../src/application/game/move-result';
 import type { UseCase } from '../../src/application/use-case';
-import type { GameEvent } from '../../src/domain/engine/events/game-events';
 import { HexAxis, type HexCoord } from '../../src/domain/engine/geometry/hex-topology';
 import { PlacePiece } from '../../src/domain/variants/hexa-lines/place-piece';
 import { TrayPosition } from '../../src/domain/variants/hexa-lines/tray-position';
@@ -20,6 +19,7 @@ import {
   SLIDE_MS,
   SNAP_MS,
   STEP_MS,
+  TRAVEL_MS,
 } from '../../src/infrastructure/board/move-timing';
 import { gameUseCases, valueOf } from '../support/application/game-use-cases';
 import { ManualTimeline } from '../support/doubles/manual-timeline';
@@ -68,15 +68,16 @@ function listening(motion = MOTION_ON) {
   return { timeline, player, audio, bus };
 }
 
-// Plays `move` and hands the steps that `mapper` gives for its events to `audio`.
-async function play<TMove, TCoord>(
-  applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<unknown, TCoord, unknown>>,
-  mapper: { animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] },
+// Plays `move` and hands the steps that `mapper` gives for its events to `audio`. A sound reads no
+// view of a space, so the mapper gets no cells of the board before the move.
+async function play<TCell, TView, TCellView, TPayloadView, TCoord, TMove>(
+  applyMove: UseCase<ApplyMoveRequest<TMove>, MoveResult<TCell, TCoord, TView>>,
+  mapper: StateMapper<TCell, TView, TCellView, TPayloadView, TCoord>,
   audio: AudioManager,
   move: TMove,
 ): Promise<void> {
   const answer = valueOf(await applyMove.execute({ move }));
-  audio.playCues(mapper.animationOf(answer.events ?? []));
+  audio.playCues(withDefaultAnswers(mapper).animationOf(answer.events ?? [], []));
 }
 
 // A Lines game on the 3 x 3 square: two pieces of one cell in the tray, and no line to clear.
@@ -105,21 +106,21 @@ async function fitPlacing(bus: GameEventBus, audio: AudioManager) {
 async function sortPlacing(bus: GameEventBus, audio: AudioManager) {
   const { games, applyMove } = gameUseCases(sortFactory(), bus);
   games.replace(sortGame(sortState({ board: row(3, []), offered: [stack('red'), stack('blue')] })));
-  await play(applyMove, new SortStateMapper<SquareCoord>(), audio, placeFrom(0, 1));
+  await play(applyMove, new SortStateMapper(squareTopology), audio, placeFrom(0, 1));
 }
 
 // A Sort game where the placed stack gives its tiles to a stack that then clears.
 async function sortCascading(bus: GameEventBus, audio: AudioManager) {
   const { games, applyMove } = gameUseCases(sortFactory(), bus);
   games.replace(sortGame(SortMoveMother.oneClearState()));
-  await play(applyMove, new SortStateMapper<SquareCoord>(), audio, placeFrom(0, 1));
+  await play(applyMove, new SortStateMapper(squareTopology), audio, placeFrom(0, 1));
 }
 
 // A Sort game whose one goal clears with the placed stack, so the move ends the game.
 async function sortWinning(bus: GameEventBus, audio: AudioManager) {
   const { games, applyMove } = gameUseCases(sortFactory(), bus);
   games.replace(sortGame(SortMoveMother.lastGoalState()));
-  await play(applyMove, new SortStateMapper<SquareCoord>(), audio, placeFrom(0, 1));
+  await play(applyMove, new SortStateMapper(squareTopology), audio, placeFrom(0, 1));
 }
 
 describe('The sound of a move', () => {
@@ -166,7 +167,7 @@ describe('The sound of a move', () => {
 
     expect(player.played()).toEqual([
       [0, 'place'],
-      [SNAP_MS + STEP_MS, 'stack-cleared'],
+      [SNAP_MS + TRAVEL_MS + STEP_MS, 'stack-cleared'],
     ]);
   });
 
@@ -219,8 +220,8 @@ describe('The sound of a move', () => {
 
     expect(player.played()).toEqual([
       [0, 'place'],
-      [SNAP_MS + STEP_MS, 'stack-cleared'],
-      [SNAP_MS + STEP_MS + FLASH_IN_MS + FLASH_OUT_MS, 'victory'],
+      [SNAP_MS + TRAVEL_MS + STEP_MS, 'stack-cleared'],
+      [SNAP_MS + TRAVEL_MS + STEP_MS + FLASH_IN_MS + FLASH_OUT_MS, 'victory'],
     ]);
   });
 

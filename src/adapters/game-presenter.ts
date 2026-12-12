@@ -101,7 +101,7 @@ export interface GameViewModel<TCoord, TCellView, TPayloadView> {
   // The animation of the last answer of a use case (#293): a new turn with the steps that the state
   // mapper gives from the events of the move, or one shake after a rejected move. Any other answer
   // has a new turn with no step, so the board ends a running animation at once.
-  readonly animation?: BoardAnimation<TCoord>;
+  readonly animation?: BoardAnimation<TCoord, TCellView>;
   // The request to sign in again, with its text and the label of its button (#529, SYN-07).
   // It exists when the sync of a left score answers `session-expired`: the backend refused the
   // token. It stays until a player signs in again, and the next answer of a use case then takes it
@@ -275,8 +275,8 @@ export interface GamePresenterCollaborators<
 // still send one. The engine refuses them too (GEN-09). A failed pause or resume shows the general
 // error text and keeps the sign as it was.
 // Each answer of a use case gives the view model a new animation turn (#293). The steps of an
-// accepted move come from `StateMapper.animationOf()` with the events of its turn, so the presenter
-// compares no boards. A rejected move gives one shake and keeps the board.
+// accepted move come from `StateMapper.animationOf()` with the events of its turn and the cells that
+// the screen showed before it (#857), so the presenter compares no boards. A rejected move gives one shake and keeps the board.
 // The presenter reads the high score of its game through `bestScore` after a new
 // or continued game starts and after each accepted move, undo and redo (#678). The use case gives
 // the higher of the stored high score and the pending score that each accepted action keeps
@@ -604,6 +604,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     action: number = this.startAction(),
   ): Promise<void> {
     await this.forgetSignInOfASignedInPlayer();
+    const before = this.model.cells;
     if (result.ok) {
       this.model = {
         ...this.modelOf(result.value),
@@ -614,7 +615,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
       this.model = { ...this.model, error: this.errorText(result.error) };
       this.failedAction = action;
     }
-    this.model = { ...this.model, animation: this.nextAnimation(result) };
+    this.model = { ...this.model, animation: this.nextAnimation(result, before) };
     this.view?.show(this.model);
   }
 
@@ -645,16 +646,20 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
     this.model = model;
   }
 
-  // Takes the next animation turn and gives the animation of `result` in it (#293). Only the answer
+  // Takes the next animation turn and gives the animation of `result` in it (#293). `before` holds
+  // the cells that the screen showed before `result`. Only the answer
   // of `ApplyMove` carries events, and a game with no `animationOf()` has no step (`withDefaultAnswers()`). A rejected move
   // shakes the board.
-  private nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>): BoardAnimation<TCoord> {
+  private nextAnimation(
+    result: Result<MoveResult<TCell, TCoord, TView>>,
+    before: readonly (readonly [TCoord, TCellView])[],
+  ): BoardAnimation<TCoord, TCellView> {
     this.animationTurn += 1;
-    let steps: readonly AnimationStep<TCoord>[] = [];
+    let steps: readonly AnimationStep<TCoord, TCellView>[] = [];
     if (!result.ok) {
       if (result.error.code === FailureCode.moveRejected) steps = [{ kind: 'shake' }];
     } else if (result.value.events !== undefined) {
-      steps = this.mapper.animationOf(result.value.events);
+      steps = this.mapper.animationOf(result.value.events, before);
     }
     return { turn: this.animationTurn, steps };
   }
