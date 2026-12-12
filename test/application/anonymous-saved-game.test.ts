@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { TopologyId } from '../../src/domain/shared/topology-id';
+import { FigureMother } from '../support/mothers/figure-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { SessionMother } from '../support/mothers/session-mother';
 import { continuableSavedGameTextOf } from '../support/testing-api/saved-game/saved-game-testing-api';
@@ -13,7 +13,7 @@ import { AnonymousSavedGameTestingApi } from '../support/testing-api/saved-game/
 
 afterEach(() => jest.restoreAllMocks());
 
-const FIGURES = [TopologyId.hex, TopologyId.square, TopologyId.triangle];
+const FIGURES = FigureMother.every();
 const GAMES = [GameIdMother.lines(), GameIdMother.merge(), GameIdMother.fit(), GameIdMother.sort()];
 
 describe('the saved game that a sign-in moves to the account (SAV-17)', () => {
@@ -121,16 +121,16 @@ describe('the saved game that a sign-in moves to the account (SAV-17)', () => {
     const ofNoAccount = continuableSavedGameTextOf(900);
     const ofAnotherFigure = continuableSavedGameTextOf(700);
     const api = new AnonymousSavedGameTestingApi()
-      .givenTheSavedGameTextOfAda(ofTheUser, TopologyId.hex)
-      .givenTheSavedGameText(ofNoAccount, TopologyId.hex)
-      .givenTheSavedGameText(ofAnotherFigure, TopologyId.square);
+      .givenTheSavedGameTextOfAda(ofTheUser, FigureMother.hex())
+      .givenTheSavedGameText(ofNoAccount, FigureMother.hex())
+      .givenTheSavedGameText(ofAnotherFigure, FigureMother.square());
 
     await api.whenThePlayerSignsUp();
 
     api
-      .thenTheSavedGameTextOfAdaIsAt(TopologyId.hex, ofTheUser)
-      .thenTheSavedGameTextIs(ofNoAccount, TopologyId.hex)
-      .thenTheSavedGameTextOfAdaIsAt(TopologyId.square, ofAnotherFigure)
-      .thenTheSavedGameTextIs(undefined, TopologyId.square);
+      .thenTheSavedGameTextOfAdaIsAt(FigureMother.hex(), ofTheUser)
+      .thenTheSavedGameTextIs(ofNoAccount, FigureMother.hex())
+      .thenTheSavedGameTextOfAdaIsAt(FigureMother.square(), ofAnotherFigure)
+      .thenTheSavedGameTextIs(undefined, FigureMother.square());
   });
 });
