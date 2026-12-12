@@ -127,6 +127,17 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     });
   }
 
+  // Two witness moves of `fit-01`, and the second one undone. So the running game can move, undo
+  // and redo. The text of its saved game is noted.
+  givenAFitLevelWithAHistory(): this {
+    return this.arrange(async () => {
+      (await this.whenTheLevelStarts('fit-01')).thenItSucceeds();
+      (await this.whenTheWitnessMoveIsPlayed(0)).thenItSucceeds();
+      (await this.whenTheWitnessMoveIsPlayed(1)).thenItSucceeds();
+      (await this.whenTheMoveIsUndone()).thenItSucceeds().givenTheSavedGameTextIsNoted();
+    });
+  }
+
   // The saved level remains continuable after its progress no longer opens it.
   givenASavedLevelWhoseProgressNoLongerOpensIt(levelId: string): this {
     return this.arrange(async () => {

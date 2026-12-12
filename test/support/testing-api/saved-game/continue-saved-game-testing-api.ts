@@ -69,6 +69,86 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this.arrange(() => this.secrets.set('session', text));
   }
 
+  // The next read of the kept session fails, and the read after it works.
+  givenTheNextReadOfTheSessionFails(): this {
+    return this.arrange(async () => {
+      await this.whenTheNextReadOfTheSessionFails();
+    });
+  }
+
+  // The next read of the saved game fails, and the read after it works.
+  givenTheNextReadOfTheSavedGameFails(): this {
+    return this.arrange(async () => {
+      await this.whenTheNextReadOfTheSavedGameFails();
+    });
+  }
+
+  // The game screen opened on a saved game that it cannot read, and it offers to try again.
+  givenTheScreenOpensOnAnUnreadGame(levelId?: string): this {
+    return this.arrange(async () => {
+      (await this.whenTheGameScreenOpens(levelId)).thenTheScreenAsksAboutAnUnreadGame();
+    });
+  }
+
+  // The game screen opened on a level that the progress keeps locked.
+  givenTheScreenOpensOnALockedLevel(levelId: string): this {
+    return this.arrange(async () => {
+      (await this.whenTheGameScreenOpens(levelId)).thenTheScreenShowsTheLockedLevel();
+    });
+  }
+
+  // The game screen of `levelId` opened, and its search for the saved game waits for the disk.
+  givenTheScreenStillLooksForTheSavedGame(levelId: string): this {
+    return this.arrange(async () => {
+      const held = this.store.holdNextReadOf('saved-game:');
+      await this.openScreen(LevelMother.id(levelId));
+      this.slow = { held, call: Promise.resolve() };
+    });
+  }
+
+  // The player answered «continue», and the read of the saved game waits for the disk.
+  givenTheScreenStillContinuesTheSavedGame(): this {
+    return this.arrange(async () => {
+      const held = this.store.holdNextReadOf('saved-game:');
+      this.slow = { held, call: this.opened().presenter.onContinue() };
+      await settle();
+    });
+  }
+
+  // The player answered «continue», and the read of the saved game failed.
+  givenThePlayerContinuesAnUnreadGame(): this {
+    return this.arrange(async () => {
+      (await this.whenThePlayerContinuesOnTheScreen()).thenTheScreenAsksAboutAnUnreadGame();
+    });
+  }
+
+  // The player answered «try again», and the screen found the saved game.
+  givenThePlayerTriesAgainOnTheScreen(): this {
+    return this.arrange(async () => {
+      (await this.whenThePlayerContinuesOnTheScreen()).thenTheScreenAsksTheUsualQuestion();
+    });
+  }
+
+  // The player answered «continue», and the screen shows the game.
+  givenTheSavedGameIsContinuedOnTheScreen(): this {
+    return this.arrange(async () => {
+      (await this.whenThePlayerContinuesOnTheScreen())
+        .thenTheScreenAsksToContinue(false)
+        .thenTheScreenShowsABoard()
+        .thenTheScreenShowsNoError();
+    });
+  }
+
+  // The player answered the question of the screen with «new game».
+  givenThePlayerChoosesANewGameOnTheScreen(): this {
+    return this.arrange(async () => {
+      this.thenTheScreenAsksToContinue(true);
+      (await this.whenThePlayerChoosesANewGameOnTheScreen())
+        .thenTheScreenAsksToContinue(false)
+        .thenTheScreenShowsABoard();
+    });
+  }
+
   // --- When
 
   // The next read of the kept session fails, and the read after it works.
@@ -227,6 +307,14 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     await settle();
     held.release();
     await Promise.all([continued, sent]);
+    await settle();
+    return this;
+  }
+
+  // Sends `input` to the open game screen while the read of the saved game still waits.
+  async whenAnInputArrivesBeforeTheReadEnds(input: ScreenInput, intent: unknown): Promise<this> {
+    await this.arranged();
+    await this.overlap(() => this.send(input, intent));
     await settle();
     return this;
   }
