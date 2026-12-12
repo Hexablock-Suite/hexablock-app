@@ -80,6 +80,7 @@ import { MergeCellRenderer } from './board/merge-cell-renderer';
 import { SortCellRenderer } from './board/sort-cell-renderer';
 import { SquareLayout } from '../adapters/board/square-layout';
 import { TriangleLayout } from '../adapters/board/triangle-layout';
+import { EndlessGameKind, LevelGameKind } from './game-kind';
 import { registered, type RegisteredGame, type ScreenParts } from './game-registry';
 import { FitControls } from './ui/fit-controls';
 import { CityScene, MeadowScene, SkyScene, SunsetScene } from './ui/game-scenes';
@@ -219,6 +220,8 @@ const MERGE_NERVOUS = 2.5 / 19;
 // are first content: a start with no level id starts them until the level selector (#173).
 // Each variant chooses its state mapper, cell renderer and move controls (#174 to #177),
 // and its move mapper (#405).
+// Each entry gives the kind of its game (#808): `LevelGameKind` for Fit and Sort, and
+// `EndlessGameKind` for Lines and Merge.
 // Each entry declares the world colors of its game on the map (#298): orange for Lines,
 // green for Fit, pink for Sort and blue for Merge, the colors of the team prototype.
 // So a game keeps its color on every figure, whatever the place of its entry.
@@ -247,6 +250,7 @@ export function registeredGames<TCoord>(
       ),
       linesScreen(figure),
       { ...worldTone(0), landmark: 'train', nervousBelow: LINES_NERVOUS },
+      new EndlessGameKind(),
       undefined,
       undefined,
       new LinesMoveCodec(geometry),
@@ -261,6 +265,7 @@ export function registeredGames<TCoord>(
       ),
       sortScreen(figure),
       { ...worldTone(2), landmark: 'towers', nervousBelow: SORT_NERVOUS },
+      new LevelGameKind(),
       sortLevelVariant(geometry, clock, new SortSectionReader()),
       undefined,
       new SortMoveCodec(geometry),
@@ -280,6 +285,7 @@ export function mergeOn<TCoord>(figure: BoardFigure<TCoord>, board: RegionSize):
     new MergeFactory(figure.geometry, MergeSettings.of(board, MERGE_TARGET)),
     mergeScreen(figure, ways),
     { ...worldTone(3), landmark: 'fountain', nervousBelow: MERGE_NERVOUS },
+    new EndlessGameKind(),
     undefined,
     MERGE_OFFER,
     new MergeMoveCodec(ways),
@@ -332,6 +338,7 @@ function fitOn<TCoord>(figure: BoardFigure<TCoord>, clock: Clock): RegisteredGam
       new FitFactory(figure.geometry, fitLevel, clock),
       fitScreen(figure),
       { ...worldTone(1), landmark: 'hive' },
+      new LevelGameKind(),
       fitLevelVariant(figure.geometry, clock, new FitSectionReader(figure.geometry)),
       undefined,
       new FitMoveCodec(figure.geometry),

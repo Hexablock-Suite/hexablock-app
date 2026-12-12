@@ -2,7 +2,7 @@
 
 # View `ad-4-wiring` of hexablock-app
 
-This file draws the class view `ad-4-wiring`: 25 types and 25 lines that the view draws.
+This file draws the class view `ad-4-wiring`: 29 types and 30 lines that the view draws.
 
 The diagram draws names only, because the view is too large for one diagram with members. The part files give the members of each type.
 
@@ -15,7 +15,15 @@ namespace Layer_4_Frameworks_and_drivers {
   class CompositionRoot {
     <<composition root>>
   }
+  class EndlessGameKind
+  class GameKind {
+    <<interface>>
+  }
+  class LevelGameKind
   class GameRegistry
+  class RegisteredGame {
+    <<interface>>
+  }
   class BoardFigure["BoardFigure#lt;TCoord#gt;"] {
     <<interface>>
   }
@@ -91,6 +99,11 @@ CompositionRoot --> accountUseCases : uses · planned
 CompositionRoot --> decorate : uses · planned
 CompositionRoot --> gameUseCases : uses · planned
 CompositionRoot --> leaderboardUseCases : uses · planned
+EndlessGameKind ..|> GameKind
+GameRegistry --> RegisteredGame : games 0..*
+LevelGameKind ..|> GameKind
+RegisteredGame --> GameKind : kind 1
+RegisteredGame --> WorldLook : tone 1
 gameUseCases --> InMemoryGameRepository : «create» · planned
 ```
 
@@ -100,7 +113,11 @@ gameUseCases --> InMemoryGameRepository : «create» · planned
 |---|---|---|---|---|---|---|
 | `ApiClient` | type | driver | 4 | Infrastructure | `src/infrastructure/api/client.ts` | |
 | `CompositionRoot` | class | composition root | 4 | Infrastructure | `src/infrastructure/composition-root.ts` | |
+| `EndlessGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `GameKind` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `LevelGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
 | `GameRegistry` | class |  | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
+| `RegisteredGame` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
 | `BoardFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/registered-games.ts` | |
 | `SeededRandomSource` | class |  | 4 | Infrastructure | `src/infrastructure/seeded-random-source.ts` | |
 | `SequentialMatchIds` | class |  | 4 | Infrastructure | `src/infrastructure/sequential-match-ids.ts` | |

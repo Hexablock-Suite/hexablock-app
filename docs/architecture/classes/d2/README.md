@@ -27,7 +27,7 @@ GitHub shows a D2 file as text and does not draw it. The program `d2` draws one 
 | [view-ad-1-presenter.d2](view-ad-1-presenter.d2) | 21 | 22 |
 | [view-ad-2-repositories.d2](view-ad-2-repositories.d2) | 18 | 16 |
 | [view-ad-3-events.d2](view-ad-3-events.d2) | 10 | 10 |
-| [view-ad-4-wiring.d2](view-ad-4-wiring.d2) | 25 | 25 |
+| [view-ad-4-wiring.d2](view-ad-4-wiring.d2) | 29 | 30 |
 | [view-ad-5-moves.d2](view-ad-5-moves.d2) | 13 | 9 |
 | [view-engine-1-turn.d2](view-engine-1-turn.d2) | 13 | 13 |
 | [view-engine-2-board.d2](view-engine-2-board.d2) | 8 | 7 |
@@ -42,7 +42,7 @@ GitHub shows a D2 file as text and does not draw it. The program `d2` draws one 
 | [view-flow-4-undo-move.d2](view-flow-4-undo-move.d2) | 12 | 12 |
 | [view-flow-5-login.d2](view-flow-5-login.d2) | 16 | 15 |
 | [view-map-3-usecases.d2](view-map-3-usecases.d2) | 145 | 9 |
-| [view-map-4-adapters.d2](view-map-4-adapters.d2) | 96 | 7 |
+| [view-map-4-adapters.d2](view-map-4-adapters.d2) | 100 | 7 |
 | [view-overview-engine.d2](view-overview-engine.d2) | 85 | 14 |
 | [view-uc-1-contract.d2](view-uc-1-contract.d2) | 7 | 7 |
 | [view-uc-2-game.d2](view-uc-2-game.d2) | 10 | 13 |

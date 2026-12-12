@@ -1,6 +1,4 @@
-import { EndlessGameEnd } from '../../../../src/application/game/endless-game-end';
 import { FinishGame, type PlayedGame } from '../../../../src/application/game/finish-game';
-import { LevelGameEnd } from '../../../../src/application/game/level-game-end';
 import type { AnonymousProgress } from '../../../../src/application/ports/anonymous-progress';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import type { ProgressGateway } from '../../../../src/application/ports/progress-gateway';
@@ -9,6 +7,7 @@ import type { SessionStore } from '../../../../src/application/ports/session-sto
 import type { UseCase } from '../../../../src/application/use-case';
 import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 import type { LevelDefinition } from '../../../../src/domain/progress/level-definition';
+import type { GameKind } from '../../../../src/infrastructure/game-kind';
 import type { LevelId } from '../../../../src/domain/progress/level-id';
 import type { GameResult, IProgressModel } from '../../../../src/domain/progress/progress-model';
 import {
@@ -22,7 +21,8 @@ import {
 
 export interface FinishGameParts {
   readonly game: PlayedGame;
-  readonly hasLevels: boolean;
+  // The kind of the game, which gives its `GameEnd` as the registry entry of the root does (#808).
+  readonly kind: GameKind;
   readonly levels: LevelRepository;
   readonly progress: ProgressRepository & AnonymousProgress;
   readonly sessions: SessionStore;
@@ -37,7 +37,7 @@ export interface FinishGameParts {
 // start, so the played copy of a result comes from the level repository. It also gives the reads
 // of the same progress.
 export function finishGameOver(parts: FinishGameParts) {
-  const { game, hasLevels, levels, progress, sessions, gateway } = parts;
+  const { game, kind, levels, progress, sessions, gateway } = parts;
   const listLevels = listLevelsOver(levels, progress);
   const modelOf = async (levelId: LevelId | undefined) => {
     if (levelId === undefined) return parts.endlessModel();
@@ -54,7 +54,7 @@ export function finishGameOver(parts: FinishGameParts) {
   const loadProgress = loadProgressOver(progress);
   const finishGame = new FinishGame(
     game,
-    hasLevels ? new LevelGameEnd(game.gameId) : new EndlessGameEnd(game.gameId, loadProgress),
+    kind.endOf(game.gameId, loadProgress),
     saveProgress,
     listLevels,
     wrappedSyncProgressOver({ sessions, progress, gateway }),
