@@ -6,6 +6,7 @@ import type { BoardState } from '../../../../src/domain/engine/board/board-state
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import type { LevelVariant } from '../../../../src/domain/engine/factory/level-variant';
 import type { MatchIdGenerator } from '../../../../src/domain/engine/factory/match-id-generator';
+import type { RandomSource } from '../../../../src/domain/engine/random/random-source';
 import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
@@ -33,6 +34,8 @@ export interface LevelGameParts<
   readonly topology?: TopologyId;
   readonly ids?: MatchIdGenerator;
   readonly events?: GameEventPublisher;
+  // The source of the draw of each new match. By default each match starts from the seed 1.
+  readonly random?: RandomSource;
 }
 
 export function levelGameOver<
@@ -58,6 +61,7 @@ export function levelGameOver<
       progress: parts.progress,
       gameId: parts.gameId,
       figure: parts.topology ?? TopologyId.hex,
+      random: parts.random,
     }),
     applyMove: applyMoveOver(games, parts.events ?? new RecordingPublisher()),
     undoMove: undoMoveOver(games),

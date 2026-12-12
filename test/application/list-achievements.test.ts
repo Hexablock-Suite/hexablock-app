@@ -6,14 +6,18 @@ import {
   LevelsWon,
   TotalCountReached,
 } from '../../src/domain/achievements/achievement-goal';
+import { HexAxis } from '../../src/domain/engine/geometry/hex-topology';
 import { AchievementProgressMother } from '../support/mothers/achievement-progress-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
+import { MergeMoveMother } from '../support/mothers/move-merge-mother';
 import { ListAchievementsTestingApi } from '../support/testing-api/achievements/list-achievements-testing-api';
+import { UndoneMergeAchievementsTestingApi } from '../support/testing-api/achievements/undone-merge-achievements-testing-api';
 
 // `ListAchievements` gives each achievement of its list with its status: completed or in
 // progress (issue #188). The level achievements read the saved progress of a game and the levels
-// of that game. The tests run the real `BundledLevelRepository` (15 Fit levels and 10 Sort
-// levels) and the real `LocalProgressRepository` over the in-memory `KeyValueStore`.
+// of that game. The tests run the real `BundledLevelRepository` over the invented level files of
+// `LevelFileMother` (7 Fit levels and 5 Sort levels), so no case reads a bundled level
+// (issue #639), and the real `LocalProgressRepository` over the in-memory `KeyValueStore`.
 
 const FIT = GameIdMother.fit();
 const SORT = GameIdMother.sort();
@@ -63,22 +67,22 @@ describe('ListAchievements', () => {
       .whenTheAchievementsAreListed();
     const every = await new ListAchievementsTestingApi()
       .givenTheAchievements(...achievements)
-      .givenEveryBundledLevelWonInThreeMoves(FIT)
+      .givenEveryLevelFileWonInThreeMoves(FIT)
       .whenTheAchievementsAreListed();
 
     some.thenTheRowsAre(['fit-all', false], ['lines-all', false]);
     every.thenTheRowsAre(['fit-all', true], ['lines-all', false]);
   });
 
-  // With no level, the achievement of all levels is never reached (ACH-02). The app bundles no
-  // level of Hexa Lines, so «every bundled level won» saves no result.
+  // With no level, the achievement of all levels is never reached (ACH-02). The level files hold
+  // no level of Hexa Lines, so «every level file won» saves no result.
   it('should_keep_every_level_won_in_progress_when_the_game_has_no_level', async () => {
     const api = await new ListAchievementsTestingApi()
       .givenTheAchievements({ id: 'lines-all', goal: EveryLevelWon.of(LINES) })
-      .givenEveryBundledLevelWonInThreeMoves(LINES)
+      .givenEveryLevelFileWonInThreeMoves(LINES)
       .whenTheAchievementsAreListed();
 
-    api.thenTheBundledLevelsCounted(0).thenTheRowsAre(['lines-all', false]);
+    api.thenTheLevelFilesCounted(0).thenTheRowsAre(['lines-all', false]);
   });
 
   // An achievement with no goal waits for the game event that gives its data, so it stays
@@ -147,5 +151,30 @@ describe('ListAchievements', () => {
       .whenTheAchievementsAreListed();
 
     api.thenItFailsWith('list-failed').thenTheFailureMessageIs('The store is gone.');
+  });
+});
+
+// ACH-07 of section 12 of `docs/REQUIREMENTS.md` (issue #577): an undo takes no count back,
+// because an event is a fact that happened (decision 26). The case plays the Merge game of the
+// composition root over a store in memory, so `ApplyMove`, `UndoMove`, the counter listener and
+// `ListAchievements` are the ones of the root.
+describe('ACH-07 an undo takes no count back', () => {
+  // The slide merges two tiles of 128 into a tile of 256 and reaches `merge-256`. The undo gives
+  // the two tiles back, and the root still lists the achievement as reached.
+  it('should_keep_the_achievement_reached_when_the_merge_that_reached_it_is_undone', async () => {
+    const api = await new UndoneMergeAchievementsTestingApi()
+      .givenTheMergeGameOfTheRootThatStartsWith(
+        MergeMoveMother.boardOf(
+          [
+            [0, 0, 128],
+            [1, 0, 128],
+          ],
+          3,
+        ),
+      )
+      .givenAPlayedSlide(MergeMoveMother.forward(HexAxis.q))
+      .whenTheSlideIsUndone();
+
+    api.thenItSucceeds().thenTheCompletedAchievementsAre(['merge-256'], ['merge-256']);
   });
 });

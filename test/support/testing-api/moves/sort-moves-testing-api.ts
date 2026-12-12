@@ -1,11 +1,13 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
+import type { Result } from '../../../../src/application/result';
+import type { Moves } from '../../../../src/domain/shared/moves';
 import type { ClearedStacks } from '../../../../src/domain/variants/hexa-sort/cleared-stacks';
 import type { ColorStack } from '../../../../src/domain/variants/hexa-sort/color-stack';
 import type { PlaceStack } from '../../../../src/domain/variants/hexa-sort/place-stack';
 import type { SortView } from '../../../../src/domain/variants/hexa-sort/sort-state';
 import { StackCleared } from '../../../../src/domain/variants/hexa-sort/stack-cleared';
 import type { TileCount } from '../../../../src/domain/variants/hexa-sort/tile-count';
-import { gameUseCases } from '../../application/game-use-cases';
+import { errorOf, gameUseCases } from '../../application/game-use-cases';
 import { square, squareTopology, type SquareCoord } from '../../engine/square-topology';
 import { delivered } from '../../engine/value-receiver';
 import type { SortRow } from '../../mothers/move-sort-mother';
@@ -41,6 +43,7 @@ export class SortMovesTestingApi extends MovesTestingApi<
 > {
   private moves: AppliesMoves<ColorStack, SquareCoord, PlaceStack<SquareCoord>> | undefined;
   private length = 0;
+  private readonly givenRefusals: Result<SortResult>[] = [];
 
   protected applyMove(): AppliesMoves<ColorStack, SquareCoord, PlaceStack<SquareCoord>> {
     if (this.moves === undefined) throw new RangeError('No given method opened a game.');
@@ -60,6 +63,19 @@ export class SortMovesTestingApi extends MovesTestingApi<
     return this;
   }
 
+  // A placement of the Given part: the stack of the tray slot `slot` goes on the column `col`.
+  givenAPlacedStack(slot: number, col: number): this {
+    return this.givenAPlayedMove(placeFrom(slot, col));
+  }
+
+  // A placement of the Given part that the rules must refuse. The case checks the answer with
+  // `thenTheGivenMovesWereRejected()`.
+  givenARefusedPlacement(slot: number, col: number): this {
+    return this.arrange(async () => {
+      this.givenRefusals.push(await this.applyMove().execute({ move: placeFrom(slot, col) }));
+    });
+  }
+
   // Puts the stack of the tray slot `slot` on the column `col`.
   whenAStackIsPlaced(slot: number, col: number): Promise<this> {
     return this.whenAMoveIsPlayed(placeFrom(slot, col));
@@ -73,6 +89,19 @@ export class SortMovesTestingApi extends MovesTestingApi<
   // The count of cleared stacks that the Sort view of the answer delivers.
   thenTheClearedStacksAre(count: ClearedStacks): this {
     expect(sortViewData(this.value().payload as SortView).goalsDone).toEqual(count);
+    return this;
+  }
+
+  // Each refused placement of the Given part answered `move-rejected`.
+  thenTheGivenMovesWereRejected(): this {
+    expect(this.givenRefusals.map((result) => errorOf(result).code)).toEqual(
+      this.givenRefusals.map(() => 'move-rejected'),
+    );
+    return this;
+  }
+
+  thenTheMoveCountIs(count: Moves): this {
+    expect(this.value().moves).toEqual(count);
     return this;
   }
 

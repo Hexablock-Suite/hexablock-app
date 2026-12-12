@@ -22,6 +22,9 @@ import { fitLevelFile, squareFitLevelFile } from '../support/variants/hexa-fit/f
 // (issue #168, APP-FR-02, S3-12 and S3-08 in #151). The tests run the real
 // `BundledLevelRepository` and the real `LocalProgressRepository` over the in-memory
 // `KeyValueStore`. A level is won when `SaveProgress` saves its result.
+// By default they read the bundled level files on purpose: the rule of #168 and #354 is the list
+// of the levels that the app bundles for each game and figure (APP-FR-05, APP-FR-16). A case that
+// needs other levels gives its own files with `givenOnlyTheLevelFiles()` (issue #639).
 
 const FIT = GameIdMother.fit();
 const SORT = GameIdMother.sort();
@@ -211,6 +214,22 @@ describe('ListLevels', () => {
       { level: 'fit-01', status: 'open' },
       { level: 'fit-02', status: 'completed', stars: 1 },
       { level: 'fit-03', status: 'open' },
+    );
+  });
+
+  // LVL-05 (#572): the `order` of each file places the level. Two levels of one order keep the
+  // order of the repository, because the sort is stable. The levels are invented, not bundled.
+  it('should_keep_the_repository_order_when_two_levels_have_the_same_order', async () => {
+    const level = (id: string, order: number) => ({ ...fitLevelFile(), levelId: id, order });
+
+    const api = await new ListLevelsTestingApi()
+      .givenOnlyTheLevelFiles(level('fit-later', 2), level('fit-tie-b', 1), level('fit-tie-a', 1))
+      .whenTheLevelsAreListed(onHex);
+
+    api.thenTheRowsAre(
+      { level: 'fit-tie-b', status: 'open' },
+      { level: 'fit-tie-a', status: 'locked' },
+      { level: 'fit-later', status: 'locked' },
     );
   });
 

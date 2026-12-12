@@ -6,15 +6,17 @@ import type { GameProgress } from '../../../../src/domain/progress/game-progress
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 import { saveIn } from '../../adapters/saved-progress';
 import { delivered } from '../../engine/value-receiver';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { BrokenProgressRepository } from '../saved-progress/broken-progress-repository';
 import { TestingApi } from '../testing-api';
 import { countStarsOver } from '../wiring/progress-wiring';
 
-// The Testing API of `CountStars` (issue #712). It runs the real bundled levels and the real
-// local repository over a store in memory, as the Testing API of `ListLevels` does.
+// The Testing API of `CountStars` (issue #712). It runs the real `BundledLevelRepository` over the
+// invented level files of `LevelFileMother`, so no bundled level is read (#639), and the real
+// local repository over a store in memory.
 export class CountStarsTestingApi extends TestingApi<StarTotal> {
   private readonly progress = new LocalProgressRepository(new InMemoryKeyValueStore());
-  private readonly levels = new BundledLevelRepository();
+  private readonly levels = new BundledLevelRepository(LevelFileMother.inventedLevels());
   private countedProgress: ProgressRepository = this.progress;
 
   givenTheSavedProgress(progress: GameProgress): this {

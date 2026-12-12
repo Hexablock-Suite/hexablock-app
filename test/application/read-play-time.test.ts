@@ -76,6 +76,8 @@ describe('ReadPlayTime', () => {
   });
 });
 
+// The backend of the composition root gives an invented copy of `fit-01`, so the case plays no
+// bundled file (#639).
 describe('ReadPlayTime on a continued level (SAV-13)', () => {
   it('should_go_on_from_the_saved_time_when_a_saved_level_is_continued', async () => {
     const api = new SavedLevelTestingApi();
