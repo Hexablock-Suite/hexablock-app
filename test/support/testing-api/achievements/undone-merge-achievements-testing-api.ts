@@ -1,13 +1,13 @@
 import type { AchievementSummary } from '../../../../src/application/achievements/list-achievements';
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { Result } from '../../../../src/application/result';
-import type { HexAxis } from '../../../../src/domain/engine/geometry/hex-topology';
-import type { Slide } from '../../../../src/domain/variants/hexa-merge/slide';
+import { HexAxis } from '../../../../src/domain/engine/geometry/hex-topology';
 import { CompositionRoot } from '../../../../src/infrastructure/composition-root';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 import { valueOf } from '../../application/game-use-cases';
 import { RecordingLogger } from '../../application/recording-logger';
 import { ManualClock } from '../../engine/manual-clock';
+import { MergeMoveMother } from '../../mothers/move-merge-mother';
 import type { HexMergeState } from '../../variants/hexa-merge/merge-game';
 import { rootMergeGameThatStartsWith } from '../moves/merge-moves-testing-api';
 import { TestingApi } from '../testing-api';
@@ -49,9 +49,10 @@ export class UndoneMergeAchievementsTestingApi extends TestingApi<
     });
   }
 
-  // A slide of the Given part. A failure fails the test with its error code.
-  givenAPlayedSlide(slide: Slide<HexAxis>): this {
+  // The slide forward on the axis q of the Given part. A failure fails the test with its error code.
+  givenAPlayedSlideForwardOnQ(): this {
     return this.arrange(async () => {
+      const slide = MergeMoveMother.forward(HexAxis.q);
       valueOf(await this.mergeGame().applyMove.execute({ move: slide as never }));
       await this.listCompleted();
     });
