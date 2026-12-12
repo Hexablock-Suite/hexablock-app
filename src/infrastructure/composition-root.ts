@@ -1,5 +1,5 @@
 import { AccountPresenter, type AccountUseCases } from '../adapters/account-presenter';
-import { NO_ACCOUNT, NO_BEST_SCORE, noSavedGame } from '../adapters/absent-collaborators';
+import { NO_ACCOUNT, noSavedGame } from '../adapters/absent-collaborators';
 import { AchievementCounterListener } from '../adapters/achievement-counter-listener';
 import { AchievementsPresenter } from '../adapters/achievements-presenter';
 import type { AccountApi } from '../adapters/api/account-api';
@@ -31,8 +31,6 @@ import { SessionManager } from '../adapters/session-manager';
 import { languageOf, textCatalog, type Texts } from '../adapters/texts/text-catalog';
 import { CountMoveEvent } from '../application/achievements/count-move-event';
 import type { GameEventPublisher } from '../application/ports/game-event-publisher';
-import { EndlessGameEnd } from '../application/game/endless-game-end';
-import { LevelGameEnd } from '../application/game/level-game-end';
 import { LoadProgress, type LoadProgressRequest } from '../application/progress/load-progress';
 import type { ProgressSummary } from '../application/progress/progress-summary';
 import {
@@ -78,6 +76,7 @@ import { TopologyId } from '../domain/shared/topology-id';
 import type { MatchIdGenerator } from '../domain/engine/factory/match-id-generator';
 import type { CellShape } from '../adapters/board/board-layout';
 import type { SoundSwitch } from '../application/ports/sound-switch';
+import type { GameRoute } from './game-kind';
 import { GameRegistry, type RegisteredGame } from './game-registry';
 import { registeredAchievements } from './registered-achievements';
 import { boardFigures, originShape, registeredGames, type BoardFigure } from './registered-games';
@@ -90,7 +89,7 @@ import type { GameSession, ScreenServices } from './ui/screen-services';
 import type { WorldLook } from './ui/theme';
 import { buildAccountUseCases } from './account-use-cases';
 import { sessionAspect, type Aspect } from './decorate';
-import { buildGameUseCases, savedGameUseCasesOf, type GameUseCases } from './game-use-cases';
+import { buildGameUseCases, type GameUseCases } from './game-use-cases';
 import { buildLeaderboardUseCases } from './leaderboard-use-cases';
 
 // The game use cases of one game are built in `game-use-cases.ts`. The root re-exports their type,
@@ -118,7 +117,7 @@ export interface RootDrivers {
   readonly sounds?: SoundPlayer;
 }
 
-// The composition root (layers.md, Q9, S3-06 in #151, issue #162). It is the only place
+// The composition root (layers.md, S3-06 in #151, issue #162). It is the only place
 // that imports from every layer. `app/_layout.tsx` only calls it, through
 // `CompositionRootProvider`, so `app/` keeps routes only.
 // It builds each driver and adapter once and injects it (single scope, classes.md decision 18):
@@ -130,6 +129,8 @@ export interface RootDrivers {
 // when it builds the adapter, and no use case waits for it (D27). With no transport, the level
 // repository is the `BundledLevelRepository` alone.
 // No class has a static `instance()`, so a test passes its own drivers.
+// The games of each registry come from `gamesOf`, by default `registeredGames()`, so a test can also
+// register a game of a kind that the app does not have yet (#808).
 // The game registry maps each `GameId` to its game and the variant factory of that game.
 // The registry pairs each id with its factory in one place, and the root gives that id
 // to `GameFactory` with that factory (issue #234).
@@ -239,15 +240,15 @@ export class CompositionRoot implements ScreenServices {
   // Whether the drivers hold a secure storage for the session. The web build has none (#466).
   private readonly keepsSession: boolean;
 
-  constructor(drivers: RootDrivers = { clock: new SystemClock(), logger: new ConsoleLogger() }) {
+  constructor(
+    drivers: RootDrivers = { clock: new SystemClock(), logger: new ConsoleLogger() },
+    gamesOf: (figure: BoardFigure<unknown>, clock: Clock) => RegisteredGame[] = registeredGames,
+  ) {
     const random = SeededRandomSource.fromClock(drivers.clock);
     const figures = boardFigures();
     this.boards = new Map(figures.map((figure) => [figure.id, figure]));
     this.games = new Map(
-      figures.map((figure) => [
-        figure.id,
-        new GameRegistry(registeredGames(figure, drivers.clock)),
-      ]),
+      figures.map((figure) => [figure.id, new GameRegistry(gamesOf(figure, drivers.clock))]),
     );
     this.random = random;
     this.logger = drivers.logger;
@@ -415,7 +416,7 @@ export class CompositionRoot implements ScreenServices {
             : {
                 store: this.store,
                 codec,
-                hasLevels: game.hasLevels,
+                kind: game.kind,
                 syncProgress: this.sync,
                 readableOwner: this.savedGameOwner,
                 register: (savedGame) => void this.savedGames.push(savedGame),
@@ -513,10 +514,10 @@ export class CompositionRoot implements ScreenServices {
     return this.registry(figure).gameOf(gameId).tone;
   }
 
-  // Whether the game `gameId` has levels on the board figure `figure` (#173), from its entry.
-  // An id that the registry of the figure does not hold throws a RangeError.
-  hasLevels(figure: TopologyId, gameId: GameId): boolean {
-    return this.registry(figure).gameOf(gameId).hasLevels;
+  // The route that a tap on the game `gameId` opens on the board figure `figure` (#173): the kind of
+  // its entry gives it (#808). An id that the registry of the figure does not hold throws a RangeError.
+  gameRoute(figure: TopologyId, gameId: GameId): GameRoute {
+    return this.registry(figure).gameOf(gameId).kind.route;
   }
 
   // A new presenter of the achievements screen over `listAchievements()` (#188, #411).
@@ -539,14 +540,17 @@ export class CompositionRoot implements ScreenServices {
   // parts of the registry entry. The `GamePresenter` also takes `PauseGame` and `ResumeGame` of
   // the game for the pause sign (#295), `ReadPlayTime` for the clock of the screen (#685) and
   // `PreviewMove` for the preview of a dragged piece (#291). Its `ResultPresenter` hears the end of each game of the
-  // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). A game with no levels
-  // keeps one high score, so its `GamePresenter` also reads it through the one `LoadProgress` of
-  // the root for the best score of the score sign (#678). A root with no local store reads none. Each
+  // `GamePresenter` (#180) and calls the `FinishGame` of the game (#518). The kind of the game gives
+  // where its `GamePresenter` reads the best score of the score sign (#678, #808): a game with no
+  // levels reads its high score through the one `LoadProgress` of the root. A root with no local
+  // store reads none. Each
   // part that the game or the root lacks is a null object of `absent-collaborators.ts` (#707): the
-  // presenter takes every collaborator and tests no `undefined`.
+  // presenter takes every collaborator and tests no `undefined`. It takes them as one object with a
+  // name for each (#809). The saved game of the game is its `savedGame`, and `noSavedGame()` stands
+  // in when the game has none.
   // An id that the registry of the figure does not hold throws a RangeError.
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
-    const { screen, hasLevels } = this.registry(figure).gameOf(gameId);
+    const { screen, kind } = this.registry(figure).gameOf(gameId);
     const game = this.gameUseCases(gameId, figure);
     const {
       startGame,
@@ -559,29 +563,27 @@ export class CompositionRoot implements ScreenServices {
       previewMove,
     } = game;
     // A root with a local store starts each game through `StartNewGame`, which ends the left one.
-    const start = game.startNewGame ?? startGame;
-    const savedGame = savedGameUseCasesOf(game) ?? noSavedGame(start);
+    const start = game.savedGame?.startNewGame ?? startGame;
+    const savedGame = game.savedGame ?? noSavedGame(start);
     const record = this.progressLoad;
     const result = new ResultPresenter(this.finishGame(gameId, figure, game), this.texts);
     return {
-      presenter: new GamePresenter(
-        start,
+      presenter: new GamePresenter({
+        startGame: start,
         applyMove,
         undoMove,
         redoMove,
-        screen.mapper,
-        screen.moves,
-        this.texts,
-        result,
+        mapper: screen.mapper,
+        moves: screen.moves,
+        texts: this.texts,
+        ended: result,
         savedGame,
-        { pauseGame, resumeGame },
-        hasLevels || record === undefined
-          ? NO_BEST_SCORE
-          : { execute: () => record.execute({ gameId }) },
-        readPlayTime,
+        pauseUseCases: { pauseGame, resumeGame },
+        bestScore: kind.bestScoreOf(gameId, record),
+        playTime: readPlayTime,
         previewMove,
-        this.account?.loadAccount ?? NO_ACCOUNT,
-      ),
+        account: this.account?.loadAccount ?? NO_ACCOUNT,
+      }),
       result,
       renderer: screen.renderer,
       controls: screen.controls,
@@ -640,9 +642,9 @@ export class CompositionRoot implements ScreenServices {
 
   // `FinishGame` of the game `gameId` on the board figure `figure`, through `decorate()` (#518).
   // It saves through `saveProgress()` of the game, lists the levels through `listLevels()` and
-  // syncs through the one decorated `SyncProgress`. The registry entry says whether the game has
-  // levels, and that picks its `GameEnd`: a game with no levels also reads the high score of the
-  // result sign through the one `LoadProgress` of the root (#679, #704). A root with no local store throws its RangeError from `saveProgress()` and
+  // syncs through the one decorated `SyncProgress`. The kind of the registry entry gives its
+  // `GameEnd`: a game with no levels also reads the high score of the result sign through the one
+  // `LoadProgress` of the root (#679, #704, #808). A root with no local store throws its RangeError from `saveProgress()` and
   // `listLevels()` at each call, so `FinishGame` answers `save-failed` and `list-failed`.
   private finishGame(
     gameId: GameId,
@@ -660,14 +662,12 @@ export class CompositionRoot implements ScreenServices {
     return this.decorate(
       new FinishGame(
         { gameId, figure },
-        // The one place that picks the end of the game by its kind (#704, decision 61).
-        this.hasLevels(figure, gameId)
-          ? new LevelGameEnd(gameId)
-          : new EndlessGameEnd(gameId, this.progressLoad),
+        // The kind of the game gives the end of the game (#704, #808, decision 61).
+        this.registry(figure).gameOf(gameId).kind.endOf(gameId, this.progressLoad),
         save,
         listLevels,
         this.sync,
-        savedGame,
+        savedGame?.keeper,
       ),
       'FinishGame',
     );

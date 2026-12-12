@@ -52,17 +52,16 @@ function total(state: HexMergeState | MergeSnapshot<MergeTile, HexCoord, HexAxis
 }
 
 describe('Hexa Merge rules', () => {
-  it('should_move_the_tile_to_the_edge_when_it_slides_in_each_of_the_six_directions', () => {
-    const cases: [HexAxis, SlideSense, HexCoord][] = [
-      [HexAxis.q, SlideSense.forward, hex(2, 0)],
-      [HexAxis.q, SlideSense.backward, hex(-2, 0)],
-      [HexAxis.r, SlideSense.forward, hex(0, 2)],
-      [HexAxis.r, SlideSense.backward, hex(0, -2)],
-      [HexAxis.s, SlideSense.forward, hex(2, -2)],
-      [HexAxis.s, SlideSense.backward, hex(-2, 2)],
-    ];
-
-    for (const [axis, toward, edge] of cases) {
+  it.each<[HexAxis, SlideSense, HexCoord]>([
+    [HexAxis.q, SlideSense.forward, hex(2, 0)],
+    [HexAxis.q, SlideSense.backward, hex(-2, 0)],
+    [HexAxis.r, SlideSense.forward, hex(0, 2)],
+    [HexAxis.r, SlideSense.backward, hex(0, -2)],
+    [HexAxis.s, SlideSense.forward, hex(2, -2)],
+    [HexAxis.s, SlideSense.backward, hex(-2, 2)],
+  ])(
+    'should_move_the_tile_to_the_edge_when_it_slides_in_each_of_the_six_directions',
+    (axis, toward, edge) => {
       const { engine, rules } = mergeGame(mergeState([[hex(0, 0), 2]], 3));
 
       const outcome = playMove(engine, Slide.of(axis, toward));
@@ -70,8 +69,8 @@ describe('Hexa Merge rules', () => {
       expect(rules).toBeInstanceOf(BaseGameRules);
       expect(outcome).toBe(Outcome.playing);
       expect(values(engine.snapshot())).toEqual({ [delivered(hexTopology.key(edge))]: 2 });
-    }
-  });
+    },
+  );
 
   it('should_merge_two_equal_tiles_into_one_of_double_value_when_they_collide', () => {
     const { engine } = mergeGame(

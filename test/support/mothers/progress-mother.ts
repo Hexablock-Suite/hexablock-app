@@ -12,10 +12,16 @@ import { GameIdMother } from './game-id-mother';
 // Records, progresses and results of the progress aggregate (issue #495).
 
 // A result of a level of Hexa Fit. With no `ms`, it has no time, as a result saved before #46.
-function fitLevel(levelId: string, stars: number, moves: number, ms?: number): ProgressRecord {
+function fitLevel(
+  levelId: string,
+  stars: number,
+  moves: number,
+  ms?: number,
+  score = 0,
+): ProgressRecord {
   return ProgressRecord.of({
     gameId: GameIdMother.fit(),
-    score: Score.of(0),
+    score: Score.of(score),
     levelId: LevelId.of(levelId),
     stars: Stars.of(stars),
     moves: Moves.of(moves),
@@ -34,6 +40,23 @@ function fit(...records: ProgressRecord[]): GameProgress {
 function won(gameId: GameId, stars: number, ...levelIds: string[]): GameProgress {
   const progress = GameProgress.start(gameId);
   for (const levelId of levelIds) {
+    progress.recordLevel(
+      ProgressRecord.of({
+        gameId,
+        score: Score.of(0),
+        levelId: LevelId.of(levelId),
+        stars: Stars.of(stars),
+      }),
+    );
+  }
+  return progress;
+}
+
+// A progress of `gameId` with a won result, with no moves, for each pair of a level id and its
+// stars.
+function withStars(gameId: GameId, ...kept: readonly (readonly [string, number])[]): GameProgress {
+  const progress = GameProgress.start(gameId);
+  for (const [levelId, stars] of kept) {
     progress.recordLevel(
       ProgressRecord.of({
         gameId,
@@ -70,4 +93,50 @@ function endlessResult(gameId: GameId, score: number): GameResult {
   return GameResult.endless({ gameId, score: Score.of(score) });
 }
 
-export const ProgressMother = { fitLevel, fit, won, highScore, scored, copyOf, endlessResult };
+// The result of one play of the level `levelId` of `gameId` (issue #811). With no `ms`, it has
+// no time.
+function levelResult(
+  gameId: GameId,
+  levelId: string,
+  moves: number,
+  ms?: number,
+  score = 0,
+): GameResult {
+  return GameResult.of({
+    gameId,
+    score: Score.of(score),
+    moves: Moves.of(moves),
+    levelId: LevelId.of(levelId),
+    ...(ms === undefined ? {} : { elapsedMs: ElapsedTime.ofMs(ms) }),
+  });
+}
+
+// The result of one play of the Fit level `fit-01`.
+function fitResult(moves: number, ms?: number, score = 0): GameResult {
+  return levelResult(GameIdMother.fit(), 'fit-01', moves, ms, score);
+}
+
+// The result of one won play of the Sort level `sort-01`, with no time.
+function sortResult(moves: number): GameResult {
+  return levelResult(GameIdMother.sort(), 'sort-01', moves);
+}
+
+// The result of one play of four moves, with no level, of a game with a high score.
+function scoreResult(gameId: GameId, score: number): GameResult {
+  return GameResult.of({ gameId, score: Score.of(score), moves: Moves.of(4) });
+}
+
+export const ProgressMother = {
+  fitLevel,
+  fit,
+  won,
+  withStars,
+  highScore,
+  scored,
+  copyOf,
+  endlessResult,
+  levelResult,
+  fitResult,
+  sortResult,
+  scoreResult,
+};

@@ -49,22 +49,26 @@ function answer(outcome: Outcome, score: number): Answer {
 function presenterWith(moves: Answer[]) {
   const ended: MoveResult<unknown, unknown>[] = [];
   const start = scripted<StartGameRequest>([answer(Outcome.playing, 0)]);
-  const presenter = new GamePresenter(
-    start,
-    scripted(moves),
-    scripted([]),
-    scripted([]),
-    { toView: (cell: string) => cell, freeView: () => 'free', toPayload: (count: number) => count },
-    { toMove: (intent: string) => intent },
-    textCatalog.es,
-    { onFinish: async (response) => void ended.push(response) },
-    noSavedGame(start),
-    pauseStandIn,
-    NO_BEST_SCORE,
-    playTimeStandIn,
-    previewStandIn,
-    NO_ACCOUNT,
-  );
+  const presenter = new GamePresenter({
+    startGame: start,
+    applyMove: scripted(moves),
+    undoMove: scripted([]),
+    redoMove: scripted([]),
+    mapper: {
+      toView: (cell: string) => cell,
+      freeView: () => 'free',
+      toPayload: (count: number) => count,
+    },
+    moves: { toMove: (intent: string) => intent },
+    texts: textCatalog.es,
+    ended: { onFinish: async (response) => void ended.push(response) },
+    savedGame: noSavedGame(start),
+    pauseUseCases: pauseStandIn,
+    bestScore: NO_BEST_SCORE,
+    playTime: playTimeStandIn,
+    previewMove: previewStandIn,
+    account: NO_ACCOUNT,
+  });
   return { presenter, ended };
 }
 

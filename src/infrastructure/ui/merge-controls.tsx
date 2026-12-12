@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import type { MergeIntent } from '../../adapters/merge-move-mapper';
 import type { ScreenWay } from '../../adapters/merge-slide-ways';
@@ -9,7 +8,7 @@ import type { Texts } from '../../adapters/texts/text-catalog';
 import { HexStone } from './hex-stone';
 import { IconButton } from './icon-button';
 import type { MoveControls, MoveControlsProps } from './move-controls';
-import { swipedWay, useSlideKeys } from './slide-input';
+import { useSlideKeys } from './slide-input';
 import { palette, display, space } from './theme';
 import { LipButton, WoodSign } from './wood';
 
@@ -20,9 +19,10 @@ function ignoreSpace(): void {}
 
 // The move controls of Hexa Merge (classes.md decision 14, issue #177). The game registry
 // of the composition root chooses them for Merge, with the slides of the board figure.
-// A swipe anywhere on the board plays a slide (#292), and on the web the arrow keys and the keys
-// Q, E, Z and C play one. Each plays the way nearest to its own angle: six ways on the hexagon,
-// four on the square. Each slide sends a `MergeIntent` with the compass name of its way through
+// A swipe anywhere on the board plays a slide (#292), through the swipe area that the stage gives,
+// and the tiles follow the finger a little before the release (#825). On the web the arrow keys and
+// the keys Q, E, Z and C play one too. Each plays the way nearest to its own angle: six ways on
+// the hexagon, four on the square. Each slide sends a `MergeIntent` with the compass name of its way through
 // `GamePresenter.onMove()`. `MergeMoveMapper` of layer 3 gives the domain move of that way, so
 // the controls name no class of the variant (#405).
 // Since #678, as in the team prototype, no ring of slide buttons sits below the board. So a screen
@@ -73,6 +73,7 @@ function MergePlay<TCoord>({
   texts,
   play,
   board,
+  swipeArea,
 }: MergeProps<TCoord> & { readonly ways: readonly ScreenWay[] }) {
   const [closed, setClosed] = useState(false);
   const offered = model.offersToContinue === true;
@@ -89,62 +90,15 @@ function MergePlay<TCoord>({
 
   return (
     <>
-      <SwipeArea
-        ways={ways}
-        label={model.board}
-        actionLabel={(way) => texts[`play.merge.slide.${way.compass}`]}
-        onSwipe={slide}
-      >
-        {board(ignoreSpace)}
-      </SwipeArea>
+      {swipeArea({
+        ways,
+        label: model.board,
+        actionLabel: (way) => texts[`play.merge.slide.${way.compass}`],
+        onSwipe: slide,
+        children: board(ignoreSpace),
+      })}
       <TargetPrompt visible={prompting} texts={texts} onContinue={() => setClosed(true)} />
     </>
-  );
-}
-
-interface SwipeAreaProps {
-  readonly ways: readonly ScreenWay[];
-  // The accessible name of the board.
-  readonly label: string;
-  // The text of the catalog that names the slide of `way`.
-  readonly actionLabel: (way: ScreenWay) => string;
-  readonly onSwipe: (way: ScreenWay) => void;
-  readonly children: ReactNode;
-}
-
-// The area of the board that takes a swipe (issue #292). When the finger lifts, the swipe gives
-// the way nearest to its angle to `onSwipe`. A swipe shorter than the threshold, or a gesture
-// that the system cancels, plays nothing. The callback runs on the JS thread, because it plays
-// a move through the presenter. The gesture needs `GestureHandlerRootView` around the app.
-// Since #678 the area is also one accessible element named `label`, with one accessibility action
-// for each way: the action of a way gives that way to `onSwipe`, as a swipe would.
-function SwipeArea({ ways, label, actionLabel, onSwipe, children }: SwipeAreaProps) {
-  const swipe = usePanGesture({
-    testID: 'merge-swipe',
-    runOnJS: true,
-    disableReanimated: true,
-    onDeactivate: (event) => {
-      if (event.canceled) return;
-      const way = swipedWay(ways, event.translationX, event.translationY);
-      if (way !== undefined) onSwipe(way);
-    },
-  });
-  return (
-    <GestureDetector gesture={swipe}>
-      <View
-        testID="merge-swipe-area"
-        accessible
-        accessibilityLabel={label}
-        accessibilityActions={ways.map((way) => ({ name: way.compass, label: actionLabel(way) }))}
-        onAccessibilityAction={(event: AccessibilityActionEvent) => {
-          const way = ways.find(({ compass }) => compass === event.nativeEvent.actionName);
-          if (way !== undefined) onSwipe(way);
-        }}
-        style={styles.swipeArea}
-      >
-        {children}
-      </View>
-    </GestureDetector>
   );
 }
 
@@ -186,14 +140,6 @@ function TargetPrompt({ visible, texts, onContinue }: TargetPromptProps) {
 }
 
 const styles = StyleSheet.create({
-  // The swipe area takes the free height of the column, as the board area of the stage does
-  // in the other games (#490). The board area grows inside it and centers the board.
-  // Without the growth, the area has no height on the phone, and the board overflows
-  // onto the score bar.
-  swipeArea: {
-    flex: 1,
-    alignSelf: 'stretch',
-  },
   scrim: {
     flex: 1,
     alignItems: 'center',

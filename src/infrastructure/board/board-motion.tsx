@@ -4,7 +4,6 @@ import Animated, {
   cancelAnimation,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withDelay,
   withSequence,
@@ -13,6 +12,7 @@ import Animated, {
 
 import type { BoardLayout } from '../../adapters/board/board-layout';
 import type { BoardAnimation } from '../../adapters/state-mapper';
+import { useReducedMotion } from '../reduced-motion';
 import { easeBounce, easeOut } from '../ui/motion';
 import { palette } from '../ui/theme';
 import type { BoardMotion } from './board-view';
@@ -40,6 +40,8 @@ import {
 // a merged tile, the slide of the Merge tiles and the pop of the new tile. `move-timing.ts` gives
 // the start of each step, which the sound of the move shares. The board shows the end of the move,
 // so a sliding tile starts from the place of its old space and a new tile starts from nothing.
+// Since #825 the tiles of Merge also follow the finger during a swipe: the swipe area moves a
+// `BoardPull` on the UI thread, and each tile adds it to its own motion, with no new render.
 
 // The shake of a rejected move: the offsets of the board, each one after `SHAKE_STEP_MS`.
 const SHAKE_OFFSETS = [-8, 8, -6, 6, -3, 0];
@@ -111,6 +113,19 @@ function spaceMotionsOf<TCoord>(
   return motions;
 }
 
+// How far a swipe pulls the tiles of the board from their spaces, in points (#825). The swipe area
+// of `swipe-area.tsx` writes it on the UI thread.
+export interface BoardPull {
+  readonly x: SharedValue<number>;
+  readonly y: SharedValue<number>;
+}
+
+// The pull of a swipe and the cells that follow it, which the cell renderer names.
+export interface PullSource<TCellView> {
+  readonly pull: BoardPull;
+  readonly follows?: (cell: TCellView) => boolean;
+}
+
 // What the score effects of a move need (#294): the cells of the board now, the color of the stone
 // of a cell, which the cell renderer gives, and the points of the move.
 export interface EffectsSource<TCoord, TCellView> {
@@ -120,7 +135,8 @@ export interface EffectsSource<TCoord, TCellView> {
 }
 
 // The motion of a board of the layout `layout` for `animation`, the animation of the last answer.
-// It reads the reduced-motion setting of the system. With `effects`, it also draws the score
+// It reads the reduced-motion setting of the system from its one reader (#714). With `swipe`, the
+// cells that follow a swipe move with its pull (#825). With `effects`, it also draws the score
 // effects of the move over the board (#294): the pieces of each cleared space take the color of
 // the stone that stood there in the turn before, because the board shows the end of the move, and
 // a space that was free then, such as the placed piece of Hexa Lines, takes the color of a placed
@@ -129,6 +145,7 @@ export function useBoardMotion<TCoord, TCellView = unknown>(
   animation: BoardAnimation<TCoord> | undefined,
   layout: BoardLayout<TCoord>,
   effects?: EffectsSource<TCoord, TCellView>,
+  swipe?: PullSource<TCellView>,
 ): BoardMotion<TCoord> {
   const reduced = useReducedMotion();
   const turn = animation?.turn ?? 0;
@@ -139,6 +156,9 @@ export function useBoardMotion<TCoord, TCellView = unknown>(
   const motions = spaceMotionsOf(animation, keyOf, (at) => layout.centerOf(at));
   const before = useCellsBefore(turn, effects?.cells ?? []);
   const colorOf = stoneColors(animation, keyOf, before, effects);
+  const pulled = new Set(
+    effects?.cells.flatMap(([at, cell]) => (swipe?.follows?.(cell) === true ? [keyOf(at)] : [])),
+  );
   return {
     effects:
       effects === undefined || reduced || animation === undefined
@@ -158,12 +178,23 @@ export function useBoardMotion<TCoord, TCellView = unknown>(
       </ShakingBoard>
     ),
     space: (at, size, children) => (
-      <MovingSpace turn={turn} motion={motions.get(keyOf(at))} reduced={reduced} size={size}>
+      <MovingSpace
+        turn={turn}
+        motion={motions.get(keyOf(at))}
+        reduced={reduced}
+        size={size}
+        pull={pulled.has(keyOf(at)) ? swipe?.pull : undefined}
+      >
         {children}
       </MovingSpace>
     ),
-    // A sliding tile passes over the spaces between its old and its new space.
-    raised: (at) => !reduced && motions.get(keyOf(at))?.slideFrom !== undefined,
+    // A sliding tile passes over the spaces between its old and its new space, and a tile that a
+    // swipe pulls over the free spaces around it.
+    raised: (at) => {
+      if (reduced) return 0;
+      if (motions.get(keyOf(at))?.slideFrom !== undefined) return 2;
+      return pulled.has(keyOf(at)) ? 1 : 0;
+    },
     preview: (previewTurn, fits, children) => (
       <ShakingBoard turn={previewTurn} shake={!fits} reduced={reduced}>
         {children}
@@ -239,6 +270,7 @@ function ShakingBoard({
 }
 
 // One space of the board with its motion in the turn `turn`. `size` is the side of its box.
+// `pull` moves the drawing of the space with a swipe, on top of that motion.
 // Each turn starts from the rest of each value, the end of the move, and then plays the parts of
 // `motion`. The effect reads the motion through its key, so a new render of the same turn does not
 // start it again.
@@ -247,12 +279,14 @@ function MovingSpace({
   motion,
   reduced,
   size,
+  pull,
   children,
 }: {
   readonly turn: number;
   readonly motion: SpaceMotion | undefined;
   readonly reduced: boolean;
   readonly size: number;
+  readonly pull: BoardPull | undefined;
   readonly children: ReactNode;
 }) {
   const scale = useSharedValue(1);
@@ -302,8 +336,8 @@ function MovingSpace({
   }, [turn, motionKey, reduced, scale, turnDeg, shiftX, shiftY, flash]);
   const stone = useAnimatedStyle(() => ({
     transform: [
-      { translateX: shiftX.value },
-      { translateY: shiftY.value },
+      { translateX: shiftX.value + (pull?.x.value ?? 0) },
+      { translateY: shiftY.value + (pull?.y.value ?? 0) },
       { scale: scale.value },
       { rotate: `${turnDeg.value}deg` },
     ],

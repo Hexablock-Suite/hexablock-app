@@ -97,6 +97,7 @@ namespace Layer_1_Entities {
     +elapsedTime() ElapsedTime | undefined
     +levelOfMatch() LevelId | undefined
     +accepts(move: TMove) boolean
+    +spacesClearedBy(move: TMove) readonly SpaceOf#lt;TState#gt;[]
     +tryPlay(move: TMove) Resolution
     +replay(actions: readonly PlayedAction#lt;TMove#gt;[]) void
     +deliverTo(receiver: PlayReceiver#lt;TMove#gt;) void

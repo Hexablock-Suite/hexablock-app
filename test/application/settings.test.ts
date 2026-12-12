@@ -86,20 +86,19 @@ describe('Settings', () => {
       .thenTheSoundIsSetTo(false);
   });
 
-  it('should_fail_with_load_failed_and_unmute_the_sound_when_the_saved_text_is_not_valid', async () => {
-    const texts = [
-      'not JSON',
-      '{"version":9,"language":"en","muted":true}',
-      '{"version":1,"language":"fr","muted":true}',
-      '{"version":1,"language":"en","muted":"yes"}',
-    ];
-
-    for (const text of texts) {
+  it.each([
+    'not JSON',
+    '{"version":9,"language":"en","muted":true}',
+    '{"version":1,"language":"fr","muted":true}',
+    '{"version":1,"language":"en","muted":"yes"}',
+  ])(
+    'should_fail_with_load_failed_and_unmute_the_sound_when_the_saved_text_is_not_valid',
+    async (text) => {
       const api = await new SettingsTestingApi().givenSavedText(text).whenTheSettingsAreLoaded();
 
       api.thenItFailsWith('load-failed').thenTheSoundIsSetTo(false);
-    }
-  });
+    },
+  );
 
   it('should_keep_the_saved_text_when_the_saved_text_is_not_valid_and_load_settings_fails', async () => {
     const api = await new SettingsTestingApi()

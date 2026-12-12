@@ -1,21 +1,21 @@
 /** @jest-environment node */
 import { HexGeometry } from '../../src/domain/engine/geometry/hex-geometry';
 import { Turns } from '../../src/domain/engine/geometry/turns';
-import { LevelId } from '../../src/domain/progress/level-id';
 import {
   PlaceFitPiece,
   RemoveFitPiece,
   RotateFitPiece,
 } from '../../src/domain/variants/hexa-fit/fit-move';
 import { PieceId } from '../../src/domain/variants/hexa-fit/piece-id';
+import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { FitMovesTestingApi } from '../support/testing-api/moves/fit-moves-testing-api';
 
 // Issue #579, case R3: `ApplyMove` refuses a Fit move that the pieces of the level do not allow
-// (FIT-03, FIT-07, FIT-10). The game is the bundled level `fit-01` on the hexagon, started through
-// the composition root. Its pieces are `a` (3 cells), `b` (2 cells) and `c` (1 cell), and its
-// witness places `a` at (0, 0) and `b`, turned by one step, at (2, 0).
-// A refused move changes nothing: the next witness move then gives a game with two placed pieces
-// and two counted moves.
+// (FIT-03, FIT-07, FIT-10). The game is the invented level `fit-01` of `LevelFileMother.fit()` on
+// the hexagon, started through `StartGame`, so no case reads a bundled level (issue #639). Its
+// pieces are `a` (3 cells), `b` (2 cells) and `c` (1 cell), and its witness places `a` at (0, 0)
+// and `b`, turned by one step, at (2, 0). A refused move changes nothing: the next witness move
+// then gives a game with two placed pieces and two counted moves.
 
 const geometry = new HexGeometry();
 const A = PieceId.of('a');
@@ -27,7 +27,7 @@ const placeB = () => new PlaceFitPiece(B, Turns.of(1), geometry.createCoord([2, 
 // A new game of `fit-01` in which the witness placed `a`.
 function gameWithA() {
   return new FitMovesTestingApi()
-    .givenAStartedBundledLevel(LevelId.of('fit-01'))
+    .givenAStartedLevelOfTheFile(LevelFileMother.fit())
     .givenAPlayedMove(placeA());
 }
 

@@ -80,6 +80,7 @@ import { MergeCellRenderer } from './board/merge-cell-renderer';
 import { SortCellRenderer } from './board/sort-cell-renderer';
 import { SquareLayout } from '../adapters/board/square-layout';
 import { TriangleLayout } from '../adapters/board/triangle-layout';
+import { EndlessGameKind, LevelGameKind } from './game-kind';
 import { registered, type RegisteredGame, type ScreenParts } from './game-registry';
 import { FitControls } from './ui/fit-controls';
 import { CityScene, MeadowScene, SkyScene, SunsetScene } from './ui/game-scenes';
@@ -211,6 +212,8 @@ const MERGE_NERVOUS = 2.5 / 19;
 // Lines, Merge and the default Sort level, so each match of the app gets new pieces (issue #417,
 // #530). A Sort level file keeps its seed.
 // Each game also takes its move codec, which saves the moves of its saved game (#530, #531).
+// The optional parts of each entry go in one last object, so an entry names each part that it gives
+// and writes no `undefined` for a part that its game lacks (#809).
 // Fit takes the clock for its level timer (classes.md decision 19).
 // Fit offers only the levels whose `topology` names the figure (S3-08 in #151,
 // «Propuesta, pendiente del equipo»). A figure with no Fit level has no Fit entry.
@@ -219,6 +222,8 @@ const MERGE_NERVOUS = 2.5 / 19;
 // are first content: a start with no level id starts them until the level selector (#173).
 // Each variant chooses its state mapper, cell renderer and move controls (#174 to #177),
 // and its move mapper (#405).
+// Each entry gives the kind of its game (#808): `LevelGameKind` for Fit and Sort, and
+// `EndlessGameKind` for Lines and Merge.
 // Each entry declares the world colors of its game on the map (#298): orange for Lines,
 // green for Fit, pink for Sort and blue for Merge, the colors of the team prototype.
 // So a game keeps its color on every figure, whatever the place of its entry.
@@ -247,9 +252,8 @@ export function registeredGames<TCoord>(
       ),
       linesScreen(figure),
       { ...worldTone(0), landmark: 'train', nervousBelow: LINES_NERVOUS },
-      undefined,
-      undefined,
-      new LinesMoveCodec(geometry),
+      new EndlessGameKind(),
+      { codec: new LinesMoveCodec(geometry) },
     ),
     ...fitOn(figure, clock),
     registered(
@@ -261,9 +265,11 @@ export function registeredGames<TCoord>(
       ),
       sortScreen(figure),
       { ...worldTone(2), landmark: 'towers', nervousBelow: SORT_NERVOUS },
-      sortLevelVariant(geometry, clock, new SortSectionReader()),
-      undefined,
-      new SortMoveCodec(geometry),
+      new LevelGameKind(),
+      {
+        levels: sortLevelVariant(geometry, clock, new SortSectionReader()),
+        codec: new SortMoveCodec(geometry),
+      },
     ),
     mergeOn(figure, MERGE_BOARD),
   ];
@@ -280,9 +286,8 @@ export function mergeOn<TCoord>(figure: BoardFigure<TCoord>, board: RegionSize):
     new MergeFactory(figure.geometry, MergeSettings.of(board, MERGE_TARGET)),
     mergeScreen(figure, ways),
     { ...worldTone(3), landmark: 'fountain', nervousBelow: MERGE_NERVOUS },
-    undefined,
-    MERGE_OFFER,
-    new MergeMoveCodec(ways),
+    new EndlessGameKind(),
+    { offer: MERGE_OFFER, codec: new MergeMoveCodec(ways) },
   );
 }
 
@@ -332,14 +337,16 @@ function fitOn<TCoord>(figure: BoardFigure<TCoord>, clock: Clock): RegisteredGam
       new FitFactory(figure.geometry, fitLevel, clock),
       fitScreen(figure),
       { ...worldTone(1), landmark: 'hive' },
-      fitLevelVariant(figure.geometry, clock, new FitSectionReader(figure.geometry)),
-      undefined,
-      new FitMoveCodec(figure.geometry),
+      new LevelGameKind(),
+      {
+        levels: fitLevelVariant(figure.geometry, clock, new FitSectionReader(figure.geometry)),
+        codec: new FitMoveCodec(figure.geometry),
+      },
     ),
   ];
 }
 
-// The screen parts of Hexa Lines (#174, S3-07 proposed). The move mapper takes the step
+// The screen parts of Hexa Lines (#174, S3-07 in #151). The move mapper takes the step
 // of the figure from a pressed space to the offset of the move (#405). The controls take the
 // origin cell of the figure, the anchor of a dragged piece (#291).
 function linesScreen<TCoord>(

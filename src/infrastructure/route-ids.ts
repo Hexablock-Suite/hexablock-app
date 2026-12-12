@@ -11,11 +11,12 @@ export function gameRouteIds(): string[] {
   return routeIdsOf(() => true);
 }
 
-// The ids of the games with levels of every board figure, in the order of the figures and of the
-// registry. Each id comes once. The web export renders one page of the level selector route for
-// each id (#173), as it does for the game route (#287).
+// The ids of the games whose kind opens the level selector, of every board figure, in the order of
+// the figures and of the registry. Each id comes once. The web export renders one page of the level
+// selector route for each id (#173), as it does for the game route (#287). The kind of each registry
+// entry gives its route (#808).
 export function levelRouteIds(): string[] {
-  return routeIdsOf((game) => game.hasLevels);
+  return routeIdsOf((game) => game.kind.route === '/levels/[gameId]');
 }
 
 // The text of the id of each registered game that `keep` accepts, over every board figure.

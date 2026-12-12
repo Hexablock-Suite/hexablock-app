@@ -101,7 +101,8 @@
           withDefaultAnswers() gives the optional methods of StateMapper their default answer. Its
           PauseUseCases, pauseGame and resumeGame, serve the pause sign with onPause() and
           onResume() (#295). BoardView keeps an optional BoardMotion, an interface of layer 4 that
-          wraps the board and each space with the motion of a move (#293).
+          wraps the board and each space with the motion of a move (#293). Since #809 GamePresenter
+          takes its collaborators as one GamePresenterCollaborators object, with a name for each.
         </desc>
         <defs>
           <marker
@@ -148,8 +149,8 @@
           width="992"
           height="520"
           rx="8"
-          fill="#CBE4F8"
-          stroke="rgba(76,155,224,0.50)"
+          fill="#CFDCF3"
+          stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
         <text
@@ -170,8 +171,8 @@
           width="992"
           height="1088"
           rx="8"
-          fill="#F7C3C7"
-          stroke="rgba(232,112,138,0.40)"
+          fill="#E2EBF8"
+          stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
         <text
@@ -192,8 +193,8 @@
           width="992"
           height="92"
           rx="8"
-          fill="#C9EEDD"
-          stroke="rgba(54,181,135,0.40)"
+          fill="#EFE7F8"
+          stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
         <text
@@ -473,7 +474,7 @@
         />
 
         <!-- Arrow labels -->
-        <rect x="354" y="100" width="44" height="12" rx="2" fill="#CBE4F8" />
+        <rect x="354" y="100" width="44" height="12" rx="2" fill="#CFDCF3" />
         <text
           x="376"
           y="109"
@@ -485,7 +486,7 @@
         >
           RENDERS
         </text>
-        <rect x="844" y="848" width="32" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="844" y="848" width="32" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="860"
           y="857"
@@ -497,7 +498,7 @@
         >
           READS
         </text>
-        <rect x="762" y="928" width="44" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="762" y="928" width="44" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="784"
           y="937"
@@ -509,7 +510,7 @@
         >
           BUILDS
         </text>
-        <rect x="499" y="722" width="74" height="24" rx="2" fill="#F7C3C7" />
+        <rect x="499" y="722" width="74" height="24" rx="2" fill="#E2EBF8" />
         <text
           x="536"
           y="731"
@@ -532,7 +533,7 @@
         >
           → HexCoord
         </text>
-        <rect x="662" y="722" width="76" height="24" rx="2" fill="#F7C3C7" />
+        <rect x="662" y="722" width="76" height="24" rx="2" fill="#E2EBF8" />
         <text
           x="700"
           y="731"
@@ -555,7 +556,7 @@
         >
           → SquareCoord
         </text>
-        <rect x="822" y="722" width="76" height="24" rx="2" fill="#F7C3C7" />
+        <rect x="822" y="722" width="76" height="24" rx="2" fill="#E2EBF8" />
         <text
           x="860"
           y="731"
@@ -578,7 +579,7 @@
         >
           → TriangleCoord
         </text>
-        <rect x="672" y="118" width="54" height="12" rx="2" fill="#CBE4F8" />
+        <rect x="672" y="118" width="54" height="12" rx="2" fill="#CFDCF3" />
         <text
           x="674"
           y="127"
@@ -590,7 +591,7 @@
           renderer
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="644" y="604" width="44" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="644" y="604" width="44" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="646"
           y="613"
@@ -602,7 +603,7 @@
           layout
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="118" y="324" width="154" height="36" rx="2" fill="#CBE4F8" />
+        <rect x="118" y="324" width="154" height="36" rx="2" fill="#CFDCF3" />
         <text
           x="195"
           y="333"
@@ -636,7 +637,7 @@
         >
           TIntent → FitIntent‹TCoord›
         </text>
-        <rect x="70" y="1311" width="176" height="46" rx="2" fill="#F7C3C7" />
+        <rect x="70" y="1311" width="176" height="46" rx="2" fill="#E2EBF8" />
         <text
           x="158"
           y="1320"
@@ -681,7 +682,7 @@
         >
           TPayloadView → FitPayloadView
         </text>
-        <rect x="128" y="225" width="50" height="12" rx="2" fill="#CBE4F8" />
+        <rect x="128" y="225" width="50" height="12" rx="2" fill="#CFDCF3" />
         <text
           x="130"
           y="234"
@@ -693,7 +694,7 @@
           controls
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="80" y="436" width="170" height="36" rx="2" fill="#CBE4F8" />
+        <rect x="80" y="436" width="170" height="36" rx="2" fill="#CFDCF3" />
         <text
           x="165"
           y="445"
@@ -727,7 +728,7 @@
         >
           TIntent → MergeIntent
         </text>
-        <rect x="58" y="1186" width="176" height="66" rx="2" fill="#F7C3C7" />
+        <rect x="58" y="1186" width="176" height="66" rx="2" fill="#E2EBF8" />
         <text
           x="146"
           y="1195"
@@ -774,7 +775,7 @@
         </text>
         <!-- Role names and multiplicities at the part end -->
 
-        <rect x="290" y="979" width="33" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="290" y="979" width="33" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="292"
           y="988"
@@ -785,7 +786,7 @@
         >
           mapper
         </text>
-        <rect x="290" y="999" width="9" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="290" y="999" width="9" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="292"
           y="1008"
@@ -796,7 +797,7 @@
         >
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="582" y="1618" width="62" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="582" y="1618" width="62" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="584"
           y="1627"
@@ -809,7 +810,7 @@
           <tspan font-weight="600">1</tspan>
         </text>
 
-        <rect x="465" y="1667" width="61" height="12" rx="2" fill="#C9EEDD" />
+        <rect x="465" y="1667" width="61" height="12" rx="2" fill="#EFE7F8" />
         <text
           x="526"
           y="1676"
@@ -822,7 +823,7 @@
           <tspan font-weight="600">1</tspan>
         </text>
 
-        <rect x="485" y="863" width="57" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="485" y="863" width="57" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="540"
           y="872"
@@ -953,7 +954,7 @@
           + ref?: Ref&lt;BoardTarget&lt;TCoord&gt;&gt;
         </text>
         <text x="440" y="256" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + preview?: BoardPreview&lt;TCoord&gt;
+          + preview?: BoardPreview&lt;TCoord, TCellView&gt;
         </text>
         <!-- Class: CellRenderer (interface of the board Strategy, D3) -->
         <rect
@@ -1174,7 +1175,7 @@
           - playTime: UseCase&lt;ReadPlayTimeRequest, ElapsedTime | undefined&gt;
         </text>
         <text x="352" y="1156" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          - previewMove: UseCase&lt;PreviewMoveRequest&lt;TMove&gt;, MovePreview&gt;
+          - previewMove: UseCase&lt;PreviewMoveRequest&lt;TMove&gt;, MovePreview&lt;TCoord&gt;&gt;
         </text>
         <text x="352" y="1172" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - account: UseCase&lt;void, Session | undefined&gt;
@@ -1192,7 +1193,7 @@
           + onMove(intent: TIntent), onUndo(), onRedo(): Promise&lt;void&gt;
         </text>
         <text x="352" y="1256" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + onPreview(intents: readonly TIntent[]): Promise&lt;MovePreview |
+          + onPreview(intents: readonly TIntent[]): Promise&lt;MovePreview&lt;TCoord&gt; |
         </text>
         <text x="363" y="1272" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           undefined&gt;
@@ -1213,7 +1214,7 @@
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <rect x="432" y="1429" width="34" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="432" y="1429" width="34" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="434"
           y="1438"
@@ -1913,7 +1914,7 @@
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <rect x="684" y="1307" width="70" height="12" rx="2" fill="#F7C3C7" />
+        <rect x="684" y="1307" width="70" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="686"
           y="1316"
@@ -1981,7 +1982,7 @@
           stroke-width="1"
           marker-end="url(#adpresenter-open)"
         />
-        <rect x="668" y="286" width="56" height="12" rx="2" fill="#CBE4F8" />
+        <rect x="668" y="286" width="56" height="12" rx="2" fill="#CFDCF3" />
         <text
           x="670"
           y="295"
@@ -2040,7 +2041,7 @@
           children: ReactNode): ReactNode
         </text>
         <text x="744" y="324" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + raised(at: TCoord): boolean
+          + raised(at: TCoord): number
         </text>
         <text x="744" y="340" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + preview(turn: number, fits: boolean,
@@ -2146,7 +2147,7 @@
         </text>
         <g transform="translate(0, 16)">
           <text x="24" y="1828" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            BoardView lives in src/infrastructure/board/ (S3-07, Q8), and the figure layouts in
+            BoardView lives in src/infrastructure/board/, and the figure layouts in
             src/adapters/board/ (#393). HomePresenter calls LoadProgress for the map (decision 53,
             #519).
           </text>
@@ -2180,8 +2181,8 @@
           </text>
 
           <text x="24" y="1956" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            BoardView gives a BoardTarget to a drag of Lines, Fit and Sort, and preview colors the
-            place that onPreview() asks the rules about (#291).
+            BoardView gives a BoardTarget to a drag of Lines, Fit and Sort, and preview draws the
+            piece in the place that onPreview() asks the rules about (#291, #825).
           </text>
           <text x="24" y="1972" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             BoardMotion, an interface of layer 4, wraps the board and each space for the motion of a
@@ -2248,8 +2249,8 @@
             width="28"
             height="12"
             rx="2"
-            fill="#CBE4F8"
-            stroke="rgba(76,155,224,0.50)"
+            fill="#CFDCF3"
+            stroke="rgba(30,58,138,0.50)"
             stroke-width="1"
           />
           <text x="60" y="2093" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
@@ -2261,8 +2262,8 @@
             width="28"
             height="12"
             rx="2"
-            fill="#F7C3C7"
-            stroke="rgba(232,112,138,0.40)"
+            fill="#E2EBF8"
+            stroke="rgba(29,78,216,0.40)"
             stroke-width="1"
           />
           <text x="220" y="2093" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
@@ -2274,8 +2275,8 @@
             width="28"
             height="12"
             rx="2"
-            fill="#C9EEDD"
-            stroke="rgba(54,181,135,0.40)"
+            fill="#EFE7F8"
+            stroke="rgba(126,34,206,0.40)"
             stroke-width="1"
           />
           <text x="380" y="2093" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">

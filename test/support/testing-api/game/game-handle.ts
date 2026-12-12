@@ -53,7 +53,7 @@ export function gameHandle<
     pause: (): Promise<Result<void>> => useCases.pauseGame.execute({}),
     resume: (): Promise<Result<void>> => useCases.resumeGame.execute({}),
     readPlayTime: (): Promise<Result<ElapsedTime | undefined>> => useCases.readPlayTime.execute({}),
-    preview: (moves: readonly unknown[]): Promise<Result<MovePreview>> =>
+    preview: (moves: readonly unknown[]): Promise<Result<MovePreview<unknown>>> =>
       useCases.previewMove.execute({ moves: moves as readonly TMove[] }),
     firstMove: (): unknown => firstMoveOf(factory),
     current: (): unknown => games.current(),

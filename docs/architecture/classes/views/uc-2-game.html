@@ -105,8 +105,9 @@
           use cases over the GameRepository port: PauseGame and ResumeGame answer void, ReadPlayTime
           answers the ElapsedTime of a timed game, and PreviewMove takes a PreviewMoveRequest with
           the moves of one drop and answers a MovePreview with the position of the first move that
-          the rules accept (#295, #685, #291, #715). The last zone holds DeviceSavedGames, the port
-          that gives the sign-in each SavedGame of the device (#532).
+          the rules accept and the spaces that it would clear (#295, #685, #291, #715, #825). The
+          last zone holds DeviceSavedGames, the port that gives the sign-in each SavedGame of the
+          device (#532).
         </desc>
         <defs>
           <marker
@@ -169,8 +170,8 @@
           width="992"
           height="1600"
           rx="8"
-          fill="#C9EEDD"
-          stroke="rgba(54,181,135,0.40)"
+          fill="#EFE7F8"
+          stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
         <text
@@ -193,8 +194,8 @@
             width="992"
             height="108"
             rx="8"
-            fill="#FFD9BC"
-            stroke="rgba(245,122,42,0.45)"
+            fill="#F9F4DC"
+            stroke="rgba(180,83,9,0.45)"
             stroke-width="1"
           />
           <text
@@ -330,7 +331,7 @@
           />
 
           <!-- Arrow labels -->
-          <rect x="292" y="600" width="43" height="12" rx="2" fill="#C9EEDD" />
+          <rect x="292" y="600" width="43" height="12" rx="2" fill="#EFE7F8" />
           <text
             x="294"
             y="609"
@@ -342,7 +343,7 @@
           >
             STORES
           </text>
-          <rect x="506" y="986" width="60" height="12" rx="2" fill="#FFD9BC" />
+          <rect x="506" y="986" width="60" height="12" rx="2" fill="#F9F4DC" />
           <text
             x="536"
             y="995"
@@ -355,7 +356,7 @@
             TRYPLAY()
           </text>
 
-          <rect x="908" y="967" width="82.9" height="12" rx="2" fill="#FFD9BC" />
+          <rect x="908" y="967" width="82.9" height="12" rx="2" fill="#F9F4DC" />
           <text
             x="912"
             y="976"
@@ -369,7 +370,7 @@
           </text>
 
           <!-- Role names and multiplicities at the part end -->
-          <rect x="252" y="297" width="38" height="12" rx="2" fill="#C9EEDD" />
+          <rect x="252" y="297" width="38" height="12" rx="2" fill="#EFE7F8" />
           <text
             x="254"
             y="306"
@@ -381,7 +382,7 @@
             games
             <tspan font-weight="600">1</tspan>
           </text>
-          <rect x="464" y="366" width="38" height="12" rx="2" fill="#C9EEDD" />
+          <rect x="464" y="366" width="38" height="12" rx="2" fill="#EFE7F8" />
           <text
             x="466"
             y="375"
@@ -393,7 +394,7 @@
             games
             <tspan font-weight="600">1</tspan>
           </text>
-          <rect x="380" y="475" width="38" height="12" rx="2" fill="#C9EEDD" />
+          <rect x="380" y="475" width="38" height="12" rx="2" fill="#EFE7F8" />
           <text
             x="382"
             y="484"
@@ -405,7 +406,7 @@
             games
             <tspan font-weight="600">1</tspan>
           </text>
-          <rect x="302" y="475" width="38" height="12" rx="2" fill="#C9EEDD" />
+          <rect x="302" y="475" width="38" height="12" rx="2" fill="#EFE7F8" />
           <text
             x="338"
             y="484"
@@ -417,7 +418,7 @@
             games
             <tspan font-weight="600">1</tspan>
           </text>
-          <rect x="571" y="601" width="59.8" height="12" rx="2" fill="#C9EEDD" />
+          <rect x="571" y="601" width="59.8" height="12" rx="2" fill="#EFE7F8" />
           <text
             x="629"
             y="610"
@@ -1206,8 +1207,8 @@
                 width="28"
                 height="12"
                 rx="2"
-                fill="#C9EEDD"
-                stroke="rgba(54,181,135,0.40)"
+                fill="#EFE7F8"
+                stroke="rgba(126,34,206,0.40)"
                 stroke-width="1"
               />
               <text
@@ -1225,8 +1226,8 @@
                 width="28"
                 height="12"
                 rx="2"
-                fill="#FFD9BC"
-                stroke="rgba(245,122,42,0.45)"
+                fill="#F9F4DC"
+                stroke="rgba(180,83,9,0.45)"
                 stroke-width="1"
               />
               <text
@@ -1378,8 +1379,8 @@
             width="992"
             height="632"
             rx="8"
-            fill="#C9EEDD"
-            stroke="rgba(54,181,135,0.40)"
+            fill="#EFE7F8"
+            stroke="rgba(126,34,206,0.40)"
             stroke-width="1"
           />
           <text
@@ -1722,8 +1723,8 @@
             width="992"
             height="676"
             rx="8"
-            fill="#C9EEDD"
-            stroke="rgba(54,181,135,0.40)"
+            fill="#EFE7F8"
+            stroke="rgba(126,34,206,0.40)"
             stroke-width="1"
           />
           <text
@@ -2255,8 +2256,8 @@
           width="992"
           height="884"
           rx="8"
-          fill="#C9EEDD"
-          stroke="rgba(54,181,135,0.40)"
+          fill="#EFE7F8"
+          stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
         <text
@@ -2603,7 +2604,7 @@
           + execute(request: PreviewMoveRequest&lt;TMove&gt;):
         </text>
         <text x="368" y="3862" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          Promise&lt;Result&lt;MovePreview&gt;&gt;
+          Promise&lt;Result&lt;MovePreview&lt;SpaceOf&lt;TState&gt;&gt;&gt;&gt;
         </text>
         <!-- Class: PreviewMoveRequest (interface) -->
         <rect
@@ -2647,7 +2648,7 @@
           x="760"
           y="3866"
           width="200"
-          height="74"
+          height="90"
           rx="6"
           fill="#ffffff"
           stroke="#2B2522"
@@ -2678,6 +2679,9 @@
         <line x1="760" y1="3914" x2="960" y2="3914" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="776" y="3930" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + accepted: number [0..1]
+        </text>
+        <text x="776" y="3946" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + cleared: readonly TCoord[]
         </text>
         <!-- Reference box: ElapsedTime -->
         <rect
@@ -2819,6 +2823,27 @@
         >
           TMove
         </text>
+        <rect
+          x="900"
+          y="3856"
+          width="64"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#6A5D57"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="932"
+          y="3868"
+          fill="#6A5D57"
+          font-size="8.5"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          TCoord
+        </text>
         <line x1="360" y1="3200" x2="360" y2="3184" stroke="#2B2522" stroke-width="1" />
         <circle cx="360" cy="3179" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
         <text x="371" y="3182" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -2837,9 +2862,9 @@
         <line x1="360" y1="3746" x2="360" y2="3730" stroke="#2B2522" stroke-width="1" />
         <circle cx="360" cy="3725" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
         <text x="371" y="3728" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          UseCase‹PreviewMoveRequest‹TMove›, MovePreview›
+          UseCase‹PreviewMoveRequest‹TMove›, MovePreview‹SpaceOf‹TState›››
         </text>
-        <rect x="242" y="3522" width="38" height="12" rx="2" fill="#C9EEDD" />
+        <rect x="242" y="3522" width="38" height="12" rx="2" fill="#EFE7F8" />
         <text
           x="244"
           y="3531"
@@ -2851,7 +2876,7 @@
           games
           <tspan font-weight="600">1</tspan>
         </text>
-        <rect x="690" y="3666" width="52" height="12" rx="2" fill="#C9EEDD" />
+        <rect x="690" y="3666" width="52" height="12" rx="2" fill="#EFE7F8" />
         <text
           x="716"
           y="3675"
@@ -2863,7 +2888,7 @@
         >
           ANSWERS
         </text>
-        <rect x="696" y="3777" width="44" height="12" rx="2" fill="#C9EEDD" />
+        <rect x="696" y="3777" width="44" height="12" rx="2" fill="#EFE7F8" />
         <text
           x="718"
           y="3786"
@@ -2875,7 +2900,7 @@
         >
           TAKES
         </text>
-        <rect x="680" y="3840" width="52" height="12" rx="2" fill="#C9EEDD" />
+        <rect x="680" y="3840" width="52" height="12" rx="2" fill="#EFE7F8" />
         <text
           x="706"
           y="3849"
@@ -2892,7 +2917,8 @@
           elapsedTime()
         </text>
         <text x="56" y="3914" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
-          and PreviewMove calls accepts(): each one asks only the root (decision 26).
+          and PreviewMove calls accepts() and spacesClearedBy(): each one asks only the root
+          (decision 26).
         </text>
         <text x="56" y="3930" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           PauseGameRequest, ResumeGameRequest and ReadPlayTimeRequest are empty records
@@ -2908,8 +2934,8 @@
           width="992"
           height="248"
           rx="8"
-          fill="#C9EEDD"
-          stroke="rgba(54,181,135,0.40)"
+          fill="#EFE7F8"
+          stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
         <text
@@ -2954,7 +2980,7 @@
           stroke-width="1"
           marker-end="url(#ucgame-open)"
         />
-        <rect x="512" y="4115" width="52" height="12" rx="2" fill="#C9EEDD" />
+        <rect x="512" y="4115" width="52" height="12" rx="2" fill="#EFE7F8" />
         <text
           x="538"
           y="4124"
@@ -2966,7 +2992,7 @@
         >
           RETURNS
         </text>
-        <rect x="584" y="4107" width="42" height="12" rx="2" fill="#C9EEDD" />
+        <rect x="584" y="4107" width="42" height="12" rx="2" fill="#EFE7F8" />
         <text
           x="586"
           y="4116"

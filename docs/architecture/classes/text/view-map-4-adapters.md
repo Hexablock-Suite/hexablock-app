@@ -2,7 +2,7 @@
 
 # View `map-4-adapters` of hexablock-app
 
-This file draws the class view `map-4-adapters`: 96 types and 8 lines that the view draws.
+This file draws the class view `map-4-adapters`: 100 types and 7 lines that the view draws.
 
 The diagram draws names only, because the view is too large for one diagram with members. The part files give the members of each type.
 
@@ -54,7 +54,15 @@ namespace Layer_4_Frameworks_and_drivers {
   class DeviceSecretStore {
     <<driver>>
   }
+  class EndlessGameKind
+  class GameKind {
+    <<interface>>
+  }
+  class LevelGameKind
   class GameRegistry
+  class RegisteredGame {
+    <<interface>>
+  }
   class BoardFigure["BoardFigure#lt;TCoord#gt;"] {
     <<interface>>
   }
@@ -200,10 +208,9 @@ namespace Layer_3_Interface_adapters {
     <<interface>>
   }
 }
-CompositionRoot --> InMemoryGameRepository : «create» · planned
 DeviceKeyValueStore ..|> KeyValueStore
 DeviceSecretStore ..|> SecretStore
-GamePresenter --> StateMapper : constructor()
+GamePresenter --> StateMapper : nextAnimation(), modelOf(), messageOf()
 GameScreen --> BoardView : RENDERS · planned
 GameScreen --> GamePresenter
 GameScreen --> MoveControls : controls 1 · planned
@@ -233,7 +240,11 @@ LocalProgressRepository --> KeyValueStore : store 1
 | `CompositionRoot` | class | composition root | 4 | Infrastructure | `src/infrastructure/composition-root.ts` | |
 | `DeviceKeyValueStore` | class |  | 4 | Infrastructure | `src/infrastructure/device-key-value-store.ts` | |
 | `DeviceSecretStore` | class | driver | 4 | Infrastructure | `src/infrastructure/device-secret-store.ts` | |
+| `EndlessGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `GameKind` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `LevelGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
 | `GameRegistry` | class |  | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
+| `RegisteredGame` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
 | `BoardFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/registered-games.ts` | |
 | `SeededRandomSource` | class |  | 4 | Infrastructure | `src/infrastructure/seeded-random-source.ts` | |
 | `SequentialMatchIds` | class |  | 4 | Infrastructure | `src/infrastructure/sequential-match-ids.ts` | |
