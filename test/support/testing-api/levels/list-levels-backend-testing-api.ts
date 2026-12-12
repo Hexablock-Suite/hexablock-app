@@ -43,12 +43,6 @@ import { rowOf, type Row } from './level-rows';
 // The text of the id of each listed level, in the order of the list.
 const idsOf = (list: LevelList) => list.levels.map(({ levelId }) => delivered(levelId));
 
-// The listed levels and the size of the figure of a started `fit-01`.
-export interface ListedAndStarted {
-  readonly listed: string[];
-  readonly figure: number;
-}
-
 // The Testing API of `ListLevels` and `StartGame` of Hexa Fit on the hexagon over backend levels,
 // with no saved progress (issue #495). The level repositories are real, and the transport of the
 // backend is a stub. Only the givens of a backend copy of `fit-01` read the bundled files, because
@@ -60,11 +54,13 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   // Each case gives its levels. With none, the repository holds no level.
   private levels: LevelRepository = new BundledLevelRepository([]);
   private deferred: DeferredLevelsApi | undefined;
-  private started: ListedAndStarted | undefined;
   private refusal: string[] | undefined;
   private startRefusal: string | undefined;
+  private startFigure: number | undefined;
   private hexFitIds: string[] = [];
   private readonly logger = new RecordingLogger();
+  private firstList: Promise<this> | undefined;
+  private firstListEnded = false;
 
   // The bundled files `fit-01` of the version `bundledVersion`, `fit-02` and `fit-03`, joined with
   // a backend that has answered a copy of `fit-01` of the version `backendVersion`. The copy holds
@@ -142,6 +138,7 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   // Answers the request that a case of this file leaves pending, so no request hangs after it.
   // A case that already answered the one pending request answers nothing.
   async settleThePendingAnswer(): Promise<void> {
+    jest.useRealTimers();
     if (this.pendingApi().pendingCount() > 0) this.pendingApi().answer(levelsAnswer([]));
     await flushPromises();
   }
@@ -181,8 +178,8 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     );
   }
 
-  // Lists the levels of Hexa Fit on the hexagon while the request of the backend stays pending,
-  // and gives that request its answer only at the quiescence of the local work of the call:
+  // Starts a list while the backend request stays pending. The case answers it only after the
+  // quiescence checkpoint:
   // the call starts under the fake timers of Jest, `runAllTimersAsync()` drains every local
   // turn that the scheduler can run, however many chained ones the call defers, in virtual
   // time, and one microtask yield lets the whole promise queue of the call settle. At that
@@ -193,36 +190,41 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   // never fails: the repository schedules no timer today, and `flushPromises()` keeps the
   // `setImmediate` that it captured when its module loaded, so a timer captured before the
   // fake timers are installed would be outside this quiescence.
-  whenTheLevelsAreListedBeforeTheAnswerArrives(): Promise<this> {
-    return this.act(async () => {
-      jest.useFakeTimers();
-      let ended = false;
-      try {
-        const running = listLevelsOver(this.levels, this.progress).execute({
-          gameId: GameIdMother.fit(),
-          figure: TopologyId.hex,
-        });
-        void running.then(
-          () => {
-            ended = true;
-          },
-          () => {
-            ended = true;
-          },
-        );
-        await jest.runAllTimersAsync();
-        await Promise.resolve();
-        expect([this.pendingApi().calls(), this.pendingApi().pendingCount()]).toEqual([1, 1]);
-        if (!ended) {
-          throw new RangeError('The call of the use cases waited for the answer of the backend.');
-        }
-        this.pendingApi().answer(levelsAnswer([]));
-        await flushPromises();
-        return running;
-      } finally {
-        jest.useRealTimers();
-      }
-    });
+  async whenTheFirstListStarts(): Promise<void> {
+    await this.arranged();
+    jest.useFakeTimers();
+    this.firstList = this.act(() =>
+      listLevelsOver(this.levels, this.progress).execute({
+        gameId: GameIdMother.fit(),
+        figure: TopologyId.hex,
+      }),
+    );
+    void this.firstList.then(
+      () => {
+        this.firstListEnded = true;
+      },
+      () => {
+        this.firstListEnded = true;
+      },
+    );
+  }
+
+  async whenLocalWorkReachesQuiescence(): Promise<void> {
+    await jest.runAllTimersAsync();
+    await Promise.resolve();
+  }
+
+  thenTheFirstListFinishedWithTheBackendPending(): this {
+    expect([this.pendingApi().calls(), this.pendingApi().pendingCount()]).toEqual([1, 1]);
+    expect(this.firstListEnded).toBe(true);
+    return this;
+  }
+
+  async whenTheFirstBackendRequestIsAnswered(): Promise<void> {
+    this.pendingApi().answer(levelsAnswer([]));
+    jest.useRealTimers();
+    await flushPromises();
+    await this.firstList;
   }
 
   // Asks to start the level `levelId` of Hexa Fit on the hexagon, whatever the answer, without
@@ -239,56 +241,29 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     });
     const answer = await startGame.execute({ levelId: LevelId.of(levelId) });
     this.startRefusal = answer.ok ? undefined : answer.error.code;
+    this.startFigure = answer.ok ? answer.value.freeSpaces.length : undefined;
+    this.refusal = answer.ok ? undefined : [answer.error.code, answer.error.message];
     return this;
   }
 
+  thenTheStartedFigureHasCells(count: number): this {
+    expect(this.startFigure).toBe(count);
+    return this;
+  }
   // The player wins the level `levelId`: the local progress keeps a result of it, as a won play
   // does (S3-12). The next list of levels marks it completed and opens the level after it.
-  whenAWonResultOfTheLevelIsSaved(levelId: string): this {
-    return this.arrange(async () => {
-      const won = GameProgress.start(GameIdMother.fit());
-      won.recordLevel(
-        ProgressRecord.of({
-          gameId: GameIdMother.fit(),
-          score: Score.of(0),
-          levelId: LevelId.of(levelId),
-          stars: Stars.of(1),
-        }),
-      );
-      await saveIn(this.progress, won);
-    });
-  }
-
-  // Lists the levels and then starts `fit-01`. Both must succeed.
-  async whenTheLevelsAreListedAndFit01Starts(): Promise<this> {
-    await this.whenTheLevelsAreListed();
-    const variant = fitLevels(new HexGeometry(), new ManualClock());
-    const { startGame } = levelGameOver({
-      gameId: GameIdMother.fit(),
-      registered: variant.factoryOf(levelDefinitionOf(fitLevelFile())),
-      levels: this.levels,
-      levelVariant: variant,
-      progress: this.progress,
-    });
-    const listed = idsOf(this.value());
-    const started = valueOf(await startGame.execute({ levelId: LevelId.of('fit-01') }));
-    this.started = { listed, figure: started.freeSpaces.length };
-    return this;
-  }
-
-  // Lists the levels and then asks to start `levelId`, whatever the answer.
-  async whenTheLevelsAreListedAndAStartIsAsked(levelId: string): Promise<this> {
-    await this.whenTheLevelsAreListed();
-    const variant = fitLevels(new HexGeometry(), new ManualClock());
-    const { startGame } = levelGameOver({
-      gameId: GameIdMother.fit(),
-      registered: variant.factoryOf(levelDefinitionOf(fitLevelFile())),
-      levels: this.levels,
-      levelVariant: variant,
-      progress: this.progress,
-    });
-    const answer = await startGame.execute({ levelId: LevelId.of(levelId) });
-    this.refusal = answer.ok ? undefined : [answer.error.code, answer.error.message];
+  async whenAWonResultOfTheLevelIsSaved(levelId: string): Promise<this> {
+    await this.arranged();
+    const won = GameProgress.start(GameIdMother.fit());
+    won.recordLevel(
+      ProgressRecord.of({
+        gameId: GameIdMother.fit(),
+        score: Score.of(0),
+        levelId: LevelId.of(levelId),
+        stars: Stars.of(1),
+      }),
+    );
+    await saveIn(this.progress, won);
     return this;
   }
 
@@ -331,11 +306,6 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
   thenTheBackendHasOneUnansweredRequest(): this {
     const api = this.pendingApi();
     expect([api.calls(), api.pendingCount()]).toEqual([2, 1]);
-    return this;
-  }
-
-  thenTheListedAndStartedLevelsAre(expected: ListedAndStarted): this {
-    expect(this.started).toEqual(expected);
     return this;
   }
 

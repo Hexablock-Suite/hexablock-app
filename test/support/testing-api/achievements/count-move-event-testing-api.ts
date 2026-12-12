@@ -23,7 +23,6 @@ export class CountMoveEventTestingApi extends TestingApi<void> {
     this.counters,
     new LocalProgressRepository(this.store),
   );
-  private counted: ReturnType<typeof countsOf> | undefined;
 
   givenTheStoredCounters(gameId: GameId, text: string): this {
     return this.arrange(() => this.store.set(keyOf(gameId), text));
@@ -33,19 +32,17 @@ export class CountMoveEventTestingApi extends TestingApi<void> {
     return this.act(() => this.countMoveEvent.execute(request));
   }
 
-  async whenTheCountersAreReadBack(gameId: GameId): Promise<this> {
+  async thenThePersistedCountsAre(
+    gameId: GameId,
+    counts: { best: number; total: number },
+  ): Promise<this> {
     await this.arranged();
-    this.counted = countsOf(await this.counters.load(ProgressOwner.anonymous, gameId));
+    expect(countsOf(await this.counters.load(ProgressOwner.anonymous, gameId))).toEqual(counts);
     return this;
   }
 
   thenItAnswersNoValue(): this {
     expect(this.value()).toBeUndefined();
-    return this;
-  }
-
-  thenTheCountsAre(counts: { best: number; total: number }): this {
-    expect(this.counted).toEqual(counts);
     return this;
   }
 

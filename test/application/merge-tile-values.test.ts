@@ -12,7 +12,9 @@ import { mergeState } from '../support/variants/hexa-merge/merge-game';
 const STARTS = 30;
 
 describe('Merge tile values in the game use cases', () => {
-  // The first board holds two tiles (D23). Across the starts both values appear.
+  // The first board holds two tiles (D23). The shared root draws the next seed at each start;
+  // the approved ordered-start exception checks both values across those same 30 starts (#637,
+  // https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7641393580).
   it('should_start_with_tiles_of_2_or_4_when_a_merge_game_starts', async () => {
     const api = await new RegisteredMergeStartsTestingApi().whenGamesStart(STARTS);
 
