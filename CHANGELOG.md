@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited the Merge tile-value cases and documented the approved 30-start shared-root exception; both cases keep their assertions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited the final-score overflow cases and checked the failure alongside the retained state and publication observations.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited the two achievement-loading cases and compared exact internal reads without imposing an undocumented call order.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited the CountStars cases and documented the approved same-store ordered-read exception; all expected totals remain unchanged.
