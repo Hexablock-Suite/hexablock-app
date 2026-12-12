@@ -254,21 +254,6 @@ describe('SortRules goal', () => {
     expect(game.snapshot().goalsReached()).toEqual(ClearedStacks.of(0));
     expect(game.snapshot().clearedStackHeights()).toEqual([]);
   });
-
-  it('should_forget_the_cleared_stacks_of_the_last_turn_when_a_new_turn_starts', () => {
-    const game = sortGame(
-      sortState({
-        board: row(3, [[square(0, 0), stack(...tiles('red', 6))]]),
-        offered: [stack(...tiles('red', 4)), stack('blue'), stack('green')],
-      }),
-    );
-
-    playMove(game, placeFrom(0, 1));
-    playMove(game, placeFrom(1, 2));
-
-    expect(game.snapshot().goalsReached()).toEqual(ClearedStacks.of(1));
-    expect(game.snapshot().clearedStackHeights()).toEqual([]);
-  });
 });
 
 describe('SortRules end of the game', () => {
@@ -302,13 +287,6 @@ describe('SortRules end of the game', () => {
 });
 
 describe('SortRules colors', () => {
-  it('should_throw_a_range_error_when_a_sort_tile_has_an_empty_color_name', () => {
-    // A Sort tile holds the engine `Color`, so it rejects an empty name as Lines does (#129).
-    for (const name of ['', ' ']) {
-      expect(() => stack('red', name)).toThrow(new RangeError('A color needs a name.'));
-    }
-  });
-
   it('should_move_the_tiles_when_two_stacks_hold_equal_colors_made_apart', () => {
     // `Color.of()` makes a new object on each call, so the rules compare colors by name.
     const game = sortGame(

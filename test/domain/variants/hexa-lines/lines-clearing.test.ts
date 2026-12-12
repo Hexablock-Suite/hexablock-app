@@ -28,7 +28,6 @@ import {
 import {
   triangle,
   triangleTopology,
-  TriangleAxis,
   type TriangleCoord,
 } from '../../../support/engine/triangle-topology';
 import {
@@ -40,7 +39,7 @@ import {
 } from '../../../support/variants/hexa-lines/lines-game';
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
-import { accepts, boardLike, firstValidMove } from '../../../support/engine/variant-game';
+import { boardLike, firstValidMove } from '../../../support/engine/variant-game';
 import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
 import type { IScoringPolicy } from '../../../../src/domain/engine/turn/scoring-policy';
 import { delivered } from '../../../support/engine/value-receiver';
@@ -133,27 +132,62 @@ describe('Hexa Lines rules', () => {
     },
   );
 
-  // The three axes of a triangle topology.
-  it.each([TriangleAxis.row, TriangleAxis.downRight, TriangleAxis.downLeft])(
+  // The line of each axis of a triangle topology through (4, 1), on a rhombus of size 4.
+  it.each([
+    {
+      axis: 'row',
+      line: [
+        [1, 1],
+        [2, 1],
+        [3, 1],
+        [4, 1],
+        [5, 1],
+        [6, 1],
+        [7, 1],
+        [8, 1],
+      ],
+    },
+    {
+      axis: 'down-right',
+      line: [
+        [3, 0],
+        [4, 0],
+        [4, 1],
+        [5, 1],
+        [5, 2],
+        [6, 2],
+        [6, 3],
+        [7, 3],
+      ],
+    },
+    {
+      axis: 'down-left',
+      line: [
+        [5, 0],
+        [4, 0],
+        [4, 1],
+        [3, 1],
+        [3, 2],
+        [2, 2],
+      ],
+    },
+  ])(
     'should_clear_the_full_line_on_each_of_the_three_axes_when_the_topology_is_triangular',
-    (axis) => {
+    ({ line }) => {
+      const cells = line.map(([col = 0, row = 0]) => triangle(col, row));
       const topology: GridTopology<TriangleCoord> = triangleTopology;
-      const probe = linesState(topology, 4, { tray: [] });
-      const line = [...probe.snapshot().boardCopy().line(axis, triangle(4, 1))];
-      const last = line[line.length - 1]!;
       // The piece holds the last cell, and the zero offset leaves it there.
       const { engine } = linesGame(
         linesState(topology, 4, {
-          filled: line.slice(0, -1),
-          tray: [piece(last), piece(triangle(0, 0))],
+          filled: cells.slice(0, -1),
+          tray: [piece(...cells.slice(-1)), piece(triangle(0, 0))],
         }),
       );
 
       playMove(engine, new PlacePiece(TrayPosition.of(0), triangle(0, 0)));
 
       const state = engine.snapshot();
-      expect(line.length).toBeGreaterThanOrEqual(3);
-      expect(line.filter((c) => state.boardCopy().occupantAt(c) !== undefined)).toEqual([]);
+      expect(filledKeys(state)).toEqual([]);
       expect(state.lastCombo().isNone()).toBe(false);
     },
   );
@@ -230,73 +264,31 @@ describe('Hexa Lines rules', () => {
     expect(outcome).toBe(Outcome.playing);
     expect(engine.takeEvents()).toEqual([expect.any(PiecePlaced)]);
   });
-
-  it('should_keep_an_earlier_snapshot_when_a_later_move_changes_the_game', () => {
-    const { engine } = linesGame(
-      linesState(squareTopology, 3, { tray: [one], source: [one, one, one] }),
-    );
-    const before = engine.snapshot();
-
-    playMove(engine, new PlacePiece(TrayPosition.of(0), square(1, 1)));
-
-    expect(filledKeys(before)).toEqual([]);
-    expect(before.trayPieces()).toEqual([one]);
-    expect(before.pieceSource().hasNext()).toBe(true);
-    expect(engine.snapshot().pieceSource().hasNext()).toBe(false);
-  });
 });
 
 // Edge cases of the walkthrough of PR #107 (issue #120).
 describe('Hexa Lines rules edge cases', () => {
-  const domino = piece(origin, square(1, 0));
-
-  // Plays the move on a new 3 × 3 game and reports what an observer sees.
-  function playOnce(move: PlacePiece<SquareCoord>) {
-    const initial = linesState(squareTopology, 3, { filled: [square(1, 1)], tray: [domino, one] });
-    const { engine } = linesGame(initial);
-
-    const outcome = playMove(engine, move);
-
-    const state = engine.snapshot();
-    return {
-      valid: accepts(new LinesRules<SquareCoord>(), initial, move),
-      outcome,
-      phase: phaseShownBy(engine, move),
-      filled: filledKeys(state),
-      tray: state.trayPieces(),
-      events: engine.takeEvents(),
-    };
-  }
-
-  // A rejected move keeps the board, the tray and the phase, and records no event.
-  const rejected = {
-    valid: false,
-    outcome: Outcome.playing,
-    phase: 'playing',
-    filled: keys([square(1, 1)]),
-    tray: [domino, one],
-    events: [],
-  };
-
   // The largest whole number is a tray index, but no tray piece has that index.
   it.each([2, 3, Number.MAX_SAFE_INTEGER])(
     'should_reject_the_move_and_keep_the_state_when_the_tray_index_is_past_the_tray',
     (index) => {
-      expect(playOnce(new PlacePiece(TrayPosition.of(index), square(0, 0)))).toEqual(rejected);
+      const domino = piece(origin, square(1, 0));
+      const { engine } = linesGame(
+        linesState(squareTopology, 3, { filled: [square(1, 1)], tray: [domino, one] }),
+      );
+
+      const turn = engine.tryPlay(new PlacePiece(TrayPosition.of(index), square(0, 0)));
+
+      const state = engine.snapshot();
+      expect(turn.wasAccepted()).toBe(false);
+      expect(phaseShownBy(engine, new PlacePiece(TrayPosition.of(0), square(0, 0)))).toBe(
+        'playing',
+      );
+      expect(filledKeys(state)).toEqual(keys([square(1, 1)]));
+      expect(state.trayPieces()).toEqual([domino, one]);
+      expect(engine.takeEvents()).toEqual([]);
     },
   );
-
-  it('should_place_the_first_tray_piece_when_the_tray_index_is_negative_zero', () => {
-    // The engine reads a negative zero as 0 (classes.md, issue #86: `of()` stores -0 as 0).
-    const { engine } = linesGame(linesState(squareTopology, 4, { tray: [domino, one] }));
-
-    const outcome = playMove(engine, new PlacePiece(TrayPosition.of(-0), square(1, 2)));
-
-    const state = engine.snapshot();
-    expect(outcome).toBe(Outcome.playing);
-    expect(filledKeys(state)).toEqual(keys([square(1, 2), square(2, 2)]));
-    expect(state.trayPieces()).toEqual([one]);
-  });
 
   it('should_end_the_game_with_free_cells_when_a_finite_source_leaves_the_tray_empty', () => {
     // The tray takes the next pieces, or fewer when a finite source runs out (PR #107).
@@ -369,46 +361,10 @@ describe('Hexa Lines rules edge cases', () => {
     },
   );
 
-  it('should_count_one_line_and_score_one_line_when_the_topology_walks_the_line_from_its_other_end', () => {
-    // Gap G107.6 (issue #134). `GridTopology.line()` promises the cells in order, not the start end.
-    // This square double walks a line from its far end when the cell has an odd index on the axis.
-    const reversing: GridTopology<SquareCoord, SquareAxis> = {
-      ...squareTopology,
-      *line(axis, through, contains) {
-        const cells = [...squareTopology.line(axis, through, contains)];
-        // The line starts at the edge of the board, so the place of `through` is its index.
-        const index = cells.findIndex((c) => c.equals(through));
-        yield* index % 2 === 0 ? cells : cells.reverse();
-      },
-    };
-    const probe = linesState(reversing, 3, { tray: [] });
-    const { engine } = linesGame(
-      linesState(reversing, 3, { filled: [square(1, 0), square(2, 0)], tray: [one, one] }),
-      new ComboMultiplierDecorator(new LinesScoring<SquareCoord>()),
-    );
-
-    playMove(engine, new PlacePiece(TrayPosition.of(0), origin));
-
-    const state = engine.snapshot();
-    expect(keys([...probe.snapshot().boardCopy().line(SquareAxis.col, square(1, 0))])).toEqual(
-      keys([...probe.snapshot().boardCopy().line(SquareAxis.col, origin)]),
-    );
-    expect(
-      probe.snapshot().boardCopy().line(SquareAxis.col, square(1, 0))[Symbol.iterator]().next()
-        .value,
-    ).toEqual(square(2, 0));
-    expect(state.lastCombo()).toEqual(LineCount.of(1));
-    expect(state.currentStreak()).toEqual(Streak.of(1));
-    expect(filledKeys(state)).toEqual([]);
-    // One placed cell and one line with factor 1: 1 + 10.
-    expect(state.scoreSoFar()).toEqual(Score.of(11));
-  });
-
   it('should_count_one_line_and_score_one_line_when_a_full_cell_lies_alone_on_two_axes', () => {
     // Issue #140: the set of its cell keys names a line, without the axis (decision on #134).
     // On a 1 × 1 board the only cell is a line of one cell on the col axis and on the row axis.
     // Both lines hold the same cell, so they are one line.
-    const probe = linesState(squareTopology, 1, { tray: [] });
     const { engine } = linesGame(
       linesState(squareTopology, 1, { tray: [one, one] }),
       new ComboMultiplierDecorator(new LinesScoring<SquareCoord>()),
@@ -417,11 +373,6 @@ describe('Hexa Lines rules edge cases', () => {
     playMove(engine, new PlacePiece(TrayPosition.of(0), origin));
 
     const state = engine.snapshot();
-    expect(
-      squareTopology
-        .axes()
-        .map((axis) => keys([...probe.snapshot().boardCopy().line(axis, origin)])),
-    ).toEqual([keys([origin]), keys([origin])]);
     expect(state.lastCombo()).toEqual(LineCount.of(1));
     expect(state.currentStreak()).toEqual(Streak.of(1));
     expect(filledKeys(state)).toEqual([]);

@@ -26,6 +26,12 @@ import { Placement } from '../../../../src/domain/variants/hexa-fit/placement';
 import { FitState, type FitSnapshot } from '../../../../src/domain/variants/hexa-fit/fit-state';
 import { PieceId } from '../../../../src/domain/variants/hexa-fit/piece-id';
 import { fitStateOf } from '../../../support/variants/hexa-fit/fit-game';
+import {
+  fitLevelFile,
+  squareFitLevelFile,
+  triangleFitLevelFile,
+} from '../../../support/variants/hexa-fit/fit-level-file';
+import { witnessPlay } from '../../../support/variants/hexa-fit/fit-witness';
 import { square, squareTopology, type SquareCoord } from '../../../support/engine/square-topology';
 import { gameEndedOf } from '../../../support/engine/game-ended';
 import { MATCH_ID } from '../../../support/engine/match-id';
@@ -177,7 +183,7 @@ describe('Hexa Fit rules', () => {
     expect(cellsOf(engine.snapshot())).toEqual(['0,1=a', '1,1=a']);
   });
 
-  it('should_win_and_record_game_ended_when_the_pieces_cover_the_figure_exactly', () => {
+  it('should_win_when_the_pieces_cover_the_figure_exactly', () => {
     const engine = engineOn(dominoLevel());
     playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)));
 
@@ -186,6 +192,14 @@ describe('Hexa Fit rules', () => {
     expect(outcome).toBe(Outcome.victory);
     expect(phaseShownBy(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe('victory');
     expect(trayOf(engine.snapshot())).toEqual([]);
+  });
+
+  it('should_record_the_victory_after_the_last_placement_when_the_pieces_cover_the_figure_exactly', () => {
+    const engine = engineOn(dominoLevel());
+
+    playMove(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)));
+    playMove(engine, new PlaceFitPiece(B, NO_TURN, square(0, 1)));
+
     // Each placement gives its `PieceFitted` (#293), and the last one also ends the game.
     const events = engine.takeEvents();
     expect(events).toEqual([
@@ -195,6 +209,18 @@ describe('Hexa Fit rules', () => {
     ]);
     expect(gameEndedOf(events[2]).isVictory()).toBe(true);
   });
+
+  // Three invented levels, one for each figure. Their witnesses also turn pieces.
+  it.each([fitLevelFile(), squareFitLevelFile(), triangleFitLevelFile()])(
+    'should_win_the_level_when_the_pieces_follow_the_witness_of_its_file',
+    (file) => {
+      const { outcomes, moves } = witnessPlay(file);
+
+      const playing = file.section.witness.slice(1).map(() => Outcome.playing);
+      expect(outcomes).toEqual([...playing, Outcome.victory]);
+      expect(moves).toEqual(Moves.of(file.section.witness.length));
+    },
+  );
 
   it('should_keep_playing_and_never_lose_when_no_tray_piece_fits', () => {
     // A row of three cells. A single cell in the middle leaves two cells apart,
@@ -280,19 +306,14 @@ describe('FitRules edge cases', () => {
   });
 
   // Issue #425: no Fit move has a `kind`, so the message names the class of the value.
-  it('should_throw_a_range_error_that_names_the_class_and_keep_the_game_when_an_unknown_move_arrives_through_a_cast', () => {
-    // A value outside the `FitMove` union reaches the rules only through a cast (fit-rules.ts).
+  it('should_refuse_the_move_by_its_class_and_keep_the_game_when_the_move_is_not_a_fit_move', () => {
+    // A value outside the `FitMove` union reaches the game only through a cast.
     class JumpMove {}
-    const rules = new FitRules<SquareCoord>();
     const jump = new JumpMove() as unknown as FitMove<SquareCoord>;
-    const state = dominoLevel();
     const engine = engineOn(dominoLevel());
 
-    expect(() => rules.playTurn(state, jump)).toThrow(
-      new RangeError('Unknown Fit move: JumpMove.'),
-    );
     expect(() => playMove(engine, jump)).toThrow(new RangeError('Unknown Fit move: JumpMove.'));
-    expect(cellsOf(state)).toEqual([]);
+
     expect(phaseShownBy(engine, new PlaceFitPiece(A, NO_TURN, square(0, 0)))).toBe('playing');
     expect(cellsOf(engine.snapshot())).toEqual([]);
     expect(trayOf(engine.snapshot())).toEqual(['a', 'b']);

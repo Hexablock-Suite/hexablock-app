@@ -1200,7 +1200,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `BoardShape.first()` and `Chance.isAbove()` had no caller in `src/` either.
     They are gone with their test cases: `BoardShape.coordinates()` gives the first coordinate too, and `Chance.hits()` makes the one comparison that the game needs.
     Three more members with no production caller stay, with their reasons (#628).
-    `IRandomSeeded.isSeededWith(seed)` has one caller, `merge-new-tiles.test.ts`: the seed of a source stays private (decision 48), so a test asks the source whether it draws from a seed.
+    `IRandomSeeded.isSeededWith(seed)` has no caller since #863 removed the test that asked it: the seed of a source stays private (decision 48), so this query is the one way to ask a source whether it draws from a seed.
     `HealthApi.getHealth()` has one caller, `test/contract/health-contract.test.ts`: the pact of the health route of the backend runs through it, and `ApiClient` implements the interface, so `pnpm arch` finds no orphan.
     `Board.ring()` and the `ring()` of the three topologies stay for the Iterator pattern: decision 33 gives the reason.
     `GameEnded` is no member of this list: `AudioManager` reads it, and `GameEngine.pause()` and `resume()` have their callers in `PauseGame` and `ResumeGame` (#295).
