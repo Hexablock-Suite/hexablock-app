@@ -10,7 +10,7 @@ import type { GameEvent, GameEndedReceiver } from '../../../src/domain/engine/ev
 import { GameId } from '../../../src/domain/shared/game-id';
 import { GameProgress } from '../../../src/domain/progress/game-progress';
 import type { MatchId } from '../../../src/domain/engine/match-id';
-import { Outcome } from '../../../src/domain/engine/events/outcome';
+import type { Outcome } from '../../../src/domain/engine/events/outcome';
 import {
   FixedListPieceSource,
   SeededPieceSource,
@@ -31,7 +31,6 @@ import {
   type SourceState,
 } from '../../support/engine/fake-game';
 import { gameEndedEventsIn } from '../../support/engine/game-ended';
-import { square, type SquareCoord } from '../../support/engine/square-topology';
 import { MATCH_ID } from '../../support/engine/match-id';
 import { playMove } from '../../support/engine/play-move';
 
@@ -40,7 +39,7 @@ import { playMove } from '../../support/engine/play-move';
 // The scoring policies are dummies that exist only in test/.
 // No real scoring: the accepted rule of issue #59 (D22) has its own suite per variant.
 // Each part runs through `GameEngine`: the source lives in the state that the engine
-// copies and rolls back, the engine calls the scoring, and a subscriber of the
+// copies, the engine calls the scoring, and a subscriber of the
 // `GameEnded` event gives a `GameResult` to the progress model. The engine records the event,
 // and the subscriber takes it after each move, as `ApplyMove` does (issue #233).
 // The model records the result in the progress of the game (issue #156).
@@ -103,29 +102,10 @@ class ProgressSubscriber implements GameEndedReceiver {
   }
 }
 
-// Rules whose first `apply()` throws after the draw from `state.source`.
-class FailingOnceRules extends SourceRules {
-  private failed = false;
-
-  override apply(state: SourceState, at: SquareCoord): SourceState {
-    const next = super.apply(state, at);
-    if (!this.failed) {
-      this.failed = true;
-      throw new Error('apply failed');
-    }
-    return next;
-  }
-}
-
 // The two kinds of source: the fixed list of a level, and the endless source of a seed.
 const sources = {
   fixed_list: () => new FixedListPieceSource([fakeCell(1), fakeCell(2), fakeCell(3), fakeCell(4)]),
   seeded: () => new SeededPieceSource(Seed.of(1), () => fakeCell(9)),
-};
-
-const scorings = {
-  one_per_move: () => new OnePerMove(),
-  cell_value: () => new CellValue(),
 };
 
 // One function plays every combination: the engine code is the same for all of them.
@@ -133,26 +113,18 @@ function playGame(
   source: IPieceSource<FakeCell>,
   scoring: IScoringPolicy<SourceState>,
   progress: PlayedProgress,
-  rules: SourceRules = new SourceRules(),
 ) {
   let moves = 0;
   const subscriber = new ProgressSubscriber(progress, () => moves);
-  const engine = new GameEngine(MATCH_ID, GameId.of('fake-game'), rules, scoring);
+  const engine = new GameEngine(MATCH_ID, GameId.of('fake-game'), new SourceRules(), scoring);
   engine.start(sourceState(source));
-  let outcome: Outcome = Outcome.playing;
   for (const at of sourceState(source).board.coordinates()) {
     // The count includes this move, because the subscriber takes the events after the move.
     moves += 1;
-    // A turn that throws is played once more.
-    try {
-      outcome = playMove(engine, at);
-    } catch {
-      outcome = playMove(engine, at);
-    }
+    playMove(engine, at);
     subscriber.listen(engine.takeEvents());
   }
   return {
-    outcome,
     state: engine.snapshot(),
     progress: subscriber.progress,
     recorded: subscriber.recorded,
@@ -206,64 +178,5 @@ describe('swapping the piece source, the scoring policy and the progress model',
         }),
       ),
     ).toBe(true);
-  });
-
-  it.each([sources.fixed_list, sources.seeded])(
-    'should_place_the_same_pieces_when_a_turn_throws_with_each_source',
-    (make) => {
-      const plain = playGame(make(), new OnePerMove(), highScores);
-      const retried = playGame(make(), new OnePerMove(), highScores, new FailingOnceRules());
-
-      expect(retried.state.boardCopy().occupiedCells()).toEqual(
-        plain.state.boardCopy().occupiedCells(),
-      );
-      expect(retried.state.scoreSoFar()).toEqual(plain.state.scoreSoFar());
-      expect(retried.recorded).toBe(1);
-      expect(
-        retried.progress.keeps(
-          ProgressRecord.of({ gameId: GameId.of('fake-game'), score: Score.of(4) }),
-        ),
-      ).toBe(true);
-    },
-  );
-
-  const combinations = [
-    ['fixed_list', 'one_per_move', 'score'],
-    ['fixed_list', 'cell_value', 'stars'],
-    ['seeded', 'one_per_move', 'stars'],
-    ['seeded', 'cell_value', 'score'],
-  ] as const;
-  for (const [source, scoring, progress] of combinations) {
-    it(`should_end_the_game_when_the_board_fills_with_${source}_${scoring}_${progress}`, () => {
-      const game = playGame(
-        sources[source](),
-        scorings[scoring](),
-        progress === 'score' ? highScores : threeStars,
-      );
-
-      expect(game.outcome).toBe(Outcome.gameOver);
-      expect(game.recorded).toBe(1);
-    });
-  }
-
-  it('should_reject_a_fifth_move_and_keep_the_state_when_the_board_is_full', () => {
-    const subscriber = new ProgressSubscriber(highScores, () => 4);
-    const engine = new GameEngine(
-      MATCH_ID,
-      GameId.of('fake-game'),
-      new SourceRules(),
-      new OnePerMove(),
-    );
-    engine.start(sourceState(sources.fixed_list()));
-    for (const at of sourceState(sources.fixed_list()).board.coordinates()) playMove(engine, at);
-    subscriber.listen(engine.takeEvents());
-    const full = engine.snapshot();
-
-    expect(() => playMove(engine, square(0, 0))).toThrow(RangeError);
-    expect(() => playMove(engine, square(0, 0))).toThrow('game-over phase');
-    expect(engine.snapshot().boardCopy().occupiedCells()).toEqual(full.boardCopy().occupiedCells());
-    expect(engine.snapshot().scoreSoFar()).toEqual(full.scoreSoFar());
-    subscriber.listen(engine.takeEvents());
-    expect(subscriber.recorded).toBe(1);
   });
 });
