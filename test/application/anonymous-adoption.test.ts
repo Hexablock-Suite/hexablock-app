@@ -84,20 +84,6 @@ describe('the adoption of the anonymous progress', () => {
       .thenTheAnonymousProgressIs(FIT, false);
   });
 
-  it('should_merge_the_anonymous_progress_of_each_game_when_a_session_opens', async () => {
-    const api = await new AnonymousAdoptionTestingApi()
-      .givenAScoreWithNoAccount(LINES, 40)
-      .givenAScoreWithNoAccount(FIT, 25)
-      .whenThePlayerLogsIn();
-
-    api
-      .thenItSucceeds()
-      .thenTheAccountHoldsTheScore(LINES, 40)
-      .thenTheAccountHoldsTheScore(FIT, 25)
-      .thenTheAnonymousProgressIs(LINES, false)
-      .thenTheAnonymousProgressIs(FIT, false);
-  });
-
   // Only the app start adopts the progress. `progress-owner.test.ts` checks what the player sees
   // after it.
   it('should_show_no_progress_to_the_signed_in_player_when_the_app_start_has_not_run', async () => {

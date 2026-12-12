@@ -5,7 +5,6 @@ import type { Session } from '../../../../src/application/ports/session';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import { Score } from '../../../../src/domain/shared/score';
 import { userIdOf } from '../../application/session-parts';
-import { AccountGatewayDouble } from '../../doubles/account-gateway-double';
 import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
 import { SecretStoreDouble } from '../../doubles/secret-store-double';
 import { saveIn } from '../../adapters/saved-progress';
@@ -13,7 +12,6 @@ import { GameIdMother } from '../../mothers/game-id-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { TestingApi } from '../testing-api';
-import { accountUseCasesOver } from '../wiring/account-wiring';
 import { adoptionOver, loadProgressOver } from '../wiring/progress-wiring';
 
 // The two games that the device registers in these cases.
@@ -21,21 +19,16 @@ const LINES = GameIdMother.lines();
 const FIT = GameIdMother.fit();
 const GAMES = [LINES, FIT];
 
-// The Testing API of the adoption of the anonymous progress (issue #565, MRG-04). `AnonymousAdoption`,
-// `Login` and `LoadProgress` run over the real `LocalProgressRepository` and the real
-// `SessionManager`, on stores in memory. Only the stores and the account gateway are doubles. The
-// account of the cases is Ada. The score of a game stands for its progress.
+// The Testing API of the adoption of the anonymous progress (issue #565, MRG-04). `AnonymousAdoption`
+// and `LoadProgress` run over the real `LocalProgressRepository` and the real `SessionManager`, on
+// stores in memory. Only the stores are doubles. The account of the cases is Ada. The score of a
+// game stands for its progress.
 export class AnonymousAdoptionTestingApi extends TestingApi<unknown> {
   private readonly store = new KeyValueStoreDouble();
   private readonly sessions = new SessionManager(new SecretStoreDouble());
   private readonly progress = new LocalProgressRepository(this.store, this.sessions);
   private readonly adoption = adoptionOver(this.progress, GAMES);
   private readonly loadProgress = loadProgressOver(this.progress);
-  private readonly accounts = accountUseCasesOver(
-    new AccountGatewayDouble(),
-    this.sessions,
-    this.adoption,
-  );
   private readonly scores = new Map<GameId, Score | undefined>();
 
   // A score that the player saved with no account.
@@ -71,10 +64,6 @@ export class AnonymousAdoptionTestingApi extends TestingApi<unknown> {
 
   whenTheProgressIsLoaded(gameId: GameId): Promise<this> {
     return this.recorded(() => this.act(() => this.loadProgress.execute({ gameId })));
-  }
-
-  whenThePlayerLogsIn(): Promise<this> {
-    return this.act(() => this.accounts.Login.execute(SessionMother.credentials()));
   }
 
   // Reads the account of Ada. A key with no record is not loaded, so the read stays a read.

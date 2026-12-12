@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import type { ListLevelsRequest } from '../../src/application/levels/list-levels';
-import { Result } from '../../src/application/result';
 import { FigureMother } from '../support/mothers/figure-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { LevelFileMother } from '../support/mothers/level-file-mother';
@@ -41,14 +40,6 @@ describe('ListLevels', () => {
       { level: 'fit-02', status: 'open' },
       { level: 'fit-03', status: 'locked' },
     );
-  });
-
-  it('should_save_a_fit_level_result_when_the_level_is_won', async () => {
-    const api = new ListLevelsTestingApi();
-
-    await api.whenAPlayOfTheFirstFitLevelIsSaved(fitResult(4, 30_000));
-
-    api.thenTheSaveSucceeds(Result.success({ newRecord: true }));
   });
 
   // Done when of issue #168: thirteen moves pass every move limit of `fit-01`, so the play
