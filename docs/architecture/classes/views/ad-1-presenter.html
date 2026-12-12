@@ -101,7 +101,8 @@
           withDefaultAnswers() gives the optional methods of StateMapper their default answer. Its
           PauseUseCases, pauseGame and resumeGame, serve the pause sign with onPause() and
           onResume() (#295). BoardView keeps an optional BoardMotion, an interface of layer 4 that
-          wraps the board and each space with the motion of a move (#293).
+          wraps the board and each space with the motion of a move (#293). Since #809 GamePresenter
+          takes its collaborators as one GamePresenterCollaborators object, with a name for each.
         </desc>
         <defs>
           <marker

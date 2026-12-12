@@ -62,6 +62,22 @@ export interface ScreenParts<
   layoutOf(size: number): BoardLayout<TCoord>;
 }
 
+// The optional parts of one registered game (#809). An entry gives only the parts that its game has.
+// A game with levels gives `levels`, the `LevelVariant` that builds the variant factory of each
+// level. Its type arguments are those of the factory, so the two give one state type (#172).
+// A game that offers to continue gives `offer`, which reads the photos of those states (#578).
+// A game with a saved game gives `codec`, which saves its moves (#530, #531).
+export interface OptionalGameParts<
+  TCell,
+  TCoord,
+  TMove,
+  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
+> {
+  readonly levels?: LevelVariant<TCell, TCoord, TMove, TState>;
+  readonly offer?: ContinueOffer<SnapshotOf<TState>>;
+  readonly codec?: MoveCodec<TMove>;
+}
+
 // One game of the registry: its id, its variant factory, its optional level variant,
 // its screen parts, its world colors and its kind, with the type arguments hidden.
 // `kind` is the `GameKind` of the game (#808). Every reader of the kind asks it: the root for the
@@ -90,12 +106,10 @@ export interface RegisteredGame {
 // The mapper of `screen` reads the cell and the payload of the states of `factory`, and its
 // layout places the coordinates of that factory (#170). Its controls send the intents that
 // its move mapper turns into the moves of that factory (#175, #405).
-// A game with levels also takes `levels`, the `LevelVariant` that builds the variant factory
-// of each level. Its type arguments are those of `factory`, so the two give one state type (#172).
-// `kind` says whether the game takes `levels`. A level variant that does not agree with
+// The last argument `parts` holds the optional parts of the game (#809), so an entry names each
+// part that it gives and writes nothing for a part that its game lacks.
+// `kind` says whether the game takes `parts.levels`. A level variant that does not agree with
 // `kind.takesLevels` throws a RangeError, so a kind with levels never gets a game with none (#808).
-// A game that offers to continue also takes `offer`, which reads the photos of those states (#578).
-// A game with a saved game also takes `codec`, which saves its moves (#530, #531).
 export function registered<
   TCell,
   TCoord,
@@ -111,13 +125,12 @@ export function registered<
   screen: ScreenParts<TCell, TCoord, ViewOf<TState>, TCellView, TPayloadView, TMove, TIntent>,
   tone: WorldLook,
   kind: GameKind,
-  levels?: LevelVariant<TCell, TCoord, TMove, TState>,
-  offer?: ContinueOffer<SnapshotOf<TState>>,
-  codec?: MoveCodec<TMove>,
+  parts: OptionalGameParts<TCell, TCoord, TMove, TState> = {},
 ): RegisteredGame {
   if (!factory.isFor(gameId)) {
     throw new RangeError('The factory does not build the game of this id.');
   }
+  const { levels, offer, codec } = parts;
   if ((levels !== undefined) !== kind.takesLevels) {
     throw new RangeError('The kind of the game does not agree with its level variant.');
   }

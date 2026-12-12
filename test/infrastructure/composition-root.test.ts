@@ -605,8 +605,9 @@ describe('CompositionRoot', () => {
         withMixedFit,
       );
       const session = root.gameSession(FIT);
-      const { applyMove, findSavedGame } = root.gameUseCases(FIT);
-      const find = async () => valueOf(await findSavedGame!.execute({ levelId: FIT_01 })).saved;
+      const { applyMove, savedGame } = root.gameUseCases(FIT);
+      const find = async () =>
+        valueOf(await savedGame!.findSavedGame.execute({ levelId: FIT_01 })).saved;
 
       await session.presenter.onOpen(FIT_01);
       await settle();
@@ -640,7 +641,7 @@ describe('CompositionRoot', () => {
         registry.gameOf(gameId).withFactory({
           use: (id, factory, levels, offer, codec) => {
             const { screen, tone } = registry.gameOf(gameId);
-            return registered(id, factory, screen, tone, kind, levels, offer, codec);
+            return registered(id, factory, screen, tone, kind, { levels, offer, codec });
           },
         });
 

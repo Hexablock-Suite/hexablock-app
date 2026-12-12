@@ -210,7 +210,7 @@ namespace Layer_3_Interface_adapters {
 }
 DeviceKeyValueStore ..|> KeyValueStore
 DeviceSecretStore ..|> SecretStore
-GamePresenter --> StateMapper : constructor()
+GamePresenter --> StateMapper : nextAnimation(), modelOf(), messageOf()
 GameScreen --> BoardView : RENDERS · planned
 GameScreen --> GamePresenter
 GameScreen --> MoveControls : controls 1 · planned

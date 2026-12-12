@@ -89,7 +89,7 @@ import type { GameSession, ScreenServices } from './ui/screen-services';
 import type { WorldLook } from './ui/theme';
 import { buildAccountUseCases } from './account-use-cases';
 import { sessionAspect, type Aspect } from './decorate';
-import { buildGameUseCases, savedGameUseCasesOf, type GameUseCases } from './game-use-cases';
+import { buildGameUseCases, type GameUseCases } from './game-use-cases';
 import { buildLeaderboardUseCases } from './leaderboard-use-cases';
 
 // The game use cases of one game are built in `game-use-cases.ts`. The root re-exports their type,
@@ -545,7 +545,9 @@ export class CompositionRoot implements ScreenServices {
   // levels reads its high score through the one `LoadProgress` of the root. A root with no local
   // store reads none. Each
   // part that the game or the root lacks is a null object of `absent-collaborators.ts` (#707): the
-  // presenter takes every collaborator and tests no `undefined`.
+  // presenter takes every collaborator and tests no `undefined`. It takes them as one object with a
+  // name for each (#809). The saved game of the game is its `savedGame`, and `noSavedGame()` stands
+  // in when the game has none.
   // An id that the registry of the figure does not hold throws a RangeError.
   gameSession(gameId: GameId, figure: TopologyId = TopologyId.hex): GameSession {
     const { screen, kind } = this.registry(figure).gameOf(gameId);
@@ -561,27 +563,27 @@ export class CompositionRoot implements ScreenServices {
       previewMove,
     } = game;
     // A root with a local store starts each game through `StartNewGame`, which ends the left one.
-    const start = game.startNewGame ?? startGame;
-    const savedGame = savedGameUseCasesOf(game) ?? noSavedGame(start);
+    const start = game.savedGame?.startNewGame ?? startGame;
+    const savedGame = game.savedGame ?? noSavedGame(start);
     const record = this.progressLoad;
     const result = new ResultPresenter(this.finishGame(gameId, figure, game), this.texts);
     return {
-      presenter: new GamePresenter(
-        start,
+      presenter: new GamePresenter({
+        startGame: start,
         applyMove,
         undoMove,
         redoMove,
-        screen.mapper,
-        screen.moves,
-        this.texts,
-        result,
+        mapper: screen.mapper,
+        moves: screen.moves,
+        texts: this.texts,
+        ended: result,
         savedGame,
-        { pauseGame, resumeGame },
-        kind.bestScoreOf(gameId, record),
-        readPlayTime,
+        pauseUseCases: { pauseGame, resumeGame },
+        bestScore: kind.bestScoreOf(gameId, record),
+        playTime: readPlayTime,
         previewMove,
-        this.account?.loadAccount ?? NO_ACCOUNT,
-      ),
+        account: this.account?.loadAccount ?? NO_ACCOUNT,
+      }),
       result,
       renderer: screen.renderer,
       controls: screen.controls,
@@ -665,7 +667,7 @@ export class CompositionRoot implements ScreenServices {
         save,
         listLevels,
         this.sync,
-        savedGame,
+        savedGame?.keeper,
       ),
       'FinishGame',
     );
