@@ -70,8 +70,8 @@ export class LinesStateMapper<TCoord> implements StateMapper<
   // in which the rules found the lines. It reads each event with `deliverTo()`, so no code
   // compares two boards. Another event gives no step. The snap plays `place` and the wave plays
   // `lines-cleared` when it starts (#699).
-  animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
-    return events.flatMap((event): AnimationStep<TCoord>[] => {
+  animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord, LinesCellView>[] {
+    return events.flatMap((event): AnimationStep<TCoord, LinesCellView>[] => {
       if (event instanceof PiecePlaced) {
         return [{ kind: 'snap', spaces: placedSpaces(event), cue: 'place' }];
       }

@@ -1065,10 +1065,17 @@ namespace Layer_1_Entities {
     +constructor(at: TCoord, height: TileCount)
     +eventOf(game: GameId, match: MatchId) GameEvent
   }
+  class PlaceStep["PlaceStep#lt;TCoord#gt;"] {
+    -at: TCoord
+    -stack: ColorStack
+    +constructor(at: TCoord, stack: ColorStack)
+    +eventOf(game: GameId, match: MatchId) GameEvent
+  }
   class TransferStep["TransferStep#lt;TCoord#gt;"] {
     -from: TCoord
     -to: TCoord
-    +constructor(from: TCoord, to: TCoord)
+    -run: ColorStack
+    +constructor(from: TCoord, to: TCoord, run: ColorStack)
     +eventOf(game: GameId, match: MatchId) GameEvent
   }
   class ClearedStacks {
@@ -1130,12 +1137,13 @@ namespace Layer_1_Entities {
     -matchId: MatchId
     -from: TCoord
     -to: TCoord
-    +constructor(gameId: GameId, matchId: MatchId, from: TCoord, to: TCoord)
+    -run: ColorStack
+    +constructor(gameId: GameId, matchId: MatchId, from: TCoord, to: TCoord, run: ColorStack)
     +deliverTo(receiver: RunTransferredReceiver#lt;TCoord#gt;) void
   }
   class RunTransferredReceiver["RunTransferredReceiver#lt;TCoord#gt;"] {
     <<interface>>
-    +receive(gameId: GameId, matchId: MatchId, from: TCoord, to: TCoord) void
+    +receive(gameId: GameId, matchId: MatchId, from: TCoord, to: TCoord, run: ColorStack) void
   }
   class SortFactory["SortFactory#lt;TCoord#gt;"] {
     <<factory>>
@@ -1273,19 +1281,16 @@ namespace Layer_1_Entities {
   class SortTray {
     = readonly #40;ColorStack | undefined#41;[]
   }
-  class SortView {
-    -tray: SortTray
-    -goalsDone: ClearedStacks
-    -goalsNeeded: GoalCount
-    +constructor(tray: SortTray, goalsDone: ClearedStacks, goalsNeeded: GoalCount)
-    +deliverTo(receiver: SortViewReceiver) void
-  }
 }
 ClearStep ..|> CascadeStep
 ColorStack --> GoalRun : topRunReaches()
 GoalCount --> ClearedStacks : isReachedBy()
 PlaceStack --> PlaceStackReceiver : deliverTo()
+PlaceStep ..|> CascadeStep
+PlaceStep --> ColorStack : stack 1
+RunTransferred --> ColorStack : run 1
 RunTransferred --> RunTransferredReceiver : deliverTo()
+RunTransferredReceiver --> ColorStack : receive()
 SortFactory --> ColorStack : «bind», createPieceSource(), createBoard()
 SortFactory --> PlaceStack : «bind», createRules()
 SortFactory --> SortLevel : level 1
@@ -1314,7 +1319,6 @@ SortSnapshot --> ClearedStacks : goalsDone 1
 SortSnapshot --> ColorStack : source 1
 SortSnapshot --> GoalCount : goalsNeeded 1
 SortSnapshot --> SortTray : tray 1
-SortSnapshot --> SortView : shown 1
 SortSourceBuilders --> ColorStack : seeded(), seededEachMatch(), fixed()
 SortStarThreshold --> SortPlay : «bind», isMetBy()
 SortState --> CascadeStep : cascade 0..*
@@ -1324,15 +1328,13 @@ SortState --> ColorStack : board 1, source 1
 SortState --> GoalCount : goalsNeeded 1
 SortState --> GoalRun : clearStack()
 SortState --> PlaceStack : canPlace(), placeStack()
+SortState --> PlaceStep : «create»
 SortState --> SortSnapshot : «create»
 SortState --> SortTray : tray 1
-SortState --> SortView : «create»
 SortState --> TransferStep : «create»
 SortTray --> ColorStack : uses
-SortView --> ClearedStacks : goalsDone 1
-SortView --> GoalCount : goalsNeeded 1
-SortView --> SortTray : tray 1
 TransferStep ..|> CascadeStep
+TransferStep --> ColorStack : run 1
 TransferStep --> RunTransferred : «create»
 ```
 
@@ -1355,6 +1357,10 @@ Lines from these types to a type of another diagram:
 - `PlaceStack` use `CoordKey`: `equals()`
 - `PlaceStack` use `TraySlot`: `slot 1`
 - `PlaceStackReceiver` use `TraySlot`: `receive()`
+- `PlaceStep` use `GameEvent`: `eventOf()`
+- `PlaceStep` use `GameId`: `eventOf()`
+- `PlaceStep` use `MatchId`: `eventOf()`
+- `PlaceStep` use `StackPlaced`: `«create»`
 - `RunTransferred` extends `GameEvent`
 - `RunTransferred` use `GameId`: `constructor()`
 - `RunTransferred` use `MatchId`: `matchId 1`
@@ -1411,7 +1417,7 @@ Lines from these types to a type of another diagram:
 - `SortSnapshot` use `Moves`: `moves 1`
 - `SortSnapshot` use `ReadonlyBoard`: `constructor()`
 - `SortSnapshot` use `Score`: `constructor()`
-- `SortSnapshot` use `StackPlaced`: `«create»`
+- `SortSnapshot` use `SortView`: `shown 1`
 - `SortSnapshot` use `TileCount`: `clearedTiles 0..*`
 - `SortSourceBuilders` use `RandomSource`: `seeded(), seededEachMatch()`
 - `SortSourceBuilders` use `Seed`: `seeded()`
@@ -1426,8 +1432,8 @@ Lines from these types to a type of another diagram:
 - `SortState` use `MatchId`: `matchId 1`
 - `SortState` use `Moves`: `moves 1`
 - `SortState` use `Score`: `score 1`
+- `SortState` use `SortView`: `«create»`
 - `SortState` use `TileCount`: `clearedTiles 0..*`
-- `SortView` use `SortViewReceiver`: `deliverTo()`
 - `TransferStep` use `GameEvent`: `eventOf()`
 - `TransferStep` use `GameId`: `eventOf()`
 - `TransferStep` use `MatchId`: `eventOf()`
@@ -1436,6 +1442,7 @@ Lines from these types to a type of another diagram:
 |---|---|---|---|---|---|---|
 | `CascadeStep` | interface | interface | 1 | Variants | `src/domain/variants/hexa-sort/cascade-step.ts` | |
 | `ClearStep` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/cascade-step.ts` | |
+| `PlaceStep` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/cascade-step.ts` | |
 | `TransferStep` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/cascade-step.ts` | |
 | `ClearedStacks` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/cleared-stacks.ts` | |
 | `ColorStack` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/color-stack.ts` | |
@@ -1457,13 +1464,19 @@ Lines from these types to a type of another diagram:
 | `SortSnapshot` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
 | `SortState` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
 | `SortTray` | type |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
-| `SortView` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
 
 ## Variants · src/domain/variants/hexa-sort (2 of 2)
 
 ```mermaid
 classDiagram
 namespace Layer_1_Entities {
+  class SortView {
+    -tray: SortTray
+    -goalsDone: ClearedStacks
+    -goalsNeeded: GoalCount
+    +constructor(tray: SortTray, goalsDone: ClearedStacks, goalsNeeded: GoalCount)
+    +deliverTo(receiver: SortViewReceiver) void
+  }
   class SortViewReceiver {
     <<interface>>
     +receive(tray: SortTray, goalsDone: ClearedStacks, goalsNeeded: GoalCount) void
@@ -1483,12 +1496,13 @@ namespace Layer_1_Entities {
   class StackPlaced["StackPlaced#lt;TCoord#gt;"] {
     -matchId: MatchId
     -at: TCoord
-    +constructor(gameId: GameId, matchId: MatchId, at: TCoord)
+    -stack: ColorStack
+    +constructor(gameId: GameId, matchId: MatchId, at: TCoord, stack: ColorStack)
     +deliverTo(receiver: StackPlacedReceiver#lt;TCoord#gt;) void
   }
   class StackPlacedReceiver["StackPlacedReceiver#lt;TCoord#gt;"] {
     <<interface>>
-    +receive(gameId: GameId, matchId: MatchId, at: TCoord) void
+    +receive(gameId: GameId, matchId: MatchId, at: TCoord, stack: ColorStack) void
   }
   class TileCount {
     -value: number
@@ -1509,6 +1523,7 @@ namespace Layer_1_Entities {
     +emptySlot() RangeError
   }
 }
+SortView --> SortViewReceiver : deliverTo()
 StackCleared --> StackClearedReceiver : deliverTo()
 StackCleared --> TileCount : height 1
 StackClearedReceiver --> TileCount : receive()
@@ -1517,6 +1532,9 @@ StackPlaced --> StackPlacedReceiver : deliverTo()
 
 Lines from these types to a type of another diagram:
 
+- `SortView` use `ClearedStacks`: `goalsDone 1`
+- `SortView` use `GoalCount`: `goalsNeeded 1`
+- `SortView` use `SortTray`: `tray 1`
 - `SortViewReceiver` use `ClearedStacks`: `receive()`
 - `SortViewReceiver` use `GoalCount`: `receive()`
 - `SortViewReceiver` use `SortTray`: `receive()`
@@ -1528,9 +1546,11 @@ Lines from these types to a type of another diagram:
 - `StackCleared` use `MatchId`: `matchId 1`
 - `StackClearedReceiver` use `GameId`: `receive()`
 - `StackClearedReceiver` use `MatchId`: `receive()`
+- `StackPlaced` use `ColorStack`: `stack 1`
 - `StackPlaced` extends `GameEvent`
 - `StackPlaced` use `GameId`: `constructor()`
 - `StackPlaced` use `MatchId`: `matchId 1`
+- `StackPlacedReceiver` use `ColorStack`: `receive()`
 - `StackPlacedReceiver` use `GameId`: `receive()`
 - `StackPlacedReceiver` use `MatchId`: `receive()`
 - `TileCount` use `Score`: `points()`
@@ -1538,6 +1558,7 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `SortView` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
 | `SortViewReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-sort/sort-state.ts` | |
 | `StackCleared` | class |  | 1 | Variants | `src/domain/variants/hexa-sort/stack-cleared.ts` | |
 | `StackClearedReceiver` | interface | interface | 1 | Variants | `src/domain/variants/hexa-sort/stack-cleared.ts` | |

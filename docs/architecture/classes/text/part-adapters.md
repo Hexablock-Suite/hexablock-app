@@ -307,7 +307,7 @@ namespace Layer_3_Interface_adapters {
     +constructor(topology: GridTopology#lt;TCoord#gt;)
     +toView(cell: PieceId) FitCellView
     +freeView() FitCellView
-    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
+    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord, FitCellView#gt;[]
     +toPayload(payload: FitView#lt;TCoord#gt;) FitPayloadView#lt;TCoord#gt;
     -trayPiece(piece: Piece#lt;PieceId, TCoord#gt;) FitTrayPiece#lt;TCoord#gt;
   }
@@ -386,7 +386,7 @@ namespace Layer_3_Interface_adapters {
     -startAction() number
     -errorOfALaterAction(action: number) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'error'#gt;
     -forgetSignInOfASignedInPlayer() Promise#lt;void#gt;
-    -nextAnimation(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;) BoardAnimation#lt;TCoord#gt;
+    -nextAnimation(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;, before: readonly #40;readonly [TCoord, TCellView]#41;[]) BoardAnimation#lt;TCoord, TCellView#gt;
     -modelOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;
     -bestOf() Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'best'#gt;
     -messageOf(response: MoveResult#lt;TCell, TCoord, TView#gt;) Pick#lt;GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;, 'message' | 'shake'#gt;
@@ -441,7 +441,7 @@ namespace Layer_3_Interface_adapters {
     +shake?: true
     +points?: number
     +error?: string
-    +animation?: BoardAnimation#lt;TCoord#gt;
+    +animation?: BoardAnimation#lt;TCoord, TCellView#gt;
     +signIn?: #123; readonly text: string; readonly label: string #125;
     +payload?: TPayloadView
   }
@@ -605,7 +605,7 @@ Lines from these types to a type of another diagram:
 - `BestScoreSource` use `ProgressSummary`: `uses`
 - `BestScoreSource` use `UseCase`: `uses`
 - `FitStateMapper` use `AnimationStep`: `animationOf()`
-- `FitStateMapper` use `FitCellView`: `«bind», toView(), freeView()`
+- `FitStateMapper` use `FitCellView`: `«bind», toView(), freeView(), …`
 - `FitStateMapper` use `FitView`: `«bind», toPayload()`
 - `FitStateMapper` use `GameEvent`: `animationOf()`
 - `FitStateMapper` use `GridTopology`: `topology 1`
@@ -901,7 +901,7 @@ namespace Layer_3_Interface_adapters {
     +freeView() LinesCellView
     +messageOf(events: readonly GameEvent[]) TextKey | undefined
     +shakesScreen(events: readonly GameEvent[]) boolean
-    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
+    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord, LinesCellView#gt;[]
     +toPayload(payload: LinesView#lt;TCoord#gt;) LinesPayloadView#lt;TCoord#gt;
   }
   class LinesTrayPiece["LinesTrayPiece#lt;TCoord#gt;"] {
@@ -926,7 +926,7 @@ LevelSelectorViewModel --> LevelChoice : levels 0..*
 LevelSelectorViewModel --> UnavailableSection : unavailable 0..1
 LinesMoveMapper --> LinesIntent : «bind», toMove()
 LinesPayloadView --> LinesTrayPiece : tray 0..*
-LinesStateMapper --> LinesCellView : «bind», toView(), freeView()
+LinesStateMapper --> LinesCellView : «bind», toView(), freeView(), …
 LinesStateMapper --> LinesPayloadView : «bind», toPayload()
 UnavailableSection --> LevelChoice : levels 0..*
 ```
@@ -1122,7 +1122,7 @@ namespace Layer_3_Interface_adapters {
     +toView(cell: MergeTile) MergeCellView
     +freeView() MergeCellView
     +toPayload(payload: MergeView) MergePayloadView
-    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
+    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord, MergeCellView#gt;[]
   }
   class MoveCodec["MoveCodec#lt;TMove#gt;"] {
     <<interface>>
@@ -1203,7 +1203,7 @@ MergeMoveCodec ..|> MoveCodec
 MergeMoveMapper --> MergeIntent : «bind», toMove()
 MergeMoveMapper ..|> MoveMapper
 MergeMoveMapper --> SlideWay : ways 0..*
-MergeStateMapper --> MergeCellView : «bind», toView(), freeView()
+MergeStateMapper --> MergeCellView : «bind», toView(), freeView(), …
 MergeStateMapper --> MergePayloadView : «bind», toPayload()
 ResultPresenter --> ResultView : view 0..1
 ResultPresenter --> ResultViewModel : model 0..1
@@ -1360,22 +1360,24 @@ namespace Layer_3_Interface_adapters {
     +goalsNeeded: number
   }
   class SortStateMapper["SortStateMapper#lt;TCoord#gt;"] {
+    -topology: GridTopology#lt;TCoord#gt;
+    +constructor(topology: GridTopology#lt;TCoord#gt;)
     +toView(cell: ColorStack) SortCellView
     +freeView() SortCellView
-    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
+    +animationOf(events: readonly GameEvent[], before: readonly #40;readonly [TCoord, SortCellView]#41;[]) readonly AnimationStep#lt;TCoord, SortCellView#gt;[]
     +toPayload(payload: SortView) SortPayloadView
   }
   class SpaceView {
     <<interface>>
     +occupied: boolean
   }
-  class AnimationStep["AnimationStep#lt;TCoord#gt;"] {
-    = #123; readonly cue?: StepCue; #125; & #40; | #123; readonly kind: 'snap'; readonly spaces: readonly TCoord[] #125; | #123; readonly kind: 'wave'; readonly spaces: readonly TCoord[] #125; | #123; readonly kind: 'shake' #125; | #123; readonly kind: 'bump'; readonly spaces: readonly TCoord[] #125; | #123; readonly kind: 'slide'; readonly moves: readonly SlideMove#lt;TCoord#gt;[] #125; | #123; readonly kind: 'pop'; readonly spaces: readonly TCoord[] #125; #41;
+  class AnimationStep["AnimationStep#lt;TCoord, TCellView = unknown#gt;"] {
+    = #123; readonly cue?: StepCue; readonly held?: readonly #40;readonly [TCoord, TCellView]#41;[]; #125; & #40; | #123; readonly kind: 'snap'; readonly spaces: readonly TCoord[] #125; | #123; readonly kind: 'wave'; readonly spaces: readonly TCoord[] #125; | #123; readonly kind: 'shake' #125; | #123; readonly kind: 'bump'; readonly spaces: readonly TCoord[] #125; | #123; readonly kind: 'slide'; readonly moves: readonly SlideMove#lt;TCoord#gt;[] #125; | #123; readonly kind: 'pop'; readonly spaces: readonly TCoord[] #125; | #123; readonly kind: 'travel'; readonly from: TCoord; readonly to: TCoord; readonly view: TCellView; #125; #41;
   }
-  class BoardAnimation["BoardAnimation#lt;TCoord#gt;"] {
+  class BoardAnimation["BoardAnimation#lt;TCoord, TCellView = unknown#gt;"] {
     <<interface>>
     +turn: number
-    +steps: readonly AnimationStep#lt;TCoord#gt;[]
+    +steps: readonly AnimationStep#lt;TCoord, TCellView#gt;[]
   }
   class CompleteStateMapper["CompleteStateMapper#lt;TCell, TView, TCellView, TPayloadView, TCoord = unknown#gt;"] {
     = Required#lt; StateMapper#lt;TCell, TView, TCellView, TPayloadView, TCoord#gt; #gt;
@@ -1392,7 +1394,7 @@ namespace Layer_3_Interface_adapters {
     +toPayload(payload: TView) TPayloadView
     +messageOf(events: readonly GameEvent[]) TextKey | undefined
     +shakesScreen(events: readonly GameEvent[]) boolean
-    +animationOf(events: readonly GameEvent[]) readonly AnimationStep#lt;TCoord#gt;[]
+    +animationOf(events: readonly GameEvent[], before: readonly #40;readonly [TCoord, TCellView]#41;[]) readonly AnimationStep#lt;TCoord, TCellView#gt;[]
   }
   class StepCue {
     <<enumeration>>
@@ -1437,8 +1439,9 @@ Lines from these types to a type of another diagram:
 - `SortSectionReader` use `SortLevelSource`: `read()`
 - `SortSectionReader` use `SortStarThreshold`: `read()`
 - `SortStateMapper` use `Color`: `toView()`
-- `SortStateMapper` use `ColorStack`: `«bind», toView()`
+- `SortStateMapper` use `ColorStack`: `«bind», toView(), animationOf()`
 - `SortStateMapper` use `GameEvent`: `animationOf()`
+- `SortStateMapper` use `GridTopology`: `topology 1`
 - `SortStateMapper` use `RunTransferred`: `animationOf()`
 - `SortStateMapper` use `SortView`: `«bind», toPayload()`
 - `SortStateMapper` use `StackCleared`: `animationOf()`

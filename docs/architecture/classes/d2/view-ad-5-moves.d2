@@ -111,7 +111,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-startAction()": "number"
     "-errorOfALaterAction(action: number)": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'error'>"
     "-forgetSignInOfASignedInPlayer()": "Promise<void>"
-    "-nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>)": "BoardAnimation<TCoord>"
+    "-nextAnimation(result: Result<MoveResult<TCell, TCoord, TView>>, before: readonly (readonly [TCoord, TCellView])[])": "BoardAnimation<TCoord, TCellView>"
     "-modelOf(response: MoveResult<TCell, TCoord, TView>)": "GameViewModel<TCoord, TCellView, TPayloadView>"
     "-bestOf()": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'best'>"
     "-messageOf(response: MoveResult<TCell, TCoord, TView>)": "Pick<GameViewModel<TCoord, TCellView, TPayloadView>, 'message' | 'shake'>"

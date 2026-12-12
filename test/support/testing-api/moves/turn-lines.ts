@@ -9,6 +9,7 @@ import { RunTransferred } from '../../../../src/domain/variants/hexa-sort/run-tr
 import { StackCleared } from '../../../../src/domain/variants/hexa-sort/stack-cleared';
 import { StackPlaced } from '../../../../src/domain/variants/hexa-sort/stack-placed';
 import { delivered } from '../../engine/value-receiver';
+import { names } from '../../variants/hexa-sort/sort-game';
 
 // Reads the events of a Hexa Fit, Hexa Sort or Hexa Merge turn as a listener of the edge does, one line for
 // each event, in the order of the turn (#293). It exists only in test/. A test may ask the class
@@ -31,14 +32,16 @@ function lineOf<TCoord>(event: GameEvent, keyOf: KeyOf<TCoord>): string {
   if (event instanceof StackPlaced) {
     return once<string>((keep) =>
       (event as StackPlaced<TCoord>).deliverTo({
-        receive: (_gameId, _matchId, at) => keep(`placed on ${key(at)}`),
+        receive: (_gameId, _matchId, at, stack) =>
+          keep(`placed ${names(stack).join(' ')} on ${key(at)}`),
       }),
     );
   }
   if (event instanceof RunTransferred) {
     return once<string>((keep) =>
       (event as RunTransferred<TCoord>).deliverTo({
-        receive: (_gameId, _matchId, from, to) => keep(`run from ${key(from)} to ${key(to)}`),
+        receive: (_gameId, _matchId, from, to, run) =>
+          keep(`run of ${names(run).join(' ')} from ${key(from)} to ${key(to)}`),
       }),
     );
   }

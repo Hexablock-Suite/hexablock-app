@@ -55,7 +55,7 @@ describe('ApplyMove gives the events of the turn', () => {
     api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
   });
 
-  it('should_give_the_transfer_events_in_order_when_a_sort_move_cascades', async () => {
+  it('should_give_each_transfer_with_its_run_in_order_when_a_sort_move_cascades', async () => {
     // The stack of 4 red tiles on a blue tile goes on (1, 0). Its red run moves to the longer red
     // run of (0, 0), which reaches 10 tiles and clears. Then its blue tile is on top, and it moves
     // to the 9 blue tiles of (2, 0), which reach 10 and clear too.
@@ -65,10 +65,10 @@ describe('ApplyMove gives the events of the turn', () => {
 
     api
       .thenTheTurnGives([
-        'placed on 1,0',
-        'run from 1,0 to 0,0',
+        'placed blue red red red red on 1,0',
+        'run of red red red red from 1,0 to 0,0',
         'cleared on 0,0',
-        'run from 1,0 to 2,0',
+        'run of blue from 1,0 to 2,0',
         'cleared on 2,0',
       ])
       .thenTheAnswerGivesThePublishedEvents(5);

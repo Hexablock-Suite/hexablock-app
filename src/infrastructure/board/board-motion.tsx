@@ -10,23 +10,27 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import type { BoardLayout } from '../../adapters/board/board-layout';
+import { type BoardLayout, cellBoxOf, type ScreenPoint } from '../../adapters/board/board-layout';
 import type { BoardAnimation } from '../../adapters/state-mapper';
 import { useReducedMotion } from '../reduced-motion';
 import { easeBounce, easeOut } from '../ui/motion';
 import { palette } from '../ui/theme';
 import type { BoardMotion } from './board-view';
+import type { CellRenderer } from './cell-renderer';
 import { MoveEffects } from './move-effects';
 import {
   BUMP_MS,
   FLASH_IN_MS,
   FLASH_OUT_MS,
+  lengthOf,
   POP_MS,
   SLIDE_MS,
   SNAP_MS,
   startsOf,
+  TRAVEL_MS,
   WAVE_GAP_MS,
 } from './move-timing';
+import { HeldDrawings, type TravelingRun, TravelingRuns } from './run-travel';
 
 // The motion of the board of the game screen (#293). Layer 3 gives the steps of a move, what moves
 // and in which order, and this file chooses the motion and its timing. A new turn of the animation
@@ -40,6 +44,9 @@ import {
 // a merged tile, the slide of the Merge tiles and the pop of the new tile. `move-timing.ts` gives
 // the start of each step, which the sound of the move shares. The board shows the end of the move,
 // so a sliding tile starts from the place of its old space and a new tile starts from nothing.
+// Since #857 the run of a Sort transfer travels over the board to the receiving stack. A step can
+// hold the view of a space until it starts, so each stack of the cascade changes when its run leaves
+// or lands, or when it clears (`run-travel.tsx`).
 // Since #825 the tiles of Merge also follow the finger during a swipe: the swipe area moves a
 // `BoardPull` on the UI thread, and each tile adds it to its own motion, with no new render.
 
@@ -54,6 +61,8 @@ const POP_TURN_DEG = -30;
 // A placed piece drops from this height, in points, and this scale into its space (`hx-snap`).
 const SNAP_LIFT = -18;
 const SNAP_SCALE = 1.12;
+// The arc of a run that travels rises by this share of the size of a cell (#857).
+const TRAVEL_LIFT = 0.4;
 
 // The motion of one space in one turn, each part after its delay from the answer: a snap of a
 // placed piece, a flash of a cleared space, a slide from the offset `slideFrom` of its old space,
@@ -77,7 +86,7 @@ interface SpaceMotion {
 function spaceMotionsOf<TCoord>(
   animation: BoardAnimation<TCoord> | undefined,
   keyOf: (at: TCoord) => string,
-  centerOf: (at: TCoord) => { readonly x: number; readonly y: number },
+  centerOf: (at: TCoord) => ScreenPoint,
 ): ReadonlyMap<string, SpaceMotion> {
   const motions = new Map<string, SpaceMotion>();
   const add = (at: TCoord, part: (motion: SpaceMotion) => SpaceMotion) =>
@@ -113,6 +122,57 @@ function spaceMotionsOf<TCoord>(
   return motions;
 }
 
+// The views that the steps of `animation` hold on each space until they start, in the order of the
+// steps, by the key of the space (#857).
+function heldViewsOf<TCoord, TCellView>(
+  animation: BoardAnimation<TCoord, TCellView> | undefined,
+  keyOf: (at: TCoord) => string,
+): ReadonlyMap<string, readonly { readonly view: TCellView; readonly untilMs: number }[]> {
+  const views = new Map<string, { view: TCellView; untilMs: number }[]>();
+  const steps = animation?.steps ?? [];
+  const starts = startsOf(steps);
+  steps.forEach(({ held = [] }, index) => {
+    for (const [at, view] of held) {
+      const key = keyOf(at);
+      views.set(key, [...(views.get(key) ?? []), { view, untilMs: starts[index] ?? 0 }]);
+    }
+  });
+  return views;
+}
+
+// The runs that travel in `animation` (#857). `drawOn` draws a run on its receiving space. `held`
+// gives the stack that the run leaves and the stack that it lands on, and the cell renderer says with
+// `restsOf` where the run lies on each one. With no `restsOf`, the run goes from center to center.
+function travelingRunsOf<TCoord, TCellView>(
+  animation: BoardAnimation<TCoord, TCellView> | undefined,
+  layout: BoardLayout<TCoord>,
+  drawOn: (at: TCoord, cell: TCellView) => ReactNode,
+  viewUntil: (at: TCoord, ms: number) => TCellView | undefined,
+  restsOf: CellRenderer<TCellView>['restsOf'],
+): readonly TravelingRun[] {
+  const steps = animation?.steps ?? [];
+  const starts = startsOf(steps);
+  return steps.flatMap((step, index) => {
+    if (step.kind !== 'travel') return [];
+    const { from, to, view } = step;
+    const [old, now] = [layout.centerOf(from), layout.centerOf(to)];
+    const startMs = starts[index] ?? 0;
+    const giver = viewUntil(from, startMs);
+    const receiver = viewUntil(to, startMs + TRAVEL_MS);
+    const [leaves = 0, rest = 0] =
+      giver === undefined || receiver === undefined
+        ? []
+        : (restsOf?.(view, giver, receiver, cellBoxOf(layout, to).shape) ?? []);
+    return {
+      drawing: drawOn(to, view),
+      back: { x: old.x - now.x, y: old.y - now.y + leaves },
+      rest,
+      startMs,
+      lift: TRAVEL_LIFT * layout.cellSize(),
+    };
+  });
+}
+
 // How far a swipe pulls the tiles of the board from their spaces, in points (#825). The swipe area
 // of `swipe-area.tsx` writes it on the UI thread.
 export interface BoardPull {
@@ -136,17 +196,19 @@ export interface EffectsSource<TCoord, TCellView> {
 
 // The motion of a board of the layout `layout` for `animation`, the animation of the last answer.
 // It reads the reduced-motion setting of the system from its one reader (#714). With `swipe`, the
-// cells that follow a swipe move with its pull (#825). With `effects`, it also draws the score
+// cells that follow a swipe move with its pull (#825). `restsOf` of the cell renderer puts a run that
+// travels on top of its stacks (#857). With `effects`, it also draws the score
 // effects of the move over the board (#294): the pieces of each cleared space take the color of
 // the stone that stood there in the turn before, because the board shows the end of the move, and
 // a space that was free then, such as the placed piece of Hexa Lines, takes the color of a placed
-// space that stays. With reduced motion on, it draws no effect.
+// space that stays. With reduced motion on, it draws no effect, holds no view and moves no run.
 export function useBoardMotion<TCoord, TCellView = unknown>(
-  animation: BoardAnimation<TCoord> | undefined,
+  animation: BoardAnimation<TCoord, TCellView> | undefined,
   layout: BoardLayout<TCoord>,
   effects?: EffectsSource<TCoord, TCellView>,
   swipe?: PullSource<TCellView>,
-): BoardMotion<TCoord> {
+  restsOf?: CellRenderer<TCellView>['restsOf'],
+): BoardMotion<TCoord, TCellView> {
   const reduced = useReducedMotion();
   const turn = animation?.turn ?? 0;
   const keyOf = (at: TCoord) => {
@@ -154,6 +216,8 @@ export function useBoardMotion<TCoord, TCellView = unknown>(
     return `${center.x},${center.y}`;
   };
   const motions = spaceMotionsOf(animation, keyOf, (at) => layout.centerOf(at));
+  const held = heldViewsOf(animation, keyOf);
+  const lengthMs = lengthOf(animation?.steps ?? []);
   const before = useCellsBefore(turn, effects?.cells ?? []);
   const colorOf = stoneColors(animation, keyOf, before, effects);
   const pulled = new Set(
@@ -177,17 +241,38 @@ export function useBoardMotion<TCoord, TCellView = unknown>(
         {children}
       </ShakingBoard>
     ),
-    space: (at, size, children) => (
-      <MovingSpace
-        turn={turn}
-        motion={motions.get(keyOf(at))}
-        reduced={reduced}
-        size={size}
-        pull={pulled.has(keyOf(at)) ? swipe?.pull : undefined}
-      >
-        {children}
-      </MovingSpace>
-    ),
+    space: (at, size, cell, draw) => {
+      const views = reduced ? undefined : held.get(keyOf(at));
+      return (
+        <MovingSpace
+          turn={turn}
+          motion={motions.get(keyOf(at))}
+          reduced={reduced}
+          size={size}
+          pull={pulled.has(keyOf(at)) ? swipe?.pull : undefined}
+        >
+          {views === undefined ? (
+            draw(cell)
+          ) : (
+            <HeldDrawings
+              key={turn}
+              lengthMs={lengthMs}
+              held={views.map(({ view, untilMs }) => ({ untilMs, drawing: draw(view) }))}
+            >
+              {draw(cell)}
+            </HeldDrawings>
+          )}
+        </MovingSpace>
+      );
+    },
+    travels: (drawOn) => {
+      const viewUntil = (at: TCoord, ms: number) =>
+        held.get(keyOf(at))?.find(({ untilMs }) => untilMs === ms)?.view;
+      const runs = reduced ? [] : travelingRunsOf(animation, layout, drawOn, viewUntil, restsOf);
+      return runs.length === 0 ? null : (
+        <TravelingRuns key={turn} lengthMs={lengthMs} runs={runs} />
+      );
+    },
     // A sliding tile passes over the spaces between its old and its new space, and a tile that a
     // swipe pulls over the free spaces around it.
     raised: (at) => {

@@ -26,6 +26,17 @@ export const SortMoveMother = {
     ],
     offered: [stack('blue', ...tiles('red', 4)), stack('yellow')],
   }),
+  // A row of 3 cells where one placement on (0, 0) starts a chain. The placed stack gives its red
+  // tile to the 2 red tiles of (1, 0). That stack then has 3 red tiles on top, and it gives them all
+  // to the 5 red tiles of (2, 0).
+  runThatGrowsOnItsWay: (): SortRow => ({
+    length: 3,
+    content: [
+      [1, stack('yellow', ...tiles('red', 2))],
+      [2, stack('green', ...tiles('red', 5))],
+    ],
+    offered: [stack('blue', 'red'), stack('yellow')],
+  }),
   // The turn clears one stack of 11 tiles on (0, 0), and the game goes on.
   oneClearState: () =>
     sortState({

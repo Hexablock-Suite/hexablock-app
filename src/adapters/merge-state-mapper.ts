@@ -51,8 +51,8 @@ export class MergeStateMapper<TCoord> implements StateMapper<
   // with `deliverTo()`, so no code compares two boards. Another event gives no step. The bump of
   // the merged tiles plays `tile-merged` when the slide ends (#699): one sound for the slide, also
   // for a slide with several merges.
-  animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
-    const steps: AnimationStep<TCoord>[] = [];
+  animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord, MergeCellView>[] {
+    const steps: AnimationStep<TCoord, MergeCellView>[] = [];
     const merged: TCoord[] = [];
     for (const event of events) {
       if (event instanceof TilesSlid) {

@@ -1,4 +1,5 @@
 import type { GameEvent } from '../domain/engine/events/game-events';
+import type { GridTopology } from '../domain/engine/geometry/grid-topology';
 import type { ColorStack } from '../domain/variants/hexa-sort/color-stack';
 import { RunTransferred } from '../domain/variants/hexa-sort/run-transferred';
 import type { SortView } from '../domain/variants/hexa-sort/sort-state';
@@ -23,7 +24,8 @@ const FREE: SortCellView = Object.freeze({ colors: Object.freeze([]) });
 
 // The mapper of the Sort screen. The view of a Sort state holds no coordinate (issue #423):
 // `TCoord` is the coordinate of the spaces of the animation steps only (#293). It reads each value
-// with the helpers of `delivered.ts` (rule R-no-delivery-call, issue #408).
+// with the helpers of `delivered.ts` (rule R-no-delivery-call, issue #408). The topology of the
+// figure gives the key of a space, so the mapper finds the stack of a space of an event (#857).
 export class SortStateMapper<TCoord> implements StateMapper<
   ColorStack,
   SortView,
@@ -31,6 +33,8 @@ export class SortStateMapper<TCoord> implements StateMapper<
   SortPayloadView,
   TCoord
 > {
+  constructor(private readonly topology: GridTopology<TCoord>) {}
+
   toView(cell: ColorStack): SortCellView {
     const colors = valueOf(cell);
     return colors.length === 0 ? FREE : { colors: colors.map((color) => valueOf(color)) };
@@ -41,18 +45,44 @@ export class SortStateMapper<TCoord> implements StateMapper<
   }
 
   // The animation of a placement (#293): the placed stack snaps into its cell, then each step of
-  // the cascade in its order. A transfer bumps the stack that receives the tiles, and a cleared
-  // stack flashes as a wave of one space. It reads each event with `deliverTo()`, so no code
-  // compares two boards. Another event gives no step. The snap plays `place` and the clear plays
-  // `stack-cleared` when it starts (#699). A transfer plays no sound.
-  animationOf(events: readonly GameEvent[]): readonly AnimationStep<TCoord>[] {
-    return events.flatMap((event): AnimationStep<TCoord>[] => {
+  // the cascade in its order. In a transfer, the run travels from its stack to the receiving stack
+  // (#857), which then bumps. A cleared stack flashes as a wave of one space. It reads each event
+  // with `deliverTo()`, so no code compares two boards. Another event gives no step. The snap plays
+  // `place` and the clear plays `stack-cleared` when it starts (#699). A transfer plays no sound.
+  // Each stack of the cascade keeps its tiles until the step that changes it (#857): the giver until
+  // its run leaves, the receiver until the run lands, and a cleared stack until its wave. `stacks`
+  // holds the stack of each space as the events go by. It starts with the board before the move, and
+  // each event says what it puts, moves or clears, so the mapper repeats no rule.
+  animationOf(
+    events: readonly GameEvent[],
+    before: readonly (readonly [TCoord, SortCellView])[],
+  ): readonly AnimationStep<TCoord, SortCellView>[] {
+    const keyOf = (at: TCoord) => valueOf(this.topology.key(at));
+    const stacks = new Map(before.map(([at, view]) => [keyOf(at), view]));
+    const stackAt = (at: TCoord) => stacks.get(keyOf(at)) ?? FREE;
+    return events.flatMap((event): AnimationStep<TCoord, SortCellView>[] => {
       if (event instanceof StackPlaced) {
-        return [{ kind: 'snap', spaces: [placedAt(event)], cue: 'place' }];
+        const { at, stack } = placementOf<TCoord>(event);
+        stacks.set(keyOf(at), this.toView(stack));
+        return [{ kind: 'snap', spaces: [at], cue: 'place' }];
       }
-      if (event instanceof RunTransferred) return [{ kind: 'bump', spaces: [receiverOf(event)] }];
+      if (event instanceof RunTransferred) {
+        const { from, to, run } = transferOf<TCoord>(event);
+        const view = this.toView(run);
+        const giver = stackAt(from);
+        const receiver = stackAt(to);
+        stacks.set(keyOf(from), { colors: giver.colors.slice(0, -view.colors.length) });
+        stacks.set(keyOf(to), { colors: [...receiver.colors, ...view.colors] });
+        return [
+          { kind: 'travel', from, to, view, held: [[from, giver]] },
+          { kind: 'bump', spaces: [to], held: [[to, receiver]] },
+        ];
+      }
       if (event instanceof StackCleared) {
-        return [{ kind: 'wave', spaces: [clearedAt(event)], cue: 'stack-cleared' }];
+        const at = clearedAt<TCoord>(event);
+        const held = [[at, stackAt(at)] as const];
+        stacks.set(keyOf(at), FREE);
+        return [{ kind: 'wave', spaces: [at], cue: 'stack-cleared', held }];
       }
       return [];
     });
@@ -73,17 +103,21 @@ export class SortStateMapper<TCoord> implements StateMapper<
   }
 }
 
-// The cell of the placed stack of a `StackPlaced` event, as an adapter of the edge reads it (#293).
-function placedAt<TCoord>(event: StackPlaced<TCoord>): TCoord {
-  return onlyValue<TCoord>((keep) =>
-    event.deliverTo({ receive: (_gameId, _matchId, at) => keep(at) }),
+// The cell and the stack of a `StackPlaced` event, as an adapter of the edge reads them (#293, #857).
+function placementOf<TCoord>(event: StackPlaced<TCoord>): { at: TCoord; stack: ColorStack } {
+  return onlyValue((keep) =>
+    event.deliverTo({ receive: (_gameId, _matchId, at, stack) => keep({ at, stack }) }),
   );
 }
 
-// The cell that takes the run of a `RunTransferred` event (#293).
-function receiverOf<TCoord>(event: RunTransferred<TCoord>): TCoord {
-  return onlyValue<TCoord>((keep) =>
-    event.deliverTo({ receive: (_gameId, _matchId, _from, to) => keep(to) }),
+// The two cells and the run of a `RunTransferred` event (#293, #857).
+function transferOf<TCoord>(event: RunTransferred<TCoord>): {
+  from: TCoord;
+  to: TCoord;
+  run: ColorStack;
+} {
+  return onlyValue((keep) =>
+    event.deliverTo({ receive: (_gameId, _matchId, from, to, run) => keep({ from, to, run }) }),
   );
 }
 

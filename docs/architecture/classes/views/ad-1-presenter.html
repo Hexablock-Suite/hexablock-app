@@ -101,8 +101,9 @@
           withDefaultAnswers() gives the optional methods of StateMapper their default answer. Its
           PauseUseCases, pauseGame and resumeGame, serve the pause sign with onPause() and
           onResume() (#295). BoardView keeps an optional BoardMotion, an interface of layer 4 that
-          wraps the board and each space with the motion of a move (#293). Since #809 GamePresenter
-          takes its collaborators as one GamePresenterCollaborators object, with a name for each.
+          wraps the board and each space with the motion of a move (#293), and draws the runs of a
+          Hexa Sort cascade as they travel over the board (#857). Since #809 GamePresenter takes its
+          collaborators as one GamePresenterCollaborators object, with a name for each.
         </desc>
         <defs>
           <marker
@@ -214,7 +215,7 @@
           x="400"
           y="60"
           width="600"
-          height="350"
+          height="398"
           rx="8"
           fill="rgba(106,93,87,0.10)"
           stroke="none"
@@ -450,7 +451,7 @@
           x1="252"
           y1="1360"
           x2="252"
-          y2="1107"
+          y2="1123"
           stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -468,7 +469,7 @@
         />
         <!-- MergeStateMapper implements StateMapper: realization with binding -->
         <path
-          d="M200 1278 H238 V1107"
+          d="M200 1278 H238 V1123"
           fill="none"
           stroke="#2B2522"
           stroke-width="1"
@@ -901,7 +902,7 @@
           stroke-width="1"
         />
         <text x="440" y="270" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + motion?: BoardMotion&lt;TCoord&gt;
+          + motion?: BoardMotion&lt;TCoord, TCellView&gt;
         </text>
         <text x="440" y="284" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + base?: boolean
@@ -1424,7 +1425,7 @@
           x="44"
           y="876"
           width="236"
-          height="231"
+          height="247"
           rx="6"
           fill="#ffffff"
           stroke="#2B2522"
@@ -1481,10 +1482,13 @@
           + animationOf?(events: readonly
         </text>
         <text x="71" y="1081" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          GameEvent[]): readonly
+          GameEvent[], before: readonly (readonly
         </text>
         <text x="71" y="1097" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          AnimationStep&lt;TCoord&gt;[]
+          [TCoord, TCellView])[]): readonly
+        </text>
+        <text x="71" y="1113" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          AnimationStep&lt;TCoord, TCellView&gt;[]
         </text>
         <!-- Class: MoveControls (interface of the move controls Strategy, D3, #175: only «interface», and the footnote names the pattern, decision 23) -->
         <rect
@@ -1995,7 +1999,7 @@
           x="728"
           y="196"
           width="240"
-          height="202"
+          height="250"
           rx="6"
           fill="#ffffff"
           stroke="#2B2522"
@@ -2034,21 +2038,30 @@
           + space(at: TCoord, size: number,
         </text>
         <text x="760" y="308" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          children: ReactNode): ReactNode
+          cell: TCellView, draw: (cell:
         </text>
-        <text x="744" y="324" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + raised(at: TCoord): number
+        <text x="760" y="324" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          TCellView) =&gt; ReactNode): ReactNode
         </text>
         <text x="744" y="340" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + raised(at: TCoord): number
+        </text>
+        <text x="744" y="356" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + preview(turn: number, fits: boolean,
         </text>
-        <text x="760" y="356" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="760" y="372" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           children: ReactNode): ReactNode
         </text>
-        <text x="744" y="372" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="744" y="388" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + travels?(drawOn: (at: TCoord, cell:
+        </text>
+        <text x="760" y="404" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          TCellView) =&gt; ReactNode): ReactNode
+        </text>
+        <text x="744" y="420" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + effects?(spotOf: (at: TCoord) =&gt;
         </text>
-        <text x="760" y="388" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="760" y="436" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           ScreenPoint): ReactNode
         </text>
 
@@ -2181,8 +2194,8 @@
             piece in the place that onPreview() asks the rules about (#291, #825).
           </text>
           <text x="24" y="1972" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            BoardMotion, an interface of layer 4, wraps the board and each space for the motion of a
-            move (#293): the board stays still when a screen gives none.
+            BoardMotion, an interface of layer 4, moves the board and each space (#293) and the runs
+            of a Sort cascade (#857). The board stays still when a screen gives none.
           </text>
           <text x="24" y="1988" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             Since #707 every collaborator of GamePresenter is required: a part that a root may lack

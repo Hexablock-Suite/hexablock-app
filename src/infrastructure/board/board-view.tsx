@@ -63,7 +63,7 @@ export interface BoardViewProps<TCellView, TCoord> {
   // Gives the move controls the `BoardTarget` of this board, so a drag can drop on it (#291).
   readonly ref?: Ref<BoardTarget<TCoord>>;
   // The motion of the board (#293). The game stage gives it, and a board with none does not move.
-  readonly motion?: BoardMotion<TCoord>;
+  readonly motion?: BoardMotion<TCoord, TCellView>;
   // Whether the board stands on its stone platform (#678). The game stage asks for it, and a tray
   // preview of the move controls draws its cells alone.
   readonly base?: boolean;
@@ -79,20 +79,25 @@ export interface BoardViewProps<TCellView, TCoord> {
 // `raised(at)` says how high the space `at` stands over the other spaces, 0 for a space at rest: a
 // tile that a swipe pulls stands over the free spaces (#825), and a tile that slides across the
 // board stands over every other one (#293).
-export interface BoardMotion<TCoord> {
+// `space()` takes the cell view of the space and `draw`, which draws a view there, because a space of
+// a cascade can show an older view first (#857).
+export interface BoardMotion<TCoord, TCellView = unknown> {
   board(children: ReactNode): ReactNode;
-  space(at: TCoord, size: number, children: ReactNode): ReactNode;
+  space(at: TCoord, size: number, cell: TCellView, draw: (cell: TCellView) => ReactNode): ReactNode;
   raised(at: TCoord): number;
   preview(turn: number, fits: boolean, children: ReactNode): ReactNode;
+  // The parts of a space that travel to another space, over the board (#857), with `drawOn`, which
+  // draws a view on a space of the board. A board with no such part leaves it out.
+  travels?(drawOn: (at: TCoord, cell: TCellView) => ReactNode): ReactNode;
   // The score effects of the last move over the board (#294), with `spotOf`, the center of a
   // space in the box of the board. A board with no effects leaves it out.
   effects?(spotOf: (at: TCoord) => ScreenPoint): ReactNode;
 }
 
 // The motion of a board that does not move.
-const STILL: BoardMotion<never> = {
+const STILL: BoardMotion<never, never> = {
   board: (children) => children,
-  space: (_at, _size, children) => children,
+  space: (_at, _size, cell, draw) => draw(cell),
   raised: () => 0,
   preview: (_turn, _fits, children) => children,
 };
@@ -114,7 +119,8 @@ function ignoreSpace(): void {}
 // Each box takes a press and hands its coordinate and its cell view to `onPressSpace` (#175).
 // The board carries the accessible name, so the screen reader skips each box.
 // Its ref gives a `BoardTarget`, which finds the space under a point of the window (#291).
-// Its `motion` moves the spaces and the whole board for the animation of the last answer (#293).
+// Its `motion` moves the spaces and the whole board for the animation of the last answer (#293), and
+// draws over the spaces the runs of a cascade that travel between them (#857).
 // With `base`, the stone platform of `StonePlatform` draws first, behind the cells (#678).
 // With `preview`, the renderer draws the dragged part on each space where it would land, and
 // `LandingStone` marks it green when the rules accept the place and red when they reject it (#291,
@@ -167,6 +173,10 @@ export function BoardView<TCellView, TCoord>({
         left={left}
         top={top}
       />
+      {motion.travels?.((at, cell) => {
+        const { box, shape } = placeOf(layout, at, left, top);
+        return <View style={[styles.cell, box]}>{renderer.render(cell, shape)}</View>;
+      })}
       {motion.effects?.((at) => {
         const center = layout.centerOf(at);
         return { x: center.x - left, y: center.y - top };
@@ -236,7 +246,7 @@ function BoardSpaces<TCellView, TCoord>({
   readonly cells: readonly (readonly [TCoord, TCellView])[];
   readonly layout: BoardLayout<TCoord>;
   readonly renderer: CellRenderer<TCellView>;
-  readonly motion: BoardMotion<TCoord>;
+  readonly motion: BoardMotion<TCoord, TCellView>;
   readonly onPressSpace: (at: TCoord, cell: TCellView) => void;
   readonly left: number;
   readonly top: number;
@@ -250,7 +260,7 @@ function BoardSpaces<TCellView, TCoord>({
         onPress={() => onPressSpace(at, cell)}
         style={[styles.cell, box, { zIndex: motion.raised(at) }]}
       >
-        {motion.space(at, layout.cellSize(), renderer.render(cell, shape))}
+        {motion.space(at, layout.cellSize(), cell, (view) => renderer.render(view, shape))}
       </Pressable>
     );
   });
