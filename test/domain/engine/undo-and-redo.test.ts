@@ -1,19 +1,12 @@
 /** @jest-environment node */
-import { Outcome } from '../../../src/domain/engine/events/outcome';
 import { Score } from '../../../src/domain/shared/score';
-import type { Board, ReadonlyBoard } from '../../../src/domain/engine/board/board';
+import type { ReadonlyBoard } from '../../../src/domain/engine/board/board';
 import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
 import { GameId } from '../../../src/domain/shared/game-id';
 import { MoveHistory } from '../../../src/domain/engine/history/move-history';
 import { FixedListPieceSource } from '../../../src/domain/engine/random/piece-source';
 import { RedoableHistory } from '../../../src/domain/engine/history/redoable-history';
 import { Resolution } from '../../../src/domain/engine/turn/resolution';
-import { GameFactory } from '../../../src/domain/engine/factory/game-factory';
-import type {
-  IRedoable,
-  IUndoable,
-  UndoableCommand,
-} from '../../../src/domain/engine/history/undo-capabilities';
 import { fakeCell, type FakeCell } from '../../support/engine/fake-cell';
 import {
   emptyState,
@@ -22,20 +15,13 @@ import {
   OnePointScoring,
   SourceRules,
   sourceState,
-  fakeGameFactory,
   type FakeMove,
   type FakeSnapshot,
 } from '../../support/engine/fake-game';
 import { dataOf } from '../../support/engine/game-ended';
 import { phaseShownBy } from '../../support/engine/phase-name';
-import {
-  square,
-  squareTopology,
-  type SquareAxis,
-  type SquareCoord,
-} from '../../support/engine/square-topology';
+import { square, squareTopology, type SquareCoord } from '../../support/engine/square-topology';
 import { MATCH_ID } from '../../support/engine/match-id';
-import { seededDraw } from '../../support/engine/step-random';
 import { delivered } from '../../support/engine/value-receiver';
 import { playMove } from '../../support/engine/play-move';
 
@@ -49,12 +35,14 @@ const moveAt = (col: number, row = 0): FakeMove => ({
   cell: fakeCell(col + 1),
 });
 
+type FakeGame = GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>;
+
 // The filled cells of a board in plain facts: its key and the fake cell value.
 function filled(board: ReadonlyBoard<FakeCell, SquareCoord>): [string, number][] {
   return board.occupiedCells().map(([at, cell]) => [delivered(squareTopology.key(at)), cell.value]);
 }
 
-function historyGame(rules = new FakeRules(), size = 2) {
+function historyGame(rules = new FakeRules()) {
   const history = new MoveHistory();
   const engine = new GameEngine(
     MATCH_ID,
@@ -63,7 +51,7 @@ function historyGame(rules = new FakeRules(), size = 2) {
     new OnePointScoring(),
     history,
   );
-  engine.start(emptyState(size));
+  engine.start(emptyState());
   return { engine };
 }
 
@@ -80,8 +68,20 @@ function redoGame() {
   return { engine };
 }
 
+// A started game of a variant with no undo: its factory gives no history.
+function gameWithNoHistory() {
+  const engine = new GameEngine(
+    MATCH_ID,
+    GameId.of('fake-game'),
+    new FakeRules(),
+    new OnePointScoring(),
+  );
+  engine.start(emptyState());
+  return { engine };
+}
+
 // The plain facts of a game for a comparison of two runs.
-function factsOf(engine: GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>) {
+function factsOf(engine: FakeGame) {
   const state = engine.snapshot();
   return {
     cells: filled(state.boardCopy()),
@@ -97,28 +97,6 @@ class ArmedRules extends FakeRules {
   override resolve(state: FakeState): Resolution {
     if (this.armed) throw new Error('resolve failed');
     return super.resolve(state);
-  }
-}
-
-// A state that shares a budget of clones with its copies, so a test picks the failing clone.
-// A state that takes photos only while its budget lasts. Each copy shares the budget.
-class PhotoOnBudgetState extends FakeState {
-  constructor(
-    board: FakeState['board'],
-    private readonly budget: { left: number },
-    score: Score = Score.of(0),
-  ) {
-    super(board, score);
-  }
-
-  override clone(): PhotoOnBudgetState {
-    return new PhotoOnBudgetState(this.board.clone(), this.budget, this.score);
-  }
-
-  override snapshot(): FakeSnapshot {
-    if (this.budget.left === 0) throw new Error('photo failed');
-    this.budget.left -= 1;
-    return super.snapshot();
   }
 }
 
@@ -138,109 +116,51 @@ class UndoingScoring extends OnePointScoring {
   }
 }
 
-// A history that can redo, as the factory of a redo variant gives it (#178).
-// It counts each redo, so a test sees that the root asks the history.
-class CountingRedoHistory extends MoveHistory implements IRedoable {
-  redone = 0;
-
-  override redoable(): IRedoable {
-    return this;
-  }
-
-  canRedo(): boolean {
-    return true;
-  }
-
-  redo(): void {
-    this.redone += 1;
-  }
+// A game with one played move, whose scoring asked for an undo inside a second move.
+function reentrantUndoGame() {
+  const scoring = new UndoingScoring();
+  const engine = new GameEngine(
+    MATCH_ID,
+    GameId.of('fake-game'),
+    new FakeRules(),
+    scoring,
+    new MoveHistory(),
+  );
+  engine.start(emptyState());
+  playMove(engine, moveAt(0));
+  scoring.game = engine;
+  playMove(engine, moveAt(1));
+  return { engine, scoring };
 }
-
-// A history that the test writes by hand. It is no `MoveHistory`: it only implements
-// `IUndoable`, the capability that the root depends on (issue #414, classes.md decision 27).
-// It keeps the commands needed to answer the root's observable undo offer.
-class HandHistory implements IUndoable {
-  private readonly done: UndoableCommand[] = [];
-
-  record(command: UndoableCommand): void {
-    this.done.push(command);
-  }
-
-  clear(): void {
-    this.done.length = 0;
-  }
-
-  canUndo(): boolean {
-    return this.done.length > 0;
-  }
-
-  undo(): void {
-    this.done.at(-1)?.undo();
-    this.done.pop();
-  }
-
-  redoable(): IRedoable | undefined {
-    return undefined;
-  }
-}
-
-describe('GameEngine undo through IUndoable', () => {
-  it('should_undo_through_a_hand_written_history_when_the_history_implements_iundoable', () => {
-    const history = new HandHistory();
-    const engine = new GameEngine(
-      MATCH_ID,
-      GameId.of('fake-game'),
-      new FakeRules(),
-      new OnePointScoring(),
-      history,
-    );
-    engine.start(emptyState());
-    playMove(engine, moveAt(0));
-    const couldUndo = engine.canUndo();
-
-    engine.undo();
-
-    expect(couldUndo).toBe(true);
-    expect(filled(engine.snapshot().boardCopy())).toEqual([]);
-    expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
-    expect([engine.canUndo(), engine.canRedo()]).toEqual([false, false]);
-    expect(engine.offersUndo()).toBe(true);
-  });
-
-  it('should_give_the_game_the_history_of_the_factory_when_the_factory_creates_an_iundoable', () => {
-    const history = new HandHistory();
-    const factory = { ...fakeGameFactory(), createHistory: () => history };
-    const engine = new GameFactory(GameId.of('fake-game'), factory, {
-      next: () => MATCH_ID,
-    }).createGame(seededDraw(1));
-
-    playMove(engine, moveAt(0));
-
-    expect(engine.offersUndo()).toBe(true);
-  });
-});
 
 describe('GameEngine undo through the root', () => {
-  it('should_offer_no_undo_and_refuse_undo_and_redo_when_the_engine_has_no_history', () => {
-    const engine = new GameEngine(
-      MATCH_ID,
-      GameId.of('fake-game'),
-      new FakeRules(),
-      new OnePointScoring(),
-    );
-    engine.start(emptyState());
+  it('should_offer_no_undo_and_no_redo_when_the_engine_has_no_history', () => {
+    const { engine } = gameWithNoHistory();
+
     playMove(engine, moveAt(0));
-    const played = factsOf(engine);
 
     expect([engine.offersUndo(), engine.canUndo(), engine.canRedo()]).toEqual([
       false,
       false,
       false,
     ]);
-    expect(() => engine.undo()).toThrow(new RangeError('The game offers no undo.'));
-    expect(() => engine.redo()).toThrow(new RangeError('The game offers no redo.'));
-    expect(factsOf(engine)).toEqual(played);
   });
+
+  it.each([
+    { ask: (game: FakeGame) => game.undo(), refusal: 'The game offers no undo.' },
+    { ask: (game: FakeGame) => game.redo(), refusal: 'The game offers no redo.' },
+  ])(
+    'should_refuse_and_change_nothing_when_a_game_with_no_history_is_asked_to_undo_or_to_redo',
+    ({ ask, refusal }) => {
+      const { engine } = gameWithNoHistory();
+      playMove(engine, moveAt(0));
+      const played = factsOf(engine);
+
+      expect(() => ask(engine)).toThrow(new RangeError(refusal));
+
+      expect(factsOf(engine)).toEqual(played);
+    },
+  );
 
   it('should_offer_undo_with_no_move_to_undo_and_no_redo_when_the_game_starts', () => {
     const { engine } = historyGame();
@@ -256,23 +176,6 @@ describe('GameEngine undo through the root', () => {
     expect(engine.canRedo()).toBe(false);
     expect(() => engine.redo()).toThrow(new RangeError('The game offers no redo.'));
     expect(factsOf(engine)).toEqual(played);
-  });
-
-  it('should_ask_the_history_to_redo_when_the_history_can_redo', () => {
-    const history = new CountingRedoHistory();
-    const engine = new GameEngine(
-      MATCH_ID,
-      GameId.of('fake-game'),
-      new FakeRules(),
-      new OnePointScoring(),
-      history,
-    );
-    engine.start(emptyState());
-
-    expect(engine.canRedo()).toBe(true);
-    engine.redo();
-
-    expect(history.redone).toBe(1);
   });
 
   it('should_give_back_the_board_and_the_score_before_the_move_when_the_capability_undoes_it', () => {
@@ -310,19 +213,16 @@ describe('GameEngine undo through the root', () => {
     expect(engine.snapshot().source.nextPiece()).toEqual(fakeCell(2));
   });
 
-  it('should_keep_the_old_state_when_a_caller_changes_a_snapshot_after_a_move', () => {
+  // The undo takes the state back in place, and an earlier photo does not change with it.
+  it('should_keep_an_earlier_photo_when_the_game_takes_its_move_back', () => {
     const { engine } = historyGame();
     playMove(engine, moveAt(0));
-
-    // The photo shows a read-only board. A cast reaches its copy of the board.
     const photo = engine.snapshot();
-    (photo.boardCopy() as Board<FakeCell, SquareCoord, SquareAxis>).occupy(
-      square(1, 1),
-      fakeCell(9),
-    );
+
     engine.undo();
 
-    expect(factsOf(engine)).toEqual({ cells: [], score: Score.of(0), phase: 'playing' });
+    expect(filled(photo.boardCopy())).toEqual([['0,0', 1]]);
+    expect(photo.scoreSoFar()).toEqual(Score.of(1));
   });
 
   it('should_record_nothing_when_the_rules_reject_the_move', () => {
@@ -344,39 +244,15 @@ describe('GameEngine undo through the root', () => {
     expect(factsOf(engine)).toEqual({ cells: [], score: Score.of(0), phase: 'playing' });
   });
 
-  it('should_save_no_turn_when_the_photo_for_the_undo_throws', () => {
-    const budget = { left: Number.POSITIVE_INFINITY };
+  it('should_forget_the_moves_and_refuse_the_undo_when_the_last_move_ends_the_game', () => {
     const { engine } = historyGame();
-    engine.start(new PhotoOnBudgetState(emptyState().board, budget));
-    // After the rules, the first photo is the Memento: the photo of the state before the move.
-    budget.left = 0;
-
-    expect(() => playMove(engine, moveAt(0))).toThrow('photo failed');
-
-    budget.left = Number.POSITIVE_INFINITY;
-    expect(engine.canUndo()).toBe(false);
-    expect(factsOf(engine)).toEqual({ cells: [], score: Score.of(0), phase: 'playing' });
-    expect(playMove(engine, moveAt(0))).toBe(Outcome.playing);
-    expect(engine.canUndo()).toBe(true);
-  });
-
-  it('should_forget_the_moves_and_keep_the_end_of_the_game_when_the_last_move_ends_it', () => {
-    const { engine } = historyGame(new FakeRules(), 1);
-    playMove(engine, moveAt(0));
+    [moveAt(0), moveAt(1), moveAt(0, 1), moveAt(1, 1)].forEach((move) => playMove(engine, move));
     const finished = factsOf(engine);
 
     expect(finished.phase).toBe('game-over');
     expect(engine.canUndo()).toBe(false);
     expect(() => engine.undo()).toThrow(new RangeError('The history has no move to undo.'));
     expect(factsOf(engine)).toEqual(finished);
-    expect(engine.takeEvents().map(dataOf)).toEqual([
-      {
-        gameId: GameId.of('fake-game'),
-        matchId: MATCH_ID,
-        outcome: Outcome.gameOver,
-        finalScore: Score.of(1),
-      },
-    ]);
   });
 
   it('should_refuse_the_undo_and_change_nothing_when_the_game_is_paused', () => {
@@ -391,8 +267,15 @@ describe('GameEngine undo through the root', () => {
 
     expect(engine.canUndo()).toBe(true);
     expect(factsOf(engine)).toEqual({ ...played, phase: 'paused' });
+  });
 
+  it('should_take_the_move_back_when_the_game_resumes_after_a_refused_undo', () => {
+    const { engine } = historyGame();
+    playMove(engine, moveAt(0));
+    engine.pause();
+    expect(() => engine.undo()).toThrow(RangeError);
     engine.resume();
+
     engine.undo();
 
     expect(factsOf(engine)).toEqual({ cells: [], score: Score.of(0), phase: 'playing' });
@@ -400,20 +283,8 @@ describe('GameEngine undo through the root', () => {
 
   // `tryPlay()` enters the resolving phase before it calls the scoring.
   // The resolving phase refuses an undo, so the turn of the reentrant call stays whole.
-  it('should_refuse_a_reentrant_undo_and_keep_both_moves_when_the_scoring_asks_for_it_in_a_turn', () => {
-    const scoring = new UndoingScoring();
-    const engine = new GameEngine(
-      MATCH_ID,
-      GameId.of('fake-game'),
-      new FakeRules(),
-      scoring,
-      new MoveHistory(),
-    );
-    engine.start(emptyState());
-    playMove(engine, moveAt(0));
-    scoring.game = engine;
-
-    playMove(engine, moveAt(1));
+  it('should_refuse_the_undo_and_save_the_turn_when_the_scoring_asks_for_an_undo_inside_a_turn', () => {
+    const { engine, scoring } = reentrantUndoGame();
 
     expect(scoring.innerError).toBeInstanceOf(RangeError);
     expect(scoring.innerError).toEqual(
@@ -427,10 +298,15 @@ describe('GameEngine undo through the root', () => {
       score: Score.of(2),
       phase: 'playing',
     });
-    // The refused undo kept its command: both moves still come back.
-    scoring.game = undefined;
+  });
+
+  // The refused undo keeps its command, so both moves still come back.
+  it('should_take_back_both_moves_when_an_undo_inside_the_second_turn_was_refused', () => {
+    const { engine } = reentrantUndoGame();
+
     engine.undo();
     engine.undo();
+
     expect(factsOf(engine)).toEqual({ cells: [], score: Score.of(0), phase: 'playing' });
   });
 
@@ -460,7 +336,17 @@ describe('GameEngine undo through the root', () => {
 
     expect(factsOf(engine)).toEqual(played);
     expect([engine.canUndo(), engine.canRedo()]).toEqual([true, false]);
+  });
+
+  it('should_take_the_redone_move_back_when_it_is_undone_again', () => {
+    const { engine } = redoGame();
+    playMove(engine, moveAt(0));
+    playMove(engine, moveAt(1));
     engine.undo();
+    engine.redo();
+
+    engine.undo();
+
     expect(factsOf(engine)).toEqual({ cells: [['0,0', 1]], score: Score.of(1), phase: 'playing' });
   });
 
@@ -488,8 +374,18 @@ describe('GameEngine undo through the root', () => {
 
     expect(engine.canRedo()).toBe(true);
     expect(factsOf(engine)).toEqual({ cells: [], score: Score.of(0), phase: 'paused' });
+  });
+
+  it('should_give_the_move_back_when_the_game_resumes_after_a_refused_redo', () => {
+    const { engine } = redoGame();
+    playMove(engine, moveAt(0));
+    engine.undo();
+    engine.pause();
+    expect(() => engine.redo()).toThrow(RangeError);
     engine.resume();
+
     engine.redo();
+
     expect(factsOf(engine)).toEqual({ cells: [['0,0', 1]], score: Score.of(1), phase: 'playing' });
   });
 

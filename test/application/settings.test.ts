@@ -10,10 +10,9 @@ import { SettingsTestingApi } from '../support/testing-api/settings/settings-tes
 
 describe('Settings', () => {
   it('should_load_english_when_a_new_store_reads_what_update_settings_saved', async () => {
-    const api = new SettingsTestingApi();
-
-    await api.whenThePlayerSaves({ language: 'en', muted: true });
-    await api.whenTheSettingsAreLoaded();
+    const api = await new SettingsTestingApi()
+      .givenSavedSettings({ language: 'en', muted: true })
+      .whenTheSettingsAreLoaded();
 
     api.thenTheSettingsAre('en', true);
   });
@@ -33,31 +32,29 @@ describe('Settings', () => {
   });
 
   it('should_keep_the_muted_flag_when_the_language_changes', async () => {
-    const api = new SettingsTestingApi();
+    const api = await new SettingsTestingApi()
+      .givenSavedSettings({ muted: true })
+      .whenThePlayerSaves({ language: 'es' });
 
-    await api.whenThePlayerSaves({ muted: true });
-    await api.whenThePlayerSaves({ language: 'es' });
-    await api.whenTheSettingsAreLoaded();
-
-    api.thenTheSettingsAre('es', true);
+    api.thenANewStoreLoads('es', true);
   });
 
   it('should_keep_the_muted_flag_when_a_language_choice_follows_before_the_first_save_ends', async () => {
-    const api = new SettingsTestingApi();
+    const api = await new SettingsTestingApi().whenTwoChoicesFollowBeforeTheFirstSaveEnds(
+      { muted: true },
+      { language: 'en' },
+    );
 
-    await api.whenTwoChoicesFollowBeforeTheFirstSaveEnds({ muted: true }, { language: 'en' });
-    await api.whenTheSettingsAreLoaded();
-
-    api.thenTheSettingsAre('en', true);
+    api.thenANewStoreLoads('en', true);
   });
 
   it('should_keep_the_language_when_a_sound_choice_follows_before_the_first_save_ends', async () => {
-    const api = new SettingsTestingApi();
+    const api = await new SettingsTestingApi().whenTwoChoicesFollowBeforeTheFirstSaveEnds(
+      { language: 'en' },
+      { muted: true },
+    );
 
-    await api.whenTwoChoicesFollowBeforeTheFirstSaveEnds({ language: 'en' }, { muted: true });
-    await api.whenTheSettingsAreLoaded();
-
-    api.thenTheSettingsAre('en', true);
+    api.thenANewStoreLoads('en', true);
   });
 
   it('should_answer_both_choices_when_two_choices_follow_before_the_first_save_ends', async () => {
@@ -122,18 +119,23 @@ describe('Settings', () => {
     api.thenTheLogHoldsOneSuccess();
   });
 
-  it('should_save_a_later_choice_when_the_sound_switch_threw_on_an_earlier_choice', async () => {
-    const api = new SettingsTestingApi().givenASoundSwitchThatThrowsOnce();
+  it('should_fail_with_save_failed_when_the_sound_switch_throws', async () => {
+    const api = await new SettingsTestingApi()
+      .givenASoundSwitchThatThrowsOnce()
+      .whenThePlayerSaves({ muted: true });
 
-    await api.whenTwoChoicesFollowBeforeTheFirstSaveEnds({ muted: true }, { language: 'en' });
+    api.thenItFailsWith('save-failed').thenTheFailureMessageIs('The sound is not available.');
+  });
+
+  it('should_save_a_later_choice_when_the_sound_switch_threw_on_an_earlier_choice', async () => {
+    const api = await new SettingsTestingApi()
+      .givenASoundSwitchThatThrowsOnce()
+      .whenTwoChoicesFollowBeforeTheFirstSaveEnds({ muted: true }, { language: 'en' });
 
     api
-      .thenItFailsWith('save-failed')
-      .thenTheFailureMessageIs('The sound is not available.')
       .thenTheSecondAnswerHolds('en', true)
-      .thenTheSoundIsSetTo(true);
-    await api.whenTheSettingsAreLoaded();
-    api.thenTheSettingsAre('en', true);
+      .thenTheSoundIsSetTo(true)
+      .thenANewStoreLoads('en', true);
   });
 
   it('should_fail_with_save_failed_and_write_nothing_when_the_store_cannot_be_read', async () => {
@@ -151,13 +153,11 @@ describe('Settings', () => {
   });
 
   it('should_replace_the_saved_text_with_the_choice_when_the_saved_text_is_not_valid', async () => {
-    const api = new SettingsTestingApi().givenSavedText('not json');
+    const api = await new SettingsTestingApi()
+      .givenSavedText('not json')
+      .whenThePlayerSaves({ language: 'en' });
 
-    await api.whenThePlayerSaves({ language: 'en' });
-    api.thenTheSettingsAre('en', false);
-    await api.whenTheSettingsAreLoaded();
-
-    api.thenTheSettingsAre('en', false);
+    api.thenTheSettingsAre('en', false).thenANewStoreLoads('en', false);
   });
 
   it('should_replace_the_saved_text_with_the_choice_when_the_saved_version_is_unknown', async () => {
@@ -169,13 +169,9 @@ describe('Settings', () => {
   });
 
   it('should_apply_the_choice_on_spanish_and_not_muted_when_nothing_is_saved', async () => {
-    const api = new SettingsTestingApi();
+    const api = await new SettingsTestingApi().whenThePlayerSaves({ language: 'en' });
 
-    await api.whenThePlayerSaves({ language: 'en' });
-    api.thenTheSettingsAre('en', false);
-    await api.whenTheSettingsAreLoaded();
-
-    api.thenTheSettingsAre('en', false);
+    api.thenTheSettingsAre('en', false).thenANewStoreLoads('en', false);
   });
 
   it('should_fail_with_save_failed_when_the_store_cannot_be_written', async () => {

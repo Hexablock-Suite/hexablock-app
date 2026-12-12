@@ -58,11 +58,14 @@ export class LevelOfMatchTestingApi extends TestingApi<Answered> {
     return this;
   }
 
+  givenTheLevelStarted(levelId: string): this {
+    return this.arrange(async () => void valueOf(await this.game!.start(levelId)));
+  }
+
   givenTheLevelStartedWithItsFirstMove(levelId: string): this {
-    return this.arrange(async () => {
-      valueOf(await this.game!.start(levelId));
-      valueOf(await this.game!.playTheFirstWitnessMove());
-    });
+    return this.givenTheLevelStarted(levelId).arrange(
+      async () => void valueOf(await this.game!.playTheFirstWitnessMove()),
+    );
   }
 
   whenTheLevelStarts(levelId: string): Promise<this> {

@@ -2,7 +2,7 @@ import type { Result } from '../../../../src/application/result';
 import type { BoardState } from '../../../../src/domain/engine/board/board-state';
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import { GameEnded } from '../../../../src/domain/engine/events/game-events';
-import type { Outcome } from '../../../../src/domain/engine/events/outcome';
+import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
 import { HexAxis, type HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
 import { GameEngine } from '../../../../src/domain/engine/turn/game-engine';
@@ -116,10 +116,10 @@ export class GameLifecycleTestingApi extends MovesTestingApi<unknown, unknown, u
   }
 
   // The last published event is a `GameEnded` event with `outcome`.
-  thenTheLastEventSaysTheGameEnded(outcome: Outcome): this {
+  thenTheLastEventSaysTheGameEnded(outcome: string): this {
     const last = this.events().at(-1);
     expect(last).toBeInstanceOf(GameEnded);
-    expect(dataOf(last!).outcome).toBe(outcome);
+    expect(dataOf(last!).outcome).toBe(Outcome.of(outcome));
     return this;
   }
 

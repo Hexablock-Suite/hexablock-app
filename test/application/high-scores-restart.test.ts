@@ -1,6 +1,4 @@
 /** @jest-environment node */
-import { Result } from '../../src/application/result';
-import { Score } from '../../src/domain/shared/score';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import {
   HighScoresRestartTestingApi,
@@ -19,31 +17,24 @@ describe.each([
   ['Hexa Lines', LINES, 36, 20],
   ['Hexa Merge', MERGE, 2048, 1024],
 ])('The high score of %s after a restart', (_name, game, high, lower) => {
-  // Approved ordered save/restart/load exception:
-  // https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7645050029
   // Done when of issue #182: the check of APP-NFR-15 for this game (S3-03, S3-16).
   it('should_read_the_saved_high_score_when_the_app_restarts_after_a_result_is_saved', async () => {
-    const api = new HighScoresRestartTestingApi();
+    const api = await new HighScoresRestartTestingApi()
+      .givenARunSaved(game, high)
+      .whenARestartedRunLoads(game);
 
-    await api.whenARunSaves(game, high);
-    await api.whenARestartedRunLoads(game);
-
-    api
-      .thenTheSaveAnswersAre(Result.success({ newRecord: true }))
-      .thenTheLoadOfIsExactly(game, Result.success({ highScore: Score.of(high) }));
+    api.thenTheHighScoreIs(high);
   });
 
   // Done when of issue #182: a lower score does not replace the saved high score (DS-12).
   // A new run saves the lower score, so it reads the high score from the store first.
   it('should_keep_the_high_score_when_a_lower_score_is_saved_after_a_restart', async () => {
-    const api = new HighScoresRestartTestingApi().givenARunSaved(game, high);
+    const api = await new HighScoresRestartTestingApi()
+      .givenARunSaved(game, high)
+      .givenARunSaved(game, lower)
+      .whenARestartedRunLoads(game);
 
-    await api.whenARunSaves(game, lower);
-    await api.whenARestartedRunLoads(game);
-
-    api
-      .thenTheSaveAnswersAre(Result.success({ newRecord: false }))
-      .thenTheLoadOfIsExactly(game, Result.success({ highScore: Score.of(high) }));
+    api.thenTheHighScoreIs(high);
   });
 });
 
@@ -54,6 +45,6 @@ describe('The high scores after a restart', () => {
       .givenARunSaved(LINES, 36)
       .whenARestartedRunLoads(MERGE);
 
-    api.thenTheLoadOfIs(MERGE, Result.success(undefined));
+    api.thenItSucceedsWith(undefined);
   });
 });

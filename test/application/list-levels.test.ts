@@ -6,6 +6,7 @@ import type { ListLevelsRequest } from '../../src/application/levels/list-levels
 import { Result } from '../../src/application/result';
 import { FigureMother } from '../support/mothers/figure-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
+import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { LevelMother } from '../support/mothers/level-mother';
 import { ProgressMother } from '../support/mothers/progress-mother';
 import { repoRoot } from '../support/run-tool';
@@ -16,9 +17,10 @@ import { fitLevelFile, squareFitLevelFile } from '../support/variants/hexa-fit/f
 // (issue #168, APP-FR-02, S3-12 and S3-08 in #151). The tests run the real
 // `BundledLevelRepository` and the real `LocalProgressRepository` over the in-memory
 // `KeyValueStore`. A level is won when `SaveProgress` saves its result.
-// By default they read the bundled level files on purpose: the rule of #168 and #354 is the list
-// of the levels that the app bundles for each game and figure (APP-FR-05, APP-FR-16). A case that
-// needs other levels gives its own files with `givenOnlyTheLevelFiles()` (issue #639).
+// The levels are the invented files of `LevelFileMother`, so a new or changed bundled level changes
+// no list (#862). Fit has the levels `fit-01`, `fit-02` and `fit-03` on the hexagon. A case that
+// needs other levels gives its own files with `givenOnlyTheLevelFiles()` (issue #639). Only the last
+// case reads the bundled files: it checks that the app bundles each one.
 
 const FIT = GameIdMother.fit();
 const SORT = GameIdMother.sort();
@@ -27,7 +29,7 @@ const HEX = FigureMother.hex();
 const SQUARE = FigureMother.square();
 const TRIANGLE = FigureMother.triangle();
 const onHex: ListLevelsRequest = { gameId: FIT, figure: HEX };
-// `fitResult()` is the result of one play of the bundled Fit level `fit-01` (issue #811).
+// `fitResult()` is the result of one play of the Fit level `fit-01` (issue #811).
 const { fitResult, withStars } = ProgressMother;
 
 describe('ListLevels', () => {
@@ -38,12 +40,11 @@ describe('ListLevels', () => {
 
     await api.whenTheLevelsAreListed(onHex);
 
-    api
-      .thenTheRowsBeforeTheLockedLaterLevelsAre(
-        { level: 'fit-01', status: 'completed', stars: 3 },
-        { level: 'fit-02', status: 'open' },
-      )
-      .thenTheFirstLaterLevelIs('fit-03');
+    api.thenTheRowsAre(
+      { level: 'fit-01', status: 'completed', stars: 3 },
+      { level: 'fit-02', status: 'open' },
+      { level: 'fit-03', status: 'locked' },
+    );
   });
 
   it('should_save_a_fit_level_result_when_the_level_is_won', async () => {
@@ -61,20 +62,21 @@ describe('ListLevels', () => {
 
     await api.whenTheLevelsAreListed(onHex);
 
-    api.thenTheRowsBeforeTheLockedLaterLevelsAre(
+    api.thenTheRowsAre(
       { level: 'fit-01', status: 'completed', stars: 0 },
       { level: 'fit-02', status: 'open' },
+      { level: 'fit-03', status: 'locked' },
     );
   });
 
   // LEA-05 (#576): `ListLevels` decides which level offers its leaderboard (APP-FR-14, #47).
-  // Only the completed level offers it. The open level and the locked levels do not.
+  // Only the completed level offers it. The open level and the locked level do not.
   it('should_offer_the_leaderboard_only_for_the_completed_levels_when_the_levels_are_listed', async () => {
     const api = new ListLevelsTestingApi().givenTheFirstFitLevelWasWon(fitResult(4, 30_000));
 
     await api.whenTheLevelsAreListed(onHex);
 
-    api.thenTheLeaderboardOffersBeforeTheLaterLevelsAre(['fit-01', true], ['fit-02', false]);
+    api.thenTheLeaderboardOffersAre(['fit-01', true], ['fit-02', false], ['fit-03', false]);
   });
 
   // LEA-05 (#576): a level won with zero stars is completed (D22), so it offers its leaderboard.
@@ -84,9 +86,7 @@ describe('ListLevels', () => {
 
     await api.whenTheLevelsAreListed(onHex);
 
-    api
-      .thenTheRowsContain({ level: 'fit-01', status: 'completed', stars: 0 })
-      .thenTheLeaderboardOffersContain(['fit-01', true]);
+    api.thenTheLeaderboardOffersAre(['fit-01', true], ['fit-02', false], ['fit-03', false]);
   });
 
   // Done when of issue #168: Fit lists only the levels of the chosen figure (S3-08).
@@ -112,7 +112,7 @@ describe('ListLevels', () => {
   });
 
   // The open point of S3-08: the list of a figure with no level is empty, and it is no failure.
-  // Since #354 every figure has bundled Fit levels, so the repository holds only a hex level.
+  // The repository holds only a hex level.
   it('should_give_an_empty_list_when_fit_has_no_level_on_the_chosen_figure', async () => {
     const api = new ListLevelsTestingApi().givenOnlyTheLevelFiles(fitLevelFile());
 
@@ -130,17 +130,19 @@ describe('ListLevels', () => {
   });
 
   // Done when of issue #354: with the square or the triangle chosen, Fit and Sort list
-  // their bundled levels of that figure, in order. The first level is open,
-  // and the others are locked.
+  // their levels of that figure, in order. The first level is open, and the others are locked.
+  // The repository holds the levels of both games on both figures.
   it.each([
     [FIT, SQUARE, 'fit-square'],
     [SORT, SQUARE, 'sort-square'],
     [FIT, TRIANGLE, 'fit-triangle'],
     [SORT, TRIANGLE, 'sort-triangle'],
   ])(
-    'should_list_the_bundled_levels_when_one_game_and_figure_are_chosen',
+    'should_list_the_levels_of_that_game_and_figure_when_one_game_and_figure_are_chosen',
     async (gameId, figure, prefix) => {
-      const api = await new ListLevelsTestingApi().whenTheLevelsAreListed({ gameId, figure });
+      const api = await new ListLevelsTestingApi()
+        .givenOnlyTheLevelFiles(...LevelFileMother.threeLevelsOnTheSquareAndTheTriangle())
+        .whenTheLevelsAreListed({ gameId, figure });
 
       api.thenTheRowsAre(
         { level: `${prefix}-01`, status: 'open' },
@@ -153,9 +155,10 @@ describe('ListLevels', () => {
   it('should_open_only_the_first_level_when_the_game_has_no_saved_progress', async () => {
     const api = await new ListLevelsTestingApi().whenTheLevelsAreListed(onHex);
 
-    api.thenTheRowsBeforeTheLockedLaterLevelsAre(
+    api.thenTheRowsAre(
       { level: 'fit-01', status: 'open' },
       { level: 'fit-02', status: 'locked' },
+      { level: 'fit-03', status: 'locked' },
     );
   });
 
@@ -367,7 +370,9 @@ describe('ListLevels', () => {
       const expected = files
         .filter((level) => level.topology === topology)
         .map((level) => `${level.gameId} ${level.topology} ${level.levelId}`);
-      const api = await new ListLevelsTestingApi().whenTheLevelsAreListed({ gameId, figure });
+      const api = await new ListLevelsTestingApi()
+        .givenTheBundledLevels()
+        .whenTheLevelsAreListed({ gameId, figure });
 
       api.thenTheListedLevelsAre([`${game} ${topology}`], expected);
     },

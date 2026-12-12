@@ -41,52 +41,71 @@ export class RegisteredMergeStartsTestingApi extends TestingApi<Started> {
 // What a new Merge game whose match picks one seed shows: the tiles of the start
 // and the answer of each slide (issue #495).
 export class SeededMergeGameTestingApi extends TestingApi<Started> {
-  private game: ReturnType<SeededMergeGameTestingApi['open']> | undefined;
+  private game: ReturnType<typeof openSeededMerge> | undefined;
+  // The tiles of the start, then the tiles or the error code of each slide.
+  private readonly shown: Shown[] = [];
+  private shownByTheOther: Shown[] | undefined;
 
-  givenAGameWithTheSeed(seed: number): this {
-    this.game = this.open(seed);
-    return this;
+  // A started game that tried each slide of `slides`. A rejected slide keeps its answer too.
+  givenAGameWithTheSeed(seed: number, slides: readonly Slide<HexAxis>[]): this {
+    const game = openSeededMerge(seed);
+    this.game = game;
+    return this.arrange(async () => void this.shown.push(...(await playedOn(game, slides))));
   }
 
-  // Starts the game and then tries each slide. A rejected slide keeps its answer too.
-  async whenTheGameStartsAndSlides(slides: readonly Slide<HexAxis>[]): Promise<this> {
-    await this.act(() => this.opened().startGame.execute({}));
-    for (const move of slides) {
-      await this.act(() => this.opened().applyMove.execute({ move }));
-    }
+  // Another game that started and tried each slide of `slides`.
+  givenAnotherGameWithTheSeed(seed: number, slides: readonly Slide<HexAxis>[]): this {
+    return this.arrange(async () => {
+      this.shownByTheOther = await playedOn(openSeededMerge(seed), slides);
+    });
+  }
+
+  async whenASlideIsTried(move: Slide<HexAxis>): Promise<this> {
+    await this.act(() => this.opened().applyMove.execute({ move }));
+    this.shown.push(shownBy(this.result()));
     return this;
   }
 
   thenMoreAnswersShowTilesThan(count: number): this {
-    expect(this.shown().filter((answer) => Array.isArray(answer)).length).toBeGreaterThan(count);
+    expect(this.shown.filter((answer) => Array.isArray(answer)).length).toBeGreaterThan(count);
     return this;
   }
 
-  thenItShowsTheSameGameAs(other: SeededMergeGameTestingApi): this {
-    expect(this.shown()).toEqual(other.shown());
+  thenItShowsTheSameGameAsTheOther(): this {
+    expect(this.shownByTheOther).toBeDefined();
+    expect(this.shown).toEqual(this.shownByTheOther);
     return this;
   }
 
-  thenItShowsAnotherGameThan(other: SeededMergeGameTestingApi): this {
-    expect(this.shown()).not.toEqual(other.shown());
+  thenItShowsAnotherGameThanTheOther(): this {
+    expect(this.shownByTheOther).toHaveLength(this.shown.length);
+    expect(this.shown).not.toEqual(this.shownByTheOther);
     return this;
-  }
-
-  private open(seed: number) {
-    return gameUseCases(mergeFactory(), undefined, undefined, seededRandom(seed));
   }
 
   private opened() {
     if (this.game === undefined) throw new RangeError('No given method opened a game.');
     return this.game;
   }
+}
 
-  // The tiles of the start, then the tiles or the error code of each slide.
-  private shown(): (string[] | string)[] {
-    const [start, ...slides]: Result<Started>[] = [...this.results()];
-    return [
-      tilesOf(valueOf(start as Result<Started>)),
-      ...slides.map((result) => (result.ok ? tilesOf(result.value) : result.error.code)),
-    ];
-  }
+// The tiles of an answer, or the error code of a failure.
+type Shown = string[] | string;
+
+function shownBy(result: Result<Started>): Shown {
+  return result.ok ? tilesOf(result.value) : result.error.code;
+}
+
+function openSeededMerge(seed: number) {
+  return gameUseCases(mergeFactory(), undefined, undefined, seededRandom(seed));
+}
+
+// Starts `game` and tries each slide of `slides`. It gives what each answer shows.
+async function playedOn(
+  game: ReturnType<typeof openSeededMerge>,
+  slides: readonly Slide<HexAxis>[],
+): Promise<Shown[]> {
+  const shown: Shown[] = [tilesOf(valueOf(await game.startGame.execute({})))];
+  for (const move of slides) shown.push(shownBy(await game.applyMove.execute({ move })));
+  return shown;
 }

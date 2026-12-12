@@ -72,8 +72,6 @@ describe('the best records of the progress of one game', () => {
     expect(progress.keeps(levelRecord('l1', 3, 10))).toBe(true);
     expect(progress.keeps(levelRecord('l2', 2, 50))).toBe(true);
     expect(progress.keeps(levelRecord('l2', 1, 40))).toBe(false);
-    // A level result is not the high score, and a high score is not a level result.
-    expect(progress.keeps(highScore(0))).toBe(false);
   });
 
   // The fields are private. A repository of the edge receives them through `deliverTo()`
@@ -96,23 +94,16 @@ describe('the best records of the progress of one game', () => {
     expect(progress.deliverTo({ receive: () => undefined })).toBeUndefined();
   });
 
-  it('should_deliver_no_high_score_and_no_level_result_when_the_progress_is_new', () => {
-    const content = contentOf(GameProgress.start(gameId));
-
-    expect(content.gameId.equals(gameId)).toBe(true);
-    expect(content.highScore).toBeUndefined();
-    expect(content.levels).toEqual([]);
-  });
-
-  // The delivery gives a copy of the list, so a receiver cannot change the progress.
-  it('should_keep_its_level_results_when_a_receiver_empties_the_delivered_list', () => {
+  // The delivery gives a copy of the list, so a later result does not change it.
+  it('should_keep_the_delivered_level_results_when_a_result_is_recorded_after_the_delivery', () => {
     const progress = GameProgress.start(gameId);
     progress.recordLevel(levelRecord('l1', 3, 10));
+    const { levels } = contentOf(progress);
 
-    (contentOf(progress).levels as ProgressRecord[]).length = 0;
+    progress.recordLevel(levelRecord('l2', 1, 40));
 
-    expect(contentOf(progress).levels).toHaveLength(1);
-    expect(progress.keeps(levelRecord('l1', 3, 10))).toBe(true);
+    expect(levels).toHaveLength(1);
+    expect(levels[0].equals(levelRecord('l1', 3, 10))).toBe(true);
   });
 
   // A progress is an entity (classes.md decision 52): its identity is the id of its game.

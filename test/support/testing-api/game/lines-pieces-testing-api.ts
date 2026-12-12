@@ -8,12 +8,18 @@ import {
 } from '../../../../src/domain/variants/hexa-lines/lines-factory';
 import type { LinesView } from '../../../../src/domain/variants/hexa-lines/lines-state';
 import { gameUseCases, valueOf } from '../../application/game-use-cases';
-import { StepRandom } from '../../engine/step-random';
+import { seededRandom, StepRandom } from '../../engine/step-random';
 import { delivered } from '../../engine/value-receiver';
 import { GameBoardMother } from '../../mothers/game-board-mother';
 import { linesViewData } from '../../variants/view-data';
 import { TestingApi } from '../testing-api';
 
+type Started = MoveResult<unknown, unknown, unknown>;
+type Start = () => Promise<Result<Started>>;
+type Figure = GeometryFactory<unknown>;
+
+// The starts of one case on a figure, one for each seed from 0. They are enough to offer every
+// shape that a figure registers.
 const STARTS = 40;
 
 // A source double whose draws pick the seeds 0, 1, 2 and on, one for each match.
@@ -22,8 +28,8 @@ function walkingSeeds(): StepRandom {
 }
 
 // The name of a shape: the sorted keys of its cells.
-function nameOf<TCoord>(geometry: GeometryFactory<TCoord>, cells: readonly TCoord[]): string {
-  const topology = geometry.createTopology();
+function nameOf(figure: Figure, cells: readonly unknown[]): string {
+  const topology = figure.createTopology();
   return cells
     .map((c) => delivered(topology.key(c)))
     .sort()
@@ -31,14 +37,14 @@ function nameOf<TCoord>(geometry: GeometryFactory<TCoord>, cells: readonly TCoor
 }
 
 // True when each cell reaches every other cell through neighbors inside the shape.
-function isConnected<TCoord>(geometry: GeometryFactory<TCoord>, cells: readonly TCoord[]): boolean {
-  const topology = geometry.createTopology();
-  const keyOf = (c: TCoord) => delivered(topology.key(c));
+function isConnected(figure: Figure, cells: readonly unknown[]): boolean {
+  const topology = figure.createTopology();
+  const keyOf = (c: unknown) => delivered(topology.key(c));
   const inShape = new Set(cells.map(keyOf));
   const reached = new Set<string>();
   const queue = cells.slice(0, 1);
   while (queue.length > 0) {
-    const cell = queue.shift() as TCoord;
+    const cell = queue.shift();
     if (reached.has(keyOf(cell))) continue;
     reached.add(keyOf(cell));
     for (const next of topology.neighbors(cell)) {
@@ -48,137 +54,136 @@ function isConnected<TCoord>(geometry: GeometryFactory<TCoord>, cells: readonly 
   return reached.size === inShape.size;
 }
 
-// The cells of each tray piece of `STARTS` games that `StartGame` opens on `geometry`.
-// Each Lines game takes the region of size 5, the shapes of its geometry and the four colors,
-// as `registeredGames()` of the composition root gives them.
-async function drawnPieces<TCoord>(geometry: GeometryFactory<TCoord>): Promise<TCoord[][]> {
-  const shapes = geometry.createPieceShapes();
-  const [first, ...rest] = shapes;
+// The start of a Lines game on `figure` with the region of size 5, the shapes of its geometry and
+// the four colors, as `registeredGames()` of the composition root gives them.
+function startOn(figure: Figure): Start {
+  const [first, ...rest] = figure.createPieceShapes();
   if (first === undefined) throw new RangeError('The geometry registers no shape.');
-  const factory = new LinesFactory(
-    geometry,
-    LinesSettings.of(RegionSize.of(5), [first, ...rest], GameBoardMother.linesColors()),
+  const settings = LinesSettings.of(
+    RegionSize.of(5),
+    [first, ...rest],
+    GameBoardMother.linesColors(),
   );
-  const { startGame } = gameUseCases(factory, undefined, undefined, walkingSeeds());
-  const pieces: TCoord[][] = [];
-  for (let start = 0; start < STARTS; start += 1) {
-    const started = valueOf(await startGame.execute({}));
-    const { tray } = linesViewData(started.payload as LinesView<TCoord>);
-    pieces.push(...tray.map((piece) => piece.coveredCoordinates()));
-  }
-  return pieces;
+  const { startGame } = gameUseCases(
+    new LinesFactory(figure, settings),
+    undefined,
+    undefined,
+    walkingSeeds(),
+  );
+  return () => startGame.execute({});
 }
 
-// The answer for the pieces of one figure: whether every piece is connected with 1 to 5 cells,
-// and whether the trays hold every registered shape of the figure.
-async function checkFigure<TCoord>(geometry: GeometryFactory<TCoord>) {
-  const pieces = await drawnPieces(geometry);
-  const registered = geometry.createPieceShapes().map((shape) => nameOf(geometry, shape.cells()));
-  const drawn = new Set(pieces.map((cells) => nameOf(geometry, cells)));
-  return {
-    valid: pieces.every(
-      (cells) => cells.length >= 1 && cells.length <= 5 && isConnected(geometry, cells),
-    ),
-    everyShapeDrawn: registered.every((name) => drawn.has(name)),
-  };
+// The start of a hexagon Lines game with a shape of one cell, a shape of two cells and two
+// colors. Each match takes the seed `seed`.
+function startWithTheSeed(seed: number): Start {
+  const [red, blue] = GameBoardMother.linesColors();
+  const settings = LinesSettings.of(
+    RegionSize.of(5),
+    [GameBoardMother.oneCellShape(), GameBoardMother.twoCellShape()],
+    [red, blue],
+  );
+  const { startGame } = gameUseCases(
+    new LinesFactory(GameBoardMother.hexFigure(), settings),
+    undefined,
+    undefined,
+    seededRandom(seed),
+  );
+  return () => startGame.execute({});
+}
+
+const trayOf = (answer: Started) => linesViewData(answer.payload as LinesView<unknown>).tray;
+
+// The count of cells and the color of each tray piece.
+function describedTray(answer: Started): [number, string][] {
+  return trayOf(answer).map((piece) => [
+    piece.coveredCoordinates().length,
+    delivered(piece.occupant()),
+  ]);
 }
 
 // The Testing API of `StartGame` of Hexa Lines: the tray pieces (issues #579, #496 and #495).
-export class LinesPiecesTestingApi extends TestingApi<MoveResult<unknown, unknown, unknown>> {
-  private figures: Awaited<ReturnType<typeof checkFigure>>[] = [];
-  private start: (() => Promise<Result<MoveResult<unknown, unknown, unknown>>>) | undefined;
-  private trays: [number, string][][] = [];
+export class LinesPiecesTestingApi extends TestingApi<Started> {
+  private figure: Figure = GameBoardMother.hexFigure();
+  private start: Start | undefined;
+  // The cells of each tray piece of every game that started.
+  private readonly offered: (readonly unknown[])[] = [];
+  private earlierTray: [number, string][] | undefined;
 
-  // A hexagon Lines game with a shape of one cell, a shape of two cells, two colors and the
-  // seed 0 for its match.
-  givenALinesGameOfTwoShapesAndTwoColorsWithTheSeedZero(): this {
-    return this.givenALinesGameOfTwoShapesAndTwoColorsWithSeed(0);
-  }
-
-  private givenALinesGameOfTwoShapesAndTwoColorsWithSeed(seed: number): this {
-    this.start = this.startForSeed(seed);
+  // A Lines game of the app on `figure`. Its matches take the seeds 0, 1, 2 and on.
+  givenALinesGameOn(figure: Figure): this {
+    this.figure = figure;
+    this.start = startOn(figure);
     return this;
   }
 
-  private startForSeed(seed: number): () => Promise<Result<MoveResult<unknown, unknown, unknown>>> {
-    const [red, blue] = GameBoardMother.linesColors();
-    const factory = new LinesFactory(
-      GameBoardMother.hexFigure(),
-      LinesSettings.of(
-        RegionSize.of(5),
-        [GameBoardMother.oneCellShape(), GameBoardMother.twoCellShape()],
-        [red, blue],
-      ),
-    );
-    const { startGame } = gameUseCases(
-      factory,
-      undefined,
-      undefined,
-      new StepRandom([seed / 2 ** 32]),
-    );
-    return () => startGame.execute({});
+  // Every game before the last seed started.
+  givenTheGamesOfTheEarlierSeedsStarted(): this {
+    return this.arrange(async () => {
+      for (let seed = 0; seed < STARTS - 1; seed += 1) valueOf(await this.startAGame());
+    });
   }
 
-  async whenTwoGamesStartWithTheSameDraw(): Promise<this> {
-    const first = valueOf(await this.startForSeed(0)());
-    const second = valueOf(await this.startForSeed(0)());
-    this.trays = [this.trayOf(first), this.trayOf(second)];
+  givenALinesGameOfTwoShapesAndTwoColorsWithTheSeed(seed: number): this {
+    this.start = startWithTheSeed(seed);
     return this;
   }
 
-  async whenGamesStartWithDifferentDraws(): Promise<this> {
-    const first = valueOf(await this.startForSeed(0)());
-    const second = valueOf(await this.startForSeed(1)());
-    this.trays = [this.trayOf(first), this.trayOf(second)];
-    return this;
-  }
-
-  // Each figure starts the games of the seeds 0 to `STARTS` - 1.
-  async whenTheGamesOfTheSeedsStartOnEachFigure(): Promise<this> {
-    await this.arranged();
-    this.figures = [
-      await checkFigure(GameBoardMother.hexFigure()),
-      await checkFigure(GameBoardMother.squareFigure()),
-      await checkFigure(GameBoardMother.triangleFigure()),
-    ];
-    return this;
+  // Another game of the same shapes and colors started before, with the seed `seed`.
+  givenTheTrayOfAnEarlierGameWithTheSeed(seed: number): this {
+    return this.arrange(async () => {
+      this.earlierTray = describedTray(valueOf(await startWithTheSeed(seed)()));
+    });
   }
 
   whenTheGameStarts(): Promise<this> {
-    return this.act(() => this.start!());
+    return this.act(() => this.startAGame());
   }
 
-  thenTheFiguresAnswer(...expected: { valid: boolean; everyShapeDrawn: boolean }[]): this {
-    expect(this.figures).toEqual(expected);
+  thenEveryOfferedPieceIsOneConnectedShapeOf1To5Cells(): this {
+    const wrong = this.offered.filter(
+      (cells) => cells.length < 1 || cells.length > 5 || !isConnected(this.figure, cells),
+    );
+    expect(wrong).toEqual([]);
+    expect(this.offered).toHaveLength(3 * STARTS);
+    return this;
+  }
+
+  // The trays of the games hold each shape that the geometry of the figure registers.
+  thenEveryShapeOfTheFigureIsOffered(): this {
+    const shapes = this.figure
+      .createPieceShapes()
+      .map((shape) => nameOf(this.figure, shape.cells()));
+    expect(this.offered.map((cells) => nameOf(this.figure, cells))).toEqual(
+      expect.arrayContaining(shapes),
+    );
     return this;
   }
 
   // The count of cells and the color of each tray piece.
   thenTheTrayPiecesAre(...expected: [number, string][]): this {
-    const { tray } = linesViewData(this.value().payload as LinesView<unknown>);
-    expect(
-      tray.map((piece) => [piece.coveredCoordinates().length, delivered(piece.occupant())]),
-    ).toEqual(expected);
+    expect(describedTray(this.value())).toEqual(expected);
     return this;
   }
 
   thenTheTrayHasThreePieces(): this {
-    expect(this.trayOf(this.value())).toHaveLength(3);
+    expect(trayOf(this.value())).toHaveLength(3);
     return this;
   }
 
-  thenTheTwoTraysAreEqual(): this {
-    expect(this.trays[0]).toEqual(this.trays[1]);
+  thenTheTrayIsThatOfTheEarlierGame(): this {
+    expect(describedTray(this.value())).toEqual(this.earlierTray);
     return this;
   }
 
-  thenTheTwoTraysAreDifferent(): this {
-    expect(this.trays[0]).not.toEqual(this.trays[1]);
+  thenTheTrayIsNotThatOfTheEarlierGame(): this {
+    expect(this.earlierTray).toBeDefined();
+    expect(describedTray(this.value())).not.toEqual(this.earlierTray);
     return this;
   }
 
-  private trayOf(answer: MoveResult<unknown, unknown, unknown>): [number, string][] {
-    const { tray } = linesViewData(answer.payload as LinesView<unknown>);
-    return tray.map((piece) => [piece.coveredCoordinates().length, delivered(piece.occupant())]);
+  private async startAGame(): Promise<Result<Started>> {
+    const answer = await this.start!();
+    this.offered.push(...trayOf(valueOf(answer)).map((piece) => piece.coveredCoordinates()));
+    return answer;
   }
 }

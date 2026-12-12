@@ -9,12 +9,13 @@ import type { Session } from '../../../../src/application/ports/session';
 import { ProgressOwner } from '../../../../src/application/ports/progress-owner';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import { Score } from '../../../../src/domain/shared/score';
-import { FailureCode, UseCaseError } from '../../../../src/application/result';
+import { FailureCode, type Result, UseCaseError } from '../../../../src/application/result';
 import { AccountGatewayDouble } from '../../doubles/account-gateway-double';
 import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
 import { ProgressGatewayDouble } from '../../doubles/progress-gateway-double';
 import { SessionStoreDouble } from '../../doubles/session-store-double';
 import { saveIn } from '../../adapters/saved-progress';
+import { valueOf } from '../../application/game-use-cases';
 import { ProgressMother } from '../../mothers/progress-mother';
 import { TestingApi } from '../testing-api';
 import { accountUseCasesOver, type AccountAction } from '../wiring/account-wiring';
@@ -74,6 +75,13 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
     return this.arrange(() => this.store.failWrites(undefined, progressKeyOf(gameId, session)));
   }
 
+  // A sign-in that worked, with one merge that could not be saved (#473).
+  givenASignInWithOneFailedMerge(credentials: Credentials): this {
+    return this.arrange(async () => {
+      expect(valueOf(await this.ask(credentials)).failedDeliveries).toHaveLength(1);
+    });
+  }
+
   // The writes of the device storage work again (#473).
   givenTheDiskWorksAgain(): this {
     return this.arrange(() => this.store.allowWrites());
@@ -86,10 +94,7 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
   }
 
   whenThePlayerAsks(credentials: Credentials): Promise<this> {
-    const adoption =
-      this.mergedGames === undefined ? undefined : adoptionOver(this.progress, this.mergedGames);
-    const useCase = accountUseCasesOver(this.backend, this.sessions, adoption)[this.action];
-    return this.act(() => useCase.execute(credentials));
+    return this.act(() => this.ask(credentials));
   }
 
   // The sync that follows a sign-in, as `SyncProgress` of the root runs it for `gameId` (#473).
@@ -173,6 +178,13 @@ export class AccountTestingApi extends TestingApi<SignedIn> {
       const anonymousProgress = await this.progress.load(ProgressOwner.anonymous, gameId);
       this.anonymousProgressExists.set(gameId, anonymousProgress !== undefined);
     }
+  }
+
+  private ask(credentials: Credentials): Promise<Result<SignedIn>> {
+    const adoption =
+      this.mergedGames === undefined ? undefined : adoptionOver(this.progress, this.mergedGames);
+    const useCase = accountUseCasesOver(this.backend, this.sessions, adoption)[this.action];
+    return useCase.execute(credentials);
   }
 
   private throwing(thrown: unknown): this {

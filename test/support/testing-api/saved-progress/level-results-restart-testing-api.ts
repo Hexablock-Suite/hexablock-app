@@ -17,7 +17,7 @@ import { Moves } from '../../../../src/domain/shared/moves';
 import { Score } from '../../../../src/domain/shared/score';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
-import { delivered } from '../../engine/value-receiver';
+import { valueOf } from '../../application/game-use-cases';
 import { LevelFileMother } from '../../mothers/level-file-mother';
 import { rowOf, type Row } from '../levels/level-rows';
 import { TestingApi } from '../testing-api';
@@ -34,11 +34,11 @@ export interface Play {
 
 // One game with levels. `best` is a play of the first level. Each play of `worse` is worse
 // than `best` by the order of DS-4: fewer stars, or equal stars and more moves,
-// or equal moves and more time. The last play of `worse` wins fewer stars.
+// or equal moves and more time.
 export interface LevelGame {
   readonly gameId: GameId;
-  // The first two invented levels of the game.
-  readonly levelIds: readonly [string, string];
+  // The first invented level of the game.
+  readonly levelId: string;
   // The progress model of the level of `definition`. The factory of the level gives it,
   // so the model counts the stars with the thresholds of the level file.
   readonly modelOf: (definition: LevelDefinition) => IProgressModel;
@@ -52,7 +52,7 @@ function resultOf(game: LevelGame, play: Play): GameResult {
     gameId: game.gameId,
     score: Score.of(0),
     moves: Moves.of(play.moves),
-    levelId: LevelId.of(game.levelIds[0]),
+    levelId: LevelId.of(game.levelId),
     elapsedMs: play.ms === undefined ? undefined : ElapsedTime.ofMs(play.ms),
   });
 }
@@ -62,7 +62,7 @@ function recordOf(game: LevelGame, play: Play): ProgressRecord {
   return ProgressRecord.of({
     gameId: game.gameId,
     score: Score.of(0),
-    levelId: LevelId.of(game.levelIds[0]),
+    levelId: LevelId.of(game.levelId),
     stars: Stars.of(play.stars),
     moves: Moves.of(play.moves),
     elapsedMs: play.ms === undefined ? undefined : ElapsedTime.ofMs(play.ms),
@@ -78,7 +78,7 @@ function runOf(game: LevelGame, store: InMemoryKeyValueStore) {
     progress,
     // Saves `play` of the first level with `SaveProgress` and the progress model of that level.
     async save(play: Play): Promise<Result<SavedProgress>> {
-      const first = LevelId.of(game.levelIds[0]);
+      const first = LevelId.of(game.levelId);
       const level = (await levels.list(game.gameId)).find((each) => each.levelId().equals(first));
       if (level === undefined) throw new RangeError('No level file holds the first level.');
       const save = saveProgressOver(progress, game.modelOf(level), game.gameId);
@@ -93,90 +93,53 @@ function runOf(game: LevelGame, store: InMemoryKeyValueStore) {
   };
 }
 
-// The rows after a won first level: it is completed with `stars`, the second level is open,
-// and every later level stays locked (S3-12). The later ids come from the invented levels
-// of the hex figure. The levels of the square and of the triangle (#354) are not on its list.
-async function rowsAfterWin(game: LevelGame, stars: number): Promise<Row[]> {
-  const [first, second] = game.levelIds;
-  const levels = await new BundledLevelRepository(LevelFileMother.inventedLevels()).list(
-    game.gameId,
-  );
-  const later = levels
-    .filter((level) => level.isPlayedOn(TopologyId.hex))
-    .slice(2)
-    .map((level) => delivered(level.levelId()));
-  return [
-    { level: first, status: 'completed', stars },
-    { level: second, status: 'open' },
-    ...later.map((level) => ({ level, status: 'locked' })),
-  ];
-}
-
 // The Testing API of the level results of one game across restarts (issue #495). It runs the real
 // `BundledLevelRepository` over the invented level files of `LevelFileMother`, so no bundled level
 // is read (#639), and the real local repository over one store in memory. The store keeps only
 // texts, so only the saved text crosses a restart.
 export class LevelResultsRestartTestingApi extends TestingApi<SavedProgress> {
   private readonly store = new InMemoryKeyValueStore();
-  private readonly savingRun: ReturnType<typeof runOf>;
-  private restartedRun: ReturnType<typeof runOf> | undefined;
   private rows: Row[] | string | undefined;
-  private afterWin: Row[] | undefined;
   private loaded: GameProgress | undefined;
 
   constructor(private readonly game: LevelGame) {
     super();
-    this.savingRun = runOf(game, this.store);
   }
 
   givenARunSaved(play: Play): this {
-    return this.arrange(async () => {
-      await runOf(this.game, this.store).save(play);
-    });
+    return this.arrange(async () => void valueOf(await this.newRun().save(play)));
   }
 
-  // The same run saves each play.
-  whenOneRunSaves(play: Play): Promise<this> {
-    return this.act(() => this.savingRun.save(play));
+  whenANewRunSaves(play: Play): Promise<this> {
+    return this.act(() => this.newRun().save(play));
   }
 
   async whenARestartedRunReadsTheLevels(): Promise<this> {
     await this.arranged();
-    this.restartedRun = runOf(this.game, this.store);
-    this.rows = await this.restartedRun.list();
-    this.afterWin = await rowsAfterWin(this.game, this.game.best.stars);
+    this.rows = await this.newRun().list();
     return this;
   }
 
-  async whenTheRestartedRunReadsSavedProgress(): Promise<this> {
-    if (this.restartedRun === undefined) throw new RangeError('No restarted run read the levels.');
-    this.loaded = await this.restartedRun.progress.load(ProgressOwner.anonymous, this.game.gameId);
-    return this;
-  }
-
-  thenTheSaveAnswersAre(...answers: Result<SavedProgress>[]): this {
-    expect(this.results()).toEqual(answers);
-    return this;
-  }
-
-  thenTheListShowsTheFirstLevelWonWithTheBestStars(): this {
-    if (this.rows === undefined || this.afterWin === undefined)
-      throw new RangeError('No restarted run read the levels.');
-    expect(this.rows).toEqual(this.afterWin);
-    return this;
-  }
-
-  thenTheSavedProgressKeeps(play: Play): this {
-    expect(this.loaded?.keeps(recordOf(this.game, play))).toBe(true);
+  thenTheListedLevelsAre(...rows: Row[]): this {
+    expect(this.rows).toEqual(rows);
     return this;
   }
 
   // The saved progress keeps the record of `kept` and of no play of `others`.
-  thenTheSavedProgressKeepsOnly(kept: Play, others: readonly Play[]): this {
+  thenTheSavedProgressKeepsOnly(kept: Play, ...others: Play[]): this {
     expect([kept, ...others].map((play) => this.loaded?.keeps(recordOf(this.game, play)))).toEqual([
       true,
       ...others.map(() => false),
     ]);
     return this;
+  }
+
+  // A restarted run reads the progress that the last save left in the store.
+  protected override async observe(): Promise<void> {
+    this.loaded = await this.newRun().progress.load(ProgressOwner.anonymous, this.game.gameId);
+  }
+
+  private newRun() {
+    return runOf(this.game, this.store);
   }
 }

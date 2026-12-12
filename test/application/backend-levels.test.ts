@@ -18,35 +18,49 @@ const FIT = GameIdMother.fit();
 const { everyLevelWon } = AchievementGoalMother;
 const BACKEND_LEVEL = { ...fitLevelFile(), levelId: 'fit-04', order: 4 };
 
+const withTheBackendLevel = () =>
+  new BackendLevelsTestingApi().givenTheBackendHasTheLevel(BACKEND_LEVEL);
+
 describe('backend levels in the use cases', () => {
+  it('should_add_the_backend_level_to_the_list_when_the_backend_has_a_new_level', async () => {
+    const api = await withTheBackendLevel().whenTheLevelsAreListed();
+
+    api.thenTheListHasLevels(4);
+  });
+
   // S3-12: the backend level follows the order of its game, so it opens after level 3.
-  // Published ordered exception: https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644849633
-  // The second reading follows the first on the same instance after progress changes.
+  it('should_lock_the_backend_level_when_the_level_before_it_is_not_won', async () => {
+    const api = await withTheBackendLevel().whenTheLevelsAreListed();
+
+    api.thenTheLastLevelIsLocked('fit-04');
+  });
+
   it('should_open_the_backend_level_only_when_the_level_before_it_is_won', async () => {
-    const api = new BackendLevelsTestingApi().givenTheBackendHasTheLevel(BACKEND_LEVEL);
+    const api = await withTheBackendLevel()
+      .givenTheSavedProgress(ProgressMother.won(FIT, 1, 'fit-03'))
+      .whenTheLevelsAreListed();
 
-    await api.whenTheLevelsAreListed();
-    await api.givenTheSavedProgress(ProgressMother.won(FIT, 1, 'fit-03')).whenTheLevelsAreListed();
-
-    api.thenTheFirstListHasLevels(4).thenTheLastLevelsAre(['fit-04', true], ['fit-04', false]);
+    api.thenTheLastLevelIsNotLocked('fit-04');
   });
 
   // `fit-all` asks for every level of the game, so the backend level counts too.
-  // Published ordered exception: https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644849633
-  // Both readings use the same instance, before and after the backend level is won.
-  it('should_reach_fit_all_only_when_the_backend_level_is_won_too', async () => {
-    const api = new ListAchievementsTestingApi()
+  it('should_not_reach_fit_all_when_the_backend_level_is_not_won', async () => {
+    const api = await new ListAchievementsTestingApi()
       .givenTheBackendHasTheLevel(BACKEND_LEVEL)
-      .givenTheAchievements({ id: 'fit-all', goal: everyLevelWon(FIT) });
+      .givenTheAchievements({ id: 'fit-all', goal: everyLevelWon(FIT) })
+      .givenEveryLevelFileWon(FIT, 1)
+      .whenTheAchievementsAreListed();
 
-    await api.givenEveryLevelFileWon(FIT, 1).whenTheAchievementsAreListed();
-    await api.givenEveryLevelFileWon(FIT, 1, 'fit-04').whenTheAchievementsAreListed();
+    api.thenTheSummariesAre([{ id: 'fit-all', completed: false }]);
+  });
 
-    api
-      .thenTheLevelFilesCounted(7)
-      .thenTheSummariesAre(
-        [{ id: 'fit-all', completed: false }],
-        [{ id: 'fit-all', completed: true }],
-      );
+  it('should_reach_fit_all_when_the_backend_level_is_won_too', async () => {
+    const api = await new ListAchievementsTestingApi()
+      .givenTheBackendHasTheLevel(BACKEND_LEVEL)
+      .givenTheAchievements({ id: 'fit-all', goal: everyLevelWon(FIT) })
+      .givenEveryLevelFileWon(FIT, 1, 'fit-04')
+      .whenTheAchievementsAreListed();
+
+    api.thenTheSummariesAre([{ id: 'fit-all', completed: true }]);
   });
 });

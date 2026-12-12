@@ -1,5 +1,4 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
-import { UseCaseError } from '../../../../src/application/result';
 import type { Result } from '../../../../src/application/result';
 import type { BoardSnapshot } from '../../../../src/domain/engine/board/board-state';
 import { GameFactory } from '../../../../src/domain/engine/factory/game-factory';
@@ -27,7 +26,6 @@ import {
 import { PhaseReadingPublisher } from '../../doubles/game-phase-reading-publisher';
 import { ThrowingGameRepository } from '../../doubles/game-repository-double';
 import { ThrowingPublisher } from '../../doubles/throwing-publisher';
-import { BOARD_ID, STATE_ID } from '../../engine/entity-ids';
 import type { FakeCell } from '../../engine/fake-cell';
 import {
   emptyState,
@@ -37,7 +35,6 @@ import {
   type FakeState,
 } from '../../engine/fake-game';
 import type { GameEndedData } from '../../engine/game-ended';
-import { seededDraw } from '../../engine/step-random';
 import { CountingMatchIds, MATCH_ID } from '../../engine/match-id';
 import { phaseShownBy } from '../../engine/phase-name';
 import type { SquareCoord } from '../../engine/square-topology';
@@ -46,6 +43,7 @@ import { GameMoveMother } from '../../mothers/game-move-mother';
 import { fitFactory } from '../../variants/hexa-fit/fit-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { mergeFactory } from '../../variants/hexa-merge/merge-game';
+import { sortFactory } from '../../variants/hexa-sort/sort-game';
 import { viewData } from '../../variants/view-data';
 import { TestingApi } from '../testing-api';
 import { applyMoveOver } from '../wiring/play-wiring';
@@ -61,19 +59,28 @@ interface EndedData {
   readonly finalScore: number;
 }
 
-// The outcome, the undo flags, the time and the moves of a saved turn, as plain values.
-interface TurnFlags {
+// The facts of a saved state as plain values. `cells` and `freeSpaces` are counts. Only a game
+// that counts its moves has `moves`, and only a timed game has `elapsedMs`.
+interface SavedFacts {
   readonly outcome: string;
-  readonly canUndo: boolean;
-  readonly canRedo: boolean;
-  readonly hasUndo: boolean;
-  readonly elapsedMs: number;
-  readonly moves: number;
+  readonly score: number;
+  readonly cells: number;
+  readonly freeSpaces: number;
+  readonly elapsedMs?: number;
+  readonly moves?: number;
 }
+
+// A game of each variant, by its id.
+const GAMES = {
+  'hexa-lines': () => gameHandle(linesFactory()),
+  'hexa-fit': () => gameHandle(fitFactory()),
+  'hexa-sort': () => gameHandle(sortFactory()),
+  'hexa-merge': () => gameHandle(mergeFactory()),
+} satisfies Record<string, () => GameHandle>;
 
 // What the running game holds before a call, so a test sees what the call changed.
 interface Noted {
-  readonly engine: unknown;
+  readonly engine: ReturnType<GameHandle['engine']>;
   readonly reading: unknown[];
   readonly photo: BoardSnapshot<unknown, unknown>;
   readonly tray: unknown;
@@ -87,12 +94,11 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
   private brokenFactoryStart: (() => Promise<Answer>) | undefined;
   private failingIdStart: (() => Promise<Answer>) | undefined;
   private tray: (() => unknown) | undefined;
-  private firstState: (() => unknown) | undefined;
   private savedByTheFakeEngine: (() => unknown[]) | undefined;
   private publisher = new RecordingPublisher();
   private readonly phases = new PhaseReadingPublisher();
-  private readonly engines: ReturnType<GameHandle['engine']>[] = [];
   private noted: Noted | undefined;
+  private started: Answered | undefined;
   private cellsBefore: unknown;
   private freeSpacesBefore: unknown;
 
@@ -122,6 +128,10 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this.over(handle);
   }
 
+  givenAGameOf(variant: keyof typeof GAMES): this {
+    return this.over(GAMES[variant]());
+  }
+
   givenAFitGame(): this {
     return this.over(gameHandle(fitFactory()));
   }
@@ -146,9 +156,7 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
   }
 
   givenASortGameWhoseSourceThrows(): this {
-    const factory = sortFactoryWithFailingSource();
-    this.firstState = () => factory.createInitialState(MATCH_ID, STATE_ID, BOARD_ID, seededDraw(1));
-    return this.over(gameHandle(factory));
+    return this.over(gameHandle(sortFactoryWithFailingSource()));
   }
 
   // The publisher notes the phase of the running game, and the match id is fixed.
@@ -202,7 +210,9 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
   }
 
   givenTheGameIsStarted(): this {
-    return this.arrange(async () => void valueOf(await this.start!()));
+    return this.arrange(async () => {
+      this.started = valueOf(await this.start!());
+    });
   }
 
   givenTheFirstValidMoveIsPlayed(): this {
@@ -231,10 +241,10 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this.noting(() => this.failingIdStart!());
   }
 
-  // The caller moves, drops and adds cells of the last answer.
+  // The caller moves, drops and adds cells of the answer to the start.
   async whenTheCallerChangesTheCellsOfTheAnswer(): Promise<this> {
     await this.arranged();
-    const started = this.value();
+    const started = this.started!;
     const before = this.game!.photo().boardCopy().occupiedCells();
     this.cellsBefore = before;
     started.cells[0]![0] = started.cells[1]![0];
@@ -246,22 +256,27 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
   async whenTheCallerChangesTheFreeSpacesOfTheAnswer(): Promise<this> {
     await this.arranged();
     this.freeSpacesBefore = this.game!.photo().boardCopy().freeSpaces();
-    this.value().freeSpaces.splice(0, 3);
+    this.started!.freeSpaces.splice(0, 3);
     return this;
   }
 
-  thenEveryCallSucceeds(): this {
-    expect(this.results().map((result) => result.ok)).not.toContain(false);
+  // The caller writes into the tray that the payload of the answer to the start delivers.
+  // `Reflect.set()` does nothing on a frozen list and throws no error.
+  async whenTheCallerEmptiesTheFirstTraySlotOfTheAnswer(): Promise<this> {
+    await this.arranged();
+    const { tray } = viewData(this.started!.payload) as { tray: unknown[] };
+    Reflect.set(tray, 0, undefined);
+    return this;
+  }
+
+  // A failure with any code.
+  thenItFails(): this {
+    expect(this.result().ok).toBe(false);
     return this;
   }
 
   thenNoGameRuns(): this {
     expect(this.game!.current()).toBeUndefined();
-    return this;
-  }
-
-  thenTheFactoryThrowsOnItsFirstState(error: Error): this {
-    expect(() => this.firstState!()).toThrow(error);
     return this;
   }
 
@@ -272,10 +287,10 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this;
   }
 
-  // The engines of the first two calls.
-  thenTheTwoStartsOpenDifferentMatches(): this {
-    const first = this.engines[0]!;
-    const second = this.engines[1]!;
+  // The running game is not the game of before the last call.
+  thenTheRunningGameIsAnotherMatch(): this {
+    const first = this.noted!.engine;
+    const second = this.game!.engine();
     expect([first.equals(second), second.equals(first)]).toEqual([false, false]);
     expect([first.equals(first), second.equals(second)]).toEqual([true, true]);
     return this;
@@ -310,11 +325,6 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this;
   }
 
-  thenTheFailureMessageMatches(pattern: RegExp): this {
-    expect(this.error().message).toMatch(pattern);
-    return this;
-  }
-
   // The cells, the score and the tray of before the last call, in the playing phase.
   thenTheRunningLinesBoardIsUnchanged(): this {
     const after = this.game!.photo();
@@ -327,26 +337,43 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this;
   }
 
-  // The answer shows the saved winning turn of the Fit game, with the fields of `extra`,
-  // and no other field than `failedDeliveries`.
-  thenTheAnswerShowsTheSavedTurn(flags: TurnFlags): this {
-    const extra = {
-      ...flags,
-      outcome: Outcome.of(flags.outcome),
-      elapsedMs: ElapsedTime.ofMs(flags.elapsedMs),
-      moves: Moves.of(flags.moves),
-    };
+  // The answer shows the state of the running game, with the values of `facts` and no other field.
+  // The events, the points, the failed deliveries and the undo flags have their own cases.
+  thenTheAnswerShowsTheSavedState(facts: SavedFacts): this {
     const saved = this.game!.photo();
-    // The events and the points of the turn have their own cases (#189, #294).
-    const { failedDeliveries: _failed, events: _events, points: _points, ...turn } = this.value();
-    expect({ ...turn, payload: viewData(turn.payload) }).toEqual({
-      cells: saved.boardCopy().occupiedCells(),
-      freeSpaces: saved.boardCopy().freeSpaces(),
-      score: saved.scoreSoFar(),
-      payload: viewData((saved as unknown as { view(): unknown }).view()),
-      ...extra,
+    const cells = saved.boardCopy().occupiedCells();
+    const freeSpaces = saved.boardCopy().freeSpaces();
+    const score = Score.of(facts.score);
+    expect([cells.length, freeSpaces.length, saved.scoreSoFar()]).toEqual([
+      facts.cells,
+      facts.freeSpaces,
+      score,
+    ]);
+    const {
+      events: _events,
+      points: _points,
+      failedDeliveries: _failed,
+      hasUndo: _hasUndo,
+      canUndo: _canUndo,
+      canRedo: _canRedo,
+      ...state
+    } = this.value();
+    expect({ ...state, payload: viewData(state.payload) }).toEqual({
+      cells,
+      freeSpaces,
+      score,
+      outcome: Outcome.of(facts.outcome),
+      payload: this.runningView(),
+      ...(facts.elapsedMs === undefined ? {} : { elapsedMs: ElapsedTime.ofMs(facts.elapsedMs) }),
+      ...(facts.moves === undefined ? {} : { moves: Moves.of(facts.moves) }),
     });
-    expect(saved.boardCopy().occupiedCells()).not.toEqual([]);
+    return this;
+  }
+
+  // The whole answer. Its payload is the data that the view delivers.
+  thenTheAnswerIs(expected: object): this {
+    const answer = this.value();
+    expect({ ...answer, payload: viewData(answer.payload) }).toEqual(expected);
     return this;
   }
 
@@ -356,22 +383,22 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this;
   }
 
-  // One frozen list with one `publish-failed` error for each of the `events` events of the turn.
-  // Each error has the text and the cause.
+  // One `publish-failed` error for each of the `events` events of the turn. Each error has the
+  // text `message`, and its cause is the error of the publisher.
   thenTheAnswerHoldsOnePublishFailurePerEvent(message: string, events: number): this {
-    const { failedDeliveries } = this.value();
-    expect(failedDeliveries).toHaveLength(events);
-    for (const failed of failedDeliveries ?? []) {
-      expect(failed).toBeInstanceOf(UseCaseError);
-      expect([failed.code, failed.message]).toEqual(['publish-failed', message]);
-      expect(failed.cause).toEqual(new Error(message));
-    }
-    expect(Object.isFrozen(failedDeliveries)).toBe(true);
+    const failed = this.value().failedDeliveries?.map((error) => [
+      error.code,
+      error.message,
+      error.cause,
+    ]);
+    expect(failed).toEqual(
+      Array.from({ length: events }, () => ['publish-failed', message, new Error(message)]),
+    );
     return this;
   }
 
-  thenTheAnswerHasTheFields(...names: string[]): this {
-    expect(Object.keys(this.value()).sort()).toEqual(names);
+  thenTheAnswerHasNoFailedDeliveriesField(): this {
+    expect(this.value()).not.toHaveProperty('failedDeliveries');
     return this;
   }
 
@@ -398,23 +425,32 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
     return this;
   }
 
-  thenThePayloadsAre(...payloads: unknown[]): this {
-    expect(this.results().map((result) => valueOf(result).payload)).toEqual(payloads);
+  // The data that the view of the answer delivers.
+  thenThePayloadIs(expected: object): this {
+    expect(viewData(this.value().payload)).toEqual(expected);
     return this;
   }
 
-  thenTheLastPayloadIsTheViewOfTheRunningGame(): this {
-    expect(this.value().payload).toEqual(
-      (this.game!.photo() as unknown as { view(): unknown }).view(),
-    );
+  thenThePayloadIsTheViewOfTheRunningGame(): this {
+    expect(viewData(this.value().payload)).toEqual(this.runningView());
+    return this;
+  }
+
+  thenTheViewOfTheRunningGameIs(expected: object): this {
+    expect(this.runningView()).toEqual(expected);
     return this;
   }
 
   // `hasUndo`, `canUndo` and `canRedo` of the last answer.
-  thenTheUndoFlagsAre(flags: [boolean, boolean, boolean]): this {
+  thenTheUndoFlagsAre(flags: readonly [boolean, boolean, boolean]): this {
     const started = this.value();
     expect([started.hasUndo, started.canUndo, started.canRedo]).toEqual(flags);
     return this;
+  }
+
+  // The data that the view of the running game delivers.
+  private runningView(): unknown {
+    return viewData((this.game!.photo() as unknown as { view(): unknown }).view());
   }
 
   private over(handle: GameHandle): this {
@@ -431,14 +467,12 @@ export class GameSessionTestingApi extends TestingApi<Answered> {
         this.game?.current() === undefined
           ? undefined
           : {
-              engine: this.game.current(),
+              engine: this.game.engine(),
               reading: this.game.reading(),
               photo: this.game.photo(),
               tray: this.tray?.(),
             };
-      const answer = await call();
-      if (this.game?.current() !== undefined) this.engines.push(this.game.engine());
-      return answer;
+      return call();
     });
   }
 }

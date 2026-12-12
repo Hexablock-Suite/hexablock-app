@@ -1,15 +1,15 @@
 /** @jest-environment node */
-import { HexAxis, hex } from '../../src/domain/engine/geometry/hex-topology';
-import { Slide, SlideSense } from '../../src/domain/variants/hexa-merge/slide';
+import { MergeMoveMother } from '../support/mothers/move-merge-mother';
 import { MergeMovesTestingApi } from '../support/testing-api/moves/merge-moves-testing-api';
 import { RegisteredMergeStartsTestingApi } from '../support/testing-api/moves/merge-starts-testing-api';
-import { mergeState } from '../support/variants/hexa-merge/merge-game';
 
 // Issue #579, case R6: the values of the Merge tiles (MER-01). A new tile is a 2 or a 4,
 // and two equal tiles merge into one tile of double value.
 
 // Each start through the root draws a new seed, so 30 starts give 60 first tiles.
 const STARTS = 30;
+
+const { axis, boardOf, forward } = MergeMoveMother;
 
 describe('Merge tile values in the game use cases', () => {
   // The first board holds two tiles (D23). The shared root draws the next seed at each start;
@@ -26,13 +26,16 @@ describe('Merge tile values in the game use cases', () => {
   it('should_make_a_tile_of_double_value_when_two_equal_tiles_merge', async () => {
     const api = await new MergeMovesTestingApi()
       .givenABoard(
-        mergeState([
-          [hex(0, 0), 2],
-          [hex(1, 0), 2],
-        ]),
+        boardOf(
+          [
+            [0, 0, 2],
+            [1, 0, 2],
+          ],
+          2,
+        ),
       )
-      .whenAMoveIsPlayed(Slide.of(HexAxis.q, SlideSense.forward));
+      .whenAMoveIsPlayed(forward(axis.q));
 
-    api.thenTheCellsComparedTo(hex(1, 0), [[true, 4]]);
+    api.thenTheTilesAre([[1, 0, 4]]);
   });
 });

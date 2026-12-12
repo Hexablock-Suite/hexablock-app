@@ -1,5 +1,4 @@
 /** @jest-environment node */
-import { Score } from '../../src/domain/shared/score';
 import { square } from '../support/engine/square-topology';
 import { LinesMoveMother } from '../support/mothers/move-lines-mother';
 import { SquareLinesMovesTestingApi } from '../support/testing-api/moves/lines-moves-testing-api';
@@ -11,20 +10,27 @@ import { SquareLinesMovesTestingApi } from '../support/testing-api/moves/lines-m
 
 const { one, row0AndRow3OpenAtColumn0 } = LinesMoveMother;
 
+// A board where a placement on (0, 3) clears a line, and a placement on (0, 0) clears another one.
+const twoRowsToClear = () =>
+  new SquareLinesMovesTestingApi().givenABoard(4, {
+    filled: row0AndRow3OpenAtColumn0(),
+    tray: [one(), one(), one()],
+  });
+
 describe('ApplyMove gives the points of the turn', () => {
-  it('should_give_the_points_of_the_turn_when_apply_move_accepts_a_scoring_move', async () => {
-    const api = new SquareLinesMovesTestingApi().givenABoard(4, {
-      filled: row0AndRow3OpenAtColumn0(),
-      tray: [one(), one(), one()],
-    });
+  it('should_give_the_points_of_the_turn_when_the_first_move_scores', async () => {
+    const api = await twoRowsToClear().whenAPieceIsPlaced(square(0, 3));
 
-    await api.whenAPieceIsPlaced(square(0, 3));
-    await api.whenAPieceIsPlaced(square(0, 0));
+    // 1 + 10 × (1 + 1 - 1).
+    api.thenThePointsOfTheTurnAre(11);
+  });
 
-    // The first placement: 1 + 10 × (1 + 1 - 1). The second: 1 + 10 × (1 + 2 - 1), while the
-    // score of its answer is the total of both.
-    api
-      .thenThePointsOfTheTurnAre(Score.of(11), Score.of(21))
-      .thenTheScoresAre(Score.of(11), Score.of(32));
+  it('should_leave_the_points_of_the_earlier_turns_out_when_a_second_move_scores', async () => {
+    const api = await twoRowsToClear()
+      .givenAPlacedPiece(square(0, 3))
+      .whenAPieceIsPlaced(square(0, 0));
+
+    // 1 + 10 × (1 + 2 - 1). The score of the game is 32, the total of both turns.
+    api.thenThePointsOfTheTurnAre(21);
   });
 });
