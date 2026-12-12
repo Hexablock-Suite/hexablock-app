@@ -68,6 +68,8 @@ export default defineConfig({
           '**/test/application/finish-game.test.ts',
           // Its `then...` steps compare the outcome with an `Outcome`.
           '**/test/application/fit-business-rules.test.ts',
+          // It slides along a `HexAxis` (the input), and its `then...` steps compare an `Outcome`.
+          '**/test/application/game-lifecycle-rules.test.ts',
           // Its `then...` steps compare the loaded high score with a `Score`.
           '**/test/application/high-scores-restart.test.ts',
           // Its `then...` steps compare an `Outcome`. One case also asks `starsOf()` of the domain directly.
@@ -84,7 +86,7 @@ export default defineConfig({
           '**/test/application/move-events.test.ts',
           // It slides along a `HexAxis` (the input), and its `then...` steps compare an `Outcome` and a `LineCount`.
           '**/test/application/move-result-events.test.ts',
-          // Its `then...` steps compare a `ClearedStacks`, a `TileCount`, a `Score` and an `Outcome`.
+          // Its `then...` steps compare a `ClearedStacks`, a `TileCount`, a `Moves`, a `Score` and an `Outcome`.
           '**/test/application/sort-business-rules.test.ts',
           // Its `then...` steps compare the answers with a `Score`, an `ElapsedTime` and an `Outcome`.
           '**/test/application/state-identity.test.ts',
