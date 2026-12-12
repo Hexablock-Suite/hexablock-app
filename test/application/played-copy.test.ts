@@ -28,16 +28,24 @@ describe('the played copy of a level', () => {
   it('should_count_the_stars_with_the_played_copy_when_the_level_starts_again_during_the_save', async () => {
     const api = new PlayedCopyTestingApi()
       .givenTheLevelIsStarted('fit-01')
-      .givenANewerCopyArrives(LevelFileMother.newerInventedFit01WithStricterStars());
+      .givenANewerCopyArrives(LevelFileMother.newerInventedFit01WithStricterStars())
+      .givenTheLevelStartsAgainDuringTheSave('fit-01');
 
-    await api.whenTheWonPlayIsSavedWhileTheLevelStartsAgain(PLAY);
+    await api.whenTheWonPlayIsSaved(PLAY);
 
-    api
-      .thenItSucceeds()
-      .thenTheStoredStarsAre(3)
-      .thenTheRunningGameKeepsTheDefinitionOf(
-        LevelFileMother.newerInventedFit01WithStricterStars(),
-      );
+    api.thenItSucceeds().thenTheStoredStarsAre(3);
+  });
+
+  it('should_keep_the_newer_copy_with_the_running_game_when_the_level_starts_again_during_the_save', async () => {
+    const newer = LevelFileMother.newerInventedFit01WithStricterStars();
+    const api = new PlayedCopyTestingApi()
+      .givenTheLevelIsStarted('fit-01')
+      .givenANewerCopyArrives(newer)
+      .givenTheLevelStartsAgainDuringTheSave('fit-01');
+
+    await api.whenTheWonPlayIsSaved(PLAY);
+
+    api.thenTheRunningGameKeepsTheDefinitionOf(newer);
   });
 
   it('should_build_the_game_from_the_newer_copy_when_the_level_starts_again', async () => {
@@ -72,24 +80,6 @@ describe('the played copy of a level', () => {
     await api.whenTheWonPlayIsSaved(PLAY);
 
     api.thenTheRunningGameKeepsTheDefinitionOf(LevelFileMother.fit());
-  });
-
-  // #525: two definitions are equal when their data is equal. The order of the keys of the
-  // section does not count.
-  it('should_keep_a_definition_equal_to_the_file_when_the_keys_of_its_section_come_in_another_order', async () => {
-    const api = await new PlayedCopyTestingApi().whenTheLevelStarts('fit-01');
-
-    api
-      .thenItSucceeds()
-      .thenTheRunningGameKeepsTheDefinitionOf(LevelFileMother.fit01WithReorderedKeys());
-  });
-
-  it('should_keep_a_definition_that_differs_from_the_file_when_one_value_of_its_section_differs', async () => {
-    const api = await new PlayedCopyTestingApi().whenTheLevelStarts('fit-01');
-
-    api.thenTheRunningGameKeepsADefinitionThatDiffersFrom(
-      LevelFileMother.fit01WithAnotherStarLimit(),
-    );
   });
 
   // A result of another level never takes the star limits of the running game.

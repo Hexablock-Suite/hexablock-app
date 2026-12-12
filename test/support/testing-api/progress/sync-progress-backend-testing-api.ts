@@ -10,6 +10,7 @@ import type { GameId } from '../../../../src/domain/shared/game-id';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 import { InMemorySecretStore } from '../../adapters/in-memory-secret-store';
 import { saveIn } from '../../adapters/saved-progress';
+import { valueOf } from '../../application/game-use-cases';
 import { userIdOf } from '../../application/session-parts';
 import { apiFailureOf } from '../../doubles/api-failure-of';
 import { ProgressApiDouble } from '../../doubles/progress-api-double';
@@ -81,6 +82,10 @@ export class SyncProgressBackendTestingApi extends TestingApi<void> {
   givenTheBackendAnswersTheGameId(gameId: string): this {
     this.api.answerTheGameId(gameId);
     return this;
+  }
+
+  givenTheProgressSynced(gameId: GameId): this {
+    return this.arrange(async () => valueOf(await this.sync.execute({ gameId })));
   }
 
   // A call with the status `status`, or with no answer when there is no status.

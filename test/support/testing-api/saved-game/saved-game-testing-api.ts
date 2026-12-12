@@ -4,6 +4,7 @@ import { SessionManager } from '../../../../src/adapters/session-manager';
 import type { UseCaseLogEntry } from '../../../../src/application/aspects/logger';
 import type { EndedSavedGame } from '../../../../src/application/game/end-saved-game';
 import type { MoveResult } from '../../../../src/application/game/move-result';
+import { Session } from '../../../../src/application/ports/session';
 import type { ProgressSummary } from '../../../../src/application/progress/progress-summary';
 import { FailureCode, type Result } from '../../../../src/application/result';
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
@@ -32,7 +33,7 @@ import { mergeOn } from '../../../../src/infrastructure/registered-games';
 import { saveIn } from '../../adapters/saved-progress';
 import { valueOf } from '../../application/game-use-cases';
 import { RecordingLogger } from '../../application/recording-logger';
-import { SavedGameStoreDouble, type HeldWrite } from '../../doubles/saved-game-store-double';
+import { SavedGameStoreDouble } from '../../doubles/saved-game-store-double';
 import { SecretStoreDouble } from '../../doubles/secret-store-double';
 import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
@@ -88,6 +89,12 @@ class Log extends RecordingLogger {
   }
 }
 
+// The ways of a slide of the Merge screen.
+const WAYS = ['east', 'north-east', 'north-west', 'west', 'south-west', 'south-east'];
+
+const levelIdOf = (levelId?: string) =>
+  levelId === undefined ? undefined : LevelMother.id(levelId);
+
 // Lets every pending step of the app run.
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
@@ -129,12 +136,13 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   private loaded: ProgressSummary | undefined;
   private scoring: { slide: unknown; before: number; after: number } | undefined;
   private noted: string | undefined;
-  private notedAda: string | undefined;
   private notedSavedGameText: string | undefined;
   private notedAdaSavedGameText: string | undefined;
   private notedScore: number | undefined;
   private notedSlideScore: number | undefined;
   private slidesToTheEnd: readonly unknown[] | undefined;
+  // A call that waits for the disk. `held` lets it go on.
+  protected slow: { held: { release(): void }; call: Promise<unknown> } | undefined;
   private settledInOrder: string[] = [];
   private secondLastScore: number | undefined;
   protected readonly accepted: unknown[] = [];
@@ -179,23 +187,66 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   // A running game with a pending score above 0.
   givenAGameInProgress(): this {
     return this.arrange(async () => {
-      valueOf(await this.game().startGame.execute({}));
+      valueOf(await this.start());
       while ((await this.play()) === 0);
     });
   }
 
-  // A started game before its first accepted move.
-  givenAStartedGame(): this {
+  // A started game before its first accepted move, of the level `levelId` if it has one.
+  givenAStartedGame(levelId?: string): this {
+    return this.earlier(() => this.start(levelId));
+  }
+
+  givenAPlayedMove(): this {
+    return this.earlier(() => this.accept());
+  }
+
+  // The last move ended the game. The saved game stays until the result is saved.
+  givenTheGameIsPlayedToItsEnd(): this {
     return this.arrange(async () => {
-      valueOf((await this.game().startGame.execute({})) as Answer);
+      do await this.accept();
+      while (!this.running().outcome.endsTheGame());
+      this.thenASavedGameIsKept();
     });
+  }
+
+  givenTheAppHasRestarted(): this {
+    return this.arrange(() => this.restart());
+  }
+
+  // A game with one move, whose text in the store is noted. The app closed and started again.
+  givenAStoppedGame(levelId?: string): this {
+    return this.givenAStartedGame(levelId)
+      .givenAPlayedMove()
+      .arrange(() => {
+        this.givenTheSavedGameTextIsNoted().givenTheSavedGameTextOfAdaIsNoted();
+        if ((this.notedSavedGameText ?? this.notedAdaSavedGameText) === undefined) {
+          throw new RangeError('The stopped game has no saved game.');
+        }
+      })
+      .givenTheAppHasRestarted();
+  }
+
+  givenTheLeftGameIsEnded(): this {
+    return this.earlier(() => this.endLeftGame());
+  }
+
+  // `EndSavedGame` failed, so the score of the left game still waits.
+  givenTheLeftGameCannotBeEnded(): this {
+    return this.arrange(async () => {
+      (await this.act(() => this.endLeftGame())).thenItFailsWith(FailureCode.saveFailed);
+    });
+  }
+
+  // A new game started over the saved game.
+  givenANewGameIsStarted(): this {
+    return this.earlier(() => this.startNewGame());
   }
 
   // A running game whose next slide adds points: that slide was played and then undone.
   givenAGameWithAScoringSlideAhead(): this {
     return this.arrange(async () => {
-      let score = valueOf((await this.game().startGame.execute({})) as Answer).score;
-      let before = delivered(score);
+      let before = delivered(valueOf(await this.start()).score);
       let after = before;
       while (before === 0 || after === before) {
         before = after;
@@ -203,6 +254,14 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
       }
       valueOf(await this.game().undoMove.execute({}));
       this.scoring = { slide: this.accepted.at(-1), before, after };
+    });
+  }
+
+  // The scoring slide is played once more, and the player takes it back.
+  givenTheScoringSlideIsPlayedAndUndone(): this {
+    return this.arrange(async () => {
+      valueOf(await this.game().applyMove.execute({ move: this.ahead().slide }));
+      valueOf(await this.undo());
     });
   }
 
@@ -269,33 +328,133 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.arrange(() => void (this.noted = this.progressText()));
   }
 
+  // Notes the score of the game that the earlier steps played. `givenTheShownScoreIsNoted()`
+  // notes the score after a `when...` method.
+  givenTheScoreOfTheGameIsNoted(): this {
+    return this.arrange(() => void this.givenTheShownScoreIsNoted());
+  }
+
+  givenThePlayerSignsIn(): this {
+    return this.arrange(async () => {
+      await this.signIn();
+      await this.thenTheKeptSessionIsOfAda();
+    });
+  }
+
+  // The game screen is open, at the level `levelId` if it has one. It shows a game, or it asks
+  // about a saved game.
+  givenTheGameScreenIsOpen(levelId?: string): this {
+    return this.arrange(async () => {
+      await this.openScreen(levelIdOf(levelId));
+      const { cells, question } = this.opened().presenter.viewModel();
+      if (cells.length === 0 && question === undefined) {
+        throw new RangeError('The screen shows no game and no question.');
+      }
+    });
+  }
+
+  // The last slide of the screen scored, so the game has a pending score (#678).
+  givenTheScreenSlidUntilItScored(): this {
+    return this.arrange(async () => {
+      for (let slide = 0; slide < 40; slide += 1) {
+        await this.slideOnTheScreen();
+        if (this.opened().presenter.viewModel().score > 0) return;
+      }
+      throw new RangeError('No slide of the screen scored.');
+    });
+  }
+
+  // The scoring slide is played, and it waits for the disk to write its record.
+  givenTheWriteOfTheScoringSlideIsSlow(): this {
+    return this.waiting('saved-game:', () =>
+      this.noting('slide', this.game().applyMove.execute({ move: this.ahead().slide })),
+    );
+  }
+
+  // The first slide of `givenAGameThatEndsOnItsSecondSlide()` waits for the write of its record.
+  givenTheWriteOfTheFirstSlideIsSlow(): this {
+    return this.waiting('saved-game:', async () => {
+      const [move] = this.lastSlides();
+      const first = await this.noting('first', this.game().applyMove.execute({ move }));
+      this.secondLastScore = delivered(valueOf(first as Answer).score);
+    });
+  }
+
+  // A move is played, and it waits for the disk to write its record.
+  givenTheWriteOfAMoveIsSlow(): this {
+    return this.waiting('saved-game:', () => this.accept());
+  }
+
+  // The left game ends, and it waits for the disk to write its score in the progress.
+  givenTheSaveOfTheLeftScoreIsSlow(): this {
+    return this.waiting('progress:', () => this.endLeftGame());
+  }
+
+  // A slide of the screen waits for the disk to write its record (#619).
+  givenTheWriteOfASlideOfTheScreenIsSlow(): this {
+    return this.arrange(async () => {
+      const { presenter } = this.opened();
+      const held = this.store.holdNextWriteOf('saved-game:');
+      let writing = false;
+      void held.reached.then(() => (writing = true));
+      for (const toward of WAYS) {
+        const call = presenter.onMove({ toward } as never);
+        await settle();
+        if (writing) {
+          this.slow = { held, call };
+          return;
+        }
+        await call;
+      }
+      throw new RangeError('The screen accepts no slide.');
+    });
+  }
+
+  // A slide recorded the left score, and the backend refused the token of its sync.
+  givenASlideMakesTheScreenAskToSignIn(): this {
+    return this.arrange(async () => {
+      await this.slideOnTheScreen();
+      this.thenTheScreenAsksToSignIn();
+    });
+  }
+
+  // One second of the clock of the game screen went by before (#685).
+  givenTheScreenHasTicked(): this {
+    return this.arrange(async () => void (await this.whenTheScreenTicks()));
+  }
+
+  // The pause sign of the game screen is open (#295).
+  givenTheScreenIsPaused(): this {
+    return this.arrange(async () => {
+      await this.whenTheScreenPauses();
+      expect(this.opened().presenter.viewModel().pauseSign).toBeDefined();
+    });
+  }
+
+  // The player answered «continue» on the pause sign, so the sign is closed (#295).
+  givenTheScreenIsResumed(): this {
+    return this.arrange(async () => {
+      await this.whenTheScreenResumes();
+      expect(this.opened().presenter.viewModel().pauseSign).toBeUndefined();
+    });
+  }
+
   // --- When
 
   async whenTheAppRestarts(): Promise<this> {
     await this.arranged();
-    this.clock.advance(1000);
-    this.root = this.newRoot();
-    // The root asks the backend for its levels when it is built.
-    await settle();
-    this.last = undefined;
+    await this.restart();
     return this;
   }
 
-  whenTheGameStarts(): Promise<this> {
-    return this.act(async () => this.keep((await this.game().startGame.execute({})) as Answer));
+  // Starts a game, of the level `levelId` if it has one.
+  whenTheGameStarts(levelId?: string): Promise<this> {
+    return this.act(() => this.start(levelId));
   }
 
   // Plays the first move that the rules accept.
   whenAMoveIsPlayed(): Promise<this> {
     return this.act(async () => this.accept());
-  }
-
-  // Plays accepted moves until the game ends. Each answer stays in `results()`.
-  async whenTheGameIsPlayedToItsEnd(): Promise<this> {
-    do {
-      await this.whenAMoveIsPlayed();
-    } while (!this.running().outcome.endsTheGame());
-    return this;
   }
 
   // A placement far from the board, which the rules of Hexa Lines reject.
@@ -306,25 +465,14 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   whenTheMoveIsUndone(): Promise<this> {
-    return this.act(async () => this.keep((await this.game().undoMove.execute({})) as Answer));
+    return this.act(() => this.undo());
   }
 
-  async whenTheMoveIsPlayedAgainAndUndone(): Promise<this> {
-    await this.arranged();
-    this.keep((await this.game().applyMove.execute({ move: this.ahead().slide })) as Answer);
-    return this.whenTheMoveIsUndone();
-  }
-
-  // Plays the scoring slide while the disk holds its write, and undoes it before the write ends.
-  async whenTheScoringSlideIsUndoneWhileItsWriteIsSlow(): Promise<this> {
-    await this.arranged();
-    const held = this.store.holdNextWriteOf('saved-game:');
-    const slide = this.noting('slide', this.game().applyMove.execute({ move: this.ahead().slide }));
-    await held.reached;
-    const undo = this.noting('undo', this.game().undoMove.execute({}));
-    await this.release(held);
-    await slide;
-    return this.act(() => undo);
+  // Undoes the scoring slide that still waits for its write.
+  whenTheMoveIsUndoneBeforeTheWriteEnds(): Promise<this> {
+    return this.act(() =>
+      this.overlap(() => this.noting('undo', this.game().undoMove.execute({}))),
+    );
   }
 
   // Ends the running game, as the result screen does: the last answer, with a game over.
@@ -334,35 +482,19 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  // Ends the game while the disk holds the write of its last move.
-  async whenTheGameEndsWhileTheWriteOfAMoveIsSlow(): Promise<this> {
+  // Ends the game while its last move still waits for its write.
+  async whenTheGameEndsBeforeTheWriteEnds(): Promise<this> {
     await this.arranged();
-    const before = this.running();
-    const held = this.store.holdNextWriteOf('saved-game:');
-    const move = this.accept();
-    await held.reached;
-    const ended = this.end(before);
-    await this.release(held);
-    await move;
-    await ended;
+    await this.overlap(() => this.end(this.running()));
     return this;
   }
 
-  // Plays the two slides of the game of `givenAGameThatEndsOnItsSecondSlide()`. The disk
-  // holds the write of the first slide while the second slide ends the game.
-  async whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlow(): Promise<this> {
-    await this.arranged();
-    if (this.slidesToTheEnd === undefined) {
-      throw new RangeError('No given method chose the slides.');
-    }
-    const [move, last] = this.slidesToTheEnd;
-    const held = this.store.holdNextWriteOf('saved-game:');
-    const first = this.noting('first', this.game().applyMove.execute({ move }));
-    await held.reached;
-    const ending = this.noting('ending', this.game().applyMove.execute({ move: last }));
-    await this.release(held);
-    this.secondLastScore = delivered(valueOf((await first) as Answer).score);
-    return this.act(() => ending);
+  // Plays the slide that ends the game while the first slide still waits for its write.
+  whenTheLastSlideIsPlayedBeforeTheWriteEnds(): Promise<this> {
+    return this.act(() => {
+      const [, move] = this.lastSlides();
+      return this.overlap(() => this.noting('ending', this.game().applyMove.execute({ move })));
+    });
   }
 
   async whenTheProgressIsLoaded(): Promise<this> {
@@ -373,10 +505,9 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   whenTheLeftGameIsEnded(): Promise<this> {
-    return this.act(() => this.savedGame().endSavedGame.execute({}));
+    return this.act(() => this.endLeftGame());
   }
 
-  // A new game starts through `StartNewGame`, which ends the saved game that it replaces.
   // A new game of a level that the game does not hold: `StartGame` answers `level-not-found`.
   whenANewGameOfAMissingLevelStarts(): Promise<this> {
     return this.act(() =>
@@ -384,22 +515,14 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     ) as Promise<this>;
   }
 
+  // A new game starts through `StartNewGame`, which ends the saved game that it replaces.
   whenANewGameStarts(): Promise<this> {
-    return this.act(async () =>
-      this.keep((await this.savedGame().startNewGame.execute({})) as Answer),
-    );
+    return this.act(() => this.startNewGame());
   }
 
-  // The new game moves while the disk holds the progress write of the left game.
-  async whenAMoveIsPlayedWhileTheLeftScoreIsSavedSlowly(): Promise<this> {
-    await this.arranged();
-    const held = this.store.holdNextWriteOf('progress:');
-    const ended = this.savedGame().endSavedGame.execute({});
-    await held.reached;
-    const move = this.accept();
-    await this.release(held);
-    await ended;
-    return this.act(() => move);
+  // The new game moves while the score of the left game still waits for its write.
+  whenAMoveIsPlayedBeforeTheWriteEnds(): Promise<this> {
+    return this.act(() => this.overlap(() => this.accept()));
   }
 
   async whenThePendingSyncRuns(): Promise<this> {
@@ -407,12 +530,6 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     const { sync } = this.value() as EndedSavedGame;
     if (sync === undefined) throw new RangeError('The answer has no pending sync.');
     valueOf(await sync());
-    return this;
-  }
-
-  // Lets the sync that the result screen runs after a save end.
-  async whenTheResultSyncSettles(): Promise<this> {
-    await settle();
     return this;
   }
 
@@ -426,72 +543,43 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.act(() => this.game().applyMove.execute({ move }));
   }
 
-  // Opens the game screen: a new session of the root, whose presenter starts the game.
+  // Opens the game screen: a new session of the root, whose presenter starts the game, at the
+  // level `levelId` if it has one.
   // It does not wait for the presenter, which can wait for the network.
-  async whenTheGameScreenOpens(): Promise<this> {
+  async whenTheGameScreenOpens(levelId?: string): Promise<this> {
     await this.arranged();
-    await this.openScreen();
-    return this;
-  }
-
-  // The network drops the sync with no answer. So the request ends, and the timer of its limit in
-  // the client does not stay open after the test.
-  async whenTheNetworkDropsTheHeldSync(): Promise<this> {
-    for (const drop of this.heldSyncs.splice(0)) drop(new TypeError('Network request failed'));
-    await settle();
+    await this.openScreen(levelIdOf(levelId));
     return this;
   }
 
   // Slides each way of the Merge screen until one is accepted.
   async whenTheScreenSlides(): Promise<this> {
     await this.arranged();
-    const { presenter } = this.opened();
-    for (const toward of ['east', 'north-east', 'north-west', 'west', 'south-west', 'south-east']) {
-      await presenter.onMove({ toward } as never);
-      await settle();
-      if (presenter.viewModel().error === undefined) return this;
-    }
-    throw new RangeError('The screen accepts no slide.');
+    await this.slideOnTheScreen();
+    return this;
   }
 
-  // Slides the Merge screen until a slide scores (#678).
-  async whenTheScreenSlidesUntilItScores(): Promise<this> {
-    for (let slide = 0; slide < 40; slide += 1) {
-      await this.whenTheScreenSlides();
-      if (this.screenScore() > 0) return this;
-    }
-    throw new RangeError('No slide of the screen scored.');
-  }
-
-  // A slide of the screen waits for the disk to write its record, and a redo that finds no move
-  // answers with its error first (#619). The write ends, and the slide answers last.
-  async whenARedoFindsNothingWhileTheWriteOfASlideIsSlow(): Promise<this> {
+  // A redo of the screen finds no move and answers with its error, while the slide still waits for
+  // its write (#619). The write ends, and the slide answers last.
+  async whenTheScreenRedoesBeforeTheWriteEnds(): Promise<this> {
     await this.arranged();
-    const { presenter } = this.opened();
-    const held = this.store.holdNextWriteOf('saved-game:');
-    let writing = false;
-    void held.reached.then(() => (writing = true));
-    let slide: Promise<void> | undefined;
-    for (const toward of ['east', 'north-east', 'north-west', 'west', 'south-west', 'south-east']) {
-      const call = presenter.onMove({ toward } as never);
-      await settle();
-      if (writing) {
-        slide = call;
-        break;
-      }
-      await call;
-    }
-    if (slide === undefined) throw new RangeError('The screen accepts no slide.');
-    await presenter.onRedo();
-    await this.release(held);
-    await slide;
+    await this.overlap(() => this.opened().presenter.onRedo());
     return this;
   }
 
   async whenThePlayerSignsIn(): Promise<this> {
     await this.arranged();
-    await this.root.accountPresenter().onLogin(SessionMother.credentials());
+    await this.signIn();
     return this;
+  }
+
+  // --- The end of a case
+
+  // The network drops the sync with no answer. So the request ends, and the timer of its limit in
+  // the client does not stay open after the test.
+  async dropTheHeldSync(): Promise<void> {
+    for (const drop of this.heldSyncs.splice(0)) drop(new TypeError('Network request failed'));
+    await settle();
   }
 
   // --- Reads for a test that compares runs
@@ -505,13 +593,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.arrange(() => void (this.notedSlideScore = this.ahead().before));
   }
 
-  givenTheScreenScoreIsNoted(): this {
-    this.notedScore = this.screenScore();
-    return this;
-  }
-
-  thenTheScreenShowsItsBestScore(): this {
-    expect(this.opened().presenter.viewModel().score).toBe(delivered(this.running().score));
+  // The score sign shows a score above 0, and the same value as the best (#678).
+  thenTheScreenShowsItsScoreAsTheBest(): this {
+    const { score, best } = this.opened().presenter.viewModel();
+    expect(score).toBeGreaterThan(0);
+    expect(best?.value).toBe(score);
     return this;
   }
 
@@ -522,12 +608,6 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   thenTheScreenScoreMatchesTheNotedScore(): this {
     expect(this.opened().presenter.viewModel().score).toBe(this.requireNoted(this.notedScore));
     return this;
-  }
-
-  thenTheSentHighScoresIncludeTheHigherOfStoredAndShownScore(
-    ...prefix: (number | undefined)[]
-  ): this {
-    return this.thenTheSentHighScoresAre(...prefix, Math.max(50, delivered(this.running().score)));
   }
 
   thenTheSentHighScoresIncludeTheNotedScore(...prefix: (number | undefined)[]): this {
@@ -596,11 +676,6 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  thenTheNotedAdaSavedGameTextExists(): this {
-    expect(this.notedAdaSavedGameText).toBeDefined();
-    return this;
-  }
-
   thenASavedGameIsKept(): this {
     expect(this.pendingScoreAt(savedGameKeyOf(this.gameId, this.figure))).toEqual(
       expect.any(Number),
@@ -615,6 +690,12 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
 
   thenTheSavedPendingScoreMatchesTheNotedScore(): this {
     return this.thenTheSavedPendingScoreIs(this.requireNoted(this.notedScore));
+  }
+
+  thenTheSavedPendingScoreIsTheShownScore(userId?: string): this {
+    const key = savedGameKeyOf(this.gameId, this.figure, userId);
+    expect(this.pendingScoreAt(key)).toBe(delivered(this.running().score));
+    return this;
   }
 
   thenTheSavedPendingScoreMatchesTheNotedSlideScore(): this {
@@ -646,13 +727,11 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.thenTheStoredHighScoreIs(kept ? this.requireNoted(this.notedScore) : fallback);
   }
 
-  thenTheSavedPendingScoreOfAdaMatchesTheNotedScore(): this {
-    return this.thenTheSavedPendingScoreOfAdaIs(this.requireNoted(this.notedScore));
-  }
-
-  thenTheSavedPendingScoreOfAdaIs(score: number): this {
-    const key = savedGameKeyOf(this.gameId, this.figure, SessionMother.adaId());
-    expect(this.pendingScoreAt(key)).toBe(score);
+  async thenTheKeptSessionIsOfAda(): Promise<this> {
+    const typed = SessionMother.credentials().username;
+    expect(await new SessionManager(this.secrets).read()).toEqual(
+      new Session('token-of-ada', SessionMother.adaId(), typed),
+    );
     return this;
   }
 
@@ -679,10 +758,6 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   thenTheScoreShownIs(score: number): this {
     expect(delivered(this.running().score)).toBe(score);
     return this;
-  }
-
-  private screenScore(): number {
-    return this.opened().presenter.viewModel().score;
   }
 
   thenTheCallsEndedInTheOrder(...names: string[]): this {
@@ -717,17 +792,6 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   thenTheAnswerCarriesASaveFailure(): this {
     expect((this.value() as MoveResult<unknown, unknown>).saveFailure?.code).toBe(
       FailureCode.saveFailed,
-    );
-    return this;
-  }
-
-  // Every answer of a `when...` call after the first `skipped`, but the one of the move that ends
-  // the game, is a success with a save failure. The ending move writes nothing.
-  thenEveryMoveButTheLastCarriesASaveFailure(skipped: number): this {
-    const moves = this.results().slice(skipped, -1) as Answer[];
-    expect(moves.length).toBeGreaterThan(0);
-    expect(moves.map((answer) => (answer.ok ? answer.value.saveFailure?.code : 'failed'))).toEqual(
-      moves.map(() => FailureCode.saveFailed),
     );
     return this;
   }
@@ -800,6 +864,80 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   }
 
   // --- Parts
+
+  // Runs `call` as an earlier step, which fails the test when the call fails. Its answer is the
+  // last one, so a later step can use it.
+  private earlier(call: () => Promise<Result<unknown>>): this {
+    return this.arrange(async () => {
+      (await this.act(call)).thenItSucceeds();
+    });
+  }
+
+  private async start(levelId?: string): Promise<Answer> {
+    const request = { levelId: levelIdOf(levelId) };
+    return this.keep((await this.game().startGame.execute(request)) as Answer);
+  }
+
+  private async startNewGame(): Promise<Answer> {
+    return this.keep((await this.savedGame().startNewGame.execute({})) as Answer);
+  }
+
+  private async undo(): Promise<Answer> {
+    return this.keep((await this.game().undoMove.execute({})) as Answer);
+  }
+
+  private endLeftGame(): Promise<Result<EndedSavedGame>> {
+    return this.savedGame().endSavedGame.execute({});
+  }
+
+  private async restart(): Promise<void> {
+    this.clock.advance(1000);
+    this.root = this.newRoot();
+    // The root asks the backend for its levels when it is built.
+    await settle();
+    this.last = undefined;
+  }
+
+  private lastSlides(): readonly unknown[] {
+    if (this.slidesToTheEnd === undefined) {
+      throw new RangeError('No given method chose the slides.');
+    }
+    return this.slidesToTheEnd;
+  }
+
+  // Starts `call`, which then waits for the disk to write a key that starts with `prefix`.
+  private waiting(prefix: string, call: () => Promise<unknown>): this {
+    return this.arrange(async () => {
+      const held = this.store.holdNextWriteOf(prefix);
+      this.slow = { held, call: call() };
+      await held.reached;
+    });
+  }
+
+  // Runs `action` while the slow call of a given method still waits. Then the disk goes on, and
+  // both calls end.
+  protected async overlap<T>(action: () => Promise<T>): Promise<T> {
+    if (this.slow === undefined) throw new RangeError('No given method left a slow call.');
+    const { held, call } = this.slow;
+    const answer = action();
+    await this.release(held);
+    await call;
+    return answer;
+  }
+
+  private async signIn(): Promise<void> {
+    await this.root.accountPresenter().onLogin(SessionMother.credentials());
+  }
+
+  private async slideOnTheScreen(): Promise<void> {
+    const { presenter } = this.opened();
+    for (const toward of WAYS) {
+      await presenter.onMove({ toward } as never);
+      await settle();
+      if (presenter.viewModel().error === undefined) return;
+    }
+    throw new RangeError('The screen accepts no slide.');
+  }
 
   // `gamesOf` gives the games of the root, by default the registered ones.
   protected newRoot(gamesOf?: ConstructorParameters<typeof CompositionRoot>[1]): CompositionRoot {
@@ -892,8 +1030,8 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return value;
   }
 
-  // Lets the calls run as far as they can, releases the held write and lets them end.
-  private async release(held: HeldWrite): Promise<void> {
+  // Lets the calls run as far as they can, releases the held write or read and lets them end.
+  private async release(held: { release(): void }): Promise<void> {
     await settle();
     held.release();
     await settle();

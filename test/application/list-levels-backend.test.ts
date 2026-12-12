@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import type { LevelData } from '../support/contracts/level-repository-contract';
-import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { ListLevelsBackendTestingApi } from '../support/testing-api/levels/list-levels-backend-testing-api';
 import { fitLevelFile } from '../support/variants/hexa-fit/fit-level-file';
 import { sortLevelFile } from '../support/variants/hexa-sort/sort-level-file';
@@ -11,76 +10,75 @@ import { sortLevelFile } from '../support/variants/hexa-sort/sort-level-file';
 // of `fit-01` holds the figure of `fit-02` and the order 16, so a list or a start that took it
 // would show it. Each case answers the backend before the use cases run.
 // R9 (LVL-17): `ListLevels` runs over the real `ApiLevelRepository` alone.
-// Only the cases of a backend copy of a bundled level read the bundled files `fit-01` to `fit-03`:
-// their rule says which copy of a bundled level wins (LVL-12). Every other case lists invented
-// level files, so a new or changed bundled level changes none of them (issue #639).
-
-// The bundled `fit-01` comes first and has a figure of 6 cells. The figure of `fit-02` has 7.
-const BUNDLED_COPY = { listed: ['fit-01', 'fit-02', 'fit-03'], figure: 6 };
+// Every level file is invented, so a new or changed bundled level changes no case (issue #639).
 
 describe('ListLevels and StartGame with a backend copy of a bundled level', () => {
-  // List then start on the same repository is an approved exception (#637,
-  // issuecomment-7649987319).
-  it.each([
-    [1, 1],
-    [2, 1],
-  ])(
-    'should_list_and_start_the_bundled_copy_when_the_backend_copy_is_not_newer',
-    async (bundled, backend) => {
-      const api = new ListLevelsBackendTestingApi().givenABackendCopyOfFit01(bundled, backend);
-      await api.whenTheLevelsAreListed();
-      api.thenTheListedIdsAre(...BUNDLED_COPY.listed);
-      await api.whenAStartOfTheLevelIsAsked('fit-01');
-      api.thenTheStartedFigureHasCells(BUNDLED_COPY.figure);
+  const versions = [
+    { bundled: 1, backend: 1 },
+    { bundled: 2, backend: 1 },
+  ];
+
+  it.each(versions)(
+    'should_list_the_bundled_copy_when_the_backend_copy_is_not_newer',
+    async ({ bundled, backend }) => {
+      const api = await new ListLevelsBackendTestingApi()
+        .givenABackendCopyOfFit01(bundled, backend)
+        .whenTheLevelsAreListed();
+
+      api.thenTheListedIdsAre('fit-01', 'fit-02', 'fit-03');
+    },
+  );
+
+  // The bundled figure has 6 cells, and the figure of the backend copy has 7.
+  it.each(versions)(
+    'should_start_the_bundled_copy_when_the_backend_copy_is_not_newer',
+    async ({ bundled, backend }) => {
+      const api = await new ListLevelsBackendTestingApi()
+        .givenABackendCopyOfFit01(bundled, backend)
+        .whenAStartOfTheLevelIsAsked('fit-01');
+
+      api.thenTheStartedFigureHasCells(6);
     },
   );
 });
 
+// The first answer of the backend holds `fit-16`. The list of the Given part starts the next
+// request. The last list starts the third request, which stays pending.
 describe('ListLevels with a backend refresh that fails', () => {
-  // The refresh and LVL-13 journeys are approved ordered exceptions (#637,
-  // issuecomment-7648919819).
-  // The first answer holds `fit-16`. The next refresh, which the first list starts, answers
-  // a body that is no answer of the levels. The third request stays pending.
-  it('should_list_the_last_good_levels_when_a_later_refresh_answers_a_body_that_cannot_be_read', async () => {
-    const api = new ListLevelsBackendTestingApi().givenABackendWhoseFirstAnswerHolds({
-      ...fitLevelFile(),
-      levelId: 'fit-16',
-      order: 16,
-    });
-    await api.whenTheLevelsAreListed();
-
-    await api
-      .givenTheNextRefreshAnswers('<!doctype html><title>Bad gateway</title>')
-      .whenTheLevelsAreListed();
-
-    api.thenTheListedIdsOfEachListAre(['fit-16'], ['fit-16']).thenTheBackendWasAskedTimes(3);
-  });
-
-  // The refresh that the first list starts fails. The third request stays pending.
-  it.each([
+  const listedOnce = () =>
+    new ListLevelsBackendTestingApi()
+      .givenABackendWhoseFirstAnswerHolds({ ...fitLevelFile(), levelId: 'fit-16', order: 16 })
+      .givenTheLevelsWereListed();
+  const failures = [
     {
       cause: 'the request is rejected',
       fail: (api: ListLevelsBackendTestingApi) => api.givenTheNextRefreshFails(),
     },
     {
       cause: 'the body cannot be read',
-      fail: (api: ListLevelsBackendTestingApi) => api.givenTheNextRefreshAnswers('<!doctype html>'),
+      fail: (api: ListLevelsBackendTestingApi) =>
+        api.givenTheNextRefreshAnswers('<!doctype html><title>Bad gateway</title>'),
     },
-  ])(
-    'should_write_one_log_entry_and_keep_the_last_good_levels_when_a_refresh_fails',
+  ];
+
+  it.each(failures)('should_list_the_last_good_levels_when_a_refresh_fails', async ({ fail }) => {
+    const api = await fail(listedOnce()).whenTheLevelsAreListed();
+
+    api.thenTheListedIdsAre('fit-16');
+  });
+
+  it.each(failures)('should_write_one_log_entry_when_a_refresh_fails', async ({ fail }) => {
+    const api = await fail(listedOnce()).whenTheLevelsAreListed();
+
+    api.thenTheLogHoldsOnlyThe('ApiLevelRepository', 'failure', 'load-failed');
+  });
+
+  it.each(failures)(
+    'should_ask_the_backend_again_when_the_levels_are_listed_after_a_failed_refresh',
     async ({ fail }) => {
-      const api = new ListLevelsBackendTestingApi().givenABackendWhoseFirstAnswerHolds({
-        ...fitLevelFile(),
-        levelId: 'fit-16',
-        order: 16,
-      });
-      await api.whenTheLevelsAreListed();
+      const api = await fail(listedOnce()).whenTheLevelsAreListed();
 
-      await fail(api).whenTheLevelsAreListed();
-
-      api
-        .thenTheListedIdsOfEachListAre(['fit-16'], ['fit-16'])
-        .thenTheLogHoldsOnlyThe('ApiLevelRepository', 'failure', 'load-failed');
+      api.thenTheBackendWasAskedTimes(3);
     },
   );
 });
@@ -163,14 +161,20 @@ describe('ListLevels with a backend answer that holds a row that cannot be read'
 // Issue #525: a list reads only the common part of a level, and a start reads its section.
 // So a level whose section breaks a rule is on the list, and its start fails.
 describe('ListLevels and StartGame with a backend level whose section breaks a rule', () => {
-  // The list and start share a repository under issuecomment-7649987319.
-  it('should_list_the_level_and_refuse_to_start_it_when_its_section_breaks_a_rule', async () => {
-    const api = await new ListLevelsBackendTestingApi()
-      .givenOnlyTheBackendLevels([{ ...fitLevelFile(), section: {} }])
-      .whenTheLevelsAreListed();
+  const withABrokenSection = () =>
+    new ListLevelsBackendTestingApi().givenOnlyTheBackendLevels([
+      { ...fitLevelFile(), section: {} },
+    ]);
+
+  it('should_list_the_level_when_its_section_breaks_a_rule', async () => {
+    const api = await withABrokenSection().whenTheLevelsAreListed();
 
     api.thenTheListedIdsAre('fit-01').thenTheUnavailableIdsAre();
-    await api.whenAStartOfTheLevelIsAsked('fit-01');
+  });
+
+  it('should_refuse_to_start_the_level_when_its_section_breaks_a_rule', async () => {
+    const api = await withABrokenSection().whenAStartOfTheLevelIsAsked('fit-01');
+
     api.thenTheStartFailsWith(
       'start-failed',
       'The section of a Fit level needs a figure, pieces, a witness and stars.',
@@ -200,83 +204,72 @@ describe('ListLevels over the backend levels of two games', () => {
 });
 
 // LVL-13 (APP-FR-15, D27): the bundled levels are always listed and start, also when the backend
-// fails or does not answer. The transport of the backend keeps its request pending while the
-// calls run, as a request with no network does, and no call of `ListLevels` or `StartGame`
-// waits for it. The case drains the local work of the first list to the quiescence of the
-// scheduler under the fake timers of Jest, holds the request of the backend pending at that
-// checkpoint, and answers it only then; the later calls run while the request that they
-// started stays pending, which the case settles after itself, so no request hangs (#48).
-describe('ListLevels and StartGame while the answer of the backend stays pending', () => {
-  let api: ListLevelsBackendTestingApi | undefined;
+// does not answer. The request of the backend stays pending during each case, as a request with no
+// network does. The Testing API fails a call that waits for it.
+describe('ListLevels and StartGame with a backend that does not answer', () => {
+  const noAnswer = () => new ListLevelsBackendTestingApi().givenABackendThatDoesNotAnswer();
 
-  afterEach(async () => {
-    await api?.settleThePendingAnswer();
-    api = undefined;
-  });
+  it('should_list_the_first_level_open_and_the_others_locked_when_the_backend_does_not_answer', async () => {
+    const api = await noAnswer().whenTheLevelsAreListed();
 
-  // Three invented level files in the bundled repository list with their statuses, a locked level
-  // refuses to start, and each won level opens the next one, so every level starts. The rule is
-  // the unlock chain and a list that waits for no answer of the backend, not the data of a bundled
-  // level (issue #639). At the quiescence of the local
-  // work of the first list, the request of the backend is still pending and the list is over,
-  // so the list waited for no answer; the request that the later calls started stays
-  // unanswered from then to the last start.
-  it('should_list_and_start_every_bundled_level_and_refuse_the_locked_ones_when_the_backend_keeps_its_answer_pending', async () => {
-    const [first, second, ...rest] = LevelFileMother.inventedIds('hexa-fit');
-    const last = rest.at(-1)!;
-    api = new ListLevelsBackendTestingApi().givenTheLevelFilesWhoseBackendAnswerStaysPending(
-      first,
-      second,
-      ...rest,
-    );
-
-    // The first list runs while the request of the backend stays pending. The local work of
-    // the call drains to the quiescence of the scheduler, and at that checkpoint the request
-    // is still pending and the call is over, so the call waited for no answer (LVL-13, D27).
-    await api.whenTheFirstListStarts();
-    await api.whenLocalWorkReachesQuiescence();
-    api.thenTheFirstListFinishedWithTheBackendPending();
-    await api.whenTheFirstBackendRequestIsAnswered();
-    api.thenTheRowsBeforeTheLockedLaterLevelsAre({ level: first, status: 'open' });
-
-    // A locked level refuses to start, the first one after the open level and the last one.
-    await api.whenAStartOfTheLevelIsAsked(second);
-    api.thenTheStartIsRefusedWith('level-locked');
-    await api.whenAStartOfTheLevelIsAsked(last);
-    api.thenTheStartIsRefusedWith('level-locked');
-
-    // The first level starts. Its won result opens the second level on the list.
-    await api.whenAStartOfTheLevelIsAsked(first);
-    api.thenTheLevelStarts();
-    await api.whenAWonResultOfTheLevelIsSaved(first);
-    await api.whenTheLevelsAreListedWhileTheBackendKeepsItsAnswer();
-    api.thenTheRowsBeforeTheLockedLaterLevelsAre(
-      { level: first, status: 'completed', stars: 1 },
-      { level: second, status: 'open' },
-    );
-
-    // The last level of the list is still locked.
-    await api.whenAStartOfTheLevelIsAsked(last);
-    api.thenTheStartIsRefusedWith('level-locked');
-
-    // Each won level opens the next one, so every level starts.
-    for (const level of [second, ...rest]) {
-      await api.whenAStartOfTheLevelIsAsked(level);
-      api.thenTheLevelStarts();
-      await api.whenAWonResultOfTheLevelIsSaved(level);
-    }
-
-    // Every level of the list is completed now, the later calls ran while the request that
-    // they started stayed pending, and the backend never answered it.
-    await api.whenTheLevelsAreListedWhileTheBackendKeepsItsAnswer();
     api
       .thenTheRowsOfTheLastListAre(
-        ...[first, second, ...rest].map((level) => ({
-          level,
-          status: 'completed',
-          stars: 1,
-        })),
+        { level: 'fit-01', status: 'open' },
+        { level: 'fit-02', status: 'locked' },
+        { level: 'fit-03', status: 'locked' },
       )
       .thenTheBackendHasOneUnansweredRequest();
   });
+
+  it('should_list_the_next_level_open_when_a_level_is_won_and_the_backend_does_not_answer', async () => {
+    const api = await noAnswer().givenTheWonLevels('fit-01').whenTheLevelsAreListed();
+
+    api.thenTheRowsOfTheLastListAre(
+      { level: 'fit-01', status: 'completed', stars: 1 },
+      { level: 'fit-02', status: 'open' },
+      { level: 'fit-03', status: 'locked' },
+    );
+  });
+
+  it('should_list_every_level_completed_when_every_level_is_won_and_the_backend_does_not_answer', async () => {
+    const api = await noAnswer()
+      .givenTheWonLevels('fit-01', 'fit-02', 'fit-03')
+      .whenTheLevelsAreListed();
+
+    api.thenTheRowsOfTheLastListAre(
+      { level: 'fit-01', status: 'completed', stars: 1 },
+      { level: 'fit-02', status: 'completed', stars: 1 },
+      { level: 'fit-03', status: 'completed', stars: 1 },
+    );
+  });
+
+  it.each([
+    { level: 'fit-01', won: [] },
+    { level: 'fit-02', won: ['fit-01'] },
+    { level: 'fit-03', won: ['fit-01', 'fit-02'] },
+  ])(
+    'should_start_the_level_when_it_is_open_and_the_backend_does_not_answer',
+    async ({ level, won }) => {
+      const api = await noAnswer()
+        .givenTheWonLevels(...won)
+        .whenAStartOfTheLevelIsAsked(level);
+
+      api.thenTheLevelStarts();
+    },
+  );
+
+  it.each([
+    { level: 'fit-02', won: [] },
+    { level: 'fit-03', won: [] },
+    { level: 'fit-03', won: ['fit-01'] },
+  ])(
+    'should_refuse_to_start_the_level_when_it_is_locked_and_the_backend_does_not_answer',
+    async ({ level, won }) => {
+      const api = await noAnswer()
+        .givenTheWonLevels(...won)
+        .whenAStartOfTheLevelIsAsked(level);
+
+      api.thenTheStartIsRefusedWith('level-locked');
+    },
+  );
 });

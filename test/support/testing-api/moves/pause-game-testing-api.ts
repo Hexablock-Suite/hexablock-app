@@ -1,4 +1,5 @@
 import type { Result } from '../../../../src/application/result';
+import { valueOf } from '../../application/game-use-cases';
 import { UnreadableGameRepositoryDouble } from '../../doubles/move-unreadable-games-double';
 import { pauseGameOver, resumeGameOver } from '../wiring/play-wiring';
 import { HistoryTestingApi } from './history-testing-api';
@@ -20,6 +21,11 @@ export class PauseGameTestingApi extends HistoryTestingApi {
     return this;
   }
 
+  // The player resumes the game through `ResumeGame`. A refused resume fails the test.
+  givenTheGameIsResumed(): this {
+    return this.arrange(async () => valueOf(await this.opened().resumeGame()));
+  }
+
   whenAMoveIsPlayed(move: unknown): Promise<this> {
     return this.act(() => this.opened().applyMove(move));
   }
@@ -39,6 +45,11 @@ export class PauseGameTestingApi extends HistoryTestingApi {
   thenEveryPauseAndResumeSucceeds(): this {
     expect(this.pauseAnswers.map((answer) => answer.ok)).toEqual(this.pauseAnswers.map(() => true));
     expect(this.pauseAnswers.length).toBeGreaterThan(0);
+    return this;
+  }
+
+  thenTheGameIsPaused(): this {
+    expect(this.facts().phase).toBe('paused');
     return this;
   }
 
