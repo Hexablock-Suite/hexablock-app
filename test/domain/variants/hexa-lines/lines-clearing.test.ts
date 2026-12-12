@@ -28,6 +28,7 @@ import {
 import {
   triangle,
   triangleTopology,
+  TriangleAxis,
   type TriangleCoord,
 } from '../../../support/engine/triangle-topology';
 import {
@@ -87,17 +88,16 @@ describe('Hexa Lines rules', () => {
     expect(state.pieceSource().nextPiece()).toBe(d);
   });
 
-  it('should_reject_the_move_and_keep_the_state_when_the_piece_does_not_fit_or_names_no_tray_piece', () => {
-    const domino = piece(origin, square(1, 0));
-    // An overlap, a cell outside the board, and a tray index past the tray.
-    // A tray index that is negative or not whole builds no move (issue #205).
-    const moves = [
-      new PlacePiece(TrayPosition.of(0), square(1, 1)),
-      new PlacePiece(TrayPosition.of(0), square(2, 1)),
-      new PlacePiece(TrayPosition.of(2), square(0, 0)),
-    ];
-
-    for (const move of moves) {
+  // An overlap, a cell outside the board, and a tray index past the tray.
+  // A tray index that is negative or not whole builds no move (issue #205).
+  it.each([
+    new PlacePiece(TrayPosition.of(0), square(1, 1)),
+    new PlacePiece(TrayPosition.of(0), square(2, 1)),
+    new PlacePiece(TrayPosition.of(2), square(0, 0)),
+  ])(
+    'should_reject_the_move_and_keep_the_state_when_the_piece_does_not_fit_or_names_no_tray_piece',
+    (move) => {
+      const domino = piece(origin, square(1, 0));
       const { engine } = linesGame(
         linesState(squareTopology, 3, { filled: [square(1, 1)], tray: [domino, one] }),
       );
@@ -109,14 +109,13 @@ describe('Hexa Lines rules', () => {
       expect(phaseShownBy(engine, move)).toBe('playing');
       expect(filledKeys(state)).toEqual(keys([square(1, 1)]));
       expect(state.trayPieces()).toEqual([domino, one]);
-    }
-  });
+    },
+  );
 
-  it('should_clear_the_full_line_when_a_placement_fills_a_line_on_each_axis_of_a_square_topology', () => {
-    const axes = squareTopology.axes();
-    expect(axes).toHaveLength(2);
-
-    for (const axis of axes) {
+  // The two axes of a square topology.
+  it.each([SquareAxis.col, SquareAxis.row])(
+    'should_clear_the_full_line_when_a_placement_fills_a_line_on_each_axis_of_a_square_topology',
+    (axis) => {
       const probe = linesState(squareTopology, 3, { tray: [] });
       const line = [...probe.snapshot().boardCopy().line(axis, square(1, 1))];
       const last = line[line.length - 1]!;
@@ -131,15 +130,14 @@ describe('Hexa Lines rules', () => {
       expect(filledKeys(state)).toEqual([]);
       expect(state.lastCombo()).toEqual(LineCount.of(1));
       expect(state.currentStreak()).toEqual(Streak.of(1));
-    }
-  });
+    },
+  );
 
-  it('should_clear_the_full_line_on_each_of_the_three_axes_when_the_topology_is_triangular', () => {
-    const topology: GridTopology<TriangleCoord> = triangleTopology;
-    const axes = topology.axes();
-    expect(axes).toHaveLength(3);
-
-    for (const axis of axes) {
+  // The three axes of a triangle topology.
+  it.each([TriangleAxis.row, TriangleAxis.downRight, TriangleAxis.downLeft])(
+    'should_clear_the_full_line_on_each_of_the_three_axes_when_the_topology_is_triangular',
+    (axis) => {
+      const topology: GridTopology<TriangleCoord> = triangleTopology;
       const probe = linesState(topology, 4, { tray: [] });
       const line = [...probe.snapshot().boardCopy().line(axis, triangle(4, 1))];
       const last = line[line.length - 1]!;
@@ -155,10 +153,10 @@ describe('Hexa Lines rules', () => {
 
       const state = engine.snapshot();
       expect(line.length).toBeGreaterThanOrEqual(3);
-      for (const c of line) expect(state.boardCopy().occupantAt(c)).toBeUndefined();
+      expect(line.filter((c) => state.boardCopy().occupantAt(c) !== undefined)).toEqual([]);
       expect(state.lastCombo().isNone()).toBe(false);
-    }
-  });
+    },
+  );
 
   it('should_count_two_lines_and_clear_the_shared_cell_once_when_one_placement_fills_lines_on_two_axes', () => {
     const { engine } = linesGame(
@@ -280,12 +278,13 @@ describe('Hexa Lines rules edge cases', () => {
     events: [],
   };
 
-  it('should_reject_the_move_and_keep_the_state_when_the_tray_index_is_past_the_tray', () => {
-    // The largest whole number is a tray index, but no tray piece has that index.
-    for (const index of [2, 3, Number.MAX_SAFE_INTEGER]) {
+  // The largest whole number is a tray index, but no tray piece has that index.
+  it.each([2, 3, Number.MAX_SAFE_INTEGER])(
+    'should_reject_the_move_and_keep_the_state_when_the_tray_index_is_past_the_tray',
+    (index) => {
       expect(playOnce(new PlacePiece(TrayPosition.of(index), square(0, 0)))).toEqual(rejected);
-    }
-  });
+    },
+  );
 
   it('should_place_the_first_tray_piece_when_the_tray_index_is_negative_zero', () => {
     // The engine reads a negative zero as 0 (classes.md, issue #86: `of()` stores -0 as 0).
@@ -316,12 +315,25 @@ describe('Hexa Lines rules edge cases', () => {
     expect(engine.takeEvents()).toEqual([expect.any(PiecePlaced), expect.any(GameEnded)]);
   });
 
-  it('should_throw_and_keep_the_game_when_the_source_or_the_topology_throws_during_a_move', () => {
-    // The rollback covers the whole state and the phase (classes.md decision 21).
+  // A game whose piece source throws on the draw after the last tray piece.
+  function gameWithAFailingSource() {
     const base = linesState(squareTopology, 3, { tray: [one] });
     const failingSource = new SeededPieceSource<typeof one>(Seed.of(1), () => {
       throw new Error('The source failed.');
     });
+    return linesGame(
+      new LinesState(
+        STATE_ID,
+        MATCH_ID,
+        boardLike(base.snapshot().boardCopy(), new SquareGeometry(), MATCH_ID),
+        base.snapshot().trayPieces(),
+        failingSource,
+      ),
+    );
+  }
+
+  // A game whose topology throws when it moves a piece to the cell (2, 2).
+  function gameWithAFailingTopology() {
     const failingTopology: GridTopology<SquareCoord, SquareAxis> = {
       ...squareTopology,
       translate: (c, offset) => {
@@ -329,27 +341,17 @@ describe('Hexa Lines rules edge cases', () => {
         return squareTopology.translate(c, offset);
       },
     };
-    const games = [
-      {
-        game: linesGame(
-          new LinesState(
-            STATE_ID,
-            MATCH_ID,
-            boardLike(base.snapshot().boardCopy(), new SquareGeometry(), MATCH_ID),
-            base.snapshot().trayPieces(),
-            failingSource,
-          ),
-        ),
-        error: 'The source failed.',
-      },
-      {
-        game: linesGame(linesState(failingTopology, 3, { tray: [one, one] })),
-        error: 'The topology failed.',
-      },
-    ];
+    return linesGame(linesState(failingTopology, 3, { tray: [one, one] }));
+  }
 
-    for (const { game, error } of games) {
-      const { engine } = game;
+  // The rollback covers the whole state and the phase (classes.md decision 21).
+  it.each([
+    [gameWithAFailingSource, 'The source failed.'],
+    [gameWithAFailingTopology, 'The topology failed.'],
+  ] as const)(
+    'should_throw_and_keep_the_game_when_the_source_or_the_topology_throws_during_a_move',
+    (game, error) => {
+      const { engine } = game();
       const tray = engine.snapshot().trayPieces();
 
       expect(() => playMove(engine, new PlacePiece(TrayPosition.of(0), square(2, 2)))).toThrow(
@@ -364,8 +366,8 @@ describe('Hexa Lines rules edge cases', () => {
       expect(state.trayPieces()).toEqual(tray);
       expect(state.currentStreak()).toEqual(Streak.of(0));
       expect(engine.takeEvents()).toEqual([]);
-    }
-  });
+    },
+  );
 
   it('should_count_one_line_and_score_one_line_when_the_topology_walks_the_line_from_its_other_end', () => {
     // Gap G107.6 (issue #134). `GridTopology.line()` promises the cells in order, not the start end.
@@ -415,9 +417,11 @@ describe('Hexa Lines rules edge cases', () => {
     playMove(engine, new PlacePiece(TrayPosition.of(0), origin));
 
     const state = engine.snapshot();
-    for (const axis of squareTopology.axes()) {
-      expect(keys([...probe.snapshot().boardCopy().line(axis, origin)])).toEqual(keys([origin]));
-    }
+    expect(
+      squareTopology
+        .axes()
+        .map((axis) => keys([...probe.snapshot().boardCopy().line(axis, origin)])),
+    ).toEqual([keys([origin]), keys([origin])]);
     expect(state.lastCombo()).toEqual(LineCount.of(1));
     expect(state.currentStreak()).toEqual(Streak.of(1));
     expect(filledKeys(state)).toEqual([]);

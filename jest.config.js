@@ -11,6 +11,13 @@ const appProject = (displayName, roots) => ({
 
 /** @type {import('jest').Config} */
 module.exports = {
+  // Jest stops a case after this time. Jest reads it from this global config, so it holds for
+  // the three projects (#810). The team keeps the default of Jest on purpose. The slowest case of
+  // test/application/saved-game.test.ts took 0.8 s to 1.7 s at a load of 2.6 to 7.6 on 10 cores.
+  // #810 removed its cost: it takes 9 ms to 21 ms. The slowest other case of that file took 0.8 s
+  // at a load of 18 on the same 10 cores.
+  // A longer value would hide the next slow case.
+  testTimeout: 5000,
   projects: [
     appProject('behavior', [
       '<rootDir>/test/domain/',

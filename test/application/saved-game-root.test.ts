@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { TopologyId } from '../../src/domain/shared/topology-id';
+import { FigureMother } from '../support/mothers/figure-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import {
   ContinueSavedGameTestingApi,
@@ -19,7 +19,7 @@ import {
 
 afterEach(() => jest.restoreAllMocks());
 
-const FIGURES = [TopologyId.hex, TopologyId.square, TopologyId.triangle];
+const FIGURES = FigureMother.every();
 
 describe('the saved game of the composition root', () => {
   it.each(
