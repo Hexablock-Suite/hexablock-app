@@ -2,7 +2,7 @@
 import { AchievementGoalMother } from '../support/mothers/achievement-goal-mother';
 import { AchievementProgressMother } from '../support/mothers/achievement-progress-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
-import { MergeMoveMother } from '../support/mothers/move-merge-mother';
+import { MergeSavedGameMother } from '../support/mothers/merge-saved-game-mother';
 import { ListAchievementsTestingApi } from '../support/testing-api/achievements/list-achievements-testing-api';
 import { UndoneMergeAchievementsTestingApi } from '../support/testing-api/achievements/undone-merge-achievements-testing-api';
 
@@ -159,26 +159,26 @@ describe('ListAchievements', () => {
 });
 
 // ACH-07 of section 12 of `docs/REQUIREMENTS.md` (issue #577): an undo takes no count back,
-// because an event is a fact that happened (decision 26). The case plays the Merge game of the
-// composition root over a store in memory, so `ApplyMove`, `UndoMove`, the counter listener and
+// because an event is a fact that happened (decision 26). Each case continues a saved Merge game of
+// the composition root over a store in memory, so `ApplyMove`, `UndoMove`, the counter listener and
 // `ListAchievements` are the ones of the root.
 describe('ACH-07 an undo takes no count back', () => {
-  // The slide merges two tiles of 128 into a tile of 256 and reaches `merge-256`. The undo gives
-  // the two tiles back, and the root still lists the achievement as reached.
+  // The saved game stands one slide before its first tile of 256, the tile of `merge-256`.
+  it('should_reach_the_achievement_when_a_slide_makes_its_tile', async () => {
+    const api = await new UndoneMergeAchievementsTestingApi()
+      .givenTheSavedMergeGame(MergeSavedGameMother.oneSlideBeforeATileOf256())
+      .whenASlideForwardOnQIsPlayed();
+
+    api.thenItSucceeds().thenTheCompletedAchievementsAre(['merge-256']);
+  });
+
+  // The undo takes the tile of 256 back, and the root still lists the achievement as reached.
   it('should_keep_the_achievement_reached_when_the_merge_that_reached_it_is_undone', async () => {
     const api = await new UndoneMergeAchievementsTestingApi()
-      .givenTheMergeGameOfTheRootThatStartsWith(
-        MergeMoveMother.boardOf(
-          [
-            [0, 0, 128],
-            [1, 0, 128],
-          ],
-          3,
-        ),
-      )
+      .givenTheSavedMergeGame(MergeSavedGameMother.oneSlideBeforeATileOf256())
       .givenAPlayedSlideForwardOnQ()
       .whenTheSlideIsUndone();
 
-    api.thenItSucceeds().thenTheCompletedAchievementsAre(['merge-256'], ['merge-256']);
+    api.thenItSucceeds().thenTheCompletedAchievementsAre(['merge-256']);
   });
 });
