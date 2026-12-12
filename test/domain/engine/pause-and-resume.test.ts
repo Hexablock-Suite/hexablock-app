@@ -12,7 +12,6 @@ import {
   FakeRules,
   OnePointScoring,
   type FakeMove,
-  type FakeSnapshot,
 } from '../../support/engine/fake-game';
 import { ManualClock } from '../../support/engine/manual-clock';
 import { phaseShownBy } from '../../support/engine/phase-name';
@@ -44,7 +43,7 @@ function timedGame(size = 2) {
     GameId.of('fake-game'),
     new TimedRulesDecorator(new FakeRules(), timer),
     new OnePointScoring(),
-    new MoveHistory<FakeMove, FakeSnapshot>(),
+    new MoveHistory(),
     timer,
   );
   engine.start(emptyState(size));

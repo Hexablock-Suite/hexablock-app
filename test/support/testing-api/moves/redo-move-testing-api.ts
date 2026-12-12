@@ -73,6 +73,18 @@ export class RedoMoveTestingApi extends HistoryTestingApi {
     return this;
   }
 
+  // The last move of the Given part recorded events, so a second play of it would record them again.
+  thenTheLastGivenMoveRecordedEvents(): this {
+    expect(this.appliedAnswers().at(-1)?.events?.length).toBeGreaterThan(0);
+    return this;
+  }
+
+  // `ApplyMove` took the events of the Given part, so the game holds only what came after it.
+  thenTheRedoRecordedNoEvent(): this {
+    expect(this.opened().running().takeEvents()).toEqual([]);
+    return this;
+  }
+
   protected facts() {
     const engine = this.opened().running();
     return { ...super.facts(), canUndo: engine.canUndo(), canRedo: engine.canRedo() };

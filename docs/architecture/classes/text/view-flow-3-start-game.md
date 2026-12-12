@@ -209,7 +209,7 @@ namespace Layer_1_Entities {
     +createPieceSource(draw: RandomDraw) IPieceSource#lt;TPiece#gt; | undefined
     +createBoard(boardId: BoardId) Board#lt;TCell, TCoord#gt;
     +createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw) TState
-    +createHistory() IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt; | undefined
+    +createHistory() IUndoable | undefined
     +createProgressModel() IProgressModel
   }
   class GeometryFactory["GeometryFactory#lt;TCoord#gt;"] {
@@ -224,15 +224,16 @@ namespace Layer_1_Entities {
     -current: GamePhase
     -recorded: GameEvent[]
     -actions: PlayedAction#lt;TMove#gt;[]
+    -receiver: ReversibleGame#lt;TMove, SnapshotOf#lt;TState#gt;#gt;
     -matchId: MatchId
     -gameId: GameId
     -rules: IGameRules#lt;TMove, TState#gt;
     -scoring: IScoringPolicy#lt;TState#gt;
-    -history?: IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt;
+    -history?: IUndoable
     -timer?: ITimed
     -levelId?: LevelId
     -draw?: RandomDraw
-    +constructor(matchId: MatchId, gameId: GameId, rules: IGameRules#lt;TMove, TState#gt;, scoring: IScoringPolicy#lt;TState#gt;, history?: IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt;, timer?: ITimed, levelId?: LevelId, draw?: RandomDraw)
+    +constructor(matchId: MatchId, gameId: GameId, rules: IGameRules#lt;TMove, TState#gt;, scoring: IScoringPolicy#lt;TState#gt;, history?: IUndoable, timer?: ITimed, levelId?: LevelId, draw?: RandomDraw)
     +equals(other: GameEngine#lt;TCell, TCoord, TMove, TState#gt;) boolean
     +start(initial: TState) void
     +undo() void
@@ -253,9 +254,10 @@ namespace Layer_1_Entities {
     +pause() void
     +resume() void
     +snapshot() SnapshotOf#lt;TState#gt;
+    -playTurn(move: TMove, keep: #40;before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;#41; =#gt; void) Resolution
     -resolveTurn(state: TState, move: TMove) | #123; next: TState; phase: GamePhase; outcome: Outcome; points: Score; before: SnapshotOf#lt;TState#gt;; after: SnapshotOf#lt;TState#gt;; events: readonly GameEvent[]; #125; | undefined
     -gameEndedOf(next: TState, resolution: Resolution) GameEnded | undefined
-    -remember(move: TMove, before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;) void
+    -remember(command: UndoableCommand) void
     -restore(memento: SnapshotOf#lt;TState#gt;) void
     -started() TState
     -redoCapability() IRedoable

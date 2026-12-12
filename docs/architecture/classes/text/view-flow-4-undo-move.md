@@ -2,7 +2,7 @@
 
 # View `flow-4-undo-move` of hexablock-app
 
-This file draws the class view `flow-4-undo-move`: 12 types and 12 lines that the view draws.
+This file draws the class view `flow-4-undo-move`: 14 types and 16 lines that the view draws.
 
 ```mermaid
 classDiagram
@@ -159,48 +159,45 @@ namespace Layer_1_Entities {
     -insideKey(c: TCoord) CoordKey
     -occupySpace(key: CoordKey, c: TCoord, cell: TCell) void
   }
-  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"] {
-    -move: TMove
-    -before: TMemento
-    -after: TMemento
-    -restore: #40;memento: TMemento#41; =#gt; void
-    +constructor(move: TMove, before: TMemento, after: TMemento, restore: #40;memento: TMemento#41; =#gt; void)
-    +undo() void
-    +redo() void
-  }
-  class MoveHistory["MoveHistory#lt;TMove, TMemento#gt;"] {
-    -done: MoveCommand#lt;TMove, TMemento#gt;[]
+  class MoveHistory {
+    -done: UndoableCommand[]
     -limit?: UndoLimit
     +constructor(limit?: UndoLimit)
-    +record(command: MoveCommand#lt;TMove, TMemento#gt;) void
+    +record(command: UndoableCommand) void
     +canUndo() boolean
     +undo() void
     +clear() void
     +redoable() IRedoable | undefined
-    #keepUndone(_command: MoveCommand#lt;TMove, TMemento#gt;) void
+    #keepUndone(_command: UndoableCommand) void
   }
-  class IUndoable["IUndoable#lt;TMove, TMemento#gt;"] {
+  class IUndoable {
     <<interface>>
-    +record(command: MoveCommand#lt;TMove, TMemento#gt;) void
+    +record(command: UndoableCommand) void
     +clear() void
     +canUndo() boolean
     +undo() void
     +redoable() IRedoable | undefined
+  }
+  class UndoableCommand {
+    <<interface>>
+    +undo() void
+    +redo() void
   }
   class GameEngine["GameEngine#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
     -state: TState | undefined
     -current: GamePhase
     -recorded: GameEvent[]
     -actions: PlayedAction#lt;TMove#gt;[]
+    -receiver: ReversibleGame#lt;TMove, SnapshotOf#lt;TState#gt;#gt;
     -matchId: MatchId
     -gameId: GameId
     -rules: IGameRules#lt;TMove, TState#gt;
     -scoring: IScoringPolicy#lt;TState#gt;
-    -history?: IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt;
+    -history?: IUndoable
     -timer?: ITimed
     -levelId?: LevelId
     -draw?: RandomDraw
-    +constructor(matchId: MatchId, gameId: GameId, rules: IGameRules#lt;TMove, TState#gt;, scoring: IScoringPolicy#lt;TState#gt;, history?: IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt;, timer?: ITimed, levelId?: LevelId, draw?: RandomDraw)
+    +constructor(matchId: MatchId, gameId: GameId, rules: IGameRules#lt;TMove, TState#gt;, scoring: IScoringPolicy#lt;TState#gt;, history?: IUndoable, timer?: ITimed, levelId?: LevelId, draw?: RandomDraw)
     +equals(other: GameEngine#lt;TCell, TCoord, TMove, TState#gt;) boolean
     +start(initial: TState) void
     +undo() void
@@ -221,21 +218,41 @@ namespace Layer_1_Entities {
     +pause() void
     +resume() void
     +snapshot() SnapshotOf#lt;TState#gt;
+    -playTurn(move: TMove, keep: #40;before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;#41; =#gt; void) Resolution
     -resolveTurn(state: TState, move: TMove) | #123; next: TState; phase: GamePhase; outcome: Outcome; points: Score; before: SnapshotOf#lt;TState#gt;; after: SnapshotOf#lt;TState#gt;; events: readonly GameEvent[]; #125; | undefined
     -gameEndedOf(next: TState, resolution: Resolution) GameEnded | undefined
-    -remember(move: TMove, before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;) void
+    -remember(command: UndoableCommand) void
     -restore(memento: SnapshotOf#lt;TState#gt;) void
     -started() TState
     -redoCapability() IRedoable
   }
+  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"] {
+    -photos: #123; before: TMemento; after: TMemento #125; | undefined
+    -move: TMove
+    -game: ReversibleGame#lt;TMove, TMemento#gt;
+    +constructor(move: TMove, game: ReversibleGame#lt;TMove, TMemento#gt;)
+    +execute() Resolution
+    +undo() void
+    +redo() void
+    -keptPhotos() #123; before: TMemento; after: TMemento #125;
+  }
+  class ReversibleGame["ReversibleGame#lt;TMove, TMemento#gt;"] {
+    <<interface>>
+    +playTurn(move: TMove, keep: #40;before: TMemento, after: TMemento#41; =#gt; void) Resolution
+    +restore(memento: TMemento) void
+  }
 }
 GameEngine --> IUndoable : history 0..1
+GameEngine --> MoveCommand : «create»
+GameEngine --> ReversibleGame : receiver 1
 GamePresenter --> UseCase : startGame 1, applyMove 1, undoMove 1, …
 GameScreen --> GamePresenter
 InMemoryGameRepository --> GameEngine : game 0..1
 InMemoryGameRepository ..|> GameRepository
+MoveCommand --> ReversibleGame : game 1
+MoveCommand ..|> UndoableCommand
 MoveHistory ..|> IUndoable
-MoveHistory --> MoveCommand : done 0..*
+MoveHistory --> UndoableCommand : done 0..*
 UndoMove --> Board : OCCUPIEDCELLS(), FREESPACES() · planned
 UndoMove --> GameEngine : execute()
 UndoMove --> GameRepository : games 1
@@ -255,7 +272,9 @@ UndoMove ..|> UseCase
 | `GameRepository` | interface | interface, port, repository | 2 | Use cases | `src/application/ports/game-repository.ts` | |
 | `UseCase` | interface | interface, input port | 2 | Use cases | `src/application/use-case.ts` | |
 | `Board` | class |  | 1 | Engine | `src/domain/engine/board/board.ts` | |
-| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/history/move-command.ts` | |
 | `MoveHistory` | class |  | 1 | Engine | `src/domain/engine/history/move-history.ts` | |
 | `IUndoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
+| `UndoableCommand` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `GameEngine` | class |  | 1 | Engine | `src/domain/engine/turn/game-engine.ts` | |
+| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |
+| `ReversibleGame` | interface | interface | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |

@@ -2,52 +2,48 @@
 
 # View `engine-3-history` of hexablock-app
 
-This file draws the class view `engine-3-history`: 8 types and 7 lines that the view draws.
+This file draws the class view `engine-3-history`: 10 types and 9 lines that the view draws.
 
 ```mermaid
 classDiagram
 namespace Layer_1_Entities {
-  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"] {
-    -move: TMove
-    -before: TMemento
-    -after: TMemento
-    -restore: #40;memento: TMemento#41; =#gt; void
-    +constructor(move: TMove, before: TMemento, after: TMemento, restore: #40;memento: TMemento#41; =#gt; void)
-    +undo() void
-    +redo() void
-  }
-  class MoveHistory["MoveHistory#lt;TMove, TMemento#gt;"] {
-    -done: MoveCommand#lt;TMove, TMemento#gt;[]
+  class MoveHistory {
+    -done: UndoableCommand[]
     -limit?: UndoLimit
     +constructor(limit?: UndoLimit)
-    +record(command: MoveCommand#lt;TMove, TMemento#gt;) void
+    +record(command: UndoableCommand) void
     +canUndo() boolean
     +undo() void
     +clear() void
     +redoable() IRedoable | undefined
-    #keepUndone(_command: MoveCommand#lt;TMove, TMemento#gt;) void
+    #keepUndone(_command: UndoableCommand) void
   }
-  class RedoableHistory["RedoableHistory#lt;TMove, TMemento#gt;"] {
-    -undone: MoveCommand#lt;TMove, TMemento#gt;[]
-    +record(command: MoveCommand#lt;TMove, TMemento#gt;) void
+  class RedoableHistory {
+    -undone: UndoableCommand[]
+    +record(command: UndoableCommand) void
     +clear() void
     +redoable() IRedoable
     +canRedo() boolean
     +redo() void
-    #keepUndone(command: MoveCommand#lt;TMove, TMemento#gt;) void
+    #keepUndone(command: UndoableCommand) void
   }
   class IRedoable {
     <<interface>>
     +canRedo() boolean
     +redo() void
   }
-  class IUndoable["IUndoable#lt;TMove, TMemento#gt;"] {
+  class IUndoable {
     <<interface>>
-    +record(command: MoveCommand#lt;TMove, TMemento#gt;) void
+    +record(command: UndoableCommand) void
     +clear() void
     +canUndo() boolean
     +undo() void
     +redoable() IRedoable | undefined
+  }
+  class UndoableCommand {
+    <<interface>>
+    +undo() void
+    +redo() void
   }
   class ClockReading {
     -value: number
@@ -75,6 +71,21 @@ namespace Layer_1_Entities {
     +elapsedMs() ElapsedTime
     -end() ClockReading
   }
+  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"] {
+    -photos: #123; before: TMemento; after: TMemento #125; | undefined
+    -move: TMove
+    -game: ReversibleGame#lt;TMove, TMemento#gt;
+    +constructor(move: TMove, game: ReversibleGame#lt;TMove, TMemento#gt;)
+    +execute() Resolution
+    +undo() void
+    +redo() void
+    -keptPhotos() #123; before: TMemento; after: TMemento #125;
+  }
+  class ReversibleGame["ReversibleGame#lt;TMove, TMemento#gt;"] {
+    <<interface>>
+    +playTurn(move: TMove, keep: #40;before: TMemento, after: TMemento#41; =#gt; void) Resolution
+    +restore(memento: TMemento) void
+  }
   class ITimed {
     <<interface>>
     +elapsedMs() ElapsedTime
@@ -85,22 +96,26 @@ namespace Layer_1_Entities {
 }
 LevelTimer --> ClockReading : startedAt 0..1, stoppedAt 0..1, pausedAt 0..1
 LevelTimer ..|> ITimed
+MoveCommand --> ReversibleGame : game 1
+MoveCommand ..|> UndoableCommand
 MoveHistory ..|> IUndoable
-MoveHistory --> MoveCommand : done 0..*
+MoveHistory --> UndoableCommand : done 0..*
 RedoableHistory ..|> IRedoable
-RedoableHistory --> MoveCommand : undone 0..*
 RedoableHistory --|> MoveHistory
+RedoableHistory --> UndoableCommand : undone 0..*
 ```
 
 ## Types
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/history/move-command.ts` | |
 | `MoveHistory` | class |  | 1 | Engine | `src/domain/engine/history/move-history.ts` | |
 | `RedoableHistory` | class |  | 1 | Engine | `src/domain/engine/history/redoable-history.ts` | |
 | `IRedoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `IUndoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
+| `UndoableCommand` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `ClockReading` | class |  | 1 | Engine | `src/domain/engine/turn/clock-reading.ts` | |
 | `LevelTimer` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer.ts` | |
+| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |
+| `ReversibleGame` | interface | interface | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |
 | `ITimed` | interface | interface | 1 | Engine | `src/domain/engine/turn/timed.ts` | |

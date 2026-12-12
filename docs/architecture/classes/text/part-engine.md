@@ -444,7 +444,7 @@ namespace Layer_1_Entities {
     +createPieceSource(draw: RandomDraw) IPieceSource#lt;TPiece#gt; | undefined
     +createBoard(boardId: BoardId) Board#lt;TCell, TCoord#gt;
     +createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw) TState
-    +createHistory() IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt; | undefined
+    +createHistory() IUndoable | undefined
     +createProgressModel() IProgressModel
   }
 }
@@ -478,7 +478,6 @@ Lines from these types to a type of another diagram:
 - `IVariantFactory` use `LevelTimer`: `createTimer()`
 - `IVariantFactory` use `MatchId`: `createTimer(), createInitialState()`
 - `IVariantFactory` use `RandomDraw`: `createPieceSource(), createInitialState()`
-- `IVariantFactory` use `SnapshotOf`: `createHistory()`
 - `LevelVariant` use `LevelDefinition`: `factoryOf()`
 - `MatchIdGenerator` use `MatchId`: `next()`
 
@@ -947,47 +946,43 @@ Lines from these types to a type of another diagram:
 ```mermaid
 classDiagram
 namespace Layer_1_Entities {
-  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"] {
-    -move: TMove
-    -before: TMemento
-    -after: TMemento
-    -restore: #40;memento: TMemento#41; =#gt; void
-    +constructor(move: TMove, before: TMemento, after: TMemento, restore: #40;memento: TMemento#41; =#gt; void)
-    +undo() void
-    +redo() void
-  }
-  class MoveHistory["MoveHistory#lt;TMove, TMemento#gt;"] {
-    -done: MoveCommand#lt;TMove, TMemento#gt;[]
+  class MoveHistory {
+    -done: UndoableCommand[]
     -limit?: UndoLimit
     +constructor(limit?: UndoLimit)
-    +record(command: MoveCommand#lt;TMove, TMemento#gt;) void
+    +record(command: UndoableCommand) void
     +canUndo() boolean
     +undo() void
     +clear() void
     +redoable() IRedoable | undefined
-    #keepUndone(_command: MoveCommand#lt;TMove, TMemento#gt;) void
+    #keepUndone(_command: UndoableCommand) void
   }
-  class RedoableHistory["RedoableHistory#lt;TMove, TMemento#gt;"] {
-    -undone: MoveCommand#lt;TMove, TMemento#gt;[]
-    +record(command: MoveCommand#lt;TMove, TMemento#gt;) void
+  class RedoableHistory {
+    -undone: UndoableCommand[]
+    +record(command: UndoableCommand) void
     +clear() void
     +redoable() IRedoable
     +canRedo() boolean
     +redo() void
-    #keepUndone(command: MoveCommand#lt;TMove, TMemento#gt;) void
+    #keepUndone(command: UndoableCommand) void
   }
   class IRedoable {
     <<interface>>
     +canRedo() boolean
     +redo() void
   }
-  class IUndoable["IUndoable#lt;TMove, TMemento#gt;"] {
+  class IUndoable {
     <<interface>>
-    +record(command: MoveCommand#lt;TMove, TMemento#gt;) void
+    +record(command: UndoableCommand) void
     +clear() void
     +canUndo() boolean
     +undo() void
     +redoable() IRedoable | undefined
+  }
+  class UndoableCommand {
+    <<interface>>
+    +undo() void
+    +redo() void
   }
   class UndoLimit {
     -value: number
@@ -998,23 +993,23 @@ namespace Layer_1_Entities {
   }
 }
 IUndoable --> IRedoable : redoable()
-IUndoable --> MoveCommand : record()
+IUndoable --> UndoableCommand : record()
 MoveHistory --> IRedoable : redoable()
 MoveHistory ..|> IUndoable
-MoveHistory --> MoveCommand : done 0..*
 MoveHistory --> UndoLimit : limit 0..1
+MoveHistory --> UndoableCommand : done 0..*
 RedoableHistory ..|> IRedoable
-RedoableHistory --> MoveCommand : undone 0..*
 RedoableHistory --|> MoveHistory
+RedoableHistory --> UndoableCommand : undone 0..*
 ```
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/history/move-command.ts` | |
 | `MoveHistory` | class |  | 1 | Engine | `src/domain/engine/history/move-history.ts` | |
 | `RedoableHistory` | class |  | 1 | Engine | `src/domain/engine/history/redoable-history.ts` | |
 | `IRedoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `IUndoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
+| `UndoableCommand` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `UndoLimit` | class |  | 1 | Engine | `src/domain/engine/history/undo-limit.ts` | |
 
 ## Engine · src/domain/engine/random
@@ -1150,15 +1145,16 @@ namespace Layer_1_Entities {
     -current: GamePhase
     -recorded: GameEvent[]
     -actions: PlayedAction#lt;TMove#gt;[]
+    -receiver: ReversibleGame#lt;TMove, SnapshotOf#lt;TState#gt;#gt;
     -matchId: MatchId
     -gameId: GameId
     -rules: IGameRules#lt;TMove, TState#gt;
     -scoring: IScoringPolicy#lt;TState#gt;
-    -history?: IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt;
+    -history?: IUndoable
     -timer?: ITimed
     -levelId?: LevelId
     -draw?: RandomDraw
-    +constructor(matchId: MatchId, gameId: GameId, rules: IGameRules#lt;TMove, TState#gt;, scoring: IScoringPolicy#lt;TState#gt;, history?: IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt;, timer?: ITimed, levelId?: LevelId, draw?: RandomDraw)
+    +constructor(matchId: MatchId, gameId: GameId, rules: IGameRules#lt;TMove, TState#gt;, scoring: IScoringPolicy#lt;TState#gt;, history?: IUndoable, timer?: ITimed, levelId?: LevelId, draw?: RandomDraw)
     +equals(other: GameEngine#lt;TCell, TCoord, TMove, TState#gt;) boolean
     +start(initial: TState) void
     +undo() void
@@ -1179,9 +1175,10 @@ namespace Layer_1_Entities {
     +pause() void
     +resume() void
     +snapshot() SnapshotOf#lt;TState#gt;
+    -playTurn(move: TMove, keep: #40;before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;#41; =#gt; void) Resolution
     -resolveTurn(state: TState, move: TMove) | #123; next: TState; phase: GamePhase; outcome: Outcome; points: Score; before: SnapshotOf#lt;TState#gt;; after: SnapshotOf#lt;TState#gt;; events: readonly GameEvent[]; #125; | undefined
     -gameEndedOf(next: TState, resolution: Resolution) GameEnded | undefined
-    -remember(move: TMove, before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;) void
+    -remember(command: UndoableCommand) void
     -restore(memento: SnapshotOf#lt;TState#gt;) void
     -started() TState
     -redoCapability() IRedoable
@@ -1276,6 +1273,21 @@ namespace Layer_1_Entities {
     +elapsedMs() ElapsedTime
     -end() ClockReading
   }
+  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"] {
+    -photos: #123; before: TMemento; after: TMemento #125; | undefined
+    -move: TMove
+    -game: ReversibleGame#lt;TMove, TMemento#gt;
+    +constructor(move: TMove, game: ReversibleGame#lt;TMove, TMemento#gt;)
+    +execute() Resolution
+    +undo() void
+    +redo() void
+    -keptPhotos() #123; before: TMemento; after: TMemento #125;
+  }
+  class ReversibleGame["ReversibleGame#lt;TMove, TMemento#gt;"] {
+    <<interface>>
+    +playTurn(move: TMove, keep: #40;before: TMemento, after: TMemento#41; =#gt; void) Resolution
+    +restore(memento: TMemento) void
+  }
   class ActionReceiver["ActionReceiver#lt;TMove#gt;"] {
     <<interface>>
     +receiveMove(move: TMove) void
@@ -1335,39 +1347,27 @@ namespace Layer_1_Entities {
     #resolve(state: TState)* Resolution
     #evaluate(state: TState)* Outcome
   }
-  class IGameRules["IGameRules#lt;TMove, TState#gt;"] {
-    <<interface>>
-    +validMoves(state: TState) Iterable#lt;TMove#gt;
-    +playTurn(state: TState, move: TMove) Resolution
-    +accepts(state: TState, move: TMove) boolean
-    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
-  }
-  class SpaceOf["SpaceOf#lt;TState#gt;"] {
-    = TState extends BoardState#lt;infer _TCell, infer TCoord#gt; ? TCoord : never
-  }
 }
-BaseGameRules ..|> IGameRules
 BaseGameRules --> Resolution : playTurn(), resolve()
-BaseGameRules --> SpaceOf : spacesClearedBy()
 Clock --> ClockReading : now()
 EndedPhase --> GamePhase : after(), pause(), resume()
 EndedPhase --|> RefusingPhase
 GameEngine --> GamePhase : current 1
-GameEngine --> IGameRules : rules 1
+GameEngine --> MoveCommand : «create»
 GameEngine --> PlayReceiver : deliverTo()
 GameEngine --> PlayedAction : actions 0..*
 GameEngine --> PlayedMove : «create»
 GameEngine --> PlayedRedo : «create»
 GameEngine --> PlayedUndo : «create»
 GameEngine --> PlayingPhase : constructor(), start()
-GameEngine --> Resolution : tryPlay(), resolveTurn(), gameEndedOf()
-GameEngine --> SpaceOf : spacesClearedBy()
+GameEngine --> Resolution : tryPlay(), playTurn(), resolveTurn(), …
+GameEngine --> ReversibleGame : receiver 1
 GameOverPhase --|> EndedPhase
-IGameRules --> Resolution : playTurn()
-IGameRules --> SpaceOf : spacesClearedBy()
 LevelTimer --> Clock : clock 1
 LevelTimer --> ClockReading : startedAt 0..1, stoppedAt 0..1, pausedAt 0..1
 LevelTimer --> LevelTimerId : identity 1
+MoveCommand --> Resolution : execute()
+MoveCommand --> ReversibleGame : game 1
 PausedPhase --> GamePhase : after(), pause(), resume()
 PausedPhase --> PlayingPhase : resume()
 PausedPhase --|> RefusingPhase
@@ -1397,12 +1397,15 @@ ResolvingPhase --> GamePhase : after(), abandonTurn(), pause(), …
 ResolvingPhase --> PlayingPhase : after(), abandonTurn()
 ResolvingPhase --|> RefusingPhase
 ResolvingPhase --> VictoryPhase : after()
+ReversibleGame --> Resolution : playTurn()
 VictoryPhase --|> EndedPhase
 ```
 
 Lines from these types to a type of another diagram:
 
+- `BaseGameRules` implements `IGameRules`
 - `BaseGameRules` use `Outcome`: `evaluate()`
+- `BaseGameRules` use `SpaceOf`: `spacesClearedBy()`
 - `ClockReading` use `ElapsedTime`: `elapsedSince()`
 - `ClockReading` use `ValueReceiver`: `deliverTo()`
 - `GameEngine` use `BoardSnapshot`: `snapshot(), resolveTurn(), gameEndedOf()`
@@ -1413,28 +1416,30 @@ Lines from these types to a type of another diagram:
 - `GameEngine` use `GameEvent`: `recorded 0..*`
 - `GameEngine` use `GameId`: `gameId 1`
 - `GameEngine` use `GridAxis`: `resolveTurn()`
+- `GameEngine` use `IGameRules`: `rules 1`
 - `GameEngine` use `IRedoable`: `redoCapability()`
 - `GameEngine` use `IScoringPolicy`: `scoring 1`
 - `GameEngine` use `ITimed`: `timer 0..1`
 - `GameEngine` use `IUndoable`: `history 0..1`
 - `GameEngine` use `LevelId`: `levelId 0..1`
 - `GameEngine` use `MatchId`: `matchId 1`
-- `GameEngine` use `MoveCommand`: `«create»`
 - `GameEngine` use `Outcome`: `resolveTurn()`
 - `GameEngine` use `RandomDraw`: `draw 0..1`
 - `GameEngine` use `Score`: `resolveTurn()`
-- `GameEngine` use `SnapshotOf`: `history 0..1`
+- `GameEngine` use `SnapshotOf`: `receiver 1`
+- `GameEngine` use `SpaceOf`: `spacesClearedBy()`
+- `GameEngine` use `UndoableCommand`: `remember()`
 - `GamePhase` use `Outcome`: `after()`
 - `LevelTimer` use `ElapsedTime`: `pausedFor 1, carried 1`
 - `LevelTimer` implements `ITimed`
 - `LevelTimerId` use `MatchId`: `matchId 1`
+- `MoveCommand` implements `UndoableCommand`
 - `PlayReceiver` use `RandomDraw`: `receive()`
 - `PlayingPhase` use `Outcome`: `after()`
 - `RefusingPhase` use `Outcome`: `after()`
 - `Resolution` use `Outcome`: `outcome 1`
 - `Resolution` use `Score`: `points 1`
 - `ResolvingPhase` use `Outcome`: `after()`
-- `SpaceOf` use `BoardState`: `uses`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
@@ -1452,6 +1457,8 @@ Lines from these types to a type of another diagram:
 | `VictoryPhase` | class |  | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
 | `LevelTimerId` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer-id.ts` | |
 | `LevelTimer` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer.ts` | |
+| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |
+| `ReversibleGame` | interface | interface | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |
 | `ActionReceiver` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `Playable` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `PlayedAction` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
@@ -1460,14 +1467,22 @@ Lines from these types to a type of another diagram:
 | `PlayedUndo` | class |  | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `Resolution` | class |  | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
 | `BaseGameRules` | class | abstract | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
-| `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
-| `SpaceOf` | type |  | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 
 ## Engine · src/domain/engine/turn (2 of 2)
 
 ```mermaid
 classDiagram
 namespace Layer_1_Entities {
+  class IGameRules["IGameRules#lt;TMove, TState#gt;"] {
+    <<interface>>
+    +validMoves(state: TState) Iterable#lt;TMove#gt;
+    +playTurn(state: TState, move: TMove) Resolution
+    +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
+  }
+  class SpaceOf["SpaceOf#lt;TState#gt;"] {
+    = TState extends BoardState#lt;infer _TCell, infer TCoord#gt; ? TCoord : never
+  }
   class ScoringDecorator["ScoringDecorator#lt;TState, TInner extends IScoringPolicy#lt;TState#gt; = IScoringPolicy#lt;TState#gt;#gt;"] {
     <<abstract, engine>>
     -inner: TInner
@@ -1495,25 +1510,30 @@ namespace Layer_1_Entities {
     +goOnFrom(time: ElapsedTime) void
   }
 }
+IGameRules --> SpaceOf : spacesClearedBy()
 ScoringDecorator o-- IScoringPolicy : decorate 1
 ScoringDecorator ..|> IScoringPolicy
+TimedRulesDecorator o-- IGameRules : decorate 1
+TimedRulesDecorator ..|> IGameRules
+TimedRulesDecorator --> SpaceOf : spacesClearedBy()
 ```
 
 Lines from these types to a type of another diagram:
 
+- `IGameRules` use `Resolution`: `playTurn()`
 - `IScoringPolicy` use `Score`: `score()`
 - `IScoringPolicy` use `SnapshotOf`: `score()`
 - `ITimed` use `ElapsedTime`: `elapsedMs(), goOnFrom()`
 - `ScoringDecorator` use `Score`: `score()`
 - `ScoringDecorator` use `SnapshotOf`: `score()`
-- `TimedRulesDecorator` aggregation `IGameRules`: `decorate 1`
-- `TimedRulesDecorator` implements `IGameRules`
+- `SpaceOf` use `BoardState`: `uses`
 - `TimedRulesDecorator` use `LevelTimer`: `timer 1`
 - `TimedRulesDecorator` use `Resolution`: `playTurn()`
-- `TimedRulesDecorator` use `SpaceOf`: `spacesClearedBy()`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
+| `SpaceOf` | type |  | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `ScoringDecorator` | class | abstract, engine | 1 | Engine | `src/domain/engine/turn/scoring-decorator.ts` | |
 | `IScoringPolicy` | interface | interface | 1 | Engine | `src/domain/engine/turn/scoring-policy.ts` | |
 | `TimedRulesDecorator` | class |  | 1 | Engine | `src/domain/engine/turn/timed-rules-decorator.ts` | |

@@ -92,15 +92,16 @@
           it changes in place only through its business methods. Its snapshot() creates a
           BoardSnapshot, the immutable photo of the Memento pattern: GameEngine.snapshot() returns
           it, IScoringPolicy reads two of them as SnapshotOf of its TState, the photo type that
-          snapshot() gives, and the history keeps them for the undo. BoardSnapshot is abstract and
-          its fields are private: a reader asks isPhotoOf(), belongsTo(), boardCopy() and
-          scoreSoFar(), and each variant photo implements view(). Resolution holds no state: its two
-          fields are private, a reader asks wasAccepted(), endsTheGame(), phaseAfter() and
-          leadsTo(), and equals() compares accepted and outcome. Score is the class of the score and
-          of the points of a turn: IScoringPolicy returns one, BoardState adds it, and BoardSnapshot
-          gives the score with scoreSoFar(). GameEngine also keeps the draw that started the game
-          and its accepted actions: replay() plays saved actions on a new game, and deliverTo()
-          gives both to the repository that saves the game (issue 530).
+          snapshot() gives, and each MoveCommand keeps two of them for the undo and the redo (view
+          3, #838). BoardSnapshot is abstract and its fields are private: a reader asks isPhotoOf(),
+          belongsTo(), boardCopy() and scoreSoFar(), and each variant photo implements view().
+          Resolution holds no state: its two fields are private, a reader asks wasAccepted(),
+          endsTheGame(), phaseAfter() and leadsTo(), and equals() compares accepted and outcome.
+          Score is the class of the score and of the points of a turn: IScoringPolicy returns one,
+          BoardState adds it, and BoardSnapshot gives the score with scoreSoFar(). GameEngine also
+          keeps the draw that started the game and its accepted actions: replay() plays saved
+          actions on a new game, and deliverTo() gives both to the repository that saves the game
+          (issue 530).
         </desc>
         <defs>
           <marker
@@ -665,48 +666,43 @@
         >
           GameEngine
         </text>
-        <text x="396" y="276" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="277" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - matchId: MatchId
         </text>
         <text x="396" y="290" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - gameId: GameId
         </text>
-        <text x="396" y="304" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="303" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - state: TState [0..1]
         </text>
-        <text x="396" y="318" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="316" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - current: GamePhase
         </text>
-        <text x="396" y="332" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="329" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - rules: IGameRules&lt;TMove, TState&gt;
         </text>
-        <text x="396" y="346" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="342" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - scoring: IScoringPolicy&lt;TState&gt;
         </text>
-        <text x="396" y="360" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="355" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - recorded: GameEvent[]
         </text>
-        <text
-          x="396"
-          y="374"
-          fill="#2B2522"
-          font-size="9"
-          font-family="'Young Serif', serif"
-          textLength="278"
-          lengthAdjust="spacingAndGlyphs"
-        >
-          - history: IUndoable&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
+        <text x="396" y="368" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          - history: IUndoable [0..1]
         </text>
-        <text x="396" y="388" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="381" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          - receiver: ReversibleGame&lt;TMove, SnapshotOf&lt;TState&gt;&gt;
+        </text>
+        <text x="396" y="394" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - timer: ITimed [0..1]
         </text>
-        <text x="396" y="402" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="407" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - levelId: LevelId [0..1]
         </text>
-        <text x="396" y="416" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="420" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - draw: RandomDraw [0..1]
         </text>
-        <text x="396" y="430" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="396" y="433" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - actions: PlayedAction&lt;TMove&gt;[]
         </text>
         <text x="396" y="452" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -986,16 +982,8 @@
         <text x="776" y="476" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + record(command:
         </text>
-        <text
-          x="784"
-          y="492"
-          fill="#2B2522"
-          font-size="9"
-          font-family="'Young Serif', serif"
-          textLength="186"
-          lengthAdjust="spacingAndGlyphs"
-        >
-          MoveCommand&lt;TMove, TMemento&gt;): void
+        <text x="784" y="492" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          UndoableCommand): void
         </text>
         <text x="776" y="508" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + clear(): void
@@ -1006,15 +994,7 @@
         <text x="776" y="540" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + undo(): void
         </text>
-        <text
-          x="776"
-          y="556"
-          fill="#2B2522"
-          font-size="9"
-          font-family="'Young Serif', serif"
-          textLength="194"
-          lengthAdjust="spacingAndGlyphs"
-        >
+        <text x="776" y="556" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + redoable(): IRedoable | undefined
         </text>
 
@@ -1549,27 +1529,6 @@
           TState
         </text>
         <rect
-          x="908"
-          y="402"
-          width="84"
-          height="18"
-          rx="2"
-          fill="#ffffff"
-          stroke="#6A5D57"
-          stroke-width="0.8"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="950"
-          y="414"
-          fill="#6A5D57"
-          font-size="8.5"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-        >
-          TMove, TMemento
-        </text>
-        <rect
           x="572"
           y="782"
           width="84"
@@ -1635,7 +1594,8 @@
             <g transform="translate(0, 16)">
               <text x="24" y="864" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
                 The state, its board and the timer are parts of GameEngine with local ids (decision
-                52). snapshot() returns the photo (decision 34).
+                52). snapshot() returns the photo (decision 34). receiver serves each MoveCommand
+                (view 3).
               </text>
               <text x="24" y="880" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
                 The phase, the history and the two Strategies are parts of GameEngine too: each one

@@ -57,7 +57,7 @@ layer_1: "Layer 1: Entities" {
     "+createPieceSource(draw: RandomDraw)": "IPieceSource<TPiece> | undefined"
     "+createBoard(boardId: BoardId)": "Board<TCell, TCoord>"
     "+createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw)": "TState"
-    "+createHistory()": "IUndoable<TMove, SnapshotOf<TState>> | undefined"
+    "+createHistory()": "IUndoable | undefined"
     "+createProgressModel()": "IProgressModel"
   }
   "RandomDraw": {
@@ -103,7 +103,7 @@ layer_1: "Layer 1: Entities" {
     "+createPieceSource(draw: RandomDraw)": "SeededPieceSource<NewTile<MergeTile>>"
     "+createBoard(boardId: BoardId)": "Board<MergeTile, TCoord>"
     "+createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw)": "MergeState<MergeTile, TCoord, GridAxis>"
-    "+createHistory()": "MoveHistory<Slide<GridAxis>, MergeSnapshot<MergeTile, TCoord, GridAxis>>"
+    "+createHistory()": "MoveHistory"
     "+createProgressModel()": "HighScoreProgress"
   }
   "MergeSettings": {

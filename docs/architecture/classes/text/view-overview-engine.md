@@ -2,7 +2,7 @@
 
 # View `overview-engine` of hexablock-app
 
-This file draws the class view `overview-engine`: 85 types and 14 lines that the view draws.
+This file draws the class view `overview-engine`: 87 types and 14 lines that the view draws.
 
 The diagram draws names only, because the view is too large for one diagram with members. The part files give the members of each type.
 
@@ -70,13 +70,15 @@ namespace Layer_1_Entities {
   class SquareCoord
   class SquareTopology
   class Turns
-  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"]
-  class MoveHistory["MoveHistory#lt;TMove, TMemento#gt;"]
-  class RedoableHistory["RedoableHistory#lt;TMove, TMemento#gt;"]
+  class MoveHistory
+  class RedoableHistory
   class IRedoable {
     <<interface>>
   }
-  class IUndoable["IUndoable#lt;TMove, TMemento#gt;"] {
+  class IUndoable {
+    <<interface>>
+  }
+  class UndoableCommand {
     <<interface>>
   }
   class MatchId
@@ -115,6 +117,10 @@ namespace Layer_1_Entities {
   class VictoryPhase
   class LevelTimerId
   class LevelTimer
+  class MoveCommand["MoveCommand#lt;TMove, TMemento#gt;"]
+  class ReversibleGame["ReversibleGame#lt;TMove, TMemento#gt;"] {
+    <<interface>>
+  }
   class ActionReceiver["ActionReceiver#lt;TMove#gt;"] {
     <<interface>>
   }
@@ -226,11 +232,11 @@ VictoryPhase --|> EndedPhase
 | `SquareCoord` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `SquareTopology` | class |  | 1 | Engine | `src/domain/engine/geometry/square-topology.ts` | |
 | `Turns` | class |  | 1 | Engine | `src/domain/engine/geometry/turns.ts` | |
-| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/history/move-command.ts` | |
 | `MoveHistory` | class |  | 1 | Engine | `src/domain/engine/history/move-history.ts` | |
 | `RedoableHistory` | class |  | 1 | Engine | `src/domain/engine/history/redoable-history.ts` | |
 | `IRedoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `IUndoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
+| `UndoableCommand` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `MatchId` | class |  | 1 | Engine | `src/domain/engine/match-id.ts` | |
 | `Mulberry32Random` | class |  | 1 | Engine | `src/domain/engine/random/mulberry32-random.ts` | |
 | `FixedListPieceSource` | class |  | 1 | Engine | `src/domain/engine/random/piece-source.ts` | |
@@ -251,6 +257,8 @@ VictoryPhase --|> EndedPhase
 | `VictoryPhase` | class |  | 1 | Engine | `src/domain/engine/turn/game-phase.ts` | |
 | `LevelTimerId` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer-id.ts` | |
 | `LevelTimer` | class |  | 1 | Engine | `src/domain/engine/turn/level-timer.ts` | |
+| `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |
+| `ReversibleGame` | interface | interface | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |
 | `ActionReceiver` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `Playable` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |
 | `PlayedAction` | interface | interface | 1 | Engine | `src/domain/engine/turn/played-action.ts` | |

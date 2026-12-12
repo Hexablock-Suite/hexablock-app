@@ -2,7 +2,7 @@
 
 # Class diagrams of hexablock-app as text
 
-Each file of this folder holds Mermaid class diagrams of the class model: 600 types and 2403 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
+Each file of this folder holds Mermaid class diagrams of the class model: 602 types and 2406 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
 
 ## How to read a diagram
 
@@ -26,7 +26,7 @@ A view file draws what one class view draws.
 | [view-ad-5-moves.md](view-ad-5-moves.md) | 13 | 9 |
 | [view-engine-1-turn.md](view-engine-1-turn.md) | 13 | 13 |
 | [view-engine-2-board.md](view-engine-2-board.md) | 8 | 7 |
-| [view-engine-3-history.md](view-engine-3-history.md) | 8 | 7 |
+| [view-engine-3-history.md](view-engine-3-history.md) | 10 | 9 |
 | [view-engine-4-sources.md](view-engine-4-sources.md) | 22 | 25 |
 | [view-engine-5-factory.md](view-engine-5-factory.md) | 17 | 14 |
 | [view-engine-6-geometry.md](view-engine-6-geometry.md) | 21 | 22 |
@@ -34,11 +34,11 @@ A view file draws what one class view draws.
 | [view-flow-1-apply-move.md](view-flow-1-apply-move.md) | 16 | 18 |
 | [view-flow-2-save-progress.md](view-flow-2-save-progress.md) | 24 | 28 |
 | [view-flow-3-start-game.md](view-flow-3-start-game.md) | 17 | 20 |
-| [view-flow-4-undo-move.md](view-flow-4-undo-move.md) | 12 | 12 |
+| [view-flow-4-undo-move.md](view-flow-4-undo-move.md) | 14 | 16 |
 | [view-flow-5-login.md](view-flow-5-login.md) | 16 | 15 |
 | [view-map-3-usecases.md](view-map-3-usecases.md) | 145 | 9 |
 | [view-map-4-adapters.md](view-map-4-adapters.md) | 100 | 7 |
-| [view-overview-engine.md](view-overview-engine.md) | 85 | 14 |
+| [view-overview-engine.md](view-overview-engine.md) | 87 | 14 |
 | [view-uc-1-contract.md](view-uc-1-contract.md) | 7 | 7 |
 | [view-uc-2-game.md](view-uc-2-game.md) | 10 | 13 |
 | [view-uc-3-progress.md](view-uc-3-progress.md) | 22 | 22 |
@@ -59,7 +59,7 @@ A part file draws each type of the part once, with its members.
 
 | File | Types | Diagrams |
 |---|---|---|
-| [part-engine.md](part-engine.md) | 128 | 13 |
+| [part-engine.md](part-engine.md) | 130 | 13 |
 | [part-variants.md](part-variants.md) | 95 | 5 |
 | [part-usecases.md](part-usecases.md) | 139 | 12 |
 | [part-adapters.md](part-adapters.md) | 147 | 10 |
