@@ -60,8 +60,6 @@ export default defineConfig({
         files: [
           // It builds the Fit moves that each case plays: the input of the case.
           '**/test/application/apply-move-fit-pieces.test.ts',
-          // Its `then...` steps compare the shown outcome with an `Outcome`.
-          '**/test/application/continue-saved-level.test.ts',
           // It builds the `StackCleared` event that the case counts: the input of the case.
           '**/test/application/count-move-event.test.ts',
           // It builds the end of the game that each case gives (the input), and its `then...` steps compare a `LevelStatus` and a `Score`.
