@@ -72,7 +72,7 @@ Why this use case: it is the only path through the Command pattern and the capab
 
 ### Class view
 
-![UndoMove class view: GameScreen in layer 4; GamePresenter and InMemoryGameRepository in layer 3; UseCase, UndoMove, MoveResult and the GameRepository port in layer 2; GameEngine, IUndoable, MoveHistory, MoveCommand and Board in layer 1; UndoMove also keeps SavedGameKeeper for a saved game (#529, #531)](classes/views/flow-4-undo-move.png)
+![UndoMove class view: GameScreen in layer 4; GamePresenter and InMemoryGameRepository in layer 3; UseCase, UndoMove, MoveResult and the GameRepository port in layer 2; GameEngine, IUndoable, MoveHistory, UndoableCommand, MoveCommand, ReversibleGame and Board in layer 1; UndoMove also keeps SavedGameKeeper for a saved game (#529, #531)](classes/views/flow-4-undo-move.png)
 
 ### Sequence diagram
 
