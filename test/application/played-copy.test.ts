@@ -4,20 +4,21 @@ import { PlayedCopyTestingApi } from '../support/testing-api/game/played-copy-te
 
 // Issue #523, rule STA-06: the stars of a level are counted with the copy of the level that the
 // player played. `StartGame` reads the level once and keeps its copy with the running game, and
-// `SaveProgress` counts the stars with that copy.
+// `SaveProgress` counts the stars with that copy. The levels are invented files of
+// `LevelFileMother`, so no case reads a bundled level (issue #639).
 
-// The cells of the figures of the bundled `fit-01` and `fit-02`.
+// The cells of the figures of the invented `fit-01` and `fit-02`.
 const FIT_01_SPACES = 6;
 const FIT_02_SPACES = 7;
 
-// A play of `fit-01` that the bundled copy gives 3 stars and the stricter newer copy gives none.
+// A play of `fit-01` that the first copy gives 3 stars and the stricter newer copy gives none.
 const PLAY = { levelId: 'fit-01', moves: 4, elapsedMs: 20_000 };
 
 describe('the played copy of a level', () => {
   it('should_count_the_stars_with_the_played_copy_when_a_newer_copy_arrives_before_the_save', async () => {
     const api = new PlayedCopyTestingApi()
       .givenTheLevelIsStarted('fit-01')
-      .givenANewerCopyArrives(LevelFileMother.newerFit01WithStricterStars());
+      .givenANewerCopyArrives(LevelFileMother.newerInventedFit01WithStricterStars());
 
     await api.whenTheWonPlayIsSaved(PLAY);
 
@@ -27,14 +28,16 @@ describe('the played copy of a level', () => {
   it('should_count_the_stars_with_the_played_copy_when_the_level_starts_again_during_the_save', async () => {
     const api = new PlayedCopyTestingApi()
       .givenTheLevelIsStarted('fit-01')
-      .givenANewerCopyArrives(LevelFileMother.newerFit01WithStricterStars());
+      .givenANewerCopyArrives(LevelFileMother.newerInventedFit01WithStricterStars());
 
     await api.whenTheWonPlayIsSavedWhileTheLevelStartsAgain(PLAY);
 
     api
       .thenItSucceeds()
       .thenTheStoredStarsAre(3)
-      .thenTheRunningGameKeepsTheDefinitionOf(LevelFileMother.newerFit01WithStricterStars());
+      .thenTheRunningGameKeepsTheDefinitionOf(
+        LevelFileMother.newerInventedFit01WithStricterStars(),
+      );
   });
 
   it('should_build_the_game_from_the_newer_copy_when_the_level_starts_again', async () => {
@@ -64,11 +67,11 @@ describe('the played copy of a level', () => {
   it('should_keep_the_definition_of_the_played_copy_with_the_running_game_when_a_newer_copy_arrives', async () => {
     const api = new PlayedCopyTestingApi()
       .givenTheLevelIsStarted('fit-01')
-      .givenANewerCopyArrives(LevelFileMother.newerFit01WithStricterStars());
+      .givenANewerCopyArrives(LevelFileMother.newerInventedFit01WithStricterStars());
 
     await api.whenTheWonPlayIsSaved(PLAY);
 
-    api.thenTheRunningGameKeepsTheDefinitionOf(LevelFileMother.fit01());
+    api.thenTheRunningGameKeepsTheDefinitionOf(LevelFileMother.fit());
   });
 
   // #525: two definitions are equal when their data is equal. The order of the keys of the

@@ -14,6 +14,8 @@ import {
 
 // Issues #529, #530 and #620: the saved game as the composition root wires it, through its use
 // cases and the presenter of a game session. A restart builds a new root over the same stores.
+// For a game with levels, the backend gives invented copies of the levels that the cases play,
+// so no case plays a bundled file (#639).
 
 afterEach(() => jest.restoreAllMocks());
 

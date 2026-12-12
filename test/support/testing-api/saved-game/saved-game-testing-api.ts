@@ -796,7 +796,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
 
   // --- Parts
 
-  private newRoot(): CompositionRoot {
+  protected newRoot(): CompositionRoot {
     return new CompositionRoot({
       clock: this.clock,
       logger: this.log,

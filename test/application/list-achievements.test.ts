@@ -15,8 +15,9 @@ import { UndoneMergeAchievementsTestingApi } from '../support/testing-api/achiev
 
 // `ListAchievements` gives each achievement of its list with its status: completed or in
 // progress (issue #188). The level achievements read the saved progress of a game and the levels
-// of that game. The tests run the real `BundledLevelRepository` (15 Fit levels and 10 Sort
-// levels) and the real `LocalProgressRepository` over the in-memory `KeyValueStore`.
+// of that game. The tests run the real `BundledLevelRepository` over the invented level files of
+// `LevelFileMother` (7 Fit levels and 5 Sort levels), so no case reads a bundled level
+// (issue #639), and the real `LocalProgressRepository` over the in-memory `KeyValueStore`.
 
 const FIT = GameIdMother.fit();
 const SORT = GameIdMother.sort();
@@ -66,22 +67,22 @@ describe('ListAchievements', () => {
       .whenTheAchievementsAreListed();
     const every = await new ListAchievementsTestingApi()
       .givenTheAchievements(...achievements)
-      .givenEveryBundledLevelWonInThreeMoves(FIT)
+      .givenEveryLevelFileWonInThreeMoves(FIT)
       .whenTheAchievementsAreListed();
 
     some.thenTheRowsAre(['fit-all', false], ['lines-all', false]);
     every.thenTheRowsAre(['fit-all', true], ['lines-all', false]);
   });
 
-  // With no level, the achievement of all levels is never reached (ACH-02). The app bundles no
-  // level of Hexa Lines, so «every bundled level won» saves no result.
+  // With no level, the achievement of all levels is never reached (ACH-02). The level files hold
+  // no level of Hexa Lines, so «every level file won» saves no result.
   it('should_keep_every_level_won_in_progress_when_the_game_has_no_level', async () => {
     const api = await new ListAchievementsTestingApi()
       .givenTheAchievements({ id: 'lines-all', goal: EveryLevelWon.of(LINES) })
-      .givenEveryBundledLevelWonInThreeMoves(LINES)
+      .givenEveryLevelFileWonInThreeMoves(LINES)
       .whenTheAchievementsAreListed();
 
-    api.thenTheBundledLevelsCounted(0).thenTheRowsAre(['lines-all', false]);
+    api.thenTheLevelFilesCounted(0).thenTheRowsAre(['lines-all', false]);
   });
 
   // An achievement with no goal waits for the game event that gives its data, so it stays

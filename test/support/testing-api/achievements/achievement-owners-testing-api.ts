@@ -12,6 +12,7 @@ import { KeyValueStoreDouble } from '../../doubles/key-value-store-double';
 import { SecretStoreDouble } from '../../doubles/secret-store-double';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { TestingApi } from '../testing-api';
 import { accountUseCasesOver } from '../wiring/account-wiring';
@@ -101,8 +102,9 @@ export class AchievementOwnersTestingApi extends TestingApi<unknown> {
   }
 
   async whenTheAchievementsAreListed(): Promise<this> {
+    // The level files are invented, so no bundled level is read (#639).
     const list = listAchievementsOver(
-      new BundledLevelRepository(),
+      new BundledLevelRepository(LevelFileMother.inventedLevels()),
       this.progress,
       this.counters,
       this.achievements,

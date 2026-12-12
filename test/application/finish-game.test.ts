@@ -13,8 +13,10 @@ import { FinishGameTestingApi } from '../support/testing-api/finish/finish-game-
 // Issue #518 (SAV-03, SAV-04, RES-01, RES-02, SYN-07): `FinishGame` ends a game. It decides what is
 // saved, saves it through `SaveProgress`, answers what the player can do next and hands back the
 // pending sync. The tests run the real use cases over the real local repository on a store in
-// memory, the bundled levels of Fit on the square and the real session manager on a secure store
-// in memory. Only the store, the secure store and the progress gateway of the backend are doubles.
+// memory, the real `BundledLevelRepository` over the invented level files of Fit on the square of
+// `LevelFileMother`, so no case reads a bundled level (issue #639), and the real session manager on
+// a secure store in memory. Only the store, the secure store and the progress gateway of the
+// backend are doubles.
 
 const FIT = GameIdMother.fit();
 const LINES = GameIdMother.lines();

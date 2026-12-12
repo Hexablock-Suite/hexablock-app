@@ -1,15 +1,17 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { Result } from '../../../../src/application/result';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
+import type { FitView } from '../../../../src/domain/variants/hexa-fit/fit-state';
 import type { ColorStack } from '../../../../src/domain/variants/hexa-sort/color-stack';
 import type { SortView } from '../../../../src/domain/variants/hexa-sort/sort-state';
 import { GameLevelRepositoryDouble } from '../../doubles/game-level-repository-double';
 import { ManualClock } from '../../engine/manual-clock';
+import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { LevelFileMother, type FitFigure, type LevelFile } from '../../mothers/level-file-mother';
 import { LevelMother } from '../../mothers/level-mother';
 import { names } from '../../variants/hexa-sort/sort-game';
-import { sortViewData } from '../../variants/view-data';
+import { fitViewData, sortViewData } from '../../variants/view-data';
 import { StepRandom } from '../../engine/step-random';
 import { valueOf } from '../../application/game-use-cases';
 import { TestingApi } from '../testing-api';
@@ -74,7 +76,7 @@ export class LevelFileStartTestingApi extends TestingApi<Started> {
     const variant = sortLevels(new HexGeometry(), new ManualClock());
     const { games, startGame } = levelGameOver({
       gameId: GameIdMother.sort(),
-      registered: variant.factoryOf(levelDefinitionOf(LevelFileMother.sort01())),
+      registered: variant.factoryOf(levelDefinitionOf(LevelFileMother.invented('sort-01'))),
       levels: new GameLevelRepositoryDouble([file]),
       levelVariant: variant,
       random,
@@ -87,6 +89,27 @@ export class LevelFileStartTestingApi extends TestingApi<Started> {
 
   whenTheLevelOfTheFileStarts(): Promise<this> {
     return this.act(() => this.start!());
+  }
+
+  // The filled and the free cells, the tray, the placed pieces and the move count of a started
+  // Fit level.
+  thenTheFitGameStartsAs(expected: {
+    filled: number;
+    free: number;
+    tray: string[];
+    placed: unknown[];
+    moves: number;
+  }): this {
+    const started = this.value();
+    const { remaining, placed, moves } = fitViewData(started.payload as FitView<unknown>);
+    expect({
+      filled: started.cells.length,
+      free: started.freeSpaces.length,
+      tray: remaining.map((piece) => delivered(piece.occupant())),
+      placed,
+      moves: delivered(moves),
+    }).toEqual(expected);
+    return this;
   }
 
   // The one `StartGame` starts the level of the file two times.
