@@ -2,7 +2,7 @@ import type { BoardState } from '../../../../src/domain/engine/board/board-state
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
 import type { IVariantFactory } from '../../../../src/domain/engine/factory/variant-factory';
 import type { GameEventPublisher } from '../../../../src/application/ports/game-event-publisher';
-import type { Outcome } from '../../../../src/domain/engine/events/outcome';
+import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Score } from '../../../../src/domain/shared/score';
 import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import { Moves } from '../../../../src/domain/shared/moves';
@@ -218,15 +218,18 @@ export class VariantRunsTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  // The game id, the outcome of the start and the outcome of the move of each variant.
-  thenTheGamesAndOutcomesAre(...expected: [string, Outcome, Outcome][]): this {
+  // The game id, the outcome of the start and the outcome of the move of each variant. An outcome
+  // is its text, such as `'playing'`.
+  thenTheGamesAndOutcomesAre(...expected: [string, string, string][]): this {
     expect(this.all().map((r) => [r.gameId, r.started.outcome, r.played.outcome])).toEqual(
-      expected,
+      expected.map(([gameId, start, move]) => [gameId, Outcome.of(start), Outcome.of(move)]),
     );
     return this;
   }
 
-  thenEachAnswerShowsTheSavedState(playing: Outcome): this {
+  // `outcome` is the text of the outcome of each start, such as `'playing'`.
+  thenEachAnswerShowsTheSavedState(outcome: string): this {
+    const playing = Outcome.of(outcome);
     for (const run of this.all()) {
       // Fit and Sort count their moves, and Lines and Merge count none (D26, #180).
       const counts = run.gameId === 'hexa-fit' || run.gameId === 'hexa-sort';
@@ -286,8 +289,15 @@ export class VariantRunsTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  thenTheAnswersWithTheWorkingPublisherAre(...expected: unknown[][]): this {
-    expect(this.withWorkingPublisher).toEqual(expected);
+  // A success gives the text of its outcome, such as `'victory'`. A failure gives its code and text.
+  thenTheAnswersWithTheWorkingPublisherAre(
+    ...expected: (['success', string] | ['failure', string, string])[]
+  ): this {
+    expect(this.withWorkingPublisher).toEqual(
+      expected.map((answer) =>
+        answer[0] === 'success' ? ['success', Outcome.of(answer[1])] : answer,
+      ),
+    );
     return this;
   }
 

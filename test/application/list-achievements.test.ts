@@ -1,12 +1,5 @@
 /** @jest-environment node */
-import { AchievementCount } from '../../src/domain/achievements/achievement-count';
-import {
-  BestCountReached,
-  EveryLevelWon,
-  LevelsWon,
-  TotalCountReached,
-} from '../../src/domain/achievements/achievement-goal';
-import { HexAxis } from '../../src/domain/engine/geometry/hex-topology';
+import { AchievementGoalMother } from '../support/mothers/achievement-goal-mother';
 import { AchievementProgressMother } from '../support/mothers/achievement-progress-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { MergeMoveMother } from '../support/mothers/move-merge-mother';
@@ -23,12 +16,13 @@ const FIT = GameIdMother.fit();
 const SORT = GameIdMother.sort();
 const LINES = GameIdMother.lines();
 const MERGE = GameIdMother.merge();
+const { levelsWon, everyLevelWon, bestCount, totalCount } = AchievementGoalMother;
 
 describe('ListAchievements', () => {
   // «Win 3 levels of Hexa Fit»: three won levels complete it, two do not.
   // A level is won when the progress keeps a result of it, zero stars included (S3-12).
   it('should_complete_a_count_of_won_levels_when_the_progress_keeps_that_many_levels', async () => {
-    const achievement = { id: 'fit-3', goal: LevelsWon.of(FIT, AchievementCount.of(3)) };
+    const achievement = { id: 'fit-3', goal: levelsWon(FIT, 3) };
 
     const two = await new ListAchievementsTestingApi()
       .givenTheAchievements(achievement)
@@ -47,7 +41,7 @@ describe('ListAchievements', () => {
   it('should_keep_a_count_of_won_levels_in_progress_when_another_game_won_the_levels', async () => {
     const api = await new ListAchievementsTestingApi()
       .givenTheLevelsWon(FIT, ['fit-01', 'fit-02', 'fit-03'])
-      .givenTheAchievements({ id: 'sort-3', goal: LevelsWon.of(SORT, AchievementCount.of(3)) })
+      .givenTheAchievements({ id: 'sort-3', goal: levelsWon(SORT, 3) })
       .whenTheAchievementsAreListed();
 
     api.thenTheRowsAre(['sort-3', false]);
@@ -57,8 +51,8 @@ describe('ListAchievements', () => {
   // A game with no levels never completes it.
   it('should_complete_every_level_won_only_when_each_level_of_the_game_is_won', async () => {
     const achievements = [
-      { id: 'fit-all', goal: EveryLevelWon.of(FIT) },
-      { id: 'lines-all', goal: EveryLevelWon.of(LINES) },
+      { id: 'fit-all', goal: everyLevelWon(FIT) },
+      { id: 'lines-all', goal: everyLevelWon(LINES) },
     ];
 
     const some = await new ListAchievementsTestingApi()
@@ -78,7 +72,7 @@ describe('ListAchievements', () => {
   // no level of Hexa Lines, so «every level file won» saves no result.
   it('should_keep_every_level_won_in_progress_when_the_game_has_no_level', async () => {
     const api = await new ListAchievementsTestingApi()
-      .givenTheAchievements({ id: 'lines-all', goal: EveryLevelWon.of(LINES) })
+      .givenTheAchievements({ id: 'lines-all', goal: everyLevelWon(LINES) })
       .givenEveryLevelFileWonInThreeMoves(LINES)
       .whenTheAchievementsAreListed();
 
@@ -92,7 +86,7 @@ describe('ListAchievements', () => {
       .givenTheLevelsWon(FIT, ['fit-01', 'fit-02', 'fit-03'])
       .givenTheAchievements(
         { id: 'merge-256' },
-        { id: 'fit-3', goal: LevelsWon.of(FIT, AchievementCount.of(3)) },
+        { id: 'fit-3', goal: levelsWon(FIT, 3) },
         { id: 'sort-goals' },
       )
       .whenTheAchievementsAreListed();
@@ -105,10 +99,10 @@ describe('ListAchievements', () => {
   it('should_complete_a_goal_of_the_counters_when_the_saved_counters_of_its_game_reach_its_count', async () => {
     const api = new ListAchievementsTestingApi()
       .givenTheAchievements(
-        { id: 'merge-256', goal: BestCountReached.of(MERGE, AchievementCount.of(256)) },
-        { id: 'merge-2048', goal: BestCountReached.of(MERGE, AchievementCount.of(2048)) },
-        { id: 'sort-goals', goal: TotalCountReached.of(SORT, AchievementCount.of(10)) },
-        { id: 'lines-combo', goal: BestCountReached.of(LINES, AchievementCount.of(3)) },
+        { id: 'merge-256', goal: bestCount(MERGE, 256) },
+        { id: 'merge-2048', goal: bestCount(MERGE, 2048) },
+        { id: 'sort-goals', goal: totalCount(SORT, 10) },
+        { id: 'lines-combo', goal: bestCount(LINES, 3) },
       )
       .givenTheLevelsWon(FIT, []);
 
@@ -135,7 +129,7 @@ describe('ListAchievements', () => {
     const api = await new ListAchievementsTestingApi()
       .givenTheAchievements({
         id: 'sort-goals',
-        goal: TotalCountReached.of(SORT, AchievementCount.of(10)),
+        goal: totalCount(SORT, 10),
       })
       .givenTheLevelsWon(FIT, [])
       .givenACounterStoreThatCannotBeRead()
@@ -146,7 +140,7 @@ describe('ListAchievements', () => {
 
   it('should_fail_with_list_failed_when_the_progress_repository_throws', async () => {
     const api = await new ListAchievementsTestingApi()
-      .givenTheAchievements({ id: 'fit-3', goal: LevelsWon.of(FIT, AchievementCount.of(3)) })
+      .givenTheAchievements({ id: 'fit-3', goal: levelsWon(FIT, 3) })
       .givenAProgressStoreThatCannotBeRead()
       .whenTheAchievementsAreListed();
 
@@ -172,7 +166,7 @@ describe('ACH-07 an undo takes no count back', () => {
           3,
         ),
       )
-      .givenAPlayedSlide(MergeMoveMother.forward(HexAxis.q))
+      .givenAPlayedSlideForwardOnQ()
       .whenTheSlideIsUndone();
 
     api.thenItSucceeds().thenTheCompletedAchievementsAre(['merge-256'], ['merge-256']);

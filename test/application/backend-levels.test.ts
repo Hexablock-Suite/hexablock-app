@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { EveryLevelWon } from '../../src/domain/achievements/achievement-goal';
+import { AchievementGoalMother } from '../support/mothers/achievement-goal-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { ProgressMother } from '../support/mothers/progress-mother';
 import { ListAchievementsTestingApi } from '../support/testing-api/achievements/list-achievements-testing-api';
@@ -15,6 +15,7 @@ import { fitLevelFile } from '../support/variants/hexa-fit/fit-level-file';
 // each use case runs.
 
 const FIT = GameIdMother.fit();
+const { everyLevelWon } = AchievementGoalMother;
 const BACKEND_LEVEL = { ...fitLevelFile(), levelId: 'fit-04', order: 4 };
 
 describe('backend levels in the use cases', () => {
@@ -32,7 +33,7 @@ describe('backend levels in the use cases', () => {
   it('should_reach_fit_all_only_when_the_backend_level_is_won_too', async () => {
     const api = new ListAchievementsTestingApi()
       .givenTheBackendHasTheLevel(BACKEND_LEVEL)
-      .givenTheAchievements({ id: 'fit-all', goal: EveryLevelWon.of(FIT) });
+      .givenTheAchievements({ id: 'fit-all', goal: everyLevelWon(FIT) });
 
     await api.givenEveryLevelFileWon(FIT, 1).whenTheAchievementsAreListed();
     await api.givenEveryLevelFileWon(FIT, 1, 'fit-04').whenTheAchievementsAreListed();
