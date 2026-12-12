@@ -56,28 +56,6 @@ export default defineConfig({
         },
       },
       {
-        // These use case tests still import from `src/domain/` (issue #811). Each entry builds the
-        // input that its case is about, or the expected value of a `then...` step. A later pull
-        // request moves the data into a mother and removes the entry.
-        files: [
-          // It builds the `StackCleared` event that the case counts: the input of the case.
-          '**/test/application/count-move-event.test.ts',
-          // It slides along a `HexAxis` (the input), and its `then...` steps compare an `Outcome`.
-          '**/test/application/game-lifecycle-rules.test.ts',
-          // Its `then...` steps compare the loaded high score with a `Score`.
-          '**/test/application/load-progress.test.ts',
-          // It builds the `Slide` that the case plays and the `hex()` cells of its board: the input of the case.
-          '**/test/application/merge-tile-values.test.ts',
-          // It builds the moves that the cases play (the input), and its `then...` steps compare the event data.
-          '**/test/application/move-events.test.ts',
-          // It slides along a `HexAxis` (the input), and its `then...` steps compare an `Outcome` and a `LineCount`.
-          '**/test/application/move-result-events.test.ts',
-        ],
-        rules: {
-          'no-restricted-imports': 'off',
-        },
-      },
-      {
         // The `then...` methods of a Testing API hold the `expect` calls.
         files: ['**/test/support/testing-api/**'],
         rules: {

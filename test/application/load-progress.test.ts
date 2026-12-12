@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import { Result } from '../../src/application/result';
-import { Score } from '../../src/domain/shared/score';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { ProgressMother } from '../support/mothers/progress-mother';
 import { LoadProgressTestingApi } from '../support/testing-api/saved-progress/load-progress-testing-api';
@@ -20,7 +19,7 @@ describe('LoadProgress', () => {
       .givenTheSavedProgress(ProgressMother.scored(36))
       .whenTheProgressIsLoaded(LINES);
 
-    api.thenTheAnswerIsExactly(Result.success({ highScore: Score.of(36) }));
+    api.thenTheAnswerHoldsOnlyTheHighScore(36);
   });
 
   // Issue #519: a saved progress with level results only, as in Hexa Fit, has no high score.

@@ -48,9 +48,13 @@ function everyPlacement(id: PieceId, figure: readonly HexCoord[]): FitTry[] {
   return tries;
 }
 
+// A case can name a piece by its text, such as `'b'` (#862).
+export const pieceIdOf = (piece: PieceId | string): PieceId =>
+  typeof piece === 'string' ? PieceId.of(piece) : piece;
+
 export const FitMoveMother = {
-  place: (id: PieceId, rotation: number, q: number, r: number) =>
-    new PlaceFitPiece(id, Turns.of(rotation), hex(q, r)),
+  place: (piece: PieceId | string, rotation: number, q: number, r: number) =>
+    new PlaceFitPiece(pieceIdOf(piece), Turns.of(rotation), hex(q, r)),
   rotate: (id: PieceId, steps: number) => new RotateFitPiece(id, Turns.of(steps)),
   remove: (id: PieceId) => new RemoveFitPiece(id),
   // A piece `z`, which no level has, at (2, 1).

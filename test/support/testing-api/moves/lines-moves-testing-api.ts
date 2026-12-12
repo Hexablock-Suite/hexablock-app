@@ -120,10 +120,8 @@ export abstract class LinesMovesTestingApi<TCoord> extends MovesTestingApi<
   }
 
   // The event at `index` is a `LinesCleared` event of `lines` lines.
-  thenAnEventClearsLines(index: number, lines: LineCount | number): this {
-    expect(linesClearedDataOf<TCoord>(this.events()[index]).lines).toEqual(
-      typeof lines === 'number' ? LineCount.of(lines) : lines,
-    );
+  thenAnEventClearsLines(index: number, lines: number): this {
+    expect(linesClearedDataOf<TCoord>(this.events()[index]).lines).toEqual(LineCount.of(lines));
     return this;
   }
 
