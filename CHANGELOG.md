@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#838](https://github.com/Hexablock-Suite/hexablock-app/issues/838): `MoveCommand` executes its move. `GameEngine.tryPlay()` creates the command before the turn, `execute()` plays the move and keeps the photos before and after it, and `undo()` and `redo()` give one of them back. The class moves to `src/domain/engine/turn/`. The history keeps an `UndoableCommand`, so `IUndoable`, `MoveHistory` and `RedoableHistory` lose their type parameters. No behavior of a game changes: a redo still restores the photo and records no event, and a new case of `RedoMove` proves it.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): split independent logging cases and expose the approved logged and plain game journeys; review remains pending.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited level-of-match and move-event cases and documented the approved same-match start and witness exception.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): made the persisted-counter read an asynchronous observation after the count action; Merge remains pending.

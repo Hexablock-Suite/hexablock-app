@@ -33,6 +33,17 @@ describe('RedoMove', () => {
       .thenTheGameIsAsRemembered();
   });
 
+  // Issue #838: a redo gives back the photo after the move and does not play the move again.
+  // A second play would record the events of the move again, and an achievement would count twice.
+  it('should_record_no_event_when_an_undone_move_is_redone', async () => {
+    const api = await startedFit().givenAPlayedMove(placeA).givenAnUndoneMove().whenAMoveIsRedone();
+
+    api
+      .thenTheAnswerIsThatOfTheLastMove()
+      .thenTheLastGivenMoveRecordedEvents()
+      .thenTheRedoRecordedNoEvent();
+  });
+
   it('should_return_a_nothing_to_redo_failure_and_change_nothing_when_no_move_was_undone', async () => {
     const api = await startedFit()
       .givenAPlayedMove(placeA)

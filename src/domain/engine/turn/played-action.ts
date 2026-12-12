@@ -2,8 +2,9 @@ import type { Resolution } from './resolution';
 
 // One accepted action of a game: a move, an undo or a redo (#530, classes.md decision 61).
 // The root keeps its actions in order, so a game with the same draw can play them again.
-// Logging commands to apply them again is a known use of the Command pattern. An action holds
-// no photo, so it is not the `MoveCommand` of the history (decision 34).
+// Logging commands to apply them again is a known use of the Command pattern. An action is not a
+// `MoveCommand` (decision 34): it holds no photo, and it plays on a new game through the public
+// methods of the root. `MoveCommand` plays its move once and then gives its photos back.
 // Each action is immutable: it never changes.
 export interface PlayedAction<TMove> {
   // Plays the action on `game`. A game that refuses it throws a RangeError.

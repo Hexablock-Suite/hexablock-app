@@ -9,8 +9,11 @@ import { FixedListPieceSource } from '../../../src/domain/engine/random/piece-so
 import { RedoableHistory } from '../../../src/domain/engine/history/redoable-history';
 import { Resolution } from '../../../src/domain/engine/turn/resolution';
 import { GameFactory } from '../../../src/domain/engine/factory/game-factory';
-import type { MoveCommand } from '../../../src/domain/engine/history/move-command';
-import type { IRedoable, IUndoable } from '../../../src/domain/engine/history/undo-capabilities';
+import type {
+  IRedoable,
+  IUndoable,
+  UndoableCommand,
+} from '../../../src/domain/engine/history/undo-capabilities';
 import { fakeCell, type FakeCell } from '../../support/engine/fake-cell';
 import {
   emptyState,
@@ -22,7 +25,6 @@ import {
   fakeGameFactory,
   type FakeMove,
   type FakeSnapshot,
-  type SourceSnapshot,
 } from '../../support/engine/fake-game';
 import { dataOf } from '../../support/engine/game-ended';
 import { phaseShownBy } from '../../support/engine/phase-name';
@@ -53,7 +55,7 @@ function filled(board: ReadonlyBoard<FakeCell, SquareCoord>): [string, number][]
 }
 
 function historyGame(rules = new FakeRules(), size = 2) {
-  const history = new MoveHistory<FakeMove, FakeSnapshot>();
+  const history = new MoveHistory();
   const engine = new GameEngine(
     MATCH_ID,
     GameId.of('fake-game'),
@@ -72,7 +74,7 @@ function redoGame() {
     GameId.of('fake-game'),
     new FakeRules(),
     new OnePointScoring(),
-    new RedoableHistory<FakeMove, FakeSnapshot>(),
+    new RedoableHistory(),
   );
   engine.start(emptyState());
   return { engine };
@@ -138,7 +140,7 @@ class UndoingScoring extends OnePointScoring {
 
 // A history that can redo, as the factory of a redo variant gives it (#178).
 // It counts each redo, so a test sees that the root asks the history.
-class CountingRedoHistory extends MoveHistory<FakeMove, FakeSnapshot> implements IRedoable {
+class CountingRedoHistory extends MoveHistory implements IRedoable {
   redone = 0;
 
   override redoable(): IRedoable {
@@ -157,10 +159,10 @@ class CountingRedoHistory extends MoveHistory<FakeMove, FakeSnapshot> implements
 // A history that the test writes by hand. It is no `MoveHistory`: it only implements
 // `IUndoable`, the capability that the root depends on (issue #414, classes.md decision 27).
 // It keeps the commands needed to answer the root's observable undo offer.
-class HandHistory implements IUndoable<FakeMove, FakeSnapshot> {
-  private readonly done: MoveCommand<FakeMove, FakeSnapshot>[] = [];
+class HandHistory implements IUndoable {
+  private readonly done: UndoableCommand[] = [];
 
-  record(command: MoveCommand<FakeMove, FakeSnapshot>): void {
+  record(command: UndoableCommand): void {
     this.done.push(command);
   }
 
@@ -289,7 +291,7 @@ describe('GameEngine undo through the root', () => {
 
   it('should_put_the_piece_source_back_when_the_undone_move_drew_a_piece', () => {
     const pieces = [fakeCell(1), fakeCell(2), fakeCell(3)];
-    const history = new MoveHistory<SquareCoord, SourceSnapshot>();
+    const history = new MoveHistory();
     const engine = new GameEngine(
       MATCH_ID,
       GameId.of('fake-game'),
@@ -405,7 +407,7 @@ describe('GameEngine undo through the root', () => {
       GameId.of('fake-game'),
       new FakeRules(),
       scoring,
-      new MoveHistory<FakeMove, FakeSnapshot>(),
+      new MoveHistory(),
     );
     engine.start(emptyState());
     playMove(engine, moveAt(0));
@@ -493,7 +495,7 @@ describe('GameEngine undo through the root', () => {
 
   it('should_play_the_same_turns_when_the_engine_has_a_history', () => {
     const run = (withHistory: boolean) => {
-      const history = withHistory ? new MoveHistory<FakeMove, FakeSnapshot>() : undefined;
+      const history = withHistory ? new MoveHistory() : undefined;
       const engine = new GameEngine(
         MATCH_ID,
         GameId.of('fake-game'),

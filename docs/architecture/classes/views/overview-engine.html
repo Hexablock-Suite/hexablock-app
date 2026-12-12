@@ -66,18 +66,19 @@
       <h1>The generic engine at a glance</h1>
 
       <svg
-        viewBox="0 0 1040 1709"
+        viewBox="0 0 1040 1759"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ovengine-title ovengine-desc"
       >
         <title id="ovengine-title">HexaBlock generic engine map · UML class diagram</title>
         <desc id="ovengine-desc">
-          Overview map of the 85 layer 1 engine classes in 18 groups. Since #525 a group of the
-          section of a level holds ILevelSection and ILevelReader. Since issue 530 a group of played
-          actions holds PlayedAction, ActionReceiver, Playable, PlayReceiver, PlayedMove, PlayedUndo
-          and PlayedRedo. The game group holds GameEngine, the one entry of a game and a Facade
-          (§3.3), with the parts that it owns: BoardState, Board and LevelTimer. Each line joins two
+          Overview map of the 87 layer 1 engine classes in 18 groups. Since #838 the history group
+          also holds UndoableCommand and ReversibleGame. Since #525 a group of the section of a
+          level holds ILevelSection and ILevelReader. Since issue 530 a group of played actions
+          holds PlayedAction, ActionReceiver, Playable, PlayReceiver, PlayedMove, PlayedUndo and
+          PlayedRedo. The game group holds GameEngine, the one entry of a game and a Facade (§3.3),
+          with the parts that it owns: BoardState, Board and LevelTimer. Each line joins two
           classes: GameEngine keeps its IGameRules, its GamePhase, its optional IUndoable and its
           IScoringPolicy and records GameEvent objects, IVariantFactory creates the IGameRules and
           GeometryFactory creates the piece shapes. No line touches a group frame. Each group names
@@ -145,7 +146,7 @@
           x="24"
           y="24"
           width="992"
-          height="1576"
+          height="1626"
           rx="8"
           fill="#F9F4DC"
           stroke="rgba(180,83,9,0.45)"
@@ -190,7 +191,7 @@
         <!-- Group: the section of a level (decision 24, #525) -->
         <rect
           x="752"
-          y="876"
+          y="976"
           width="232"
           height="128"
           rx="8"
@@ -201,7 +202,7 @@
         />
         <text
           x="764"
-          y="892"
+          y="992"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
@@ -212,7 +213,7 @@
         </text>
         <text
           x="972"
-          y="892"
+          y="992"
           fill="#2B2522"
           font-size="8"
           font-weight="500"
@@ -226,7 +227,7 @@
         <g data-class="ILevelReader">
           <rect
             x="772"
-            y="904"
+            y="1004"
             width="192"
             height="34"
             rx="4"
@@ -236,7 +237,7 @@
           />
           <text
             x="868"
-            y="916"
+            y="1016"
             fill="#6A5D57"
             font-size="7"
             font-family="'Young Serif', serif"
@@ -245,7 +246,7 @@
           >
             interface
           </text>
-          <text x="868" y="929" fill="#2B2522" text-anchor="middle">
+          <text x="868" y="1029" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               ILevelReader
             </tspan>
@@ -254,7 +255,7 @@
         <g data-class="ILevelSection">
           <rect
             x="772"
-            y="954"
+            y="1054"
             width="192"
             height="34"
             rx="4"
@@ -264,7 +265,7 @@
           />
           <text
             x="868"
-            y="966"
+            y="1066"
             fill="#6A5D57"
             font-size="7"
             font-family="'Young Serif', serif"
@@ -273,7 +274,7 @@
           >
             interface
           </text>
-          <text x="868" y="979" fill="#2B2522" text-anchor="middle">
+          <text x="868" y="1079" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               ILevelSection
             </tspan>
@@ -564,7 +565,7 @@
           x="752"
           y="676"
           width="232"
-          height="178"
+          height="278"
           rx="8"
           fill="none"
           stroke="rgba(106,93,87,0.55)"
@@ -667,9 +668,9 @@
         <!-- Group: capabilities -->
         <rect
           x="712"
-          y="1028"
+          y="1128"
           width="272"
-          height="228"
+          height="178"
           rx="8"
           fill="none"
           stroke="rgba(106,93,87,0.55)"
@@ -678,7 +679,7 @@
         />
         <text
           x="724"
-          y="1044"
+          y="1144"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
@@ -689,7 +690,7 @@
         </text>
         <text
           x="972"
-          y="1044"
+          y="1144"
           fill="#2B2522"
           font-size="8"
           font-weight="500"
@@ -781,7 +782,7 @@
         />
         <!-- GameEngine keeps zero or one IUndoable as history: use with role and multiplicity (view 1, decision 27). The line passes right of the history and the level section frames. -->
         <path
-          d="M808 554 L808 664 L998 664 L998 1018 L890 1018 L890 1056"
+          d="M808 554 L808 664 L998 664 L998 1118 L890 1118 L890 1156"
           fill="none"
           stroke="#6A5D57"
           stroke-width="1"
@@ -821,7 +822,7 @@
         />
         <!-- GeometryFactory creates the ShapeNode piece shapes in createPieceShapes(): use with a verb (view 6) -->
         <path
-          d="M320 1332 L320 1140"
+          d="M320 1382 L320 1140"
           fill="none"
           stroke="#6A5D57"
           stroke-width="1"
@@ -1972,6 +1973,63 @@
             </tspan>
           </text>
         </g>
+        <!-- The command as its history knows it, and the receiver of a command (#838) -->
+        <g data-class="UndoableCommand">
+          <rect
+            x="772"
+            y="854"
+            width="192"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#2B2522"
+            stroke-width="1"
+          />
+          <text
+            x="868"
+            y="866"
+            fill="#6A5D57"
+            font-size="7"
+            font-family="'Young Serif', serif"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="868" y="879" fill="#2B2522" text-anchor="middle">
+            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
+              UndoableCommand
+            </tspan>
+          </text>
+        </g>
+        <g data-class="ReversibleGame">
+          <rect
+            x="772"
+            y="904"
+            width="192"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#2B2522"
+            stroke-width="1"
+          />
+          <text
+            x="868"
+            y="916"
+            fill="#6A5D57"
+            font-size="7"
+            font-family="'Young Serif', serif"
+            text-anchor="middle"
+            letter-spacing="0.08em"
+          >
+            interface
+          </text>
+          <text x="868" y="929" fill="#2B2522" text-anchor="middle">
+            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
+              ReversibleGame
+            </tspan>
+          </text>
+        </g>
         <!-- Chips: pieces -->
         <g data-class="ShapeNode">
           <rect
@@ -2135,7 +2193,7 @@
         <g data-class="IRedoable">
           <rect
             x="728"
-            y="1056"
+            y="1156"
             width="112"
             height="34"
             rx="4"
@@ -2145,7 +2203,7 @@
           />
           <text
             x="784"
-            y="1068"
+            y="1168"
             fill="#6A5D57"
             font-size="7"
             font-family="'Young Serif', serif"
@@ -2154,7 +2212,7 @@
           >
             interface
           </text>
-          <text x="784" y="1081" fill="#2B2522" text-anchor="middle">
+          <text x="784" y="1181" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               IRedoable
             </tspan>
@@ -2163,7 +2221,7 @@
         <g data-class="IUndoable">
           <rect
             x="856"
-            y="1056"
+            y="1156"
             width="112"
             height="34"
             rx="4"
@@ -2173,7 +2231,7 @@
           />
           <text
             x="912"
-            y="1068"
+            y="1168"
             fill="#6A5D57"
             font-size="7"
             font-family="'Young Serif', serif"
@@ -2182,7 +2240,7 @@
           >
             interface
           </text>
-          <text x="912" y="1081" fill="#2B2522" text-anchor="middle">
+          <text x="912" y="1181" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               IUndoable
             </tspan>
@@ -2191,7 +2249,7 @@
         <g data-class="ITimed">
           <rect
             x="728"
-            y="1106"
+            y="1206"
             width="112"
             height="34"
             rx="4"
@@ -2201,7 +2259,7 @@
           />
           <text
             x="784"
-            y="1118"
+            y="1218"
             fill="#6A5D57"
             font-size="7"
             font-family="'Young Serif', serif"
@@ -2210,7 +2268,7 @@
           >
             interface
           </text>
-          <text x="784" y="1131" fill="#2B2522" text-anchor="middle">
+          <text x="784" y="1231" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               ITimed
             </tspan>
@@ -2219,7 +2277,7 @@
         <g data-class="IRandomSeeded">
           <rect
             x="856"
-            y="1106"
+            y="1206"
             width="112"
             height="34"
             rx="4"
@@ -2229,7 +2287,7 @@
           />
           <text
             x="912"
-            y="1118"
+            y="1218"
             fill="#6A5D57"
             font-size="7"
             font-family="'Young Serif', serif"
@@ -2238,7 +2296,7 @@
           >
             interface
           </text>
-          <text x="912" y="1131" fill="#2B2522" text-anchor="middle">
+          <text x="912" y="1231" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               IRandomSeeded
             </tspan>
@@ -2264,7 +2322,7 @@
         <g data-class="LevelTimerId">
           <rect
             x="728"
-            y="1156"
+            y="1256"
             width="112"
             height="34"
             rx="4"
@@ -2272,7 +2330,7 @@
             stroke="#2B2522"
             stroke-width="1"
           />
-          <text x="784" y="1177" fill="#2B2522" text-anchor="middle">
+          <text x="784" y="1277" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               LevelTimerId
             </tspan>
@@ -2509,7 +2567,7 @@
         <!-- Group: played actions -->
         <rect
           x="56"
-          y="1448"
+          y="1498"
           width="928"
           height="128"
           rx="8"
@@ -2520,7 +2578,7 @@
         />
         <text
           x="68"
-          y="1464"
+          y="1514"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
@@ -2531,7 +2589,7 @@
         </text>
         <text
           x="972"
-          y="1464"
+          y="1514"
           fill="#2B2522"
           font-size="8"
           font-weight="500"
@@ -2544,7 +2602,7 @@
         <g data-class="PlayedAction">
           <rect
             x="76"
-            y="1476"
+            y="1526"
             width="160"
             height="34"
             rx="4"
@@ -2554,7 +2612,7 @@
           />
           <text
             x="156"
-            y="1488"
+            y="1538"
             fill="#6A5D57"
             font-size="7"
             text-anchor="middle"
@@ -2565,7 +2623,7 @@
           </text>
           <text
             x="156"
-            y="1501"
+            y="1551"
             fill="#2B2522"
             font-family="'Young Serif', serif"
             text-anchor="middle"
@@ -2576,7 +2634,7 @@
         <g data-class="ActionReceiver">
           <rect
             x="300"
-            y="1476"
+            y="1526"
             width="212"
             height="34"
             rx="4"
@@ -2586,7 +2644,7 @@
           />
           <text
             x="406"
-            y="1488"
+            y="1538"
             fill="#6A5D57"
             font-size="7"
             text-anchor="middle"
@@ -2597,7 +2655,7 @@
           </text>
           <text
             x="406"
-            y="1501"
+            y="1551"
             fill="#2B2522"
             font-family="'Young Serif', serif"
             text-anchor="middle"
@@ -2608,7 +2666,7 @@
         <g data-class="Playable">
           <rect
             x="536"
-            y="1476"
+            y="1526"
             width="160"
             height="34"
             rx="4"
@@ -2618,7 +2676,7 @@
           />
           <text
             x="616"
-            y="1488"
+            y="1538"
             fill="#6A5D57"
             font-size="7"
             text-anchor="middle"
@@ -2629,7 +2687,7 @@
           </text>
           <text
             x="616"
-            y="1501"
+            y="1551"
             fill="#2B2522"
             font-family="'Young Serif', serif"
             text-anchor="middle"
@@ -2640,7 +2698,7 @@
         <g data-class="PlayReceiver">
           <rect
             x="720"
-            y="1476"
+            y="1526"
             width="160"
             height="34"
             rx="4"
@@ -2650,7 +2708,7 @@
           />
           <text
             x="800"
-            y="1488"
+            y="1538"
             fill="#6A5D57"
             font-size="7"
             text-anchor="middle"
@@ -2661,7 +2719,7 @@
           </text>
           <text
             x="800"
-            y="1501"
+            y="1551"
             fill="#2B2522"
             font-family="'Young Serif', serif"
             text-anchor="middle"
@@ -2672,7 +2730,7 @@
         <g data-class="PlayedMove">
           <rect
             x="76"
-            y="1526"
+            y="1576"
             width="160"
             height="34"
             rx="4"
@@ -2682,7 +2740,7 @@
           />
           <text
             x="156"
-            y="1547"
+            y="1597"
             fill="#2B2522"
             font-family="'Young Serif', serif"
             text-anchor="middle"
@@ -2693,7 +2751,7 @@
         <g data-class="PlayedUndo">
           <rect
             x="300"
-            y="1526"
+            y="1576"
             width="212"
             height="34"
             rx="4"
@@ -2703,7 +2761,7 @@
           />
           <text
             x="406"
-            y="1547"
+            y="1597"
             fill="#2B2522"
             font-family="'Young Serif', serif"
             text-anchor="middle"
@@ -2714,7 +2772,7 @@
         <g data-class="PlayedRedo">
           <rect
             x="536"
-            y="1526"
+            y="1576"
             width="160"
             height="34"
             rx="4"
@@ -2724,7 +2782,7 @@
           />
           <text
             x="616"
-            y="1547"
+            y="1597"
             fill="#2B2522"
             font-family="'Young Serif', serif"
             text-anchor="middle"
@@ -2735,7 +2793,7 @@
         <!-- Group: geometry -->
         <rect
           x="56"
-          y="1304"
+          y="1354"
           width="928"
           height="128"
           rx="8"
@@ -2746,7 +2804,7 @@
         />
         <text
           x="68"
-          y="1320"
+          y="1370"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
@@ -2757,7 +2815,7 @@
         </text>
         <text
           x="972"
-          y="1320"
+          y="1370"
           fill="#2B2522"
           font-size="8"
           font-weight="500"
@@ -2771,7 +2829,7 @@
         <g data-class="GeometryFactory">
           <rect
             x="300"
-            y="1332"
+            y="1382"
             width="212"
             height="34"
             rx="4"
@@ -2781,7 +2839,7 @@
           />
           <text
             x="406"
-            y="1344"
+            y="1394"
             fill="#6A5D57"
             font-size="7"
             font-family="'Young Serif', serif"
@@ -2790,64 +2848,13 @@
           >
             interface
           </text>
-          <text x="406" y="1357" fill="#2B2522" text-anchor="middle">
+          <text x="406" y="1407" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               GeometryFactory
             </tspan>
           </text>
         </g>
         <g data-class="HexGeometry">
-          <rect
-            x="76"
-            y="1332"
-            width="160"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#2B2522"
-            stroke-width="1"
-          />
-          <text x="156" y="1353" fill="#2B2522" text-anchor="middle">
-            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
-              HexGeometry
-            </tspan>
-          </text>
-        </g>
-        <g data-class="HexCoord">
-          <rect
-            x="536"
-            y="1332"
-            width="160"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#2B2522"
-            stroke-width="1"
-          />
-          <text x="616" y="1353" fill="#2B2522" text-anchor="middle">
-            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
-              HexCoord
-            </tspan>
-          </text>
-        </g>
-        <g data-class="HexTopology">
-          <rect
-            x="720"
-            y="1332"
-            width="160"
-            height="34"
-            rx="4"
-            fill="#ffffff"
-            stroke="#2B2522"
-            stroke-width="1"
-          />
-          <text x="800" y="1353" fill="#2B2522" text-anchor="middle">
-            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
-              HexTopology
-            </tspan>
-          </text>
-        </g>
-        <g data-class="SquareGeometry">
           <rect
             x="76"
             y="1382"
@@ -2860,11 +2867,11 @@
           />
           <text x="156" y="1403" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
-              SquareGeometry
+              HexGeometry
             </tspan>
           </text>
         </g>
-        <g data-class="SquareCoord">
+        <g data-class="HexCoord">
           <rect
             x="536"
             y="1382"
@@ -2877,11 +2884,11 @@
           />
           <text x="616" y="1403" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
-              SquareCoord
+              HexCoord
             </tspan>
           </text>
         </g>
-        <g data-class="SquareTopology">
+        <g data-class="HexTopology">
           <rect
             x="720"
             y="1382"
@@ -2894,6 +2901,57 @@
           />
           <text x="800" y="1403" fill="#2B2522" text-anchor="middle">
             <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
+              HexTopology
+            </tspan>
+          </text>
+        </g>
+        <g data-class="SquareGeometry">
+          <rect
+            x="76"
+            y="1432"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#2B2522"
+            stroke-width="1"
+          />
+          <text x="156" y="1453" fill="#2B2522" text-anchor="middle">
+            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
+              SquareGeometry
+            </tspan>
+          </text>
+        </g>
+        <g data-class="SquareCoord">
+          <rect
+            x="536"
+            y="1432"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#2B2522"
+            stroke-width="1"
+          />
+          <text x="616" y="1453" fill="#2B2522" text-anchor="middle">
+            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
+              SquareCoord
+            </tspan>
+          </text>
+        </g>
+        <g data-class="SquareTopology">
+          <rect
+            x="720"
+            y="1432"
+            width="160"
+            height="34"
+            rx="4"
+            fill="#ffffff"
+            stroke="#2B2522"
+            stroke-width="1"
+          />
+          <text x="800" y="1453" fill="#2B2522" text-anchor="middle">
+            <tspan font-family="'Young Serif', serif" font-size="11" font-weight="600">
               SquareTopology
             </tspan>
           </text>
@@ -2901,15 +2959,15 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1632"
+          y1="1682"
           x2="1016"
-          y2="1632"
+          y2="1682"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1650"
+          y="1700"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -2920,44 +2978,44 @@
 
         <line
           x1="24"
-          y1="1668"
+          y1="1718"
           x2="52"
-          y2="1668"
+          y2="1718"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#ovengine-open)"
         />
-        <text x="60" y="1672" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1722" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · class to class: role and multiplicity, or a verb; no line touches a frame
         </text>
         <line
           x1="432"
-          y1="1668"
+          y1="1718"
           x2="460"
-          y2="1668"
+          y2="1718"
           stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#ovengine-triangle)"
         />
-        <text x="468" y="1672" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="468" y="1722" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Inheritance · subclass to superclass
         </text>
         <line
           x1="632"
-          y1="1668"
+          y1="1718"
           x2="660"
-          y2="1668"
+          y2="1718"
           stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#ovengine-triangle)"
         />
-        <text x="668" y="1672" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="668" y="1722" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Realization · class to interface
         </text>
         <rect
           x="24"
-          y="1688"
+          y="1738"
           width="28"
           height="12"
           rx="2"
@@ -2965,12 +3023,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="60" y="1697" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1747" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer
         </text>
         <rect
           x="184"
-          y="1688"
+          y="1738"
           width="28"
           height="12"
           rx="2"
@@ -2979,12 +3037,12 @@
           stroke-width="1"
           stroke-dasharray="4,4"
         />
-        <text x="220" y="1697" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="220" y="1747" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Dashed frame · group (pattern and source)
         </text>
         <rect
           x="432"
-          y="1688"
+          y="1738"
           width="28"
           height="12"
           rx="2"
@@ -2992,10 +3050,10 @@
           stroke="#2B2522"
           stroke-width="1"
         />
-        <text x="468" y="1697" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="468" y="1747" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Chip · one class, name only
         </text>
-        <text x="632" y="1697" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="632" y="1747" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           <tspan
             fill="#2B2522"
             font-size="8"
@@ -3009,7 +3067,7 @@
         </text>
         <rect
           x="824"
-          y="1688"
+          y="1738"
           width="28"
           height="12"
           rx="2"
@@ -3017,7 +3075,7 @@
           stroke="#B03A24"
           stroke-width="1"
         />
-        <text x="860" y="1697" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="860" y="1747" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
       </svg>

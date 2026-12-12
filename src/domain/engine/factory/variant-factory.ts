@@ -1,6 +1,6 @@
 import type { Board } from '../board/board';
 import type { BoardId } from '../board/board-id';
-import type { BoardState, SnapshotOf } from '../board/board-state';
+import type { BoardState } from '../board/board-state';
 import type { Cloneable } from '../cloneable';
 import type { GameId } from '../../shared/game-id';
 import type { GameStateId } from '../board/game-state-id';
@@ -38,7 +38,7 @@ import type { RandomDraw } from '../random/random-draw';
 // So two calls give two games that share no board. A piece source is a value
 // (classes.md decision 51), so two games can share one source, and no draw changes it.
 // `createHistory()` returns a new history for each game, or `undefined` for a variant
-// with no undo (classes.md decision 3). The history keeps the photos of the state (decision 34).
+// with no undo (classes.md decision 3). The history keeps the commands of the game (decision 34).
 // `createProgressModel()` gives the progress model of the game (issue #156): `HighScoreProgress`
 // for a game with no levels, or `LevelProgress` with the star rule of its level.
 export interface IVariantFactory<
@@ -60,6 +60,6 @@ export interface IVariantFactory<
     boardId: BoardId,
     draw: RandomDraw,
   ): TState;
-  createHistory(): IUndoable<TMove, SnapshotOf<TState>> | undefined;
+  createHistory(): IUndoable | undefined;
   createProgressModel(): IProgressModel;
 }

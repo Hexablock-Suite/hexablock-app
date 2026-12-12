@@ -155,9 +155,9 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 | Clean Architecture layer of each class                                | One colored band for each layer, with its name                                                                                                                                | One colored zone for each layer                                                                                                                                                        |
 | Design patterns                                                       | None. The image names no pattern: its frames carry the names of views                                                                                                         | The dashed frames and the notes of the views                                                                                                                                           |
 
-**Whole model.** Page 1 of the draw.io file. The title of the image names the commit of the code that it shows: `3113eeb` of 2026-12-12. The image holds the classes of that commit, with the use cases `PauseGame`, `ResumeGame`, `ReadPlayTime` and `PreviewMove` and the move events `PiecePlaced` and `TilesSlid`, and it does not show a type that the code gains after that commit. [classes.md](docs/architecture/classes.md) describes later types in words. A dashed box marks a planned type. Use it to find a class, its members and its layer. Its lines cross, so follow one relation in a view, or open the draw.io file and hide the layer `use lines`.
+**Whole model.** Page 1 of the draw.io file. The title of the image names the commit of the code that it shows: `1d618e8` of 2026-12-12. The image holds the classes of that commit, with the use cases `PauseGame`, `ResumeGame`, `ReadPlayTime` and `PreviewMove` and the move events `PiecePlaced` and `TilesSlid`, and it does not show a type that the code gains after that commit. [classes.md](docs/architecture/classes.md) describes later types in words. A dashed box marks a planned type. Use it to find a class, its members and its layer. Its lines cross, so follow one relation in a view, or open the draw.io file and hide the layer `use lines`.
 
-[![The class model of commit 3113eeb, 2026-12-12: the classes, interfaces and types of that commit with their members, in one band for each of the four Clean layers, with type parameter boxes and the relations between the classes](docs/architecture/classes/all-classes.png)](docs/architecture/classes/all-classes.png)
+[![The class model of commit 1d618e8, 2026-12-12: the classes, interfaces and types of that commit with their members, in one band for each of the four Clean layers, with type parameter boxes and the relations between the classes](docs/architecture/classes/all-classes.png)](docs/architecture/classes/all-classes.png)
 
 **The views.** Together with the whole model image, they show the items of the table above.
 
@@ -165,7 +165,7 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 | --------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1, the turn           | Strategy, State, Command and Observer frames. A note names `GameEngine` the Facade: no frame does | `GameEngine`, `IGameRules`, `IScoringPolicy`, `GamePhase`, `IUndoable`, `GameEvent`, `BoardState`, `BoardSnapshot`                                    |
 | 2, board and pieces   | Iterator, Prototype, Strategy and Composite                                                       | `Board`, `GridTopology`, `Piece`, `ShapeNode`, `CellNode`, `ShapeGroup`                                                                               |
-| 3, undo and redo      | Command and Memento                                                                               | `MoveCommand`, `MoveHistory`, `RedoableHistory`, `LevelTimer`                                                                                         |
+| 3, undo and redo      | Command and Memento                                                                               | `MoveCommand`, `UndoableCommand`, `ReversibleGame`, `MoveHistory`, `RedoableHistory`, `LevelTimer`                                                    |
 | 5, wiring a variant   | Abstract Factory, Builder and Observer                                                            | `IVariantFactory`, `ILevelBuilder`, `GameFactory`, `GameEnded`                                                                                        |
 | 7, the rules template | Strategy, Iterator, Template Method and Decorator                                                 | `IGameRules`, `BaseGameRules`, `TimedRulesDecorator`                                                                                                  |
 | 4.2, repositories     | Adapter                                                                                           | The local repositories, `CombinedLevelRepository`, `ApiLevelRepository`, `ApiProgressGateway`, `ApiClient`                                            |
@@ -192,7 +192,7 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 
 **View 3, undo and redo.**
 
-[![View 3: MoveCommand, MoveHistory and RedoableHistory in the Command and Memento frame, with the undo, redo and timer capabilities](docs/architecture/classes/views/engine-3-history.png)](docs/architecture/classes/views/engine-3-history.png)
+[![View 3: in the Command and Memento frame, MoveCommand implements UndoableCommand and calls its receiver ReversibleGame, and MoveHistory and RedoableHistory keep UndoableCommand objects; below, the undo, redo and timer capabilities](docs/architecture/classes/views/engine-3-history.png)](docs/architecture/classes/views/engine-3-history.png)
 
 **View 5, wiring a variant.**
 
@@ -317,8 +317,8 @@ The fourteen patterns of statement §3.3 all appear in the design (D14). Each ro
 | Abstract Factory | `IVariantFactory` and one factory per variant; `GeometryFactory<TCoord>` with `HexGeometry`, `SquareGeometry` and `TriangleGeometry` | Mandatory (§3.3). One coherent family per variant; the geometry family absorbs the square, triangle and 3D rows (D4, D11).                                                                                                                                                                                                                                                             | Extensibility, correctness | [View 5](docs/architecture/classes.md#view-5-wiring-a-variant), [view 6](docs/architecture/classes.md#view-6-geometry-and-board); code: [`IVariantFactory`](src/domain/engine/factory/variant-factory.ts), [`LinesFactory`](src/domain/variants/hexa-lines/lines-factory.ts), [`FitFactory`](src/domain/variants/hexa-fit/fit-factory.ts), [`SortFactory`](src/domain/variants/hexa-sort/sort-factory.ts), [`MergeFactory`](src/domain/variants/hexa-merge/merge-factory.ts), [`GeometryFactory`](src/domain/engine/geometry/geometry-factory.ts), [`HexGeometry`](src/domain/engine/geometry/hex-geometry.ts), [`SquareGeometry`](src/domain/engine/geometry/square-geometry.ts), [`TriangleGeometry`](src/domain/engine/geometry/triangle-geometry.ts) |
 | Template Method  | `BaseGameRules.playTurn()`                                                                                                           | The turn skeleton of §3.1, in an abstract base class as §3.3 describes it (D13).                                                                                                                                                                                                                                                                                                       | Correctness                | [View 7](docs/architecture/classes.md#view-7-the-rules-template); code: [`BaseGameRules.playTurn()`](src/domain/engine/turn/rules.ts)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | State            | `GamePhase` and its five phases                                                                                                      | The game lifecycle (§3.3, D2). The menu is navigation in the presentation layer, so no `MenuState` exists (D14).                                                                                                                                                                                                                                                                       | Correctness                | [View 1](docs/architecture/classes.md#view-1-the-turn); code: [`GamePhase`](src/domain/engine/turn/game-phase.ts)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Command          | `MoveCommand`, `MoveHistory`, `RedoableHistory`                                                                                      | Undo and redo (§3.3, §5.1.8): unlimited with redo in Fit, one move in Merge.                                                                                                                                                                                                                                                                                                           | Correctness                | [View 3](docs/architecture/classes.md#view-3-undo-and-redo); code: [`MoveCommand`](src/domain/engine/history/move-command.ts), [`MoveHistory`](src/domain/engine/history/move-history.ts), [`RedoableHistory`](src/domain/engine/history/redoable-history.ts)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Memento          | `MoveCommand.before`, `BoardSnapshot`                                                                                                | A merge loses data, so undo keeps the whole previous state. `GameEngine` is the originator, the photo of the state the memento, `MoveHistory` the caretaker (D18).                                                                                                                                                                                                                     | Correctness                | [View 3](docs/architecture/classes.md#view-3-undo-and-redo); code: [`MoveCommand`](src/domain/engine/history/move-command.ts), [`BoardSnapshot`](src/domain/engine/board/board-state.ts)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Command          | `MoveCommand`, `UndoableCommand`, `ReversibleGame`, `MoveHistory`, `RedoableHistory`                                                 | Each move is an object: `execute()` plays it, and `undo()` and `redo()` give its photos back (§3.3, §5.1.8). Undo is unlimited with redo in Fit and one move in Merge. Lines and Sort keep no command.                                                                                                                                                                                 | Correctness                | [View 3](docs/architecture/classes.md#view-3-undo-and-redo); code: [`MoveCommand`](src/domain/engine/turn/move-command.ts), [`MoveHistory`](src/domain/engine/history/move-history.ts), [`RedoableHistory`](src/domain/engine/history/redoable-history.ts)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Memento          | `MoveCommand.photos`, `BoardSnapshot`                                                                                                | A merge loses data, so undo keeps the whole previous state. `GameEngine` is the originator, the photo of the state the memento, `MoveHistory` the caretaker (D18).                                                                                                                                                                                                                     | Correctness                | [View 3](docs/architecture/classes.md#view-3-undo-and-redo); code: [`MoveCommand`](src/domain/engine/turn/move-command.ts), [`BoardSnapshot`](src/domain/engine/board/board-state.ts)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Prototype        | `Cloneable`: `Board`, `BoardState`, `RandomSource`                                                                                   | The engine plays each turn on a clone of the state and its board, and each photo holds a clone of the board (§3.3). Pieces never change: states and photos share them, with no clones. A piece source is immutable: `SeededPieceSource` clones only its `RandomSource` (decision 51).                                                                                                  | Safety                     | [View 2](docs/architecture/classes.md#view-2-board-and-pieces), [view 4](docs/architecture/classes.md#view-4-piece-sources-scoring-and-progress); code: [`Cloneable`](src/domain/engine/cloneable.ts), [`Board`](src/domain/engine/board/board.ts), [`BoardState`](src/domain/engine/board/board-state.ts), [`RandomSource`](src/domain/engine/random/random-source.ts)                                                                                                                                                                                                                                                                                                                                                                                  |
 | Composite        | `ShapeNode`, `CellNode`, `ShapeGroup`                                                                                                | Pieces made of cells. The tree has one level today: each piece and each Fit figure is a flat group of cells (decision 36 of the class diagram), and no region type exists (piece shape row of §8). Only the shapes: Fit stars are data (D20).                                                                                                                                          | Extensibility              | [View 2](docs/architecture/classes.md#view-2-board-and-pieces); code: [`ShapeNode`](src/domain/engine/geometry/shape-node.ts)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Iterator         | `Board.line()`, `ring()`, `neighborhood()`; `IPieceSource`; `IGameRules.validMoves()`                                                | Traversal by axis, ring and neighbors (§3.1). The rules use `line()` and `neighborhood()`; no code of `src/` calls `Board.ring()` today. The piece sequence, finite or endless (D16). The lazy list of valid moves (D17).                                                                                                                                                              | Extensibility, correctness | [View 2](docs/architecture/classes.md#view-2-board-and-pieces), [view 4](docs/architecture/classes.md#view-4-piece-sources-scoring-and-progress), [view 7](docs/architecture/classes.md#view-7-the-rules-template); code: [`IPieceSource`](src/domain/engine/random/piece-source.ts), [`IGameRules.validMoves()`](src/domain/engine/turn/rules.ts)                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -422,7 +422,7 @@ export interface IVariantFactory<
     boardId: BoardId,
     draw: RandomDraw,
   ): TState;
-  createHistory(): IUndoable<TMove, SnapshotOf<TState>> | undefined;
+  createHistory(): IUndoable | undefined;
   createProgressModel(): IProgressModel;
 }
 ```
@@ -467,23 +467,45 @@ export class PausedPhase extends RefusingPhase {
 
 #### Command
 
-One saved move is one command. `undo()` and `redo()` give a photo back to the engine through `restore`. From [`move-command.ts`](src/domain/engine/history/move-command.ts):
+Each move of the four games is one command. `execute()` plays the move, and the command keeps the photos of the state before and after it. The five roles of the pattern:
+
+- **Command:** `UndoableCommand`, the interface that the history knows, with `undo()` and `redo()`.
+- **Concrete command:** `MoveCommand`, which also has `execute()`.
+- **Receiver:** `GameEngine`, through a private object of the interface `ReversibleGame`.
+- **Invoker:** `GameEngine.tryPlay()` for `execute()`, and `MoveHistory` or `RedoableHistory` for `undo()` and `redo()`.
+- **Client:** `GameEngine.tryPlay()`, which creates the command before the turn.
+
+The class differs from the plain card of the pattern in two points. A redo restores the photo after the move and does not execute the move again: a second execution would record the events of the move again, so an achievement could count twice, and it would add a second `PlayedMove` to the saved actions. The interface has no `execute()`, because the engine executes a command before the history gets it. From [`move-command.ts`](src/domain/engine/turn/move-command.ts):
 
 ```ts
-export class MoveCommand<TMove, TMemento> {
+export class MoveCommand<TMove, TMemento> implements UndoableCommand {
+  private photos: { before: TMemento; after: TMemento } | undefined;
+
   constructor(
     private readonly move: TMove,
-    private readonly before: TMemento,
-    private readonly after: TMemento,
-    private readonly restore: (memento: TMemento) => void,
+    private readonly game: ReversibleGame<TMove, TMemento>,
   ) {}
 
+  execute(): Resolution {
+    return this.game.playTurn(this.move, (before, after) => {
+      this.photos = { before, after };
+    });
+  }
+
   undo(): void {
-    this.restore(this.before);
+    this.game.restore(this.keptPhotos().before);
   }
 
   redo(): void {
-    this.restore(this.after);
+    this.game.restore(this.keptPhotos().after);
+  }
+
+  // A command has no photos before `execute()`, after a rejected move and after a turn that throws.
+  private keptPhotos(): { before: TMemento; after: TMemento } {
+    if (this.photos === undefined) {
+      throw new RangeError('The command has played no move, so it has no photo to give back.');
+    }
+    return this.photos;
   }
 }
 ```
@@ -733,7 +755,7 @@ From [`variant-factory.ts`](src/domain/engine/factory/variant-factory.ts):
     boardId: BoardId,
     draw: RandomDraw,
   ): TState;
-  createHistory(): IUndoable<TMove, SnapshotOf<TState>> | undefined;
+  createHistory(): IUndoable | undefined;
   createProgressModel(): IProgressModel;
 ```
 
@@ -858,7 +880,7 @@ pnpm verify           # lint, format:check, typecheck, test, pact:check, arch; t
 
 | Project    | Folders                                                                                                                                                                           | Files | Tests | Script               |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | -------------------- |
-| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/`                                                                               | 109   | 1227  | `pnpm test:behavior` |
+| `behavior` | `test/domain/`, `test/application/`, `test/adapters/`, the files directly in `test/infrastructure/`                                                                               | 109   | 1235  | `pnpm test:behavior` |
 | `gates`    | `test/gates/`, `test/docs/`                                                                                                                                                       | 15    | 122   | `pnpm test:gates`    |
 | `contract` | `test/contract/` (plain Node, no script of its own; it runs with the other projects inside `pnpm test`, and the CI job `contract` runs the delivery checks below, not Jest tests) | 1     | 16    | none                 |
 

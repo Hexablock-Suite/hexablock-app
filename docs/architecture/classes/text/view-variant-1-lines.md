@@ -54,7 +54,7 @@ namespace Layer_1_Entities {
     +createPieceSource(draw: RandomDraw) IPieceSource#lt;TPiece#gt; | undefined
     +createBoard(boardId: BoardId) Board#lt;TCell, TCoord#gt;
     +createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw) TState
-    +createHistory() IUndoable#lt;TMove, SnapshotOf#lt;TState#gt;#gt; | undefined
+    +createHistory() IUndoable | undefined
     +createProgressModel() IProgressModel
   }
   class IGameRules["IGameRules#lt;TMove, TState#gt;"] {

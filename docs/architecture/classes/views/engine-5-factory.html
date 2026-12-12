@@ -578,7 +578,7 @@
           boardId: BoardId, draw: RandomDraw): TState
         </text>
         <text x="72" y="300" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + createHistory(): IUndoable&lt;TMove, SnapshotOf&lt;TState&gt;&gt; [0..1]
+          + createHistory(): IUndoable | undefined
         </text>
 
         <!-- Note: why the Observer frame has no line to GameFactory (#422). GameEngine creates GameEnded in the turn that ends a match. -->

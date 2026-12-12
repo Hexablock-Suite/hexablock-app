@@ -18,7 +18,7 @@ import type { IVariantFactory } from '../../engine/factory/variant-factory';
 import type { Chance } from './chance';
 import { MergeRules } from './merge-rules';
 import { MergeScoring } from './merge-scoring';
-import { MergeState, type MergeSnapshot } from './merge-state';
+import { MergeState } from './merge-state';
 import type { MergeTile } from './merge-tile';
 import { DEFAULT_FOUR_CHANCE, mergeTileSource } from './merge-tile-source';
 import type { NewTile } from './new-tile';
@@ -153,7 +153,7 @@ export class MergeFactory<TCoord> implements IVariantFactory<
   }
 
   // Hexa Merge undoes one move (APP-FR-08, classes.md decision 3).
-  createHistory(): MoveHistory<Slide<GridAxis>, MergeSnapshot<MergeTile, TCoord, GridAxis>> {
+  createHistory(): MoveHistory {
     return new MoveHistory(UndoLimit.of(MERGE_UNDO_LIMIT));
   }
 

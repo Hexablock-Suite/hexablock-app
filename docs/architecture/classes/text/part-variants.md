@@ -23,7 +23,7 @@ namespace Layer_1_Entities {
     +createPieceSource() FixedListPieceSource#lt;Piece#lt;PieceId, TCoord#gt;#gt;
     +createBoard(boardId: BoardId) Board#lt;PieceId, TCoord#gt;
     +createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId) FitState#lt;TCoord#gt;
-    +createHistory() RedoableHistory#lt;FitMove#lt;TCoord#gt;, FitSnapshot#lt;TCoord#gt;#gt;
+    +createHistory() RedoableHistory
     +createProgressModel() LevelProgress
   }
   class FitLevelBuilder["FitLevelBuilder#lt;TCoord#gt;"] {
@@ -212,10 +212,9 @@ namespace Layer_1_Entities {
   }
 }
 FitFactory --> FitLevel : level 1
-FitFactory --> FitMove : «bind», createRules(), createHistory()
+FitFactory --> FitMove : «bind», createRules()
 FitFactory --> FitRules : «create»
 FitFactory --> FitScoring : «create»
-FitFactory --> FitSnapshot : createHistory()
 FitFactory --> FitState : «bind», createRules(), createScoring(), …
 FitFactory --> PieceId : «bind», createPieceSource(), createBoard()
 FitLevel --> FitPlay : starsFor()
@@ -754,7 +753,7 @@ namespace Layer_1_Entities {
     +createPieceSource(draw: RandomDraw) SeededPieceSource#lt;NewTile#lt;MergeTile#gt;#gt;
     +createBoard(boardId: BoardId) Board#lt;MergeTile, TCoord#gt;
     +createInitialState(matchId: MatchId, stateId: GameStateId, boardId: BoardId, draw: RandomDraw) MergeState#lt;MergeTile, TCoord, GridAxis#gt;
-    +createHistory() MoveHistory#lt;Slide#lt;GridAxis#gt;, MergeSnapshot#lt;MergeTile, TCoord, GridAxis#gt;#gt;
+    +createHistory() MoveHistory
     +createProgressModel() HighScoreProgress
   }
   class MergeSettings {
@@ -918,11 +917,10 @@ namespace Layer_1_Entities {
 MergeFactory --> MergeRules : «create»
 MergeFactory --> MergeScoring : «create»
 MergeFactory --> MergeSettings : settings 1
-MergeFactory --> MergeSnapshot : createHistory()
 MergeFactory --> MergeState : «create»
 MergeFactory --> MergeTile : «bind», createRules(), createScoring(), …
 MergeFactory --> NewTile : «bind», createPieceSource()
-MergeFactory --> Slide : «bind», createRules(), createHistory()
+MergeFactory --> Slide : «bind», createRules()
 MergeRules --> MergeState : «bind», isValid(), validMoves(), …
 MergeRules --> Slide : «bind», isValid(), validMoves(), …
 MergeRules --> SlideSense : validMoves()
