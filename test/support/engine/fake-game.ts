@@ -204,14 +204,8 @@ export class SourceRules extends BaseGameRules<SquareCoord, SourceState> {
 }
 
 // A move is valid on an empty cell inside the board. The game ends when the board is full.
-// Every step writes its name to `log`, so a test can check the order of the turn.
 export class FakeRules extends BaseGameRules<FakeMove, FakeState> {
-  constructor(readonly log: string[] = []) {
-    super();
-  }
-
   protected isValid(state: FakeState, move: FakeMove): boolean {
-    this.log.push('isValid');
     return state.board.contains(move.at) && state.board.occupantAt(move.at) === undefined;
   }
 
@@ -222,18 +216,15 @@ export class FakeRules extends BaseGameRules<FakeMove, FakeState> {
   }
 
   protected apply(state: FakeState, move: FakeMove): FakeState {
-    this.log.push('apply');
     state.board.occupy(move.at, move.cell);
     return state;
   }
 
   protected resolve(_state: FakeState): Resolution {
-    this.log.push('resolve');
     return Resolution.resolved();
   }
 
   protected evaluate(state: FakeState): Outcome {
-    this.log.push('evaluate');
     return state.board.occupiedCells().length === state.board.coordinates().length
       ? Outcome.gameOver
       : Outcome.playing;
@@ -242,10 +233,7 @@ export class FakeRules extends BaseGameRules<FakeMove, FakeState> {
 
 // One point for each accepted move. The engine scores only an accepted move.
 export class OnePointScoring implements IScoringPolicy<FakeState> {
-  constructor(readonly log: string[] = []) {}
-
   score(_before: FakeSnapshot, _after: FakeSnapshot): Score {
-    this.log.push('score');
     return Score.of(1);
   }
 }

@@ -37,25 +37,20 @@ const outsideTheBoard = moveAt(9);
 // One second of play in each gap, so a wrong reading gives a wrong sum.
 const SECOND = 1_000;
 
-function timedGame(
-  size = 2,
-  scoring: IScoringPolicy<FakeState> = new OnePointScoring(),
-  rules = new FakeRules(),
-) {
+function timedGame(size = 2, scoring: IScoringPolicy<FakeState> = new OnePointScoring()) {
   const clock = new ManualClock();
   const timer = new LevelTimer(TIMER_ID, clock);
-  const decorated = new TimedRulesDecorator(rules, timer);
   // The root holds the same timer as the decorator, as `GameFactory` gives it (issue #234).
   const engine = new GameEngine(
     MATCH_ID,
     GameId.of('fake-game'),
-    decorated,
+    new TimedRulesDecorator(new FakeRules(), timer),
     scoring,
     undefined,
     timer,
   );
   engine.start(emptyState(size));
-  return { clock, timer, decorated, engine, rules };
+  return { clock, timer, engine };
 }
 
 // A scoring that throws the first time a turn ends the game, after the rules have run.
@@ -74,10 +69,9 @@ class ThrowsOnFirstEnd implements IScoringPolicy<FakeState> {
   }
 }
 
-// The plain facts of a run: the filled keys, the score, the phase and each step of the rules.
+// The plain facts of a run: the filled keys, the score, the phase and the outcomes of the turns.
 function factsOf(
   engine: GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>,
-  rules: FakeRules,
   outcomes: Outcome[],
 ) {
   const state = engine.snapshot();
@@ -88,7 +82,6 @@ function factsOf(
       .map(([at, cell]) => [delivered(squareTopology.key(at)), cell.value]),
     score: state.scoreSoFar(),
     phase: phaseShownBy(engine, outsideTheBoard),
-    log: rules.log,
     outcomes,
   };
 }
@@ -126,13 +119,13 @@ describe('the time of play around any rules', () => {
   });
 
   it('should_read_zero_when_one_turn_starts_and_ends_the_game', () => {
-    const { clock, timer, engine } = timedGame(1);
+    const { clock, engine } = timedGame(1);
 
     const outcome = playMove(engine, moveAt(0));
     clock.advance(SECOND);
 
     expect(outcome).toBe(Outcome.gameOver);
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(0));
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(0));
   });
 
   it('should_leave_the_timer_alone_when_the_first_move_is_rejected', () => {
@@ -152,7 +145,7 @@ describe('the time of play around any rules', () => {
   });
 
   it('should_keep_the_timer_running_when_a_later_move_is_rejected', () => {
-    const { clock, timer, engine } = timedGame();
+    const { clock, engine } = timedGame();
     playMove(engine, moveAt(0));
     clock.advance(SECOND);
 
@@ -160,25 +153,25 @@ describe('the time of play around any rules', () => {
     clock.advance(SECOND);
 
     expect(turn.wasAccepted()).toBe(false);
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(2 * SECOND));
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(2 * SECOND));
   });
 
-  it('should_keep_the_timer_running_when_the_valid_moves_are_read_outside_a_turn', () => {
-    const { clock, timer, engine, decorated } = timedGame();
+  // A question plays no turn, so it does not move the clock (#291).
+  it('should_keep_the_timer_running_when_the_game_is_asked_about_its_last_move', () => {
+    const { clock, engine } = timedGame();
     playMove(engine, moveAt(0));
-    const full = emptyState(1);
-    full.board.occupy(square(0, 0), fakeCell(1));
+    playMove(engine, moveAt(1));
+    playMove(engine, moveAt(0, 1));
 
-    const moves = [...decorated.validMoves(full)];
+    const accepted = engine.accepts(moveAt(1, 1));
     clock.advance(SECOND);
 
-    expect(moves).toEqual([]);
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(SECOND));
-    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
+    expect(accepted).toBe(true);
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(SECOND));
   });
 
   it('should_time_the_retried_turn_when_the_engine_rolls_back_the_last_turn', () => {
-    const { clock, timer, engine } = timedGame(2, new ThrowsOnFirstEnd());
+    const { clock, engine } = timedGame(2, new ThrowsOnFirstEnd());
     playMove(engine, moveAt(0));
     playMove(engine, moveAt(1));
     playMove(engine, moveAt(0, 1));
@@ -192,46 +185,34 @@ describe('the time of play around any rules', () => {
     // The rollback keeps the game going, so the end of the game is the retried turn.
     expect(retried).toBe(Outcome.gameOver);
     expect(phaseShownBy(engine, outsideTheBoard)).toBe('game-over');
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(3 * SECOND));
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(3 * SECOND));
   });
 
   // A clock can give a fraction of a millisecond. An `ElapsedTime` is a whole number
   // of milliseconds, so the timer drops the fraction (issue #204).
   it('should_read_whole_milliseconds_when_the_clock_gives_a_fraction', () => {
-    const { clock, timer, engine } = timedGame();
+    const { clock, engine } = timedGame();
     playMove(engine, moveAt(0));
 
     clock.advance(1_500.75);
 
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(1_500));
-  });
-
-  it('should_give_an_elapsed_time_value_object_when_the_timer_is_read', () => {
-    const { clock, timer, engine } = timedGame();
-    const before = timer.elapsedMs();
-    playMove(engine, moveAt(0));
-    clock.advance(SECOND);
-
-    expect(before).toBeInstanceOf(ElapsedTime);
-    expect(timer.elapsedMs()).toBeInstanceOf(ElapsedTime);
-    expect(timer.elapsedMs().equals(ElapsedTime.ofMs(SECOND))).toBe(true);
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(1_500));
   });
 
   it('should_read_zero_and_never_a_negative_time_when_the_clock_goes_back', () => {
-    const { clock, timer, engine } = timedGame();
+    const { clock, engine } = timedGame();
     playMove(engine, moveAt(0));
 
     clock.advance(-SECOND);
 
-    expect(timer.elapsedMs()).toEqual(ElapsedTime.ofMs(0));
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(0));
   });
 
   it('should_play_the_same_game_as_the_inner_rules_when_the_rules_are_decorated', () => {
-    const plainRules = new FakeRules();
     const plain = new GameEngine(
       MATCH_ID,
       GameId.of('fake-game'),
-      plainRules,
+      new FakeRules(),
       new OnePointScoring(),
     );
     plain.start(emptyState(1));
@@ -240,10 +221,7 @@ describe('the time of play around any rules', () => {
     const plainOutcomes = [playMove(plain, moveAt(0))];
     const timedOutcomes = [playMove(timed.engine, moveAt(0))];
 
-    expect(factsOf(timed.engine, timed.rules, timedOutcomes)).toEqual(
-      factsOf(plain, plainRules, plainOutcomes),
-    );
-    expect(timed.rules.log).toEqual(['isValid', 'apply', 'resolve', 'evaluate']);
+    expect(factsOf(timed.engine, timedOutcomes)).toEqual(factsOf(plain, plainOutcomes));
   });
 });
 

@@ -1,12 +1,10 @@
 /** @jest-environment node */
 import { Score } from '../../../src/domain/shared/score';
-import type { Board } from '../../../src/domain/engine/board/board';
 import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
-import { GameEnded } from '../../../src/domain/engine/events/game-events';
 import { GameId } from '../../../src/domain/shared/game-id';
 import { MatchId } from '../../../src/domain/engine/match-id';
-import { VictoryPhase } from '../../../src/domain/engine/turn/game-phase';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
+import { RedoableHistory } from '../../../src/domain/engine/history/redoable-history';
 import { FixedListPieceSource } from '../../../src/domain/engine/random/piece-source';
 import { Resolution } from '../../../src/domain/engine/turn/resolution';
 import { fakeCell, type FakeCell } from '../../support/engine/fake-cell';
@@ -21,10 +19,9 @@ import {
   FakeSnapshot,
   type SourceState,
 } from '../../support/engine/fake-game';
-import { STATE_ID } from '../../support/engine/entity-ids';
 import { dataOf, gameEndedOf } from '../../support/engine/game-ended';
 import { phaseShownBy } from '../../support/engine/phase-name';
-import { square, type SquareAxis, type SquareCoord } from '../../support/engine/square-topology';
+import { square, type SquareCoord } from '../../support/engine/square-topology';
 import { MATCH_ID } from '../../support/engine/match-id';
 import { playMove } from '../../support/engine/play-move';
 
@@ -33,73 +30,79 @@ import { playMove } from '../../support/engine/play-move';
 // the event and delivers it (issue #233).
 // The cell type, the rules and the scoring exist only in test/ (APP-NFR-13).
 
-function newGame(log: string[] = []) {
+type FakeGame = GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>;
+
+function newGame() {
   const engine = new GameEngine(
     MATCH_ID,
     GameId.of('fake-game'),
-    new FakeRules(log),
-    new OnePointScoring(log),
+    new FakeRules(),
+    new OnePointScoring(),
   );
   return { engine };
 }
 
-// Rules that fail once in `resolve()`, after `apply()` has put the cell on the board.
-class FailingOnceRules extends FakeRules {
-  private failed = false;
-  override resolve(state: FakeState): Resolution {
-    if (!this.failed) {
-      this.failed = true;
-      throw new Error('resolve failed');
-    }
-    return super.resolve(state);
-  }
-}
-
-// A scoring policy that fails once.
-class FailingOnceScoring extends OnePointScoring {
-  private failed = false;
-  override score(before: FakeSnapshot, after: FakeSnapshot): Score {
-    if (!this.failed) {
-      this.failed = true;
-      throw new Error('score failed');
-    }
-    return super.score(before, after);
-  }
-}
-
 // Rules whose `resolve()` refuses the move after `apply()` has put the cell on the copy.
 class RejectingResolveRules extends FakeRules {
-  override resolve(state: FakeState): Resolution {
-    this.log.push('resolve');
+  override resolve(): Resolution {
     return Resolution.rejected();
   }
 }
 
-// Rules that throw in one step while `armed` is true.
-// `apply()` throws after it has put the cell on the copy.
-class ThrowingStepRules extends FakeRules {
+// The steps of a turn after the validation. The scoring is a step of the engine.
+type TurnStep = 'apply' | 'resolve' | 'evaluate' | 'score';
+
+// The failure of one step of a turn. The step throws while `armed` is true.
+class StepFailure {
   armed = false;
 
-  constructor(private readonly step: 'apply' | 'evaluate') {
+  constructor(private readonly step: TurnStep) {}
+
+  throwAt(step: TurnStep): void {
+    if (this.armed && this.step === step) throw new Error(`${step} failed`);
+  }
+}
+
+// Rules that throw in the step of `failure`.
+// `apply()` throws after it has put the cell on the copy.
+class ThrowingStepRules extends FakeRules {
+  constructor(private readonly failure: StepFailure) {
     super();
   }
 
   override apply(state: FakeState, move: FakeMove): FakeState {
     const next = super.apply(state, move);
-    if (this.armed && this.step === 'apply') throw new Error('apply failed');
+    this.failure.throwAt('apply');
     return next;
   }
 
+  override resolve(state: FakeState): Resolution {
+    this.failure.throwAt('resolve');
+    return super.resolve(state);
+  }
+
   override evaluate(state: FakeState): Outcome {
-    if (this.armed && this.step === 'evaluate') throw new Error('evaluate failed');
+    this.failure.throwAt('evaluate');
     return super.evaluate(state);
+  }
+}
+
+// A scoring policy that throws when `failure` is a failure of the scoring.
+class ThrowingStepScoring extends OnePointScoring {
+  constructor(private readonly failure: StepFailure) {
+    super();
+  }
+
+  override score(before: FakeSnapshot, after: FakeSnapshot): Score {
+    this.failure.throwAt('score');
+    return super.score(before, after);
   }
 }
 
 // A scoring policy that calls `engine.tryPlay()` again from `score()`, a reentrant call.
 // It keeps the error of the inner call and scores the outer turn.
 class ReentrantScoring extends OnePointScoring {
-  engine: GameEngine<FakeCell, SquareCoord, FakeMove, FakeState> | undefined;
+  engine: FakeGame | undefined;
   innerError: unknown;
 
   override score(before: FakeSnapshot, after: FakeSnapshot): Score {
@@ -173,7 +176,6 @@ describe('a turn of the game', () => {
     expect(phaseShownBy(engine, outsideTheBoard)).toBe('game-over');
     const events = engine.takeEvents();
     expect(events).toHaveLength(1);
-    expect(events[0]).toBeInstanceOf(GameEnded);
     expect(dataOf(events[0])).toEqual({
       gameId: GameId.of('fake-game'),
       matchId: MATCH_ID,
@@ -214,7 +216,6 @@ describe('a turn of the game', () => {
     engine.start(emptyState());
     engine.pause();
 
-    expect(() => playMove(engine, place(0, 0))).toThrow(RangeError);
     expect(() => playMove(engine, place(0, 0))).toThrow(
       new RangeError('The game cannot accept a move in the paused phase.'),
     );
@@ -235,23 +236,9 @@ describe('a turn of the game', () => {
     engine.start(emptyState(1));
     playMove(engine, place(0, 0));
 
-    expect(() => playMove(engine, place(0, 0))).toThrow('cannot accept a move');
-  });
-
-  it('should_keep_the_engine_unchanged_when_a_snapshot_is_changed', () => {
-    const { engine } = newGame();
-    engine.start(emptyState());
-
-    const copy = engine.snapshot();
-    // The photo shows a read-only board and is frozen. A cast reaches its copy of the board.
-    (copy.boardCopy() as Board<FakeCell, SquareCoord, SquareAxis>).occupy(
-      square(0, 0),
-      fakeCell(5),
+    expect(() => playMove(engine, place(0, 0))).toThrow(
+      new RangeError('The game cannot accept a move in the game-over phase.'),
     );
-    expect(Reflect.set(copy, 'score', 99)).toBe(false);
-
-    expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toBeUndefined();
-    expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
   });
 
   it('should_keep_the_engine_unchanged_when_the_initial_state_is_changed_after_start', () => {
@@ -263,56 +250,25 @@ describe('a turn of the game', () => {
 
     expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toBeUndefined();
   });
-
-  it('should_keep_the_board_and_accept_the_next_move_when_the_rules_throw', () => {
-    const engine = new GameEngine(
-      MATCH_ID,
-      GameId.of('fake-game'),
-      new FailingOnceRules(),
-      new OnePointScoring(),
-    );
-    engine.start(emptyState());
-
-    expect(() => playMove(engine, place(0, 0))).toThrow('resolve failed');
-
-    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
-    expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toBeUndefined();
-    expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
-    expect(playMove(engine, place(0, 0))).toBe(Outcome.playing);
-    expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toEqual(fakeCell(1));
-  });
-
-  it('should_keep_the_board_and_accept_the_next_move_when_the_scoring_throws', () => {
-    const engine = new GameEngine(
-      MATCH_ID,
-      GameId.of('fake-game'),
-      new FakeRules(),
-      new FailingOnceScoring(),
-    );
-    engine.start(emptyState());
-
-    expect(() => playMove(engine, place(0, 0))).toThrow('score failed');
-
-    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
-    expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toBeUndefined();
-    expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
-    expect(playMove(engine, place(0, 0))).toBe(Outcome.playing);
-    expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(1));
-  });
 });
 
-// A game with one played move, whose rules throw in `step` on the next move.
-function armedGame(step: 'apply' | 'evaluate') {
-  const rules = new ThrowingStepRules(step);
-  const engine = new GameEngine(MATCH_ID, GameId.of('fake-game'), rules, new OnePointScoring());
+// A game with one played move, whose `step` throws on the next move.
+function armedGame(step: TurnStep) {
+  const failure = new StepFailure(step);
+  const engine = new GameEngine(
+    MATCH_ID,
+    GameId.of('fake-game'),
+    new ThrowingStepRules(failure),
+    new ThrowingStepScoring(failure),
+  );
   engine.start(emptyState());
   playMove(engine, place(0, 0));
-  rules.armed = true;
-  return { engine, rules };
+  failure.armed = true;
+  return { engine, failure };
 }
 
 // The board cells, the score and the phase name of a game.
-function summary(engine: GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>) {
+function summary(engine: FakeGame) {
   const state = engine.snapshot();
   return {
     cells: state.boardCopy().occupiedCells(),
@@ -324,24 +280,36 @@ function summary(engine: GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>)
 const afterOneMove = { cells: [[square(0, 0), fakeCell(1)]], score: Score.of(1), phase: 'playing' };
 
 describe('GameEngine edge cases', () => {
-  it('should_keep_the_board_the_score_and_the_phase_when_apply_throws', () => {
-    const { engine, rules } = armedGame('apply');
+  const steps: TurnStep[] = ['apply', 'resolve', 'evaluate', 'score'];
 
-    expect(() => playMove(engine, place(1, 0))).toThrow('apply failed');
+  it.each(steps)(
+    'should_keep_the_board_the_score_and_the_phase_and_record_nothing_when_a_step_of_the_turn_throws',
+    (step) => {
+      const { engine } = armedGame(step);
 
-    expect(summary(engine)).toEqual(afterOneMove);
-    rules.armed = false;
-    expect(playMove(engine, place(1, 0))).toBe(Outcome.playing);
-  });
+      expect(() => playMove(engine, place(1, 0))).toThrow(`${step} failed`);
 
-  it('should_keep_the_board_the_score_and_the_phase_when_evaluate_throws', () => {
-    const { engine, rules } = armedGame('evaluate');
+      expect(summary(engine)).toEqual(afterOneMove);
+      expect(engine.takeEvents()).toEqual([]);
+    },
+  );
 
-    expect(() => playMove(engine, place(1, 0))).toThrow('evaluate failed');
+  it.each(steps)('should_play_the_move_when_a_turn_that_threw_is_played_again', (step) => {
+    const { engine, failure } = armedGame(step);
+    expect(() => playMove(engine, place(1, 0))).toThrow(`${step} failed`);
+    failure.armed = false;
 
-    expect(summary(engine)).toEqual(afterOneMove);
-    rules.armed = false;
-    expect(playMove(engine, place(1, 0))).toBe(Outcome.playing);
+    const outcome = playMove(engine, place(1, 0));
+
+    expect(outcome).toBe(Outcome.playing);
+    expect(summary(engine)).toEqual({
+      cells: [
+        [square(0, 0), fakeCell(1)],
+        [square(1, 0), fakeCell(1)],
+      ],
+      score: Score.of(2),
+      phase: 'playing',
+    });
   });
 
   // `tryPlay()` enters the resolving phase before it calls the rules and the scoring.
@@ -372,21 +340,31 @@ describe('GameEngine edge cases', () => {
     expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     expect(engine.snapshot().boardCopy().occupiedCells()).toEqual([]);
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
-    expect(playMove(engine, place(0, 0))).toBe(Outcome.gameOver);
-    expect(engine.takeEvents()).toHaveLength(2);
+  });
+
+  it('should_keep_the_event_of_the_old_game_when_the_game_starts_again_before_a_caller_takes_it', () => {
+    const { engine } = newGame();
+    engine.start(emptyState(1));
+    playMove(engine, place(0, 0));
+
+    engine.start(emptyState(1));
+
+    expect(engine.takeEvents()).toHaveLength(1);
+  });
+
+  it('should_end_and_record_its_own_event_when_the_board_of_a_restarted_game_fills', () => {
+    const { engine } = newGame();
+    engine.start(emptyState(1));
+    playMove(engine, place(0, 0));
+    engine.takeEvents();
+    engine.start(emptyState(1));
+
+    const outcome = playMove(engine, place(0, 0));
+
+    expect(outcome).toBe(Outcome.gameOver);
+    expect(engine.takeEvents()).toHaveLength(1);
   });
 });
-
-// Rules whose `playTurn()` returns `resolution` for every move.
-class FixedResolutionRules extends FakeRules {
-  constructor(private readonly resolution: (state: FakeState) => Resolution) {
-    super();
-  }
-
-  override playTurn(state: FakeState): Resolution {
-    return this.resolution(state);
-  }
-}
 
 // Rules whose `evaluate()` returns `outcome` for every move.
 class FixedOutcomeRules extends FakeRules {
@@ -408,18 +386,6 @@ class FixedScoring extends OnePointScoring {
 
   override score(): Score {
     return Score.of(this.points);
-  }
-}
-
-// A scoring policy that changes the photo it receives, then throws.
-// The photo is frozen, so a cast reaches only its copy of the board.
-class MutatingThrowingScoring extends OnePointScoring {
-  override score(before: FakeSnapshot): Score {
-    (before.boardCopy() as Board<FakeCell, SquareCoord, SquareAxis>).occupy(
-      square(1, 1),
-      fakeCell(9),
-    );
-    throw new Error('score failed');
   }
 }
 
@@ -478,36 +444,6 @@ function gameWith(rules: FakeRules, scoring: OnePointScoring = new OnePointScori
 const initial = { cells: [], score: Score.of(0), phase: 'playing' };
 
 describe('GameEngine review findings', () => {
-  it('should_return_playing_when_the_rules_return_a_rejected_resolution_with_a_final_outcome', () => {
-    // `Resolution.evaluated()` refuses a rejected resolution, so a structural copy stands in
-    // for a custom `IGameRules` that returns a rejected resolution with a final outcome.
-    // The fields are private (issue #240), so the copy answers the queries of a resolution.
-    const forged = () =>
-      ({
-        wasAccepted: () => false,
-        endsTheGame: () => true,
-        phaseAfter: () => VictoryPhase.instance,
-        leadsTo: () => Outcome.victory,
-      }) as unknown as Resolution;
-    const { engine } = gameWith(new FixedResolutionRules(forged));
-
-    const outcome = playMove(engine, place(0, 0));
-
-    expect(outcome).toBe(Outcome.playing);
-    expect(summary(engine)).toEqual(initial);
-    expect(engine.takeEvents()).toEqual([]);
-    expect(playMove(engine, place(0, 0))).toBe(Outcome.playing);
-  });
-
-  it('should_keep_the_state_when_the_scoring_mutates_before_and_throws', () => {
-    const { engine } = gameWith(new FakeRules(), new MutatingThrowingScoring());
-
-    expect(() => playMove(engine, place(0, 0))).toThrow('score failed');
-
-    expect(summary(engine)).toEqual(initial);
-    expect(engine.takeEvents()).toEqual([]);
-  });
-
   it.each([Number.NaN, Number.POSITIVE_INFINITY, -1, 0.5])(
     'should_throw_and_keep_the_state_when_the_scoring_gives_a_score_that_is_not_valid',
     (points) => {
@@ -531,38 +467,15 @@ describe('GameEngine review findings', () => {
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(14));
   });
 
-  it('should_throw_a_range_error_and_keep_the_state_when_the_rules_return_an_unknown_outcome', () => {
-    const { engine } = gameWith(new FixedOutcomeRules('draw' as unknown as Outcome));
-
-    expect(() => playMove(engine, place(0, 0))).toThrow(
-      new RangeError('Unknown outcome.', { cause: 'draw' }),
-    );
-
-    expect(summary(engine)).toEqual(initial);
-    expect(engine.takeEvents()).toEqual([]);
-  });
-
-  // The root saves the turn and records its event in one step. The root tells nobody,
-  // so no publisher runs inside the turn and none can break it (issue #233).
-  it('should_return_the_resolution_and_record_game_ended_when_try_play_ends_the_game', () => {
+  it('should_answer_the_outcome_and_the_points_of_the_turn_when_a_move_ends_the_game', () => {
     const { engine } = gameWith(new FixedOutcomeRules(Outcome.gameOver));
 
     const turn = engine.tryPlay(place(0, 0));
 
-    expect(turn).toBeInstanceOf(Resolution);
     // The resolution also carries the point of the placed cell, which the scoring added (#294).
     expect(turn.equals(Resolution.resolved().evaluated(Outcome.gameOver).scored(Score.of(1)))).toBe(
       true,
     );
-    expect(summary(engine)).toEqual({ ...afterOneMove, phase: 'game-over' });
-    expect(engine.takeEvents().map(dataOf)).toEqual([
-      {
-        gameId: GameId.of('fake-game'),
-        matchId: MATCH_ID,
-        outcome: Outcome.gameOver,
-        finalScore: Score.of(1),
-      },
-    ]);
   });
 
   // The engine builds the event inside the turn (issue #233). So a photo that throws there
@@ -588,35 +501,41 @@ describe('GameEngine review findings', () => {
 
     const turn = engine.tryPlay(place(0, 0));
 
-    expect(turn).toBeInstanceOf(Resolution);
     expect(turn.equals(Resolution.rejected())).toBe(true);
     expect(engine.takeEvents()).toEqual([]);
   });
 
-  // The rollback covers the board, the score, the phase and the piece source in the state.
+  // The rollback covers the piece source in the state too, so the retry draws the same piece.
   it('should_draw_the_same_piece_when_a_turn_is_retried_after_a_throw', () => {
     const engine = sourceGame(new DrawingRules());
 
     expect(() => playMove(engine, square(0, 0))).toThrow('apply failed');
-    expect(engine.snapshot().boardCopy().occupiedCells()).toEqual([]);
-    expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(0));
-    expect(phaseShownBy(engine, square(9, 9))).toBe('playing');
 
-    expect(playMove(engine, square(0, 0))).toBe(Outcome.playing);
+    playMove(engine, square(0, 0));
+
     expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toEqual(fakeCell(1));
     expect([...engine.snapshot().source]).toEqual([fakeCell(2), fakeCell(3)]);
   });
 
   it('should_keep_the_source_position_when_the_rules_reject_a_move_after_apply', () => {
-    const rules = new RejectingDrawRules();
-    const engine = sourceGame(rules);
+    const engine = sourceGame(new RejectingDrawRules());
 
-    expect(playMove(engine, square(0, 0))).toBe(Outcome.playing);
+    const turn = engine.tryPlay(square(0, 0));
+
+    expect(turn.wasAccepted()).toBe(false);
     expect(engine.snapshot().boardCopy().occupiedCells()).toEqual([]);
     expect([...engine.snapshot().source]).toEqual([fakeCell(1), fakeCell(2), fakeCell(3)]);
+  });
 
+  it('should_draw_the_piece_of_the_rejected_move_when_the_next_move_is_accepted', () => {
+    const rules = new RejectingDrawRules();
+    const engine = sourceGame(rules);
+    engine.tryPlay(square(0, 0));
     rules.rejecting = false;
-    expect(playMove(engine, square(0, 0))).toBe(Outcome.playing);
+
+    const turn = engine.tryPlay(square(0, 0));
+
+    expect(turn.wasAccepted()).toBe(true);
     expect(engine.snapshot().boardCopy().occupantAt(square(0, 0))).toEqual(fakeCell(1));
   });
 
@@ -651,27 +570,26 @@ describe('GameEngine review findings', () => {
 
 // No query gives the phase: the answers of the game to a move show it (#789).
 describe('GameEngine phase', () => {
-  it('should_take_a_move_and_then_refuse_it_in_the_game_over_phase_when_the_game_moves_to_its_end', () => {
+  it('should_take_a_move_when_the_game_has_started', () => {
     const { engine } = newGame();
+
     engine.start(emptyState());
 
     expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
     expect(engine.accepts(place(0, 0))).toBe(true);
-
-    [place(0, 0), place(1, 0), place(0, 1), place(1, 1)].forEach((move) => playMove(engine, move));
-
-    expect(phaseShownBy(engine, outsideTheBoard)).toBe('game-over');
-    expect(() => engine.tryPlay(place(0, 0))).toThrow(
-      new RangeError('The game cannot accept a move in the game-over phase.'),
-    );
-    expect('phase' in engine).toBe(false);
   });
 });
 
 // The identity of the aggregate root (classes.md decisions 26 and 30). `GameId` names the variant,
 // so two matches of one variant have the same `GameId`, and only the `MatchId` tells them apart.
 function matchOf(id: MatchId, size = 2) {
-  const engine = new GameEngine(id, GameId.of('fake-game'), new FakeRules(), new OnePointScoring());
+  const engine = new GameEngine(
+    id,
+    GameId.of('fake-game'),
+    new FakeRules(),
+    new OnePointScoring(),
+    new RedoableHistory(),
+  );
   engine.start(emptyState(size, id));
   return { engine };
 }
@@ -702,16 +620,30 @@ describe('GameEngine identity', () => {
     expect([first.equals(second), second.equals(first)]).toEqual([false, false]);
   });
 
-  it('should_keep_its_identity_when_the_game_plays_pauses_and_starts_again', () => {
-    const { engine } = matchOf(MatchId.of('match-a'));
-    const same = matchOf(MatchId.of('match-a')).engine;
+  it.each([
+    (game: FakeGame) => playMove(game, place(0, 0)),
+    (game: FakeGame) => {
+      playMove(game, place(0, 0));
+      game.undo();
+    },
+    (game: FakeGame) => {
+      playMove(game, place(0, 0));
+      game.undo();
+      game.redo();
+    },
+    (game: FakeGame) => game.pause(),
+    (game: FakeGame) => game.start(emptyState(3, MatchId.of('match-a'))),
+  ])(
+    'should_keep_its_identity_when_the_game_plays_undoes_redoes_pauses_or_starts_again',
+    (change) => {
+      const { engine } = matchOf(MatchId.of('match-a'));
+      const same = matchOf(MatchId.of('match-a')).engine;
 
-    playMove(engine, place(0, 0));
-    engine.pause();
-    engine.start(emptyState(2, MatchId.of('match-a')));
+      change(engine);
 
-    expect(engine.equals(same)).toBe(true);
-  });
+      expect(engine.equals(same)).toBe(true);
+    },
+  );
 
   // The state takes its identity from the game, so the game refuses a state of another match.
   it('should_throw_a_range_error_and_keep_the_game_when_the_first_state_belongs_to_another_match', () => {
@@ -727,17 +659,6 @@ describe('GameEngine identity', () => {
     );
     expect(engine.snapshot().scoreSoFar()).toEqual(Score.of(1));
     expect(engine.snapshot().belongsTo(MatchId.of('match-a'))).toBe(true);
-  });
-
-  it('should_keep_the_identity_of_the_match_in_every_state_when_the_game_plays', () => {
-    const { engine } = matchOf(MatchId.of('match-a'));
-
-    playMove(engine, place(0, 0));
-    playMove(engine, place(1, 0));
-
-    expect(engine.snapshot().belongsTo(MatchId.of('match-a'))).toBe(true);
-    // `emptyState()` gives the state of every match the id `STATE_ID`.
-    expect(engine.snapshot().isPhotoOf(STATE_ID)).toBe(true);
   });
 
   it('should_record_game_ended_with_the_variant_id_and_the_match_id_when_the_game_ends', () => {

@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#863](https://github.com/Hexablock-Suite/hexablock-app/issues/863), part 1: the 51 listed cases of `test/domain/engine/` and `test/domain/progress/` check what a game shows and not its inner objects, and no double replaces the move history. No file of `src/` changes.
 - [#862](https://github.com/Hexablock-Suite/hexablock-app/issues/862): the use case cases take their moves, events and expected values from the mothers as plain numbers and texts, and the cases of the list of levels use invented levels. No file of `test/application/` imports `src/domain/`, so the override of #811 is gone and the lint rule has no exception. No file of `src/` changes.
 - [#856](https://github.com/Hexablock-Suite/hexablock-app/issues/856) and [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): the case of a factory that throws checks only what the caller of `StartGame` sees, and the step that started the factory a second time is gone. Each case of `game-use-cases` has one `when…` method, so the waiting list of the one action rule is empty and the rule has no exception. No file of `src/` changes.
 - [hexablock-api#503](https://github.com/Hexablock-Suite/hexablock-api/issues/503): section 6 of `docs/REQUIREMENTS.md` records the change of the unit test rule API-NFR-01 of the backend: the specs of the aggregate roots and of the endpoints enter through Testing APIs too, and no unit test checks an adapter alone. The tests of the app (APP-NFR-14) do not change.

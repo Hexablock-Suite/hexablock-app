@@ -40,20 +40,20 @@ function fitWith(...records: ProgressRecord[]): GameProgress {
 }
 
 describe('the merge of two progresses of one game', () => {
-  it('should_keep_the_higher_high_score_when_a_progress_merges_another_progress_of_its_game', () => {
-    const lower = linesWith(20);
-    const higher = linesWith(36);
-    const none = linesWith(undefined);
+  it.each([
+    { own: 20, other: 36, best: 36 },
+    { own: 36, other: 20, best: 36 },
+    { own: undefined, other: 12, best: 12 },
+  ])(
+    'should_keep_the_higher_high_score_when_a_progress_merges_another_progress_of_its_game',
+    ({ own, other, best }) => {
+      const progress = linesWith(own);
 
-    lower.mergeWith(linesWith(36));
-    higher.mergeWith(linesWith(20));
-    none.mergeWith(linesWith(12));
+      progress.mergeWith(linesWith(other));
 
-    expect(lower.keeps(highScore(36))).toBe(true);
-    expect(higher.keeps(highScore(36))).toBe(true);
-    expect(higher.keeps(highScore(20))).toBe(false);
-    expect(none.keeps(highScore(12))).toBe(true);
-  });
+      expect([12, 20, 36].filter((score) => progress.keeps(highScore(score)))).toEqual([best]);
+    },
+  );
 
   it('should_keep_the_best_result_of_each_level_when_a_progress_merges_another_progress_of_its_game', () => {
     const local = fitWith(

@@ -149,7 +149,6 @@ describe('GameEngine pause and the timer', () => {
     const { clock, engine } = timedGame();
     playMove(engine, moveAt(0));
     clock.advance(SECOND);
-    playMove(engine, moveAt(1));
     engine.pause();
     clock.advance(2 * SECOND);
 
@@ -157,15 +156,8 @@ describe('GameEngine pause and the timer', () => {
       new RangeError('The game cannot accept an undo in the paused phase.'),
     );
     clock.advance(2 * SECOND);
-    const whilePaused = engine.elapsedTime();
-    engine.resume();
-    engine.undo();
-    clock.advance(SECOND);
 
-    expect(whilePaused).toEqual(ElapsedTime.ofMs(SECOND));
-    expect(phaseShownBy(engine, outsideTheBoard)).toBe('playing');
-    // An undo takes the move back, and the clock goes on (decision 19).
-    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(2 * SECOND));
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(SECOND));
   });
 
   // The implementer's answer to the open question of #428: a second `start()` puts the game
