@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited account cases and retained the visible failed-merge and retry sequence as a proposed ordered exception.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited achievement-owner cases and restored the approved explicit same-instance owner-transition sequences, including their initial and later assertions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited the Merge tile-value cases and documented the approved 30-start shared-root exception; both cases keep their assertions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited the final-score overflow cases and checked the failure alongside the retained state and publication observations.

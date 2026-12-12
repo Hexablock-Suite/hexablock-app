@@ -188,6 +188,8 @@ describe('Login and the progress played with no account', () => {
   });
 
   it('should_merge_the_anonymous_progress_when_the_next_sync_runs_after_a_failed_merge', async () => {
+    // Ordered exception proposed for #637: check the failed sign-in merge before retrying on the
+    // same session and store, so the later sync proves recovery from that particular failure.
     const api = await signingIn().givenAFullDisk().whenThePlayerAsks(ADA);
     api.thenTheFailedMergesAre(1);
     await api.givenTheDiskWorksAgain().whenTheNextSyncRuns(FIT);
