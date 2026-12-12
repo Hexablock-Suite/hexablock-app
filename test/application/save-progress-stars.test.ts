@@ -43,6 +43,16 @@ describe('SaveProgress of a won level', () => {
     api.thenTheStoredStarsAre(0);
   });
 
+  // A play that equals the time limit meets it. The second star needs 60000 ms, so the play
+  // keeps only the first star.
+  it('should_give_the_star_when_the_fit_time_is_exactly_the_limit', async () => {
+    const api = await new SaveProgressStarsTestingApi()
+      .givenTheFitLevel(LevelFileMother.fit())
+      .whenTheWonPlayIsSaved({ levelId: 'fit-01', moves: 3, elapsedMs: 120000 });
+
+    api.thenTheStoredStarsAre(1);
+  });
+
   // The first star of the invented `sort-01` needs 4 moves, the second 3.
   it('should_give_the_star_when_a_sort_play_uses_exactly_the_move_limit', async () => {
     const api = await new SaveProgressStarsTestingApi()
