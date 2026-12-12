@@ -58,19 +58,7 @@ export default defineConfig({
       {
         // These use case tests still have cases with several `when...` calls. Each later part of
         // issue #637 gives their cases one action and removes its files from this list.
-        files: [
-          '**/test/application/account.test.ts',
-          '**/test/application/achievement-owners.test.ts',
-          '**/test/application/anonymous-adoption.test.ts',
-          '**/test/application/finish-game.test.ts',
-          '**/test/application/game-use-cases.test.ts',
-          '**/test/application/high-scores-restart.test.ts',
-          '**/test/application/level-results-restart.test.ts',
-          '**/test/application/list-achievements.test.ts',
-          '**/test/application/logging-aspect.test.ts',
-          '**/test/application/merge-business-rules.test.ts',
-          '**/test/application/progress-owner.test.ts',
-        ],
+        files: ['**/test/application/game-use-cases.test.ts'],
         rules: {
           'hexablock/one-when-per-case': 'off',
         },
@@ -82,16 +70,10 @@ export default defineConfig({
         files: [
           // It builds the `StackCleared` event that the case counts: the input of the case.
           '**/test/application/count-move-event.test.ts',
-          // It builds the end of the game that each case gives (the input), and its `then...` steps compare a `LevelStatus` and a `Score`.
-          '**/test/application/finish-game.test.ts',
           // It slides along a `HexAxis` (the input), and its `then...` steps compare an `Outcome`.
           '**/test/application/game-lifecycle-rules.test.ts',
           // Its `then...` steps compare the loaded high score with a `Score`.
-          '**/test/application/high-scores-restart.test.ts',
-          // Its `then...` steps compare the loaded high score with a `Score`.
           '**/test/application/load-progress.test.ts',
-          // It slides along a `HexAxis` with a `Chance` of a 4 (the input), and its `then...` steps compare a `Score` and an `Outcome`.
-          '**/test/application/merge-business-rules.test.ts',
           // It builds the `Slide` that the case plays and the `hex()` cells of its board: the input of the case.
           '**/test/application/merge-tile-values.test.ts',
           // It builds the moves that the cases play (the input), and its `then...` steps compare the event data.

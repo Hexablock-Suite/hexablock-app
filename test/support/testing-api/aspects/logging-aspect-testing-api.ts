@@ -1,6 +1,5 @@
 import type { Logger } from '../../../../src/application/aspects/logger';
 import { LoggingAspect } from '../../../../src/application/aspects/logging-aspect';
-import { UseCaseAspect } from '../../../../src/application/aspects/use-case-aspect';
 import { FailureCode, Result } from '../../../../src/application/result';
 import type { UseCase } from '../../../../src/application/use-case';
 import type { Clock } from '../../../../src/domain/engine/turn/clock';
@@ -30,7 +29,6 @@ export class LoggingAspectTestingApi extends TestingApi<number> {
   private inner: UseCase<string, number> = new FixedUseCase(Result.success(1));
   private readonly fixed: FixedUseCase[] = [];
   private readonly called: FixedUseCase[] = [];
-  private lastAspect: unknown;
   private thrown: unknown;
   private readonly refusals: unknown[] = [];
 
@@ -167,20 +165,9 @@ export class LoggingAspectTestingApi extends TestingApi<number> {
     return this;
   }
 
-  thenEveryEntryIsFrozenWithItsTime(): this {
-    expect(this.log.entries.every((entry) => entry.elapsedMs instanceof ElapsedTime)).toBe(true);
-    expect(this.log.entries.every((entry) => Object.isFrozen(entry))).toBe(true);
-    return this;
-  }
-
   thenEveryChangeOfTheEntryFails(changes: number): this {
     expect(this.changing.writeErrors).toHaveLength(changes);
     expect(this.changing.writeErrors.every((error) => error instanceof TypeError)).toBe(true);
-    return this;
-  }
-
-  thenTheOuterAspectIsAUseCaseAspect(): this {
-    expect(this.lastAspect).toBeInstanceOf(UseCaseAspect);
     return this;
   }
 
@@ -197,7 +184,6 @@ export class LoggingAspectTestingApi extends TestingApi<number> {
   }
 
   private running(aspect: UseCase<string, number>, request: string): Promise<this> {
-    this.lastAspect = aspect;
     if (this.inner instanceof FixedUseCase) this.called.push(this.inner);
     return this.act(() => aspect.execute(request));
   }

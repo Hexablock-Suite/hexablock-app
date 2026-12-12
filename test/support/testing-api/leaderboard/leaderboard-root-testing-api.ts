@@ -4,6 +4,7 @@ import type { LeaderboardViewModel } from '../../../../src/adapters/leaderboard-
 import type { LeaderboardApi } from '../../../../src/adapters/api/leaderboard-api';
 import type { LevelsApi } from '../../../../src/adapters/api/levels-api';
 import type { ProgressApi } from '../../../../src/adapters/api/progress-api';
+import { es } from '../../../../src/adapters/texts/es';
 import { CompositionRoot } from '../../../../src/infrastructure/composition-root';
 import { InMemorySecretStore } from '../../adapters/in-memory-secret-store';
 import { RecordingLogger } from '../../application/recording-logger';
@@ -45,8 +46,8 @@ export class LeaderboardRootTestingApi {
   // The screen shows the answer of the rejected call: the text of the failure and the label of
   // the button that opens the account screen (the decision on #47).
   thenTheBoardAsksThePlayerToSignIn(): this {
-    expect(this.model?.error).toBeTruthy();
-    expect(this.model?.signIn).toBeTruthy();
+    expect(this.model?.error).toBe(es['leaderboard.sign-in-needed']);
+    expect(this.model?.signIn).toBe(es['leaderboard.sign-in']);
     return this;
   }
 

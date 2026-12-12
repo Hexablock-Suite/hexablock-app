@@ -93,17 +93,6 @@ export const LevelFileMother = {
     version: 2,
     section: secondFitLevelFile().section,
   }),
-  // The invented `fit-01` with the keys of its section, at every depth, in the reverse order.
-  fit01WithReorderedKeys: () => ({
-    ...fitLevelFile(),
-    section: LevelMother.inReverseKeyOrder(fitLevelFile().section),
-  }),
-  // The invented `fit-01` with one other value in its section, and the same common part.
-  fit01WithAnotherStarLimit: () =>
-    LevelMother.withSectionField(fitLevelFile(), 'stars', [
-      { maxMoves: 13, maxElapsedMs: 120000 },
-      ...fitLevelFile().section.stars.slice(1),
-    ]),
   sort01: () => sort01,
   sort02: () => sort02,
   // A Sort level on the hexagon with a fixed list of stacks. By default it needs one cleared
@@ -170,11 +159,6 @@ export const LevelFileMother = {
     if (found === undefined) throw new RangeError(`No invented level has the id ${levelId}.`);
     return found;
   },
-  // The ids of the invented levels of `gameId` on `topology`, in their order.
-  inventedIds: (gameId: string, topology = 'hex'): string[] =>
-    LevelFileMother.inventedLevels()
-      .filter((file) => file.gameId === gameId && file.topology === topology)
-      .map((file) => file.levelId),
   // One field of the section of `fitLevelFile()` set to `value`.
   fitWith: (field: string, value: unknown): LevelFile =>
     LevelMother.withSectionField(fitLevelFile(), field, value),

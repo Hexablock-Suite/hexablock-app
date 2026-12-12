@@ -77,12 +77,6 @@ export class ProgressOwnerTestingApi extends TestingApi {
     });
   }
 
-  async whenTheAppStarts(): Promise<this> {
-    await this.arranged();
-    valueOf(await this.adoption.atAppStart());
-    return this;
-  }
-
   async whenTheDeviceShowsHexaFit(): Promise<this> {
     await this.arranged();
     const gameId = GameIdMother.fit();
@@ -97,8 +91,10 @@ export class ProgressOwnerTestingApi extends TestingApi {
     return this;
   }
 
-  async whenTheSessionIsRead(): Promise<this> {
+  // Removes the token as `SessionAspect` does, and reads the session that the device then keeps.
+  async whenTheTokenIsRemoved(session: Session): Promise<this> {
     await this.arranged();
+    await this.sessions.clear(session);
     this.session = await this.sessions.read();
     return this;
   }

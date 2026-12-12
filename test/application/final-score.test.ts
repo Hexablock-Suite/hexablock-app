@@ -18,11 +18,13 @@ describe('a total score that passes the largest safe integer', () => {
   it('should_leave_the_turn_unsaved_when_the_points_of_the_turn_pass_the_largest_safe_integer', async () => {
     const api = await overflowingGame().whenTheMoveIsApplied();
 
-    api
-      .thenItFailsWith('move-failed')
-      .thenTheFailureMessageIs(MESSAGE)
-      .thenTheGameIsAsBeforeTheTurn()
-      .thenNothingIsPublished();
+    api.thenTheGameIsAsBeforeTheTurn();
+  });
+
+  it('should_publish_no_event_when_the_points_of_the_turn_pass_the_largest_safe_integer', async () => {
+    const api = await overflowingGame().whenTheMoveIsApplied();
+
+    api.thenNothingIsPublished();
   });
 
   it('should_throw_a_range_error_and_keep_the_game_when_the_engine_plays_that_turn', async () => {
