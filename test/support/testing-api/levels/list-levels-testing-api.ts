@@ -85,12 +85,6 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
     return this;
   }
 
-  // The level files that the app bundles. Only a check of those files needs them.
-  givenTheBundledLevels(): this {
-    this.levels = new BundledLevelRepository();
-    return this;
-  }
-
   // The repository names `levelIds` as the unavailable levels of the game `gameId` (#307).
   givenTheUnavailableLevels(gameId: GameId, ...levelIds: LevelId[]): this {
     const levels = this.levels;
@@ -193,17 +187,6 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
     expect(
       result.ok ? 'success' : [result.error.code, result.error.message, result.error.cause],
     ).toEqual(details);
-    return this;
-  }
-
-  // The listed levels of every answer, each after the label of its call, are `expected`.
-  thenTheListedLevelsAre(labels: readonly string[], expected: readonly string[]): this {
-    const listed = this.results().flatMap((result, index) => {
-      const rows = rowsOf(result);
-      if (typeof rows === 'string') throw new Error(rows);
-      return rows.map(({ level }) => `${labels[index]} ${level}`);
-    });
-    expect(listed.sort()).toEqual([...expected].sort());
     return this;
   }
 }

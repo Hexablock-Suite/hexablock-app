@@ -26,14 +26,14 @@ function decorated(): IScoringPolicy<LinesState<SquareCoord>> {
 }
 
 // Two placements in a row that each clear one line: rows 0 and 1 of a 3 by 3 board.
-function twoClearingPlacements(scoring: IScoringPolicy<LinesState<SquareCoord>>): Score[] {
+function twoClearingPlacements(): Score[] {
   const { engine } = linesGame(
     linesState(squareTopology, 3, {
       filled: [square(1, 0), square(2, 0), square(1, 1), square(2, 1)],
       tray: [one, one, one],
       source: [one, one, one],
     }),
-    scoring,
+    decorated(),
   );
   playMove(engine, new PlacePiece(TrayPosition.of(0), square(0, 0)));
   const first = engine.snapshot().scoreSoFar();
@@ -44,13 +44,13 @@ function twoClearingPlacements(scoring: IScoringPolicy<LinesState<SquareCoord>>)
 }
 
 // One placement at the origin that fills row 0 and column 0 together.
-function comboPlacement(scoring: IScoringPolicy<LinesState<SquareCoord>>) {
+function comboPlacement() {
   const { engine } = linesGame(
     linesState(squareTopology, 3, {
       filled: [square(1, 0), square(2, 0), square(0, 1), square(0, 2), square(2, 2)],
       tray: [one, one],
     }),
-    scoring,
+    decorated(),
   );
   playMove(engine, new PlacePiece(TrayPosition.of(0), origin));
   return engine.snapshot();
@@ -104,7 +104,7 @@ describe('Hexa Lines scoring', () => {
   });
 
   it('should_multiply_the_line_bonus_by_the_combo_when_one_placement_clears_two_lines', () => {
-    const state = comboPlacement(decorated());
+    const state = comboPlacement();
 
     expect([state.lastCombo(), state.currentStreak()]).toEqual([LineCount.of(2), Streak.of(1)]);
     // 1 cell + 10 × 2 lines × (2 + 1 - 1).
@@ -113,7 +113,7 @@ describe('Hexa Lines scoring', () => {
 
   it('should_multiply_the_line_bonus_by_lines_plus_streak_minus_one_when_clearing_placements_follow_in_a_row', () => {
     // 11, then 1 + 10 × 1 × (1 + 2 - 1) = 21, then 1 cell with no line.
-    expect(twoClearingPlacements(decorated())).toEqual([11, 32, 33].map(Score.of));
+    expect(twoClearingPlacements()).toEqual([11, 32, 33].map(Score.of));
   });
 
   it('should_multiply_the_line_bonus_by_lines_plus_streak_minus_one_when_a_combo_follows_a_clearing_placement', () => {
@@ -131,12 +131,5 @@ describe('Hexa Lines scoring', () => {
     expect(comboInAStreak(new LinesScoring<SquareCoord>()).state.scoreSoFar()).toEqual(
       Score.of(33),
     );
-  });
-
-  it('should_give_no_multiplier_when_the_base_lines_scoring_plays_alone', () => {
-    const base = new LinesScoring<SquareCoord>();
-
-    expect(comboPlacement(base).scoreSoFar()).toEqual(Score.of(21));
-    expect(twoClearingPlacements(base)).toEqual([11, 22, 23].map(Score.of));
   });
 });

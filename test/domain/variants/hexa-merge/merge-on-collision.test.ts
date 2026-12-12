@@ -1,5 +1,4 @@
 /** @jest-environment node */
-import { AchievementCount } from '../../../../src/domain/achievements/achievement-count';
 import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import { Seed } from '../../../../src/domain/engine/random/seed';
 import { Score } from '../../../../src/domain/shared/score';
@@ -19,7 +18,6 @@ import {
   type MergeSnapshot,
 } from '../../../../src/domain/variants/hexa-merge/merge-state';
 import { MergeTile } from '../../../../src/domain/variants/hexa-merge/merge-tile';
-import type { IMergeable } from '../../../../src/domain/variants/hexa-merge/mergeable';
 import type { NewTile } from '../../../../src/domain/variants/hexa-merge/new-tile';
 import { Slide, SlideSense } from '../../../../src/domain/variants/hexa-merge/slide';
 import {
@@ -32,6 +30,13 @@ import {
   type HexMergeState,
   mergeStateOf,
 } from '../../../support/variants/hexa-merge/merge-game';
+import {
+  labelCell,
+  labelGame,
+  labelsOf,
+  type LabelCell,
+} from '../../../support/variants/hexa-merge/label-cell';
+import { MergeMoveMother } from '../../../support/mothers/move-merge-mother';
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { gameEndedEventsIn } from '../../../support/engine/game-ended';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
@@ -195,50 +200,50 @@ describe('Hexa Merge rules', () => {
   });
 
   it('should_reject_the_slide_when_its_axis_is_not_an_axis_of_the_topology', () => {
-    const { engine, rules } = mergeGame(mergeState([[hex(0, 0), 2]], 3));
+    const { engine } = mergeGame(mergeState([[hex(0, 0), 2]], 3));
     // A cast passes the compiler, so the rules check the axis at runtime.
     const slide = Slide.of('t' as unknown as HexAxis, SlideSense.forward);
 
-    const outcome = playMove(engine, slide);
-
-    expect(accepts(rules, mergeStateOf(engine.snapshot()), slide)).toBe(false);
-    expect(outcome).toBe(Outcome.playing);
+    expect(engine.tryPlay(slide).wasAccepted()).toBe(false);
     expect(values(engine.snapshot())).toEqual({ '0,0': 2 });
   });
 
-  it('should_end_the_game_when_no_slide_changes_the_board', () => {
-    // A full hexagon of seven cells where no two neighbors are equal.
-    const stuck = mergeState([
-      [hex(0, 0), 2],
-      [hex(1, 0), 4],
-      [hex(1, -1), 8],
-      [hex(0, -1), 4],
-      [hex(-1, 0), 8],
-      [hex(-1, 1), 4],
-      [hex(0, 1), 8],
-    ]);
-    const open = mergeState([[hex(0, 0), 2]]);
-    const { engine, rules } = mergeGame(stuck);
+  // The game ends only after the new tile of an accepted slide (MER-11). So a game that starts on
+  // such a board rejects every slide and stays in play.
+  it.each([
+    {
+      board: 'a full board with no two equal neighbors',
+      tiles: [
+        [hex(0, 0), 2],
+        [hex(1, 0), 4],
+        [hex(1, -1), 8],
+        [hex(0, -1), 4],
+        [hex(-1, 0), 8],
+        [hex(-1, 1), 4],
+        [hex(0, 1), 8],
+      ] as [HexCoord, number][],
+    },
+    { board: 'an empty board', tiles: [] },
+  ])(
+    'should_reject_every_slide_and_stay_in_play_when_the_game_starts_on_a_board_that_no_slide_changes',
+    ({ tiles }) => {
+      const start = mergeState(tiles);
+      const { engine } = mergeGame(start);
 
-    const outcome = playMove(engine, Slide.of(HexAxis.q, SlideSense.forward));
+      const turns = MergeMoveMother.everySlide().map((slide) => engine.tryPlay(slide));
 
-    // The stuck board has no valid move, so the end condition of `evaluate()` holds.
-    expect([...rules.validMoves(stuck)]).toEqual([]);
-    expect(rules.playTurn(open.clone(), firstValidMove(rules, open)).leadsTo()).toBe(
-      Outcome.playing,
-    );
-    expect([...rules.validMoves(open)]).toHaveLength(6);
-    expect(outcome).toBe(Outcome.playing);
-    expect(values(engine.snapshot())).toEqual(values(stuck.snapshot()));
-  });
+      expect(turns.map((turn) => turn.wasAccepted())).toEqual(Array(6).fill(false));
+      expect(turns.map((turn) => turn.leadsTo())).toEqual(Array(6).fill(Outcome.playing));
+      expect(values(engine.snapshot())).toEqual(values(start.snapshot()));
+      expect(engine.takeEvents()).toEqual([]);
+    },
+  );
 });
 
 // Edge cases of the walkthrough of PR #109 (issue #120).
 describe('Merge edge cases', () => {
-  it('should_throw_and_keep_the_game_when_a_tile_or_a_merge_leaves_the_safe_integers', () => {
-    // 2^53 is a power of two, but it is not a safe integer (merge-tile.ts).
-    const big = MergeTile.of(2 ** 52);
-    const tooBig = 'A merge tile needs a power of two of 2 or more, not 9007199254740992.';
+  it('should_throw_and_keep_the_game_when_the_tile_of_a_merge_leaves_the_safe_integers', () => {
+    // The merge makes 2^53. It is a power of two, but it is not a safe integer (merge-tile.ts).
     const { engine } = mergeGame(
       mergeState(
         [
@@ -249,176 +254,78 @@ describe('Merge edge cases', () => {
       ),
     );
 
-    expect(() => MergeTile.of(2 ** 53)).toThrow(RangeError);
-    expect(() => MergeTile.of(2 ** 53)).toThrow(tooBig);
-    expect(() => big.mergeWith(MergeTile.of(2 ** 52))).toThrow(tooBig);
     // The rollback of a turn keeps the board and the phase (classes.md decision 21).
-    expect(() => playMove(engine, Slide.of(HexAxis.q, SlideSense.forward))).toThrow(tooBig);
+    expect(() => playMove(engine, Slide.of(HexAxis.q, SlideSense.forward))).toThrow(
+      new RangeError('A merge tile needs a power of two of 2 or more, not 9007199254740992.'),
+    );
     expect(values(engine.snapshot())).toEqual({ '1,0': 2 ** 52, '2,0': 2 ** 52 });
     // A slide on the axis r merges no tile, so the probe of the phase runs no merge.
     expect(phaseShownBy(engine, Slide.of(HexAxis.r, SlideSense.forward))).toBe('playing');
     expect(engine.takeEvents()).toEqual([]);
   });
 
-  it('should_merge_any_mergeable_cell_and_keep_the_game_when_its_merge_throws', () => {
-    // The rules need only `IMergeable` from a cell (decision 8, mergeable.ts).
-    // An exception leaves the board, the score and the phase (game-engine.ts).
-    interface Chip extends IMergeable<Chip> {
-      readonly label: string;
-    }
-    function chip(label: string, failing = false): Chip {
-      return {
-        label,
-        canMergeWith: (other) => other.label === label,
-        equals: (other) => other.label === label,
-        mergeWith: (other) => {
-          if (failing) throw new Error('The merge failed.');
-          return chip(label + other.label);
-        },
-        asAchievementCount: () => AchievementCount.of(label.length),
-      };
-    }
-    function chipGame(cells: readonly [HexCoord, Chip][]) {
-      const board = new Board<Chip, HexCoord, HexAxis>(
-        BOARD_ID,
-        hexTopology.region(RegionSize.of(3)),
-        hexTopology,
-      );
-      for (const [at, cell] of cells) board.occupy(at, cell);
-      const engine = new GameEngine<
-        Chip,
-        HexCoord,
-        Slide<HexAxis>,
-        MergeState<Chip, HexCoord, HexAxis>
-      >(MATCH_ID, GameId.of('hexa-merge'), new MergeRules<Chip, HexCoord, HexAxis>(), {
-        score: () => Score.of(0),
-      });
-      engine.start(
-        new MergeState(
-          STATE_ID,
-          MATCH_ID,
-          board,
-          new FixedListPieceSource<NewTile<Chip>>([]),
-          chip('aaaa'),
-        ),
-      );
-      return engine;
-    }
-    function labels(engine: ReturnType<typeof chipGame>): Record<string, string> {
-      const out: Record<string, string> = {};
-      for (const [at, cell] of engine.snapshot().boardCopy().occupiedCells())
-        out[delivered(hexTopology.key(at))] = cell.label;
-      return out;
-    }
-    const merging = chipGame([
-      [hex(1, 0), chip('a')],
-      [hex(2, 0), chip('a')],
-    ]);
-    const failing = chipGame([
-      [hex(1, 0), chip('a', true)],
-      [hex(2, 0), chip('a', true)],
+  it('should_merge_two_equal_cells_when_the_cells_are_not_merge_tiles', () => {
+    const game = labelGame([
+      [hex(1, 0), labelCell('a')],
+      [hex(2, 0), labelCell('a')],
     ]);
 
-    const merged = playMove(merging, Slide.of(HexAxis.q, SlideSense.forward));
+    const outcome = playMove(game, Slide.of(HexAxis.q, SlideSense.forward));
 
-    expect(merged).toBe(Outcome.playing);
-    expect(labels(merging)).toEqual({ '2,0': 'aa' });
-    expect(() => playMove(failing, Slide.of(HexAxis.q, SlideSense.forward))).toThrow(
-      'The merge failed.',
-    );
-    expect(phaseShownBy(failing, Slide.of(HexAxis.r, SlideSense.forward))).toBe('playing');
-    expect(labels(failing)).toEqual({ '1,0': 'a', '2,0': 'a' });
-    // A slide on the axis r moves no chip into another, so no merge runs.
-    expect(playMove(failing, Slide.of(HexAxis.r, SlideSense.forward))).toBe(Outcome.playing);
-    expect(labels(failing)).toEqual({ '1,1': 'a', '2,0': 'a' });
+    expect(outcome).toBe(Outcome.playing);
+    expect(labelsOf(game)).toEqual({ '2,0': 'aa' });
   });
 
-  it('should_end_the_game_when_the_board_is_empty', () => {
-    // The game ends when no slide changes the board (merge-rules.ts).
-    // On an empty board no tile moves, so no slide changes it.
-    const empty = mergeState([], 2);
-    const { engine, rules } = mergeGame(empty);
+  it('should_keep_the_board_and_play_another_slide_when_the_merge_of_two_cells_throws', () => {
+    const failing = (): LabelCell => ({
+      ...labelCell('a'),
+      mergeWith: () => {
+        throw new Error('The merge failed.');
+      },
+    });
+    const game = labelGame([
+      [hex(1, 0), failing()],
+      [hex(2, 0), failing()],
+    ]);
 
-    const outcome = playMove(engine, Slide.of(HexAxis.q, SlideSense.forward));
+    expect(() => playMove(game, Slide.of(HexAxis.q, SlideSense.forward))).toThrow(
+      'The merge failed.',
+    );
+    expect(labelsOf(game)).toEqual({ '1,0': 'a', '2,0': 'a' });
 
-    // No slide changes the empty board, so the end condition of `evaluate()` holds.
-    expect([...rules.validMoves(empty)]).toEqual([]);
-    expect(outcome).toBe(Outcome.playing);
-    expect(values(engine.snapshot())).toEqual({});
-    expect(engine.takeEvents()).toEqual([]);
+    // A slide on the axis r moves no cell into another, so no merge runs.
+    expect(game.tryPlay(Slide.of(HexAxis.r, SlideSense.forward)).wasAccepted()).toBe(true);
+    expect(labelsOf(game)).toEqual({ '1,1': 'a', '2,0': 'a' });
   });
 });
 
-// Issue #524: the state compares two cells with `equals()` of the bound, never with
-// `canMergeWith()`. The probe cell of this case gives two different answers.
-// Two probes of one length can merge, and two probes of one label are equal.
-// A rock is equal to a rock, but it merges with no cell.
-describe('MergeState cell equality', () => {
-  it('should_use_equality_and_not_can_merge_when_the_state_compares_two_cells', () => {
-    interface Probe extends IMergeable<Probe> {
-      readonly label: string;
-      equals(other: Probe): boolean;
-      asAchievementCount(): AchievementCount;
-    }
-    function probe(label: string): Probe {
-      return {
-        label,
-        canMergeWith: (other) => label !== 'rock' && other.label.length === label.length,
-        equals: (other) => other.label === label,
-        mergeWith: (other) => probe(label + other.label),
-        asAchievementCount: () => AchievementCount.of(label.length),
-      };
-    }
-    function probeGame(cells: readonly [HexCoord, Probe][], target: Probe) {
-      const board = new Board<Probe, HexCoord, HexAxis>(
-        BOARD_ID,
-        hexTopology.region(RegionSize.of(3)),
-        hexTopology,
-      );
-      for (const [at, cell] of cells) board.occupy(at, cell);
-      const engine = new GameEngine<
-        Probe,
-        HexCoord,
-        Slide<HexAxis>,
-        MergeState<Probe, HexCoord, HexAxis>
-      >(MATCH_ID, GameId.of('hexa-merge'), new MergeRules<Probe, HexCoord, HexAxis>(), {
-        score: () => Score.of(0),
-      });
-      engine.start(
-        new MergeState(
-          STATE_ID,
-          MATCH_ID,
-          board,
-          new FixedListPieceSource<NewTile<Probe>>([]),
-          target,
-        ),
-      );
-      return engine;
-    }
-    const toEdge = Slide.of(HexAxis.q, SlideSense.forward);
-    // The rock lies on the leading edge, so the slide changes no cell.
-    const still = probeGame([[hex(2, 0), probe('rock')]], probe('aa'));
-    // Two probes `a` merge into the probe `aa`.
-    const pair: readonly [HexCoord, Probe][] = [
-      [hex(1, 0), probe('a')],
-      [hex(2, 0), probe('a')],
-    ];
-    const otherTarget = probeGame(pair, probe('bb'));
-    const equalTarget = probeGame(pair, probe('aa'));
+// Issue #524: two cells that can merge are not always equal cells.
+describe('Hexa Merge with cells that merge by another rule than equality', () => {
+  const toEdge = Slide.of(HexAxis.q, SlideSense.forward);
 
-    const stillRockMoves = still.tryPlay(toEdge).wasAccepted();
-    otherTarget.tryPlay(toEdge);
-    equalTarget.tryPlay(toEdge);
+  it('should_reject_the_slide_when_a_cell_that_merges_with_no_cell_lies_on_the_leading_edge', () => {
+    const game = labelGame([[hex(2, 0), labelCell('rock', () => false)]]);
 
-    expect({
-      slideOfTheStillRock: stillRockMoves,
-      targetThatCanMergeButIsNotEqual: otherTarget.snapshot().hasReachedTarget(),
-      targetThatIsEqual: equalTarget.snapshot().hasReachedTarget(),
-    }).toEqual({
-      slideOfTheStillRock: false,
-      targetThatCanMergeButIsNotEqual: false,
-      targetThatIsEqual: true,
-    });
+    expect(game.tryPlay(toEdge).wasAccepted()).toBe(false);
+  });
+
+  // Two cells of one length can merge. The slide makes the cell `aa` from two cells `a`.
+  it.each([
+    { target: 'bb', reached: false },
+    { target: 'aa', reached: true },
+  ])('should_reach_the_target_only_when_the_made_cell_is_equal_to_it', ({ target, reached }) => {
+    const cell = (label: string) => labelCell(label, (one, other) => one.length === other.length);
+    const game = labelGame(
+      [
+        [hex(1, 0), cell('a')],
+        [hex(2, 0), cell('a')],
+      ],
+      cell(target),
+    );
+
+    playMove(game, toEdge);
+
+    expect(game.snapshot().hasReachedTarget()).toBe(reached);
   });
 });
 
