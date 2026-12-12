@@ -86,11 +86,6 @@ export class AchievementOwnersTestingApi extends TestingApi<unknown> {
     return this.arrange(() => this.sessions.write(session));
   }
 
-  // The player signs out: the owner of the progress is anonymous again.
-  givenASignedOutPlayer(): this {
-    return this.arrange(() => this.sessions.signOut());
-  }
-
   // Each later write of the counters of the account of `session` rejects.
   givenAFullDiskForTheCountersOf(session: Session): this {
     return this.arrange(() => this.store.failWrites(undefined, counterKeyOf(GAME, session)));
@@ -99,6 +94,12 @@ export class AchievementOwnersTestingApi extends TestingApi<unknown> {
   whenThePlayerLogsInAs(session: Session): Promise<this> {
     this.gateway.signInAs(session);
     return this.act(() => this.accounts.Login.execute(SessionMother.credentials()));
+  }
+
+  async whenThePlayerSignsOut(): Promise<this> {
+    await this.arranged();
+    await this.sessions.signOut();
+    return this;
   }
 
   async whenTheAchievementsAreListed(): Promise<this> {

@@ -48,6 +48,8 @@ describe.each([
   ['Hexa Fit', FIT],
   ['Hexa Sort', SORT],
 ])('The level results of %s after a restart', (_name, game) => {
+  // Approved ordered save, restart, list and repository-read exceptions:
+  // https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7645050029
   // Done when of issue #183: the check of #42 (APP-NFR-15) for this game.
   // The saved record also keeps the moves and the time of the play.
   it('should_list_the_saved_stars_and_status_when_the_app_restarts_after_a_level_is_won', async () => {
@@ -55,6 +57,7 @@ describe.each([
 
     await api.whenOneRunSaves(game.best);
     await api.whenARestartedRunReadsTheLevels();
+    await api.whenTheRestartedRunReadsSavedProgress();
 
     api
       .thenTheSaveAnswersAre(Result.success({ newRecord: true }))
@@ -67,8 +70,9 @@ describe.each([
   it('should_keep_the_best_result_when_a_worse_result_of_the_level_is_saved_after_a_restart', async () => {
     const api = new LevelResultsRestartTestingApi(game).givenARunSaved(game.best);
 
-    await api.whenOneRunSaves(...game.worse);
+    for (const play of game.worse) await api.whenOneRunSaves(play);
     await api.whenARestartedRunReadsTheLevels();
+    await api.whenTheRestartedRunReadsSavedProgress();
 
     api
       .thenTheSaveAnswersAre(...game.worse.map(() => Result.success({ newRecord: false })))

@@ -86,15 +86,13 @@ export class LoggingAspectTestingApi extends TestingApi<number> {
     return this.running(this.logged(this.logged(this.inner, inner), outer), 'x');
   }
 
-  // Builds one logging aspect for each name of `names` and keeps each thrown value.
-  async whenLoggingAspectsGetTheNames(...names: string[]): Promise<this> {
+  // Builds one logging aspect and keeps the thrown value.
+  async whenLoggingAspectGetsTheName(name: string): Promise<this> {
     await this.arranged();
-    for (const name of names) {
-      try {
-        this.logged(this.inner, name);
-      } catch (thrown) {
-        this.refusals.push(thrown);
-      }
+    try {
+      this.logged(this.inner, name);
+    } catch (thrown) {
+      this.refusals.push(thrown);
     }
     return this;
   }

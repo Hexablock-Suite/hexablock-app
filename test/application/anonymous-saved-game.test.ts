@@ -17,6 +17,8 @@ const FIGURES = FigureMother.every();
 const GAMES = [GameIdMother.lines(), GameIdMother.merge(), GameIdMother.fit(), GameIdMother.sort()];
 
 describe('the saved game that a sign-in moves to the account (SAV-17)', () => {
+  // Ordered exception: sign-in, restart, screen opening and continuation share the migrated game.
+  // https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644706417
   it('should_continue_the_game_and_show_its_high_score_when_a_player_signs_in_after_a_merge_game_with_no_account', async () => {
     const api = new AnonymousSavedGameTestingApi().givenAGameInProgress();
     await api.whenThePlayerSignsIn();
@@ -57,6 +59,7 @@ describe('the saved game that a sign-in moves to the account (SAV-17)', () => {
       .thenTheStoredHighScoreIs(undefined, SessionMother.adaId());
   });
 
+  // Ordered exception: play continues on the game migrated by this sign-in (#637, comment 7644706417).
   it('should_keep_the_pending_score_out_of_the_progress_when_the_running_game_goes_on_after_the_sign_in', async () => {
     const api = new AnonymousSavedGameTestingApi().givenAGameInProgress();
     await api.whenThePlayerSignsIn();
@@ -69,6 +72,7 @@ describe('the saved game that a sign-in moves to the account (SAV-17)', () => {
       .thenTheSavedPendingScoreOfAdaMatchesTheNotedScore();
   });
 
+  // Ordered exception: start and play follow migration on the same device (#637, comment 7644706417).
   it('should_record_the_score_of_the_moved_game_once_when_the_player_starts_a_new_game_after_the_sign_in', async () => {
     const api = new AnonymousSavedGameTestingApi().givenTheSavedGameText(savedGameTextOf(900));
     await api.whenThePlayerSignsIn();
@@ -82,6 +86,7 @@ describe('the saved game that a sign-in moves to the account (SAV-17)', () => {
       .thenTheSavedGameTextIs(undefined);
   });
 
+  // Ordered exception: the second sign-in precedes opening this device's screen (#637, comment 7644706417).
   it('should_hide_the_saved_game_when_a_second_user_signs_in', async () => {
     const text = continuableSavedGameTextOf(900);
     const api = new AnonymousSavedGameTestingApi()

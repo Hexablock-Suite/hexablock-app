@@ -21,15 +21,15 @@ export class ListAchievementsLoadingTestingApi extends TestingApi<AchievementSum
     );
   }
 
-  // The reads of the levels and of the progress, in call order.
+  // Compare the exact reads, including duplicates, without requiring an internal call order.
   thenTheLevelAndProgressReadsAre(...reads: string[]): this {
-    expect(this.ports.reads()).toEqual(reads);
+    expect([...this.ports.reads()].sort()).toEqual([...reads].sort());
     return this;
   }
 
-  // The game of each read of the counters, in call order.
+  // Compare the exact counter reads without requiring an internal call order.
   thenTheCounterReadsAre(...games: string[]): this {
-    expect(this.ports.counterReads()).toEqual(games);
+    expect([...this.ports.counterReads()].sort()).toEqual([...games].sort());
     return this;
   }
 }

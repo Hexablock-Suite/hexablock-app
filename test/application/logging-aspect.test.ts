@@ -10,7 +10,13 @@ const moveFailed = () => new UseCaseError(FailureCode.moveFailed, 'It failed.');
 
 describe('LoggingAspect', () => {
   it('should_log_one_success_entry_per_call_for_each_variant_when_one_aspect_class_wraps_the_use_cases', async () => {
-    const api = await new LoggedGameTestingApi().whenEachVariantStartsAndPlays();
+    const api = new LoggedGameTestingApi();
+    for (const variant of [0, 1, 2, 3]) {
+      await api.whenWrappedGameStarts(variant);
+      await api.whenWrappedGamePlays(variant);
+      await api.whenPlainGameStarts(variant);
+      await api.whenPlainGamePlays(variant);
+    }
 
     api
       .thenEachVariantLogsOneSuccessForEachCall()
@@ -133,21 +139,29 @@ describe('LoggingAspect', () => {
   });
 
   // The log names the call by `name`, so an empty name helps no one (G118.4).
-  it('should_throw_a_range_error_when_a_logging_aspect_gets_an_empty_or_blank_name', async () => {
-    const api = await new LoggingAspectTestingApi().whenLoggingAspectsGetTheNames('', '  ', '\t');
-
-    api.thenEachNameIsRefused(3).thenNothingIsLogged();
-  });
+  it.each(['', '  ', '\t'])(
+    'should_throw_a_range_error_when_a_logging_aspect_gets_an_empty_or_blank_name',
+    async (name) => {
+      const api = await new LoggingAspectTestingApi().whenLoggingAspectGetsTheName(name);
+      api.thenEachNameIsRefused(1).thenNothingIsLogged();
+    },
+  );
 });
 
 describe('UseCaseAspect', () => {
   // `execute()` never throws to the presenter (classes.md decision 28, G118.2).
-  it('should_return_an_unexpected_failure_with_the_cause_when_the_inner_use_case_rejects', async () => {
+  it('should_return_an_unexpected_failure_with_the_cause_when_the_plain_inner_use_case_rejects', async () => {
     const api = await new LoggingAspectTestingApi()
       .givenAUseCaseThatRejects(new TypeError('The use case has a bug.'))
       .whenThePlainAspectRuns();
 
-    await api.whenTheLoggedCallRuns('x', 'Broken');
+    api.thenEveryAnswerIsAnUnexpectedFailureOfTheRejection('The use case has a bug.');
+  });
+
+  it('should_return_an_unexpected_failure_with_the_cause_when_the_logged_inner_use_case_rejects', async () => {
+    const api = await new LoggingAspectTestingApi()
+      .givenAUseCaseThatRejects(new TypeError('The use case has a bug.'))
+      .whenTheLoggedCallRuns('x', 'Broken');
 
     api
       .thenEveryAnswerIsAnUnexpectedFailureOfTheRejection('The use case has a bug.')
@@ -193,13 +207,16 @@ describe('UseCaseAspect', () => {
     api.thenEveryAnswerIsAnUnexpectedFailureOfTheRejection('The use case has a bug.');
   });
 
-  it('should_return_the_inner_result_unchanged_when_the_plain_aspect_wraps_a_use_case', async () => {
-    const api = await new LoggingAspectTestingApi()
-      .givenAUseCaseThatAnswers(Result.success(7))
-      .whenThePlainAspectRuns('a');
-
-    await api.givenAUseCaseThatAnswers(Result.failure(moveFailed())).whenThePlainAspectRuns('b');
-
-    api.thenEveryAnswerIsTheOneOfItsUseCase();
-  });
+  it.each<[string, () => Result<number>]>([
+    ['a', () => Result.success(7)],
+    ['b', () => Result.failure(moveFailed())],
+  ])(
+    'should_return_the_inner_result_unchanged_when_the_plain_aspect_wraps_a_use_case',
+    async (request, answer) => {
+      const api = await new LoggingAspectTestingApi()
+        .givenAUseCaseThatAnswers(answer())
+        .whenThePlainAspectRuns(request);
+      api.thenEveryAnswerIsTheOneOfItsUseCase();
+    },
+  );
 });

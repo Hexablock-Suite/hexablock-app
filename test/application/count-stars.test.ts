@@ -27,6 +27,8 @@ describe('CountStars', () => {
   });
 
   // A level of another figure keeps its stars, but they count on its own figure only.
+  // Exception to one action per case (#637, comment 7638750061): the ordered reads share
+  // one progress store, so the later totals also check the effect of the earlier reads.
   it('should_leave_out_the_stars_of_another_figure_when_the_total_is_asked', async () => {
     const api = new CountStarsTestingApi().givenTheSavedProgress(
       withStars(FIT, ['fit-01', 2], ['fit-square-01', 3]),
