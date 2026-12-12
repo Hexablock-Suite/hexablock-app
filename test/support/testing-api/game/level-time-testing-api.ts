@@ -12,6 +12,7 @@ import { valueOf } from '../../application/game-use-cases';
 import { ManualClock } from '../../engine/manual-clock';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { GameMoveMother } from '../../mothers/game-move-mother';
 import { threeDominoFitFactory } from '../../variants/hexa-fit/fit-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { mergeFactory } from '../../variants/hexa-merge/merge-game';
@@ -37,6 +38,24 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
     return this.givenAFitLevelOfThreeDominoes().arrange(
       async () => void valueOf(await this.game!.start()),
     );
+  }
+
+  // A started Fit level whose first domino is placed 9 s after the start.
+  givenAFitLevelWhoseFirstPieceIsPlaced(): this {
+    return this.givenAStartedFitLevelOfThreeDominoes().arrange(async () => {
+      this.clock.advance(9_000);
+      valueOf(await this.game!.play(GameMoveMother.placeA()));
+    });
+  }
+
+  // A won Fit level: the second domino 2 s after the first turn, and the last domino 3 s later.
+  givenAWonFitLevelOfThreeDominoes(): this {
+    return this.givenAFitLevelWhoseFirstPieceIsPlaced().arrange(async () => {
+      this.clock.advance(2_000);
+      valueOf(await this.game!.play(GameMoveMother.placeB()));
+      this.clock.advance(3_000);
+      valueOf(await this.game!.play(GameMoveMother.placeC()));
+    });
   }
 
   givenASortLevel(): this {
