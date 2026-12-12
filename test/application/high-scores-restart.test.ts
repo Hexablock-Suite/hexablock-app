@@ -19,6 +19,8 @@ describe.each([
   ['Hexa Lines', LINES, 36, 20],
   ['Hexa Merge', MERGE, 2048, 1024],
 ])('The high score of %s after a restart', (_name, game, high, lower) => {
+  // Approved ordered save/restart/load exception:
+  // https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7645050029
   // Done when of issue #182: the check of APP-NFR-15 for this game (S3-03, S3-16).
   it('should_read_the_saved_high_score_when_the_app_restarts_after_a_result_is_saved', async () => {
     const api = new HighScoresRestartTestingApi();

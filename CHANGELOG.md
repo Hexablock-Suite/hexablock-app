@@ -6,6 +6,8 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited leaderboard and restart cases, exposed ordered level saves and both restarted reads, and documented the approved exceptions.
+
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited backend gateway and level cases and documented four published same-instance ordered exceptions, retaining all actions and assertions.
 
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited anonymous saved-game cases and documented the four published same-device ordered exceptions, retaining their assertions.
