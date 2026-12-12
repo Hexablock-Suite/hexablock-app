@@ -58,7 +58,7 @@ The file is generated from the code at that commit plus the views of this page, 
 
 A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of the tool to write the order into `classes.layout.json`, and generate the file again. Commit `classes.drawio` and `classes.layout.json` together. Any other hand edit is lost at the next generation: a pixel position, a line route, a text or a style.
 
-[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows, `06cd0d9` of 2026-12-12, generated with the tool at `3bf8849` (Hexablock-Suite/.github#40), and the image lacks the types that the code gains after that commit. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
+[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows, `06cd0d9` of 2026-12-12, generated with the tool at `ac77ce9` (Hexablock-Suite/.github#40 and #41), and the image lacks the types that the code gains after that commit. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
 
 ## Whole model as text
 
@@ -3197,7 +3197,7 @@ printf '<!doctype html><body style="margin:0;background:#fff;overflow:hidden"><i
   --user-data-dir="$out/browser" --virtual-time-budget=8000 --window-size="$width,$height" \
   --screenshot="$out/all.png" "file://$out/all.html"
 python3 -I -c 'import sys
-from PIL import Image
+from PIL import Image, ImageChops
 Image.MAX_IMAGE_PIXELS = None
 image = Image.open(sys.argv[1]).convert("RGB")
 colors = [color for _, color in sorted(image.getcolors(1 << 24), reverse=True)[:16]]
@@ -3207,7 +3207,11 @@ for _, color in rest:
         colors.append(color)
 palette = Image.new("P", (1, 1))
 palette.putpalette([part for color in colors for part in color])
-image.quantize(palette=palette, dither=Image.Dither.NONE).save(sys.argv[2], optimize=True)' \
+small = image.quantize(palette=palette, dither=Image.Dither.NONE)
+for index, color in enumerate(colors[:16]):
+    bands = [band.point([255 * (v == part) for v in range(256)]) for band, part in zip(image.split(), color)]
+    small.paste(index, mask=ImageChops.darker(ImageChops.darker(bands[0], bands[1]), bands[2]))
+small.save(sys.argv[2], optimize=True)' \
   "$out/all.png" docs/architecture/classes/all-classes.png
 ```
 
