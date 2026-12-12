@@ -14,22 +14,29 @@ const startedFit = () =>
 
 describe('RedoMove', () => {
   // The check of APP-FR-08: in Fit, undo and then redo give back the same board.
-  it('should_replay_the_moves_one_by_one_in_their_first_order_when_two_undone_fit_moves_are_redone', async () => {
-    const api = startedFit()
+  it('should_give_back_the_first_move_when_two_undone_fit_moves_are_redone_once', async () => {
+    const api = await startedFit()
+      .givenAPlayedMove(placeA)
+      .givenAPlayedMove(placeB)
+      .givenAnUndoneMove()
+      .givenAnUndoneMove()
+      .whenAMoveIsRedone();
+
+    api.thenTheAnswerIsThatOfTheMove(1, { canUndo: true, canRedo: true });
+  });
+
+  it('should_give_back_the_second_move_when_two_undone_fit_moves_are_redone_twice', async () => {
+    const api = await startedFit()
       .givenAPlayedMove(placeA)
       .givenAPlayedMove(placeB)
       .givenTheGameIsRemembered()
       .givenAnUndoneMove()
-      .givenAnUndoneMove();
-
-    await api.whenAMoveIsRedone();
-    await api.whenAMoveIsRedone();
+      .givenAnUndoneMove()
+      .givenARedoneMove()
+      .whenAMoveIsRedone();
 
     api
-      .thenTheLastGivenUndoShows({ cells: [], canUndo: false, canRedo: true })
-      .thenTheFirstRedoCanUndoAndRedo()
-      .thenTheRedosRestoreEachMoveInOrder()
-      .thenTheAnswerIsThatOfTheLastMove()
+      .thenTheAnswerIsThatOfTheMove(2, { canUndo: true, canRedo: false })
       .thenTheGameIsAsRemembered();
   });
 
@@ -39,7 +46,7 @@ describe('RedoMove', () => {
     const api = await startedFit().givenAPlayedMove(placeA).givenAnUndoneMove().whenAMoveIsRedone();
 
     api
-      .thenTheAnswerIsThatOfTheLastMove()
+      .thenTheAnswerIsThatOfTheMove(1, { canUndo: true, canRedo: false })
       .thenTheLastGivenMoveRecordedEvents()
       .thenTheRedoRecordedNoEvent();
   });
@@ -68,25 +75,26 @@ describe('RedoMove', () => {
   });
 
   // Merge undoes one move and never redoes, and Lines has no history (classes.md decision 3).
-  it('should_return_a_nothing_to_redo_failure_and_change_nothing_when_the_variant_cannot_redo', async () => {
-    const merge = new RedoMoveTestingApi()
-      .givenAMergeGame(7)
-      .givenTheGameIsStarted()
-      .givenTheFirstValidMoveIsPlayed()
-      .givenAnUndoneMove()
-      .givenTheGameIsRemembered();
-    const lines = new RedoMoveTestingApi()
-      .givenALinesGame()
-      .givenTheGameIsStarted()
-      .givenTheFirstValidMoveIsPlayed()
-      .givenTheGameIsRemembered();
+  it.each([
+    () =>
+      new RedoMoveTestingApi()
+        .givenAMergeGame(7)
+        .givenTheGameIsStarted()
+        .givenTheFirstValidMoveIsPlayed()
+        .givenAnUndoneMove(),
+    () =>
+      new RedoMoveTestingApi()
+        .givenALinesGame()
+        .givenTheGameIsStarted()
+        .givenTheFirstValidMoveIsPlayed(),
+  ])(
+    'should_return_a_nothing_to_redo_failure_and_change_nothing_when_the_variant_cannot_redo',
+    async (game) => {
+      const api = await game().givenTheGameIsRemembered().whenAMoveIsRedone();
 
-    await merge.whenAMoveIsRedone();
-    await lines.whenAMoveIsRedone();
-
-    merge.thenItFailsWith('nothing-to-redo').thenTheGameIsAsRemembered();
-    lines.thenItFailsWith('nothing-to-redo').thenTheGameIsAsRemembered();
-  });
+      api.thenItFailsWith('nothing-to-redo').thenTheGameIsAsRemembered();
+    },
+  );
 
   it('should_return_a_no_running_game_failure_when_the_repository_has_no_game', async () => {
     const api = await new RedoMoveTestingApi().givenAThreeDominoFitGame().whenAMoveIsRedone();

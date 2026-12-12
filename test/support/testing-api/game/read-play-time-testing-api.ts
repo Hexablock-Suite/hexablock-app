@@ -6,6 +6,7 @@ import { UnreadableGameRepositoryDouble } from '../../doubles/move-unreadable-ga
 import { ManualClock } from '../../engine/manual-clock';
 import { threeDominoFitFactory } from '../../variants/hexa-fit/fit-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
+import { sortFactory } from '../../variants/hexa-sort/sort-game';
 import { TestingApi } from '../testing-api';
 import { readPlayTimeOver } from '../wiring/play-wiring';
 import { gameHandle, type GameHandle } from './game-handle';
@@ -33,6 +34,11 @@ export class ReadPlayTimeTestingApi extends TestingApi<PlayTime> {
     );
   }
 
+  givenAStartedSortLevel(): this {
+    this.game = gameHandle(sortFactory(undefined, undefined, this.clock));
+    return this.arrange(async () => void valueOf(await this.handle().start()));
+  }
+
   // Hexa Lines has no timer.
   givenAStartedLinesGame(): this {
     this.game = gameHandle(linesFactory());
@@ -40,7 +46,15 @@ export class ReadPlayTimeTestingApi extends TestingApi<PlayTime> {
   }
 
   givenAPlayedMove(move: unknown): this {
-    return this.arrange(async () => void (await this.played(move)));
+    return this.arrange(() => this.played(move));
+  }
+
+  givenTheFirstValidMoveIsPlayed(): this {
+    return this.arrange(() => this.played(this.handle().firstMove()));
+  }
+
+  givenThePlayTimeWasRead(): this {
+    return this.arrange(async () => void valueOf(await this.handle().readPlayTime()));
   }
 
   givenTimeHasPassed(ms: number): this {
@@ -65,11 +79,8 @@ export class ReadPlayTimeTestingApi extends TestingApi<PlayTime> {
     return this.act(() => (this.read ?? this.handle().readPlayTime)());
   }
 
-  // The time of play of every answer of `ReadPlayTime`, in call order.
-  thenThePlayTimesAre(...ms: number[]): this {
-    expect(this.results().map((result) => valueOf(result))).toEqual(
-      ms.map((each) => ElapsedTime.ofMs(each)),
-    );
+  thenThePlayTimeIs(ms: number): this {
+    expect(this.value()).toEqual(ElapsedTime.ofMs(ms));
     return this;
   }
 

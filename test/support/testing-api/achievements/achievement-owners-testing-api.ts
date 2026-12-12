@@ -6,6 +6,7 @@ import type { Achievement } from '../../../../src/application/achievements/achie
 import type { AchievementSummary } from '../../../../src/application/achievements/list-achievements';
 import type { Session } from '../../../../src/application/ports/session';
 import type { GameId } from '../../../../src/domain/shared/game-id';
+import { valueOf } from '../../application/game-use-cases';
 import { userIdOf } from '../../application/session-parts';
 import { AccountGatewayDouble } from '../../doubles/account-gateway-double';
 import { KeyValueStoreDouble } from '../../doubles/key-value-store-double';
@@ -15,7 +16,7 @@ import { GameIdMother } from '../../mothers/game-id-mother';
 import { LevelFileMother } from '../../mothers/level-file-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { TestingApi } from '../testing-api';
-import { accountUseCasesOver } from '../wiring/account-wiring';
+import { accountStateUseCasesOver, accountUseCasesOver } from '../wiring/account-wiring';
 import { adoptionOver, listAchievementsOver } from '../wiring/progress-wiring';
 
 // The device registers one game in these cases.
@@ -86,20 +87,23 @@ export class AchievementOwnersTestingApi extends TestingApi<unknown> {
     return this.arrange(() => this.sessions.write(session));
   }
 
+  // The player signed in through `Login`, so the merge of the anonymous counters ran.
+  givenThePlayerHasLoggedInAs(session: Session): this {
+    return this.arrange(async () => void valueOf(await this.logIn(session)));
+  }
+
+  givenThePlayerHasSignedOut(): this {
+    const { signOut } = accountStateUseCasesOver(this.sessions);
+    return this.arrange(async () => valueOf(await signOut.execute()));
+  }
+
   // Each later write of the counters of the account of `session` rejects.
   givenAFullDiskForTheCountersOf(session: Session): this {
     return this.arrange(() => this.store.failWrites(undefined, counterKeyOf(GAME, session)));
   }
 
   whenThePlayerLogsInAs(session: Session): Promise<this> {
-    this.gateway.signInAs(session);
-    return this.act(() => this.accounts.Login.execute(SessionMother.credentials()));
-  }
-
-  async whenThePlayerSignsOut(): Promise<this> {
-    await this.arranged();
-    await this.sessions.signOut();
-    return this;
+    return this.act(() => this.logIn(session));
   }
 
   async whenTheAchievementsAreListed(): Promise<this> {
@@ -154,5 +158,10 @@ export class AchievementOwnersTestingApi extends TestingApi<unknown> {
   thenTheCountersWithNoAccountAre(counts: { best: number; total: number } | undefined): this {
     expect(countsIn(this.store.saved(counterKeyOf(GAME)))).toEqual(counts);
     return this;
+  }
+
+  private logIn(session: Session) {
+    this.gateway.signInAs(session);
+    return this.accounts.Login.execute(SessionMother.credentials());
   }
 }

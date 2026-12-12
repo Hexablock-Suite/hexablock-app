@@ -15,42 +15,56 @@ const fitInPlay = () =>
     .givenAPlayedMove(GameMoveMother.placeA());
 
 describe('ReadPlayTime', () => {
-  it('should_give_a_later_elapsed_time_when_the_same_level_is_read_again', async () => {
-    const api = fitInPlay().givenTimeHasPassed(1_000);
-    await api.whenThePlayTimeIsRead();
-    api.thenThePlayTimesAre(1_000);
-    api.givenTimeHasPassed(2_000);
-    await api.whenThePlayTimeIsRead();
+  it('should_give_the_time_since_the_first_turn_when_the_play_time_is_read', async () => {
+    const api = await fitInPlay().givenTimeHasPassed(1_000).whenThePlayTimeIsRead();
 
-    api.thenThePlayTimesAre(1_000, 3_000);
+    api.thenThePlayTimeIs(1_000);
   });
 
-  // TIM-04: pause time does not count, and the same running clock continues after resume.
-  it('should_exclude_paused_time_and_continue_the_same_clock_when_the_level_resumes', async () => {
-    const api = fitInPlay().givenTimeHasPassed(1_000);
-    await api.whenThePlayTimeIsRead();
-    api.thenThePlayTimesAre(1_000);
+  it('should_give_a_later_elapsed_time_when_the_same_level_is_read_again', async () => {
+    const api = await fitInPlay()
+      .givenTimeHasPassed(1_000)
+      .givenThePlayTimeWasRead()
+      .givenTimeHasPassed(2_000)
+      .whenThePlayTimeIsRead();
 
-    api.givenTheGameIsPaused().givenTimeHasPassed(60_000);
-    await api.whenThePlayTimeIsRead();
-    api.thenThePlayTimesAre(1_000, 1_000);
+    api.thenThePlayTimeIs(3_000);
+  });
 
-    api.givenTheGameIsResumed().givenTimeHasPassed(2_000);
-    await api.whenThePlayTimeIsRead();
+  // TIM-04: the paused time does not count.
+  it('should_keep_the_time_of_the_pause_when_the_level_is_paused', async () => {
+    const api = await fitInPlay()
+      .givenTimeHasPassed(1_000)
+      .givenTheGameIsPaused()
+      .givenTimeHasPassed(60_000)
+      .whenThePlayTimeIsRead();
 
-    api.thenThePlayTimesAre(1_000, 1_000, 3_000);
+    api.thenThePlayTimeIs(1_000);
+  });
+
+  // TIM-04: the same clock goes on after the resume.
+  it('should_go_on_from_the_time_of_the_pause_when_the_level_is_resumed', async () => {
+    const api = await fitInPlay()
+      .givenTimeHasPassed(1_000)
+      .givenTheGameIsPaused()
+      .givenTimeHasPassed(60_000)
+      .givenTheGameIsResumed()
+      .givenTimeHasPassed(2_000)
+      .whenThePlayTimeIsRead();
+
+    api.thenThePlayTimeIs(3_000);
   });
 
   it('should_keep_the_time_still_when_the_level_has_ended', async () => {
-    const api = fitInPlay()
+    const api = await fitInPlay()
       .givenTimeHasPassed(2_000)
       .givenAPlayedMove(GameMoveMother.placeB())
       .givenTimeHasPassed(3_000)
       .givenAPlayedMove(GameMoveMother.placeC())
-      .givenTimeHasPassed(60_000);
-    await api.whenThePlayTimeIsRead();
+      .givenTimeHasPassed(60_000)
+      .whenThePlayTimeIsRead();
 
-    api.thenTheGameHasEnded().thenThePlayTimesAre(5_000);
+    api.thenTheGameHasEnded().thenThePlayTimeIs(5_000);
   });
 
   it('should_answer_no_time_when_the_game_has_no_timer', async () => {
@@ -80,17 +94,15 @@ describe('ReadPlayTime', () => {
 // bundled file (#639).
 describe('ReadPlayTime on a continued level (SAV-13)', () => {
   it('should_go_on_from_the_saved_time_when_a_saved_level_is_continued', async () => {
-    const api = new SavedLevelTestingApi();
-    await api.whenTheLevelStarts('fit-01');
-    await api.whenTheWitnessMoveIsPlayed(0);
-    await api.whenTimePasses(10_000);
-    await api.whenTheGameIsKept();
-    await api.whenTheAppRestarts();
-    await api.whenTimePasses(3_600_000);
-    await api.whenTheSavedGameIsContinued();
-    await api.whenTimePasses(5_000);
-
-    await api.whenThePlayTimeIsRead();
+    const api = await new SavedLevelTestingApi()
+      .givenALevelInProgress('fit-01')
+      .givenTimeHasPassed(10_000)
+      .givenTheGameIsKept()
+      .givenTheAppHasRestarted()
+      .givenTimeHasPassed(3_600_000)
+      .givenTheSavedGameIsContinued()
+      .givenTimeHasPassed(5_000)
+      .whenThePlayTimeIsRead();
 
     api.thenThePlayTimeIs(15_000);
   });

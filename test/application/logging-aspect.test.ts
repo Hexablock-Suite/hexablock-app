@@ -1,36 +1,71 @@
 /** @jest-environment node */
 import { FailureCode, Result, UseCaseError } from '../../src/application/result';
-import { LoggedGameTestingApi } from '../support/testing-api/aspects/logged-game-testing-api';
+import {
+  LoggedGameTestingApi,
+  type LoggedVariant,
+} from '../support/testing-api/aspects/logged-game-testing-api';
 import { LoggingAspectTestingApi } from '../support/testing-api/aspects/logging-aspect-testing-api';
 
 // One `LoggingAspect` class wraps the generic use cases of the four variants (issue 101,
 // APP-NFR-11, classes.md decisions 9 and 37, view 3.1).
 
 const moveFailed = () => new UseCaseError(FailureCode.moveFailed, 'It failed.');
+const VARIANTS: LoggedVariant[] = ['hexa-lines', 'hexa-fit', 'hexa-sort', 'hexa-merge'];
 
 describe('LoggingAspect', () => {
-  it('should_log_one_success_entry_per_call_for_each_variant_when_one_aspect_class_wraps_the_use_cases', async () => {
-    const api = new LoggedGameTestingApi();
-    for (const variant of [0, 1, 2, 3]) {
-      await api.whenWrappedGameStarts(variant);
-      await api.whenWrappedGamePlays(variant);
-      await api.whenPlainGameStarts(variant);
-      await api.whenPlainGamePlays(variant);
-    }
+  it.each(VARIANTS)(
+    'should_log_one_success_entry_for_each_call_when_the_aspect_wraps_the_use_cases_of_a_variant',
+    async (variant) => {
+      const api = await new LoggedGameTestingApi()
+        .givenTwoGamesOf(variant)
+        .givenTheWrappedGameHasStarted()
+        .whenTheWrappedGamePlays();
 
-    api
-      .thenEachVariantLogsOneSuccessForEachCall()
-      .thenEachLoggedRunAnswersAsThePlainRun()
-      .thenEachStartedGameIsPlaying();
+      api.thenTheLogHoldsOneSuccessForEachCall();
+    },
+  );
+
+  it.each(VARIANTS)(
+    'should_give_the_answer_of_the_plain_start_when_a_wrapped_game_starts',
+    async (variant) => {
+      const api = await new LoggedGameTestingApi()
+        .givenTwoGamesOf(variant)
+        .givenThePlainGameHasStarted()
+        .whenTheWrappedGameStarts();
+
+      api.thenItAnswersAsThePlainGame();
+    },
+  );
+
+  it.each(VARIANTS)(
+    'should_give_the_answer_of_the_plain_move_when_a_wrapped_game_plays',
+    async (variant) => {
+      const api = await new LoggedGameTestingApi()
+        .givenTwoGamesOf(variant)
+        .givenThePlainGameHasStarted()
+        .givenThePlainGameHasPlayed()
+        .givenTheWrappedGameHasStarted()
+        .whenTheWrappedGamePlays();
+
+      api.thenItAnswersAsThePlainGame();
+    },
+  );
+
+  it.each(VARIANTS)('should_answer_a_game_in_play_when_a_wrapped_game_starts', async (variant) => {
+    const api = await new LoggedGameTestingApi()
+      .givenTwoGamesOf(variant)
+      .whenTheWrappedGameStarts();
+
+    api.thenTheStartedGameIsPlaying();
   });
 
   it('should_log_one_entry_for_each_undo_when_the_aspect_wraps_undo_move', async () => {
-    const api = await new LoggedGameTestingApi().givenAPlayedMergeGame().whenTheLoggedCallRuns();
-
-    await api.whenTheLoggedCallRuns();
+    const api = await new LoggedGameTestingApi()
+      .givenAPlayedMergeGame()
+      .givenTheOnlyMoveIsUndone()
+      .whenTheLoggedCallRuns();
 
     api
-      .thenTheFirstUndoLeavesNothingToUndo()
       .thenItFailsWith(FailureCode.nothingToUndo)
       .thenTheLoggedCallsAre(['UndoMove', 'success'], ['UndoMove', 'failure']);
   });
@@ -57,36 +92,41 @@ describe('LoggingAspect', () => {
     api.thenItFailsWith(FailureCode.noRunningGame).thenTheOnlyEntryHoldsTheErrorOfTheAnswer();
   });
 
-  it('should_return_the_inner_result_unchanged_and_pass_the_request_when_the_aspect_wraps_a_use_case', async () => {
-    const api = await new LoggingAspectTestingApi()
-      .givenAUseCaseThatAnswers(Result.success(7))
-      .whenTheLoggedCallRuns('first');
+  describe.each<['success' | 'failure', string, () => Result<number>, string[]]>([
+    ['success', 'first', () => Result.success(7), ['elapsedMs', 'outcome', 'useCase']],
+    [
+      'failure',
+      'second',
+      () => Result.failure(moveFailed()),
+      ['elapsedMs', 'error', 'outcome', 'useCase'],
+    ],
+  ])('around a use case that answers a %s', (outcome, request, answer, fields) => {
+    const wrapped = () => new LoggingAspectTestingApi().givenAUseCaseThatAnswers(answer());
 
-    await api
-      .givenAUseCaseThatAnswers(Result.failure(moveFailed()))
-      .whenTheLoggedCallRuns('second');
+    it('should_return_the_inner_result_unchanged_when_the_aspect_wraps_a_use_case', async () => {
+      const api = await wrapped().whenTheLoggedCallRuns(request);
 
-    api
-      .thenEveryAnswerIsTheOneOfItsUseCase()
-      .thenTheUseCasesGotTheRequests(['first'], ['second'])
-      .thenTheLoggedCallsAre(['Fixed', 'success'], ['Fixed', 'failure']);
-  });
+      api.thenEveryAnswerIsTheOneOfItsUseCase();
+    });
 
-  // The entry holds data and the duration of the call, never a message (issue #343).
-  it('should_pass_a_frozen_entry_with_its_time_and_no_message_when_the_aspect_logs_a_call', async () => {
-    const api = await new LoggingAspectTestingApi()
-      .givenAClock()
-      .givenAUseCaseThatAnswers(Result.success(1))
-      .whenTheLoggedCallRuns('a');
+    it('should_pass_the_request_to_the_inner_use_case_when_the_aspect_wraps_it', async () => {
+      const api = await wrapped().whenTheLoggedCallRuns(request);
 
-    await api.givenAUseCaseThatAnswers(Result.failure(moveFailed())).whenTheLoggedCallRuns('b');
+      api.thenTheUseCasesGotTheRequests([request]);
+    });
 
-    api
-      .thenTheEntriesHoldOnly(
-        ['elapsedMs', 'outcome', 'useCase'],
-        ['elapsedMs', 'error', 'outcome', 'useCase'],
-      )
-      .thenEveryEntryIsFrozenWithItsTime();
+    it('should_log_one_entry_with_the_name_and_the_outcome_when_the_aspect_wraps_a_use_case', async () => {
+      const api = await wrapped().whenTheLoggedCallRuns(request);
+
+      api.thenTheLoggedCallsAre(['Fixed', outcome]);
+    });
+
+    // The entry holds data and the duration of the call, never a message (issue #343).
+    it('should_put_only_data_and_no_message_in_the_entry_when_the_aspect_logs_a_call', async () => {
+      const api = await wrapped().givenAClock().whenTheLoggedCallRuns(request);
+
+      api.thenTheEntriesHoldOnly(fields);
+    });
   });
 
   // The aspect reads the clock before and after the inner call. The one entry of the call
@@ -113,9 +153,26 @@ describe('LoggingAspect', () => {
     },
   );
 
+  // The entry is frozen, and the error of a failure is frozen too. The logger tries one change of
+  // the entry and one change of its error.
+  it.each<[number, () => Result<number>]>([
+    [1, () => Result.success(1)],
+    [2, () => Result.failure(moveFailed())],
+  ])(
+    'should_refuse_every_change_when_the_logger_tries_to_change_its_entry',
+    async (changes, answer) => {
+      const api = await new LoggingAspectTestingApi()
+        .givenAUseCaseThatAnswers(answer())
+        .givenALoggerThatTriesToChangeItsEntry()
+        .whenTheLoggedCallRuns();
+
+      api.thenEveryChangeOfTheEntryFails(changes);
+    },
+  );
+
   it('should_return_the_result_error_unchanged_when_the_logger_tries_to_change_its_entry', async () => {
-    // The entry is frozen, but its error is the object of the `Result`.
-    // `UseCaseError` is frozen too, so a logger cannot change what the caller gets.
+    // The error of the entry is the object of the `Result`.
+    // `UseCaseError` is frozen, so a logger cannot change what the caller gets.
     const api = await new LoggingAspectTestingApi()
       .givenAUseCaseThatAnswers(Result.failure(moveFailed()))
       .givenALoggerThatTriesToChangeItsEntry()
@@ -123,19 +180,15 @@ describe('LoggingAspect', () => {
 
     api
       .thenEveryAnswerIsTheOneOfItsUseCase()
-      .thenTheAnswerKeepsItsError(FailureCode.moveFailed, 'It failed.')
-      .thenEveryChangeOfTheEntryFails(2);
+      .thenTheAnswerKeepsItsError(FailureCode.moveFailed, 'It failed.');
   });
 
-  it('should_wrap_any_use_case_as_a_use_case_aspect_when_aspects_nest', async () => {
+  it('should_log_the_inner_call_before_the_outer_call_when_two_aspects_nest', async () => {
     const api = await new LoggingAspectTestingApi()
       .givenAUseCaseThatAnswers(Result.success(3))
       .whenTwoNestedLoggingAspectsRun('Outer', 'Inner');
 
-    api
-      .thenTheOuterAspectIsAUseCaseAspect()
-      .thenEveryAnswerIsTheOneOfItsUseCase()
-      .thenTheLoggedNamesAre('Inner', 'Outer');
+    api.thenEveryAnswerIsTheOneOfItsUseCase().thenTheLoggedNamesAre('Inner', 'Outer');
   });
 
   // The log names the call by `name`, so an empty name helps no one (G118.4).

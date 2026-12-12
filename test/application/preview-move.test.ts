@@ -27,40 +27,16 @@ describe('PreviewMove', () => {
     api.thenNoMoveIsAccepted();
   });
 
-  it('should_change_neither_the_state_nor_the_level_time_when_a_move_is_previewed', async () => {
-    const api = new PreviewMoveTestingApi()
+  // Hexa Lines keeps no history, so only Hexa Fit can show a wrong move to undo.
+  it.each([
+    { answer: 'accepted', move: GameMoveMother.placeA() },
+    { answer: 'rejected', move: GameMoveMother.fitDomino(A, 5) },
+  ])('should_leave_no_move_to_undo_when_a_fit_move_is_previewed', async ({ move }) => {
+    const api = await new PreviewMoveTestingApi()
       .givenAStartedFitLevelOfThreeDominoes()
-      .givenTheGameIsRead();
+      .whenTheMoveIsPreviewed(move);
 
-    await api.whenTheMoveIsPreviewed(GameMoveMother.placeA());
-    await api.whenTimePasses(5_000);
-
-    api
-      .thenTheMoveIsAccepted()
-      .thenTheGameIsAsItWasRead()
-      .thenThePlayTimeIs(0)
-      .thenTheGameHasNoMoveToUndo();
-  });
-
-  // Many previews, valid and invalid, still play no turn: no state, no time, no undo, no event.
-  it('should_keep_the_game_its_time_and_its_events_when_many_moves_are_previewed', async () => {
-    const api = new PreviewMoveTestingApi()
-      .givenAStartedFitLevelOfThreeDominoes()
-      .givenTheGameIsRead();
-
-    await api.whenTheMoveIsPreviewed(GameMoveMother.placeA());
-    await api.whenTheMoveIsPreviewed(GameMoveMother.fitDomino(A, 5));
-    await api.whenTheMoveIsPreviewed(GameMoveMother.placeB());
-    await api.whenTheMoveIsPreviewed(GameMoveMother.placeC());
-    await api.whenTheMoveIsPreviewed(GameMoveMother.placeA());
-    await api.whenTimePasses(5_000);
-
-    api
-      .thenTheMoveIsAccepted()
-      .thenTheGameIsAsItWasRead()
-      .thenThePlayTimeIs(0)
-      .thenTheGameHasNoMoveToUndo()
-      .thenTheGameRecordedNoEvent();
+    api.thenTheGameHasNoMoveToUndo();
   });
 
   // GEN-09: a paused game accepts no move, so the preview answers no.
@@ -162,22 +138,6 @@ describe('PreviewMove', () => {
       .thenTheClearedSpacesAre(square(0, 0), square(1, 0), square(2, 0));
   });
 
-  it('should_change_neither_the_board_nor_the_score_nor_the_clock_when_the_previewed_drop_would_clear_a_line', async () => {
-    const api = new PreviewMoveTestingApi()
-      .givenAStartedLinesGameWith(square(1, 0), square(2, 0))
-      .givenTheGameIsRead();
-
-    await api.whenTheMoveIsPreviewed(GameMoveMother.linesPlacement(0, 0));
-    await api.whenTimePasses(5_000);
-
-    api
-      .thenTheMoveIsAccepted()
-      .thenTheGameIsAsItWasRead()
-      .thenThePlayTimeIs(0)
-      .thenTheGameHasNoMoveToUndo()
-      .thenTheGameRecordedNoEvent();
-  });
-
   it('should_return_a_no_running_game_failure_when_no_game_is_running', async () => {
     const api = await new PreviewMoveTestingApi()
       .givenAFitLevelOfThreeDominoes()
@@ -192,5 +152,43 @@ describe('PreviewMove', () => {
       .whenTheMoveIsPreviewed(GameMoveMother.placeA());
 
     api.thenItFailsWith('read-failed').thenTheFailureMessageIs('The repository cannot read.');
+  });
+});
+
+// A preview plays no turn, so the game stays as it was before the question.
+describe.each([
+  {
+    preview: 'a move that the rules of Hexa Fit accept',
+    started: () => new PreviewMoveTestingApi().givenAStartedFitLevelOfThreeDominoes(),
+    move: GameMoveMother.placeA(),
+  },
+  {
+    preview: 'a move that the rules of Hexa Fit reject',
+    started: () => new PreviewMoveTestingApi().givenAStartedFitLevelOfThreeDominoes(),
+    move: GameMoveMother.fitDomino(A, 5),
+  },
+  {
+    preview: 'a drop that would clear a line of Hexa Lines',
+    started: () =>
+      new PreviewMoveTestingApi().givenAStartedLinesGameWith(square(1, 0), square(2, 0)),
+    move: GameMoveMother.linesPlacement(0, 0),
+  },
+])('PreviewMove of $preview', ({ started, move }) => {
+  it('should_keep_the_board_the_score_and_the_phase_when_a_move_is_previewed', async () => {
+    const api = await started().givenTheGameIsRead().whenTheMoveIsPreviewed(move);
+
+    api.thenTheGameIsAsItWasRead();
+  });
+
+  it('should_not_start_the_level_clock_when_a_move_is_previewed', async () => {
+    const api = await started().whenTheMoveIsPreviewed(move);
+
+    api.thenTheLevelClockHasNotStarted();
+  });
+
+  it('should_record_no_event_when_a_move_is_previewed', async () => {
+    const api = await started().givenTheGameIsRead().whenTheMoveIsPreviewed(move);
+
+    api.thenTheGameRecordedNoEvent();
   });
 });

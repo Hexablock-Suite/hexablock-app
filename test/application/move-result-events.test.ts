@@ -1,11 +1,6 @@
 /** @jest-environment node */
-import { Outcome } from '../../src/domain/engine/events/outcome';
-import { LineCount } from '../../src/domain/variants/hexa-lines/line-count';
-import { square } from '../support/engine/square-topology';
 import { LinesMoveMother } from '../support/mothers/move-lines-mother';
 import { SquareLinesMovesTestingApi } from '../support/testing-api/moves/lines-moves-testing-api';
-import { piece } from '../support/variants/hexa-lines/lines-game';
-import { HexAxis } from '../../src/domain/engine/geometry/hex-topology';
 import { MergeMoveMother } from '../support/mothers/move-merge-mother';
 import { SortMoveMother } from '../support/mothers/move-sort-mother';
 import { MergeMovesTestingApi } from '../support/testing-api/moves/merge-moves-testing-api';
@@ -13,53 +8,49 @@ import { SortMovesTestingApi } from '../support/testing-api/moves/sort-moves-tes
 import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { FitMoveMother } from '../support/mothers/move-fit-mother';
 import { FitMovesTestingApi } from '../support/testing-api/moves/fit-moves-testing-api';
-import { B } from '../support/variants/hexa-fit/fit-game';
 
 // The events of the turn in the answer of `ApplyMove` (#189). The answer of an accepted move
 // carries the events of that turn, in order, so the presenter of a game can show a message of
 // the move, such as the combo of Hexa Lines, and animate it (#293). Each case plays through
 // the real engine.
 
-const { one } = LinesMoveMother;
-
-// A piece of 2 × 2 cells. On a 3 × 3 board with the center filled, no place fits it.
-const square2 = () => piece(square(0, 0), square(1, 0), square(0, 1), square(1, 1));
+const { one, two, twoByTwo, squareAt } = LinesMoveMother;
 
 // A 3 × 3 board where a piece of one cell on (0, 0) fills the row 0 and only it. After the clear,
 // the center stays filled, so the piece of 2 × 2 cells of the tray fits nowhere: the game ends.
 const lastClear = () =>
   new SquareLinesMovesTestingApi().givenABoard(3, {
-    filled: [square(1, 0), square(2, 0), square(1, 1)],
-    tray: [one(), square2()],
+    filled: [squareAt(1, 0), squareAt(2, 0), squareAt(1, 1)],
+    tray: [one(), twoByTwo()],
   });
 
 describe('ApplyMove gives the events of the turn', () => {
   it('should_give_the_events_of_the_turn_in_order_when_apply_move_accepts_a_lines_move', async () => {
-    const api = await lastClear().whenAPieceIsPlaced(square(0, 0));
+    const api = await lastClear().whenAPieceIsPlaced(squareAt(0, 0));
 
     api
-      .thenTheOutcomeIs(Outcome.gameOver)
-      .thenAnEventPlacesAPieceOn(0, [square(0, 0)])
-      .thenAnEventClearsLines(1, LineCount.of(1))
-      .thenAnEventSaysTheGameEnded(2, Outcome.gameOver)
+      .thenTheOutcomeIs('game-over')
+      .thenAnEventPlacesAPieceOn(0, [squareAt(0, 0)])
+      .thenAnEventClearsLines(1, 1)
+      .thenAnEventSaysTheGameEnded(2, 'game-over')
       .thenTheAnswerGivesThePublishedEvents(3);
   });
 
   it('should_give_the_spaces_of_the_placed_piece_when_apply_move_accepts_a_lines_move_that_clears_no_line', async () => {
     // A piece of 2 cells on the empty row 2 leaves (2, 2) free, so no line is full.
     const api = await new SquareLinesMovesTestingApi()
-      .givenABoard(3, { filled: [], tray: [piece(square(0, 0), square(1, 0)), one()] })
-      .whenAPieceIsPlaced(square(0, 2));
+      .givenABoard(3, { filled: [], tray: [two(), one()] })
+      .whenAPieceIsPlaced(squareAt(0, 2));
 
     api
-      .thenTheOutcomeIs(Outcome.playing)
-      .thenAnEventPlacesAPieceOn(0, [square(0, 2), square(1, 2)])
+      .thenTheOutcomeIs('playing')
+      .thenAnEventPlacesAPieceOn(0, [squareAt(0, 2), squareAt(1, 2)])
       .thenTheAnswerGivesThePublishedEvents(1);
   });
 
   it('should_give_no_events_when_apply_move_rejects_a_move', async () => {
     // The filled cell (1, 0) is under the piece, so the rules reject the placement.
-    const api = await lastClear().whenAPieceIsPlaced(square(1, 0));
+    const api = await lastClear().whenAPieceIsPlaced(squareAt(1, 0));
 
     api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
   });
@@ -89,7 +80,7 @@ describe('ApplyMove gives the events of the turn', () => {
     // emptied (the seed 1 draws a 4), and no slide changes the full board after it, so the game ends.
     const api = await new MergeMovesTestingApi()
       .givenABoard(MergeMoveMother.oneCellLeftAndNoMerge(1))
-      .whenAMoveIsPlayed(MergeMoveMother.forward(HexAxis.q));
+      .whenAMoveIsPlayed(MergeMoveMother.forward(MergeMoveMother.axis.q));
 
     api
       .thenTheTurnGives(['slid -1,0>0,0 merged on 0,0', 'made 16', 'added 4 on -1,0', 'game ended'])
@@ -101,7 +92,7 @@ describe('ApplyMove gives the events of the turn', () => {
     // (0, 0) and (1, 0). The figure keeps free cells, so the game goes on.
     const api = await new FitMovesTestingApi()
       .givenAStartedLevelOfTheFile(LevelFileMother.fit())
-      .whenAMoveIsPlayed(FitMoveMother.place(B, 0, 0, 0));
+      .whenAMoveIsPlayed(FitMoveMother.place('b', 0, 0, 0));
 
     api.thenTheTurnGives(['fitted on 0,0 1,0']);
   });

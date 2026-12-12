@@ -8,6 +8,7 @@ import {
   type UpdateSettingsRequest,
 } from '../../../../src/application/settings/update-settings';
 import { RecordingLogger } from '../../application/recording-logger';
+import { valueOf } from '../../application/game-use-cases';
 import { KeyValueStoreDouble } from '../../doubles/key-value-store-double';
 import { SoundSwitchDouble } from '../../doubles/sound-switch-double';
 import { TestingApi } from '../testing-api';
@@ -44,12 +45,13 @@ export class SettingsTestingApi extends TestingApi<Settings> {
   private sound = new SoundSwitchDouble();
   private updateSettings: UpdateSettings | undefined;
   private batch: Result<Settings>[] = [];
+  private kept: Result<Settings> | undefined;
 
   // The settings that an earlier run of the app saved. The sound of this run does not see it.
   givenSavedSettings(request: UpdateSettingsRequest): this {
     return this.arrange(async () => {
       const earlier = new UpdateSettings(this.settingsStore(), new SoundSwitchDouble());
-      await earlier.execute(request);
+      valueOf(await earlier.execute(request));
     });
   }
 
@@ -103,8 +105,19 @@ export class SettingsTestingApi extends TestingApi<Settings> {
     return this.act(() => logged.execute(undefined));
   }
 
+  // Reads what a new app run loads after the action. The sound of this run does not see the read.
+  protected override async observe(): Promise<void> {
+    this.kept = await this.loader(new SoundSwitchDouble()).execute();
+  }
+
   thenTheSettingsAre(language: string, muted: boolean): this {
     expect(this.fieldsOf(this.result())).toEqual({ language, muted });
+    return this;
+  }
+
+  // The settings that a new app run loads after the action.
+  thenANewStoreLoads(language: string, muted: boolean): this {
+    expect(this.fieldsOf(this.kept!)).toEqual({ language, muted });
     return this;
   }
 
@@ -151,8 +164,8 @@ export class SettingsTestingApi extends TestingApi<Settings> {
     return this.updateSettings;
   }
 
-  private loader(): LoadSettings {
-    return new LoadSettings(this.settingsStore(), this.sound);
+  private loader(sound: SoundSwitchDouble = this.sound): LoadSettings {
+    return new LoadSettings(this.settingsStore(), sound);
   }
 
   private settingsStore(): LocalSettingsStore {
