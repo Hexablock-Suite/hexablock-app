@@ -153,9 +153,9 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 | Association                                                           | A solid line with an open arrowhead, labeled with the attribute name and its multiplicity. The legend calls it `use`. A dependency has the same solid line with another label | The same lines                                                                                                                                                                         |
 | Aggregation and composition                                           | A hollow diamond for a decorator, a filled diamond for a part that lives only inside its whole                                                                                | View 7 and view 1                                                                                                                                                                      |
 | Clean Architecture layer of each class                                | One colored band for each layer, with its name                                                                                                                                | One colored zone for each layer                                                                                                                                                        |
-| Design patterns                                                       | None. The image names no pattern: its frames carry the names of views                                                                                                         | The dashed frames and the notes of the views                                                                                                                                           |
+| Design patterns                                                       | None. The image names no pattern: its plates carry the names of views                                                                                                         | The plates with the word `PATTERN` and the notes of the views                                                                                                                          |
 
-**Whole model.** Page 1 of the draw.io file. The title of the image names the commit of the code that it shows: `3113eeb` of 2026-12-12. The image holds the classes of that commit, with the use cases `PauseGame`, `ResumeGame`, `ReadPlayTime` and `PreviewMove` and the move events `PiecePlaced` and `TilesSlid`, and it does not show a type that the code gains after that commit. [classes.md](docs/architecture/classes.md) describes later types in words. A dashed box marks a planned type. Use it to find a class, its members and its layer. Its lines cross, so follow one relation in a view, or open the draw.io file and hide the layer `use lines`.
+**Whole model.** Page 1 of the draw.io file. The title of the image names the commit of the code that it shows: `3113eeb` of 2026-12-12. The image holds the classes of that commit, with the use cases `PauseGame`, `ResumeGame`, `ReadPlayTime` and `PreviewMove` and the move events `PiecePlaced` and `TilesSlid`, and it does not show a type that the code gains after that commit. [classes.md](docs/architecture/classes.md) describes later types in words. Use it to find a class, its members and its layer. Its lines cross, so follow one relation in a view, or open the draw.io file and hide the layer `use lines`.
 
 [![The class model of commit 3113eeb, 2026-12-12: the classes, interfaces and types of that commit with their members, in one band for each of the four Clean layers, with type parameter boxes and the relations between the classes](docs/architecture/classes/all-classes.png)](docs/architecture/classes/all-classes.png)
 
@@ -163,13 +163,13 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 
 | View                  | Patterns that it shows                                                                            | Main classes that it shows                                                                                                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1, the turn           | Strategy, State, Command and Observer frames. A note names `GameEngine` the Facade: no frame does | `GameEngine`, `IGameRules`, `IScoringPolicy`, `GamePhase`, `IUndoable`, `GameEvent`, `BoardState`, `BoardSnapshot`                                    |
+| 1, the turn           | Strategy, State, Command and Observer plates. A note names `GameEngine` the Facade: no plate does | `GameEngine`, `IGameRules`, `IScoringPolicy`, `GamePhase`, `IUndoable`, `GameEvent`, `BoardState`, `BoardSnapshot`                                    |
 | 2, board and pieces   | Iterator, Prototype, Strategy and Composite                                                       | `Board`, `GridTopology`, `Piece`, `ShapeNode`, `CellNode`, `ShapeGroup`                                                                               |
 | 3, undo and redo      | Command and Memento                                                                               | `MoveCommand`, `MoveHistory`, `RedoableHistory`, `LevelTimer`                                                                                         |
 | 5, wiring a variant   | Abstract Factory, Builder and Observer                                                            | `IVariantFactory`, `ILevelBuilder`, `GameFactory`, `GameEnded`                                                                                        |
 | 7, the rules template | Strategy, Iterator, Template Method and Decorator                                                 | `IGameRules`, `BaseGameRules`, `TimedRulesDecorator`                                                                                                  |
 | 4.2, repositories     | Adapter                                                                                           | The local repositories, `CombinedLevelRepository`, `ApiLevelRepository`, `ApiProgressGateway`, `ApiClient`                                            |
-| 4.4, wiring           | The frame «Single scope»: the injection that §3.3 allows in place of a Singleton                  | `CompositionRoot`, `SessionManager`, `GameEventBus`, `InMemoryGameRepository`, `ResultPresenter`, `AccountPresenter`, `AudioManager` (APP-FR-10, #50) |
+| 4.4, wiring           | The plate «Single scope»: the injection that §3.3 allows in place of a Singleton                  | `CompositionRoot`, `SessionManager`, `GameEventBus`, `InMemoryGameRepository`, `ResultPresenter`, `AccountPresenter`, `AudioManager` (APP-FR-10, #50) |
 | `ApplyMove` flow      | Strategy, in a note. It shows the four layers                                                     | `GameScreen`, `GamePresenter`, `ApplyMove`, `GameRepository`, `GameEngine`                                                                            |
 | The four variants     | Abstract Factory and Strategy. Decorator in Lines, Builder in Fit and Sort                        | The state, rules, scoring and factory of each variant. The Sort and Fit levels and builders, and the bounded generic of Merge                         |
 
@@ -178,37 +178,37 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 - the use cases other than `ApplyMove`. View 4.4 shows `SyncProgress` as a reference box only;
 - the presenters other than `GamePresenter`, `ResultPresenter` and `AccountPresenter`;
 - the geometry family, and the classes of the piece sources and of the progress of the engine;
-- the cell renderers and move mappers of layer 3, and the listener of the game events. No view below frames the Strategy of `StateMapper`.
+- the cell renderers and move mappers of layer 3, and the listener of the game events. No view below has a plate for the Strategy of `StateMapper`.
 
-[classes.md](docs/architecture/classes.md) draws them in its other views. No image draws an association with a line style of its own: only the label tells it from a dependency. No box carries a role label of a pattern, and no view writes the word Singleton as a frame title. In every view, a filled diamond goes only from a whole to a part with identity that lives only inside it, a hollow diamond joins a decorator to the type that it wraps with the label `decorate 1`, and any other attribute is a use with its name and its multiplicity (decision 23 of classes.md). The class view of the `ApplyMove` flow crosses the four layers: each class sits in the band of its layer, and each relation between two layers is a use or a realization that points inward. It marks one planned operation with its sprint.
+[classes.md](docs/architecture/classes.md) draws them in its other views. No image draws an association with a line style of its own: only the label tells it from a dependency. No box carries a role label of a pattern, and no view writes the word Singleton as a plate title. In every view, a filled diamond goes only from a whole to a part with identity that lives only inside it, a hollow diamond joins a decorator to the type that it wraps with the label `decorate 1`, and any other attribute is a use with its name and its multiplicity (decision 23 of classes.md). The class view of the `ApplyMove` flow crosses the four layers: each class sits in the band of its layer, and each relation between two layers is a use or a realization that points inward.
 
 **View 1, the turn.**
 
-[![View 1 of the class diagram, the turn: the generic GameEngine‹TCell, TCoord, TMove, TState› with the bound of TState in its corner box, in the zone of layer 1; GameEngine, the Facade of a game, joins its part BoardState with a filled diamond and receives its timer, an ITimed, with a use named timer 0..1; the frames of the Strategy, State, Command and Observer patterns hold IGameRules and IScoringPolicy, GamePhase, IUndoable and GameEvent, and the root reaches each one with a use that names the attribute and its multiplicity](docs/architecture/classes/views/engine-1-turn.png)](docs/architecture/classes/views/engine-1-turn.png)
+[![View 1 of the class diagram, the turn: the generic GameEngine‹TCell, TCoord, TMove, TState› with the bound of TState in its corner box, in the zone of layer 1; GameEngine, the Facade of a game, joins its part BoardState with a filled diamond and receives its timer, an ITimed, with a use named timer 0..1; the plates of the Strategy, State, Command and Observer patterns hold IGameRules and IScoringPolicy, GamePhase, IUndoable and GameEvent, and the root reaches each one with a use that names the attribute and its multiplicity](docs/architecture/classes/views/engine-1-turn.png)](docs/architecture/classes/views/engine-1-turn.png)
 
 **View 2, board and pieces.**
 
-[![View 2: Board in the Iterator and Prototype frame, GridTopology in the Strategy frame, and ShapeNode, CellNode and ShapeGroup in the Composite frame](docs/architecture/classes/views/engine-2-board.png)](docs/architecture/classes/views/engine-2-board.png)
+[![View 2: Board in the Iterator and Prototype plate, GridTopology in the Strategy plate, and ShapeNode, CellNode and ShapeGroup in the Composite plate](docs/architecture/classes/views/engine-2-board.png)](docs/architecture/classes/views/engine-2-board.png)
 
 **View 3, undo and redo.**
 
-[![View 3: MoveCommand, MoveHistory and RedoableHistory in the Command and Memento frame, with the undo, redo and timer capabilities](docs/architecture/classes/views/engine-3-history.png)](docs/architecture/classes/views/engine-3-history.png)
+[![View 3: MoveCommand, MoveHistory and RedoableHistory in the Command and Memento plate, with the undo, redo and timer capabilities](docs/architecture/classes/views/engine-3-history.png)](docs/architecture/classes/views/engine-3-history.png)
 
 **View 5, wiring a variant.**
 
-[![View 5: IVariantFactory in the Abstract Factory frame, ILevelBuilder in the Builder frame, GameEvent and GameEnded in the Observer frame, and GameFactory with the match ids](docs/architecture/classes/views/engine-5-factory.png)](docs/architecture/classes/views/engine-5-factory.png)
+[![View 5: IVariantFactory in the Abstract Factory plate, ILevelBuilder in the Builder plate, GameEvent and GameEnded in the Observer plate, and GameFactory with the match ids](docs/architecture/classes/views/engine-5-factory.png)](docs/architecture/classes/views/engine-5-factory.png)
 
 **View 7, the rules template.**
 
-[![View 7: BaseGameRules implements IGameRules in the Template Method frame, and TimedRulesDecorator wraps IGameRules in the Decorator frame with an aggregation](docs/architecture/classes/views/engine-7-rules.png)](docs/architecture/classes/views/engine-7-rules.png)
+[![View 7: BaseGameRules implements IGameRules in the Template Method plate, and TimedRulesDecorator wraps IGameRules in the Decorator plate with an aggregation](docs/architecture/classes/views/engine-7-rules.png)](docs/architecture/classes/views/engine-7-rules.png)
 
 **View 4.2, repositories.**
 
-[![View 4.2: the repositories and gateways of layer 3 in the Adapter frame, over the driver interfaces that layer 4 implements and the ports of layer 2 that they implement](docs/architecture/classes/views/ad-2-repositories.png)](docs/architecture/classes/views/ad-2-repositories.png)
+[![View 4.2: the repositories and gateways of layer 3 in the Adapter plate, over the driver interfaces that layer 4 implements and the ports of layer 2 that they implement](docs/architecture/classes/views/ad-2-repositories.png)](docs/architecture/classes/views/ad-2-repositories.png)
 
 **View 4.4, wiring.**
 
-[![View 4.4: CompositionRoot in the single scope frame creates the drivers and the adapters, across layers 4, 3 and 2](docs/architecture/classes/views/ad-4-wiring.png)](docs/architecture/classes/views/ad-4-wiring.png)
+[![View 4.4: CompositionRoot in the single scope plate creates the drivers and the adapters, across layers 4, 3 and 2](docs/architecture/classes/views/ad-4-wiring.png)](docs/architecture/classes/views/ad-4-wiring.png)
 
 **The `ApplyMove` flow, across the four layers.**
 
