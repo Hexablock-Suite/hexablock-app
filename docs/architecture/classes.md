@@ -802,7 +802,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `GeometryFactory` keeps the `TopologyId` of its family private, and `isOfFamily(id)` tells whether the geometry is of a family (#234).
     Since #207 `TopologyId` is a class with the closed set `hex`, `square` and `triangle` (decision 45), and view 6 draws that use with the verb `ISOFFAMILY()`.
     `MergeFactory` binds `TAxis` to `GridAxis`, because the family contract gives a topology with any axis.
-    `FitLevel` adds `topology`, and `FitFactory` throws a `RangeError` for a level of another family (S3-08 in #151, «Propuesta, pendiente del equipo»).
+    `FitLevel` adds `topology`, and `FitFactory` throws a `RangeError` for a level of another family (S3-08 in #151, confirmed on 2026-12-12).
     Team decision D11.
     View 6, and the scenario `new-geometry` of [extensibility.md](extensibility.md#a-new-geometry).
 18. **Single scope, not a static Singleton.** §3.3 names «Singleton (o inyección de dependencias con alcance único)», with `AudioManager` and `SessionManager` as its examples.
@@ -847,10 +847,10 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `figures()` lists the `TopologyId` of each figure, `registry(figure)` gives the registry of a figure, and `gameUseCases(gameId, figure)` the use cases of a game on it.
     `registry()` and `gameUseCases()` take the hexagon when the caller names no figure, as before #171, and a value that is not a figure of the root throws a `RangeError`.
     A game on two figures has two sets of use cases over two repositories, so the figures share no running game.
-    Hexa Fit offers only the levels whose `topology` names the figure (S3-08 in #151, «Propuesta, pendiente del equipo»).
+    Hexa Fit offers only the levels whose `topology` names the figure (S3-08 in #151, confirmed on 2026-12-12).
     Since #354 the first content has one Fit level on each figure: `firstFitLevel(topology, geometry)` builds three cells in a row through the geometry of the figure, so the registry of each figure holds a Fit entry, and each map shows four worlds.
     Since #173 the map opens the level selector of Fit and Sort, which starts a bundled level by its id, and a game route with no level id still starts that first content (decision 63).
-    Since #168 `ListLevels` gives an empty list when no level matches the figure, a proposal that the team confirms with S3-08 (decision 58).
+    Since #168 `ListLevels` gives an empty list when no level matches the figure, which S3-08 confirms (decision 58).
     Since #417 the root draws no seed when it builds a registry: each match draws its own seed, in the order of the matches of the app session.
     With the native player of its drivers, `RootDrivers.sounds`, the root also builds one `AudioManager` of layer 4, subscribes it to the bus and gives it to `LoadSettings` and `UpdateSettings` as their `SoundSwitch` (#50).
     `AudioManager` starts muted, so nothing plays before the stored settings arrive.
@@ -1124,7 +1124,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `KeyValueStore` is an interface of layer 3 that the local repositories use.
     `LogSink` is one too: `ConsoleLogger`, the adapter of the `Logger` port, writes through it, and the global `console` of the platform fits it (#437).
     Layer 4 implements the three engine interfaces, `KeyValueStore` and, with `ApiClient`, the transport interface `HealthApi` of `src/adapters/api/` (#404): `SystemClock`, `SeededRandomSource` and `SequentialMatchIds` exist since #162.
-    `DeviceKeyValueStore` exists since #155: it keeps each value on the device with `@react-native-async-storage/async-storage` (S3-01 in #151, «Propuesta, pendiente del equipo»), and it gives `undefined` for a key with no value.
+    `DeviceKeyValueStore` exists since #155: it keeps each value on the device with `@react-native-async-storage/async-storage` (S3-01 in #151, confirmed on 2026-12-12), and it gives `undefined` for a key with no value.
     `SystemClock` builds the `ClockReading` of each reading.
     `SequentialMatchIds` and `SeededRandomSource` take a reading as a start value, so they receive its number through `deliverTo()`, as adapters of the edge (#238).
     Views 1, 3, 5, 3.1, 4.2 and the map of Part 4.
@@ -1402,7 +1402,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The state keeps the next source in place of its source, and the state `clone()` shares the source.
     So the copy and the rollback of `GameEngine.tryPlay()` cover the source, and the engine has no code for it (decision 21).
     The photo of the state holds the same source, so an undo covers it too.
-    In Merge the source of the new tiles lives in `MergeState` and in its photo `MergeSnapshot`: the undo of a slide gives back the source at its position before the slide, and the same slide draws the same new tile again (S3-15 in #151, «Propuesta, pendiente del equipo», #179).
+    In Merge the source of the new tiles lives in `MergeState` and in its photo `MergeSnapshot`: the undo of a slide gives back the source at its position before the slide, and the same slide draws the same new tile again (S3-15 in #151, confirmed on 2026-12-12, #179).
     `createProgressModel()` gives the progress model of the game (#156): `LinesFactory` and `MergeFactory` give a `HighScoreProgress`, and `FitFactory` and `SortFactory` give a `LevelProgress` with their level as its star rule: `FitFactory` picks `LevelProgress.byMovesAndTime()` and `SortFactory` picks `LevelProgress.byMoves()` (decisions 36 and 56, #424).
     **Why one contract serves both progress models (#635).**
     `IProgressModel.record(result: GameResult, progress: GameProgress)` takes any `GameResult`, although `LevelProgress` needs the moves, and for a timed level the time, that the result of a game with no levels does not have.
@@ -2085,7 +2085,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The map attaches as the `GameSelectorView` of the presenter with `attach(view)`, sees the map at once and again when the loads end, and detaches with `detach()`.
     `useGameSelector(figure)` in `src/infrastructure/ui/use-home-presenter.ts` keeps the presenter that the root builds in React state, and no other state (#411).
     The route gives the map a new key for each figure, so a new figure gets a new presenter.
-    The game selector is a map screen on its own route after the home screen: `GameSelectorScreen` in `app/map.tsx` (S3-11 in #151, «Propuesta, pendiente del equipo»; C11 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md) records that the team counts it as that screen, #184 and #632).
+    The game selector is a map screen on its own route after the home screen: `GameSelectorScreen` in `app/map.tsx` (S3-11 in #151, confirmed on 2026-12-12; C11 of §11 of [REQUIREMENTS.md](../REQUIREMENTS.md) records that the team counts it as that screen, #184 and #632).
     The settings stay on the home screen: the language is there since #163, and the board figure since #171.
     `HomePresenter` also takes the `TopologyId` of each figure of `CompositionRoot.figures()`, and `HomeViewModel` gains the label `figure` and one `FigureChoice` for each figure, in the order of the root.
     A `FigureChoice` holds the text of the `TopologyId` as `id` and the name of the figure from the catalog key `figure.<id>`.
@@ -2205,7 +2205,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A route with no level id starts the game with none.
     Views 4.1 and the class views of flows 1, 3 and 4.
 56. **The local progress of a game is one `GameProgress` (#156, S3-04).**
-    S3-04 of #151, marked «Propuesta, pendiente del equipo», keeps the local progress of one game as one object with the high score and the list of per-level results, the shape of DS-5 and DS-12, so a later sync maps it one to one.
+    S3-04 of #151, confirmed on 2026-12-12, keeps the local progress of one game as one object with the high score and the list of per-level results, the shape of DS-5 and DS-12, so a later sync maps it one to one.
     `GameProgress` in `src/domain/progress/game-progress.ts` is that object.
     It has identity, and it is the root of a boundary of its own, because `ProgressRepository` saves it whole and an immutable object is never a root (decision 52).
     Its identity is its `GameId`: the device keeps one progress per game, and two progresses of one game are equal whatever they keep.
@@ -2236,7 +2236,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `ProgressRepository`, `SaveProgress` and `LocalProgressRepository` exist since #164 (decision 57).
     D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325) puts the user in the local key, so the device keeps one progress per game and user, and the progress played without an account merges into the first account that signs in with the rule of DS-12 inside `GameProgress`. #45 keeps the user id of the account in the `Session` (decision 65), and #46 builds the key and the merge.
     View 4 and view 3.3.
-57. **The repository of the progress and its saved shape (#164, proposal).**
+57. **The repository of the progress and its saved shape (#164).**
     `ProgressRepository` in `src/application/ports/progress-repository.ts` is the output port and the repository of the progress boundary of decision 56.
     It has `owner()`, `load(owner, gameId)` and `update(owner, gameId, change)` (decision 66).
     `load()` gives back the whole root of the owner, or `undefined` when the game has no saved progress, and `update()` loads or starts the progress, gives it to `change` and saves it.
@@ -2264,7 +2264,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     On a load, each factory method checks its value again, and the adapter builds the progress again with `start()`, `recordScore()` and `recordLevel()`, so the progress keeps its rules: a saved list with two results of one level keeps the best one.
     A saved text that is not JSON throws a `SyntaxError`.
     Another `version`, a part of the wrong type and a value that its class refuses throw a `RangeError`, and `SaveProgress` then writes nothing over the saved progress.
-    The team confirms the saved shape and its `version` field with S3-04 of #151, «Propuesta, pendiente del equipo».
+    The repository owner confirmed the saved shape and its `version` field on 2026-12-12, with S3-04 of #151.
     The composition root builds one `SaveProgress` per game and figure (#523), `FinishGame` calls it (#180, #518), and the root builds one `LoadProgress` over its one `LocalProgressRepository`, which `loadProgress()` gives and `HomePresenter` calls (decision 18, #410, #519).
     D27 in [REQUIREMENTS.md](../REQUIREMENTS.md) (#325) keeps `SaveProgress` on the local repository with no session, gives the path to the backend to `SyncProgress` and its gateway port in place of the planned `ApiProgressRepository`, and adds the user to the key `progress:<game id>`. #45 and #46 change the code: since #46 the port has `owner()`, `load(owner, gameId)` and `update(owner, gameId, change)`, and `save()` is gone (decision 66).
     Since #363 (part 3 of #277) the counters of the achievements have a repository of their own.
@@ -2309,7 +2309,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The first level of the list is open, the level after a completed level is open, and every other level is locked (S3-12, option A).
     So a win with zero stars opens the next level, as D22 allows.
     The order counts only the levels of the chosen figure, so a level of another figure never locks a level of this figure.
-    A figure with no level gives an empty list, the smallest answer to the open point of S3-08.
+    A figure with no level gives an empty list, the answer of S3-08.
     Sort follows the same filter, because `SortLevelBuilder` also refuses a level of another family (decision 15).
     Since #354 the square and the triangle each have 3 bundled Fit levels and 3 bundled Sort levels in the same folders.
     Their ids name the figure, such as `fit-square-01` and `sort-triangle-01`, and each figure numbers its levels from 1, so a new level of one figure changes no id of another figure: an id is the key of a saved result (decision 57).
@@ -2335,9 +2335,9 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Until #523 `LevelGameFactories` asked it when a game started. Since #523 `StartGame` takes the chosen copy from `list()` (decision 59), and no code of `src/` or `app/` called it after that.
     #628 removed it from the port and from its three adapters, so the port holds `list()` and `unavailable()`. A test that needs one level reads `list()` and picks it by its level id.
     Since #307 the port also has `unavailable(gameId: GameId): Promise<LevelId[]>`, and `LevelList` in `src/application/levels/level-summary.ts`, the response of `ListLevels`, holds the summaries of the figure in `levels` and the unavailable levels of the game in `unavailable` (decision 68). Since #679 it also holds `stars`, the sum of the stars of those levels, and `completed`, the count of the completed levels.
-    The team confirms S3-12, S3-08 and S3-04 of #151, «Propuesta, pendiente del equipo».
+    The repository owner confirmed S3-12, S3-08 and S3-04 of #151 on 2026-12-12.
     Views 4, 5 and 3.3 and the map of Part 3.
-59. **A level starts from its `levelId`: the `GameFactories` port and `LevelGameFactories` (#172, proposal).**
+59. **A level starts from its `levelId`: the `GameFactories` port and `LevelGameFactories` (#172).**
     S3-13 of #151 picks option D.
     `StartGameRequest` in `src/application/game/start-game.ts` has one optional member, `levelId: LevelId`: a game with levels names the chosen level, and a game with no levels, such as Hexa Lines and Hexa Merge, starts with none.
     `GameFactories<TCell, TCoord, TMove, TState>` in `src/application/ports/game-factories.ts` is an output port of layer 2.
@@ -2384,7 +2384,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The rejected option: save the level id and the version, and read the level again. A newer copy, or a level that no source gives, then changes or loses the level that the player was playing.
     `GamePresenter.onStart(levelId?)` passes the id on and never reads it (decision 55).
     Options A to C of S3-13 stay out: A adds a method to `IVariantFactory`, B builds a new `StartGame` in the composition root for each level, and C builds it in a class of layer 3 that must wrap it in the aspects outside the root.
-    The team confirms S3-13 of #151, «Propuesta, pendiente del equipo».
+    The repository owner confirmed S3-13 of #151 on 2026-12-12.
     Views 3.2, 3.3, 4.1 and 4.4, the maps of Parts 3 and 4, and flow 3.
 60. **The achievements screen: `ListAchievements` and its goals (#188, proposal).**
     The team prototype names the achievements, and #188 lists seven of them: clear 3 lines at once, reach 256 and reach 2048 in Hexa Merge, win 3 levels of Hexa Fit and of Hexa Sort, win every Hexa Fit level, and complete 10 goals in Hexa Sort.
@@ -2633,7 +2633,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #307 the view model also holds `unavailable`, an `UnavailableSection` with its title and one `LevelChoice` per unavailable level of the game, only when the game has one.
     A choice of the section names its level by its id, shows the text `levels.status.unavailable` and is not playable, and it has no button of a leaderboard.
     The screen draws the section after the levels, and a failed answer keeps the section of the answer before it (decision 68).
-    The team confirms the screen with S3-12 and S3-08 of #151, «Propuesta, pendiente del equipo».
+    The repository owner confirmed S3-12 and S3-08 of #151, the rules of this screen, on 2026-12-12.
     Views 4.1 and 4.4 and the map of Part 4.
 64. **Four folders in layer 1: `engine`, `shared`, `progress` and `achievements` (#420, option F).**
     Decided on 2026-11-26 on #420.
