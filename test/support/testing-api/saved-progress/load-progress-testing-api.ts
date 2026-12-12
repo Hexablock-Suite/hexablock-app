@@ -10,7 +10,7 @@ import { loadProgressOver } from '../wiring/progress-wiring';
 import { BrokenProgressRepository } from './broken-progress-repository';
 
 // The Testing API of `LoadProgress` over the real local repository on a store in memory, or over
-// a repository that throws (issue #495). Each object uses one `LoadProgress` for all its reads.
+// a repository that throws (issue #495).
 export class LoadProgressTestingApi extends TestingApi<ProgressSummary | undefined> {
   private readonly repository = new LocalProgressRepository(new InMemoryKeyValueStore());
   private loadProgress = loadProgressOver(this.repository);

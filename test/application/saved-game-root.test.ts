@@ -29,12 +29,11 @@ describe('the saved game of the composition root', () => {
   )(
     'should_show_the_pending_score_when_the_app_closes_during_a_game_with_no_levels',
     async (gameId, figure) => {
-      const api = new SavedGameTestingApi(gameId, figure);
-      await api.whenTheGameStarts();
-      await api.whenAMoveIsPlayed();
-      api.givenTheShownScoreIsNoted();
+      const api = new SavedGameTestingApi(gameId, figure)
+        .givenAGameInProgress()
+        .givenTheScoreOfTheGameIsNoted()
+        .givenTheAppHasRestarted();
 
-      await api.whenTheAppRestarts();
       await api.whenTheProgressIsLoaded();
 
       api
@@ -44,7 +43,7 @@ describe('the saved game of the composition root', () => {
   );
 
   it('should_keep_a_saved_game_with_no_pending_score_when_a_level_is_played', async () => {
-    const api = await new SavedGameTestingApi(GameIdMother.fit()).whenTheGameStarts();
+    const api = new SavedGameTestingApi(GameIdMother.fit()).givenAStartedGame();
 
     await api.whenTheFirstFitLevelIsPlayedOneMove();
 
@@ -56,24 +55,24 @@ describe('the saved game of the composition root', () => {
 // higher of the stored one and the pending score of the game (SAV-06), as `LoadProgress` gives it.
 describe('the best score of the game screen', () => {
   it('should_show_the_stored_high_score_as_the_best_when_a_slide_scores_less', async () => {
-    const api = new SavedGameTestingApi().givenAStoredHighScore(5000);
-    await api.whenTheGameScreenOpens();
+    const api = new SavedGameTestingApi()
+      .givenAStoredHighScore(5000)
+      .givenTheGameScreenIsOpen()
+      .givenTheScreenSlidUntilItScored();
 
-    await api.whenTheScreenSlidesUntilItScores();
+    await api.whenTheScreenSlides();
 
     api.thenTheScreenShowsTheBest(5000);
   });
 
   it('should_show_the_pending_score_as_the_best_when_no_high_score_is_stored', async () => {
-    const api = new SavedGameTestingApi();
-    await api.whenTheGameScreenOpens();
+    const api = new SavedGameTestingApi()
+      .givenTheGameScreenIsOpen()
+      .givenTheScreenSlidUntilItScored();
 
-    await api.whenTheScreenSlidesUntilItScores();
+    await api.whenTheScreenSlides();
 
-    api
-      .givenTheScreenScoreIsNoted()
-      .thenTheScreenShowsTheNotedScoreAsItsBest()
-      .thenTheScreenScoreMatchesTheNotedScore();
+    api.thenTheScreenShowsItsScoreAsTheBest();
   });
 
   it('should_show_no_best_when_the_game_has_levels', async () => {
@@ -132,7 +131,7 @@ describe('the game presenter and a left game', () => {
     await api.whenTheGameScreenOpens();
 
     api.thenTheScreenShowsABoard().thenAdaHasNoSavedGame();
-    await api.whenTheNetworkDropsTheHeldSync();
+    await api.dropTheHeldSync();
   });
 
   // Issue #619: the request to sign in goes away when the player signed in again.
@@ -141,13 +140,14 @@ describe('the game presenter and a left game', () => {
       .givenASignedInPlayer()
       .givenTheSavedGameTextOfAda(continuableSavedGameTextOf(900))
       .givenTheStoreRefusesTheWritesOf('progress:')
-      .givenTheBackendRefusesTheToken();
-    await api.whenTheGameScreenOpens();
-    await api.whenThePlayerChoosesANewGameOnTheScreen();
-    await api.givenTheStoreAcceptsTheWritesAgain().whenTheScreenSlides();
-    api.thenTheScreenAsksToSignIn();
+      .givenTheBackendRefusesTheToken()
+      .givenTheGameScreenIsOpen()
+      .givenThePlayerChoosesANewGameOnTheScreen()
+      .givenTheStoreAcceptsTheWritesAgain()
+      .givenASlideMakesTheScreenAskToSignIn()
+      .givenTheBackendAcceptsTheToken()
+      .givenThePlayerSignsIn();
 
-    await api.givenTheBackendAcceptsTheToken().whenThePlayerSignsIn();
     await api.whenTheScreenSlides();
 
     api.thenTheScreenDoesNotAskToSignIn();
@@ -155,124 +155,152 @@ describe('the game presenter and a left game', () => {
 
   // Issue #619: a slide waits for the write of its record, and a rejected input answers at once.
   it('should_keep_the_error_of_a_later_input_when_an_earlier_slide_answers_after_it', async () => {
-    const api = new SavedGameTestingApi();
-    await api.whenTheGameScreenOpens();
+    const api = new SavedGameTestingApi()
+      .givenTheGameScreenIsOpen()
+      .givenTheWriteOfASlideOfTheScreenIsSlow();
 
-    await api.whenARedoFindsNothingWhileTheWriteOfASlideIsSlow();
+    await api.whenTheScreenRedoesBeforeTheWriteEnds();
 
     api.thenTheScreenShowsTheError('play.error.nothing-to-redo');
+  });
+
+  it('should_send_nothing_when_the_screen_opens_and_the_left_score_cannot_be_saved', async () => {
+    const api = new SavedGameTestingApi()
+      .givenASignedInPlayer()
+      .givenTheSavedGameTextOfAda(savedGameTextOf(900))
+      .givenTheStoreRefusesTheWritesOf('progress:');
+
+    await api.whenTheGameScreenOpens();
+
+    api.thenTheSentHighScoresAre();
   });
 
   it('should_sync_when_a_later_move_of_the_screen_records_the_left_score', async () => {
     const api = new SavedGameTestingApi()
       .givenASignedInPlayer()
       .givenTheSavedGameTextOfAda(savedGameTextOf(900))
-      .givenTheStoreRefusesTheWritesOf('progress:');
-    await api.whenTheGameScreenOpens();
-    api.thenTheSentHighScoresAre();
+      .givenTheStoreRefusesTheWritesOf('progress:')
+      .givenTheGameScreenIsOpen()
+      .givenTheStoreAcceptsTheWritesAgain();
 
-    await api.givenTheStoreAcceptsTheWritesAgain().whenTheScreenSlides();
+    await api.whenTheScreenSlides();
 
     api.thenTheSentHighScoresAre(900);
   });
 
-  it('should_ask_the_player_to_sign_in_when_the_player_chooses_a_new_game_and_the_backend_refuses_the_token', async () => {
-    const api = new ContinueSavedGameTestingApi()
+  // The saved game of Ada, whose token the backend refuses.
+  const adaWithARefusedToken = () =>
+    new ContinueSavedGameTestingApi()
       .givenASignedInPlayer()
       .givenTheSavedGameTextOfAda(continuableSavedGameTextOf(900))
       .givenTheBackendRefusesTheToken();
+
+  it('should_only_ask_to_continue_when_the_screen_opens_on_a_saved_game', async () => {
+    const api = adaWithARefusedToken();
+
     await api.whenTheGameScreenOpens();
+
     api
       .thenTheScreenAsksToContinue(true)
       .thenTheSentHighScoresAre()
       .thenTheScreenDoesNotAskToSignIn();
+  });
+
+  it('should_ask_the_player_to_sign_in_when_the_player_chooses_a_new_game_and_the_backend_refuses_the_token', async () => {
+    const api = adaWithARefusedToken().givenTheGameScreenIsOpen();
 
     await api.whenThePlayerChoosesANewGameOnTheScreen();
 
     api.thenTheScreenShowsABoard().thenTheSentHighScoresAre(900).thenTheScreenAsksToSignIn();
   });
 
-  it('should_ask_the_player_to_sign_in_when_a_move_of_the_new_game_records_the_left_score_and_the_token_is_refused', async () => {
-    const api = new ContinueSavedGameTestingApi()
-      .givenASignedInPlayer()
-      .givenTheSavedGameTextOfAda(continuableSavedGameTextOf(900))
+  it('should_not_ask_the_player_to_sign_in_when_the_player_chooses_a_new_game_and_the_left_score_cannot_be_saved', async () => {
+    const api = adaWithARefusedToken()
       .givenTheStoreRefusesTheWritesOf('progress:')
-      .givenTheBackendRefusesTheToken();
-    await api.whenTheGameScreenOpens();
-    api.thenTheScreenAsksToContinue(true);
-    await api.whenThePlayerChoosesANewGameOnTheScreen();
-    api.thenTheSentHighScoresAre().thenTheScreenDoesNotAskToSignIn();
+      .givenTheGameScreenIsOpen();
 
-    await api.givenTheStoreAcceptsTheWritesAgain().whenTheScreenSlides();
+    await api.whenThePlayerChoosesANewGameOnTheScreen();
+
+    api.thenTheSentHighScoresAre().thenTheScreenDoesNotAskToSignIn();
+  });
+
+  it('should_ask_the_player_to_sign_in_when_a_move_of_the_new_game_records_the_left_score_and_the_token_is_refused', async () => {
+    const api = adaWithARefusedToken()
+      .givenTheStoreRefusesTheWritesOf('progress:')
+      .givenTheGameScreenIsOpen()
+      .givenThePlayerChoosesANewGameOnTheScreen()
+      .givenTheStoreAcceptsTheWritesAgain();
+
+    await api.whenTheScreenSlides();
 
     api.thenTheSentHighScoresAre(900).thenTheScreenAsksToSignIn();
   });
 });
 
-// A saved game of each game with a board on the hexagon: how to put one in the store, and the
-// level that its screen opens.
+// Each game with a board on the hexagon, and the level that its screen opens.
 const SAVED_GAMES = [
-  ['hexa-lines', () => noLevels(GameIdMother.lines()), undefined],
-  ['hexa-merge', () => noLevels(GameIdMother.merge()), undefined],
-  ['hexa-fit', () => level(new SavedLevelTestingApi(GameIdMother.fit()), 'fit-01'), 'fit-01'],
-  ['hexa-sort', () => level(new SavedLevelTestingApi(GameIdMother.sort()), 'sort-01'), 'sort-01'],
+  ['hexa-lines', () => new ContinueSavedGameTestingApi(GameIdMother.lines()), undefined],
+  ['hexa-merge', () => new ContinueSavedGameTestingApi(GameIdMother.merge()), undefined],
+  ['hexa-fit', () => new SavedLevelTestingApi(GameIdMother.fit()), 'fit-01'],
+  ['hexa-sort', () => new SavedLevelTestingApi(GameIdMother.sort()), 'sort-01'],
 ] as const;
-
-async function noLevels(gameId: ReturnType<typeof GameIdMother.merge>) {
-  const api = new ContinueSavedGameTestingApi(gameId);
-  await api.whenTheGameStarts();
-  await api.whenAMoveIsPlayed();
-  return api;
-}
-
-async function level(api: SavedLevelTestingApi, levelId: string) {
-  await api.whenTheLevelStarts(levelId);
-  await api.whenAMoveIsPlayed();
-  return api;
-}
-
-// A restarted app with a saved game, and its record.
-async function stopped(arrange: () => Promise<ContinueSavedGameTestingApi>) {
-  const api = await arrange();
-  api.givenTheSavedGameTextIsNoted();
-  await api.whenTheAppRestarts();
-  return api;
-}
-
-function open(api: ContinueSavedGameTestingApi, levelId: string | undefined) {
-  return api instanceof SavedLevelTestingApi && levelId !== undefined
-    ? api.whenTheScreenOfTheLevelOpens(levelId)
-    : api.whenTheGameScreenOpens();
-}
 
 describe('a saved game that one read cannot get (SAV-15)', () => {
   it.each(SAVED_GAMES)(
     'should_keep_the_saved_game_when_the_read_fails_as_the_screen_opens',
-    async (_game, arrange, levelId) => {
-      const api = await stopped(arrange);
-      await api.whenTheNextReadOfTheSavedGameFails();
+    async (_game, build, levelId) => {
+      const api = build().givenAStoppedGame(levelId).givenTheNextReadOfTheSavedGameFails();
 
-      await open(api, levelId);
+      await api.whenTheGameScreenOpens(levelId);
 
       api
         .thenTheSavedGameTextMatchesTheNotedText()
         .thenTheScreenAsksAboutAnUnreadGame()
         .thenTheScreenShowsNoBoard()
         .thenTheLogKeepsTheFailureOf('FindSavedGame', 'read-failed');
+    },
+  );
+
+  it.each(SAVED_GAMES)(
+    'should_ask_the_usual_question_when_the_player_tries_again_after_a_failed_search',
+    async (_game, build, levelId) => {
+      const api = build()
+        .givenAStoppedGame(levelId)
+        .givenTheNextReadOfTheSavedGameFails()
+        .givenTheScreenOpensOnAnUnreadGame(levelId);
+
       await api.whenThePlayerContinuesOnTheScreen();
+
       api.thenTheScreenAsksTheUsualQuestion().thenTheSavedGameTextMatchesTheNotedText();
+    },
+  );
+
+  it.each(SAVED_GAMES)(
+    'should_continue_the_saved_game_when_the_player_continues_after_a_second_search',
+    async (_game, build, levelId) => {
+      const api = build()
+        .givenAStoppedGame(levelId)
+        .givenTheNextReadOfTheSavedGameFails()
+        .givenTheScreenOpensOnAnUnreadGame(levelId)
+        .givenThePlayerTriesAgainOnTheScreen();
+
       await api.whenThePlayerContinuesOnTheScreen();
-      api.thenTheScreenAsksToContinue(false).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
-      api.thenTheSavedGameTextMatchesTheNotedText();
+
+      api
+        .thenTheScreenAsksToContinue(false)
+        .thenTheScreenShowsABoard()
+        .thenTheScreenShowsNoError()
+        .thenTheSavedGameTextMatchesTheNotedText();
     },
   );
 
   it.each(SAVED_GAMES)(
     'should_keep_the_saved_game_when_the_read_fails_as_the_player_continues',
-    async (_game, arrange, levelId) => {
-      const api = await stopped(arrange);
-      await open(api, levelId);
-      await api.whenTheNextReadOfTheSavedGameFails();
+    async (_game, build, levelId) => {
+      const api = build()
+        .givenAStoppedGame(levelId)
+        .givenTheGameScreenIsOpen(levelId)
+        .givenTheNextReadOfTheSavedGameFails();
 
       await api.whenThePlayerContinuesOnTheScreen();
 
@@ -281,17 +309,33 @@ describe('a saved game that one read cannot get (SAV-15)', () => {
         .thenTheScreenAsksAboutAnUnreadGame()
         .thenTheScreenShowsNoBoard()
         .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed');
+    },
+  );
+
+  it.each(SAVED_GAMES)(
+    'should_continue_the_saved_game_when_the_player_tries_again_after_a_failed_continuation',
+    async (_game, build, levelId) => {
+      const api = build()
+        .givenAStoppedGame(levelId)
+        .givenTheGameScreenIsOpen(levelId)
+        .givenTheNextReadOfTheSavedGameFails()
+        .givenThePlayerContinuesAnUnreadGame();
+
       await api.whenThePlayerContinuesOnTheScreen();
-      api.thenTheScreenAsksToContinue(false).thenTheScreenShowsABoard().thenTheScreenShowsNoError();
-      api.thenTheSavedGameTextMatchesTheNotedText();
+
+      api
+        .thenTheScreenAsksToContinue(false)
+        .thenTheScreenShowsABoard()
+        .thenTheScreenShowsNoError()
+        .thenTheSavedGameTextMatchesTheNotedText();
     },
   );
 
   it('should_end_the_saved_game_when_the_player_chooses_a_new_game_after_a_failed_read', async () => {
-    const api = await stopped(() => noLevels(GameIdMother.lines()));
-    await api.whenTheNextReadOfTheSavedGameFails();
-    await api.whenTheGameScreenOpens();
-    api.thenTheScreenAsksAboutAnUnreadGame().thenTheSavedGameTextMatchesTheNotedText();
+    const api = new ContinueSavedGameTestingApi(GameIdMother.lines())
+      .givenAStoppedGame()
+      .givenTheNextReadOfTheSavedGameFails()
+      .givenTheScreenOpensOnAnUnreadGame();
 
     await api.whenThePlayerChoosesANewGameOnTheScreen();
 
@@ -303,48 +347,53 @@ describe('a saved game that one read cannot get (SAV-15)', () => {
   });
 });
 
-// A saved game of a signed-in player: a game with no levels and a game with levels.
-const SAVED_GAMES_OF_ADA = [
+// A game with no levels and a game with levels, each with the level that its screen opens.
+const GAMES_OF_ADA = [
   ['hexa-merge', () => new ContinueSavedGameTestingApi(), undefined],
   ['hexa-fit', () => new SavedLevelTestingApi(GameIdMother.fit()), 'fit-01'],
 ] as const;
 
-// A restarted app with a saved game of Ada, and its record.
-async function stoppedAsAda(build: () => ContinueSavedGameTestingApi, levelId?: string) {
-  const api = build().givenASignedInPlayer();
-  if (api instanceof SavedLevelTestingApi && levelId !== undefined) {
-    await api.whenTheLevelStarts(levelId);
-  } else await api.whenTheGameStarts();
-  await api.whenAMoveIsPlayed();
-  api.givenTheSavedGameTextOfAdaIsNoted().thenTheNotedAdaSavedGameTextExists();
-  await api.whenTheAppRestarts();
-  return api;
-}
-
 describe('a session read that fails for a signed-in player (SAV-15)', () => {
-  it.each(SAVED_GAMES_OF_ADA)(
+  it.each(GAMES_OF_ADA)(
     'should_keep_the_saved_game_of_the_player_when_the_session_read_fails_as_the_screen_opens',
     async (_game, build, levelId) => {
-      const api = await stoppedAsAda(build, levelId);
-      await api.whenTheNextReadOfTheSessionFails();
+      const api = build()
+        .givenASignedInPlayer()
+        .givenAStoppedGame(levelId)
+        .givenTheNextReadOfTheSessionFails();
 
-      await open(api, levelId);
+      await api.whenTheGameScreenOpens(levelId);
 
       api
         .thenTheSavedGameTextOfAdaMatchesTheNotedText()
         .thenTheScreenAsksAboutAnUnreadGame()
         .thenTheLogKeepsTheFailureOf('FindSavedGame', 'read-failed');
+    },
+  );
+
+  it.each(GAMES_OF_ADA)(
+    'should_ask_the_usual_question_when_the_player_tries_again_after_a_failed_session_read',
+    async (_game, build, levelId) => {
+      const api = build()
+        .givenASignedInPlayer()
+        .givenAStoppedGame(levelId)
+        .givenTheNextReadOfTheSessionFails()
+        .givenTheScreenOpensOnAnUnreadGame(levelId);
+
       await api.whenThePlayerContinuesOnTheScreen();
+
       api.thenTheScreenAsksTheUsualQuestion().thenTheSavedGameTextOfAdaMatchesTheNotedText();
     },
   );
 
-  it.each(SAVED_GAMES_OF_ADA)(
+  it.each(GAMES_OF_ADA)(
     'should_keep_the_saved_game_of_the_player_when_the_session_read_fails_as_the_player_continues',
     async (_game, build, levelId) => {
-      const api = await stoppedAsAda(build, levelId);
-      await open(api, levelId);
-      await api.whenTheNextReadOfTheSessionFails();
+      const api = build()
+        .givenASignedInPlayer()
+        .givenAStoppedGame(levelId)
+        .givenTheGameScreenIsOpen(levelId)
+        .givenTheNextReadOfTheSessionFails();
 
       await api.whenThePlayerContinuesOnTheScreen();
 
@@ -352,7 +401,21 @@ describe('a session read that fails for a signed-in player (SAV-15)', () => {
         .thenTheSavedGameTextOfAdaMatchesTheNotedText()
         .thenTheScreenAsksAboutAnUnreadGame()
         .thenTheLogKeepsTheFailureOf('ContinueSavedGame', 'read-failed');
+    },
+  );
+
+  it.each(GAMES_OF_ADA)(
+    'should_continue_the_saved_game_of_the_player_when_the_player_tries_again_after_a_failed_session_read',
+    async (_game, build, levelId) => {
+      const api = build()
+        .givenASignedInPlayer()
+        .givenAStoppedGame(levelId)
+        .givenTheGameScreenIsOpen(levelId)
+        .givenTheNextReadOfTheSessionFails()
+        .givenThePlayerContinuesAnUnreadGame();
+
       await api.whenThePlayerContinuesOnTheScreen();
+
       api
         .thenTheScreenShowsABoard()
         .thenTheScreenShowsNoError()
@@ -361,16 +424,27 @@ describe('a session read that fails for a signed-in player (SAV-15)', () => {
   );
 
   it('should_ask_the_usual_question_when_the_device_has_no_secure_storage', async () => {
-    const api = new ContinueSavedGameTestingApi().givenADeviceWithNoSecureStorage();
-    await api.whenTheGameStarts();
-    await api.whenAMoveIsPlayed();
-    await api.whenTheAppRestarts();
+    const api = new ContinueSavedGameTestingApi()
+      .givenADeviceWithNoSecureStorage()
+      .givenAStoppedGame();
 
     await api.whenTheGameScreenOpens();
 
     api.thenTheScreenAsksTheUsualQuestion();
+  });
+
+  it('should_continue_the_saved_game_when_the_device_has_no_secure_storage', async () => {
+    const api = new ContinueSavedGameTestingApi()
+      .givenADeviceWithNoSecureStorage()
+      .givenAStoppedGame()
+      .givenTheGameScreenIsOpen();
+
     await api.whenThePlayerContinuesOnTheScreen();
-    api.thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+
+    api
+      .thenTheScreenShowsABoard()
+      .thenTheScreenShowsNoError()
+      .thenTheSavedGameTextMatchesTheNotedText();
   });
 });
 
@@ -384,18 +458,32 @@ const UNREADABLE_SESSIONS = [
 
 describe('a kept session that the app cannot read (SAV-15)', () => {
   it.each(UNREADABLE_SESSIONS)(
-    'should_continue_the_anonymous_saved_game_when_the_kept_session_cannot_be_parsed',
+    'should_ask_the_usual_question_when_the_kept_session_cannot_be_parsed',
     async (_kind, text) => {
-      const api = new ContinueSavedGameTestingApi().givenTheKeptSessionText(text);
-      await api.whenTheGameStarts();
-      await api.whenAMoveIsPlayed();
-      await api.whenTheAppRestarts();
+      const api = new ContinueSavedGameTestingApi()
+        .givenTheKeptSessionText(text)
+        .givenAStoppedGame();
 
       await api.whenTheGameScreenOpens();
 
       api.thenTheScreenAsksTheUsualQuestion();
+    },
+  );
+
+  it.each(UNREADABLE_SESSIONS)(
+    'should_continue_the_anonymous_saved_game_when_the_kept_session_cannot_be_parsed',
+    async (_kind, text) => {
+      const api = new ContinueSavedGameTestingApi()
+        .givenTheKeptSessionText(text)
+        .givenAStoppedGame()
+        .givenTheGameScreenIsOpen();
+
       await api.whenThePlayerContinuesOnTheScreen();
-      api.thenTheScreenShowsABoard().thenTheScreenShowsNoError();
+
+      api
+        .thenTheScreenShowsABoard()
+        .thenTheScreenShowsNoError()
+        .thenTheSavedGameTextMatchesTheNotedText();
     },
   );
 
@@ -411,18 +499,8 @@ describe('a kept session that the app cannot read (SAV-15)', () => {
   );
 });
 
-// Hexa Fit on a running level that the next screen finds saved: the record holds two placed
-// pieces and one of them undone, so the running game can move, undo and redo.
-async function fitWithAHistory() {
-  const api = new SavedLevelTestingApi();
-  await api.whenTheLevelStarts('fit-01');
-  await api.whenTheWitnessMoveIsPlayed(0);
-  await api.whenTheWitnessMoveIsPlayed(1);
-  await api.whenTheMoveIsUndone();
-  api.thenItSucceeds();
-  api.givenTheSavedGameTextIsNoted();
-  return api;
-}
+// Hexa Fit on a running level that the next screen finds saved, with moves to undo and to redo.
+const fitWithAHistory = () => new SavedLevelTestingApi().givenAFitLevelWithAHistory();
 
 // The Fit intent that takes the first witness piece back.
 const REMOVE = { kind: 'remove', piece: 'a' } as const;
@@ -433,9 +511,9 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
   it.each(INPUTS)(
     'should_play_nothing_when_an_input_arrives_while_the_saved_game_is_looked_for',
     async (input) => {
-      const api = await fitWithAHistory();
+      const api = fitWithAHistory().givenTheScreenStillLooksForTheSavedGame('fit-01');
 
-      await api.whenAnInputArrivesWhileTheScreenLooksForTheSavedGame(input, REMOVE, 'fit-01');
+      await api.whenAnInputArrivesBeforeTheReadEnds(input, REMOVE);
 
       api
         .thenTheSavedGameTextMatchesTheNotedText()
@@ -447,10 +525,11 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
   it.each(INPUTS)(
     'should_play_nothing_when_an_input_arrives_while_the_saved_game_is_continued',
     async (input) => {
-      const api = await fitWithAHistory();
-      await api.whenTheScreenOfTheLevelOpens('fit-01');
+      const api = fitWithAHistory()
+        .givenTheGameScreenIsOpen('fit-01')
+        .givenTheScreenStillContinuesTheSavedGame();
 
-      await api.whenAnInputArrivesWhileTheScreenContinuesTheSavedGame(input, REMOVE);
+      await api.whenAnInputArrivesBeforeTheReadEnds(input, REMOVE);
 
       api
         .thenTheSavedGameTextMatchesTheNotedText()
@@ -462,9 +541,9 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
   it.each(INPUTS)(
     'should_play_the_input_when_the_screen_has_continued_the_saved_game',
     async (input) => {
-      const api = await fitWithAHistory();
-      await api.whenTheScreenOfTheLevelOpens('fit-01');
-      await api.whenThePlayerContinuesOnTheScreen();
+      const api = fitWithAHistory()
+        .givenTheGameScreenIsOpen('fit-01')
+        .givenTheSavedGameIsContinuedOnTheScreen();
 
       await api.whenAnInputArrivesOnTheScreen(input, REMOVE);
 
@@ -473,16 +552,15 @@ describe('an input before the screen shows a game of its own (SAV-16)', () => {
   );
 
   it('should_show_the_text_of_a_missing_level_when_start_game_answers_level_not_found', async () => {
-    const api = await fitWithAHistory();
+    const api = new SavedLevelTestingApi();
 
-    await api.whenTheScreenOfTheLevelOpens('fit-99');
+    await api.whenTheGameScreenOpens('fit-99');
 
     api.thenTheScreenShowsTheMissingLevel();
   });
 
   it('should_play_nothing_when_a_move_arrives_on_a_screen_whose_start_is_refused', async () => {
-    const api = await fitWithAHistory();
-    await api.whenTheScreenOfTheLevelOpens('fit-02');
+    const api = fitWithAHistory().givenTheScreenOpensOnALockedLevel('fit-02');
 
     await api.whenAnInputArrivesOnTheScreen('move', REMOVE);
 
