@@ -64,14 +64,10 @@ export default defineConfig({
           '**/test/application/continue-saved-level.test.ts',
           // It builds the `StackCleared` event that the case counts: the input of the case.
           '**/test/application/count-move-event.test.ts',
-          // It builds the end of the game that each case gives (the input), and its `then...` steps compare a `LevelStatus` and a `Score`.
-          '**/test/application/finish-game.test.ts',
           // Its `then...` steps compare the outcome with an `Outcome`.
           '**/test/application/fit-business-rules.test.ts',
           // It slides along a `HexAxis` (the input), and its `then...` steps compare an `Outcome`.
           '**/test/application/game-lifecycle-rules.test.ts',
-          // Its `then...` steps compare the loaded high score with a `Score`.
-          '**/test/application/high-scores-restart.test.ts',
           // Its `then...` steps compare an `Outcome`.
           '**/test/application/level-time.test.ts',
           // It places pieces on `hex()` cells (the input), and its `then...` steps compare a `Score`, a `LineCount` and an `Outcome`.
