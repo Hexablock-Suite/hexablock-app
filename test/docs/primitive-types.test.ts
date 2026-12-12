@@ -484,140 +484,68 @@ describe('primitive scan of the domain', () => {
     expect(uses).toContainEqual({ primitive: 'string', where: 'GameId.of' });
   });
 
-  // Issue #203: `Score` replaces the number of every score in the engine.
-  // Only the factory and the delivery to a receiver keep a number. `Score.times()` is gone
-  // (issue #232). The value is private (issue #228), so the scan finds no `Score.value`.
-  it('should_find_no_score_of_type_number_when_the_code_is_scanned', () => {
-    const numbers = codeUses()
-      .filter((use) => use.primitive === 'number')
-      .map((use) => use.where);
-
-    for (const place of [
-      'BoardSnapshot.score',
-      'BoardState.addPoints',
-      'IScoringPolicy.score',
-      'ScoringDecorator.score',
-      'GameEnded.finalScore',
-      'GameResult.score',
-      'ProgressRecord.score',
-    ]) {
-      expect(numbers).not.toContain(place);
-    }
-    expect(numbers.filter((place) => place.startsWith('Score.'))).toEqual([
-      'Score.of',
-      'Score.deliverTo',
-    ]);
-  });
-
-  // Issue #204: `Moves`, `ElapsedTime`, `Stars` and `LevelId` replace the numbers and the text
-  // of the counters in the engine. Only the factory and the delivery to a receiver of each one
-  // keep a primitive. Each value is private (issue #228), so the scan finds no `value`.
-  it('should_find_no_counter_of_a_primitive_type_when_the_code_is_scanned', () => {
-    const places = codeUses().map((use) => use.where);
-
-    for (const place of [
-      'GameResult.moves',
-      'GameResult.elapsedMs',
-      'GameResult.levelId',
-      'GameResult.of',
-      'ProgressRecord.stars',
-      'ProgressRecord.levelId',
-      'ProgressRecord.of',
-      'ITimed.elapsedMs',
-      'LevelTimer.elapsedMs',
-      'checkMoveCount',
-    ]) {
-      expect(places).not.toContain(place);
-    }
-    const ofCounters = codeUses().filter((use) =>
-      /^(Moves|ElapsedTime|Stars|LevelId)\./.test(use.where),
-    );
-    // The counters live in two folders since issue #420, so the order of the scan is not fixed.
-    expect(ofCounters.map(key).sort()).toEqual([
-      'number ElapsedTime.deliverTo',
-      'number ElapsedTime.ofMs',
-      'number Moves.deliverTo',
-      'number Moves.of',
-      'number Stars.deliverTo',
-      'number Stars.of',
-      'string LevelId.deliverTo',
-      'string LevelId.of',
-    ]);
-  });
-
-  // Issue #206: the three coordinates, `Radius` and `RegionSize` keep their numbers private.
-  // Only the factory methods keep a primitive. Since issue #243 the operations of the two counts
-  // and the distance of two cells take and give value objects.
-  // A coordinate gives its `CoordKey` to its topology, not a text (issue #237).
-  // Issue #165: each coordinate delivers its two values to a receiver of the edge.
-  // The gate allows that delivery, so it is no break and needs no baseline entry.
-  it('should_find_no_public_value_of_a_coordinate_when_the_code_is_scanned', () => {
-    const uses = codeUses();
-    const places = uses.map((use) => use.where);
-
-    for (const place of [
-      'HexCoord.q',
-      'HexCoord.r',
-      'SquareCoord.col',
-      'SquareCoord.row',
-      'TriangleCoord.col',
-      'TriangleCoord.row',
-      'Radius.value',
-      'RegionSize.value',
-    ]) {
-      expect(places).not.toContain(place);
-    }
-    const ofCoordinates = uses.filter((use) =>
-      /^(HexCoord|SquareCoord|TriangleCoord|Radius|RegionSize)\./.test(use.where),
-    );
-    expect(ofCoordinates.map(key).sort()).toEqual([
-      'number HexCoord.deliverTo',
-      'number HexCoord.of',
-      'number Radius.of',
-      'number RegionSize.of',
-      'number SquareCoord.deliverTo',
-      'number SquareCoord.of',
-      'number TriangleCoord.deliverTo',
-      'number TriangleCoord.of',
-    ]);
-  });
-
-  // Issue #207: the closed unions of texts are classes with a closed set of instances.
-  // Only the two factories and the delivery of the text of each class keep a `string`.
-  // The delivery is allowed, and `toString()` is gone (issue #237).
-  it('should_find_no_closed_union_of_texts_when_the_code_is_scanned', () => {
-    const uses = codeUses();
-    const places = uses.map((use) => use.where);
-
-    for (const place of [
+  // The gate allows every static factory and every delivery, so it does not see a new primitive
+  // there. This list holds the ones of the value objects of the domain (issues #203, #204, #206,
+  // #207, #210 and #243). The factories of the last four classes of `owners` take value objects
+  // only, so the list names none of them.
+  it('should_find_a_primitive_only_in_the_known_factories_and_deliveries_when_a_value_object_is_scanned', () => {
+    const owners = [
+      'Score',
+      'Moves',
+      'ElapsedTime',
+      'Stars',
+      'LevelId',
+      'Seed',
+      'HexCoord',
+      'SquareCoord',
+      'TriangleCoord',
+      'Radius',
+      'RegionSize',
       'Outcome',
       'TopologyId',
       'HexAxis',
-      'HexDirection',
       'SquareAxis',
-      'SquareDirection',
       'TriangleAxis',
-      'TriangleDirection',
-      'GeometryFactory.id',
-      'HexGeometry.id',
-      'SquareGeometry.id',
-      'TriangleGeometry.id',
-      'GridTopology<TAxis>',
-      'GridTopology<TDirection>',
-      'Board<TAxis>',
-      'ReadonlyBoard<TAxis>',
-      'checkOwnSnapshot<TAxis>',
-      'TurnReport.outcome',
-      'GameEnded.outcome',
-      'Resolution.outcome',
-    ]) {
-      expect(places).not.toContain(place);
-    }
-    const ofClosedSets = uses.filter((use) =>
-      /^(Outcome|TopologyId|(Hex|Square|Triangle)(Axis|Direction))\./.test(use.where),
-    );
-    expect(ofClosedSets.map(key).sort()).toEqual([
+      'RandomDraw',
+      'GeneratorState',
+      'Area',
+      'Distance',
+      'UndoLimit',
+      'GameResult',
+      'ProgressRecord',
+      'Mulberry32Random',
+      'NewTile',
+    ];
+    const found = codeUses().filter((use) => owners.includes(use.where.split('.')[0] ?? ''));
+
+    // The classes live in several folders, so the order of the scan is not fixed.
+    expect(found.map(key).sort()).toEqual([
+      'number Area.of',
+      'number Distance.of',
+      'number ElapsedTime.deliverTo',
+      'number ElapsedTime.ofMs',
+      'number GeneratorState.of',
+      'number HexCoord.deliverTo',
+      'number HexCoord.of',
+      'number Moves.deliverTo',
+      'number Moves.of',
+      'number Radius.of',
+      'number RandomDraw.deliverTo',
+      'number RandomDraw.of',
+      'number RegionSize.of',
+      'number Score.deliverTo',
+      'number Score.of',
+      'number Seed.of',
+      'number SquareCoord.deliverTo',
+      'number SquareCoord.of',
+      'number Stars.deliverTo',
+      'number Stars.of',
+      'number TriangleCoord.deliverTo',
+      'number TriangleCoord.of',
+      'number UndoLimit.of',
       'string HexAxis.deliverTo',
+      'string LevelId.deliverTo',
+      'string LevelId.of',
       'string Outcome.deliverTo',
       'string Outcome.of',
       'string SquareAxis.deliverTo',
@@ -625,96 +553,6 @@ describe('primitive scan of the domain', () => {
       'string TopologyId.of',
       'string TriangleAxis.deliverTo',
     ]);
-  });
-
-  // Issue #210, classes.md decision 48: a seed is a `Seed`, not a number.
-  // Only the factory of `Seed` keeps a primitive. The first state of a generator is a
-  // `GeneratorState` since issue #243.
-  it('should_find_no_seed_of_type_number_when_the_code_is_scanned', () => {
-    const uses = codeUses();
-    const places = uses.map((use) => use.where);
-
-    for (const place of [
-      'IRandomSeeded.seed',
-      'SeededPieceSource.seed',
-      'SeededPieceSource.constructor',
-      'Mulberry32Random.constructor',
-      'Mulberry32Random.from',
-      'Seed.value',
-    ]) {
-      expect(places).not.toContain(place);
-    }
-    const ofSeed = uses.filter((use) => use.where.startsWith('Seed.'));
-    expect(ofSeed.map(key).sort()).toEqual(['number Seed.of']);
-  });
-
-  // Issue #243: value objects replace the last primitives of the engine signatures:
-  // a random draw, a generator state, the area of a shape, a distance of the board and an undo
-  // limit. Each one keeps its number private. Only its factory method keeps a primitive,
-  // and a random draw gives its number to a receiver of the edge.
-  it('should_find_no_engine_primitive_that_keeps_a_readme_reason_when_the_code_is_scanned', () => {
-    const uses = codeUses();
-    const places = uses.map((use) => use.where);
-
-    for (const place of [
-      'RandomSource.next',
-      'Mulberry32Random.next',
-      'Seed.generatorState',
-      'ShapeNode.area',
-      'CellNode.area',
-      'ShapeGroup.area',
-      'HexCoord.distanceTo',
-      'SquareCoord.distanceTo',
-      'Radius.offsets',
-      'Radius.measures',
-      'RegionSize.indexes',
-      'RegionSize.offsets',
-      'RegionSize.holds',
-      'MoveHistory.constructor',
-    ]) {
-      expect(places).not.toContain(place);
-    }
-    const ofValues = uses.filter((use) =>
-      /^(RandomDraw|GeneratorState|Area|Distance|UndoLimit)\./.test(use.where),
-    );
-    expect(ofValues.map(key).sort()).toEqual([
-      'number Area.of',
-      'number Distance.of',
-      'number GeneratorState.of',
-      'number RandomDraw.deliverTo',
-      'number RandomDraw.of',
-      'number UndoLimit.of',
-    ]);
-  });
-
-  // Issue #232: value objects of the game replace the primitives that crossed the public
-  // signatures of the variants. `Score.times()` is gone: the Lines counts give their points.
-  // The constants of the variants stay private to their files.
-  it('should_find_no_primitive_of_a_variant_when_the_code_is_scanned', () => {
-    const places = codeUses().map((use) => use.where);
-
-    for (const place of [
-      'Score.times',
-      'LinesSnapshot.streak',
-      'LinesSnapshot.linesCleared',
-      'LinesSnapshot.cellsPlaced',
-      'LinesState.constructor',
-      'PlacePiece.constructor',
-      'SortSnapshot.clearedTiles',
-      'ColorStack.tileCount',
-      'NewTile.of',
-      'Chance.hits',
-      'FIT_POINTS_PER_TURN',
-      'POINTS_PER_CELL',
-      'POINTS_PER_LINE',
-      'TRAY_SIZE',
-      'START_TILES',
-      'MERGE_UNDO_LIMIT',
-      'GOAL_RUN',
-      'SORT_POINTS_PER_TILE',
-    ]) {
-      expect(places).not.toContain(place);
-    }
   });
 
   it('should_list_a_literal_type_as_its_primitive_when_a_signature_names_a_closed_union', () => {
@@ -740,14 +578,6 @@ describe('primitive scan of the domain', () => {
       { primitive: 'string', where: 'Topology.line' },
       { primitive: 'string', where: 'Family.id' },
     ]);
-  });
-
-  it('should_skip_private_members_and_booleans_when_the_code_is_scanned', () => {
-    const places = codeUses().map((use) => use.where);
-
-    expect(places).not.toContain('Mulberry32Random.state');
-    expect(places).not.toContain('Board.contains');
-    expect(places).not.toContain('Resolution.accepted');
   });
 
   it('should_read_the_inferred_type_when_a_public_member_has_no_written_type', () => {

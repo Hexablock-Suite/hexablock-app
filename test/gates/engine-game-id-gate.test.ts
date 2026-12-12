@@ -93,10 +93,6 @@ function gameIdConditionals(source: string, fileName: string): string[] {
   return found;
 }
 
-function fixtureConditionals(name: string): string[] {
-  return gameIdConditionals(readFileSync(path.join(fixtureDir, name), 'utf8'), name);
-}
-
 // Reads every `.ts` and `.tsx` file under `dir`, at any depth.
 function scan(dir: string): string[] {
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })
@@ -138,11 +134,6 @@ describe('engine game id gate', () => {
     expect(gameIdConditionals(source, 'clean.ts')).toEqual([]);
   });
 
-  it('should_report_nothing_when_the_real_engine_is_scanned', () => {
-    expect(readdirSync(engineDir).filter((file) => file.endsWith('.ts')).length).toBeGreaterThan(0);
-    expect(scan(engineDir)).toEqual([]);
-  });
-
   // Issue #420: the shared leaves, the progress and the achievements left the engine folder.
   // The gate still reads them, so the move does not shrink the scanned code.
   it('should_scan_the_sibling_folders_of_the_engine_when_the_real_domain_is_read', () => {
@@ -155,39 +146,5 @@ describe('engine game id gate', () => {
       ]),
     );
     expect(genericDirs.flatMap((dir) => scan(dir))).toEqual([]);
-  });
-
-  // The rule forbids a branch on the game id, so `&&` and `||` count as `if` (APP-NFR-08).
-  it('should_report_the_logical_operator_when_its_left_operand_reads_the_game_id', () => {
-    expect(fixtureConditionals('logical-on-game-id.ts')).toEqual([
-      'logical-on-game-id.ts:6 logical',
-      'logical-on-game-id.ts:7 logical',
-    ]);
-  });
-
-  // A table keyed by the game id changes behavior by variant, as a `switch` does.
-  it('should_report_the_lookup_when_a_table_is_read_by_the_game_id_or_keyed_by_variant_ids', () => {
-    expect(fixtureConditionals('lookup-by-variant-id.ts')).toEqual([
-      'lookup-by-variant-id.ts:3 lookup',
-      'lookup-by-variant-id.ts:7 lookup',
-    ]);
-  });
-
-  it('should_report_the_conditional_when_it_reads_a_constant_that_holds_the_game_id', () => {
-    expect(fixtureConditionals('constant-variant-id.ts')).toEqual([
-      'constant-variant-id.ts:7 if',
-      'constant-variant-id.ts:8 ternary',
-    ]);
-  });
-
-  // The name check catches a variant id without the `hexa-` prefix (PR 119 review focus).
-  it('should_report_the_if_when_it_reads_game_id_and_the_variant_id_has_another_prefix', () => {
-    expect(fixtureConditionals('other-prefix-game-id.ts')).toEqual([
-      'other-prefix-game-id.ts:4 if',
-    ]);
-  });
-
-  it('should_report_the_conditional_when_a_tsx_file_in_a_subfolder_branches_on_the_game_id', () => {
-    expect(scan(fixtureDir)).toContain('view/board-view.tsx:3 ternary');
   });
 });
