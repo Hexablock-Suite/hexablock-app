@@ -1,5 +1,6 @@
 import { LoggingAspect } from '../../../../src/application/aspects/logging-aspect';
 import type { GameEventPublisher } from '../../../../src/application/ports/game-event-publisher';
+import type { Result } from '../../../../src/application/result';
 import type { UseCase } from '../../../../src/application/use-case';
 import type { BoardState } from '../../../../src/domain/engine/board/board-state';
 import type { Cloneable } from '../../../../src/domain/engine/cloneable';
@@ -18,8 +19,8 @@ import { mergeFactory } from '../../variants/hexa-merge/merge-game';
 import { sortFactory } from '../../variants/hexa-sort/sort-game';
 import { TestingApi } from '../testing-api';
 
-// Starts one game and plays its first valid move, with or without the logging aspect.
-async function startAndPlay<
+// Prepare one game with or without logging; the caller chooses when to start and play.
+function gameJourney<
   TCell,
   TCoord,
   TMove,
@@ -29,14 +30,14 @@ async function startAndPlay<
   const { startGame, applyMove } = gameUseCases(factory);
   const start = logger ? new LoggingAspect(startGame, logger, 'StartGame') : startGame;
   const play = logger ? new LoggingAspect(applyMove, logger, 'ApplyMove') : applyMove;
-  const started = await start.execute({});
-  const move = firstMoveOf(factory);
-  const played = await play.execute({ move });
-  return { started, played };
+  return {
+    start: () => start.execute({}),
+    play: () => play.execute({ move: firstMoveOf(factory) }),
+  };
 }
 
-// The log of one wrapped start and move, and the wrapped and the plain results.
-async function loggedRun<
+// Prepare corresponding wrapped and plain games of one variant.
+function loggedRun<
   TCell,
   TCoord,
   TMove,
@@ -44,16 +45,24 @@ async function loggedRun<
   TPiece,
 >(factory: () => IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
   const logger = new RecordingLogger();
-  const wrapped = await startAndPlay(factory(), logger);
-  const plain = await startAndPlay(factory());
-  return { entries: logger.entries, wrapped, plain, started: valueOf(wrapped.started).outcome };
+  return { logger, wrapped: gameJourney(factory(), logger), plain: gameJourney(factory()) };
 }
 
 // The Testing API of `LoggingAspect` around the real game use cases of the variants
 // (issues #101, #342 and #495).
 export class LoggedGameTestingApi extends TestingApi<unknown> {
   private readonly log = new RecordingLogger();
-  private runs: Awaited<ReturnType<typeof loggedRun>>[] = [];
+  private journeys = [
+    loggedRun(linesFactory),
+    loggedRun(fitFactory),
+    loggedRun(sortFactory),
+    loggedRun(mergeFactory),
+  ];
+  private runs: {
+    entries: RecordingLogger['entries'];
+    wrapped: unknown[];
+    plain: unknown[];
+  }[] = [];
   private move: (() => Promise<void>) | undefined;
 
   // A started Merge game with one played move, and `UndoMove` with a logging aspect.
@@ -63,8 +72,8 @@ export class LoggedGameTestingApi extends TestingApi<unknown> {
     const undo = new LoggingAspect(undoMove, this.log, 'UndoMove');
     this.move = async () => void (await this.act(() => undo.execute({})));
     return this.arrange(async () => {
-      await startGame.execute({});
-      await applyMove.execute({ move: firstMoveOf(factory) });
+      valueOf(await startGame.execute({}));
+      valueOf(await applyMove.execute({ move: firstMoveOf(factory) }));
     });
   }
 
@@ -82,16 +91,26 @@ export class LoggedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  // Each of the four variants starts a game and plays its first valid move two times:
-  // with the logging aspect and without it.
-  async whenEachVariantStartsAndPlays(): Promise<this> {
+  async whenWrappedGameStarts(index: number): Promise<this> {
     await this.arranged();
-    this.runs = [
-      await loggedRun(linesFactory),
-      await loggedRun(fitFactory),
-      await loggedRun(sortFactory),
-      await loggedRun(mergeFactory),
-    ];
+    const journey = this.journeys[index]!;
+    const wrapped = await journey.wrapped.start();
+    this.runs.push({ entries: journey.logger.entries, wrapped: [wrapped], plain: [] });
+    return this;
+  }
+
+  async whenWrappedGamePlays(index: number): Promise<this> {
+    this.runs[index]!.wrapped.push(await this.journeys[index]!.wrapped.play());
+    return this;
+  }
+
+  async whenPlainGameStarts(index: number): Promise<this> {
+    this.runs[index]!.plain.push(await this.journeys[index]!.plain.start());
+    return this;
+  }
+
+  async whenPlainGamePlays(index: number): Promise<this> {
+    this.runs[index]!.plain.push(await this.journeys[index]!.plain.play());
     return this;
   }
 
@@ -118,7 +137,9 @@ export class LoggedGameTestingApi extends TestingApi<unknown> {
   }
 
   thenEachStartedGameIsPlaying(): this {
-    for (const run of this.runs) expect(run.started).toBe(Outcome.playing);
+    for (const run of this.runs) {
+      expect(valueOf(run.wrapped[0] as Result<{ outcome: Outcome }>).outcome).toBe(Outcome.playing);
+    }
     return this;
   }
 

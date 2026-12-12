@@ -6,6 +6,8 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): split independent logging cases and expose the approved logged and plain game journeys; review remains pending.
+
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited level-of-match and move-event cases and documented the approved same-match start and witness exception.
 
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): made the persisted-counter read an asynchronous observation after the count action; logging and Merge remain pending.
