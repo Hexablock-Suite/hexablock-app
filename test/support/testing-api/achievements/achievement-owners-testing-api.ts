@@ -7,6 +7,7 @@ import type { AchievementSummary } from '../../../../src/application/achievement
 import type { Session } from '../../../../src/application/ports/session';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import { userIdOf } from '../../application/session-parts';
+import { valueOf } from '../../application/game-use-cases';
 import { AccountGatewayDouble } from '../../doubles/account-gateway-double';
 import { KeyValueStoreDouble } from '../../doubles/key-value-store-double';
 import { SecretStoreDouble } from '../../doubles/secret-store-double';
@@ -84,6 +85,26 @@ export class AchievementOwnersTestingApi extends TestingApi<unknown> {
 
   givenASignedInPlayer(session: Session): this {
     return this.arrange(() => this.sessions.write(session));
+  }
+
+  givenThePlayerLoggedInAs(session: Session): this {
+    return this.arrange(async () => {
+      this.gateway.signInAs(session);
+      await this.accounts.Login.execute(SessionMother.credentials());
+    });
+  }
+
+  givenTheListedStatusesWere(...completed: boolean[]): this {
+    return this.arrange(async () => {
+      const list = listAchievementsOver(
+        new BundledLevelRepository(LevelFileMother.inventedLevels()),
+        this.progress,
+        this.counters,
+        this.achievements,
+      );
+      const summaries = valueOf(await list.execute({}));
+      expect(summaries.map((summary) => summary.completed)).toEqual(completed);
+    });
   }
 
   // The player signs out: the owner of the progress is anonymous again.

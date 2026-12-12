@@ -21,18 +21,41 @@ const FIVE_LINES = {
 
 describe('Achievement counters per owner', () => {
   // ACH-11: two players on one device keep their own goals.
-  it('should_show_separate_goals_when_two_users_play_on_one_device', async () => {
-    const api = new AchievementOwnersTestingApi()
+  it('should_show_graces_goal_when_grace_logs_in_on_a_shared_device', async () => {
+    const api = await new AchievementOwnersTestingApi()
       .givenTheAchievements(FIVE_LINES)
       .givenCountersOfTheAccount(ADA, 5, 9)
-      .givenCountersOfTheAccount(GRACE, 2, 3);
+      .givenCountersOfTheAccount(GRACE, 2, 3)
+      .givenThePlayerLoggedInAs(GRACE)
+      .whenTheAchievementsAreListed();
 
-    await api.whenThePlayerLogsInAs(GRACE);
-    await api.whenTheAchievementsAreListed();
     api.thenTheStatusesAre(false);
-    await api.whenThePlayerLogsInAs(ADA);
-    await api.whenTheAchievementsAreListed();
-    api.thenTheStatusesAre(true);
+  });
+
+  it('should_show_adas_goal_when_ada_logs_in_after_grace', async () => {
+    const api = await new AchievementOwnersTestingApi()
+      .givenTheAchievements(FIVE_LINES)
+      .givenCountersOfTheAccount(ADA, 5, 9)
+      .givenCountersOfTheAccount(GRACE, 2, 3)
+      .givenThePlayerLoggedInAs(GRACE)
+      .givenTheListedStatusesWere(false)
+      .givenThePlayerLoggedInAs(ADA)
+      .whenTheAchievementsAreListed();
+
+    api
+      .thenTheStatusesAre(true)
+      .thenTheCountersOfTheAccountAre(ADA, { best: 5, total: 9 })
+      .thenTheCountersOfTheAccountAre(GRACE, { best: 2, total: 3 });
+  });
+
+  it('should_keep_both_accounts_counters_when_ada_logs_in_after_grace', async () => {
+    const api = await new AchievementOwnersTestingApi()
+      .givenTheAchievements(FIVE_LINES)
+      .givenCountersOfTheAccount(ADA, 5, 9)
+      .givenCountersOfTheAccount(GRACE, 2, 3)
+      .givenThePlayerLoggedInAs(GRACE)
+      .givenTheListedStatusesWere(false)
+      .whenThePlayerLogsInAs(ADA);
 
     api
       .thenTheCountersOfTheAccountAre(ADA, { best: 5, total: 9 })
@@ -40,32 +63,60 @@ describe('Achievement counters per owner', () => {
   });
 
   // A refused token keeps the owner, and a sign-out makes the owner anonymous again (#462).
-  it('should_show_the_goals_of_the_anonymous_player_when_the_player_signs_out', async () => {
-    const api = new AchievementOwnersTestingApi()
+  it('should_show_the_account_goals_when_a_signed_in_player_lists_achievements', async () => {
+    const api = await new AchievementOwnersTestingApi()
       .givenTheAchievements(FIVE_LINES)
       .givenCountersOfTheAccount(ADA, 5, 9)
-      .givenASignedInPlayer(ADA);
+      .givenASignedInPlayer(ADA)
+      .whenTheAchievementsAreListed();
 
-    await api.whenTheAchievementsAreListed();
     api.thenTheStatusesAre(true);
-    await api.givenASignedOutPlayer().whenTheAchievementsAreListed();
+  });
+
+  it('should_show_the_goals_of_the_anonymous_player_when_the_player_signs_out', async () => {
+    const api = await new AchievementOwnersTestingApi()
+      .givenTheAchievements(FIVE_LINES)
+      .givenCountersOfTheAccount(ADA, 5, 9)
+      .givenASignedInPlayer(ADA)
+      .givenTheListedStatusesWere(true)
+      .givenASignedOutPlayer()
+      .whenTheAchievementsAreListed();
 
     api.thenTheStatusesAre(false);
   });
 
   // ACH-11: the first account takes the goals that the player reached with no account.
-  it('should_keep_the_anonymous_goals_when_the_first_account_signs_in', async () => {
-    const api = new AchievementOwnersTestingApi()
+  it('should_show_the_anonymous_goals_when_the_player_has_no_account', async () => {
+    const api = await new AchievementOwnersTestingApi()
       .givenTheAchievements(FIVE_LINES)
-      .givenCountersWithNoAccount(5, 9);
+      .givenCountersWithNoAccount(5, 9)
+      .whenTheAchievementsAreListed();
 
-    await api.whenTheAchievementsAreListed();
     api.thenTheStatusesAre(true);
-    await api.whenThePlayerLogsInAs(ADA);
-    await api.whenTheAchievementsAreListed();
+  });
+
+  it('should_keep_the_anonymous_goals_when_the_first_account_signs_in', async () => {
+    const api = await new AchievementOwnersTestingApi()
+      .givenTheAchievements(FIVE_LINES)
+      .givenCountersWithNoAccount(5, 9)
+      .givenTheListedStatusesWere(true)
+      .givenThePlayerLoggedInAs(ADA)
+      .whenTheAchievementsAreListed();
 
     api
       .thenTheStatusesAre(true)
+      .thenTheCountersOfTheAccountAre(ADA, { best: 5, total: 9 })
+      .thenTheCountersWithNoAccountAre(undefined);
+  });
+
+  it('should_move_the_anonymous_counters_when_the_first_account_signs_in', async () => {
+    const api = await new AchievementOwnersTestingApi()
+      .givenTheAchievements(FIVE_LINES)
+      .givenCountersWithNoAccount(5, 9)
+      .givenTheListedStatusesWere(true)
+      .whenThePlayerLogsInAs(ADA);
+
+    api
       .thenTheCountersOfTheAccountAre(ADA, { best: 5, total: 9 })
       .thenTheCountersWithNoAccountAre(undefined);
   });
