@@ -22,7 +22,7 @@ import { WorldMap } from '../src/infrastructure/ui/world-map';
 import { ZoneSign } from '../src/infrastructure/ui/zone-sign';
 
 // The game selector map, the MVP view of `HomePresenter` (#169). It is its own route after
-// the home screen (S3-11 in #151, a proposal that waits for the team). Since #679 it is the living
+// the home screen (S3-11 in #151, confirmed on 2026-12-12). Since #679 it is the living
 // map of the team prototype: one world for each game of the registry, in the order of the
 // registry, with the animated landmark that its registry entry names, on a path that climbs from
 // the grass. A tap on a world lifts it and opens its zone sign from the bottom: the place, the
