@@ -72,7 +72,7 @@ The files of both folders come from the same class model as `classes.drawio`. `p
 
 - The colored zone is the Clean layer, with the colors of [layers.md](layers.md). Parts 1 and 2 are layer 1, entities, so their zones are yellow.
 - In parts 3 and 4, one view can show several layers. The zones are bands, with the outer layer at the top and the inner layer at the bottom, so every dependency points down.
-- A plate, a soft background with no border, groups the classes of one design pattern, one design principle or one group. The label of a design pattern starts with `PATTERN`, and the label names the source, for example `PATTERN · STRATEGY · §3.3 · D1`. A plate of another group has no such word, for example `CAPABILITIES · ISP · §3.2`. No dashed frame groups classes: that is how the course draws an aggregate, and the app has none (decision 74). No frame marks the game boundary: in view 1 the filled diamond of `GameEngine` shows it and a note names `GameEngine` the Facade of a game, and the map of Part 1 gives `GameEngine` and its parts a group of their own (decisions 23, 26 and 52).
+- A plate, a soft background with no border, groups the classes of one design pattern, one design principle or one group. The label names the source. In a view, the label of a design pattern starts with `PATTERN` and the name of the pattern, for example `PATTERN · STRATEGY · §3.3 · D1`, and a plate of another group has no such word, for example `CAPABILITIES · ISP · §3.2`. In a map, a plate is a subject of the code, so its label names the subject first and then its patterns, for example `TURN · STRATEGY · TEMPLATE METHOD`. No dashed frame groups classes: that is how the course draws an aggregate, and the app has none (decision 74). No frame marks the game boundary: in view 1 the filled diamond of `GameEngine` shows it and a note names `GameEngine` the Facade of a game, and the map of Part 1 gives `GameEngine` and its parts a group of their own (decisions 23, 26 and 52).
 - The title of a plate names its pattern, or a note of the view names it. No box carries a role label of a pattern, such as `«Strategy»` or `«Decorator»`: the interface of a pattern carries only `«interface»`, and a concrete piece of a pattern carries no role label (decision 23). Zone, plate and stereotype never carry the same information.
   `«aspect»` marks an aspect class: `UseCaseAspect` and each class that extends it, such as `LoggingAspect` and `SessionAspect`, all in `src/application/aspects/`.
   The class of 2026-11-23 draws each aspect with it.
@@ -3150,7 +3150,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The course draws an aggregate with a dashed frame.
     The app has no aggregate (option C of #497, decision 52), and its views drew a dashed frame around each pattern and each group, so a reader could take a pattern for an aggregate.
     Now a group of classes has a plate: a soft background with no border and with the name of the group.
-    The label of a design pattern starts with `PATTERN`, for example `PATTERN · STRATEGY · §3.3 · D1`, and the label of any other group stays as it was.
+    In a view, the label of a design pattern starts with `PATTERN`, for example `PATTERN · STRATEGY · §3.3 · D1`.
+    The label of any other group stays as it was, and so does each label of a map, which names a subject of the code first.
     Only an aggregate has a dashed frame, so only the class diagram of the API draws one.
     A reference box and a gray chip have a solid gray border, and the eyebrow still names the view with the members.
     An extension box, a class that the code does not have yet, has a solid border, and its eyebrow says `EXTENSION`.

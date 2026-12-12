@@ -8,7 +8,7 @@ Statement §4.3 asks for a «Diagrama que muestre el motor genérico en el centr
 
 - The colored zone is the Clean layer, with the colors of [layers.md](layers.md). The outer layer is at the top and the inner layer is at the bottom, so every dependency points down.
 - The red class is the generic engine. It knows no variant and no geometry (APP-NFR-03).
-- A plate, a soft background with no border, groups one extension axis or one pattern. Its label names the source. The label of a plate that holds a design pattern starts with `PATTERN` and names the pattern (decision 74 of the class diagram).
+- A plate, a soft background with no border, groups one extension axis or one pattern. Its label names the source. The label of a plate that holds a design pattern starts with `PATTERN` and the name of the pattern (decision 74 of the class diagram).
 - The title of a plate or a footnote of the view names each pattern. No box carries a role label of a pattern: the interface of a pattern carries only `«interface»`, and a concrete piece of a pattern carries no role label (decision 23).
 - A solid box is a class. A box with a light gray border whose eyebrow says `EXTENSION` is a declared extension with no class yet. Its name is a placeholder.
 - A package (a box with a tab) is one variant folder. It lists the classes of that variant. An outlined name inside a package is the class that a line starts from.

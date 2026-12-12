@@ -25,9 +25,8 @@ function views(): string[] {
 }
 
 // A type parameter is `T` alone or `T` and words, such as `TCellView`. A box of type parameters
-// starts with one, or with the words «type arguments». A legend names the box in words.
-const typeParameters =
-  /^(?:T(?:[A-Z][a-z]*)*(?=[,\s]|$)|«type arguments»|.* box · type parameters$)/;
+// starts with one. A legend names the box in words.
+const typeParameters = /^(?:T(?:[A-Z][a-z]*)*(?=[,\s]|$)|.* box · type parameters$)/;
 
 // Returns each dashed rectangle that holds no type parameters, as `<line> <first text>`.
 function dashedBoxes(html: string): string[] {
