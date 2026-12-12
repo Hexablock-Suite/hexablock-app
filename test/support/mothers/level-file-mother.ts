@@ -1,8 +1,6 @@
 // The bundled files of this mother serve the tests whose rule is about the bundled levels.
 import fit01 from '../../../src/adapters/levels/fit/fit-01.json';
 import fit02 from '../../../src/adapters/levels/fit/fit-02.json';
-import fit03 from '../../../src/adapters/levels/fit/fit-03.json';
-import fitSquare01 from '../../../src/adapters/levels/fit/fit-square-01.json';
 import sort01 from '../../../src/adapters/levels/sort/sort-01.json';
 import sort02 from '../../../src/adapters/levels/sort/sort-02.json';
 import type { GeometryFactory } from '../../../src/domain/engine/geometry/geometry-factory';
@@ -78,8 +76,6 @@ const STRICTER_STARS = [
 export const LevelFileMother = {
   fit01: () => fit01,
   fit02: () => fit02,
-  fit03: () => fit03,
-  fitSquare01: () => fitSquare01,
   // A newer copy of the bundled `fit-01` with stricter star limits: a play of 3 or more moves wins
   // no star. A test of the root replaces the bundled copy with it, so it keeps the bundled data.
   newerFit01WithStricterStars: () => ({
