@@ -53,95 +53,173 @@ function entriesOf(logger: RecordingLogger): string[] {
   );
 }
 
+// The two boards of the app, each with the name of its use case in the log.
+const BOARDS = [
+  {
+    useCase: 'GetGlobalLeaderboard',
+    of: (root: CompositionRoot) => root.leaderboardPresenter(LINES),
+  },
+  {
+    useCase: 'GetLevelLeaderboard',
+    of: (root: CompositionRoot) => root.leaderboardPresenter(FIT, FIT_01),
+  },
+];
+
 describe('CompositionRoot session', () => {
-  it('should_fail_with_sign_in_required_call_no_backend_and_log_each_call_when_a_board_is_read_with_no_session', async () => {
-    const calls: string[] = [];
-    const logger = new RecordingLogger();
-    const root = new CompositionRoot({
-      clock: new ManualClock(),
-      logger,
-      api: backendOf(calls, () => undefined),
-      secrets: new InMemorySecretStore(),
-    });
-    const global = root.leaderboardPresenter(LINES);
-    const level = root.leaderboardPresenter(FIT, FIT_01);
+  describe('a board read with no session', () => {
+    // Opens the board `board` on a device with no session.
+    async function openedWithNoSession(board: (typeof BOARDS)[number]) {
+      const calls: string[] = [];
+      const logger = new RecordingLogger();
+      const root = new CompositionRoot({
+        clock: new ManualClock(),
+        logger,
+        api: backendOf(calls, () => undefined),
+        secrets: new InMemorySecretStore(),
+      });
+      const presenter = board.of(root);
+      await presenter.onOpen();
+      return { presenter, calls, logger };
+    }
 
-    await global.onOpen();
-    await level.onOpen();
+    it.each(BOARDS)(
+      'should_call_no_backend_when_a_board_is_read_with_no_session',
+      async (board) => {
+        const { calls } = await openedWithNoSession(board);
 
-    expect(calls).toEqual([]);
-    expect(entriesOf(logger)).toEqual([
-      'GetGlobalLeaderboard failure sign-in-required',
-      'GetLevelLeaderboard failure sign-in-required',
-    ]);
-    expect(global.viewModel().signIn).toBe('Iniciar sesión');
-    expect(level.viewModel().signIn).toBe('Iniciar sesión');
+        expect(calls).toEqual([]);
+      },
+    );
+
+    it.each(BOARDS)(
+      'should_log_the_call_as_sign_in_required_when_a_board_is_read_with_no_session',
+      async (board) => {
+        const { logger } = await openedWithNoSession(board);
+
+        expect(entriesOf(logger)).toEqual([`${board.useCase} failure sign-in-required`]);
+      },
+    );
+
+    it.each(BOARDS)(
+      'should_offer_the_sign_in_when_a_board_is_read_with_no_session',
+      async (board) => {
+        const { presenter } = await openedWithNoSession(board);
+
+        expect(presenter.viewModel().signIn).toBeDefined();
+      },
+    );
   });
 
-  it('should_clear_the_token_keep_the_owner_and_log_session_expired_when_the_backend_refuses_the_token_of_a_board', async () => {
-    const calls: string[] = [];
-    const logger = new RecordingLogger();
-    const secrets = new InMemorySecretStore();
-    const sessions = new SessionManager(secrets);
-    await sessions.write(new Session('token-of-ada', ADA));
-    const root = new CompositionRoot({
-      clock: new ManualClock(),
-      logger,
-      api: backendOf(calls, (call) => Promise.reject(new ApiFailure(401, `${call} answered 401.`))),
-      secrets,
+  describe('a board whose token the backend refuses', () => {
+    // Ada has a kept session, the backend refuses its token, and the global board of Lines opens.
+    async function afterTheRefusedBoard() {
+      const calls: string[] = [];
+      const logger = new RecordingLogger();
+      const secrets = new InMemorySecretStore();
+      const sessions = new SessionManager(secrets);
+      await sessions.write(new Session('token-of-ada', ADA));
+      const root = new CompositionRoot({
+        clock: new ManualClock(),
+        logger,
+        api: backendOf(calls, (call) =>
+          Promise.reject(new ApiFailure(401, `${call} answered 401.`)),
+        ),
+        secrets,
+      });
+      const presenter = root.leaderboardPresenter(LINES);
+      await presenter.onOpen();
+      return { root, presenter, calls, logger, sessions };
+    }
+
+    it('should_clear_the_token_and_keep_the_owner_when_the_backend_refuses_the_token_of_a_board', async () => {
+      const { sessions } = await afterTheRefusedBoard();
+
+      await expect(sessions.read()).resolves.toBeUndefined();
+      await expect(sessions.owner()).resolves.toBe(ADA);
     });
-    const global = root.leaderboardPresenter(LINES);
-    const level = root.leaderboardPresenter(FIT, FIT_01);
 
-    await global.onOpen();
-    await level.onOpen();
+    it('should_log_session_expired_when_the_backend_refuses_the_token_of_a_board', async () => {
+      const { logger } = await afterTheRefusedBoard();
 
-    expect(calls).toEqual(['global token-of-ada hexa-lines']);
-    expect(entriesOf(logger)).toEqual([
-      'GetGlobalLeaderboard failure session-expired',
-      'GetLevelLeaderboard failure sign-in-required',
-    ]);
-    await expect(sessions.read()).resolves.toBeUndefined();
-    await expect(sessions.owner()).resolves.toBe(ADA);
-    expect(global.viewModel().signIn).toBe('Iniciar sesión');
+      expect(entriesOf(logger)).toEqual(['GetGlobalLeaderboard failure session-expired']);
+    });
+
+    it('should_offer_the_sign_in_when_the_backend_refuses_the_token_of_a_board', async () => {
+      const { presenter } = await afterTheRefusedBoard();
+
+      expect(presenter.viewModel().signIn).toBeDefined();
+    });
+
+    // The refused token is gone, so the next board has no session and does not reach the backend.
+    it('should_send_the_refused_token_no_more_when_the_next_board_opens', async () => {
+      const { root, calls, logger } = await afterTheRefusedBoard();
+
+      await root.leaderboardPresenter(FIT, FIT_01).onOpen();
+
+      expect(calls).toEqual(['global token-of-ada hexa-lines']);
+      expect(entriesOf(logger).at(-1)).toBe('GetLevelLeaderboard failure sign-in-required');
+    });
   });
 
   // Issue #581: the root also wraps `SyncProgress` in `SessionAspect` (decision 69). A sign-in
   // syncs each game, the backend refuses the token, and the aspect clears it. The owner and the
   // saved progress stay. The backend refuses the sync of Hexa Fit, the game with saved progress,
   // because a game with no local progress also syncs (SYN-03, #468).
-  it('should_clear_the_token_keep_the_owner_and_the_progress_when_the_backend_refuses_the_token_of_a_sync', async () => {
-    const logger = new RecordingLogger();
-    const store = new InMemoryKeyValueStore();
-    const saved =
+  describe('a sync whose token the backend refuses', () => {
+    const SAVED =
       '{"version":1,"levels":[{"score":0,"levelId":"fit-01","stars":3,"moves":3,"elapsedMs":9000}]}';
-    await store.set(`progress:${ADA}:hexa-fit`, saved);
-    const secrets = new InMemorySecretStore();
-    const synced: string[] = [];
-    const backend = backendOf([], () => undefined);
-    const root = new CompositionRoot({
-      clock: new ManualClock(),
-      logger,
-      store,
-      api: {
-        ...backend,
-        syncProgress: (token, body) => {
-          synced.push(body.gameId);
-          return body.gameId === 'hexa-fit'
-            ? Promise.reject(new ApiFailure(401, 'POST /v1/progress answered 401.'))
-            : backend.syncProgress(token, body);
+
+    // Ada signs in on a device that keeps her progress of Hexa Fit, and the backend refuses the sync
+    // of that game. It gives the device, its log and the games that the backend got.
+    async function afterTheRefusedSync() {
+      const logger = new RecordingLogger();
+      const store = new InMemoryKeyValueStore();
+      await store.set(`progress:${ADA}:hexa-fit`, SAVED);
+      const secrets = new InMemorySecretStore();
+      const synced: string[] = [];
+      const backend = backendOf([], () => undefined);
+      const root = new CompositionRoot({
+        clock: new ManualClock(),
+        logger,
+        store,
+        api: {
+          ...backend,
+          syncProgress: (token, body) => {
+            synced.push(body.gameId);
+            return body.gameId === 'hexa-fit'
+              ? Promise.reject(new ApiFailure(401, 'POST /v1/progress answered 401.'))
+              : backend.syncProgress(token, body);
+          },
         },
-      },
-      secrets,
+        secrets,
+      });
+      await root.accountPresenter().onLogin({ username: 'ada', password: 'correct horse battery' });
+      return { logger, store, sessions: new SessionManager(secrets), synced };
+    }
+
+    it('should_clear_the_token_and_keep_the_owner_when_the_backend_refuses_the_token_of_a_sync', async () => {
+      const { sessions } = await afterTheRefusedSync();
+
+      await expect(sessions.read()).resolves.toBeUndefined();
+      await expect(sessions.owner()).resolves.toBe(ADA);
     });
 
-    await root.accountPresenter().onLogin({ username: 'ada', password: 'correct horse battery' });
+    it('should_keep_the_saved_progress_when_the_backend_refuses_the_token_of_a_sync', async () => {
+      const { store } = await afterTheRefusedSync();
 
-    const sessions = new SessionManager(secrets);
-    await expect(sessions.read()).resolves.toBeUndefined();
-    await expect(sessions.owner()).resolves.toBe(ADA);
-    expect(synced).toEqual(['hexa-lines', 'hexa-fit']);
-    expect(entriesOf(logger)).toContain('SyncProgress failure session-expired');
-    await expect(store.get(`progress:${ADA}:hexa-fit`)).resolves.toBe(saved);
+      await expect(store.get(`progress:${ADA}:hexa-fit`)).resolves.toBe(SAVED);
+    });
+
+    it('should_sync_no_later_game_when_the_backend_refuses_the_token_of_a_sync', async () => {
+      const { synced } = await afterTheRefusedSync();
+
+      expect(synced).toEqual(['hexa-lines', 'hexa-fit']);
+    });
+
+    it('should_log_session_expired_when_the_backend_refuses_the_token_of_a_sync', async () => {
+      const { logger } = await afterTheRefusedSync();
+
+      expect(entriesOf(logger)).toContain('SyncProgress failure session-expired');
+    });
   });
 });

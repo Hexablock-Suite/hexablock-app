@@ -123,21 +123,17 @@ async function sortWinning(bus: GameEventBus, audio: AudioManager) {
 }
 
 describe('The sound of a move', () => {
-  it('should_play_the_place_sound_when_a_move_of_each_variant_puts_a_piece', async () => {
-    const heard: Record<string, readonly (readonly [number, string])[]> = {};
-    for (const [variant, put] of [
-      ['lines', linesPlacing],
-      ['fit', fitPlacing],
-      ['sort', sortPlacing],
-    ] as const) {
+  it.each([linesPlacing, fitPlacing, sortPlacing])(
+    'should_play_the_place_sound_when_a_move_of_the_variant_puts_a_piece',
+    async (put) => {
       const { timeline, player, audio, bus } = listening();
+
       await put(bus, audio);
       timeline.elapse(END);
-      heard[variant] = player.played();
-    }
 
-    expect(heard).toEqual({ lines: [[0, 'place']], fit: [[0, 'place']], sort: [[0, 'place']] });
-  });
+      expect(player.played()).toEqual([[0, 'place']]);
+    },
+  );
 
   it('should_play_the_lines_cleared_sound_after_the_snap_when_a_lines_move_clears_a_line', async () => {
     const { timeline, player, audio, bus } = listening();

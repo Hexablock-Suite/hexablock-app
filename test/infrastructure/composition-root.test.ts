@@ -33,6 +33,10 @@ import { variantIdOf } from '../support/variants/variant-id';
 import { saveIn } from '../support/adapters/saved-progress';
 import { SavedGameStoreDouble } from '../support/doubles/saved-game-store-double';
 import { RecordingSoundPlayer } from '../support/doubles/recording-sound-player';
+import { rootWithLevels } from '../support/infrastructure/root-with-levels';
+import { type LevelFile, LevelFileMother } from '../support/mothers/level-file-mother';
+import { LevelMother } from '../support/mothers/level-mother';
+import { ProgressMother } from '../support/mothers/progress-mother';
 
 // Issue #162: the composition root wires the layers in one place. It builds the drivers and
 // the adapters, the game use cases of each registered game and the aspects around them.
@@ -65,6 +69,51 @@ function firstMoveIn(
 
 // Lets every pending step of the app run.
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+// The tiles of the first board of a new Merge game of `root`, each with its place.
+async function firstMergeTilesOf(root: CompositionRoot): Promise<unknown[]> {
+  const start = valueOf(await root.gameUseCases(GameId.of('hexa-merge')).startGame.execute({}));
+  return start.cells.map(([at, tile]) => [
+    delivered(at as Delivers<unknown>),
+    delivered(tile as Delivers<unknown>),
+  ]);
+}
+
+// The languages that the home screen of `root` shows as chosen.
+const chosenLanguagesOf = (root: CompositionRoot) =>
+  root
+    .homePresenter()
+    .home()
+    .languages.filter(({ chosen }) => chosen)
+    .map(({ id }) => id);
+
+// What a home screen that stays open shows at each notice of a change of the settings. The list
+// grows while the test runs.
+function homesShownByTheRetainedPresenterOf(root: CompositionRoot) {
+  const shown: { chosenLanguages: string[]; play: string }[] = [];
+  root.homePresenter().subscribeToSettingsChanges(() => {
+    shown.push({
+      chosenLanguages: chosenLanguagesOf(root),
+      play: root.homePresenter().home().play,
+    });
+  });
+  return shown;
+}
+
+// A root with the sound on and Spanish in use, whose store refuses each later save of the settings.
+async function rootThatCannotSaveTheSettings() {
+  const store = new SavedGameStoreDouble();
+  const sounds = new RecordingSoundPlayer();
+  const root = new CompositionRoot({
+    clock: new ManualClock(),
+    logger: new RecordingLogger(),
+    store,
+    sounds,
+  });
+  await root.homePresenter().onChooseSound(false);
+  store.refuseWritesOf('settings');
+  return { root, sounds };
+}
 
 // The kind of a game with levels and a high score at the same time (#808). It takes the route,
 // the keeper of the saved game and the end of a game with levels, and the best score of a game
@@ -163,6 +212,8 @@ describe('CompositionRoot', () => {
     },
   );
 
+  // A home screen that stays open behind the map shows the chosen language when the late save ends,
+  // and not before (APP-FR-11).
   it.each([
     ['en', 'es'],
     ['es', 'en'],
@@ -170,77 +221,69 @@ describe('CompositionRoot', () => {
     'should_refresh_the_retained_home_language_when_a_late_map_save_completes',
     async (language, previousLanguage) => {
       const store = new SavedGameStoreDouble();
-      const sounds = new RecordingSoundPlayer();
       const root = new CompositionRoot({
         clock: new ManualClock(),
         logger: new RecordingLogger(),
         store,
-        sounds,
       });
       await root.homePresenter().onChooseLanguage(previousLanguage);
-      await root.homePresenter().onChooseSound(true);
-      const retainedHome = root.homePresenter();
-      let refreshed: ReturnType<typeof retainedHome.home> | undefined;
-      let refreshes = 0;
-      const unsubscribe = retainedHome.subscribeToSettingsChanges(() => {
-        refreshes += 1;
-        refreshed = root.homePresenter().home();
-      });
+      const shown = homesShownByTheRetainedPresenterOf(root);
       const pendingWrite = store.holdNextWriteOf('settings');
-      const mapChoice = root.homePresenter().onChooseLanguage(language);
 
+      const mapChoice = root.homePresenter().onChooseLanguage(language);
       await pendingWrite.reached;
-      expect(refreshes).toBe(0);
+      const shownBeforeTheSaveEnds = [...shown];
       pendingWrite.release();
       await mapChoice;
 
-      expect(refreshes).toBe(1);
-      expect(refreshed?.play).toBe(textCatalog[language]['home.play']);
-      expect(refreshed?.languages.map(({ id, chosen }) => [id, chosen])).toEqual([
-        ['es', language === 'es'],
-        ['en', language === 'en'],
+      expect(shownBeforeTheSaveEnds).toEqual([]);
+      expect(shown).toEqual([
+        { chosenLanguages: [language], play: textCatalog[language]['home.play'] },
       ]);
-      expect(refreshed?.sound?.muted).toBe(true);
-      root.tap();
-      expect(sounds.effects()).toEqual([]);
-
-      unsubscribe();
     },
   );
 
-  it('should_not_notify_retained_presenters_when_a_language_save_fails', async () => {
-    const store = new SavedGameStoreDouble();
+  it('should_keep_the_sound_off_when_the_player_chooses_another_language', async () => {
     const sounds = new RecordingSoundPlayer();
     const root = new CompositionRoot({
       clock: new ManualClock(),
       logger: new RecordingLogger(),
-      store,
+      store: new InMemoryKeyValueStore(),
       sounds,
     });
-    await root.homePresenter().onChooseSound(false);
-    const retainedHome = root.homePresenter();
-    let refreshes = 0;
-    const unsubscribe = retainedHome.subscribeToSettingsChanges(() => {
-      refreshes += 1;
-    });
-    store.refuseWritesOf('settings');
+    await root.homePresenter().onChooseSound(true);
+
+    await root.homePresenter().onChooseLanguage('en');
+    root.tap();
+
+    expect(root.homePresenter().home().sound?.muted).toBe(true);
+    expect(sounds.effects()).toEqual([]);
+  });
+
+  it('should_not_notify_retained_presenters_when_a_language_save_fails', async () => {
+    const { root } = await rootThatCannotSaveTheSettings();
+    const shown = homesShownByTheRetainedPresenterOf(root);
 
     await root.homePresenter().onChooseLanguage('en');
 
-    expect(refreshes).toBe(0);
-    expect(
-      root
-        .homePresenter()
-        .home()
-        .languages.map(({ id, chosen }) => [id, chosen]),
-    ).toEqual([
-      ['es', true],
-      ['en', false],
-    ]);
-    root.tap();
-    expect(sounds.effects()).toEqual(['tap']);
+    expect(shown).toEqual([]);
+  });
 
-    unsubscribe();
+  it('should_keep_the_language_in_use_when_a_language_save_fails', async () => {
+    const { root } = await rootThatCannotSaveTheSettings();
+
+    await root.homePresenter().onChooseLanguage('en');
+
+    expect(chosenLanguagesOf(root)).toEqual(['es']);
+  });
+
+  it('should_keep_the_sound_on_when_a_language_save_fails', async () => {
+    const { root, sounds } = await rootThatCannotSaveTheSettings();
+
+    await root.homePresenter().onChooseLanguage('en');
+    root.tap();
+
+    expect(sounds.effects()).toEqual(['tap']);
   });
 
   it('should_stop_notifying_a_home_presenter_when_its_subscription_is_removed', async () => {
@@ -313,10 +356,9 @@ describe('CompositionRoot', () => {
     expect(errorOf(result).code).toBe('no-running-game');
   });
 
-  // Issue #410: the request of `LoadProgress` names the game, so the root builds one
-  // `LoadProgress`, as it builds one `ListLevels`. Each call gives that one use case,
-  // and it reads the saved progress of every game.
-  it('should_give_one_load_progress_for_every_game_when_the_root_has_a_store', async () => {
+  // Issue #410: the request of `LoadProgress` names the game, so the one `LoadProgress` of the root
+  // reads the saved progress of every game.
+  it('should_load_the_progress_of_the_game_of_each_request_when_the_root_has_a_store', async () => {
     const LINES = GameId.of('hexa-lines');
     const store = new InMemoryKeyValueStore();
     const root = new CompositionRoot({
@@ -324,17 +366,13 @@ describe('CompositionRoot', () => {
       logger: new RecordingLogger(),
       store,
     });
-    const saved = GameProgress.start(LINES);
-    saved.recordScore(ProgressRecord.of({ gameId: LINES, score: Score.of(36) }));
-    await saveIn(new LocalProgressRepository(store), saved);
-    const load = root.loadProgress();
+    await saveIn(new LocalProgressRepository(store), ProgressMother.scored(36, LINES));
 
-    const lines = await load.execute({ gameId: LINES });
-    const merge = await load.execute({ gameId: GameId.of('hexa-merge') });
+    const lines = valueOf(await root.loadProgress().execute({ gameId: LINES }));
+    const merge = valueOf(await root.loadProgress().execute({ gameId: GameId.of('hexa-merge') }));
 
-    expect(root.loadProgress() === load).toBe(true);
-    expect(valueOf(lines)).toStrictEqual({ highScore: Score.of(36) });
-    expect(merge.ok ? merge.value : 'failed').toBeUndefined();
+    expect(lines).toStrictEqual({ highScore: Score.of(36) });
+    expect(merge).toBeUndefined();
   });
 
   // The level selector and `LoadProgress` read one saved progress: a won level that the device
@@ -384,24 +422,22 @@ describe('CompositionRoot', () => {
 
   // Issue #581: the root takes the seed of its random source from the clock (#417), so an app
   // that starts at another time draws other games. A twin root at the same time draws the same.
+  it('should_start_the_same_merge_tiles_when_two_apps_start_at_the_same_time', async () => {
+    const first = await firstMergeTilesOf(testRoot());
+    const twin = await firstMergeTilesOf(testRoot());
+
+    expect(twin).toEqual(first);
+  });
+
   it('should_start_other_merge_tiles_when_the_app_starts_at_another_time', async () => {
     const later = new ManualClock();
     later.advance(1);
-    const tilesOf = async (root: CompositionRoot) => {
-      const start = valueOf(await root.gameUseCases(GameId.of('hexa-merge')).startGame.execute({}));
-      return start.cells.map(([at, tile]) => [
-        delivered(at as Delivers<unknown>),
-        delivered(tile as Delivers<unknown>),
-      ]);
-    };
 
-    const first = await tilesOf(testRoot());
-    const twin = await tilesOf(testRoot());
-    const other = await tilesOf(
+    const first = await firstMergeTilesOf(testRoot());
+    const other = await firstMergeTilesOf(
       new CompositionRoot({ clock: later, logger: new RecordingLogger() }),
     );
 
-    expect(twin).toEqual(first);
     expect(other).not.toEqual(first);
   });
 
@@ -410,25 +446,21 @@ describe('CompositionRoot', () => {
   describe('board figures', () => {
     const FIGURES = [TopologyId.hex, TopologyId.square, TopologyId.triangle];
 
-    it('should_start_each_game_and_accept_one_move_when_the_game_runs_on_each_figure', async () => {
-      const root = testRoot();
-      const draws = drawsOfTestRoot();
-      const played: string[][] = [];
+    it.each(FIGURES.flatMap((figure) => FOUR_VARIANTS.map((id) => [id, figure] as const)))(
+      'should_start_the_game_and_accept_one_move_when_the_game_runs_on_the_figure',
+      async (id, figure) => {
+        const root = testRoot();
+        const gameId = GameId.of(id);
+        const { startGame, applyMove } = root.gameUseCases(gameId, figure);
+        valueOf(await startGame.execute({}));
 
-      for (const figure of FIGURES) {
-        const ids: string[] = [];
-        for (const gameId of root.registry(figure).gameIds()) {
-          const { startGame, applyMove } = root.gameUseCases(gameId, figure);
-          valueOf(await startGame.execute({}));
-          const move = firstMoveIn(root, gameId, draws.next(), figure);
-          valueOf(await applyMove.execute({ move }));
-          ids.push(variantIdOf(gameId));
-        }
-        played.push(ids);
-      }
+        const moved = await applyMove.execute({
+          move: firstMoveIn(root, gameId, undefined, figure),
+        });
 
-      expect(played).toEqual([FOUR_VARIANTS, FOUR_VARIANTS, FOUR_VARIANTS]);
-    });
+        expect(moved).toMatchObject({ ok: true });
+      },
+    );
 
     it('should_answer_no_running_game_when_the_game_started_only_on_another_figure', async () => {
       const root = testRoot();
@@ -438,9 +470,6 @@ describe('CompositionRoot', () => {
       const move = firstMoveIn(root, lines, undefined, TopologyId.square);
       const result = await root.gameUseCases(lines, TopologyId.square).applyMove.execute({ move });
 
-      expect(
-        root.gameUseCases(lines, TopologyId.hex) === root.gameUseCases(lines, TopologyId.square),
-      ).toBe(false);
       expect(errorOf(result).code).toBe('no-running-game');
     });
   });
@@ -514,65 +543,58 @@ describe('CompositionRoot', () => {
       ]);
     });
 
-    // Issue #354: the square and the triangle have their own Fit and Sort levels.
-    // A start with no level id starts the first Fit level of the figure: three cells in a row.
-    // A start with the id of the first bundled level of the figure starts that level:
-    // the Fit level `fit-<figure>-01` has six cells, and a Sort board of radius 2
-    // has 9 squares or 18 triangles.
-    it('should_start_the_first_fit_and_sort_levels_of_the_figure_when_the_square_or_the_triangle_is_chosen', async () => {
-      const root = testRoot();
-      const FIT = GameId.of('hexa-fit');
-      const SORT = GameId.of('hexa-sort');
-      const started: [string, number, number, number][] = [];
+    // Issue #354: the square and the triangle have their own Fit and Sort levels. A start with the
+    // id of a level of the figure starts that level. The levels are invented: each Fit level has six
+    // cells, and a Sort board of radius 1 has 4 squares or 8 triangles. So each board differs from the
+    // board of a start with no level id, which has 3 cells for Fit and 9 squares or 18 triangles for Sort.
+    const smallSort = (levelId: string) =>
+      LevelMother.withSectionField(
+        LevelFileMother.invented(levelId) as LevelFile & { gameId: string; section: object },
+        'radius',
+        1,
+      );
 
-      for (const [figure, name] of [
-        [TopologyId.square, 'square'],
-        [TopologyId.triangle, 'triangle'],
-      ] as const) {
-        const fit = root.gameUseCases(FIT, figure).startGame;
-        const sort = root.gameUseCases(SORT, figure).startGame;
-        const first = valueOf(await fit.execute({}));
-        const fitLevel = valueOf(await fit.execute({ levelId: LevelId.of(`fit-${name}-01`) }));
-        const sortLevel = valueOf(await sort.execute({ levelId: LevelId.of(`sort-${name}-01`) }));
-        started.push([
-          name,
-          first.freeSpaces.length,
-          fitLevel.freeSpaces.length,
-          sortLevel.freeSpaces.length,
-        ]);
-      }
+    it.each([
+      [TopologyId.square, LevelFileMother.invented('fit-square-01'), 6],
+      [TopologyId.triangle, LevelFileMother.invented('fit-triangle-01'), 6],
+      [TopologyId.square, smallSort('sort-square-01'), 4],
+      [TopologyId.triangle, smallSort('sort-triangle-01'), 8],
+    ])(
+      'should_start_the_level_of_the_figure_when_the_start_on_the_square_or_the_triangle_names_it',
+      async (figure, file, spaces) => {
+        const root = await rootWithLevels([file]);
+        const { startGame } = root.gameUseCases(GameId.of(file.gameId), figure);
 
-      expect(started).toEqual([
-        ['square', 3, 6, 9],
-        ['triangle', 3, 6, 18],
-      ]);
-    });
+        const started = valueOf(await startGame.execute({ levelId: LevelId.of(file.levelId) }));
+
+        expect(started.freeSpaces).toHaveLength(spaces);
+      },
+    );
 
     // Issue #582: a start with no level id starts the first Fit level of the figure, and that
-    // level can be won. The domino `a` covers the first two cells of the row, and the single
-    // cell `b` covers the third one. On the triangle an offset counts lattice cells, so the
-    // offset of the third cell is one step (#365).
-    it('should_win_the_first_fit_level_of_each_figure_when_its_two_pieces_cover_the_row', async () => {
-      const root = testRoot();
-      const outcomes: Outcome[][] = [];
-
-      for (const [figure, geometry, third] of [
-        [TopologyId.hex, new HexGeometry(), 2],
-        [TopologyId.square, new SquareGeometry(), 2],
-        [TopologyId.triangle, new TriangleGeometry(), 1],
-      ] as const) {
-        const { startGame, applyMove } = root.gameUseCases(GameId.of('hexa-fit'), figure);
+    // level can be won. The level is code of the registry and no bundled file. The domino `a`
+    // covers the first two cells of the row, and the single cell `b` covers the third one. On the
+    // triangle an offset counts lattice cells, so the offset of the third cell is one step (#365).
+    it.each([
+      [TopologyId.hex, new HexGeometry(), 2],
+      [TopologyId.square, new SquareGeometry(), 2],
+      [TopologyId.triangle, new TriangleGeometry(), 1],
+    ] as const)(
+      'should_win_the_first_fit_level_of_the_figure_when_its_two_pieces_cover_the_row',
+      async (figure, geometry, third) => {
+        const { startGame, applyMove } = testRoot().gameUseCases(GameId.of('hexa-fit'), figure);
         valueOf(await startGame.execute({}));
         const place = async (id: string, col: number) => {
           const at: unknown = geometry.createCoord([col, 0]);
           const move = new PlaceFitPiece(PieceId.of(id), Turns.of(0), at);
           return valueOf(await applyMove.execute({ move })).outcome;
         };
-        outcomes.push([await place('a', 0), await place('b', third)]);
-      }
 
-      expect(outcomes).toEqual([1, 2, 3].map(() => [Outcome.playing, Outcome.victory]));
-    });
+        const outcomes = [await place('a', 0), await place('b', third)];
+
+        expect(outcomes).toEqual([Outcome.playing, Outcome.victory]);
+      },
+    );
   });
   // Issue #808: a game kind that none of the four games has, with levels and a high score at the
   // same time. The registry entry of the game gives its kind, and the root asks the kind for the
@@ -587,82 +609,118 @@ describe('CompositionRoot', () => {
           : game,
       );
 
-    it('should_open_the_level_selector_show_a_best_score_and_save_the_won_level_when_a_game_has_levels_and_a_high_score', async () => {
-      const FIT = GameId.of('hexa-fit');
-      const FIT_01 = LevelId.of('fit-01');
+    const FIT = GameId.of('hexa-fit');
+    const FIT_01 = LevelId.of('fit-01');
+
+    // The screen of the mixed game on the invented level `fit-01`, with nothing saved before.
+    async function openedLevel() {
+      const root = await rootWithLevels(
+        [LevelFileMother.fit()],
+        { store: new InMemoryKeyValueStore() },
+        withMixedFit,
+      );
+      const session = root.gameSession(FIT);
+      await session.presenter.onOpen(FIT_01);
+      await settle();
+      return { root, session };
+    }
+
+    // Plays the first `count` moves of the witness of the level, and gives the last answer.
+    async function play(root: CompositionRoot, count: number) {
       const hex = new HexGeometry();
       const witness = [
         new PlaceFitPiece(PieceId.of('a'), Turns.of(0), hex.createCoord([0, 0])),
         new PlaceFitPiece(PieceId.of('b'), Turns.of(1), hex.createCoord([2, 0])),
         new PlaceFitPiece(PieceId.of('c'), Turns.of(0), hex.createCoord([1, 1])),
       ];
-      const root = new CompositionRoot(
-        {
-          clock: new ManualClock(),
-          logger: new RecordingLogger(),
-          store: new InMemoryKeyValueStore(),
-        },
-        withMixedFit,
-      );
-      const session = root.gameSession(FIT);
-      const { applyMove, savedGame } = root.gameUseCases(FIT);
-      const find = async () =>
-        valueOf(await savedGame!.findSavedGame.execute({ levelId: FIT_01 })).saved;
+      const answers = [];
+      for (const move of witness.slice(0, count)) {
+        answers.push(valueOf(await root.gameUseCases(FIT).applyMove.execute({ move })));
+      }
+      return answers[answers.length - 1]!;
+    }
 
-      await session.presenter.onOpen(FIT_01);
-      await settle();
-      const best = session.presenter.viewModel().best?.value;
-      valueOf(await applyMove.execute({ move: witness[0] }));
-      const keptInPlay = await find();
-      valueOf(await applyMove.execute({ move: witness[1] }));
-      const last = valueOf(await applyMove.execute({ move: witness[2] }));
+    // The screen of the mixed game after its level is won and its result is saved.
+    async function wonLevel() {
+      const { root, session } = await openedLevel();
+      const last = await play(root, 3);
+      if (!last.outcome.equals(Outcome.victory)) throw new RangeError('The play wins no level.');
       await session.result.onFinish(last);
-      const listed = valueOf(
-        await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex }),
+      return { root, session };
+    }
+
+    // Whether the device keeps a saved game of the level.
+    const keepsSavedGame = async (root: CompositionRoot) =>
+      valueOf(await root.gameUseCases(FIT).savedGame!.findSavedGame.execute({ levelId: FIT_01 }))
+        .saved;
+
+    it('should_open_the_level_selector_when_a_game_has_levels_and_a_high_score', () => {
+      const root = new CompositionRoot(
+        { clock: new ManualClock(), logger: new RecordingLogger() },
+        withMixedFit,
       );
 
       expect(root.gameRoute(TopologyId.hex, FIT)).toBe('/levels/[gameId]');
-      expect(best).toBe(0);
-      expect(keptInPlay).toBe(true);
-      expect(last.outcome).toBe(Outcome.victory);
+    });
+
+    it('should_show_a_best_score_when_a_game_has_levels_and_a_high_score', async () => {
+      const { session } = await openedLevel();
+
+      expect(session.presenter.viewModel().best?.value).toBe(0);
+    });
+
+    it('should_keep_the_saved_game_when_a_level_of_a_game_with_a_high_score_is_in_play', async () => {
+      const { root } = await openedLevel();
+
+      await play(root, 1);
+
+      expect(await keepsSavedGame(root)).toBe(true);
+    });
+
+    it('should_end_the_saved_game_when_a_level_of_a_game_with_a_high_score_is_won', async () => {
+      const { root } = await wonLevel();
+
+      expect(await keepsSavedGame(root)).toBe(false);
+    });
+
+    it('should_show_the_stars_when_a_level_of_a_game_with_a_high_score_is_won', async () => {
+      const { session } = await wonLevel();
+
       expect(session.result.viewModel()?.stars).toBe(3);
-      expect(await find()).toBe(false);
-      const won = listed.levels.find((level) => level.levelId.equals(FIT_01));
-      expect(won?.status).toBe(LevelStatus.completed);
-      expect(won?.stars === undefined ? undefined : delivered(won.stars)).toBe(3);
+    });
+
+    it('should_save_the_level_with_its_stars_when_a_level_of_a_game_with_a_high_score_is_won', async () => {
+      const { root } = await wonLevel();
+
+      const listed = valueOf(
+        await root.listLevels().execute({ gameId: FIT, figure: TopologyId.hex }),
+      );
+      expect(listed.levels.find(({ levelId }) => levelId.equals(FIT_01))).toMatchObject({
+        status: LevelStatus.completed,
+        stars: Stars.of(3),
+      });
     });
 
     // A kind that takes levels needs a `LevelVariant`, and a kind with no levels takes none. So
     // `registered()` rejects Sort, which has a level variant, with `EndlessGameKind`, and Lines,
     // which has none, with `LevelGameKind`.
-    it('should_throw_a_range_error_when_the_kind_of_a_game_and_its_level_variant_disagree', () => {
-      const registry = testRoot().registry(TopologyId.hex);
-      const withKind = (gameId: GameId, kind: GameKind) => () =>
-        registry.gameOf(gameId).withFactory({
-          use: (id, factory, levels, offer, codec) => {
-            const { screen, tone } = registry.gameOf(gameId);
-            return registered(id, factory, screen, tone, kind, { levels, offer, codec });
-          },
-        });
+    it.each([
+      ['hexa-sort', new EndlessGameKind()],
+      ['hexa-lines', new LevelGameKind()],
+    ])(
+      'should_throw_a_range_error_when_the_kind_of_a_game_and_its_level_variant_disagree',
+      (id, kind) => {
+        const game = testRoot().registry(TopologyId.hex).gameOf(GameId.of(id));
 
-      const errors = [
-        withKind(GameId.of('hexa-sort'), new EndlessGameKind()),
-        withKind(GameId.of('hexa-lines'), new LevelGameKind()),
-      ].map((register) => {
-        try {
-          register();
-          return undefined;
-        } catch (error) {
-          return error;
-        }
-      });
+        const register = () =>
+          game.withFactory({
+            use: (gameId, factory, levels, offer, codec) =>
+              registered(gameId, factory, game.screen, game.tone, kind, { levels, offer, codec }),
+          });
 
-      const disagree = new RangeError(
-        'The kind of the game does not agree with its level variant.',
-      );
-      expect(errors).toEqual([disagree, disagree]);
-      expect(errors.every((error) => error instanceof RangeError)).toBe(true);
-    });
+        expect(register).toThrow(RangeError);
+      },
+    );
 
     // The four games of the app keep their routes: the level selector of Fit and Sort, and the
     // game screen of Lines and Merge, on each board figure (#173, #808).

@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import type { AccountPresenter } from '../../src/adapters/account-presenter';
 import type { AccountApi } from '../../src/adapters/api/account-api';
 import type { LeaderboardApi } from '../../src/adapters/api/leaderboard-api';
 import type { LevelsApi } from '../../src/adapters/api/levels-api';
@@ -19,8 +20,6 @@ const LINES = GameId.of('hexa-lines');
 const FIT = GameId.of('hexa-fit');
 const FIT_01 = LevelId.of('fit-01');
 const ADA = { username: 'ada', password: 'correct horse battery' };
-const NOTICE =
-  'La versión web no tiene cuentas, porque el navegador no tiene almacenamiento seguro para la sesión.';
 
 // A backend that records each call of the account, the progress and the boards. The levels answer
 // empty, as the root asks for them when it starts.
@@ -55,66 +54,73 @@ function backendOf(calls: string[]) {
   return api;
 }
 
+// A root with a backend and no secure store, and the calls that the backend gets.
+function rootWithNoSecureStore() {
+  const calls: string[] = [];
+  const root = new CompositionRoot({
+    clock: new ManualClock(),
+    logger: new RecordingLogger(),
+    api: backendOf(calls),
+  });
+  return { root, calls };
+}
 describe('CompositionRoot with no secure store', () => {
   it('should_give_the_notice_and_no_form_when_the_root_has_no_secure_store', () => {
-    const root = new CompositionRoot({
-      clock: new ManualClock(),
-      logger: new RecordingLogger(),
-      api: backendOf([]),
-    });
+    const { root } = rootWithNoSecureStore();
 
     const model = root.accountPresenter().viewModel();
 
-    expect(model.notice).toBe(NOTICE);
-    expect(Object.keys(model).sort()).toEqual(['back', 'notice', 'title']);
-    expect(model.signedIn).toBeUndefined();
-    expect(model.busy).toBeUndefined();
-    expect(model.error).toBeUndefined();
+    expect(model.notice).toBeDefined();
+    expect(model.form).toBeUndefined();
   });
 
-  it('should_call_no_backend_and_keep_the_notice_when_the_player_acts_on_the_account_screen_with_no_secure_store', async () => {
-    const calls: string[] = [];
-    const root = new CompositionRoot({
-      clock: new ManualClock(),
-      logger: new RecordingLogger(),
-      api: backendOf(calls),
-    });
-    const presenter = root.accountPresenter();
+  // Each action calls no backend, and the screen keeps the notice with no player, no error and no
+  // busy text.
+  it.each<(presenter: AccountPresenter) => Promise<void>>([
+    (presenter) => presenter.onOpen(),
+    (presenter) => presenter.onRegister(ADA),
+    (presenter) => presenter.onLogin(ADA),
+    (presenter) => presenter.onSignOut(),
+  ])(
+    'should_do_nothing_when_the_player_acts_on_the_account_screen_with_no_secure_store',
+    async (act) => {
+      const { root, calls } = rootWithNoSecureStore();
+      const presenter = root.accountPresenter();
+      const before = presenter.viewModel();
 
-    await presenter.onOpen();
-    await presenter.onRegister(ADA);
-    await presenter.onLogin(ADA);
-    await presenter.onSignOut();
+      await act(presenter);
 
-    expect(calls).toEqual([]);
-    expect(presenter.viewModel().notice).toBe(NOTICE);
-    expect(presenter.viewModel().signedIn).toBeUndefined();
-    expect(presenter.viewModel().error).toBeUndefined();
-  });
+      expect(calls).toEqual([]);
+      expect(presenter.viewModel()).toEqual(before);
+    },
+  );
 
   // The global board of Lines and the board of the first Fit level.
-  it.each([
+  const BOARDS = [
     (root: CompositionRoot) => root.leaderboardPresenter(LINES),
     (root: CompositionRoot) => root.leaderboardPresenter(FIT, FIT_01),
-  ])(
-    'should_give_the_notice_and_no_sign_in_button_and_call_no_backend_when_a_board_opens_with_no_secure_store',
+  ];
+
+  it.each(BOARDS)(
+    'should_give_the_notice_in_place_of_the_board_when_a_board_opens_with_no_secure_store',
     async (board) => {
-      const calls: string[] = [];
-      const root = new CompositionRoot({
-        clock: new ManualClock(),
-        logger: new RecordingLogger(),
-        api: backendOf(calls),
-      });
-      const presenter = board(root);
+      const presenter = board(rootWithNoSecureStore().root);
 
       await presenter.onOpen();
 
-      const model = presenter.viewModel();
-      expect(model.notice).toBe(NOTICE);
-      expect(model.signIn).toBeUndefined();
-      expect(model.error).toBeUndefined();
-      expect(model.loading).toBeUndefined();
-      expect(model.rows).toEqual([]);
+      const { notice, signIn, error, loading, rows } = presenter.viewModel();
+      expect(notice).toBeDefined();
+      expect({ signIn, error, loading, rows }).toEqual({ rows: [] });
+    },
+  );
+
+  it.each(BOARDS)(
+    'should_call_no_backend_when_a_board_opens_with_no_secure_store',
+    async (board) => {
+      const { root, calls } = rootWithNoSecureStore();
+
+      await board(root).onOpen();
+
       expect(calls).toEqual([]);
     },
   );

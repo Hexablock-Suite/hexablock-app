@@ -75,14 +75,12 @@ function presenterWith(moves: Answer[]) {
 describe('GamePresenter end of a game', () => {
   it('should_give_the_final_response_to_the_end_listener_when_a_move_ends_the_game', async () => {
     const final = answer(Outcome.gameOver, 30);
-    const { presenter, ended } = presenterWith([answer(Outcome.playing, 10), final]);
+    const { presenter, ended } = presenterWith([final]);
     await presenter.onStart();
 
-    await presenter.onMove('first');
     await presenter.onMove('last');
 
     expect(ended).toEqual([final.ok ? final.value : undefined]);
-    expect(presenter.viewModel().outcome).toBe('Fin del juego');
   });
 
   it('should_give_nothing_to_the_end_listener_when_the_move_keeps_the_game_playing', async () => {

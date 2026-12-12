@@ -837,7 +837,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     `decorate()` takes the inner aspects of each use case, so a later aspect enters a chain in one place.
     Decision 69 lists the chain of each use case (#344).
     `test/infrastructure/composition-root-decorate.test.ts` checks through the root that each use case of decision 69 leaves its own log entry.
-    It also checks that `LoggingAspect` sees a call of a leaderboard before `SessionAspect` and sees its result after it.
+    `test/infrastructure/composition-root-session.test.ts` checks that the log keeps a call of a leaderboard that `SessionAspect` rejects, so `LoggingAspect` is the outer aspect.
     `StartGame` takes one `LevelGameFactories` and the one `LevelRepository` of the root, so it starts every level of its game (decision 59).
     With a local store, the root also builds one `SaveProgress` per game and figure through `decorate()`, over the progress repository and that `InMemoryGameRepository`, and `GameUseCases.saveProgress()` gives it (decision 61, #523).
     **The board figure (#171, APP-FR-16).**

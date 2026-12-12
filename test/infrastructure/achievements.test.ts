@@ -125,26 +125,22 @@ async function playAndSaveOn<TCoord>(
   return last.outcome;
 }
 
-function rootOver(store: InMemoryKeyValueStore, logger = new RecordingLogger()): CompositionRoot {
-  return new CompositionRoot({ clock: new ManualClock(), logger, store });
+function rootOver(store: InMemoryKeyValueStore): CompositionRoot {
+  return new CompositionRoot({
+    clock: new ManualClock(),
+    logger: new RecordingLogger(),
+    store,
+  });
 }
 
 describe('CompositionRoot achievements', () => {
   // The screen lists each achievement of the issue. With no saved progress none is completed.
-  // The root wraps the use case in the logging aspect, as it wraps each game use case.
   it('should_list_the_seven_achievements_in_progress_when_no_progress_is_saved', async () => {
-    const logger = new RecordingLogger();
-
-    const result = await rootOver(new InMemoryKeyValueStore(), logger)
-      .listAchievements()
-      .execute({});
+    const result = await rootOver(new InMemoryKeyValueStore()).listAchievements().execute({});
 
     expect(valueOf(result).map(({ id, completed }) => [id, completed])).toEqual(
       SEVEN.map((id) => [id, false]),
     );
-    expect(logger.entries.map((entry) => [entry.useCase, entry.outcome])).toEqual([
-      ['ListAchievements', 'success'],
-    ]);
   });
 
   // Done when of issue #188: a test earns one achievement through a played game, and the

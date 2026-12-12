@@ -76,6 +76,12 @@ const STRICTER_STARS = [
 export const LevelFileMother = {
   fit01: () => fit01,
   fit02: () => fit02,
+  // A copy of `file` with a version above the version of every bundled level. The higher version wins
+  // (DS-11), so a root whose backend gives the copy plays it in place of the bundled level.
+  newerThanBundled: <TFile extends { readonly version: number }>(file: TFile): TFile => ({
+    ...file,
+    version: 1_000,
+  }),
   // A newer copy of the bundled `fit-01` with stricter star limits: a play of 3 or more moves wins
   // no star. A test of the root replaces the bundled copy with it, so it keeps the bundled data.
   newerFit01WithStricterStars: () => ({
