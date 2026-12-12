@@ -102,7 +102,7 @@ function firstSortMove(): object {
     },
     moves: Moves.of(1),
     elapsedMs: ElapsedTime.ofMs(0),
-    events: [new StackPlaced(GameId.of('hexa-sort'), FIRST_MATCH, square(0, 0))],
+    events: [new StackPlaced(GameId.of('hexa-sort'), FIRST_MATCH, square(0, 0), stack('red'))],
   };
 }
 
