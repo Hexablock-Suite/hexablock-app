@@ -12,6 +12,7 @@ import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-ge
 import { GoalCount } from '../../../../src/domain/variants/hexa-sort/goal-count';
 import { SortFactory } from '../../../../src/domain/variants/hexa-sort/sort-factory';
 import { SortLevel } from '../../../../src/domain/variants/hexa-sort/sort-level';
+import type { PlaceStack } from '../../../../src/domain/variants/hexa-sort/place-stack';
 import type { SquareCoord } from '../../../../src/domain/engine/geometry/square-topology';
 import { startVariant } from '../../../support/engine/variant-game';
 import {
@@ -19,10 +20,12 @@ import {
   names,
   placeFrom,
   sortFactory,
+  type SortGame,
   stack,
   trayOf,
 } from '../../../support/variants/hexa-sort/sort-game';
 import { sortLevelFile } from '../../../support/variants/hexa-sort/sort-level-file';
+import { LevelMother } from '../../../support/mothers/level-mother';
 import { MATCH_ID } from '../../../support/engine/match-id';
 import { BOARD_ID, STATE_ID } from '../../../support/engine/entity-ids';
 import { playMove } from '../../../support/engine/play-move';
@@ -36,9 +39,13 @@ import { StackPlaced } from '../../../../src/domain/variants/hexa-sort/stack-pla
 // The tray of a new game of `factory`, at the start and after each of two placements.
 // The two cells are not neighbors, so no run moves.
 function trayInGame(factory: SortFactory<SquareCoord>): string[][][] {
-  const { engine } = startVariant(factory);
+  return traysAfter(startVariant(factory).engine, [placeFrom(0, 0, 0), placeFrom(1, 1, 1)]);
+}
+
+// The tray of `engine` now and after each of `placements`.
+function traysAfter(engine: SortGame, placements: PlaceStack<SquareCoord>[]): string[][][] {
   const trays = [trayOf(engine.snapshot())];
-  for (const move of [placeFrom(0, 0, 0), placeFrom(1, 1, 1)]) {
+  for (const move of placements) {
     playMove(engine, move);
     trays.push(trayOf(engine.snapshot()));
   }
@@ -65,6 +72,19 @@ function eachMatchFactory(): SortFactory<SquareCoord> {
     SortLevel.seededEachMatch(RegionSize.of(2), GoalCount.of(5), colors),
     new ManualClock(),
   );
+}
+
+// The level that the builder makes from a level file of the hexagon.
+function levelOf(file: ReturnType<typeof sortLevelFile>): SortLevel {
+  return levelDefinitionOf(file).buildWith(
+    new SortLevelBuilder(new HexGeometry()),
+    new SortSectionReader(),
+  );
+}
+
+// The level of the invented level file with `source` in place of its source.
+function levelWithSource(source: object): SortLevel {
+  return levelOf(LevelMother.withSectionField(sortLevelFile(), 'source', source));
 }
 
 describe('a new Hexa Sort game', () => {
@@ -94,10 +114,7 @@ describe('a new Hexa Sort game', () => {
   // stacks in each match, whatever the draw of the match is.
   it('should_draw_the_same_stacks_in_each_match_when_the_level_file_holds_its_seed', () => {
     const geometry = new HexGeometry();
-    const level = levelDefinitionOf(sortLevelFile()).buildWith(
-      new SortLevelBuilder(geometry),
-      new SortSectionReader(),
-    );
+    const level = levelOf(sortLevelFile());
     const factory = new SortFactory(geometry, level, new ManualClock());
     const random = new StepRandom([0.1, 0.6]);
 
@@ -154,12 +171,16 @@ describe('a new Hexa Sort game', () => {
     expect(third).toEqual(first);
   });
 
-  // A fixed level and a seeded level.
+  // A fixed level and a seeded level. The third placement empties the tray, so the tray takes
+  // the next three stacks of the source.
   it.each([
     SortLevel.fixed(RegionSize.of(2), GoalCount.of(5), [
       stack('red'),
       stack('blue'),
       stack('green'),
+      stack('yellow'),
+      stack('red', 'blue'),
+      stack('green', 'yellow'),
     ]),
     SortLevel.seeded(RegionSize.of(2), GoalCount.of(5), Seed.of(7), [
       Color.of('red'),
@@ -167,21 +188,48 @@ describe('a new Hexa Sort game', () => {
       Color.of('green'),
     ]),
   ])(
-    'should_keep_the_second_game_at_the_first_stack_when_the_first_game_of_the_level_draws',
+    'should_offer_the_same_stacks_to_the_second_game_when_the_first_game_of_the_level_has_drawn_them',
     (level) => {
       const factory = new SortFactory(new SquareGeometry(), level, new ManualClock());
       const { engine: first } = startVariant(factory);
       const { engine: second } = startVariant(factory);
-      const start = trayOf(second.snapshot());
-      const sourceAtStart = second.snapshot().pieceSource();
+      const placements = [placeFrom(0, 0, 0), placeFrom(1, 1, 1), placeFrom(2, 1, 0)];
 
-      playMove(first, placeFrom(0, 0, 0));
-      playMove(first, placeFrom(1, 1, 1));
+      const firstTrays = traysAfter(first, placements);
 
-      expect(trayOf(first.snapshot())).not.toEqual(start);
-      expect(trayOf(second.snapshot())).toEqual(start);
-      expect(second.snapshot().pieceSource()).toBe(sourceAtStart);
-      expect(trayOf(startVariant(factory).engine.snapshot())).toEqual(start);
+      expect(firstTrays.at(-1)).not.toEqual(firstTrays[0]);
+      expect(traysAfter(second, placements)).toEqual(firstTrays);
+      expect(traysAfter(startVariant(factory).engine, placements)).toEqual(firstTrays);
     },
   );
+});
+
+// A level file comes from outside the app, so the level checks the seed and the colors of it.
+describe('a Hexa Sort level file', () => {
+  it.each([1.5, -1, 2 ** 32, 2 ** 53])(
+    'should_refuse_the_level_when_its_seed_is_not_an_unsigned_32_bit_integer',
+    (seed) => {
+      expect(() => levelWithSource({ seed, colors: ['red'] })).toThrow(
+        new RangeError(`A seed must be an integer from 0 to 4294967295, not ${seed}.`),
+      );
+    },
+  );
+
+  it('should_offer_three_stacks_when_its_seed_is_the_largest_unsigned_32_bit_integer', () => {
+    const level = levelWithSource({ seed: 0xffffffff, colors: ['red', 'green', 'blue'] });
+    const { engine } = startVariant(new SortFactory(new HexGeometry(), level, new ManualClock()));
+
+    expect(
+      engine
+        .snapshot()
+        .trayStacks()
+        .filter((slot) => names(slot).length > 0),
+    ).toHaveLength(3);
+  });
+
+  it.each(['', ' '])('should_refuse_the_level_when_one_of_its_colors_has_no_name', (name) => {
+    expect(() => levelWithSource({ stacks: [['red', name]] })).toThrow(
+      new RangeError('A color needs a name.'),
+    );
+  });
 });
