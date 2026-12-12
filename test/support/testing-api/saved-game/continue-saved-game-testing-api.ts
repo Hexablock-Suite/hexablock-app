@@ -1,27 +1,15 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import { textCatalog } from '../../../../src/adapters/texts/text-catalog';
 import { FailureCode, Result } from '../../../../src/application/result';
+import { errorOf, valueOf } from '../../application/game-use-cases';
 import { delivered } from '../../engine/value-receiver';
+import { GameIdMother } from '../../mothers/game-id-mother';
 import { LevelMother } from '../../mothers/level-mother';
+import type { RecordChange, RecordData } from '../../mothers/saved-record-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { savedGameKeyOf, SavedGameTestingApi } from './saved-game-testing-api';
 
 type Answer = Result<MoveResult<unknown, unknown>>;
-
-// A saved record as plain data, so a test can alter one part of it.
-export interface RecordData {
-  version: number;
-  // Only the record of a game with no levels has a pending score.
-  pendingScore?: number;
-  draw: number;
-  actions: unknown[];
-  score: number;
-  occupiedSpaces: number;
-  moves?: number;
-  // Only the record of a level has its copy and its time.
-  level?: { levelId: string; order: number; version: number; topology: string; section: unknown };
-  elapsedMs?: number;
-}
 
 // One saved record of a variant and the board that it replays to.
 export interface SavedGameFixture {
@@ -42,10 +30,10 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 // of the saved game. A restart builds a new root over the same stores, at a later time, so its
 // random source gives other draws.
 export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
-  private atTheStop: unknown;
+  protected atTheStop: unknown;
   private readonly states: unknown[] = [];
   private nextMoves: unknown[] = [];
-  private readonly replayed: unknown[] = [];
+  private replayed = 0;
   private counted = { writes: 0, texts: [] as (string | undefined)[] };
 
   // --- Given
@@ -69,12 +57,140 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this.arrange(() => this.secrets.set('session', text));
   }
 
-  // --- When
+  // A game with `count` accepted moves.
+  givenAGameWithPlayedMoves(count: number): this {
+    return this.arrange(async () => {
+      await this.whenTheGameStarts();
+      this.thenItSucceeds();
+      for (let i = 0; i < count; i += 1) await this.accept();
+    });
+  }
+
+  // A game with a pending score above 0. The score shown and the text of the saved game are noted.
+  givenASavedGame(): this {
+    return this.givenAGameInProgress().arrange(async () => {
+      await this.accept();
+      this.givenTheShownScoreIsNoted().givenTheSavedGameTextIsNoted();
+    });
+  }
+
+  // A game with some moves, and with an undo in Hexa Merge, the one game of the two with an undo.
+  // It is noted, it plays on with no restart, and then the app restarts.
+  givenAGameLeftInPlay(): this {
+    this.givenAGameWithPlayedMoves(2);
+    if (this.gameId.equals(GameIdMother.merge())) this.givenTheMoveIsUndone();
+    return this.givenAPlayedMove().givenMovesPlayedAhead(3).givenTheAppHasRestarted();
+  }
+
+  // Plays the first move that the rules accept.
+  givenAPlayedMove(): this {
+    return this.arrange(async () => {
+      await this.accept();
+    });
+  }
+
+  givenTheMoveIsUndone(): this {
+    return this.arrange(async () => {
+      await this.whenTheMoveIsUndone();
+      this.thenItSucceeds();
+    });
+  }
+
+  // Notes the state of the running game, plays `count` moves with no restart, notes each state
+  // and puts back the record of before those moves.
+  givenMovesPlayedAhead(count: number): this {
+    return this.arrange(async () => {
+      const record = this.savedText();
+      this.atTheStop = this.stateNow();
+      const from = this.accepted.length;
+      for (let i = 0; i < count; i += 1) {
+        await this.accept();
+        this.states.push(this.stateNow());
+      }
+      this.nextMoves = this.accepted.slice(from);
+      await this.store.set(savedGameKeyOf(this.gameId, this.figure), record);
+    });
+  }
+
+  // Plays moves until a move counts for an achievement, then plays on until a move writes no
+  // counter, and notes the saved counters.
+  givenAMoveCountedForAnAchievement(): this {
+    return this.arrange(async () => {
+      let writes: number;
+      do {
+        writes = this.store.writesOf(COUNTERS).length;
+        await this.accept();
+        await settle();
+      } while (writes === 0 || writes < this.store.writesOf(COUNTERS).length);
+      this.counted = this.counters();
+    });
+  }
+
+  // Plays the first `count` moves that were played ahead, on the running game.
+  givenTheMovesAheadArePlayedAgain(count: number): this {
+    return this.arrange(async () => {
+      for (let i = 0; i < count; i += 1) valueOf(await this.playTheNextMoveAhead());
+    });
+  }
+
+  givenTheAppHasRestarted(): this {
+    return this.arrange(async () => {
+      await this.whenTheAppRestarts();
+    });
+  }
+
+  // Writes `alter` of the record of the saved game over it.
+  givenTheRecordIsAltered(alter: RecordChange): this {
+    return this.arrange(() => {
+      const altered = alter(JSON.parse(this.savedText()) as RecordData);
+      return this.store.set(savedGameKeyOf(this.gameId, this.figure), altered);
+    });
+  }
+
+  givenTheSavedGameIsContinued(): this {
+    return this.arrange(async () => {
+      valueOf(await this.continueTheSavedGame());
+    });
+  }
+
+  // The player asked to continue a saved game that cannot be continued.
+  givenTheContinueHasFailed(): this {
+    return this.arrange(async () => {
+      errorOf(await this.continueTheSavedGame());
+    });
+  }
+
+  // The saved game of before the new game ended, and the sync that the end handed back ran.
+  givenTheLeftGameIsEndedAndSynced(): this {
+    return this.arrange(async () => {
+      await this.whenTheLeftGameIsEnded();
+      await this.whenThePendingSyncRuns();
+    });
+  }
+
+  // The next read of the saved game fails, and the read after it works.
+  givenTheNextReadOfTheSavedGameFails(): this {
+    return this.arrange(() => this.store.refuseNextReadOf('saved-game:'));
+  }
 
   // The next read of the kept session fails, and the read after it works.
+  givenTheNextReadOfTheSessionFails(): this {
+    return this.arrange(() => this.secrets.refuseNextRead());
+  }
+
+  givenTheGameScreenIsOpen(): this {
+    return this.arrange(() => this.openScreen());
+  }
+
+  // --- When
+
   async whenTheNextReadOfTheSessionFails(): Promise<this> {
-    await this.arranged();
-    this.secrets.refuseNextRead();
+    await this.givenTheNextReadOfTheSessionFails().arranged();
+    return this;
+  }
+
+  async whenTheNextReadOfTheSavedGameFails(): Promise<this> {
+    await this.givenTheNextReadOfTheSavedGameFails().arranged();
     return this;
   }
 
@@ -83,9 +199,7 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   }
 
   whenTheSavedGameIsContinued(): Promise<this> {
-    return this.act(async () =>
-      this.keep((await this.savedGame().continueSavedGame.execute({})) as Answer),
-    );
+    return this.act(() => this.continueTheSavedGame());
   }
 
   // The player answers «continue» through `ContinueOrStartGame`.
@@ -106,64 +220,9 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     });
   }
 
-  // Notes the state of the running game, plays `count` moves with no restart, notes each state
-  // and puts back the record of before those moves.
-  async whenTheGameIsNotedAndPlayedAhead(count: number): Promise<this> {
-    await this.arranged();
-    const key = savedGameKeyOf(this.gameId, this.figure);
-    const record = this.store.saved(key);
-    if (record === undefined) throw new RangeError('No saved game to note.');
-    this.atTheStop = this.stateNow();
-    const from = this.accepted.length;
-    for (let i = 0; i < count; i += 1) {
-      await this.accept();
-      this.states.push(this.stateNow());
-    }
-    this.nextMoves = this.accepted.slice(from);
-    await this.store.set(key, record);
-    return this;
-  }
-
-  // Plays the moves that were played ahead, on the running game.
-  async whenTheMovesPlayedAheadArePlayed(): Promise<this> {
-    await this.arranged();
-    for (const move of this.nextMoves) {
-      await this.act(async () =>
-        this.keep((await this.game().applyMove.execute({ move })) as Answer),
-      );
-      this.replayed.push(this.stateNow());
-    }
-    return this;
-  }
-
-  async whenTheStateIsNoted(): Promise<this> {
-    await this.arranged();
-    this.atTheStop = this.stateNow();
-    return this;
-  }
-
-  // Plays moves until a move counts for an achievement, then plays on until a move writes no
-  // counter, and notes the saved counters.
-  async whenAMoveCountsForAnAchievement(): Promise<this> {
-    await this.arranged();
-    let writes: number;
-    do {
-      writes = this.store.writesOf(COUNTERS).length;
-      await this.accept();
-      await settle();
-    } while (writes === 0 || writes < this.store.writesOf(COUNTERS).length);
-    this.counted = this.counters();
-    return this;
-  }
-
-  // Writes `alter` of the record of the saved game over it.
-  async whenTheRecordIsAltered(alter: (record: RecordData) => string): Promise<this> {
-    await this.arranged();
-    const key = savedGameKeyOf(this.gameId, this.figure);
-    const text = this.store.saved(key);
-    if (text === undefined) throw new RangeError('No saved game to alter.');
-    await this.store.set(key, alter(JSON.parse(text) as RecordData));
-    return this;
+  // Plays the next move that was played ahead, on the running game.
+  whenTheNextMoveAheadIsPlayedAgain(): Promise<this> {
+    return this.act(() => this.playTheNextMoveAhead());
   }
 
   // Sends one slide to the open game screen, as a key of the web does.
@@ -187,13 +246,6 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     await this.arranged();
     await this.opened().presenter.onNewGame();
     await settle();
-    return this;
-  }
-
-  // The next read of the saved game fails, and the read after it works.
-  async whenTheNextReadOfTheSavedGameFails(): Promise<this> {
-    await this.arranged();
-    this.store.refuseNextReadOf('saved-game:');
     return this;
   }
 
@@ -307,9 +359,10 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this;
   }
 
-  thenTheMovesAnswerAsTheyDidWithNoRestart(): this {
-    expect(this.replayed).toEqual(this.states);
-    expect(this.states.length).toBeGreaterThan(0);
+  // The running game is as the same move left it when it was played ahead.
+  thenTheMoveAnswersAsItDidWithNoRestart(): this {
+    expect(this.replayed).toBeGreaterThan(0);
+    expect(this.stateNow()).toEqual(this.states[this.replayed - 1]);
     return this;
   }
 
@@ -323,10 +376,16 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this;
   }
 
-  thenNoAchievementCounterIsWrittenAgain(): this {
+  // A counter is written after the answer of the move, so this step first lets each write end.
+  async thenNoAchievementCounterIsWrittenAgain(): Promise<this> {
+    await settle();
     expect(this.counted.writes).toBeGreaterThan(0);
     expect(this.counters()).toEqual(this.counted);
     return this;
+  }
+
+  thenTheSavedPendingScoreIsTheShownScore(): this {
+    return this.thenTheSavedPendingScoreIs(delivered(this.running().score));
   }
 
   thenTheLogKeepsTheFailureOf(useCase: string, code: string = FailureCode.loadFailed): this {
@@ -357,6 +416,24 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   }
 
   // --- Parts
+
+  protected async continueTheSavedGame(): Promise<Answer> {
+    return this.keep((await this.savedGame().continueSavedGame.execute({})) as Answer);
+  }
+
+  private async playTheNextMoveAhead(): Promise<Answer> {
+    if (this.replayed === this.nextMoves.length) throw new RangeError('No move is left to play.');
+    const move = this.nextMoves[this.replayed];
+    this.replayed += 1;
+    return this.keep((await this.game().applyMove.execute({ move })) as Answer);
+  }
+
+  // The text of the saved game. A game with no saved game throws a RangeError.
+  protected savedText(): string {
+    const text = this.store.saved(savedGameKeyOf(this.gameId, this.figure));
+    if (text === undefined) throw new RangeError('No saved game.');
+    return text;
+  }
 
   private send(input: ScreenInput, intent: unknown): Promise<void> {
     const { presenter } = this.opened();
