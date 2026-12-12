@@ -467,6 +467,7 @@ namespace Layer_1_Entities {
   }
   class LinesRules["LinesRules#lt;TCoord#gt;"] {
     #isValid(state: LinesState#lt;TCoord#gt;, move: PlacePiece#lt;TCoord#gt;) boolean
+    +spacesClearedBy(state: LinesState#lt;TCoord#gt;, move: PlacePiece#lt;TCoord#gt;) readonly TCoord[]
     +validMoves(state: LinesState#lt;TCoord#gt;) Iterable#lt;PlacePiece#lt;TCoord#gt;#gt;
     #apply(state: LinesState#lt;TCoord#gt;, move: PlacePiece#lt;TCoord#gt;) LinesState#lt;TCoord#gt;
     #resolve(state: LinesState#lt;TCoord#gt;) Resolution
@@ -593,7 +594,7 @@ LinesFactory --> LinesSettings : settings 1
 LinesFactory --> LinesState : «bind», createRules(), createScoring(), …
 LinesFactory --> PlacePiece : «bind», createRules()
 LinesRules --> LinesSnapshot : validMoves()
-LinesRules --> LinesState : «bind», isValid(), validMoves(), …
+LinesRules --> LinesState : «bind», isValid(), spacesClearedBy(), …
 LinesRules --> PlacePiece : «create»
 LinesRules --> TrayPosition : validMoves()
 LinesScoring --> LinesSnapshot : score(), lineBonus()

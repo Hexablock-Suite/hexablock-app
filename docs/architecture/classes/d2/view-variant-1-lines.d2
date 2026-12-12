@@ -96,6 +96,7 @@ layer_1: "Layer 1: Entities" {
     "+validMoves(state: TState)": "Iterable<TMove>"
     "+playTurn(state: TState, move: TMove)": "Resolution"
     "+accepts(state: TState, move: TMove)": "boolean"
+    "+spacesClearedBy(state: TState, move: TMove)": "readonly SpaceOf<TState>[]"
   }
   "ScoringDecorator": "«abstract, engine»\nScoringDecorator<TState, TInner extends IScoringPolicy<TState> = IScoringPolicy<TState>>" {
     shape: class
@@ -171,6 +172,7 @@ layer_1: "Layer 1: Entities" {
   "LinesRules": "LinesRules<TCoord>" {
     shape: class
     "#isValid(state: LinesState<TCoord>, move: PlacePiece<TCoord>)": "boolean"
+    "+spacesClearedBy(state: LinesState<TCoord>, move: PlacePiece<TCoord>)": "readonly TCoord[]"
     "+validMoves(state: LinesState<TCoord>)": "Iterable<PlacePiece<TCoord>>"
     "#apply(state: LinesState<TCoord>, move: PlacePiece<TCoord>)": "LinesState<TCoord>"
     "#resolve(state: LinesState<TCoord>)": "Resolution"

@@ -1169,6 +1169,7 @@ namespace Layer_1_Entities {
     +elapsedTime() ElapsedTime | undefined
     +levelOfMatch() LevelId | undefined
     +accepts(move: TMove) boolean
+    +spacesClearedBy(move: TMove) readonly SpaceOf#lt;TState#gt;[]
     +tryPlay(move: TMove) Resolution
     +replay(actions: readonly PlayedAction#lt;TMove#gt;[]) void
     +deliverTo(receiver: PlayReceiver#lt;TMove#gt;) void
@@ -1326,6 +1327,7 @@ namespace Layer_1_Entities {
     <<abstract>>
     +playTurn(state: TState, move: TMove) Resolution
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(_state: TState, _move: TMove) readonly SpaceOf#lt;TState#gt;[]
     #noValidMove(state: TState) boolean
     +validMoves(state: TState)* Iterable#lt;TMove#gt;
     #isValid(state: TState, move: TMove)* boolean
@@ -1338,16 +1340,15 @@ namespace Layer_1_Entities {
     +validMoves(state: TState) Iterable#lt;TMove#gt;
     +playTurn(state: TState, move: TMove) Resolution
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
   }
-  class ScoringDecorator["ScoringDecorator#lt;TState, TInner extends IScoringPolicy#lt;TState#gt; = IScoringPolicy#lt;TState#gt;#gt;"] {
-    <<abstract, engine>>
-    -inner: TInner
-    +constructor(inner: TInner)
-    +score(before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;) Score
+  class SpaceOf["SpaceOf#lt;TState#gt;"] {
+    = TState extends BoardState#lt;infer _TCell, infer TCoord#gt; ? TCoord : never
   }
 }
 BaseGameRules ..|> IGameRules
 BaseGameRules --> Resolution : playTurn(), resolve()
+BaseGameRules --> SpaceOf : spacesClearedBy()
 Clock --> ClockReading : now()
 EndedPhase --> GamePhase : after(), pause(), resume()
 EndedPhase --|> RefusingPhase
@@ -1360,8 +1361,10 @@ GameEngine --> PlayedRedo : «create»
 GameEngine --> PlayedUndo : «create»
 GameEngine --> PlayingPhase : constructor(), start()
 GameEngine --> Resolution : tryPlay(), resolveTurn(), gameEndedOf()
+GameEngine --> SpaceOf : spacesClearedBy()
 GameOverPhase --|> EndedPhase
 IGameRules --> Resolution : playTurn()
+IGameRules --> SpaceOf : spacesClearedBy()
 LevelTimer --> Clock : clock 1
 LevelTimer --> ClockReading : startedAt 0..1, stoppedAt 0..1, pausedAt 0..1
 LevelTimer --> LevelTimerId : identity 1
@@ -1431,10 +1434,7 @@ Lines from these types to a type of another diagram:
 - `Resolution` use `Outcome`: `outcome 1`
 - `Resolution` use `Score`: `points 1`
 - `ResolvingPhase` use `Outcome`: `after()`
-- `ScoringDecorator` aggregation `IScoringPolicy`: `decorate 1`
-- `ScoringDecorator` implements `IScoringPolicy`
-- `ScoringDecorator` use `Score`: `score()`
-- `ScoringDecorator` use `SnapshotOf`: `score()`
+- `SpaceOf` use `BoardState`: `uses`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
@@ -1461,13 +1461,19 @@ Lines from these types to a type of another diagram:
 | `Resolution` | class |  | 1 | Engine | `src/domain/engine/turn/resolution.ts` | |
 | `BaseGameRules` | class | abstract | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 | `IGameRules` | interface | interface | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
-| `ScoringDecorator` | class | abstract, engine | 1 | Engine | `src/domain/engine/turn/scoring-decorator.ts` | |
+| `SpaceOf` | type |  | 1 | Engine | `src/domain/engine/turn/rules.ts` | |
 
 ## Engine · src/domain/engine/turn (2 of 2)
 
 ```mermaid
 classDiagram
 namespace Layer_1_Entities {
+  class ScoringDecorator["ScoringDecorator#lt;TState, TInner extends IScoringPolicy#lt;TState#gt; = IScoringPolicy#lt;TState#gt;#gt;"] {
+    <<abstract, engine>>
+    -inner: TInner
+    +constructor(inner: TInner)
+    +score(before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;) Score
+  }
   class IScoringPolicy["IScoringPolicy#lt;TState#gt;"] {
     <<interface>>
     +score(before: SnapshotOf#lt;TState#gt;, after: SnapshotOf#lt;TState#gt;) Score
@@ -1478,6 +1484,7 @@ namespace Layer_1_Entities {
     +constructor(inner: IGameRules#lt;TMove, TState#gt;, timer: LevelTimer)
     +validMoves(state: TState) Iterable#lt;TMove#gt;
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
     +playTurn(state: TState, move: TMove) Resolution
   }
   class ITimed {
@@ -1488,6 +1495,8 @@ namespace Layer_1_Entities {
     +goOnFrom(time: ElapsedTime) void
   }
 }
+ScoringDecorator o-- IScoringPolicy : decorate 1
+ScoringDecorator ..|> IScoringPolicy
 ```
 
 Lines from these types to a type of another diagram:
@@ -1495,13 +1504,17 @@ Lines from these types to a type of another diagram:
 - `IScoringPolicy` use `Score`: `score()`
 - `IScoringPolicy` use `SnapshotOf`: `score()`
 - `ITimed` use `ElapsedTime`: `elapsedMs(), goOnFrom()`
+- `ScoringDecorator` use `Score`: `score()`
+- `ScoringDecorator` use `SnapshotOf`: `score()`
 - `TimedRulesDecorator` aggregation `IGameRules`: `decorate 1`
 - `TimedRulesDecorator` implements `IGameRules`
 - `TimedRulesDecorator` use `LevelTimer`: `timer 1`
 - `TimedRulesDecorator` use `Resolution`: `playTurn()`
+- `TimedRulesDecorator` use `SpaceOf`: `spacesClearedBy()`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `ScoringDecorator` | class | abstract, engine | 1 | Engine | `src/domain/engine/turn/scoring-decorator.ts` | |
 | `IScoringPolicy` | interface | interface | 1 | Engine | `src/domain/engine/turn/scoring-policy.ts` | |
 | `TimedRulesDecorator` | class |  | 1 | Engine | `src/domain/engine/turn/timed-rules-decorator.ts` | |
 | `ITimed` | interface | interface | 1 | Engine | `src/domain/engine/turn/timed.ts` | |
