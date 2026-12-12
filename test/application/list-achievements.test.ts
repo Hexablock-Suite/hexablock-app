@@ -19,7 +19,7 @@ const MERGE = GameIdMother.merge();
 const { levelsWon, everyLevelWon, bestCount, totalCount } = AchievementGoalMother;
 
 describe('ListAchievements', () => {
-  // The counter transition and ACH-07 are approved ordered exceptions (#637,
+  // The counter transition is an approved ordered exception (#637,
   // issuecomment-7648919819).
   // «Win 3 levels of Hexa Fit»: three won levels complete it, two do not.
   // A level is won when the progress keeps a result of it, zero stars included (S3-12).
@@ -166,21 +166,19 @@ describe('ACH-07 an undo takes no count back', () => {
   // The slide merges two tiles of 128 into a tile of 256 and reaches `merge-256`. The undo gives
   // the two tiles back, and the root still lists the achievement as reached.
   it('should_keep_the_achievement_reached_when_the_merge_that_reached_it_is_undone', async () => {
-    const api = new UndoneMergeAchievementsTestingApi().givenTheMergeGameOfTheRootThatStartsWith(
-      MergeMoveMother.boardOf(
-        [
-          [0, 0, 128],
-          [1, 0, 128],
-        ],
-        3,
-      ),
-    );
+    const api = await new UndoneMergeAchievementsTestingApi()
+      .givenTheMergeGameOfTheRootThatStartsWith(
+        MergeMoveMother.boardOf(
+          [
+            [0, 0, 128],
+            [1, 0, 128],
+          ],
+          3,
+        ),
+      )
+      .givenAPlayedSlideForwardOnQ()
+      .whenTheSlideIsUndone();
 
-    await api.whenASlideIsPlayedForwardOnQ();
-    await api.whenTheAchievementsAreListed();
-    api.thenTheCompletedAchievementsAre(['merge-256']);
-    await api.whenTheSlideIsUndone();
-    await api.whenTheAchievementsAreListed();
     api.thenItSucceeds().thenTheCompletedAchievementsAre(['merge-256'], ['merge-256']);
   });
 });
