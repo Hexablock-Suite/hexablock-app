@@ -4,11 +4,13 @@ import type { LevelList } from '../../../../src/application/levels/level-summary
 import type { ListLevelsRequest } from '../../../../src/application/levels/list-levels';
 import type { LevelRepository } from '../../../../src/application/ports/level-repository';
 import type { ProgressRepository } from '../../../../src/application/ports/progress-repository';
-import type { Result } from '../../../../src/application/result';
+import { Result } from '../../../../src/application/result';
+import { AchievementCount } from '../../../../src/domain/achievements/achievement-count';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import type { GameProgress } from '../../../../src/domain/progress/game-progress';
 import type { LevelId } from '../../../../src/domain/progress/level-id';
 import type { GameResult } from '../../../../src/domain/progress/progress-model';
+import { Stars } from '../../../../src/domain/progress/stars';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { FitFactory } from '../../../../src/domain/variants/hexa-fit/fit-factory';
@@ -204,6 +206,15 @@ export class ListLevelsTestingApi extends TestingApi<LevelList> {
   thenTheAnswersAre(...answers: Result<LevelList>[]): this {
     expect(this.results()).toEqual(answers);
     return this;
+  }
+
+  // The one answer is a success with no level, no unavailable level, no star and no completed
+  // level.
+  thenTheOnlyAnswerIsAnEmptyList(): this {
+    const none = AchievementCount.of(0);
+    return this.thenTheAnswersAre(
+      Result.success({ levels: [], unavailable: [], stars: Stars.of(0), completed: none }),
+    );
   }
 
   // The rows of each answer, in call order, with the label of its call.

@@ -42,10 +42,10 @@ function registeredMergeFactory(root: CompositionRoot = movesRoot()): MergeFacto
   return factory as MergeFactory<HexCoord>;
 }
 
-// Makes each start of the Merge game of `root` on the hexagon take back the photo of the board
-// `chosen`, which has the size that the root registers. The start still reads the draw of the
-// match, and the registered target stays (#810).
-export function startTheMergeGameOfWith(root: CompositionRoot, chosen: HexMergeState): void {
+// The use cases of the Hexa Merge game of `root`. A start of the registered factory draws its
+// first tiles from a seed, so this start takes back the photo of a chosen board of the same size.
+// The registered target stays.
+export function rootMergeGameThatStartsWith(root: CompositionRoot, chosen: HexMergeState) {
   const factory = registeredMergeFactory(root);
   const createInitialState = factory.createInitialState.bind(factory);
   jest.spyOn(factory, 'createInitialState').mockImplementation((matchId, _stateId, _id, draw) => {
@@ -53,6 +53,7 @@ export function startTheMergeGameOfWith(root: CompositionRoot, chosen: HexMergeS
     state.restore(chosen.snapshot() as MergeSnapshot<MergeTile, HexCoord, HexAxis>);
     return state as unknown as ReturnType<typeof createInitialState>;
   });
+  return root.gameUseCases(GameId.of('hexa-merge'));
 }
 
 // The slides of a Hexa Merge game that starts from a chosen board, with `MergeRules` and
@@ -104,13 +105,9 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
   }
 
   // The Hexa Merge game of the composition root, with its own `ApplyMove` and `UndoMove`, so the
-  // offer to continue is the one that the root wires (MER-13). A start of the registered factory
-  // draws its first tiles from a seed, so the given part makes that start take back the photo
-  // of a chosen board of the same size. The registered target stays.
+  // offer to continue is the one that the root wires (MER-13).
   givenTheGameOfTheRootThatStartsWith(chosen: HexMergeState): this {
-    const root = movesRoot();
-    startTheMergeGameOfWith(root, chosen);
-    const game = root.gameUseCases(GameId.of('hexa-merge'));
+    const game = rootMergeGameThatStartsWith(movesRoot(), chosen);
     this.moves = game.applyMove as unknown as AppliesMoves<MergeTile, HexCoord, Slide<HexAxis>>;
     this.undo = () => game.undoMove.execute({}) as Promise<Result<Moved<MergeTile, HexCoord>>>;
     return this.arrange(async () => {

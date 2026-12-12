@@ -1,9 +1,7 @@
 /** @jest-environment node */
 import type { LevelData } from '../support/contracts/level-repository-contract';
-import {
-  bundledHexFitIds,
-  ListLevelsBackendTestingApi,
-} from '../support/testing-api/levels/list-levels-backend-testing-api';
+import { LevelFileMother } from '../support/mothers/level-file-mother';
+import { ListLevelsBackendTestingApi } from '../support/testing-api/levels/list-levels-backend-testing-api';
 import { fitLevelFile } from '../support/variants/hexa-fit/fit-level-file';
 import { sortLevelFile } from '../support/variants/hexa-sort/sort-level-file';
 
@@ -13,6 +11,9 @@ import { sortLevelFile } from '../support/variants/hexa-sort/sort-level-file';
 // of `fit-01` holds the figure of `fit-02` and the order 16, so a list or a start that took it
 // would show it. Each case answers the backend before the use cases run.
 // R9 (LVL-17): `ListLevels` runs over the real `ApiLevelRepository` alone.
+// Only the cases of a backend copy of a bundled level read the bundled files `fit-01` to `fit-03`:
+// their rule says which copy of a bundled level wins (LVL-12). Every other case lists invented
+// level files, so a new or changed bundled level changes none of them (issue #639).
 
 // The bundled `fit-01` comes first and has a figure of 6 cells. The figure of `fit-02` has 7.
 const BUNDLED_COPY = { listed: ['fit-01', 'fit-02', 'fit-03'], figure: 6 };
@@ -211,15 +212,21 @@ describe('ListLevels and StartGame while the answer of the backend stays pending
     api = undefined;
   });
 
-  // The full bundled catalog lists with its statuses, a locked level refuses to start, and each
-  // won level opens the next one, so every bundled level starts. At the quiescence of the local
+  // Three invented level files in the bundled repository list with their statuses, a locked level
+  // refuses to start, and each won level opens the next one, so every level starts. The rule is
+  // the unlock chain and a list that waits for no answer of the backend, not the data of a bundled
+  // level (issue #639). At the quiescence of the local
   // work of the first list, the request of the backend is still pending and the list is over,
   // so the list waited for no answer; the request that the later calls started stays
   // unanswered from then to the last start.
   it('should_list_and_start_every_bundled_level_and_refuse_the_locked_ones_when_the_backend_keeps_its_answer_pending', async () => {
-    const [first, second, ...rest] = await bundledHexFitIds();
+    const [first, second, ...rest] = LevelFileMother.inventedIds('hexa-fit');
     const last = rest.at(-1)!;
-    api = new ListLevelsBackendTestingApi().givenTheBundledCatalogWhoseBackendAnswerStaysPending();
+    api = new ListLevelsBackendTestingApi().givenTheLevelFilesWhoseBackendAnswerStaysPending(
+      first,
+      second,
+      ...rest,
+    );
 
     // The first list runs while the request of the backend stays pending. The local work of
     // the call drains to the quiescence of the scheduler, and at that checkpoint the request
@@ -243,18 +250,18 @@ describe('ListLevels and StartGame while the answer of the backend stays pending
       { level: second, status: 'open' },
     );
 
-    // The last level of the catalog is still locked.
+    // The last level of the list is still locked.
     await api.whenAStartOfTheLevelIsAsked(last);
     api.thenTheStartIsRefusedWith('level-locked');
 
-    // Each won level opens the next one, so every bundled level starts.
+    // Each won level opens the next one, so every level starts.
     for (const level of [second, ...rest]) {
       await api.whenAStartOfTheLevelIsAsked(level);
       api.thenTheLevelStarts();
       await api.whenAWonResultOfTheLevelIsSaved(level);
     }
 
-    // Every level of the catalog is completed now, the later calls ran while the request that
+    // Every level of the list is completed now, the later calls ran while the request that
     // they started stayed pending, and the backend never answered it.
     await api.whenTheLevelsAreListedWhileTheBackendKeepsItsAnswer();
     api

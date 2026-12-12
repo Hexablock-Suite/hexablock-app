@@ -42,7 +42,7 @@ import { ProgressMother } from '../../mothers/progress-mother';
 import { SessionMother } from '../../mothers/session-mother';
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
 import { textCatalog } from '../../../../src/adapters/texts/text-catalog';
-import { startTheMergeGameOfWith } from '../moves/merge-moves-testing-api';
+import { rootMergeGameThatStartsWith } from '../moves/merge-moves-testing-api';
 import { TestingApi } from '../testing-api';
 
 const BACKEND = 'http://backend.test';
@@ -255,7 +255,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
   // A Merge game of the root that starts from a full board and ends on its second slide (#810).
   // So a test plays the last two moves of a game with no whole game before them.
   givenAGameThatEndsOnItsSecondSlide(): this {
-    startTheMergeGameOfWith(this.root, MergeMoveMother.endsOnTheSecondSlide());
+    rootMergeGameThatStartsWith(this.root, MergeMoveMother.endsOnTheSecondSlide());
     const slide = MergeMoveMother.forward(HexAxis.q);
     this.slidesToTheEnd = [slide, slide];
     return this;
@@ -796,7 +796,7 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
 
   // --- Parts
 
-  private newRoot(): CompositionRoot {
+  protected newRoot(): CompositionRoot {
     return new CompositionRoot({
       clock: this.clock,
       logger: this.log,

@@ -18,6 +18,7 @@ import { Score } from '../../../../src/domain/shared/score';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 import { delivered } from '../../engine/value-receiver';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { rowOf, type Row } from '../levels/level-rows';
 import { TestingApi } from '../testing-api';
 import { listLevelsOver, saveProgressOver } from '../wiring/progress-wiring';
@@ -36,7 +37,7 @@ export interface Play {
 // or equal moves and more time. The last play of `worse` wins fewer stars.
 export interface LevelGame {
   readonly gameId: GameId;
-  // The first two bundled levels of the game.
+  // The first two invented levels of the game.
   readonly levelIds: readonly [string, string];
   // The progress model of the level of `definition`. The factory of the level gives it,
   // so the model counts the stars with the thresholds of the level file.
@@ -71,7 +72,7 @@ function recordOf(game: LevelGame, play: Play): ProgressRecord {
 // The objects of one run of the app for `game` over the device storage `store`.
 // Each call builds new repositories, so a second call is a restart.
 function runOf(game: LevelGame, store: InMemoryKeyValueStore) {
-  const levels = new BundledLevelRepository();
+  const levels = new BundledLevelRepository(LevelFileMother.inventedLevels());
   const progress = new LocalProgressRepository(store);
   return {
     progress,
@@ -79,7 +80,7 @@ function runOf(game: LevelGame, store: InMemoryKeyValueStore) {
     async save(play: Play): Promise<Result<SavedProgress>> {
       const first = LevelId.of(game.levelIds[0]);
       const level = (await levels.list(game.gameId)).find((each) => each.levelId().equals(first));
-      if (level === undefined) throw new RangeError('The first level is not bundled.');
+      if (level === undefined) throw new RangeError('No level file holds the first level.');
       const save = saveProgressOver(progress, game.modelOf(level), game.gameId);
       return save.execute(resultOf(game, play));
     },
@@ -93,11 +94,13 @@ function runOf(game: LevelGame, store: InMemoryKeyValueStore) {
 }
 
 // The rows after a won first level: it is completed with `stars`, the second level is open,
-// and every later level stays locked (S3-12). The later ids come from the bundled levels
+// and every later level stays locked (S3-12). The later ids come from the invented levels
 // of the hex figure. The levels of the square and of the triangle (#354) are not on its list.
 async function rowsAfterWin(game: LevelGame, stars: number): Promise<Row[]> {
   const [first, second] = game.levelIds;
-  const levels = await new BundledLevelRepository().list(game.gameId);
+  const levels = await new BundledLevelRepository(LevelFileMother.inventedLevels()).list(
+    game.gameId,
+  );
   const later = levels
     .filter((level) => level.isPlayedOn(TopologyId.hex))
     .slice(2)
@@ -118,7 +121,8 @@ interface Restarted {
 }
 
 // The Testing API of the level results of one game across restarts (issue #495). It runs the real
-// bundled levels and the real local repository over one store in memory. The store keeps only
+// `BundledLevelRepository` over the invented level files of `LevelFileMother`, so no bundled level
+// is read (#639), and the real local repository over one store in memory. The store keeps only
 // texts, so only the saved text crosses a restart.
 export class LevelResultsRestartTestingApi extends TestingApi<SavedProgress> {
   private readonly store = new InMemoryKeyValueStore();

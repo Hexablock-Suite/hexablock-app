@@ -92,28 +92,32 @@ describe('CompositionRoot with no secure store', () => {
     expect(presenter.viewModel().error).toBeUndefined();
   });
 
-  it('should_give_the_notice_and_no_sign_in_button_and_call_no_backend_when_a_board_opens_with_no_secure_store', async () => {
-    const calls: string[] = [];
-    const root = new CompositionRoot({
-      clock: new ManualClock(),
-      logger: new RecordingLogger(),
-      api: backendOf(calls),
-    });
-    const global = root.leaderboardPresenter(LINES);
-    const level = root.leaderboardPresenter(FIT, FIT_01);
+  // The global board of Lines and the board of the first Fit level.
+  it.each([
+    (root: CompositionRoot) => root.leaderboardPresenter(LINES),
+    (root: CompositionRoot) => root.leaderboardPresenter(FIT, FIT_01),
+  ])(
+    'should_give_the_notice_and_no_sign_in_button_and_call_no_backend_when_a_board_opens_with_no_secure_store',
+    async (board) => {
+      const calls: string[] = [];
+      const root = new CompositionRoot({
+        clock: new ManualClock(),
+        logger: new RecordingLogger(),
+        api: backendOf(calls),
+      });
+      const presenter = board(root);
 
-    await global.onOpen();
-    await level.onOpen();
+      await presenter.onOpen();
 
-    for (const model of [global.viewModel(), level.viewModel()]) {
+      const model = presenter.viewModel();
       expect(model.notice).toBe(NOTICE);
       expect(model.signIn).toBeUndefined();
       expect(model.error).toBeUndefined();
       expect(model.loading).toBeUndefined();
       expect(model.rows).toEqual([]);
-    }
-    expect(calls).toEqual([]);
-  });
+      expect(calls).toEqual([]);
+    },
+  );
 
   it('should_write_no_log_entry_when_the_player_opens_the_account_and_a_board_with_no_secure_store', async () => {
     const logger = new RecordingLogger();

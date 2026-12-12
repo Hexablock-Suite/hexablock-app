@@ -83,6 +83,14 @@ export class LevelStartTestingApi extends TestingApi<Started> {
     return this.fitGame();
   }
 
+  // The progress keeps a won result of each level of `results` with its stars.
+  givenAFitGameWithLevelsWonWithStars(
+    ...results: (readonly [levelId: string, stars: number])[]
+  ): this {
+    this.progress = GameProgressDouble.withStars(GameIdMother.fit(), ...results);
+    return this.fitGame();
+  }
+
   givenAFitGameWithNoSavedProgress(): this {
     return this.givenAFitGameWithWonLevels();
   }
