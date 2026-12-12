@@ -56,14 +56,6 @@ export default defineConfig({
         },
       },
       {
-        // These use case tests still have cases with several `when...` calls. Each later part of
-        // issue #637 gives their cases one action and removes its files from this list.
-        files: ['**/test/application/game-use-cases.test.ts'],
-        rules: {
-          'hexablock/one-when-per-case': 'off',
-        },
-      },
-      {
         // These use case tests still import from `src/domain/` (issue #811). Each entry builds the
         // input that its case is about, or the expected value of a `then...` step. A later pull
         // request moves the data into a mother and removes the entry.
