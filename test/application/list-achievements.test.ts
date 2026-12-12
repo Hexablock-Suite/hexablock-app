@@ -19,22 +19,27 @@ const MERGE = GameIdMother.merge();
 const { levelsWon, everyLevelWon, bestCount, totalCount } = AchievementGoalMother;
 
 describe('ListAchievements', () => {
+  // The counter transition and ACH-07 are approved ordered exceptions (#637,
+  // issuecomment-7648919819).
   // «Win 3 levels of Hexa Fit»: three won levels complete it, two do not.
   // A level is won when the progress keeps a result of it, zero stars included (S3-12).
   it('should_complete_a_count_of_won_levels_when_the_progress_keeps_that_many_levels', async () => {
     const achievement = { id: 'fit-3', goal: levelsWon(FIT, 3) };
 
-    const two = await new ListAchievementsTestingApi()
-      .givenTheAchievements(achievement)
-      .givenTheLevelsWon(FIT, ['fit-01', 'fit-02'])
-      .whenTheAchievementsAreListed();
     const three = await new ListAchievementsTestingApi()
       .givenTheAchievements(achievement)
       .givenTheLevelsWon(FIT, ['fit-01', 'fit-02', 'fit-03'], 0)
       .whenTheAchievementsAreListed();
 
-    two.thenTheRowsAre(['fit-3', false]);
     three.thenTheRowsAre(['fit-3', true]);
+  });
+
+  it('should_keep_a_count_in_progress_when_fewer_levels_are_won', async () => {
+    const api = await new ListAchievementsTestingApi()
+      .givenTheAchievements({ id: 'fit-3', goal: levelsWon(FIT, 3) })
+      .givenTheLevelsWon(FIT, ['fit-01', 'fit-02'])
+      .whenTheAchievementsAreListed();
+    api.thenTheRowsAre(['fit-3', false]);
   });
 
   // The progress of one game never counts for another game.
@@ -55,17 +60,23 @@ describe('ListAchievements', () => {
       { id: 'lines-all', goal: everyLevelWon(LINES) },
     ];
 
-    const some = await new ListAchievementsTestingApi()
-      .givenTheAchievements(...achievements)
-      .givenTheLevelsWon(FIT, ['fit-01', 'fit-03'])
-      .whenTheAchievementsAreListed();
     const every = await new ListAchievementsTestingApi()
       .givenTheAchievements(...achievements)
       .givenEveryLevelFileWonInThreeMoves(FIT)
       .whenTheAchievementsAreListed();
 
-    some.thenTheRowsAre(['fit-all', false], ['lines-all', false]);
     every.thenTheRowsAre(['fit-all', true], ['lines-all', false]);
+  });
+
+  it('should_keep_every_level_won_in_progress_when_only_some_levels_are_won', async () => {
+    const api = await new ListAchievementsTestingApi()
+      .givenTheAchievements(
+        { id: 'fit-all', goal: everyLevelWon(FIT) },
+        { id: 'lines-all', goal: everyLevelWon(LINES) },
+      )
+      .givenTheLevelsWon(FIT, ['fit-01', 'fit-03'])
+      .whenTheAchievementsAreListed();
+    api.thenTheRowsAre(['fit-all', false], ['lines-all', false]);
   });
 
   // With no level, the achievement of all levels is never reached (ACH-02). The level files hold
@@ -113,9 +124,8 @@ describe('ListAchievements', () => {
       ['sort-goals', false],
       ['lines-combo', false],
     );
-    await api
-      .givenTheSavedCounters(AchievementProgressMother.counters(MERGE, 256, 10))
-      .whenTheAchievementsAreListed();
+    await api.whenTheCountersAreSaved(AchievementProgressMother.counters(MERGE, 256, 10));
+    await api.whenTheAchievementsAreListed();
 
     api.thenTheRowsAre(
       ['merge-256', true],
@@ -156,19 +166,21 @@ describe('ACH-07 an undo takes no count back', () => {
   // The slide merges two tiles of 128 into a tile of 256 and reaches `merge-256`. The undo gives
   // the two tiles back, and the root still lists the achievement as reached.
   it('should_keep_the_achievement_reached_when_the_merge_that_reached_it_is_undone', async () => {
-    const api = await new UndoneMergeAchievementsTestingApi()
-      .givenTheMergeGameOfTheRootThatStartsWith(
-        MergeMoveMother.boardOf(
-          [
-            [0, 0, 128],
-            [1, 0, 128],
-          ],
-          3,
-        ),
-      )
-      .givenAPlayedSlideForwardOnQ()
-      .whenTheSlideIsUndone();
+    const api = new UndoneMergeAchievementsTestingApi().givenTheMergeGameOfTheRootThatStartsWith(
+      MergeMoveMother.boardOf(
+        [
+          [0, 0, 128],
+          [1, 0, 128],
+        ],
+        3,
+      ),
+    );
 
+    await api.whenASlideIsPlayedForwardOnQ();
+    await api.whenTheAchievementsAreListed();
+    api.thenTheCompletedAchievementsAre(['merge-256']);
+    await api.whenTheSlideIsUndone();
+    await api.whenTheAchievementsAreListed();
     api.thenItSucceeds().thenTheCompletedAchievementsAre(['merge-256'], ['merge-256']);
   });
 });

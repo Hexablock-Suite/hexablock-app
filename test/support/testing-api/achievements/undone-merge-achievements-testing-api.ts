@@ -28,8 +28,7 @@ function countsSaved(): Promise<void> {
 // The achievements of a Hexa Merge game of the composition root over a store in memory (ACH-07,
 // issue #577). The root wires `ApplyMove`, `UndoMove`, the counter listener and
 // `ListAchievements` over that store, so the Testing API doubles only the clock and the logger.
-// The When part is the undo. After the slide of the Given part and after the undo, the Testing API
-// lists the achievements through the root.
+// The case lists achievements explicitly after the slide and after the undo.
 export class UndoneMergeAchievementsTestingApi extends TestingApi<
   MoveResult<unknown, unknown, unknown>
 > {
@@ -49,13 +48,11 @@ export class UndoneMergeAchievementsTestingApi extends TestingApi<
     });
   }
 
-  // The slide forward on the axis q of the Given part. A failure fails the test with its error code.
-  givenAPlayedSlideForwardOnQ(): this {
-    return this.arrange(async () => {
-      const slide = MergeMoveMother.forward(HexAxis.q);
-      valueOf(await this.mergeGame().applyMove.execute({ move: slide as never }));
-      await this.listCompleted();
-    });
+  async whenASlideIsPlayedForwardOnQ(): Promise<this> {
+    await this.arranged();
+    const slide = MergeMoveMother.forward(HexAxis.q);
+    valueOf(await this.mergeGame().applyMove.execute({ move: slide as never }));
+    return this;
   }
 
   whenTheSlideIsUndone(): Promise<this> {
@@ -73,8 +70,9 @@ export class UndoneMergeAchievementsTestingApi extends TestingApi<
     return this;
   }
 
-  protected override observe(): Promise<void> {
-    return this.listCompleted();
+  async whenTheAchievementsAreListed(): Promise<this> {
+    await this.listCompleted();
+    return this;
   }
 
   private mergeGame(): ReturnType<typeof rootMergeGameThatStartsWith> {

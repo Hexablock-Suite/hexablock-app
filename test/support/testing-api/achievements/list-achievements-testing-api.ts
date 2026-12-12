@@ -88,6 +88,12 @@ export class ListAchievementsTestingApi extends TestingApi<AchievementSummary[]>
     return this.arrange(() => this.counters.save(ProgressOwner.anonymous, counters));
   }
 
+  async whenTheCountersAreSaved(counters: AchievementCounters): Promise<this> {
+    await this.arranged();
+    await this.counters.save(ProgressOwner.anonymous, counters);
+    return this;
+  }
+
   givenACounterStoreThatCannotBeRead(): this {
     this.listedCounters = new AchievementBrokenCountersDouble();
     return this;

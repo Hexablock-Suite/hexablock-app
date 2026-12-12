@@ -19,11 +19,9 @@ import { piece } from '../support/variants/hexa-lines/lines-game';
 
 const { hexKeys, hexLineOf, hexDot, one, three, row0AndRow3OpenAtColumn0 } = LinesMoveMother;
 
-// Places a piece of one cell on the center of a hexagon with the `filled` cells.
-function placeOnTheCenter(filled: readonly HexCoord[]) {
-  return new HexLinesMovesTestingApi()
-    .givenABoard(2, { filled, tray: [hexDot(), hexDot()] })
-    .whenAPieceIsPlaced(hex(0, 0));
+// A hexagon with the `filled` cells and a tray of one-cell pieces.
+function gameWithCenterOpen(filled: readonly HexCoord[]) {
+  return new HexLinesMovesTestingApi().givenABoard(2, { filled, tray: [hexDot(), hexDot()] });
 }
 
 // The answer of a placement on the center that fills the line of 3 cells with the ends `ends`.
@@ -47,26 +45,26 @@ function squareGame(
 
 describe('LIN-09 a full line on any axis clears', () => {
   it('should_clear_the_line_when_a_placement_fills_a_line_on_the_first_hex_axis', async () => {
-    const api = await placeOnTheCenter(hexLineOf('q'));
+    const api = await gameWithCenterOpen(hexLineOf('q')).whenAPieceIsPlaced(hex(0, 0));
 
     api.thenThePlacementShows(oneClearedLine(hexLineOf('q')));
   });
 
   it('should_clear_the_line_when_a_placement_fills_a_line_on_the_second_hex_axis', async () => {
-    const api = await placeOnTheCenter(hexLineOf('r'));
+    const api = await gameWithCenterOpen(hexLineOf('r')).whenAPieceIsPlaced(hex(0, 0));
 
     api.thenThePlacementShows(oneClearedLine(hexLineOf('r')));
   });
 
   it('should_clear_the_line_when_a_placement_fills_a_line_on_the_third_hex_axis', async () => {
-    const api = await placeOnTheCenter(hexLineOf('s'));
+    const api = await gameWithCenterOpen(hexLineOf('s')).whenAPieceIsPlaced(hex(0, 0));
 
     api.thenThePlacementShows(oneClearedLine(hexLineOf('s')));
   });
 
   it('should_keep_the_line_when_one_cell_of_it_stays_empty', async () => {
     // The line of the axis q through the center keeps its cell (1, 0) empty.
-    const api = await placeOnTheCenter([hex(-1, 0)]);
+    const api = await gameWithCenterOpen([hex(-1, 0)]).whenAPieceIsPlaced(hex(0, 0));
 
     api.thenThePlacementShows({
       cleared: [],
@@ -137,6 +135,8 @@ describe('LIN-12 each cleared line adds 10 points', () => {
 });
 
 describe('LIN-13 the line bonus is multiplied by lines + streak - 1', () => {
+  // Successive-score and tray sequences are approved ordered exceptions (#637,
+  // issuecomment-7648919819); every observed turn remains visible.
   it('should_double_the_bonus_when_a_placement_clears_2_lines_with_a_streak_of_1', async () => {
     // A piece of one cell on (0, 0) fills the row 0 and the column 0.
     const api = await squareGame(
@@ -228,10 +228,17 @@ describe('Hexa Lines rejects overlapping and out-of-board placements', () => {
   it('should_reject_a_piece_outside_the_figure_when_its_origin_is_out_of_bounds', async () => {
     const api = squareGame(3, [], [one(), one()]);
 
-    await api.whenAPiecePlacementIsPreviewed(square(3, 0));
     await api.whenAPieceIsPlaced(square(3, 0));
 
-    api.thenThePreviewRejectsThePlacement().thenItFailsWith('move-rejected');
+    api.thenItFailsWith('move-rejected');
+  });
+
+  it('should_reject_a_preview_when_the_origin_is_out_of_bounds', async () => {
+    const api = squareGame(3, [], [one(), one()]);
+
+    await api.whenAPiecePlacementIsPreviewed(square(3, 0));
+
+    api.thenThePreviewRejectsThePlacement();
   });
 });
 
