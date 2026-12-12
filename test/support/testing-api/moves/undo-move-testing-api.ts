@@ -1,8 +1,6 @@
 import type { Result } from '../../../../src/application/result';
 import { MatchId } from '../../../../src/domain/engine/match-id';
-import { errorOf, valueOf } from '../../application/game-use-cases';
 import { UnreadableGameRepositoryDouble } from '../../doubles/move-unreadable-games-double';
-import { phaseShownBy } from '../../engine/phase-name';
 import { firstValidMove } from '../../engine/variant-game';
 import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { mergeFactory, mergeStateOf } from '../../variants/hexa-merge/merge-game';
@@ -45,6 +43,16 @@ export class UndoMoveTestingApi extends HistoryTestingApi {
     });
   }
 
+  givenPlayedMoves(moves: readonly unknown[]): this {
+    moves.forEach((move) => this.givenAPlayedMove(move));
+    return this;
+  }
+
+  givenUndoneMoves(count: number): this {
+    for (let undone = 0; undone < count; undone += 1) this.givenAnUndoneMove();
+    return this;
+  }
+
   givenAGameRepositoryThatCannotRead(): this {
     const useCase = undoMoveOver(new UnreadableGameRepositoryDouble());
     this.undo = () => useCase.execute({});
@@ -55,63 +63,15 @@ export class UndoMoveTestingApi extends HistoryTestingApi {
     return this.act(() => (this.undo ?? this.opened().undoMove)());
   }
 
-  thenTheFirstTwoMovesFilledDifferentCells(): this {
-    const [first, second] = this.appliedAnswers();
-    expect(second.cells).not.toEqual(first.cells);
-    return this;
-  }
-
-  // The answer equals the value that `expected` builds from the answer of the first move.
-  thenTheAnswerAfterTheFirstMoveIs(expected: (afterFirst: Played) => unknown): this {
-    expect(this.value()).toEqual(expected(this.appliedAnswers()[0]));
-    return this;
-  }
-
-  thenTheRunningBoardHoldsTheCellsOfTheFirstMove(): this {
-    expect(this.opened().running().snapshot().boardCopy().occupiedCells()).toEqual(
-      this.appliedAnswers()[0].cells,
-    );
-    return this;
-  }
-
-  // The running game shows its phase through its answer to its first move.
-  thenTheRunningPhaseIs(phase: string): this {
-    const game = this.opened();
-    expect(phaseShownBy(game.running(), game.firstMove() as never)).toBe(phase);
-    return this;
-  }
-
+  // The answer is the answer of the start with `changes`. An extra field, such as the events or the
+  // points of a turn, fails the case.
   thenTheAnswerIsTheStartWith(changes: Partial<Played>): this {
     expect(this.value()).toEqual({ ...this.startAnswer(), ...changes });
     return this;
   }
 
-  thenTheAnswerHasTheFields(fields: string[]): this {
-    expect(Object.keys(this.value()).sort()).toEqual(fields);
-    return this;
-  }
-
-  // `canUndo`, `canRedo` and `hasUndo` of the answer.
-  thenTheHistoryFlagsAre(flags: [boolean, boolean, boolean]): this {
-    const { canUndo, canRedo, hasUndo } = this.value();
-    expect([canUndo, canRedo, hasUndo]).toEqual(flags);
-    return this;
-  }
-
   thenNoFurtherUndoIsPossible(): this {
     expect(this.value().canUndo).toBe(false);
-    return this;
-  }
-
-  thenTheLastGivenUndoAllowedNoFurtherUndo(): this {
-    expect(this.undoneAnswers().at(-1)?.canUndo).toBe(false);
-    return this;
-  }
-
-  // The first undo allows no further undo, and the second one fails with `code`.
-  thenTheFirstUndoIsTheLastAndTheSecondFailsWith(code: string): this {
-    const [first, second] = this.results();
-    expect([valueOf(first).canUndo, errorOf(second).code]).toEqual([false, code]);
     return this;
   }
 }

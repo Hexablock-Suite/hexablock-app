@@ -8,9 +8,8 @@ import type { Session } from '../../../../src/application/ports/session';
 import type { ProgressSummary } from '../../../../src/application/progress/progress-summary';
 import type { FailureCode, Result } from '../../../../src/application/result';
 import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
-import type { LevelStatus } from '../../../../src/domain/progress/level-status';
 import type { GameId } from '../../../../src/domain/shared/game-id';
-import type { Score } from '../../../../src/domain/shared/score';
+import { Score } from '../../../../src/domain/shared/score';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
 import { EndlessGameKind, LevelGameKind } from '../../../../src/infrastructure/game-kind';
 import { InMemorySecretStore } from '../../adapters/in-memory-secret-store';
@@ -25,6 +24,7 @@ import { linesFactory } from '../../variants/hexa-lines/lines-game';
 import { TestingApi } from '../testing-api';
 import { finishGameOver } from '../wiring/finish-wiring';
 import { fitLevels } from '../game/level-variants';
+import { rowOf } from '../levels/level-rows';
 import { loadProgressOver } from '../wiring/progress-wiring';
 
 // The text of the level id of the next level of `finished`, or the kind of its choice.
@@ -43,7 +43,6 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
   private readonly sessions = new SessionManager(new InMemorySecretStore());
   private readonly backend = new ProgressGatewayDouble();
   private readonly useCases: ReturnType<typeof finishGameOver>;
-  private readonly givenAnswers: FinishedGame[] = [];
   private syncAnswer: Result<void> | undefined;
   private pendingSync: FinishedGame['sync'];
   private saved: ProgressSummary | undefined | 'not read' = 'not read';
@@ -79,24 +78,13 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
   }
 
   givenTheGameHasEnded(request: FinishGameRequest): this {
-    return this.arrange(async () => {
-      const result = await this.useCases.finishGame.execute(request);
-      expect(result.ok).toBe(true);
-      if (result.ok) {
-        expect(result.value.failure).toBeUndefined();
-        this.givenAnswers.push(result.value);
-      }
-    });
+    return this.arrange(async () => void (await this.ended(request)));
   }
 
   givenThePendingSyncIsHandedBack(request: FinishGameRequest): this {
     return this.arrange(async () => {
-      const result = await this.useCases.finishGame.execute(request);
-      expect(result.ok).toBe(true);
-      if (!result.ok) return;
-      expect(result.value.failure).toBeUndefined();
-      expect(result.value.sync).toBeDefined();
-      this.pendingSync = result.value.sync;
+      this.pendingSync = (await this.ended(request)).sync;
+      expect(this.pendingSync).toBeDefined();
     });
   }
 
@@ -126,12 +114,6 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
 
   thenTheNextChoiceIs(choice: string | undefined): this {
     expect(choiceOf(this.value())).toBe(choice);
-    return this;
-  }
-
-  // The choice of every end of a game, in call order.
-  thenTheNextChoicesAre(...choices: string[]): this {
-    expect(this.results().map((result) => choiceOf(valueOf(result)))).toEqual(choices);
     return this;
   }
 
@@ -177,9 +159,9 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
-  thenTheSavedHighScoreIs(score: Score): this {
+  thenTheSavedHighScoreIs(score: number): this {
     const saved = this.saved === 'not read' ? undefined : this.saved;
-    expect(saved?.highScore?.equals(score)).toBe(true);
+    expect(saved?.highScore?.equals(Score.of(score))).toBe(true);
     return this;
   }
 
@@ -229,23 +211,9 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
-  thenTheGivenAnsweredHighScoresAre(...scores: (number | undefined)[]): this {
-    expect(
-      this.givenAnswers.map((answer) =>
-        answer.highScore === undefined ? undefined : delivered(answer.highScore),
-      ),
-    ).toEqual(scores);
-    return this;
-  }
-
   // Whether every end of a game answers a new record, in call order (#294).
   thenTheNewRecordAnswersAre(...expected: boolean[]): this {
     expect(this.results().map((result) => valueOf(result).newRecord === true)).toEqual(expected);
-    return this;
-  }
-
-  thenTheGivenNewRecordAnswersAre(...expected: boolean[]): this {
-    expect(this.givenAnswers.map((answer) => answer.newRecord === true)).toEqual(expected);
     return this;
   }
 
@@ -255,8 +223,15 @@ export class FinishGameTestingApi extends TestingApi<FinishedGame> {
     return this;
   }
 
-  thenTheListedLevelIs(status: LevelStatus): this {
-    expect(this.level?.status.equals(status)).toBe(true);
+  thenTheListedLevelIs(status: 'completed' | 'open' | 'locked'): this {
+    expect(this.level && rowOf(this.level).status).toBe(status);
     return this;
+  }
+
+  // Ends a game of the Given part, and fails the test when the end does not save.
+  private async ended(request: FinishGameRequest): Promise<FinishedGame> {
+    const finished = valueOf(await this.useCases.finishGame.execute(request));
+    expect(finished.failure).toBeUndefined();
+    return finished;
   }
 }

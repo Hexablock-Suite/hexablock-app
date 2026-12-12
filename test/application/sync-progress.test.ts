@@ -34,8 +34,19 @@ describe('SyncProgress', () => {
       .thenTheProgressPlayedWithNoAccountStays();
   });
 
-  it('should_send_the_local_progress_with_the_session_and_keep_the_merged_answer_when_a_player_signed_in', async () => {
-    // The backend keeps a better fit-01 from another device and a result of fit-02.
+  it('should_send_the_local_progress_with_the_session_when_a_player_signed_in', async () => {
+    const api = await signedIn().givenTheProgressOfTheAccount(local()).whenTheProgressSyncs();
+
+    api.thenOneProgressIsSent().thenItIsSentWithTheSession(ADA).thenTheSentProgressIs(local());
+  });
+
+  it('should_read_and_write_the_progress_of_the_player_when_a_player_signed_in', async () => {
+    const api = await signedIn().givenTheProgressOfTheAccount(local()).whenTheProgressSyncs();
+
+    api.thenTheLoadAndTheUpdateAreForThePlayerOf(ADA);
+  });
+
+  it('should_keep_the_merged_answer_when_the_backend_holds_results_of_another_device', async () => {
     const better = fitLevel('fit-01', 3, 10, 8000);
     const other = fitLevel('fit-02', 1, 40, 20000);
 
@@ -44,14 +55,7 @@ describe('SyncProgress', () => {
       .givenTheBackendKeeps(fit(better, other))
       .whenTheProgressSyncs();
 
-    api
-      .thenItSucceedsWith(undefined)
-      .thenOneProgressIsSent()
-      .thenItIsSentWithTheSession(ADA)
-      .thenTheLoadAndTheUpdateAreForThePlayerOf(ADA)
-      .thenTheSentProgressIs(local())
-      .thenTheProgressOfTheAccountKeeps(better, other)
-      .thenTheProgressOfTheAccountHasLevels(2);
+    api.thenItSucceedsWith(undefined).thenTheProgressOfTheAccountIs(fit(better, other));
   });
 
   // SYN-02 (DS-4, DS-12): on equal stars, fewer moves win, and the moves come before the time.
@@ -89,7 +93,7 @@ describe('SyncProgress', () => {
   });
 
   // SYN-05: the result with no time stays in the stored progress after the merge of the answer.
-  it('should_keep_that_result_on_the_device_when_the_sync_succeeds', async () => {
+  it('should_keep_a_level_result_with_no_time_on_the_device_when_the_sync_succeeds', async () => {
     const both = () => fit(fitLevel('fit-01', 2, 12), fitLevel('fit-02', 3, 8, 4000));
 
     const api = await signedIn()
@@ -101,21 +105,30 @@ describe('SyncProgress', () => {
   });
 
   // D27: the progress played with no account merges into the first account that signs in.
-  it('should_merge_the_anonymous_progress_into_the_account_and_forget_it_when_the_player_signed_in', async () => {
-    const merged = fit(fitLevel('fit-01', 3, 10, 5000), fitLevel('fit-02', 2, 20, 7000));
+  describe('with an account and a progress played with no account', () => {
+    const played = () => fit(fitLevel('fit-01', 3, 10, 5000), fitLevel('fit-02', 2, 20, 7000));
+    const bothProgresses = () =>
+      signedIn()
+        .givenTheProgressOfTheAccount(fit(fitLevel('fit-01', 1, 30, 9000)))
+        .givenAProgressPlayedWithNoAccount(played());
 
-    const api = await signedIn()
-      .givenTheProgressOfTheAccount(fit(fitLevel('fit-01', 1, 30, 9000)))
-      .givenAProgressPlayedWithNoAccount(
-        fit(fitLevel('fit-01', 3, 10, 5000), fitLevel('fit-02', 2, 20, 7000)),
-      )
-      .whenTheProgressSyncs();
+    it('should_merge_the_anonymous_progress_into_the_account_when_the_player_signed_in', async () => {
+      const api = await bothProgresses().whenTheProgressSyncs();
 
-    api
-      .thenItSucceeds()
-      .thenTheSentProgressIs(merged)
-      .thenTheProgressOfTheAccountIs(merged)
-      .thenTheProgressPlayedWithNoAccountIsForgotten();
+      api.thenItSucceeds().thenTheProgressOfTheAccountIs(played());
+    });
+
+    it('should_send_the_merged_progress_when_the_player_signed_in', async () => {
+      const api = await bothProgresses().whenTheProgressSyncs();
+
+      api.thenTheSentProgressIs(played());
+    });
+
+    it('should_forget_the_anonymous_progress_when_the_account_keeps_it', async () => {
+      const api = await bothProgresses().whenTheProgressSyncs();
+
+      api.thenTheProgressPlayedWithNoAccountIsForgotten();
+    });
   });
 
   it('should_merge_the_anonymous_progress_into_a_new_progress_when_the_account_has_no_local_progress', async () => {
@@ -166,30 +179,30 @@ describe('SyncProgress', () => {
 
   // The token lives 24 hours and has no refresh. A 401 gives `session-expired`, and the screen asks
   // the player to sign in. The local progress stays. `SessionAspect` clears the session (#481).
-  it('should_keep_the_session_and_the_local_progress_and_give_session_expired_when_the_backend_refuses_the_token', async () => {
-    const api = await signedIn()
-      .givenTheProgressOfTheAccount(local())
-      .givenTheBackendFails(FailureCode.sessionExpired, 'POST /v1/progress answered 401.')
-      .whenTheProgressSyncs();
+  describe.each([
+    { code: FailureCode.sessionExpired, message: 'POST /v1/progress answered 401.' },
+    { code: FailureCode.backendUnreachable, message: 'POST /v1/progress got no answer.' },
+  ] as const)('with a backend that fails with $code', ({ code, message }) => {
+    const failing = () =>
+      signedIn().givenTheProgressOfTheAccount(local()).givenTheBackendFails(code, message);
 
-    api
-      .thenItFailsWith(FailureCode.sessionExpired)
-      .thenTheFailureMessageIs('POST /v1/progress answered 401.')
-      .thenTheCauseIsTheThrownValue()
-      .thenTheSessionIsKept(ADA)
-      .thenTheProgressOfTheAccountIs(local());
-  });
+    it('should_give_the_failure_of_the_backend_when_the_sync_fails', async () => {
+      const api = await failing().whenTheProgressSyncs();
 
-  it('should_keep_the_local_progress_and_the_session_and_give_backend_unreachable_when_the_backend_gives_no_answer', async () => {
-    const api = await signedIn()
-      .givenTheProgressOfTheAccount(local())
-      .givenTheBackendFails(FailureCode.backendUnreachable, 'POST /v1/progress got no answer.')
-      .whenTheProgressSyncs();
+      api.thenItFailsWith(code).thenTheFailureMessageIs(message).thenTheCauseIsTheThrownValue();
+    });
 
-    api
-      .thenItFailsWith(FailureCode.backendUnreachable)
-      .thenTheSessionIsKept(ADA)
-      .thenTheProgressOfTheAccountIs(local());
+    it('should_keep_the_session_when_the_sync_fails', async () => {
+      const api = await failing().whenTheProgressSyncs();
+
+      api.thenTheSessionIsKept(ADA);
+    });
+
+    it('should_keep_the_local_progress_when_the_sync_fails', async () => {
+      const api = await failing().whenTheProgressSyncs();
+
+      api.thenTheProgressOfTheAccountIs(local());
+    });
   });
 
   // For example a 400 of a level that the backend does not hold (`unknown-level`).

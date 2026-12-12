@@ -7,6 +7,7 @@ import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import { Moves } from '../../../../src/domain/shared/moves';
 import { Score } from '../../../../src/domain/shared/score';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
+import { valueOf } from '../../application/game-use-cases';
 import { ArrivingLevelRepositoryDouble } from '../../doubles/arriving-level-repository-double';
 import { GameProgressDouble } from '../../doubles/game-progress-double';
 import { ManualClock } from '../../engine/manual-clock';
@@ -44,6 +45,7 @@ export class PlayedCopyTestingApi extends TestingApi<unknown> {
   private freeSpaces: number | undefined;
   private readsBeforeTheSave: number | undefined;
   private stars: number | undefined;
+  private duringTheSave: (() => Promise<void>) | undefined;
 
   givenANewerCopyArrives(file: LevelFile): this {
     return this.arrange(() => this.levels.arrive(file));
@@ -54,41 +56,21 @@ export class PlayedCopyTestingApi extends TestingApi<unknown> {
   }
 
   givenTheLevelIsStarted(levelId: string): this {
-    return this.arrange(async () => {
-      await this.whenTheLevelStarts(levelId);
-      this.value();
-    });
-  }
-
-  whenTheLevelStarts(levelId: string): Promise<this> {
-    return this.act(async () => {
-      const started = await this.game.startGame.execute({ levelId: LevelMother.id(levelId) });
-      this.freeSpaces = started.ok ? started.value.freeSpaces.length : undefined;
-      return started;
-    });
-  }
-
-  whenTheWonPlayIsSaved(play: WonPlay): Promise<this> {
-    return this.act(() => this.save(play, this.saved));
+    return this.arrange(async () => void valueOf(await this.start(levelId)));
   }
 
   // The player starts the level again while the save waits for the owner of the progress.
-  whenTheWonPlayIsSavedWhileTheLevelStartsAgain(play: WonPlay): Promise<this> {
-    return this.act(async () => {
-      let release = (): void => {};
-      const held = new Promise<void>((resolve) => (release = resolve));
-      const saving = this.save(play, {
-        owner: async () => {
-          await held;
-          return this.saved.owner();
-        },
-        load: (owner, gameId) => this.saved.load(owner, gameId),
-        update: (owner, gameId, change) => this.saved.update(owner, gameId, change),
-      });
-      await this.game.startGame.execute({ levelId: LevelMother.id(play.levelId) });
-      release();
-      return saving;
-    });
+  givenTheLevelStartsAgainDuringTheSave(levelId: string): this {
+    this.duringTheSave = async () => void valueOf(await this.start(levelId));
+    return this;
+  }
+
+  whenTheLevelStarts(levelId: string): Promise<this> {
+    return this.act(() => this.start(levelId));
+  }
+
+  whenTheWonPlayIsSaved(play: WonPlay): Promise<this> {
+    return this.act(() => this.save(play));
   }
 
   thenTheStoredStarsAre(stars: number | undefined): this {
@@ -118,16 +100,24 @@ export class PlayedCopyTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  thenTheRunningGameKeepsADefinitionThatDiffersFrom(file: LevelFile): this {
-    const kept = this.game.games.playedCopyOf(levelDefinitionOf(file).levelId())?.level;
-    expect(kept?.equals(levelDefinitionOf(file))).toBe(false);
-    return this;
+  private async start(levelId: string) {
+    const started = await this.game.startGame.execute({ levelId: LevelMother.id(levelId) });
+    this.freeSpaces = started.ok ? started.value.freeSpaces.length : undefined;
+    return started;
   }
 
-  // Saves the won play `play` over `repository` and keeps the stars that the progress then holds.
-  private async save(play: WonPlay, repository: ProgressRepository) {
+  // Saves the won play `play` and keeps the stars that the progress then holds.
+  private async save(play: WonPlay) {
     this.readsBeforeTheSave = this.levels.reads();
     const levelId = LevelMother.id(play.levelId);
+    const repository: ProgressRepository = {
+      owner: async () => {
+        await this.duringTheSave?.();
+        return this.saved.owner();
+      },
+      load: (owner, gameId) => this.saved.load(owner, gameId),
+      update: (owner, gameId, change) => this.saved.update(owner, gameId, change),
+    };
     const save = saveProgressOfRunningGame(repository, this.game.games, GameIdMother.fit());
     const answer = await save.execute(
       GameResult.of({

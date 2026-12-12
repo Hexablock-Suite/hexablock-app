@@ -60,15 +60,18 @@ export class BackendLevelsTestingApi extends TestingApi<LevelList> {
     );
   }
 
-  thenTheFirstListHasLevels(count: number): this {
-    const first = this.results()[0];
-    expect(first?.ok && first.value.levels.length).toBe(count);
+  thenTheListHasLevels(count: number): this {
+    expect(this.value().levels).toHaveLength(count);
     return this;
   }
 
-  // The last level of each list, in call order, with whether it is locked.
-  thenTheLastLevelsAre(...expected: [string, boolean][]): this {
-    expect(this.results().map(lastOf)).toEqual(expected);
+  thenTheLastLevelIsLocked(levelId: string): this {
+    expect(lastOf(this.result())).toEqual([levelId, true]);
+    return this;
+  }
+
+  thenTheLastLevelIsNotLocked(levelId: string): this {
+    expect(lastOf(this.result())).toEqual([levelId, false]);
     return this;
   }
 }
