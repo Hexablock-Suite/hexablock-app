@@ -6,9 +6,13 @@ import { FailureCode } from '../../src/application/result';
 import { Session } from '../../src/application/ports/session';
 import { createApiClient } from '../../src/infrastructure/api/client';
 import { InMemorySecretStore } from '../support/adapters/in-memory-secret-store';
+import { errorOf, valueOf } from '../support/application/game-use-cases';
 import type { FakeRoutes } from '../support/fake-backend';
 import { fakeFetch, useFakeFetch, type FakeFetch } from '../support/fake-fetch';
-import { accountUseCasesOver } from '../support/testing-api/wiring/account-wiring';
+import {
+  type AccountAction,
+  accountUseCasesOver,
+} from '../support/testing-api/wiring/account-wiring';
 
 // The Done-when line of #45 (APP-FR-12): «After sign-in, a sync request carries the token».
 // The sync of #46 does not exist yet, so `GET /v1/auth/me` stands for it: the backend guards it
@@ -50,55 +54,65 @@ describe('sign-in against the backend', () => {
   const accounts = () => new ApiAccountGateway(createApiClient(BACKEND), new ApiDtoMapper());
   const calls = () => backend.requests.map(({ method, url }) => `${method} ${url}`);
 
-  it('should_send_the_token_of_the_sign_in_when_the_app_asks_the_backend_for_the_signed_in_account', async () => {
+  // Signs the player in or up with `action`, and gives the answer and the secure store of the device.
+  async function after(action: AccountAction, credentials: Credentials) {
     const secrets = new InMemorySecretStore();
+    const useCases = accountUseCasesOver(accounts(), new SessionManager(secrets));
+    return { result: await useCases[action].execute(credentials), secrets };
+  }
 
-    const result = await accountUseCasesOver(accounts(), new SessionManager(secrets)).Login.execute(
-      ADA,
-    );
+  const ACTIONS: AccountAction[] = ['Login', 'Register'];
 
-    expect(result.ok && result.value.session).toEqual(new Session(TOKEN, USER, ADA.username));
-    expect(
-      backend.requests.find(({ method, url }) => method === 'GET' && url === '/v1/auth/me')?.headers
-        .authorization,
-    ).toBe(`Bearer ${TOKEN}`);
-    // The app keeps the session for the next requests: a new manager reads it after a restart.
-    await expect(new SessionManager(secrets).read()).resolves.toEqual(
-      new Session(TOKEN, USER, ADA.username),
-    );
-  });
+  it.each(ACTIONS)(
+    'should_answer_the_session_of_the_account_when_the_player_signs_in_or_signs_up',
+    async (action) => {
+      const { result } = await after(action, ADA);
 
-  it('should_sign_the_new_account_in_and_send_its_token_when_the_player_signs_up', async () => {
-    const secrets = new InMemorySecretStore();
+      expect(valueOf(result).session).toEqual(new Session(TOKEN, USER, ADA.username));
+    },
+  );
 
-    const result = await accountUseCasesOver(
-      accounts(),
-      new SessionManager(secrets),
-    ).Register.execute(ADA);
+  it.each(ACTIONS)(
+    'should_send_the_token_of_the_sign_in_when_the_app_asks_the_backend_for_the_signed_in_account',
+    async (action) => {
+      await after(action, ADA);
 
-    expect(result.ok).toBe(true);
-    expect(result.ok && result.value.session).toEqual(new Session(TOKEN, USER, ADA.username));
-    expect(
-      backend.requests.find(({ method, url }) => method === 'GET' && url === '/v1/auth/me')?.headers
-        .authorization,
-    ).toBe(`Bearer ${TOKEN}`);
-    await expect(new SessionManager(secrets).read()).resolves.toEqual(
-      new Session(TOKEN, USER, ADA.username),
-    );
-  });
+      const asked = backend.requests.find(({ url }) => url === '/v1/auth/me');
+      expect(asked?.headers.authorization).toBe(`Bearer ${TOKEN}`);
+    },
+  );
 
-  it('should_keep_no_session_and_give_wrong_credentials_when_the_backend_refuses_the_password', async () => {
-    const secrets = new InMemorySecretStore();
+  // A new session manager over the same secure store is a restart of the app.
+  it.each(ACTIONS)(
+    'should_keep_the_session_when_the_app_restarts_after_a_sign_in_or_a_sign_up',
+    async (action) => {
+      const { secrets } = await after(action, ADA);
 
-    const result = await accountUseCasesOver(accounts(), new SessionManager(secrets)).Login.execute(
-      {
-        username: 'ada',
-        password: 'wrong horse battery',
-      },
-    );
+      await expect(new SessionManager(secrets).read()).resolves.toEqual(
+        new Session(TOKEN, USER, ADA.username),
+      );
+    },
+  );
 
-    expect(result.ok ? undefined : result.error.code).toBe(FailureCode.wrongCredentials);
-    expect(calls()).toEqual(['POST /v1/auth/login']);
-    await expect(new SessionManager(secrets).read()).resolves.toBeUndefined();
+  describe('a password that the backend refuses', () => {
+    const WRONG: Credentials = { username: 'ada', password: 'wrong horse battery' };
+
+    it('should_give_wrong_credentials_when_the_backend_refuses_the_password', async () => {
+      const { result } = await after('Login', WRONG);
+
+      expect(errorOf(result).code).toBe(FailureCode.wrongCredentials);
+    });
+
+    it('should_keep_no_session_when_the_backend_refuses_the_password', async () => {
+      const { secrets } = await after('Login', WRONG);
+
+      await expect(new SessionManager(secrets).read()).resolves.toBeUndefined();
+    });
+
+    it('should_ask_for_no_account_when_the_backend_refuses_the_password', async () => {
+      await after('Login', WRONG);
+
+      expect(calls()).toEqual(['POST /v1/auth/login']);
+    });
   });
 });
