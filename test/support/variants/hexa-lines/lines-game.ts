@@ -16,6 +16,10 @@ import {
 } from '../../../../src/domain/engine/geometry/shape-node';
 import { SquareGeometry } from '../../../../src/domain/engine/geometry/square-geometry';
 import { Color } from '../../../../src/domain/engine/color';
+import type { Clock } from '../../../../src/domain/engine/turn/clock';
+import { LevelTimer } from '../../../../src/domain/engine/turn/level-timer';
+import { LevelTimerId } from '../../../../src/domain/engine/turn/level-timer-id';
+import { TimedRulesDecorator } from '../../../../src/domain/engine/turn/timed-rules-decorator';
 import {
   LinesFactory,
   LinesSettings,
@@ -97,6 +101,23 @@ export function linesGame<TCoord>(
   );
   engine.start(initial);
   return { engine };
+}
+
+// The game of `linesGame()` with a level clock over `clock`, as `GameFactory` wires a timed game.
+// No Lines game of the app has a clock. So a test reads here that a question to the rules of Lines
+// passes through `TimedRulesDecorator` and starts no clock.
+export function timedLinesGame<TCoord>(initial: LinesState<TCoord>, clock: Clock) {
+  const timer = new LevelTimer(LevelTimerId.of(MATCH_ID), clock);
+  const engine = new GameEngine<Color, TCoord, PlacePiece<TCoord>, LinesState<TCoord>>(
+    MATCH_ID,
+    GameId.of('hexa-lines'),
+    new TimedRulesDecorator(new LinesRules<TCoord>(), timer),
+    new NoScoring<TCoord>(),
+    undefined,
+    timer,
+  );
+  engine.start(initial);
+  return engine;
 }
 
 // The keys of the filled cells, sorted, so a test compares boards by value.

@@ -1,30 +1,10 @@
 /** @jest-environment node */
-import { GameEnded } from '../../src/domain/engine/events/game-events';
-import { MatchId } from '../../src/domain/engine/match-id';
-import { Outcome } from '../../src/domain/engine/events/outcome';
-import { hex } from '../../src/domain/engine/geometry/hex-topology';
-import { Piece } from '../../src/domain/engine/board/piece';
-import { CellNode } from '../../src/domain/engine/geometry/shape-node';
-import { ElapsedTime } from '../../src/domain/shared/elapsed-time';
-import { GameId } from '../../src/domain/shared/game-id';
-import { Moves } from '../../src/domain/shared/moves';
-import { Score } from '../../src/domain/shared/score';
-import { MergeTile } from '../../src/domain/variants/hexa-merge/merge-tile';
-import { ClearedStacks } from '../../src/domain/variants/hexa-sort/cleared-stacks';
-import { GoalCount } from '../../src/domain/variants/hexa-sort/goal-count';
 import { MATCH_ID } from '../support/engine/match-id';
-import { square } from '../support/engine/square-topology';
 import { GameMoveMother } from '../support/mothers/game-move-mother';
+import { MoveAnswerMother } from '../support/mothers/move-answer-mother';
 import { GameSessionTestingApi } from '../support/testing-api/game/game-session-testing-api';
 import { VariantRunsTestingApi } from '../support/testing-api/game/variant-runs-testing-api';
 import { A } from '../support/variants/hexa-fit/fit-game';
-import { PiecePlaced } from '../../src/domain/variants/hexa-lines/piece-placed';
-import { red } from '../support/variants/hexa-lines/lines-game';
-import { stack } from '../support/variants/hexa-sort/sort-game';
-import { PieceFitted } from '../../src/domain/variants/hexa-fit/piece-fitted';
-import { StackPlaced } from '../../src/domain/variants/hexa-sort/stack-placed';
-import { TileAdded } from '../../src/domain/variants/hexa-merge/tile-added';
-import { TilesSlid } from '../../src/domain/variants/hexa-merge/tiles-slid';
 
 // `StartGame` and `ApplyMove` run the four variants through one code path (issue 100,
 // APP-FR-03, classes.md decisions 9, 28 and 29). The Testing API reads only `IVariantFactory`.
@@ -32,21 +12,18 @@ import { TilesSlid } from '../../src/domain/variants/hexa-merge/tiles-slid';
 const session = () => new GameSessionTestingApi();
 const variantRuns = () => new VariantRunsTestingApi();
 
-// The id of the first match that the id generator of the variant runs gives.
-const FIRST_MATCH = MatchId.of('match-1');
-
 describe('StartGame and ApplyMove', () => {
   it('should_start_and_play_each_variant_through_the_same_path_when_the_use_cases_get_the_four_factories', async () => {
     const api = await variantRuns().whenEachVariantStartsAndPlaysOnce();
 
     api
       .thenTheGamesAndOutcomesAre(
-        ['hexa-lines', Outcome.playing, Outcome.playing],
-        ['hexa-fit', Outcome.playing, Outcome.victory],
-        ['hexa-sort', Outcome.playing, Outcome.playing],
-        ['hexa-merge', Outcome.playing, Outcome.playing],
+        ['hexa-lines', 'playing', 'playing'],
+        ['hexa-fit', 'playing', 'victory'],
+        ['hexa-sort', 'playing', 'playing'],
+        ['hexa-merge', 'playing', 'playing'],
       )
-      .thenEachAnswerShowsTheSavedState(Outcome.playing)
+      .thenEachAnswerShowsTheSavedState('playing')
       // Merge starts with two tiles, so the start result carries the cells of the board.
       .thenTheMergeStartCarriesCells(2);
   });
@@ -102,14 +79,9 @@ describe('StartGame and ApplyMove', () => {
       .whenTheFirstValidMoveIsPlayed();
 
     api
-      .thenTheOutcomeIs(Outcome.victory)
+      .thenTheOutcomeIs('victory')
       .thenThePublisherReceived([
-        {
-          gameId: GameId.of('hexa-fit'),
-          matchId: MATCH_ID,
-          outcome: Outcome.victory,
-          finalScore: Score.of(0),
-        },
+        { gameId: 'hexa-fit', matchId: MATCH_ID, outcome: 'victory', finalScore: 0 },
         'victory',
       ])
       .thenTheRunningGameHoldsNoEvent();
@@ -190,12 +162,12 @@ describe('StartGame and ApplyMove', () => {
 
     api
       .thenTheAnswerShowsTheSavedTurn({
-        outcome: Outcome.victory,
+        outcome: 'victory',
         canUndo: false,
         canRedo: false,
         hasUndo: true,
-        elapsedMs: ElapsedTime.ofMs(0),
-        moves: Moves.of(1),
+        elapsedMs: 0,
+        moves: 1,
       })
       .thenTheGameIsInThePhase('victory')
       .thenTheAnswerHoldsOnePublishFailurePerEvent('The event bus is down.', 2);
@@ -231,7 +203,7 @@ describe('StartGame and ApplyMove', () => {
     api
       .thenBothPublishersGiveTheSameAnswers()
       .thenTheAnswersWithTheWorkingPublisherAre(
-        ['success', Outcome.victory],
+        ['success', 'victory'],
         ['failure', 'move-failed', 'The game cannot accept a move in the victory phase.'],
       );
   });
@@ -309,9 +281,8 @@ describe('the variant data of MoveResult', () => {
 
   // Done when of issue #245: `MoveResult` keeps its fields and their values. The photo and
   // the view close their fields, and only the inside of `moveResultOf()` changes.
-  // The expected answers are the answers of the code before #245, written out as values.
-  // `freeSpaces` joins them since #170: the free spaces of the board, in the order of its shape.
-  // A view keeps its fields private, so the test compares the data that the view delivers.
+  // `MoveAnswerMother` holds the expected answers: the answers of the code before #245, written out
+  // as values. `freeSpaces` joins them since #170.
   it('should_keep_every_field_and_value_of_the_move_result_when_apply_move_plays_the_first_move_of_each_variant', async () => {
     const fields = [
       'canRedo',
@@ -324,7 +295,6 @@ describe('the variant data of MoveResult', () => {
       'points',
       'score',
     ];
-    const single = new Piece(new CellNode(square(0, 0)), red);
 
     const api = await variantRuns().whenEachVariantStartsAndPlaysOnce();
 
@@ -338,88 +308,10 @@ describe('the variant data of MoveResult', () => {
         [...played, 'elapsedMs', 'moves'].sort(),
         played,
       )
-      .thenTheLinesMoveAnswers({
-        cells: [[square(0, 0), red]],
-        freeSpaces: [
-          square(1, 0),
-          square(2, 0),
-          square(0, 1),
-          square(1, 1),
-          square(2, 1),
-          square(0, 2),
-          square(1, 2),
-          square(2, 2),
-        ],
-        score: Score.of(1),
-        // The point of the placed cell, the only point of the turn (#294).
-        points: Score.of(1),
-        outcome: Outcome.playing,
-        canUndo: false,
-        canRedo: false,
-        hasUndo: false,
-        payload: { tray: [single, single] },
-        // The placement clears no line, so its only event is `PiecePlaced` (#293).
-        events: [expect.any(PiecePlaced)],
-      })
-      .thenTheFitMoveAnswers({
-        cells: [
-          [square(0, 0), A],
-          [square(1, 0), A],
-        ],
-        freeSpaces: [],
-        score: Score.of(0),
-        // Hexa Fit has no points, so its turn adds none (#294).
-        points: Score.of(0),
-        outcome: Outcome.victory,
-        canUndo: false,
-        canRedo: false,
-        hasUndo: true,
-        payload: { remaining: [], placed: [A], moves: Moves.of(1) },
-        elapsedMs: ElapsedTime.ofMs(0),
-        moves: Moves.of(1),
-        // The piece fills the figure: one `PieceFitted` (#293), then the end of the game.
-        events: [
-          new PieceFitted(GameId.of('hexa-fit'), FIRST_MATCH, [square(0, 0), square(1, 0)]),
-          new GameEnded(GameId.of('hexa-fit'), FIRST_MATCH, Outcome.victory, Score.of(0)),
-        ],
-      })
-      .thenTheSortMoveAnswers({
-        cells: [[square(0, 0), stack('red')]],
-        freeSpaces: [square(1, 0), square(0, 1), square(1, 1)],
-        score: Score.of(0),
-        // Hexa Sort has no points, so its turn adds none (#294).
-        points: Score.of(0),
-        outcome: Outcome.playing,
-        canUndo: false,
-        canRedo: false,
-        hasUndo: false,
-        payload: {
-          tray: [undefined, stack('blue'), undefined],
-          goalsDone: ClearedStacks.of(0),
-          goalsNeeded: GoalCount.of(5),
-        },
-        moves: Moves.of(1),
-        elapsedMs: ElapsedTime.ofMs(0),
-        events: [new StackPlaced(GameId.of('hexa-sort'), FIRST_MATCH, square(0, 0))],
-      })
-      .thenTheMergeMoveAnswers({
-        cells: [
-          [hex(1, 0), MergeTile.of(2)],
-          [hex(0, 1), MergeTile.of(4)],
-          [hex(1, -1), MergeTile.of(2)],
-        ],
-        freeSpaces: [hex(-1, 0), hex(-1, 1), hex(0, -1), hex(0, 0)],
-        score: Score.of(0),
-        // The first slide merges no tile, so its turn adds no point (#294).
-        points: Score.of(0),
-        outcome: Outcome.playing,
-        canUndo: true,
-        canRedo: false,
-        hasUndo: true,
-        payload: { targetReached: false },
-        // The slide moves the tiles and adds one, with no merge (#293).
-        events: [expect.any(TilesSlid), expect.any(TileAdded)],
-      });
+      .thenTheLinesMoveAnswers(MoveAnswerMother.firstLinesMove())
+      .thenTheFitMoveAnswers(MoveAnswerMother.firstFitMove())
+      .thenTheSortMoveAnswers(MoveAnswerMother.firstSortMove())
+      .thenTheMergeMoveAnswers(MoveAnswerMother.firstMergeMove());
   });
 
   it('should_keep_the_running_game_when_a_caller_changes_the_payload_of_a_move_result', async () => {

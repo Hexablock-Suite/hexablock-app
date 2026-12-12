@@ -102,22 +102,21 @@ describe('UndoMove', () => {
       .thenTheKeptRecordHasTheScoreOfTheGameWithNoUndo();
   });
 
-  it('should_return_a_failure_and_change_nothing_when_the_variant_has_no_history', async () => {
-    const lines = new UndoMoveTestingApi().givenALinesGame();
-    const sort = new UndoMoveTestingApi().givenASortGame();
+  // Lines and Sort keep no history.
+  it.each([
+    () => new UndoMoveTestingApi().givenALinesGame(),
+    () => new UndoMoveTestingApi().givenASortGame(),
+  ])('should_return_a_failure_and_change_nothing_when_the_variant_has_no_history', async (game) => {
+    const api = await game()
+      .givenTheGameIsStarted()
+      .givenTheFirstValidMoveIsPlayed()
+      .givenTheGameIsRemembered()
+      .whenAMoveIsUndone();
 
-    for (const api of [lines, sort]) {
-      await api
-        .givenTheGameIsStarted()
-        .givenTheFirstValidMoveIsPlayed()
-        .givenTheGameIsRemembered()
-        .whenAMoveIsUndone();
-
-      api
-        .thenItFailsWith('no-undo')
-        .thenTheFailureMessageIs('The variant has no undo.')
-        .thenTheGameIsAsRemembered();
-    }
+    api
+      .thenItFailsWith('no-undo')
+      .thenTheFailureMessageIs('The variant has no undo.')
+      .thenTheGameIsAsRemembered();
   });
 
   it('should_return_a_no_running_game_failure_when_the_repository_has_no_game', async () => {

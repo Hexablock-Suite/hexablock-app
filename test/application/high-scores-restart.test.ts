@@ -1,11 +1,10 @@
 /** @jest-environment node */
 import { Result } from '../../src/application/result';
-import { HighScoreProgress } from '../../src/domain/progress/high-score-progress';
 import { Score } from '../../src/domain/shared/score';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import {
   HighScoresRestartTestingApi,
-  type ScoredGame,
+  scoredGameOf,
 } from '../support/testing-api/saved-progress/high-scores-restart-testing-api';
 
 // The integration tests of APP-NFR-15 for the two games with no levels (issues #181 and #182,
@@ -13,8 +12,8 @@ import {
 // A high score that `SaveProgress` saves through the `HighScoreProgress` model of the game
 // survives a restart. Each save and each load is a new run of the app: it builds a new
 // repository over the same store, and `LoadProgress` reads the progress back.
-const LINES: ScoredGame = { gameId: GameIdMother.lines(), model: new HighScoreProgress() };
-const MERGE: ScoredGame = { gameId: GameIdMother.merge(), model: new HighScoreProgress() };
+const LINES = scoredGameOf(GameIdMother.lines());
+const MERGE = scoredGameOf(GameIdMother.merge());
 
 describe.each([
   ['Hexa Lines', LINES, 36, 20],

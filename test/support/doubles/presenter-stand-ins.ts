@@ -17,6 +17,6 @@ export const playTimeStandIn: UseCase<ReadPlayTimeRequest, ElapsedTime | undefin
   execute: async () => Result.success(undefined),
 };
 
-export const previewStandIn: UseCase<PreviewMoveRequest<string>, MovePreview> = {
-  execute: async () => Result.success({ accepted: undefined }),
+export const previewStandIn: UseCase<PreviewMoveRequest<string>, MovePreview<never>> = {
+  execute: async () => Result.success({ accepted: undefined, cleared: [] }),
 };

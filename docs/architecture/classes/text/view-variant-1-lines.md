@@ -62,6 +62,7 @@ namespace Layer_1_Entities {
     +validMoves(state: TState) Iterable#lt;TMove#gt;
     +playTurn(state: TState, move: TMove) Resolution
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
   }
   class ScoringDecorator["ScoringDecorator#lt;TState, TInner extends IScoringPolicy#lt;TState#gt; = IScoringPolicy#lt;TState#gt;#gt;"] {
     <<abstract, engine>>
@@ -131,6 +132,7 @@ namespace Layer_1_Entities {
   }
   class LinesRules["LinesRules#lt;TCoord#gt;"] {
     #isValid(state: LinesState#lt;TCoord#gt;, move: PlacePiece#lt;TCoord#gt;) boolean
+    +spacesClearedBy(state: LinesState#lt;TCoord#gt;, move: PlacePiece#lt;TCoord#gt;) readonly TCoord[]
     +validMoves(state: LinesState#lt;TCoord#gt;) Iterable#lt;PlacePiece#lt;TCoord#gt;#gt;
     #apply(state: LinesState#lt;TCoord#gt;, move: PlacePiece#lt;TCoord#gt;) LinesState#lt;TCoord#gt;
     #resolve(state: LinesState#lt;TCoord#gt;) Resolution

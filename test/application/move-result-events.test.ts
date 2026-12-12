@@ -10,7 +10,7 @@ import { MergeMoveMother } from '../support/mothers/move-merge-mother';
 import { SortMoveMother } from '../support/mothers/move-sort-mother';
 import { MergeMovesTestingApi } from '../support/testing-api/moves/merge-moves-testing-api';
 import { SortMovesTestingApi } from '../support/testing-api/moves/sort-moves-testing-api';
-import { LevelId } from '../../src/domain/progress/level-id';
+import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { FitMoveMother } from '../support/mothers/move-fit-mother';
 import { FitMovesTestingApi } from '../support/testing-api/moves/fit-moves-testing-api';
 import { B } from '../support/variants/hexa-fit/fit-game';
@@ -97,10 +97,10 @@ describe('ApplyMove gives the events of the turn', () => {
   });
 
   it('should_give_the_spaces_of_the_fitted_piece_when_apply_move_accepts_a_fit_placement', async () => {
-    // On the figure of the bundled level `fit-01`, the domino `b` with no turn on (0, 0) covers
+    // On the figure of the invented level `fit-01`, the domino `b` with no turn on (0, 0) covers
     // (0, 0) and (1, 0). The figure keeps free cells, so the game goes on.
     const api = await new FitMovesTestingApi()
-      .givenAStartedBundledLevel(LevelId.of('fit-01'))
+      .givenAStartedLevelOfTheFile(LevelFileMother.fit())
       .whenAMoveIsPlayed(FitMoveMother.place(B, 0, 0, 0));
 
     api.thenTheTurnGives(['fitted on 0,0 1,0']);

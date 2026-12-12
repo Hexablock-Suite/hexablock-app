@@ -4,8 +4,12 @@ import { ElapsedTime } from '../../../../src/domain/shared/elapsed-time';
 import { valueOf } from '../../application/game-use-cases';
 import { UnreadableGameRepositoryDouble } from '../../doubles/move-unreadable-games-double';
 import { ManualClock } from '../../engine/manual-clock';
+import { squareTopology, type SquareCoord } from '../../engine/square-topology';
+import { delivered } from '../../engine/value-receiver';
 import { GameMoveMother } from '../../mothers/game-move-mother';
+import { LinesMoveMother } from '../../mothers/move-lines-mother';
 import { threeDominoFitFactory } from '../../variants/hexa-fit/fit-game';
+import { linesFactory, linesState, timedLinesGame } from '../../variants/hexa-lines/lines-game';
 import { TestingApi } from '../testing-api';
 import { previewMoveOver } from '../wiring/play-wiring';
 import { gameHandle, type GameHandle } from './game-handle';
@@ -13,10 +17,12 @@ import { gameHandle, type GameHandle } from './game-handle';
 // The Testing API of `PreviewMove` (#291). A manual clock times each game. The start, the pause and
 // the read of the time run through their own use cases, and a refused one fails the test, so the
 // answers that the test compares are the answers of `PreviewMove` only.
-export class PreviewMoveTestingApi extends TestingApi<MovePreview> {
+export class PreviewMoveTestingApi extends TestingApi<MovePreview<unknown>> {
   private readonly clock = new ManualClock();
   private game: GameHandle | undefined;
-  private preview: ((moves: readonly unknown[]) => Promise<Result<MovePreview>>) | undefined;
+  private preview:
+    | ((moves: readonly unknown[]) => Promise<Result<MovePreview<unknown>>>)
+    | undefined;
   // The cells, the score and the phase of the game when the test read it.
   private reading: unknown[] | undefined;
 
@@ -30,6 +36,21 @@ export class PreviewMoveTestingApi extends TestingApi<MovePreview> {
     return this.givenAFitLevelOfThreeDominoes().arrange(
       async () => void valueOf(await this.handle().start()),
     );
+  }
+
+  // A started Lines game on a 3 × 3 square board with the spaces `filled` and three pieces of one
+  // cell in the tray. The clock of the test times it, so a case reads that a preview starts none.
+  givenAStartedLinesGameWith(...filled: SquareCoord[]): this {
+    const handle = gameHandle(linesFactory());
+    const { one } = LinesMoveMother;
+    handle.repository.replace(
+      timedLinesGame(
+        linesState(squareTopology, 3, { filled, tray: [one(), one(), one()] }),
+        this.clock,
+      ),
+    );
+    this.game = handle;
+    return this;
   }
 
   // The three dominoes fill the row of six cells, so the player wins and the game ends.
@@ -57,19 +78,11 @@ export class PreviewMoveTestingApi extends TestingApi<MovePreview> {
 
   // Keeps the cells, the score and the phase of the running game, so a later step compares them.
   // It also takes the events that the game holds now, so a later step sees only new events.
-  async whenTheGameIsRead(): Promise<this> {
-    await this.arranged();
-    this.reading = this.handle().reading();
-    this.handle().engine().takeEvents();
-    return this;
-  }
-
-  // Previews each move of `moves` in its own request. The answer of the last one is the answer of
-  // the step.
-  async whenTheMovesArePreviewed(moves: readonly unknown[]): Promise<this> {
-    await this.arranged();
-    for (const move of moves.slice(0, -1)) await this.handle().preview([move]);
-    return this.whenTheMoveIsPreviewed(moves[moves.length - 1]);
+  givenTheGameIsRead(): this {
+    return this.arrange(() => {
+      this.reading = this.handle().reading();
+      this.handle().engine().takeEvents();
+    });
   }
 
   whenTheMoveIsPreviewed(move: unknown): Promise<this> {
@@ -85,13 +98,24 @@ export class PreviewMoveTestingApi extends TestingApi<MovePreview> {
     return this.thenTheFirstAcceptedMoveIs(0);
   }
 
+  // With no accepted move, the preview marks no cleared space either (#825).
   thenNoMoveIsAccepted(): this {
-    return this.thenItSucceedsWith({ accepted: undefined });
+    return this.thenItSucceedsWith({ accepted: undefined, cleared: [] });
   }
 
   // The position in the request of the first move that the rules accept.
   thenTheFirstAcceptedMoveIs(position: number): this {
-    return this.thenItSucceedsWith({ accepted: position });
+    expect(this.value().accepted).toBe(position);
+    return this;
+  }
+
+  // The spaces that the accepted move would clear are exactly `spaces`, in any order (#825).
+  // The keys are sorted with no dropped copy, so a space that the answer holds twice shows here.
+  thenTheClearedSpacesAre(...spaces: SquareCoord[]): this {
+    const keys = (list: readonly SquareCoord[]) =>
+      list.map((at) => delivered(squareTopology.key(at))).sort();
+    expect(keys(this.value().cleared as readonly SquareCoord[])).toEqual(keys(spaces));
+    return this;
   }
 
   async whenTimePasses(ms: number): Promise<this> {

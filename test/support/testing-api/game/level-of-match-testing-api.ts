@@ -1,9 +1,9 @@
 import type { MoveResult } from '../../../../src/application/game/move-result';
 import type { Result } from '../../../../src/application/result';
-import { BundledLevelRepository } from '../../../../src/adapters/bundled-level-repository';
 import { HexGeometry } from '../../../../src/domain/engine/geometry/hex-geometry';
 import { Moves } from '../../../../src/domain/shared/moves';
 import { valueOf } from '../../application/game-use-cases';
+import { GameLevelRepositoryDouble } from '../../doubles/game-level-repository-double';
 import { ManualClock } from '../../engine/manual-clock';
 import { GameIdMother } from '../../mothers/game-id-mother';
 import { GameMoveMother } from '../../mothers/game-move-mother';
@@ -28,14 +28,15 @@ interface Game {
 export class LevelOfMatchTestingApi extends TestingApi<Answered> {
   private game: Game | undefined;
 
-  // The game use cases of Hexa Fit on the hexagon over the bundled levels. With no level id,
-  // the game starts with the factory of `fit-01`, as the registered game of a figure does.
-  givenAFitGameOverTheBundledLevels(): this {
+  // The game use cases of Hexa Fit on the hexagon over a level repository double that holds the
+  // invented level `fit-01` of `LevelFileMother.fit()` (#639). With no level id, the game starts
+  // with the factory of that level, as the registered game of a figure does.
+  givenAFitGameOverAnInventedLevel(): this {
     const clock = new ManualClock();
     const { startGame, applyMove, undoMove } = levelGameOver({
       gameId: GameIdMother.fit(),
-      registered: fitFactoryOf(LevelFileMother.fit01(), clock),
-      levels: new BundledLevelRepository(),
+      registered: fitFactoryOf(LevelFileMother.fit(), clock),
+      levels: new GameLevelRepositoryDouble([LevelFileMother.fit()]),
       levelVariant: fitLevels(new HexGeometry(), clock),
     });
     this.game = {

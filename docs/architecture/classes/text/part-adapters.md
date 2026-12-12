@@ -348,9 +348,9 @@ namespace Layer_3_Interface_adapters {
     -pauseUseCases: PauseUseCases
     -bestScore: BestScoreSource
     -playTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;
-    -previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#gt;
+    -previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#lt;TCoord#gt;#gt;
     -account: UseCase#lt;void, Session | undefined#gt;
-    +constructor(startGame: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, applyMove: UseCase#lt;ApplyMoveRequest#lt;TMove#gt;, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, undoMove: UseCase#lt;UndoMoveRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, redoMove: UseCase#lt;RedoMoveRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, mapper: StateMapper#lt;TCell, TView, TCellView, TPayloadView, TCoord#gt;, moves: MoveMapper#lt;TIntent, TMove#gt;, texts: Texts, ended: GameEndListener, savedGame: SavedGameUseCases#lt;TCell, TCoord, TView#gt;, pauseUseCases: PauseUseCases, bestScore: BestScoreSource, playTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;, previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#gt;, account: UseCase#lt;void, Session | undefined#gt;)
+    +constructor(startGame: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, applyMove: UseCase#lt;ApplyMoveRequest#lt;TMove#gt;, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, undoMove: UseCase#lt;UndoMoveRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, redoMove: UseCase#lt;RedoMoveRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;, mapper: StateMapper#lt;TCell, TView, TCellView, TPayloadView, TCoord#gt;, moves: MoveMapper#lt;TIntent, TMove#gt;, texts: Texts, ended: GameEndListener, savedGame: SavedGameUseCases#lt;TCell, TCoord, TView#gt;, pauseUseCases: PauseUseCases, bestScore: BestScoreSource, playTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;, previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#lt;TCoord#gt;#gt;, account: UseCase#lt;void, Session | undefined#gt;)
     +attach(view: GameView#lt;TCoord, TCellView, TPayloadView#gt;) void
     +detach() void
     +viewModel() GameViewModel#lt;TCoord, TCellView, TPayloadView#gt;
@@ -361,7 +361,7 @@ namespace Layer_3_Interface_adapters {
     +onStart(levelId?: LevelId) Promise#lt;void#gt;
     -begin(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;) Promise#lt;void#gt;
     +onMove(intent: TIntent) Promise#lt;void#gt;
-    +onPreview(intents: readonly TIntent[]) Promise#lt;MovePreview | undefined#gt;
+    +onPreview(intents: readonly TIntent[]) Promise#lt;MovePreview#lt;TCoord#gt; | undefined#gt;
     +onUndo() Promise#lt;void#gt;
     +onRedo() Promise#lt;void#gt;
     +onPause() Promise#lt;void#gt;
@@ -1686,6 +1686,12 @@ namespace Layer_3_Interface_adapters {
     <<interface>>
     +deliverTo(receiver: ValueReceiver#lt;readonly [number, number]#gt;) void
   }
+  class DropSpace {
+    <<interface>>
+    +center: ScreenPoint
+    +outline: readonly ScreenPoint[]
+    +takers: readonly number[]
+  }
   class ScreenPoint {
     <<interface>>
     +x: number
@@ -1718,6 +1724,7 @@ BoardLayout --> ScreenPoint : centerOf(), outlineOf()
 CellBox --> CellShape : shape 1
 CellBox --> ScreenPoint : origin 1
 CellShape --> ScreenPoint : corners 0..*, center 1
+DropSpace --> ScreenPoint : center 1, outline 0..*
 HexLayout ..|> BoardLayout
 HexLayout --> ScreenPoint : centerOf(), outlineOf()
 SquareLayout ..|> BoardLayout
@@ -1740,6 +1747,7 @@ Lines from these types to a type of another diagram:
 | `CellBox` | interface | interface | 3 | Adapters | `src/adapters/board/board-layout.ts` | |
 | `CellShape` | interface | interface | 3 | Adapters | `src/adapters/board/board-layout.ts` | |
 | `DeliversValues` | interface | interface | 3 | Adapters | `src/adapters/board/board-layout.ts` | |
+| `DropSpace` | interface | interface | 3 | Adapters | `src/adapters/board/board-layout.ts` | |
 | `ScreenPoint` | interface | interface | 3 | Adapters | `src/adapters/board/board-layout.ts` | |
 | `HexLayout` | class |  | 3 | Adapters | `src/adapters/board/hex-layout.ts` | |
 | `SquareLayout` | class |  | 3 | Adapters | `src/adapters/board/square-layout.ts` | |

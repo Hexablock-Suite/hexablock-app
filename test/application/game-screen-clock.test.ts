@@ -8,7 +8,8 @@ import { SavedLevelTestingApi } from '../support/testing-api/saved-game/saved-le
 
 afterEach(() => jest.restoreAllMocks());
 
-// The screen of the level `fit-01` with its first move played: the clock of the level runs.
+// The screen of the level `fit-01` with its first move played: the clock of the level runs. The
+// backend gives an invented copy of `fit-01`, so no case plays the bundled file (#639).
 async function fitScreenInPlay(): Promise<SavedLevelTestingApi> {
   const api = new SavedLevelTestingApi();
   await api.whenTheScreenOfTheLevelOpens('fit-01');

@@ -12,6 +12,7 @@ import { saveIn } from '../../adapters/saved-progress';
 import { valueOf } from '../../application/game-use-cases';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { TestingApi } from '../testing-api';
 import { adoptionOver, listLevelsOver, loadProgressOver } from '../wiring/progress-wiring';
 
@@ -25,7 +26,8 @@ export interface Shown {
 
 // The Testing API of `LoadProgress` and `ListLevels` on one device (issue #495). Both run the
 // real `LocalProgressRepository` with the real `SessionManager`, each on a store in memory,
-// and the bundled levels. A new device has no signed-in player.
+// and the real `BundledLevelRepository` over the invented level files of `LevelFileMother`, so no
+// bundled level is read (#639). A new device has no signed-in player.
 export class ProgressOwnerTestingApi extends TestingApi {
   private readonly secrets = new InMemorySecretStore();
   private readonly sessions = new SessionManager(this.secrets);
@@ -40,7 +42,10 @@ export class ProgressOwnerTestingApi extends TestingApi {
     GameIdMother.merge(),
   ]);
   private readonly loadProgress = loadProgressOver(this.progress);
-  private readonly listLevels = listLevelsOver(new BundledLevelRepository(), this.progress);
+  private readonly listLevels = listLevelsOver(
+    new BundledLevelRepository(LevelFileMother.inventedLevels()),
+    this.progress,
+  );
   private shown: Shown | undefined;
   private session: Session | undefined | 'not read' = 'not read';
 
