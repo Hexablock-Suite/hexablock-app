@@ -19,10 +19,8 @@ describe('CountMoveEvent', () => {
     const api = await new CountMoveEventTestingApi().whenTheEventIsCounted(countingASortGoal);
 
     api.thenItAnswersNoValue();
-    await api.whenTheCountersAreReadBack(SORT);
-    api
-      .thenTheCountsAre({ best: 0, total: 1 })
-      .thenTheStoredCountersAre(SORT, '{"version":1,"best":0,"total":1}');
+    await api.thenThePersistedCountsAre(SORT, { best: 0, total: 1 });
+    api.thenTheStoredCountersAre(SORT, '{"version":1,"best":0,"total":1}');
   });
 
   it('should_add_the_event_to_the_saved_counters_when_the_game_has_counters', async () => {
@@ -31,8 +29,7 @@ describe('CountMoveEvent', () => {
       .whenTheEventIsCounted(countingASortGoal);
 
     api.thenItAnswersNoValue();
-    await api.whenTheCountersAreReadBack(SORT);
-    api.thenTheCountsAre({ best: 4, total: 3 });
+    await api.thenThePersistedCountsAre(SORT, { best: 4, total: 3 });
   });
 
   // ACH-10 (#384): a saved text that the repository cannot read stays in the store.

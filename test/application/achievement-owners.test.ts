@@ -48,7 +48,8 @@ describe('Achievement counters per owner', () => {
 
     await api.whenTheAchievementsAreListed();
     api.thenTheStatusesAre(true);
-    await api.givenASignedOutPlayer().whenTheAchievementsAreListed();
+    await api.whenThePlayerSignsOut();
+    await api.whenTheAchievementsAreListed();
 
     api.thenTheStatusesAre(false);
   });

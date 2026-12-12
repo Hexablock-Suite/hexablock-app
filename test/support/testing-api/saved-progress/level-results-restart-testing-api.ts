@@ -112,24 +112,21 @@ async function rowsAfterWin(game: LevelGame, stars: number): Promise<Row[]> {
   ];
 }
 
-// What a restarted app reads: the listed rows, the saved progress, and the rows that a won
-// first level with the stars of the best play gives.
-interface Restarted {
-  readonly rows: Row[] | string;
-  readonly loaded: GameProgress | undefined;
-  readonly afterWin: Row[];
-}
-
 // The Testing API of the level results of one game across restarts (issue #495). It runs the real
 // `BundledLevelRepository` over the invented level files of `LevelFileMother`, so no bundled level
 // is read (#639), and the real local repository over one store in memory. The store keeps only
 // texts, so only the saved text crosses a restart.
 export class LevelResultsRestartTestingApi extends TestingApi<SavedProgress> {
   private readonly store = new InMemoryKeyValueStore();
-  private restarted: Restarted | undefined;
+  private readonly savingRun: ReturnType<typeof runOf>;
+  private restartedRun: ReturnType<typeof runOf> | undefined;
+  private rows: Row[] | string | undefined;
+  private afterWin: Row[] | undefined;
+  private loaded: GameProgress | undefined;
 
   constructor(private readonly game: LevelGame) {
     super();
+    this.savingRun = runOf(game, this.store);
   }
 
   givenARunSaved(play: Play): this {
@@ -138,24 +135,22 @@ export class LevelResultsRestartTestingApi extends TestingApi<SavedProgress> {
     });
   }
 
-  // One run of the app saves each play of `plays`.
-  async whenOneRunSaves(...plays: readonly Play[]): Promise<this> {
-    await this.arranged();
-    const run = runOf(this.game, this.store);
-    for (const play of plays) await this.act(() => run.save(play));
-    return this;
+  // The same run saves each play.
+  whenOneRunSaves(play: Play): Promise<this> {
+    return this.act(() => this.savingRun.save(play));
   }
 
   async whenARestartedRunReadsTheLevels(): Promise<this> {
     await this.arranged();
-    const run = runOf(this.game, this.store);
-    const rows = await run.list();
-    const loaded = await run.progress.load(ProgressOwner.anonymous, this.game.gameId);
-    this.restarted = {
-      rows,
-      loaded,
-      afterWin: await rowsAfterWin(this.game, this.game.best.stars),
-    };
+    this.restartedRun = runOf(this.game, this.store);
+    this.rows = await this.restartedRun.list();
+    this.afterWin = await rowsAfterWin(this.game, this.game.best.stars);
+    return this;
+  }
+
+  async whenTheRestartedRunReadsSavedProgress(): Promise<this> {
+    if (this.restartedRun === undefined) throw new RangeError('No restarted run read the levels.');
+    this.loaded = await this.restartedRun.progress.load(ProgressOwner.anonymous, this.game.gameId);
     return this;
   }
 
@@ -165,27 +160,23 @@ export class LevelResultsRestartTestingApi extends TestingApi<SavedProgress> {
   }
 
   thenTheListShowsTheFirstLevelWonWithTheBestStars(): this {
-    expect(this.read().rows).toEqual(this.read().afterWin);
+    if (this.rows === undefined || this.afterWin === undefined)
+      throw new RangeError('No restarted run read the levels.');
+    expect(this.rows).toEqual(this.afterWin);
     return this;
   }
 
   thenTheSavedProgressKeeps(play: Play): this {
-    expect(this.read().loaded?.keeps(recordOf(this.game, play))).toBe(true);
+    expect(this.loaded?.keeps(recordOf(this.game, play))).toBe(true);
     return this;
   }
 
   // The saved progress keeps the record of `kept` and of no play of `others`.
   thenTheSavedProgressKeepsOnly(kept: Play, others: readonly Play[]): this {
-    const { loaded } = this.read();
-    expect([kept, ...others].map((play) => loaded?.keeps(recordOf(this.game, play)))).toEqual([
+    expect([kept, ...others].map((play) => this.loaded?.keeps(recordOf(this.game, play)))).toEqual([
       true,
       ...others.map(() => false),
     ]);
     return this;
-  }
-
-  private read(): Restarted {
-    if (this.restarted === undefined) throw new RangeError('No restarted run read the levels.');
-    return this.restarted;
   }
 }

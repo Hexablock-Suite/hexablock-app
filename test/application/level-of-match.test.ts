@@ -9,6 +9,8 @@ import { LevelOfMatchTestingApi } from '../support/testing-api/game/level-of-mat
 const fitGame = () => new LevelOfMatchTestingApi().givenAFitGameOverAnInventedLevel();
 
 describe('the level of a match', () => {
+  // Approved ordered exception: the witness move follows the observed start on the same match
+  // (https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7651449261).
   it('should_carry_the_level_id_and_the_move_count_when_a_level_starts_and_takes_a_move', async () => {
     const api = await fitGame().whenTheLevelStarts('fit-01');
     api.thenTheAnswerCarriesTheLevel('fit-01').thenTheAnswerCountsMoves(0);
