@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { nearestWay, type ScreenWay } from '../../adapters/merge-slide-ways';
 
 // A swipe shorter than this length in px plays nothing (issue #292, as the team prototype).
-export const SWIPE_THRESHOLD = 24;
+const SWIPE_THRESHOLD = 24;
 
 // The angle of each key on the screen, in radians from the east. The screen `y` grows down,
 // so the up arrow has -90° and the down arrow 90°. Q, E, Z and C are the four diagonals

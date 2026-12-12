@@ -1,19 +1,20 @@
 /** @jest-environment node */
-import { GameIdMother } from '../support/mothers/game-id-mother';
 import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { LevelFileStartTestingApi } from '../support/testing-api/game/level-file-start-testing-api';
-import { RootStartTestingApi } from '../support/testing-api/game/root-start-testing-api';
 
 // Issue #579, cases R4 and R5: what `StartGame` gives for a Fit level.
-// R4 (FIT-19) starts the bundled level `fit-01` through the composition root.
-// R5 (FIT-16, FIT-17, FIT-18) runs the real `LevelGameFactories` and the real level builder of
-// Fit over a level repository double that holds one broken level file. A refused level gives
+// Both run the real `LevelGameFactories` and the real level builder of Fit over a level
+// repository double that holds one invented level file, so no case reads a bundled level (#639).
+// R4 (FIT-19) starts a good level file.
+// R5 (FIT-16, FIT-17, FIT-18) starts a broken level file. A refused level gives
 // `start-failed` with the text of the check, and the game repository keeps no game.
 
 describe('StartGame of a Fit level', () => {
-  // `fit-01` has a figure of 6 cells and the pieces `a`, `b` and `c`.
+  // The invented `fit-01` has a figure of 6 cells and the pieces `a`, `b` and `c`.
   it('should_start_with_an_empty_figure_and_every_piece_in_the_tray_when_a_fit_level_starts', async () => {
-    const api = await new RootStartTestingApi().whenAGameStarts(GameIdMother.fit(), 'fit-01');
+    const api = await new LevelFileStartTestingApi()
+      .givenAFitLevelFile(LevelFileMother.fit())
+      .whenTheLevelOfTheFileStarts();
 
     api.thenTheFitGameStartsAs({ filled: 0, free: 6, tray: ['a', 'b', 'c'], placed: [], moves: 0 });
   });
@@ -166,7 +167,7 @@ describe('StartGame of a Fit level whose file breaks the level format', () => {
     'should_answer_start_failed_with_the_text_of_the_check_when_a_cell_of_a_square_or_triangle_level_breaks_it',
     async ({ figure, cell, message }) => {
       const api = await new LevelFileStartTestingApi()
-        .givenAFitLevelFile(LevelFileMother.bundledFitWith(figure, 'figure', [cell]), figure)
+        .givenAFitLevelFile(LevelFileMother.figureFitWith(figure, 'figure', [cell]), figure)
         .whenTheLevelOfTheFileStarts();
 
       api.thenTheStartFailsWithTheText(message);

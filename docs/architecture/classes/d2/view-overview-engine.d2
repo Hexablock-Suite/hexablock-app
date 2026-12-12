@@ -522,6 +522,7 @@ layer_1: "Layer 1: Entities" {
     "+elapsedTime()": "ElapsedTime | undefined"
     "+levelOfMatch()": "LevelId | undefined"
     "+accepts(move: TMove)": "boolean"
+    "+spacesClearedBy(move: TMove)": "readonly SpaceOf<TState>[]"
     "+tryPlay(move: TMove)": "Resolution"
     "+replay(actions: readonly PlayedAction<TMove>[])": "void"
     "+deliverTo(receiver: PlayReceiver<TMove>)": "void"
@@ -690,6 +691,7 @@ layer_1: "Layer 1: Entities" {
     shape: class
     "+playTurn(state: TState, move: TMove)": "Resolution"
     "+accepts(state: TState, move: TMove)": "boolean"
+    "+spacesClearedBy(_state: TState, _move: TMove)": "readonly SpaceOf<TState>[]"
     "#noValidMove(state: TState)": "boolean"
     "+«abstract» validMoves(state: TState)": "Iterable<TMove>"
     "#«abstract» isValid(state: TState, move: TMove)": "boolean"
@@ -702,6 +704,7 @@ layer_1: "Layer 1: Entities" {
     "+validMoves(state: TState)": "Iterable<TMove>"
     "+playTurn(state: TState, move: TMove)": "Resolution"
     "+accepts(state: TState, move: TMove)": "boolean"
+    "+spacesClearedBy(state: TState, move: TMove)": "readonly SpaceOf<TState>[]"
   }
   "ScoringDecorator": "«abstract, engine»\nScoringDecorator<TState, TInner extends IScoringPolicy<TState> = IScoringPolicy<TState>>" {
     shape: class
@@ -720,6 +723,7 @@ layer_1: "Layer 1: Entities" {
     "+constructor(inner: IGameRules<TMove, TState>, timer: LevelTimer)": ""
     "+validMoves(state: TState)": "Iterable<TMove>"
     "+accepts(state: TState, move: TMove)": "boolean"
+    "+spacesClearedBy(state: TState, move: TMove)": "readonly SpaceOf<TState>[]"
     "+playTurn(state: TState, move: TMove)": "Resolution"
   }
   "ITimed": "«interface»\nITimed" {

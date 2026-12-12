@@ -7,15 +7,15 @@ import {
   type LevelGame,
 } from '../support/testing-api/saved-progress/level-results-restart-testing-api';
 
-// The integration tests of APP-NFR-15 for the two games with levels (issue #183, APP-FR-09).
-// A level result that `SaveProgress` saves survives a restart of the app, and `ListLevels`
-// gives it back with its stars and its status (S3-04 and S3-12 in #151).
-// The tests run the real `BundledLevelRepository` and the real `LocalProgressRepository`
-// over the in-memory `KeyValueStore`. A restart builds every repository, progress model
-// and use case again over the same store. The store keeps only texts,
-// so only the saved text crosses a restart.
+// The integration tests of APP-NFR-15 for the two games with levels (issue #183, APP-FR-09). A
+// level result that `SaveProgress` saves survives a restart of the app, and `ListLevels` gives it
+// back with its stars and its status (S3-04 and S3-12 in #151). The tests run the real
+// `BundledLevelRepository` over the invented level files of `LevelFileMother`, so no case reads a
+// bundled level (issue #639), and the real `LocalProgressRepository` over the in-memory
+// `KeyValueStore`. A restart builds every repository, progress model and use case again over the
+// same store. The store keeps only texts, so only the saved text crosses a restart.
 
-// `fit-01` gives one star for 12 moves in 120 s, two stars for 8 moves in 60 s,
+// The invented `fit-01` gives one star for 12 moves in 120 s, two stars for 8 moves in 60 s,
 // and three stars for 4 moves in 30 s. Its witness places its three pieces in three moves.
 const FIT: LevelGame = {
   gameId: GameIdMother.fit(),
@@ -29,9 +29,9 @@ const FIT: LevelGame = {
   ],
 };
 
-// `sort-01` gives one star for 4 moves, two stars for 3 moves and three stars for 2 moves.
-// A Sort level has no timer, so a play has no time.
-// A won match of `sort-01` needs 2 moves. The best play counts 1 move, which `SaveProgress` stores
+// The invented `sort-01` gives one star for 4 moves, two stars for 3 moves and three stars for
+// 2 moves. A Sort level has no timer, so a play has no time.
+// The best play counts 1 move, which `SaveProgress` stores
 // as it gets it, so a worse play keeps equal stars and more moves (DS-4).
 const SORT: LevelGame = {
   gameId: GameIdMother.sort(),

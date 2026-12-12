@@ -99,7 +99,8 @@ export class LinesSnapshot<TCoord> extends BoardSnapshot<Color, TCoord> {
   }
 
   // The cells that the last placement cleared, in the order of the wave: the order in which
-  // the rules found the full lines, each cell once. Only `LinesState.restore()` needs it.
+  // the rules found the full lines, each cell once. `LinesState.restore()` needs it, and so does
+  // `LinesRules.spacesClearedBy()` for the preview of a drag (#825).
   lastClearedCells(): readonly TCoord[] {
     return this.clearedCells;
   }

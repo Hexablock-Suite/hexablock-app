@@ -31,6 +31,7 @@ namespace Layer_1_Entities {
     +elapsedTime() ElapsedTime | undefined
     +levelOfMatch() LevelId | undefined
     +accepts(move: TMove) boolean
+    +spacesClearedBy(move: TMove) readonly SpaceOf#lt;TState#gt;[]
     +tryPlay(move: TMove) Resolution
     +replay(actions: readonly PlayedAction#lt;TMove#gt;[]) void
     +deliverTo(receiver: PlayReceiver#lt;TMove#gt;) void
@@ -85,6 +86,7 @@ namespace Layer_1_Entities {
     <<abstract>>
     +playTurn(state: TState, move: TMove) Resolution
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(_state: TState, _move: TMove) readonly SpaceOf#lt;TState#gt;[]
     #noValidMove(state: TState) boolean
     +validMoves(state: TState)* Iterable#lt;TMove#gt;
     #isValid(state: TState, move: TMove)* boolean
@@ -97,6 +99,7 @@ namespace Layer_1_Entities {
     +validMoves(state: TState) Iterable#lt;TMove#gt;
     +playTurn(state: TState, move: TMove) Resolution
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
   }
   class TimedRulesDecorator["TimedRulesDecorator#lt;TMove, TState#gt;"] {
     -inner: IGameRules#lt;TMove, TState#gt;
@@ -104,6 +107,7 @@ namespace Layer_1_Entities {
     +constructor(inner: IGameRules#lt;TMove, TState#gt;, timer: LevelTimer)
     +validMoves(state: TState) Iterable#lt;TMove#gt;
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
     +playTurn(state: TState, move: TMove) Resolution
   }
   class FitRules["FitRules#lt;TCoord#gt;"] {
@@ -115,6 +119,7 @@ namespace Layer_1_Entities {
   }
   class LinesRules["LinesRules#lt;TCoord#gt;"] {
     #isValid(state: LinesState#lt;TCoord#gt;, move: PlacePiece#lt;TCoord#gt;) boolean
+    +spacesClearedBy(state: LinesState#lt;TCoord#gt;, move: PlacePiece#lt;TCoord#gt;) readonly TCoord[]
     +validMoves(state: LinesState#lt;TCoord#gt;) Iterable#lt;PlacePiece#lt;TCoord#gt;#gt;
     #apply(state: LinesState#lt;TCoord#gt;, move: PlacePiece#lt;TCoord#gt;) LinesState#lt;TCoord#gt;
     #resolve(state: LinesState#lt;TCoord#gt;) Resolution

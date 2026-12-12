@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { FigureMother } from '../support/mothers/figure-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { SessionMother } from '../support/mothers/session-mother';
 import { RedoSavedGameTestingApi } from '../support/testing-api/saved-game/redo-saved-game-testing-api';
@@ -6,7 +7,6 @@ import {
   SavedGameTestingApi,
   savedGameTextOf,
 } from '../support/testing-api/saved-game/saved-game-testing-api';
-import { TopologyId } from '../../src/domain/shared/topology-id';
 
 // Issue #529 (SAV-05 to SAV-08): a game with no levels keeps its pending score in its saved game
 // while it is in progress. The tests run the use cases of a real composition root over the
@@ -101,11 +101,9 @@ describe('ApplyMove, UndoMove and RedoMove keep the pending score (SAV-05)', () 
   });
 
   it('should_answer_the_ending_move_after_the_earlier_writes_when_one_still_runs', async () => {
-    const probe = await merge().whenTheGameStarts();
-    await probe.whenTheGameIsPlayedToItsEnd();
-    probe.givenThePlayedMovesAreNoted();
-
-    const api = await merge().whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlowFrom(probe);
+    const api = await merge()
+      .givenAGameThatEndsOnItsSecondSlide()
+      .whenTheLastTwoMovesArePlayedWhileTheFirstWriteIsSlow();
 
     api
       .thenTheCallsEndedInTheOrder('first', 'ending')
@@ -129,7 +127,7 @@ describe('LoadProgress shows the pending score (SAV-06)', () => {
     const stored = await merge()
       .givenAStoredHighScore(500)
       .givenTheSavedGameText(savedGameTextOf(40))
-      .givenTheSavedGameText(savedGameTextOf(90), TopologyId.square)
+      .givenTheSavedGameText(savedGameTextOf(90), FigureMother.square())
       .whenTheProgressIsLoaded();
 
     stored.thenTheLoadedHighScoreIs(500);
@@ -139,7 +137,7 @@ describe('LoadProgress shows the pending score (SAV-06)', () => {
     const api = await merge()
       .givenAStoredHighScore(50)
       .givenTheSavedGameText(savedGameTextOf(40))
-      .givenTheSavedGameText(savedGameTextOf(90), TopologyId.square)
+      .givenTheSavedGameText(savedGameTextOf(90), FigureMother.square())
       .whenTheProgressIsLoaded();
 
     api.thenTheLoadedHighScoreIs(90).thenTheStoredHighScoreIs(50);
@@ -437,14 +435,14 @@ describe('SyncProgress sends no pending score (SAV-07)', () => {
     // is under test. A record of the same figure moves to the user at the sign-in (SAV-17, #532).
     const api = merge()
       .givenAStoredHighScore(50)
-      .givenTheSavedGameText(savedGameTextOf(900), TopologyId.square);
+      .givenTheSavedGameText(savedGameTextOf(900), FigureMother.square());
     await api.whenThePlayerSignsIn();
     // The three games with no local progress send an empty progress (SYN-03, #468).
     const signIn = [undefined, undefined, undefined, 50];
     api.thenTheSentHighScoresAre(...signIn);
 
     await api
-      .givenTheSavedGameTextOfAda(savedGameTextOf(800), TopologyId.square)
+      .givenTheSavedGameTextOfAda(savedGameTextOf(800), FigureMother.square())
       .whenTheGameStarts();
     await api.whenAMoveIsPlayed();
     await api.whenTheGameEnds();

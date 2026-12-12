@@ -12,7 +12,11 @@ import type { CellShape } from '../../adapters/board/board-layout';
 // `FitCellRenderer` (#175) and `MergeCellRenderer` (#177) are the renderers of their variants.
 // Since #294 a renderer may give `colorOf()`, the color of the stone of a cell, so the pieces of a
 // cleared space jump in that color. A free space and a renderer with no clear give none.
+// Since #825 a renderer may give `follows()`: whether the drawing of a cell follows the finger
+// during a swipe of the whole board. A free space stays in its place, and so does every cell of a
+// game with no swipe.
 export interface CellRenderer<TCellView> {
   render(cell: TCellView, shape: CellShape): ReactNode;
   colorOf?(cell: TCellView): string | undefined;
+  follows?(cell: TCellView): boolean;
 }

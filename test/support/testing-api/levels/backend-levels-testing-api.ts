@@ -14,6 +14,7 @@ import { saveIn } from '../../adapters/saved-progress';
 import type { LevelData } from '../../contracts/level-repository-contract';
 import { delivered } from '../../engine/value-receiver';
 import { GameIdMother } from '../../mothers/game-id-mother';
+import { LevelFileMother } from '../../mothers/level-file-mother';
 import { TestingApi } from '../testing-api';
 import { listLevelsOver } from '../wiring/progress-wiring';
 
@@ -26,19 +27,23 @@ function lastOf(result: Result<LevelList>): [string, boolean] | string {
     : [delivered(last.levelId), last.status.equals(LevelStatus.locked)];
 }
 
-// The Testing API of `ListLevels` of Hexa Fit on the hexagon over the bundled levels joined with a
-// backend over a stub transport (issue #495). The progress is the real local repository over a
-// store in memory.
+// The Testing API of `ListLevels` of Hexa Fit on the hexagon over the real `BundledLevelRepository`
+// joined with a backend over a stub transport (issue #495). The bundled repository holds the
+// invented level files of `LevelFileMother`, so no bundled level is read (#639). The progress is
+// the real local repository over a store in memory.
 export class BackendLevelsTestingApi extends TestingApi<LevelList> {
   private readonly progress = new LocalProgressRepository(new InMemoryKeyValueStore());
-  private levels: LevelRepository = new BundledLevelRepository();
+  private levels: LevelRepository = new BundledLevelRepository(LevelFileMother.inventedLevels());
 
   // The backend has answered `level` before the use case runs.
   givenTheBackendHasTheLevel(level: LevelData): this {
     return this.arrange(async () => {
       const backend = new ApiLevelRepository(new AnsweringLevelsApi([level]));
       await backend.refresh();
-      this.levels = new CombinedLevelRepository(new BundledLevelRepository(), backend);
+      this.levels = new CombinedLevelRepository(
+        new BundledLevelRepository(LevelFileMother.inventedLevels()),
+        backend,
+      );
     });
   }
 

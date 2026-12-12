@@ -132,6 +132,7 @@ layer_1: "Layer 1: Entities" {
     "+elapsedTime()": "ElapsedTime | undefined"
     "+levelOfMatch()": "LevelId | undefined"
     "+accepts(move: TMove)": "boolean"
+    "+spacesClearedBy(move: TMove)": "readonly SpaceOf<TState>[]"
     "+tryPlay(move: TMove)": "Resolution"
     "+replay(actions: readonly PlayedAction<TMove>[])": "void"
     "+deliverTo(receiver: PlayReceiver<TMove>)": "void"

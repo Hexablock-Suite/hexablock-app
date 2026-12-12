@@ -508,8 +508,9 @@ describe('GameEngine review findings', () => {
     expect(engine.takeEvents()).toEqual([]);
   });
 
-  it('should_throw_and_keep_the_state_when_the_scoring_gives_a_score_that_is_not_valid', () => {
-    for (const points of [Number.NaN, Number.POSITIVE_INFINITY, -1, 0.5]) {
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, -1, 0.5])(
+    'should_throw_and_keep_the_state_when_the_scoring_gives_a_score_that_is_not_valid',
+    (points) => {
       const { engine } = gameWith(new FakeRules(), new FixedScoring(points));
 
       expect(() => playMove(engine, place(0, 0))).toThrow(
@@ -518,8 +519,8 @@ describe('GameEngine review findings', () => {
 
       expect(summary(engine)).toEqual(initial);
       expect(engine.takeEvents()).toEqual([]);
-    }
-  });
+    },
+  );
 
   it('should_add_the_points_when_the_scoring_gives_a_valid_score', () => {
     const { engine } = gameWith(new FakeRules(), new FixedScoring(7));
