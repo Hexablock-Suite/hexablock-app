@@ -32,13 +32,8 @@ export class CountStarsTestingApi extends TestingApi<StarTotal> {
     return this.act(() => countStarsOver(this.levels, this.countedProgress).execute(request));
   }
 
-  // The total of each answer, in call order.
-  thenTheTotalsAre(...totals: number[]): this {
-    expect(
-      this.results().map((result) =>
-        result.ok ? delivered(result.value.stars) : result.error.code,
-      ),
-    ).toEqual(totals);
+  thenTheTotalIs(total: number): this {
+    expect(delivered(this.value().stars)).toBe(total);
     return this;
   }
 }

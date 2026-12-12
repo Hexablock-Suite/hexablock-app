@@ -53,7 +53,6 @@ export class SignOutTestingApi extends TestingApi<unknown> {
   ).Login;
   private state: Session | undefined;
   private kept: Kept | undefined;
-  private highScores: { account?: number; anonymous?: number } = {};
 
   // The player signs in as Ada and types the name `username`.
   givenAPlayerWhoSignedInAs(username: string): this {
@@ -72,7 +71,11 @@ export class SignOutTestingApi extends TestingApi<unknown> {
   }
 
   givenASavedScore(score: number): this {
-    return this.arrange(() => this.save(score));
+    return this.arrange(async () => void valueOf(await this.saving(score)));
+  }
+
+  givenThePlayerSignedOut(): this {
+    return this.arrange(async () => valueOf(await this.signingOut()));
   }
 
   givenTheBackendRefusesTheToken(): this {
@@ -103,10 +106,7 @@ export class SignOutTestingApi extends TestingApi<unknown> {
   }
 
   whenAResultIsSaved(score: number): Promise<this> {
-    return this.act(async () => {
-      await this.save(score);
-      return this.result();
-    });
+    return this.act(() => this.saving(score));
   }
 
   whenTheProgressSyncs(): Promise<this> {
@@ -123,13 +123,6 @@ export class SignOutTestingApi extends TestingApi<unknown> {
       if (signedOut === undefined) throw new RangeError('No write of the clear ran.');
       return signedOut;
     });
-  }
-
-  // The high score that the player of the device sees now.
-  async whenTheHighScoreIsLoaded(): Promise<this> {
-    await this.arranged();
-    this.highScores.account = await this.shownHighScore();
-    return this;
   }
 
   // A kept record that cannot be read leaves nothing to observe.
@@ -185,8 +178,9 @@ export class SignOutTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  thenTheShownHighScoreIs(score: number): this {
-    expect(this.highScores.account).toBe(score);
+  // The high score that `LoadProgress` gives to the player of the device now.
+  async thenTheShownHighScoreIs(score: number): Promise<this> {
+    expect(await this.shownHighScore()).toBe(score);
     return this;
   }
 
@@ -202,9 +196,10 @@ export class SignOutTestingApi extends TestingApi<unknown> {
     });
   }
 
-  private async save(score: number): Promise<void> {
-    const useCase = saveProgressOver(this.progress, new HighScoreProgress(), GAME);
-    valueOf(await useCase.execute(ProgressMother.endlessResult(GAME, score)));
+  private saving(score: number) {
+    return saveProgressOver(this.progress, new HighScoreProgress(), GAME).execute(
+      ProgressMother.endlessResult(GAME, score),
+    );
   }
 
   private async shownHighScore(): Promise<number | undefined> {
