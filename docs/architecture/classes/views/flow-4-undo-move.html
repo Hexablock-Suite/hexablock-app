@@ -197,7 +197,7 @@
           LAYER 1 · ENTITIES · src/domain/engine/
         </text>
         <!-- Relationships (drawn before boxes) -->
-        <!-- GameScreen keeps the GamePresenter it receives as the presenter prop: use with role and multiplicity, down from layer 4 to layer 3 -->
+        <!-- GameScreen calls the GamePresenter of its session: use with a verb, down from layer 4 to layer 3 -->
         <path
           d="M240 156 V224"
           fill="none"
@@ -334,17 +334,17 @@
           UNDO()
         </text>
         <!-- Role names and multiplicities at the part end -->
-        <rect x="176.2" y="207" width="59.8" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="202" y="207" width="34" height="12" rx="2" fill="#E2EBF8" />
         <text
           x="234"
           y="216"
-          fill="#2B2522"
+          fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
           text-anchor="end"
+          letter-spacing="0.06em"
         >
-          presenter
-          <tspan font-weight="600">1</tspan>
+          CALLS
         </text>
         <rect x="364" y="419" width="55" height="12" rx="2" fill="#EFE7F8" />
         <text
@@ -451,10 +451,7 @@
           app/game/[gameId].tsx
         </text>
         <line x1="120" y1="116" x2="420" y2="116" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="136" y="132" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          - presenter: GamePresenter
-        </text>
-        <text x="136" y="148" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
+        <text x="136" y="139" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           renders GameViewModel, sends an undo
         </text>
         <!-- Class: GamePresenter -->

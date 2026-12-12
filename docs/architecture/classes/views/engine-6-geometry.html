@@ -154,10 +154,8 @@
           width="480"
           height="424"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="60"
@@ -168,7 +166,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          ABSTRACT FACTORY · §3.3 · §8 · D11
+          PATTERN · ABSTRACT FACTORY · §3.3 · §8 · D11
         </text>
         <rect
           x="568"
@@ -176,10 +174,8 @@
           width="424"
           height="192"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="580"
@@ -190,7 +186,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          BUILDER · §3.3 · D9
+          PATTERN · BUILDER · §3.3 · D9
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- HexGeometry implements GeometryFactory: realization with binding -->
@@ -300,7 +296,7 @@
           marker-end="url(#geo-open)"
           stroke="#6A5D57"
         />
-        <!-- GeometryFactory asks whether it is of a family with isOfFamily(id: TopologyId): use with a verb. Each concrete factory keeps its TopologyId private (#234). The line runs under the Builder frame and enters the top of TopologyId, so it crosses no line of a family (#422). -->
+        <!-- GeometryFactory asks whether it is of a family with isOfFamily(id: TopologyId): use with a verb. Each concrete factory keeps its TopologyId private (#234). The line runs under the Builder plate and enters the top of TopologyId, so it crosses no line of a family (#422). -->
         <path
           d="M448 190 H544 Q552 190 552 198 V262 Q552 270 560 270 H652 Q660 270 660 278 V356"
           fill="none"
@@ -321,7 +317,7 @@
         >
           ISOFFAMILY()
         </text>
-        <rect x="68" y="236" width="136" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="68" y="236" width="136" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="136"
           y="245"
@@ -333,7 +329,7 @@
         >
           «bind» TCoord → HexCoord
         </text>
-        <rect x="213" y="256" width="150" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="213" y="256" width="150" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="288"
           y="265"
@@ -345,7 +341,7 @@
         >
           «bind» TCoord → SquareCoord
         </text>
-        <rect x="338" y="276" width="164" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="338" y="276" width="164" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="420"
           y="285"
@@ -357,7 +353,7 @@
         >
           «bind» TCoord → TriangleCoord
         </text>
-        <rect x="452" y="136" width="52" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="452" y="136" width="52" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="478"
           y="145"
@@ -369,7 +365,7 @@
         >
           geometry
         </text>
-        <rect x="142" y="366" width="56" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="142" y="366" width="56" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="170"
           y="375"
@@ -381,7 +377,7 @@
         >
           «create»
         </text>
-        <rect x="294" y="366" width="56" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="294" y="366" width="56" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="322"
           y="375"
@@ -393,7 +389,7 @@
         >
           «create»
         </text>
-        <rect x="446" y="366" width="56" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="446" y="366" width="56" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="474"
           y="375"
@@ -455,7 +451,7 @@
         </text>
         <!-- Multiplicities -->
 
-        <rect x="454" y="158" width="12" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="454" y="158" width="12" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="460"
           y="167"
@@ -547,7 +543,7 @@
           step
           <tspan font-weight="600">1</tspan>
         </text>
-        <!-- Class: GeometryFactory (interface of the Abstract Factory: the frame names the pattern, decision 23) -->
+        <!-- Class: GeometryFactory (interface of the Abstract Factory: the plate names the pattern, decision 23) -->
         <rect
           x="72"
           y="100"
@@ -593,7 +589,7 @@
         <text x="88" y="212" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + createPieceShapes(): ShapeNode&lt;TCoord&gt;[]
         </text>
-        <!-- Class: HexGeometry (a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
+        <!-- Class: HexGeometry (a piece of the Abstract Factory pattern: the plate names it, decision 23) -->
         <rect
           x="72"
           y="296"
@@ -626,7 +622,7 @@
         >
           HexGeometry
         </text>
-        <!-- Class: SquareGeometry (a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
+        <!-- Class: SquareGeometry (a piece of the Abstract Factory pattern: the plate names it, decision 23) -->
         <rect
           x="224"
           y="296"
@@ -659,7 +655,7 @@
         >
           SquareGeometry
         </text>
-        <!-- Class: TriangleGeometry (a piece of the Abstract Factory pattern: the frame names it, decision 23) -->
+        <!-- Class: TriangleGeometry (a piece of the Abstract Factory pattern: the plate names it, decision 23) -->
         <rect
           x="376"
           y="296"
@@ -959,14 +955,14 @@
         >
           TriangleTopology
         </text>
-        <!-- Class: BoardBuilder (focal; a piece of the Builder pattern: the frame names it, decision 23) -->
+        <!-- Class: BoardBuilder (focal; a piece of the Builder pattern: the plate names it, decision 23) -->
         <rect
           x="584"
           y="100"
           width="392"
           height="128"
           rx="6"
-          fill="rgba(176,58,36,0.05)"
+          fill="#F5EBD3"
           stroke="#B03A24"
           stroke-width="1"
         />
@@ -1016,9 +1012,8 @@
           height="40"
           rx="6"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="780"
@@ -1597,13 +1592,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text x="220" y="1561" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-          Dashed frame · GoF pattern or principle
+          Plate · design pattern
         </text>
         <rect
           x="440"
@@ -1626,9 +1619,8 @@
           height="12"
           rx="2"
           fill="#ffffff"
-          stroke="#6A5D57"
+          stroke="#A99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text x="684" y="1561" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Reference box · detailed in another view

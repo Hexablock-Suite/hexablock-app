@@ -90,10 +90,10 @@
           the HTTP group holds ApiProgressGateway (#46) and ApiLeaderboardGateway (#47), the move
           controls group holds MoveControls, FitControls and MergeControls, and the events group
           holds GameEventBus, GameEventListener and AchievementCounterListener. Each line joins two
-          classes: GameScreen renders BoardView and keeps its GamePresenter and its MoveControls,
+          classes: GameScreen renders BoardView and its MoveControls and calls its GamePresenter,
           DeviceKeyValueStore implements KeyValueStore, DeviceSecretStore implements SecretStore,
           GamePresenter keeps its StateMapper and LocalProgressRepository keeps its KeyValueStore.
-          No line touches a group frame. Each group names the view that shows its members. Since
+          No line touches a group plate. Each group names the view that shows its members. Since
           #529 the local repositories also name LocalGameRepository and LocalPendingScores. Since
           issue 530 the presenters group holds SavedGameUseCases and the move mappers group also
           holds MoveCodec, LinesMoveCodec and MergeMoveCodec, and since issue 531 FitMoveCodec and
@@ -188,10 +188,8 @@
           width="352"
           height="228"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -202,7 +200,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          BOARD · STRATEGY · D3
+          PATTERN · BOARD · STRATEGY · D3
         </text>
         <text
           x="396"
@@ -223,21 +221,30 @@
           width="168"
           height="178"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="460"
-          y="80"
+          y="75.5"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.08em"
         >
-          SOUND · FACADE
+          PATTERN · SOUND
+        </text>
+        <text
+          x="460"
+          y="86"
+          fill="#6A5D57"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.08em"
+        >
+          FACADE
         </text>
         <text
           x="604"
@@ -258,10 +265,8 @@
           width="328"
           height="178"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="668"
@@ -272,7 +277,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          DRIVERS · ADAPTER
+          PATTERN · DRIVERS · ADAPTER
         </text>
         <text
           x="972"
@@ -293,10 +298,8 @@
           width="352"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="460"
@@ -307,7 +310,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          MOVE CONTROLS · STRATEGY · D3
+          PATTERN · MOVE CONTROLS · STRATEGY · D3
         </text>
         <text
           x="788"
@@ -328,10 +331,8 @@
           width="312"
           height="278"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -363,10 +364,8 @@
           width="280"
           height="80"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="404"
@@ -398,10 +397,8 @@
           width="320"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="404"
@@ -433,10 +430,8 @@
           width="264"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="736"
@@ -469,10 +464,8 @@
           width="628"
           height="178"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -504,10 +497,8 @@
           width="240"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="756"
@@ -539,21 +530,30 @@
           width="320"
           height="178"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
-          y="1056"
+          y="1051.5"
           fill="#2B2522"
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          STATE MAPPERS · STRATEGY
+          PATTERN · STATE MAPPERS
+        </text>
+        <text
+          x="68"
+          y="1062"
+          fill="#2B2522"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.14em"
+        >
+          STRATEGY
         </text>
         <text
           x="364"
@@ -574,21 +574,30 @@
           width="520"
           height="278"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="476"
-          y="1056"
+          y="1051.5"
           fill="#2B2522"
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          LOCAL REPOSITORIES, FACTORIES, LOGGER · ADAPTER
+          PATTERN · LOCAL REPOSITORIES, FACTORIES, LOGGER
+        </text>
+        <text
+          x="476"
+          y="1062"
+          fill="#2B2522"
+          font-size="8"
+          font-weight="500"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.14em"
+        >
+          ADAPTER
         </text>
         <text
           x="972"
@@ -609,10 +618,8 @@
           width="288"
           height="276"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="68"
@@ -644,10 +651,8 @@
           width="360"
           height="122"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="380"
@@ -658,7 +663,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          EVENTS · OBSERVER
+          PATTERN · EVENTS · OBSERVER
         </text>
         <text
           x="716"
@@ -672,7 +677,7 @@
         >
           VIEW 4.3
         </text>
-        <!-- Dependencies between classes of two groups (drawn before chips). Each line starts on the class that holds, calls or implements and ends on the class it needs. No line touches a frame. -->
+        <!-- Dependencies between classes of two groups (drawn before chips). Each line starts on the class that holds, calls or implements and ends on the class it needs. No line touches a plate. -->
         <!-- GameScreen renders BoardView: use with a verb, inside layer 4 (view 4.1) -->
         <path
           d="M270 476 L270 276"
@@ -681,7 +686,7 @@
           stroke-width="1"
           marker-end="url(#mapad-open)"
         />
-        <!-- GameScreen keeps the GamePresenter it receives as presenter: use with role and multiplicity, down into layer 3 (view 4.1) -->
+        <!-- GameScreen calls the GamePresenter of its session: use with a verb, down into layer 3 (view 4.1) -->
         <path
           d="M352 493 L380 493 L380 790 L488 790 L488 834"
           fill="none"
@@ -689,7 +694,7 @@
           stroke-width="1"
           marker-end="url(#mapad-open)"
         />
-        <!-- GameScreen keeps the MoveControls of its game as controls: use with role and multiplicity, inside layer 4 (view 4.1) -->
+        <!-- GameScreen renders the MoveControls of its game: use with a verb, inside layer 4 (view 4.1) -->
         <path
           d="M332 476 L332 404 L424 404 L424 303 L464 303"
           fill="none"
@@ -754,19 +759,19 @@
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          controls 1
+          RENDERS
         </text>
-        <rect x="494" y="810" width="60" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="494" y="810" width="32" height="12" rx="2" fill="#D6DDE8" />
         <text
-          x="524"
+          x="510"
           y="819"
-          fill="#2B2522"
+          fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          presenter 1
+          CALLS
         </text>
         <rect x="266" y="1022" width="44" height="12" rx="2" fill="#E2EBF8" />
         <text
@@ -780,7 +785,7 @@
         >
           mapper 1
         </text>
-        <rect x="780" y="875" width="40" height="12" rx="2" fill="#E2EBF8" />
+        <rect x="780" y="875" width="40" height="12" rx="2" fill="#D6DDE8" />
         <text
           x="800"
           y="884"
@@ -1468,7 +1473,7 @@
             width="204"
             height="34"
             rx="4"
-            fill="rgba(176,58,36,0.10)"
+            fill="#DDD9E3"
             stroke="#B03A24"
             stroke-width="1"
           />
@@ -2040,10 +2045,8 @@
           width="352"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="380"
@@ -2127,10 +2130,8 @@
           width="352"
           height="128"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="380"
@@ -2141,7 +2142,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          BOARD LAYOUT · STRATEGY · D4
+          PATTERN · BOARD LAYOUT · STRATEGY · D4
         </text>
         <text
           x="708"
@@ -2242,10 +2243,8 @@
           width="240"
           height="398"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="756"
@@ -2374,10 +2373,8 @@
           width="960"
           height="178"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="52"
@@ -2388,7 +2385,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          HTTP REPOSITORIES · ADAPTER · api/
+          PATTERN · HTTP REPOSITORIES · ADAPTER · api/
         </text>
         <text
           x="988"
@@ -3072,7 +3069,7 @@
                 font-size="8.5"
                 font-family="'Young Serif', serif"
               >
-                Use · class to class: role and multiplicity, or a verb; no line touches a frame
+                Use · class to class: role and multiplicity, or a verb; no line touches a plate
               </text>
               <line
                 x1="384"
@@ -3099,10 +3096,8 @@
                 width="28"
                 height="12"
                 rx="2"
-                fill="none"
-                stroke="rgba(106,93,87,0.55)"
-                stroke-width="1"
-                stroke-dasharray="4,4"
+                fill="rgba(106,93,87,0.10)"
+                stroke="none"
               />
               <text
                 x="60"
@@ -3111,7 +3106,7 @@
                 font-size="8.5"
                 font-family="'Young Serif', serif"
               >
-                Dashed frame · group (pattern and source)
+                Plate · group or design pattern
               </text>
               <rect
                 x="272"

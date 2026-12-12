@@ -82,7 +82,7 @@
           data, a ShapeGroup of CellNode cells: the Fit level file, or a Lines shape of one board
           figure in src/infrastructure/registered-games.ts. Below them, GameEngine does not change.
           The policy reads two photos of the state, before and after the move. No box carries a role
-          label of a pattern: the title of each frame names the pattern of its extension point,
+          label of a pattern: the title of each plate names the pattern of its extension point,
           Builder, Strategy or Composite.
         </desc>
         <defs>
@@ -150,10 +150,8 @@
           width="288"
           height="324"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="60"
@@ -162,9 +160,9 @@
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.1em"
         >
-          BOARD SIZE · BUILDER · §3.1 · §8
+          PATTERN · BOARD SIZE · BUILDER · §3.1 · §8
         </text>
         <!-- Group: scoring policy, the Strategy of the scoring -->
         <rect
@@ -173,10 +171,8 @@
           width="288"
           height="324"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="388"
@@ -185,9 +181,9 @@
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.1em"
         >
-          SCORING POLICY · STRATEGY · §3.1 · §8
+          PATTERN · SCORING POLICY · STRATEGY · §3.1 · §8
         </text>
         <!-- Group: piece shape, the Composite of the shapes -->
         <rect
@@ -196,10 +192,8 @@
           width="288"
           height="324"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="716"
@@ -208,9 +202,9 @@
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.1em"
         >
-          PIECE SHAPE · COMPOSITE · §3.1 · §8
+          PATTERN · PIECE SHAPE · COMPOSITE · §3.1 · §8
         </text>
         <!-- Group: what does not change -->
         <rect
@@ -219,10 +213,8 @@
           width="944"
           height="132"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="60"
@@ -243,7 +235,7 @@
           marker-end="url(#ext2-open)"
           stroke="#6A5D57"
         />
-        <rect x="189" y="223" width="60" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="189" y="223" width="60" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="194"
           y="232"
@@ -264,7 +256,7 @@
           stroke-dasharray="5,4"
           marker-end="url(#ext2-triangle)"
         />
-        <rect x="517" y="223" width="76.5" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="517" y="223" width="76.5" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="522"
           y="232"
@@ -284,7 +276,7 @@
           marker-end="url(#ext2-open)"
           stroke="#6A5D57"
         />
-        <rect x="845" y="223" width="52" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="845" y="223" width="52" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="850"
           y="232"
@@ -307,7 +299,6 @@
           fill="rgba(43,37,34,0.02)"
           stroke="rgba(43,37,34,0.35)"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="184.0"
@@ -318,7 +309,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          NEW · CONFIGURATION DATA
+          EXTENSION · NEW CONFIGURATION DATA
         </text>
         <text
           x="184.0"
@@ -331,15 +322,7 @@
         >
           A new board size
         </text>
-        <line
-          x1="64"
-          y1="148"
-          x2="304"
-          y2="148"
-          stroke="rgba(43,37,34,0.35)"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
+        <line x1="64" y1="148" x2="304" y2="148" stroke="rgba(43,37,34,0.35)" stroke-width="1" />
         <text x="80" y="166" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           example: radius 5, not 4
         </text>
@@ -359,7 +342,6 @@
           fill="rgba(43,37,34,0.02)"
           stroke="rgba(43,37,34,0.35)"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="512.0"
@@ -370,7 +352,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          NEW · CLASS IN THE VARIANT
+          EXTENSION · NEW CLASS IN THE VARIANT
         </text>
         <text
           x="512.0"
@@ -383,15 +365,7 @@
         >
           A new scoring class
         </text>
-        <line
-          x1="392"
-          y1="148"
-          x2="632"
-          y2="148"
-          stroke="rgba(43,37,34,0.35)"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
+        <line x1="392" y1="148" x2="632" y2="148" stroke="rgba(43,37,34,0.35)" stroke-width="1" />
         <text x="408" y="166" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           implements IScoringPolicy
         </text>
@@ -411,7 +385,6 @@
           fill="rgba(43,37,34,0.02)"
           stroke="rgba(43,37,34,0.35)"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="840.0"
@@ -422,7 +395,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          NEW · DATA
+          EXTENSION · NEW DATA
         </text>
         <text
           x="840.0"
@@ -435,15 +408,7 @@
         >
           A new piece definition
         </text>
-        <line
-          x1="720"
-          y1="148"
-          x2="960"
-          y2="148"
-          stroke="rgba(43,37,34,0.35)"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
+        <line x1="720" y1="148" x2="960" y2="148" stroke="rgba(43,37,34,0.35)" stroke-width="1" />
         <text x="736" y="166" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           cells as a ShapeGroup of CellNode
         </text>
@@ -454,7 +419,7 @@
           Lines: one figure, registered-games.ts
         </text>
         <!-- Row B: the extension point that takes it -->
-        <!-- Class: BoardBuilder (DDD factory of the board; the frame names its pattern, decision 23) -->
+        <!-- Class: BoardBuilder (DDD factory of the board; the plate names its pattern, decision 23) -->
         <rect
           x="64"
           y="252"
@@ -521,7 +486,7 @@
         >
           TCoord
         </text>
-        <!-- Class: IScoringPolicy (interface; the frame names its pattern, decision 23) -->
+        <!-- Class: IScoringPolicy (interface; the plate names its pattern, decision 23) -->
         <rect
           x="392"
           y="252"
@@ -585,7 +550,7 @@
         >
           TState
         </text>
-        <!-- Class: ShapeNode (interface; the frame names its pattern, decision 23) -->
+        <!-- Class: ShapeNode (interface; the plate names its pattern, decision 23) -->
         <rect
           x="720"
           y="252"
@@ -657,7 +622,7 @@
           width="904"
           height="84"
           rx="6"
-          fill="rgba(176,58,36,0.05)"
+          fill="#F5EBD3"
           stroke="#B03A24"
           stroke-width="1"
         />
@@ -800,13 +765,11 @@
           width="28"
           height="12"
           rx="2"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text x="724" y="735" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-          Dashed frame · group and source
+          Plate · group or design pattern
         </text>
         <rect
           x="24"
@@ -831,10 +794,9 @@
           fill="rgba(43,37,34,0.02)"
           stroke="rgba(43,37,34,0.35)"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text x="252" y="735" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
-          Dashed box · new, no class yet
+          Extension box · new, no class yet
         </text>
         <rect
           x="416"
