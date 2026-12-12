@@ -116,6 +116,12 @@ export class FitMovesTestingApi extends MovesTestingApi<unknown, unknown, unknow
     });
   }
 
+  // Each move of `tries` is refused, one after the other, on the same game.
+  givenEveryMoveIsRefused(tries: readonly FitTry[]): this {
+    tries.forEach(({ move }) => this.givenARefusedMove(move));
+    return this;
+  }
+
   thenTheGivenMovesWereRejected(): this {
     this.givenRefusals.forEach((result) => expect(errorOf(result).code).toBe('move-rejected'));
     return this;

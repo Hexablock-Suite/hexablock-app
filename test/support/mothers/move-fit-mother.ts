@@ -58,6 +58,12 @@ export const FitMoveMother = {
   // The two moves of the three-domino level on the square row.
   firstDomino: () => new PlaceFitPiece(A, Turns.of(0), square(0, 0)),
   secondDomino: () => new PlaceFitPiece(B, Turns.of(0), square(2, 0)),
+  // The first domino goes on the row and comes off it `times` times: two moves each time.
+  firstDominoOnAndOff: (times: number) =>
+    Array.from({ length: times }, () => [
+      new PlaceFitPiece(A, Turns.of(0), square(0, 0)),
+      new RemoveFitPiece(A),
+    ]).flat(),
   // A level on the hexagon: the figure `MIRROR_FIGURE` and the one piece `a` with the cells
   // `CHIRAL_PIECE`.
   mirrorLevel: () => {
