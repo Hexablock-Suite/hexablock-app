@@ -1,6 +1,8 @@
 /** @jest-environment node */
 import { LevelFileMother, type LevelFile } from '../support/mothers/level-file-mother';
 import { LevelFileStartTestingApi } from '../support/testing-api/game/level-file-start-testing-api';
+import { SortStartTestingApi } from '../support/testing-api/game/sort-start-testing-api';
+import { sortLevelFile } from '../support/variants/hexa-sort/sort-level-file';
 
 // Issue #496: a Sort level file comes from outside the app, from the bundled files or from the
 // backend. `StartGame` runs the real `LevelGameFactories` and the real level builder of Sort over a
@@ -53,21 +55,76 @@ describe('StartGame of a Sort level whose file breaks the level format', () => {
   );
 });
 
-// Issue #352, decision of 2026-11-24: a seeded stack holds 1 to 3 color runs, and never more runs
-// than the level has colors. Two runs next to each other have other colors, so a level of one
-// color gives stacks of one run, and a level of two colors gives stacks of one or two runs.
-describe('StartGame of a seeded Sort level with one or two colors', () => {
-  it.each([
-    { colors: ['red'], seed: 7 },
-    { colors: ['red', 'blue'], seed: 2 },
-  ])(
-    'should_offer_stacks_with_no_more_runs_than_the_level_colors_when_a_seeded_level_has_one_or_two_colors',
-    async ({ colors, seed }) => {
-      const api = await startOf(LevelFileMother.sortWith('source', { seed, colors }));
+// The seeds 0 to 39, one for each start.
+const SEEDS = Array.from({ length: 40 }, (_, seed) => seed);
 
-      api.thenTheTrayOffersThreeStacksOfAtMostRuns(colors.length);
+// SOR-19 (issue #352, decision of 2026-11-24, #570): a seeded stack holds 1 to 3 color runs, and
+// never more runs than the level has colors. Two runs next to each other have other colors, so a
+// level of one color gives stacks of one run, and a level of two colors gives stacks of one or two
+// runs. One seed covers only its own draws, so the case starts the level with each seed of
+// `SEEDS` and checks that the most runs of a stack reach the count of the colors and stay there.
+describe('StartGame of a seeded Sort level with one or two colors', () => {
+  it.each([{ colors: ['red'] }, { colors: ['red', 'blue'] }])(
+    'should_offer_stacks_with_no_more_runs_than_colors_when_a_level_has_1_or_2_colors',
+    async ({ colors }) => {
+      const api = await new LevelFileStartTestingApi().whenTheSeededLevelStartsWithEachSeed(
+        colors,
+        SEEDS,
+      );
+
+      api.thenTheMostRunsOfAnOfferedStackAre(colors.length);
     },
   );
+});
+
+// SOR-04 and D29 (#353, #570): a level with a fixed list of stacks offers its stacks in their
+// order. A list of 2 stacks fills 2 slots of the tray of 3, and the third slot stays empty.
+describe('StartGame of a Sort level with a short fixed list', () => {
+  it('should_offer_only_the_remaining_stacks_when_the_fixed_list_of_a_level_is_shorter_than_the_tray', async () => {
+    const api = await startOf(
+      LevelFileMother.fixedSort({ levelId: 'sort-11', stacks: [['red', 'blue'], ['green']] }),
+    );
+
+    api.thenTheTrayShows(['red', 'blue'], ['green'], undefined);
+  });
+});
+
+// SOR-20, A4 and APP-NFR-07 (#570): the seed of a level file fixes its stacks. The random source
+// double gives the second match another draw, and the level keeps its own seed.
+describe('StartGame of a seeded Sort level started twice', () => {
+  it('should_offer_the_same_stacks_when_one_seeded_level_starts_twice', async () => {
+    const api = await new LevelFileStartTestingApi()
+      .givenASortLevelFileWithANewDrawForEachMatch(sortLevelFile())
+      .whenTheLevelOfTheFileStartsTwice();
+
+    api.thenTheTwoTraysAreEqual();
+  });
+});
+
+// The default Sort game of the composition root (#353, #417, #570): a level seeded each match, on
+// the hexagon, with 3 colors. The root takes one draw of its random driver for each new match.
+describe('StartGame of the default Sort game', () => {
+  // SOR-02 and D29: the tray offers 3 stacks.
+  it('should_offer_3_stacks_when_a_sort_game_starts', async () => {
+    const api = await new SortStartTestingApi().whenTheDefaultSortGameStarts();
+
+    api.thenTheTrayOffersThreeStacks();
+  });
+
+  // SOR-19 (#352): each stack holds 2 to 6 tiles in 1 to 3 runs. One draw covers only its own
+  // stacks, so the root starts the game 40 times, and the stacks reach each limit.
+  it('should_offer_stacks_of_2_to_6_tiles_in_1_to_3_runs_when_the_draws_reach_each_limit', async () => {
+    const api = await new SortStartTestingApi().whenTheDefaultSortGameStartsTimes(40);
+
+    api.thenTheStacksSpan({ tiles: [2, 6], runs: [1, 3] });
+  });
+
+  // SOR-20 (#417): the default game draws a new seed in each match.
+  it('should_offer_other_stacks_when_the_default_sort_game_starts_twice_with_another_seed', async () => {
+    const api = await new SortStartTestingApi().whenTheDefaultSortGameStartsTimes(2);
+
+    api.thenTheTwoTraysDiffer();
+  });
 });
 
 // The first tray of a seeded Sort level.

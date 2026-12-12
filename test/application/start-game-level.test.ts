@@ -129,6 +129,20 @@ describe('StartGame with a locked level', () => {
     won.thenTheStartsAnswer('started', 'level-locked');
   });
 
+  // LVL-06 with LVL-01 (#572): a level won with 0 stars is completed (D22), so the level after it
+  // is open and starts. The two levels are invented from the format example, not bundled.
+  it('should_start_the_next_level_when_the_level_before_it_was_won_with_0_stars', async () => {
+    const first = { ...LevelFileMother.fit(), levelId: 'invented-fit-1', order: 1 };
+    const next = { ...LevelFileMother.fit(), levelId: 'invented-fit-2', order: 2 };
+
+    const api = await new LevelStartTestingApi()
+      .givenAFitGameWithLevelsWonWithStars(['invented-fit-1', 0])
+      .givenTheRepositoryGivesTheLevels(first, next)
+      .whenTheLevelStarts('invented-fit-2');
+
+    api.thenTheStartsAnswer('started').thenTheStartsAreThoseOfTheFitLevels(next);
+  });
+
   // A port that throws during the check gives `start-failed`, as a factory that throws does.
   it('should_return_a_start_failed_failure_when_the_progress_repository_throws_during_the_check', async () => {
     const api = await new LevelStartTestingApi()
