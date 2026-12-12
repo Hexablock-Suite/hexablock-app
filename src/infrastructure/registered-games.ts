@@ -216,7 +216,7 @@ const MERGE_NERVOUS = 2.5 / 19;
 // and writes no `undefined` for a part that its game lacks (#809).
 // Fit takes the clock for its level timer (classes.md decision 19).
 // Fit offers only the levels whose `topology` names the figure (S3-08 in #151,
-// «Propuesta, pendiente del equipo»). A figure with no Fit level has no Fit entry.
+// confirmed on 2026-12-12). A figure with no Fit level has no Fit entry.
 // Fit and Sort also take their `LevelVariant` on the geometry of the figure, so `StartGame`
 // starts a bundled level by its id (#172). Each level function lives in its variant folder (#407). The Fit level and the Sort level of each entry
 // are first content: a start with no level id starts them until the level selector (#173).
