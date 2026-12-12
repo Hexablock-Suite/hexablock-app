@@ -152,10 +152,81 @@ const noDeliveryCall = defineRule({
   },
 });
 
+// The functions that declare a case of Jest.
+const CASE_FUNCTIONS = new Set(['it', 'test']);
+
+// Tells the name of the function at the root of a callee: `it` for `it`, `it.only`,
+// `it.each(rows)` and an `it.each` with a template table.
+// Returns null when the root is not an identifier.
+function rootName(callee) {
+  let node = callee;
+  for (;;) {
+    if (node.type === 'MemberExpression') node = node.object;
+    else if (node.type === 'CallExpression') node = node.callee;
+    else if (node.type === 'TaggedTemplateExpression') node = node.tag;
+    else return node.type === 'Identifier' ? node.name : null;
+  }
+}
+
+// Tells if a node calls a method whose name starts with `when`, as `api.whenTheGameStarts()`.
+function isWhenCall(node) {
+  if (node.type !== 'CallExpression' || node.callee.type !== 'MemberExpression') return false;
+  const name = staticKeyName(node.callee.property, node.callee.computed);
+  return name !== null && name.startsWith('when');
+}
+
+// Counts the when calls in a node and in every node below it.
+function whenCallsIn(node) {
+  let count = isWhenCall(node) ? 1 : 0;
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'parent') continue;
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child !== null && typeof child === 'object' && typeof child.type === 'string') {
+        count += whenCallsIn(child);
+      }
+    }
+  }
+  return count;
+}
+
+// A case reads Given / When / Then, with one `when...` step (APP-NFR-14, issue #637).
+// A case is a call of `it` or `test`, with its forms `it.only`, `it.skip` and `it.each(rows)`.
+// The rule counts the calls in the source, so a when call in a loop counts once.
+// It cannot see a `when...` method that runs several actions, or a helper outside the case.
+const oneWhenPerCase = defineRule({
+  meta: {
+    type: 'problem',
+    messages: {
+      oneWhenPerCase:
+        'A case calls one when... method, and this case calls {{count}}. Split the case, or make each earlier step a given... step.',
+    },
+  },
+  create(context) {
+    return {
+      CallExpression(node) {
+        if (!CASE_FUNCTIONS.has(rootName(node.callee))) return;
+        for (const argument of node.arguments) {
+          if (
+            argument.type !== 'ArrowFunctionExpression' &&
+            argument.type !== 'FunctionExpression'
+          ) {
+            continue;
+          }
+          const count = whenCallsIn(argument.body);
+          if (count > 1) {
+            context.report({ node, messageId: 'oneWhenPerCase', data: { count } });
+          }
+        }
+      },
+    };
+  },
+});
+
 export default definePlugin({
   meta: { name: 'hexablock' },
   rules: {
     'no-ambient-nondeterminism': noAmbientNondeterminism,
     'no-delivery-call': noDeliveryCall,
+    'one-when-per-case': oneWhenPerCase,
   },
 });

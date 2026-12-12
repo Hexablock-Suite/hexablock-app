@@ -58,6 +58,18 @@ export class LevelTimeTestingApi extends TestingApi<MoveResult<unknown, unknown,
     });
   }
 
+  givenTimeHasPassed(ms: number): this {
+    return this.arrange(() => this.clock.advance(ms));
+  }
+
+  givenTheMoveIsPlayed(move: unknown): this {
+    return this.arrange(async () => void valueOf(await this.game!.play(move)));
+  }
+
+  givenTheLastMoveIsUndone(): this {
+    return this.arrange(async () => void valueOf(await this.game!.undo()));
+  }
+
   givenASortLevel(): this {
     this.game = gameHandle(sortFactory(undefined, undefined, this.clock));
     return this;

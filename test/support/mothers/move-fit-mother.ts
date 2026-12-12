@@ -11,7 +11,7 @@ import {
   RemoveFitPiece,
   RotateFitPiece,
 } from '../../../src/domain/variants/hexa-fit/fit-move';
-import type { PieceId } from '../../../src/domain/variants/hexa-fit/piece-id';
+import { PieceId } from '../../../src/domain/variants/hexa-fit/piece-id';
 import { delivered } from '../engine/value-receiver';
 import { square } from '../engine/square-topology';
 import { A, B } from '../variants/hexa-fit/fit-game';
@@ -53,6 +53,8 @@ export const FitMoveMother = {
     new PlaceFitPiece(id, Turns.of(rotation), hex(q, r)),
   rotate: (id: PieceId, steps: number) => new RotateFitPiece(id, Turns.of(steps)),
   remove: (id: PieceId) => new RemoveFitPiece(id),
+  // A piece `z`, which no level has, at (2, 1).
+  placeAPieceOfNoLevel: () => new PlaceFitPiece(PieceId.of('z'), Turns.of(0), hex(2, 1)),
   // The two moves of the three-domino level on the square row.
   firstDomino: () => new PlaceFitPiece(A, Turns.of(0), square(0, 0)),
   secondDomino: () => new PlaceFitPiece(B, Turns.of(0), square(2, 0)),

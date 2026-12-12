@@ -2,11 +2,12 @@ import { LocalProgressRepository } from '../../../../src/adapters/local-progress
 import { SessionManager } from '../../../../src/adapters/session-manager';
 import type { SignedIn } from '../../../../src/application/account/signed-in';
 import type { Session } from '../../../../src/application/ports/session';
-import type { Result } from '../../../../src/application/result';
+import { Result } from '../../../../src/application/result';
 import { LoadProgress } from '../../../../src/application/progress/load-progress';
 import { SyncProgress } from '../../../../src/application/progress/sync-progress';
 import { HighScoreProgress } from '../../../../src/domain/progress/high-score-progress';
 import type { GameId } from '../../../../src/domain/shared/game-id';
+import { Score } from '../../../../src/domain/shared/score';
 import { valueOf } from '../../application/game-use-cases';
 import { RecordingLogger } from '../../application/recording-logger';
 import { AccountGatewayDouble } from '../../doubles/account-gateway-double';
@@ -121,6 +122,14 @@ export class UnreadableProgressTestingApi extends TestingApi<unknown> {
 
   thenTheValueIs(value: unknown): this {
     expect(valueOf(this.result())).toEqual(value);
+    return this;
+  }
+
+  // The progress that `LoadProgress` gives after the action holds only this high score.
+  async thenTheLoadedHighScoreIs(gameId: GameId, score: number): Promise<this> {
+    expect(await this.loadProgress.execute({ gameId })).toEqual(
+      Result.success({ highScore: Score.of(score) }),
+    );
     return this;
   }
 
