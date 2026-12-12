@@ -655,14 +655,15 @@ namespace Layer_2_Use_cases {
   class PauseGameRequest {
     = Readonly#lt;Record#lt;string, never#gt;#gt;
   }
-  class MovePreview {
+  class MovePreview["MovePreview#lt;TCoord#gt;"] {
     <<interface>>
     +accepted: number | undefined
+    +cleared: readonly TCoord[]
   }
   class PreviewMove["PreviewMove#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
     -games: GameRepository#lt;TCell, TCoord, TMove, TState#gt;
     +constructor(games: GameRepository#lt;TCell, TCoord, TMove, TState#gt;)
-    +execute(request: PreviewMoveRequest#lt;TMove#gt;) Promise#lt;Result#lt;MovePreview#gt;#gt;
+    +execute(request: PreviewMoveRequest#lt;TMove#gt;) Promise#lt;Result#lt;MovePreview#lt;SpaceOf#lt;TState#gt;#gt;#gt;#gt;
   }
   class PreviewMoveRequest["PreviewMoveRequest#lt;TMove#gt;"] {
     <<interface>>
@@ -821,6 +822,7 @@ Lines from these types to a type of another diagram:
 - `PreviewMove` use `GameEngine`: `execute()`
 - `PreviewMove` use `GameRepository`: `games 1`
 - `PreviewMove` use `Result`: `execute()`
+- `PreviewMove` use `SpaceOf`: `«bind», execute()`
 - `PreviewMove` implements `UseCase`
 - `PreviewMove` use `UseCaseError`: `«create»`
 - `ReadPlayTime` use `ElapsedTime`: `«bind», execute()`

@@ -953,7 +953,7 @@
           + ref?: Ref&lt;BoardTarget&lt;TCoord&gt;&gt;
         </text>
         <text x="440" y="256" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + preview?: BoardPreview&lt;TCoord&gt;
+          + preview?: BoardPreview&lt;TCoord, TCellView&gt;
         </text>
         <!-- Class: CellRenderer (interface of the board Strategy, D3) -->
         <rect
@@ -1174,7 +1174,7 @@
           - playTime: UseCase&lt;ReadPlayTimeRequest, ElapsedTime | undefined&gt;
         </text>
         <text x="352" y="1156" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          - previewMove: UseCase&lt;PreviewMoveRequest&lt;TMove&gt;, MovePreview&gt;
+          - previewMove: UseCase&lt;PreviewMoveRequest&lt;TMove&gt;, MovePreview&lt;TCoord&gt;&gt;
         </text>
         <text x="352" y="1172" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - account: UseCase&lt;void, Session | undefined&gt;
@@ -1192,7 +1192,7 @@
           + onMove(intent: TIntent), onUndo(), onRedo(): Promise&lt;void&gt;
         </text>
         <text x="352" y="1256" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + onPreview(intents: readonly TIntent[]): Promise&lt;MovePreview |
+          + onPreview(intents: readonly TIntent[]): Promise&lt;MovePreview&lt;TCoord&gt; |
         </text>
         <text x="363" y="1272" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           undefined&gt;
@@ -2040,7 +2040,7 @@
           children: ReactNode): ReactNode
         </text>
         <text x="744" y="324" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
-          + raised(at: TCoord): boolean
+          + raised(at: TCoord): number
         </text>
         <text x="744" y="340" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + preview(turn: number, fits: boolean,
@@ -2180,8 +2180,8 @@
           </text>
 
           <text x="24" y="1956" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            BoardView gives a BoardTarget to a drag of Lines, Fit and Sort, and preview colors the
-            place that onPreview() asks the rules about (#291).
+            BoardView gives a BoardTarget to a drag of Lines, Fit and Sort, and preview draws the
+            piece in the place that onPreview() asks the rules about (#291, #825).
           </text>
           <text x="24" y="1972" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             BoardMotion, an interface of layer 4, wraps the board and each space for the motion of a

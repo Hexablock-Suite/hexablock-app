@@ -65,6 +65,7 @@ layer_1: "Layer 1: Entities" {
     "+validMoves(state: TState)": "Iterable<TMove>"
     "+playTurn(state: TState, move: TMove)": "Resolution"
     "+accepts(state: TState, move: TMove)": "boolean"
+    "+spacesClearedBy(state: TState, move: TMove)": "readonly SpaceOf<TState>[]"
   }
   "IScoringPolicy": "«interface»\nIScoringPolicy<TState>" {
     shape: class
