@@ -72,8 +72,6 @@ export default defineConfig({
           '**/test/application/game-lifecycle-rules.test.ts',
           // Its `then...` steps compare the loaded high score with a `Score`.
           '**/test/application/high-scores-restart.test.ts',
-          // Its `then...` steps compare an `Outcome`.
-          '**/test/application/level-time.test.ts',
           // It places pieces on `hex()` cells (the input), and its `then...` steps compare a `Score`, a `LineCount` and an `Outcome`.
           '**/test/application/lines-business-rules.test.ts',
           // Its `then...` steps compare the loaded high score with a `Score`.

@@ -137,6 +137,23 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     });
   }
 
+  // The moves `steps` of the witness of the invented `fit-01`, from 0.
+  givenTheWitnessMovesArePlayed(...steps: number[]): this {
+    return this.arrange(async () => {
+      for (const step of steps) (await this.whenTheWitnessMoveIsPlayed(step)).thenItSucceeds();
+    });
+  }
+
+  givenTimeHasPassed(ms: number): this {
+    return this.arrange(() => this.clock.advance(ms));
+  }
+
+  givenTheGameIsKept(): this {
+    return this.arrange(async () => {
+      (await this.whenTheGameIsKept()).thenItSucceeds();
+    });
+  }
+
   // --- When
 
   whenTheLevelStarts(levelId: string): Promise<this> {

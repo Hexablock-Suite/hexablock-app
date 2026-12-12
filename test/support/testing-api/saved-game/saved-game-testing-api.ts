@@ -265,6 +265,44 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     return this.arrange(() => void (this.noted = this.progressText()));
   }
 
+  // Plays the first move that the rules accept.
+  givenAPlayedMove(): this {
+    return this.arrange(async () => void valueOf(await this.accept()));
+  }
+
+  givenTheAppHasRestarted(): this {
+    return this.arrange(async () => void (await this.whenTheAppRestarts()));
+  }
+
+  // The game screen is open and shows a game, at the level `levelId` if it has one.
+  givenTheGameScreenIsOpen(levelId?: string): this {
+    return this.arrange(async () => {
+      await this.openScreen(levelId === undefined ? undefined : LevelMother.id(levelId));
+      this.thenTheScreenShowsABoard();
+    });
+  }
+
+  // One second of the clock of the game screen went by before (#685).
+  givenTheScreenHasTicked(): this {
+    return this.arrange(async () => void (await this.whenTheScreenTicks()));
+  }
+
+  // The pause sign of the game screen is open (#295).
+  givenTheScreenIsPaused(): this {
+    return this.arrange(async () => {
+      await this.whenTheScreenPauses();
+      expect(this.opened().presenter.viewModel().pauseSign).toBeDefined();
+    });
+  }
+
+  // The player answered «continue» on the pause sign, so the sign is closed (#295).
+  givenTheScreenIsResumed(): this {
+    return this.arrange(async () => {
+      await this.whenTheScreenResumes();
+      expect(this.opened().presenter.viewModel().pauseSign).toBeUndefined();
+    });
+  }
+
   // --- When
 
   async whenTheAppRestarts(): Promise<this> {

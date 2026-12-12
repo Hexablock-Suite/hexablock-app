@@ -69,6 +69,12 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     return this.arrange(() => this.secrets.set('session', text));
   }
 
+  givenTheSavedGameIsContinued(): this {
+    return this.arrange(async () => {
+      (await this.whenTheSavedGameIsContinued()).thenItSucceeds();
+    });
+  }
+
   // --- When
 
   // The next read of the kept session fails, and the read after it works.
