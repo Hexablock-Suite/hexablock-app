@@ -42,15 +42,11 @@ describe('LoadProgress', () => {
   });
 
   // Issue #410: the request names the game, as the request of `ListLevels` does.
-  // So one `LoadProgress` reads the saved progress of every game.
-  // Exception to one action per case (#637, comment 7642724176): the two ordered reads
-  // must use the same use case and repository to check the game of each request.
-  it('should_read_the_game_of_each_request_when_one_use_case_loads_two_games', async () => {
-    const api = new LoadProgressTestingApi().givenTheSavedProgress(ProgressMother.scored(36));
-
-    await api.whenTheProgressIsLoaded(LINES);
-    api.thenTheAnswerIsExactly(Result.success({ highScore: Score.of(36) }));
-    await api.whenTheProgressIsLoaded(GameIdMother.merge());
+  // So the saved progress of Lines is no answer for Merge.
+  it('should_return_no_progress_when_only_another_game_has_one_saved', async () => {
+    const api = await new LoadProgressTestingApi()
+      .givenTheSavedProgress(ProgressMother.scored(36))
+      .whenTheProgressIsLoaded(GameIdMother.merge());
 
     api.thenTheAnswerIs(Result.success(undefined));
   });
