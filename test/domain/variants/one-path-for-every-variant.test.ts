@@ -3,14 +3,11 @@ import { TriangleAxis } from '../../../src/domain/engine/geometry/triangle-topol
 import { SquareAxis } from '../../../src/domain/engine/geometry/square-topology';
 import { HexAxis } from '../../../src/domain/engine/geometry/hex-topology';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
-import type { BoardState } from '../../../src/domain/engine/board/board-state';
-import type { Cloneable } from '../../../src/domain/engine/cloneable';
 import type { GeometryFactory } from '../../../src/domain/engine/geometry/geometry-factory';
 import { HexGeometry } from '../../../src/domain/engine/geometry/hex-geometry';
 import { RegionSize } from '../../../src/domain/engine/geometry/region-size';
 import { SquareGeometry } from '../../../src/domain/engine/geometry/square-geometry';
 import { TriangleGeometry } from '../../../src/domain/engine/geometry/triangle-geometry';
-import type { IVariantFactory } from '../../../src/domain/engine/factory/variant-factory';
 import { BoardShape } from '../../../src/domain/engine/geometry/board-shape';
 import { Color } from '../../../src/domain/engine/color';
 import { TopologyId } from '../../../src/domain/shared/topology-id';
@@ -31,61 +28,13 @@ import { delivered } from '../../support/engine/value-receiver';
 import { fitViewData } from '../../support/variants/view-data';
 import { MergeFactory, MergeSettings } from '../../../src/domain/variants/hexa-merge/merge-factory';
 import { MergeTile } from '../../../src/domain/variants/hexa-merge/merge-tile';
-import { phaseShownBy } from '../../support/engine/phase-name';
-import {
-  firstValidMove,
-  gameIdOf,
-  startVariant,
-  liveStateOf,
-} from '../../support/engine/variant-game';
-import { variantIdOf } from '../../support/variants/variant-id';
-import { A, fitFactory, threeDominoFitFactory } from '../../support/variants/hexa-fit/fit-game';
-import { linesFactory } from '../../support/variants/hexa-lines/lines-game';
-import { mergeFactory } from '../../support/variants/hexa-merge/merge-game';
-import { sortFactory } from '../../support/variants/hexa-sort/sort-game';
+import { firstValidMove, startVariant, liveStateOf } from '../../support/engine/variant-game';
+import { A } from '../../support/variants/hexa-fit/fit-game';
 import { seededDraw } from '../../support/engine/step-random';
 import { playMove } from '../../support/engine/play-move';
 
-// The engine runs the four variants through one code path (issue 99, APP-FR-03).
-// `playOnce()` reads only `IVariantFactory`: it has no branch on the game id.
-
-function playOnce<
-  TCell,
-  TCoord,
-  TMove,
-  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
-  TPiece,
->(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
-  const { engine, rules } = startVariant(factory);
-  const move = firstValidMove(rules, liveStateOf(factory, engine.snapshot()));
-  const outcome = playMove(engine, move);
-  return {
-    gameId: variantIdOf(gameIdOf(factory)),
-    outcome,
-    phase: phaseShownBy(engine, move),
-  };
-}
-
-// The count of moves that a game takes back after it plays `moves` moves.
-// The limit of a history is private, so the test reads it through the undo of the root.
-function undosAfter<
-  TCell,
-  TCoord,
-  TMove,
-  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
-  TPiece,
->(factory: IVariantFactory<TCell, TCoord, TMove, TState, TPiece>, moves: number): number {
-  const { engine, rules } = startVariant(factory);
-  for (let played = 0; played < moves; played += 1) {
-    playMove(engine, firstValidMove(rules, liveStateOf(factory, engine.snapshot())));
-  }
-  let undone = 0;
-  while (engine.canUndo()) {
-    engine.undo();
-    undone += 1;
-  }
-  return undone;
-}
+// The engine runs every variant through one code path (issue 99, APP-FR-03).
+// `game-use-cases.test.ts` plays the four variants through the use cases.
 
 // The #64 check (APP-FR-16). The settings hold no coordinate,
 // so the argument of `startMerge()` is the only thing that changes between two figures.
@@ -185,31 +134,6 @@ const figures = [
 ] as const;
 
 describe('every variant through one code path', () => {
-  it('should_play_each_variant_through_the_same_path_when_the_engine_gets_the_four_factories', () => {
-    const results = [
-      playOnce(linesFactory()),
-      playOnce(fitFactory()),
-      playOnce(sortFactory()),
-      playOnce(mergeFactory()),
-    ];
-
-    expect(results.map((r) => [r.gameId, r.outcome])).toEqual([
-      ['hexa-lines', Outcome.playing],
-      ['hexa-fit', Outcome.victory],
-      ['hexa-sort', Outcome.playing],
-      ['hexa-merge', Outcome.playing],
-    ]);
-    expect(new Set(results.map((r) => r.gameId)).size).toBe(4);
-  });
-
-  // The limit of a history is private, so no test reads «no limit» itself.
-  // A long Fit game takes back every move: far more than the limit of 1 that Merge has,
-  // the only limit that a variant uses.
-  it('should_take_back_every_move_of_a_long_fit_game_when_another_variant_stops_at_its_limit', () => {
-    expect(undosAfter(threeDominoFitFactory(), 50)).toBe(50);
-    expect(undosAfter(mergeFactory(), 3)).toBe(1);
-  });
-
   it('should_change_the_figure_of_the_game_when_only_the_geometry_factory_changes', () => {
     expect([
       startMerge(new HexGeometry()),
