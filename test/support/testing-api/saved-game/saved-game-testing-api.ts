@@ -415,6 +415,27 @@ export class SavedGameTestingApi extends TestingApi<unknown> {
     });
   }
 
+  // One second of the clock of the game screen went by before (#685).
+  givenTheScreenHasTicked(): this {
+    return this.arrange(async () => void (await this.whenTheScreenTicks()));
+  }
+
+  // The pause sign of the game screen is open (#295).
+  givenTheScreenIsPaused(): this {
+    return this.arrange(async () => {
+      await this.whenTheScreenPauses();
+      expect(this.opened().presenter.viewModel().pauseSign).toBeDefined();
+    });
+  }
+
+  // The player answered «continue» on the pause sign, so the sign is closed (#295).
+  givenTheScreenIsResumed(): this {
+    return this.arrange(async () => {
+      await this.whenTheScreenResumes();
+      expect(this.opened().presenter.viewModel().pauseSign).toBeUndefined();
+    });
+  }
+
   // --- When
 
   async whenTheAppRestarts(): Promise<this> {

@@ -33,17 +33,25 @@ describe('PauseGame and ResumeGame', () => {
   });
 
   it('should_pause_the_running_game_when_the_player_pauses', async () => {
-    const api = await fitAfterOneMove().givenTheGameIsRemembered().whenTheGameIsPaused();
+    const api = await fitAfterOneMove().whenTheGameIsPaused();
 
-    api.thenEveryPauseAndResumeSucceeds();
+    api.thenEveryPauseAndResumeSucceeds().thenTheGameIsPaused();
+  });
+
+  it('should_put_the_game_back_as_before_the_pause_when_the_player_resumes', async () => {
+    const api = await fitAfterOneMove()
+      .givenTheGameIsRemembered()
+      .givenTheGameIsPaused()
+      .whenTheGameIsResumed();
+
+    api.thenEveryPauseAndResumeSucceeds().thenTheGameIsAsRemembered();
   });
 
   it('should_accept_a_move_when_a_paused_game_is_resumed', async () => {
-    const api = await fitAfterOneMove().givenTheGameIsRemembered().whenTheGameIsPaused();
-    await api.whenTheGameIsResumed();
-    api.thenEveryPauseAndResumeSucceeds().thenTheGameIsAsRemembered();
-
-    await api.whenAMoveIsPlayed(placeB);
+    const api = await fitAfterOneMove()
+      .givenTheGameIsPaused()
+      .givenTheGameIsResumed()
+      .whenAMoveIsPlayed(placeB);
 
     api.thenItSucceeds();
   });
@@ -82,15 +90,14 @@ describe('The time of a paused level', () => {
   it('should_leave_the_paused_time_out_of_the_elapsed_time_when_a_level_is_paused_and_resumed', async () => {
     const api = await new LevelTimeTestingApi()
       .givenAStartedFitLevelOfThreeDominoes()
-      .whenTheMoveIsPlayed(GameMoveMother.placeA());
-    await api.whenTimePasses(1_000);
-    await api.whenTheGameIsPaused();
-    await api.whenTimePasses(60_000);
-    await api.whenTheGameIsResumed();
-    await api.whenTimePasses(2_000);
+      .givenTheMoveIsPlayed(GameMoveMother.placeA())
+      .givenTimeHasPassed(1_000)
+      .givenTheGameIsPaused()
+      .givenTimeHasPassed(60_000)
+      .givenTheGameIsResumed()
+      .givenTimeHasPassed(2_000)
+      .whenTheMoveIsPlayed(GameMoveMother.placeB());
 
-    await api.whenTheMoveIsPlayed(GameMoveMother.placeB());
-
-    api.thenEveryCallSucceeds().thenTheAnswerTook(3_000);
+    api.thenTheAnswerTook(3_000);
   });
 });
