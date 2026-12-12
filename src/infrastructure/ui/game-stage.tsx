@@ -208,6 +208,7 @@ export function GameStage<TCellView>({
       points: view.points,
     },
     { pull, follows: renderer.follows?.bind(renderer) },
+    renderer.restsOf?.bind(renderer),
   );
   // The entry card takes every touch, and a key of the web plays nothing while it shows, as in the
   // prototype.

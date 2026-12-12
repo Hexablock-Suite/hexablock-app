@@ -15,8 +15,17 @@ import type { CellShape } from '../../adapters/board/board-layout';
 // Since #825 a renderer may give `follows()`: whether the drawing of a cell follows the finger
 // during a swipe of the whole board. A free space stays in its place, and so does every cell of a
 // game with no swipe.
+// Since #857 a renderer whose stacks give a part to another stack gives `restsOf()`: how far below the
+// center of a cell the drawing of `part` alone must stand to lie on top of `giver`, which still
+// holds it, and then on top of `receiver`, which takes it.
 export interface CellRenderer<TCellView> {
   render(cell: TCellView, shape: CellShape): ReactNode;
   colorOf?(cell: TCellView): string | undefined;
   follows?(cell: TCellView): boolean;
+  restsOf?(
+    part: TCellView,
+    giver: TCellView,
+    receiver: TCellView,
+    shape: CellShape,
+  ): readonly [number, number];
 }

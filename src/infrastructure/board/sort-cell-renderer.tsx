@@ -31,6 +31,14 @@ export class SortCellRenderer implements CellRenderer<SortCellView> {
     return top === undefined ? undefined : sortColor(top);
   }
 
+  // The top tile of a run that travels leaves from the top of its stack and lands where the top of
+  // the receiving stack stands with the run on it (#857).
+  restsOf(run: SortCellView, giver: SortCellView, receiver: SortCellView, shape: CellShape) {
+    const top = (tiles: number) => (-(tiles - 1) / 2) * tileStep(tiles, shape);
+    const [own, under] = [run.colors.length, receiver.colors.length];
+    return [top(giver.colors.length) - top(own), top(under + own) - top(own)] as const;
+  }
+
   render(cell: SortCellView, shape: CellShape): ReactNode {
     return cell.colors.length === 0 ? (
       this.spaces.render({ occupied: false }, shape)
@@ -38,6 +46,14 @@ export class SortCellRenderer implements CellRenderer<SortCellView> {
       <StackStone colors={cell.colors} shape={shape} testID="space-occupied" />
     );
   }
+}
+
+// The height of one tile in a stack of `tiles` tiles, at least one. A tall stack has lower steps.
+function tileStep(tiles: number, shape: CellShape): number {
+  // Bound the stack by the nearer edge. A triangle does not center its outline vertically.
+  const edge = Math.min(shape.center.y, shape.height - shape.center.y);
+  const room = Math.max(0, edge * (1 - TILE_SCALE));
+  return Math.min(shape.inner * 0.15, (2 * room) / tiles);
 }
 
 // The board and the stacks of the tray share the same drawing (#353). The top tile draws last.
@@ -52,11 +68,8 @@ export function StackStone({
   readonly shape: CellShape;
   readonly testID?: string;
 }) {
-  // Bound the stack by the nearer edge. A triangle does not center its outline vertically.
   const gaps = Math.max(0, colors.length - 1);
-  const edge = Math.min(shape.center.y, shape.height - shape.center.y);
-  const room = Math.max(0, edge * (1 - TILE_SCALE));
-  const step = Math.min(shape.inner * 0.15, (2 * room) / (gaps + 1));
+  const step = tileStep(gaps + 1, shape);
   const side = Math.max(1.5, step * 0.8);
   const reach = reachOf(shape) * TILE_SCALE;
   const layers = colors.flatMap((color, index): OutlineLayer[] => {
