@@ -1,19 +1,22 @@
 /** @jest-environment node */
 import { Score } from '../../../src/domain/shared/score';
+import { HighScoreProgress } from '../../../src/domain/progress/high-score-progress';
 import { LevelId } from '../../../src/domain/progress/level-id';
+import { LevelProgress } from '../../../src/domain/progress/level-progress';
 import { Moves } from '../../../src/domain/shared/moves';
 import { Stars } from '../../../src/domain/progress/stars';
 import { GameEngine } from '../../../src/domain/engine/turn/game-engine';
-import {
-  GameEnded,
-  type GameEvent,
-  type GameEndedReceiver,
-} from '../../../src/domain/engine/events/game-events';
+import type { GameEvent, GameEndedReceiver } from '../../../src/domain/engine/events/game-events';
 import { GameId } from '../../../src/domain/shared/game-id';
 import { GameProgress } from '../../../src/domain/progress/game-progress';
 import type { MatchId } from '../../../src/domain/engine/match-id';
 import { Outcome } from '../../../src/domain/engine/events/outcome';
-import { piecesFrom, type IPieceSource } from '../../../src/domain/engine/random/piece-source';
+import {
+  FixedListPieceSource,
+  SeededPieceSource,
+  type IPieceSource,
+} from '../../../src/domain/engine/random/piece-source';
+import { Seed } from '../../../src/domain/engine/random/seed';
 import {
   GameResult,
   ProgressRecord,
@@ -27,51 +30,20 @@ import {
   type SourceSnapshot,
   type SourceState,
 } from '../../support/engine/fake-game';
+import { gameEndedEventsIn } from '../../support/engine/game-ended';
 import { square, type SquareCoord } from '../../support/engine/square-topology';
 import { MATCH_ID } from '../../support/engine/match-id';
 import { playMove } from '../../support/engine/play-move';
 
 // APP-NFR-04: the piece source, the scoring policy and the progress model swap,
-// and no engine file changes. Every implementation here is a dummy that exists only in test/.
+// and no engine file changes. The sources and the progress models are the real ones of the engine.
+// The scoring policies are dummies that exist only in test/.
 // No real scoring: the accepted rule of issue #59 (D22) has its own suite per variant.
-// Each dummy runs through `GameEngine`: the source lives in the state that the engine
+// Each part runs through `GameEngine`: the source lives in the state that the engine
 // copies and rolls back, the engine calls the scoring, and a subscriber of the
 // `GameEnded` event gives a `GameResult` to the progress model. The engine records the event,
 // and the subscriber takes it after each move, as `ApplyMove` does (issue #233).
 // The model records the result in the progress of the game (issue #156).
-
-// Dummy piece sources: both endless, each with its own sequence of cell values.
-// Each one is a value: `nextPiece()` and `afterDraw()` change nothing.
-class CountingSource implements IPieceSource<FakeCell> {
-  constructor(private readonly value = 0) {}
-  hasNext(): boolean {
-    return true;
-  }
-  nextPiece(): FakeCell {
-    return fakeCell(this.value + 1);
-  }
-  afterDraw(): IPieceSource<FakeCell> {
-    return new CountingSource(this.value + 1);
-  }
-  [Symbol.iterator](): Iterator<FakeCell> {
-    return piecesFrom(this);
-  }
-}
-
-class ConstantSource implements IPieceSource<FakeCell> {
-  hasNext(): boolean {
-    return true;
-  }
-  nextPiece(): FakeCell {
-    return fakeCell(9);
-  }
-  afterDraw(): IPieceSource<FakeCell> {
-    return this;
-  }
-  [Symbol.iterator](): Iterator<FakeCell> {
-    return piecesFrom(this);
-  }
-}
 
 // Dummy scoring policies.
 class OnePerMove implements IScoringPolicy<SourceState> {
@@ -91,25 +63,16 @@ class CellValue implements IScoringPolicy<SourceState> {
   }
 }
 
-// Dummy progress models. The fields of a result are private (issue #240),
-// so a model asks the result for its record and gives the stars that it counts.
-class ScoreProgress implements IProgressModel {
-  record(result: GameResult, progress: GameProgress): boolean {
-    return progress.recordScore(result.recordWith());
-  }
-}
+// A progress model and the level that it records. A model of a game with no levels names no level.
+// The subscriber puts the level id in each result.
+type PlayedProgress = { readonly model: IProgressModel; readonly level?: LevelId };
 
-// A model of the dummy games. A level model also names the level of its game,
-// and the subscriber puts that level id in each result.
-type FakeProgressModel = IProgressModel & { readonly level?: LevelId };
-
-// A dummy level model that gives three stars to every result.
-class ThreeStarsProgress implements IProgressModel {
-  readonly level = LevelId.of('fake-level');
-  record(result: GameResult, progress: GameProgress): boolean {
-    return progress.recordLevel(result.recordWith(Stars.of(3)));
-  }
-}
+const highScores: PlayedProgress = { model: new HighScoreProgress() };
+// The star rule of this level gives three stars to every result.
+const threeStars: PlayedProgress = {
+  model: LevelProgress.byMoves({ starsFor: () => Stars.of(3) }),
+  level: LevelId.of('fake-level'),
+};
 
 // A subscriber of the engine events. On `GameEnded` it builds a `GameResult`
 // and records it in the progress of the game with the progress model.
@@ -119,13 +82,13 @@ class ProgressSubscriber implements GameEndedReceiver {
   recorded = 0;
 
   constructor(
-    private readonly model: FakeProgressModel,
+    private readonly played: PlayedProgress,
     private readonly moves: () => number,
   ) {}
 
-  // Takes the events that the engine recorded. A test double may ask the class of an event.
+  // Takes the events that the engine recorded.
   listen(events: readonly GameEvent[]): void {
-    for (const event of events) if (event instanceof GameEnded) event.deliverTo(this);
+    for (const event of gameEndedEventsIn(events)) event.deliverTo(this);
   }
 
   receive(gameId: GameId, _matchId: MatchId, _outcome: Outcome, finalScore: Score): void {
@@ -133,9 +96,9 @@ class ProgressSubscriber implements GameEndedReceiver {
       gameId,
       score: finalScore,
       moves: Moves.of(this.moves()),
-      levelId: this.model.level,
+      levelId: this.played.level,
     });
-    this.model.record(result, this.progress);
+    this.played.model.record(result, this.progress);
     this.recorded += 1;
   }
 }
@@ -154,9 +117,10 @@ class FailingOnceRules extends SourceRules {
   }
 }
 
+// The two kinds of source: the fixed list of a level, and the endless source of a seed.
 const sources = {
-  counting: () => new CountingSource(),
-  constant: () => new ConstantSource(),
+  fixed_list: () => new FixedListPieceSource([fakeCell(1), fakeCell(2), fakeCell(3), fakeCell(4)]),
+  seeded: () => new SeededPieceSource(Seed.of(1), () => fakeCell(9)),
 };
 
 const scorings = {
@@ -168,7 +132,7 @@ const scorings = {
 function playGame(
   source: IPieceSource<FakeCell>,
   scoring: IScoringPolicy<SourceState>,
-  progress: FakeProgressModel,
+  progress: PlayedProgress,
   rules: SourceRules = new SourceRules(),
 ) {
   let moves = 0;
@@ -197,17 +161,17 @@ function playGame(
 
 describe('swapping the piece source, the scoring policy and the progress model', () => {
   it('should_place_the_pieces_of_each_source_when_the_source_is_swapped', () => {
-    const counting = playGame(sources.counting(), new OnePerMove(), new ScoreProgress());
-    const constant = playGame(sources.constant(), new OnePerMove(), new ScoreProgress());
+    const fixedList = playGame(sources.fixed_list(), new OnePerMove(), highScores);
+    const seeded = playGame(sources.seeded(), new OnePerMove(), highScores);
 
     expect(
-      counting.state
+      fixedList.state
         .boardCopy()
         .occupiedCells()
         .map(([, cell]) => cell.value),
     ).toEqual([1, 2, 3, 4]);
     expect(
-      constant.state
+      seeded.state
         .boardCopy()
         .occupiedCells()
         .map(([, cell]) => cell.value),
@@ -215,16 +179,16 @@ describe('swapping the piece source, the scoring policy and the progress model',
   });
 
   it('should_give_the_score_of_each_policy_when_the_scoring_is_swapped', () => {
-    const perMove = playGame(sources.counting(), new OnePerMove(), new ScoreProgress());
-    const byValue = playGame(sources.counting(), new CellValue(), new ScoreProgress());
+    const perMove = playGame(sources.fixed_list(), new OnePerMove(), highScores);
+    const byValue = playGame(sources.fixed_list(), new CellValue(), highScores);
 
     expect(perMove.state.scoreSoFar()).toEqual(Score.of(4));
     expect(byValue.state.scoreSoFar()).toEqual(Score.of(1 + 2 + 3 + 4));
   });
 
   it('should_give_the_record_of_each_model_when_the_progress_model_is_swapped', () => {
-    const byScore = playGame(sources.constant(), new CellValue(), new ScoreProgress());
-    const byStars = playGame(sources.constant(), new CellValue(), new ThreeStarsProgress());
+    const byScore = playGame(sources.seeded(), new CellValue(), highScores);
+    const byStars = playGame(sources.seeded(), new CellValue(), threeStars);
     const gameId = GameId.of('fake-game');
 
     expect(byScore.recorded).toBe(1);
@@ -244,16 +208,11 @@ describe('swapping the piece source, the scoring policy and the progress model',
     ).toBe(true);
   });
 
-  it.each([sources.counting, sources.constant])(
+  it.each([sources.fixed_list, sources.seeded])(
     'should_place_the_same_pieces_when_a_turn_throws_with_each_source',
     (make) => {
-      const plain = playGame(make(), new OnePerMove(), new ScoreProgress());
-      const retried = playGame(
-        make(),
-        new OnePerMove(),
-        new ScoreProgress(),
-        new FailingOnceRules(),
-      );
+      const plain = playGame(make(), new OnePerMove(), highScores);
+      const retried = playGame(make(), new OnePerMove(), highScores, new FailingOnceRules());
 
       expect(retried.state.boardCopy().occupiedCells()).toEqual(
         plain.state.boardCopy().occupiedCells(),
@@ -269,17 +228,17 @@ describe('swapping the piece source, the scoring policy and the progress model',
   );
 
   const combinations = [
-    ['counting', 'one_per_move', 'score'],
-    ['counting', 'cell_value', 'stars'],
-    ['constant', 'one_per_move', 'stars'],
-    ['constant', 'cell_value', 'score'],
+    ['fixed_list', 'one_per_move', 'score'],
+    ['fixed_list', 'cell_value', 'stars'],
+    ['seeded', 'one_per_move', 'stars'],
+    ['seeded', 'cell_value', 'score'],
   ] as const;
   for (const [source, scoring, progress] of combinations) {
     it(`should_end_the_game_when_the_board_fills_with_${source}_${scoring}_${progress}`, () => {
       const game = playGame(
         sources[source](),
         scorings[scoring](),
-        progress === 'score' ? new ScoreProgress() : new ThreeStarsProgress(),
+        progress === 'score' ? highScores : threeStars,
       );
 
       expect(game.outcome).toBe(Outcome.gameOver);
@@ -288,15 +247,15 @@ describe('swapping the piece source, the scoring policy and the progress model',
   }
 
   it('should_reject_a_fifth_move_and_keep_the_state_when_the_board_is_full', () => {
-    const subscriber = new ProgressSubscriber(new ScoreProgress(), () => 4);
+    const subscriber = new ProgressSubscriber(highScores, () => 4);
     const engine = new GameEngine(
       MATCH_ID,
       GameId.of('fake-game'),
       new SourceRules(),
       new OnePerMove(),
     );
-    engine.start(sourceState(sources.counting()));
-    for (const at of sourceState(sources.counting()).board.coordinates()) playMove(engine, at);
+    engine.start(sourceState(sources.fixed_list()));
+    for (const at of sourceState(sources.fixed_list()).board.coordinates()) playMove(engine, at);
     subscriber.listen(engine.takeEvents());
     const full = engine.snapshot();
 
