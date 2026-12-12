@@ -66,16 +66,12 @@ export default defineConfig({
           '**/test/application/count-move-event.test.ts',
           // It builds the end of the game that each case gives (the input), and its `then...` steps compare a `LevelStatus` and a `Score`.
           '**/test/application/finish-game.test.ts',
-          // Its `then...` steps compare the outcome with an `Outcome`.
-          '**/test/application/fit-business-rules.test.ts',
           // It slides along a `HexAxis` (the input), and its `then...` steps compare an `Outcome`.
           '**/test/application/game-lifecycle-rules.test.ts',
           // Its `then...` steps compare the loaded high score with a `Score`.
           '**/test/application/high-scores-restart.test.ts',
           // Its `then...` steps compare an `Outcome`.
           '**/test/application/level-time.test.ts',
-          // It places pieces on `hex()` cells (the input), and its `then...` steps compare a `Score`, a `LineCount` and an `Outcome`.
-          '**/test/application/lines-business-rules.test.ts',
           // Its `then...` steps compare the loaded high score with a `Score`.
           '**/test/application/load-progress.test.ts',
           // It slides along a `HexAxis` with a `Chance` of a 4 (the input), and its `then...` steps compare a `Score` and an `Outcome`.
@@ -86,14 +82,8 @@ export default defineConfig({
           '**/test/application/move-events.test.ts',
           // It slides along a `HexAxis` (the input), and its `then...` steps compare an `Outcome` and a `LineCount`.
           '**/test/application/move-result-events.test.ts',
-          // Its `then...` steps compare a `ClearedStacks`, a `TileCount`, a `Moves`, a `Score` and an `Outcome`.
-          '**/test/application/sort-business-rules.test.ts',
           // Its `then...` steps compare the answers with a `Score`, an `ElapsedTime` and an `Outcome`.
           '**/test/application/state-identity.test.ts',
-          // Its `then...` steps compare the points and the scores with a `Score`.
-          '**/test/application/turn-points.test.ts',
-          // Its `then...` steps compare the answer with an `Outcome` and an `ElapsedTime`.
-          '**/test/application/undo-move.test.ts',
           // Its `then...` steps compare the loaded high score with a `Score`.
           '**/test/application/unreadable-progress.test.ts',
         ],
