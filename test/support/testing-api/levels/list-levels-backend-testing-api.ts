@@ -233,11 +233,6 @@ export class ListLevelsBackendTestingApi extends TestingApi<LevelList> {
     return this;
   }
 
-  thenNoLevelIsListed(): this {
-    expect(idsOf(this.value())).toEqual([]);
-    return this;
-  }
-
   thenTheListedIdsAre(...ids: string[]): this {
     expect(idsOf(this.value())).toEqual(ids);
     return this;

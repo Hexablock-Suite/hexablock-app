@@ -24,8 +24,9 @@ import { GameIdMother } from '../../mothers/game-id-mother';
 import { LevelFileMother } from '../../mothers/level-file-mother';
 import { LevelMother } from '../../mothers/level-mother';
 import { ProgressMother } from '../../mothers/progress-mother';
+import type { RecordData } from '../../mothers/saved-record-mother';
 import { fitViewData } from '../../variants/view-data';
-import { ContinueSavedGameTestingApi, type RecordData } from './continue-saved-game-testing-api';
+import { ContinueSavedGameTestingApi } from './continue-saved-game-testing-api';
 import { savedGameKeyOf } from './saved-game-testing-api';
 
 type Answer = Result<MoveResult<unknown, unknown>>;
@@ -66,8 +67,6 @@ const FIT_01_WITNESS: readonly (readonly [string, number, number, number])[] = [
 // drives Hexa Fit on the hexagon unless a test chooses another game.
 export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
   private notedRecord: string | undefined;
-  private neverStopped: unknown[] = [];
-  private afterTheStop: unknown[] = [];
 
   // The root of the base class asked the backend before the invented copies were set, so a new
   // root asks again. The first step of the Given part lets that request answer.
@@ -94,15 +93,12 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     originalLevel: unknown,
     ...currentLevels: readonly unknown[]
   ): this {
-    return this.arrange(async () => {
-      this.backendLevels = backendWith([originalLevel]);
-      await this.whenTheAppRestarts();
-      await this.whenTheLevelStarts(levelId);
-      await this.whenAMoveIsPlayed();
-      await this.whenTheGameIsNotedAndPlayedAhead(1);
-      await this.givenTheBackendLevels(...currentLevels).whenTheSavedGameIsContinued();
-      this.thenItSucceeds().thenTheGameIsAsNoted();
-    });
+    return this.givenTheBackendLevels(originalLevel)
+      .givenALevelInProgress(levelId)
+      .givenMovesPlayedAhead(1)
+      .givenTheBackendLevels(...currentLevels)
+      .givenTheSavedGameIsContinued()
+      .arrange(() => void this.thenTheGameIsAsNoted());
   }
 
   // The progress keeps a result of each level of `levelIds`, so the next level is open.
@@ -119,28 +115,60 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     return this.givenTheWonLevels(...LevelFileMother.bundledSortIds());
   }
 
+  // Two witness moves of `fit-01`, and the second one undone. So the running game can move, undo
+  // and redo. The text of its saved game is noted.
+  givenAFitLevelWithAHistory(): this {
+    return this.givenAStartedGame('fit-01')
+      .givenTheWitnessMovesArePlayed(0, 1)
+      .givenTheMoveIsUndone()
+      .arrange(() => void this.givenTheSavedGameTextIsNoted());
+  }
+
   givenALevelInProgress(levelId: string): this {
-    return this.arrange(async () => {
-      await this.whenTheLevelStarts(levelId);
-      await this.whenAMoveIsPlayed();
-      this.thenItSucceeds();
-    });
+    return this.givenAStartedGame(levelId).givenAPlayedMove();
   }
 
   // The saved level remains continuable after its progress no longer opens it.
   givenASavedLevelWhoseProgressNoLongerOpensIt(levelId: string): this {
-    return this.arrange(async () => {
-      await this.whenTheLevelStarts(levelId);
-      await this.whenAMoveIsPlayed();
-      await this.whenTheProgressIsRemoved();
-      await this.whenTheAppRestarts();
+    return this.givenALevelInProgress(levelId)
+      .arrange(() => this.store.remove(`progress:${delivered(this.gameId)}`))
+      .givenTheAppHasRestarted();
+  }
+
+  // The single cell `c` is on the board, turned.
+  givenATurnedPiece(): this {
+    return this.arrange(() => this.placeAndTurn('c'));
+  }
+
+  // Places and turns the single cell `c`, takes it back, and places the domino `b` and the cell
+  // again. So the record holds each kind of move of Hexa Fit, and the level stays in play.
+  givenEveryKindOfFitMoveIsPlayed(): this {
+    return this.givenATurnedPiece().arrange(async () => {
+      valueOf(await this.takeBack('c'));
+      await this.place('b');
+      await this.place('c');
     });
   }
 
   // The moves `steps` of the witness of the invented `fit-01`, from 0.
   givenTheWitnessMovesArePlayed(...steps: number[]): this {
     return this.arrange(async () => {
-      for (const step of steps) (await this.whenTheWitnessMoveIsPlayed(step)).thenItSucceeds();
+      for (const step of steps) valueOf(await this.playTheWitness(step));
+    });
+  }
+
+  // Runs `steps` on the running game with no stop, notes the state after them and puts back the
+  // record of before them.
+  givenTheStateWithNoStopIsNotedAfter(...steps: ('undo' | 'redo')[]): this {
+    return this.arrange(async () => {
+      const record = this.savedText();
+      const { undoMove, redoMove } = this.game();
+      for (const step of steps) {
+        const useCase = step === 'undo' ? undoMove : redoMove;
+        valueOf(this.keep((await useCase.execute({})) as Answer));
+      }
+      this.atTheStop = this.stateNow();
+      await this.store.set(this.key(), record);
     });
   }
 
@@ -150,19 +178,25 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
 
   givenTheGameIsKept(): this {
     return this.arrange(async () => {
-      (await this.whenTheGameIsKept()).thenItSucceeds();
+      valueOf(await this.keepTheGame());
+    });
+  }
+
+  givenTheRecordIsNoted(): this {
+    return this.arrange(() => void (this.notedRecord = this.store.saved(this.key())));
+  }
+
+  // The screen closed: its presenter kept the saved game and shows nothing more.
+  givenTheScreenIsClosed(): this {
+    return this.arrange(async () => {
+      const { presenter } = this.opened();
+      presenter.detach();
+      await presenter.onKeep();
+      await settle();
     });
   }
 
   // --- When
-
-  whenTheLevelStarts(levelId: string): Promise<this> {
-    return this.act(async () =>
-      this.keep(
-        (await this.game().startGame.execute({ levelId: LevelMother.id(levelId) })) as Answer,
-      ),
-    );
-  }
 
   // A new game of the level starts through `StartNewGame`, which ends the saved game that it replaces.
   whenTheLevelStartsOverTheSavedGame(levelId: string): Promise<this> {
@@ -190,44 +224,35 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
   }
 
   whenTheGameIsKept(): Promise<this> {
-    return this.act(async () => (await this.savedGame().keepSavedGame.execute({})) as Answer);
+    return this.act(() => this.keepTheGame());
   }
 
-  async whenTimePasses(ms: number): Promise<this> {
-    await this.arranged();
-    this.clock.advance(ms);
-    return this;
+  // Continues the saved game with a replay that takes `ms`. The clock of a level starts with its
+  // first turn (TIM-02), so the first reading after the read of the record is the start of the
+  // replay. The clock moves just after it, and then it stands still.
+  whenTheSavedGameIsContinuedWithASlowReplay(ms: number): Promise<this> {
+    return this.act(async () => {
+      const held = this.store.holdNextReadOf('saved-game:');
+      const continued = this.continueTheSavedGame();
+      await settle();
+      jest.spyOn(this.clock, 'now').mockImplementationOnce(() => {
+        const start = this.clock.now();
+        this.clock.advance(ms);
+        return start;
+      });
+      held.release();
+      return continued;
+    });
   }
 
-  // From now on, each reading of the clock moves it, so a replay takes time.
-  async whenTheDeviceTurnsSlow(ms: number): Promise<this> {
-    await this.arranged();
-    this.clock.moveAtEachReading(ms);
-    return this;
-  }
-
-  // Places the single cell `c`, turns it, takes it back, and places the domino `b` and the
-  // cell again. So the record holds each kind of move of Hexa Fit, and the level stays in play.
-  async whenEveryKindOfFitMoveIsPlayed(): Promise<this> {
-    await this.arranged();
-    await this.placeAndTurn('c');
-    await this.playMove(new RemoveFitPiece(PieceId.of('c')));
-    await this.place('b');
-    await this.place('c');
-    return this;
+  // Takes back the piece of `givenATurnedPiece()`.
+  whenThePieceIsTakenBack(): Promise<this> {
+    return this.act(() => this.takeBack('c'));
   }
 
   // The move `step` of the witness of the invented `fit-01`, from 0.
   whenTheWitnessMoveIsPlayed(step: number): Promise<this> {
-    const [piece, rotation, col, row] = FIT_01_WITNESS[step];
-    const move = new PlaceFitPiece(
-      PieceId.of(piece),
-      Turns.of(rotation),
-      HEX.createCoord([col, row]),
-    );
-    return this.act(async () =>
-      this.keep((await this.game().applyMove.execute({ move })) as Answer),
-    );
+    return this.act(() => this.playTheWitness(step));
   }
 
   // Runs the result screen over the last answer, which ended the game.
@@ -239,48 +264,12 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     return this;
   }
 
-  // Undoes two moves and redoes one on the running game with no stop, notes each state and puts
-  // back the record of before those actions.
-  async whenTheHistoryRunsWithNoStop(): Promise<this> {
-    await this.arranged();
-    const record = this.store.saved(this.key())!;
-    this.neverStopped = await this.runTheHistory();
-    await this.store.set(this.key(), record);
-    return this;
+  whenTheMoveIsRedone(): Promise<this> {
+    return this.act(async () => this.keep((await this.game().redoMove.execute({})) as Answer));
   }
 
-  async whenTheHistoryRunsAgain(): Promise<this> {
-    await this.arranged();
-    this.afterTheStop = await this.runTheHistory();
-    return this;
-  }
-
-  async whenTheRecordIsNoted(): Promise<this> {
-    await this.arranged();
-    this.notedRecord = this.store.saved(this.key());
-    return this;
-  }
-
-  async whenTheProgressIsRemoved(): Promise<this> {
-    await this.arranged();
-    await this.store.remove(`progress:${delivered(this.gameId)}`);
-    return this;
-  }
-
-  // Opens the game screen of the level `levelId`, as the level selector does.
-  async whenTheScreenOfTheLevelOpens(levelId: string): Promise<this> {
-    await this.arranged();
-    await this.openScreen(LevelMother.id(levelId));
-    return this;
-  }
-
-  // The screen closes: its presenter keeps the saved game and shows nothing more.
   async whenTheScreenCloses(): Promise<this> {
-    await this.arranged();
-    const { presenter } = this.opened();
-    presenter.detach();
-    await presenter.onKeep();
-    await settle();
+    await this.givenTheScreenIsClosed().arranged();
     return this;
   }
 
@@ -315,12 +304,6 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     return this;
   }
 
-  thenTheContinuedHistoryMatches(): this {
-    expect(this.neverStopped).toHaveLength(3);
-    expect(this.afterTheStop).toEqual(this.neverStopped);
-    return this;
-  }
-
   // The time of play of the last answer, which `ReadPlayTime` gave.
   thenThePlayTimeIs(ms: number): this {
     const time = valueOf(this.result()) as ElapsedTime | undefined;
@@ -334,8 +317,13 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     return this;
   }
 
-  thenTheOutcomeShownIs(outcome: Outcome): this {
-    expect(this.running().outcome).toBe(outcome);
+  thenTheLevelIsWon(): this {
+    expect(this.running().outcome).toBe(Outcome.victory);
+    return this;
+  }
+
+  thenTheLevelIsLost(): this {
+    expect(this.running().outcome).toBe(Outcome.gameOver);
     return this;
   }
 
@@ -392,15 +380,30 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     );
   }
 
+  private async keepTheGame(): Promise<Answer> {
+    return (await this.savedGame().keepSavedGame.execute({})) as Answer;
+  }
+
+  private async playTheWitness(step: number): Promise<Answer> {
+    const [piece, rotation, col, row] = FIT_01_WITNESS[step];
+    const move = new PlaceFitPiece(
+      PieceId.of(piece),
+      Turns.of(rotation),
+      HEX.createCoord([col, row]),
+    );
+    return this.keep((await this.game().applyMove.execute({ move })) as Answer);
+  }
+
+  private async takeBack(piece: string): Promise<Answer> {
+    const move = new RemoveFitPiece(PieceId.of(piece));
+    return this.keep((await this.game().applyMove.execute({ move })) as Answer);
+  }
+
   // Plays `move` and tells whether the rules accept it.
   private async tryPlay(move: unknown): Promise<boolean> {
     const answer = (await this.game().applyMove.execute({ move })) as Answer;
     if (answer.ok) this.keep(answer);
     return answer.ok;
-  }
-
-  private async playMove(move: unknown): Promise<void> {
-    if (!(await this.tryPlay(move))) throw new RangeError('The rules reject the move.');
   }
 
   private async place(piece: string): Promise<void> {
@@ -417,21 +420,9 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
       for (let steps = 1; steps < 6; steps += 1) {
         if (await this.tryPlay(new RotateFitPiece(PieceId.of(piece), Turns.of(steps)))) return;
       }
-      await this.playMove(new RemoveFitPiece(PieceId.of(piece)));
+      valueOf(await this.takeBack(piece));
     }
     throw new RangeError('The piece turns nowhere.');
-  }
-
-  private async runTheHistory(): Promise<unknown[]> {
-    const { undoMove, redoMove } = this.game();
-    const states: unknown[] = [];
-    for (const step of [undoMove, undoMove, redoMove]) {
-      const answer = (await step.execute({})) as Answer;
-      if (!answer.ok) throw new RangeError(answer.error.message);
-      this.keep(answer);
-      states.push(this.stateNow());
-    }
-    return states;
   }
 
   private progressRepository(): LocalProgressRepository {
@@ -443,8 +434,6 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
   }
 
   private record(): RecordData {
-    const text = this.store.saved(this.key());
-    if (text === undefined) throw new RangeError('No saved game.');
-    return JSON.parse(text) as RecordData;
+    return JSON.parse(this.savedText()) as RecordData;
   }
 }

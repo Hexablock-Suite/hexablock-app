@@ -10,6 +10,7 @@ import {
   type SyncFailureCode,
 } from '../../../../src/application/ports/progress-gateway';
 import type { Session } from '../../../../src/application/ports/session';
+import type { Result } from '../../../../src/application/result';
 import { HighScoreProgress } from '../../../../src/domain/progress/high-score-progress';
 import type { GameId } from '../../../../src/domain/shared/game-id';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
@@ -77,17 +78,25 @@ export class SignInSyncTestingApi extends TestingApi<unknown> {
     return this;
   }
 
+  givenThePlayerLoggedIn(): this {
+    return this.arrange(async () => void valueOf(await this.signIn('Login')));
+  }
+
+  givenThePlayerSignedUp(): this {
+    return this.arrange(async () => void valueOf(await this.signIn('Register')));
+  }
+
   // The secure storage refuses each later write, so no one can clear a token.
   givenASecureStorageThatRefusesWrites(): this {
     return this.arrange(() => this.secrets.failWrites());
   }
 
   whenThePlayerLogsIn(): Promise<this> {
-    return this.signingIn('Login');
+    return this.act(() => this.signIn('Login'));
   }
 
   whenThePlayerSignsUp(): Promise<this> {
-    return this.signingIn('Register');
+    return this.act(() => this.signIn('Register'));
   }
 
   // Runs the pending sync of the last sign-in.
@@ -119,12 +128,10 @@ export class SignInSyncTestingApi extends TestingApi<unknown> {
     return this;
   }
 
-  private signingIn(action: AccountAction): Promise<this> {
-    return this.act(async () => {
-      const result = await this.useCases[action].execute(SessionMother.credentials());
-      if (result.ok) this.signedIn = result.value;
-      return result;
-    });
+  private async signIn(action: AccountAction): Promise<Result<SignedIn>> {
+    const result = await this.useCases[action].execute(SessionMother.credentials());
+    if (result.ok) this.signedIn = result.value;
+    return result;
   }
 
   private async save(gameId: GameId, score: number): Promise<void> {
