@@ -31,43 +31,46 @@ function gameWithA() {
     .givenAPlayedMove(placeA());
 }
 
-// Plays `move`, checks its refusal, then plays the next witness move.
-async function refusedThenNext(move: unknown) {
-  const api = await gameWithA().whenAMoveIsPlayed(move);
-  api.thenItFailsWith('move-rejected');
-  return api.whenAMoveIsPlayed(placeB());
-}
-
 // `a` and `b` lie on the figure after two counted moves, and they fill 5 cells.
 const UNCHANGED = { placed: ['a', 'b'], moves: 2, filled: 5 };
 
+// The rejection and the next witness move remain visible in each case: #637 exception
+// https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644617115.
 describe('ApplyMove of Hexa Fit with a piece that the level does not allow', () => {
   // `a` at (1, 0) lies on its own cells and on free cells, so only its placement refuses it.
   it('should_answer_move_rejected_when_a_placed_piece_is_placed_again', async () => {
-    const api = await refusedThenNext(
+    const api = await gameWithA().whenAMoveIsPlayed(
       new PlaceFitPiece(A, Turns.of(0), geometry.createCoord([1, 0])),
     );
 
+    api.thenItFailsWith('move-rejected');
+    await api.whenAMoveIsPlayed(placeB());
     api.thenThePiecesAre(UNCHANGED);
   });
 
   it('should_answer_move_rejected_when_a_piece_that_the_level_does_not_have_is_placed', async () => {
-    const api = await refusedThenNext(
+    const api = await gameWithA().whenAMoveIsPlayed(
       new PlaceFitPiece(PieceId.of('z'), Turns.of(0), geometry.createCoord([2, 1])),
     );
 
+    api.thenItFailsWith('move-rejected');
+    await api.whenAMoveIsPlayed(placeB());
     api.thenThePiecesAre(UNCHANGED);
   });
 
   it('should_answer_move_rejected_when_a_piece_off_the_figure_is_turned', async () => {
-    const api = await refusedThenNext(new RotateFitPiece(B, Turns.of(1)));
+    const api = await gameWithA().whenAMoveIsPlayed(new RotateFitPiece(B, Turns.of(1)));
 
+    api.thenItFailsWith('move-rejected');
+    await api.whenAMoveIsPlayed(placeB());
     api.thenThePiecesAre(UNCHANGED);
   });
 
   it('should_answer_move_rejected_when_a_piece_off_the_figure_is_removed', async () => {
-    const api = await refusedThenNext(new RemoveFitPiece(B));
+    const api = await gameWithA().whenAMoveIsPlayed(new RemoveFitPiece(B));
 
+    api.thenItFailsWith('move-rejected');
+    await api.whenAMoveIsPlayed(placeB());
     api.thenThePiecesAre(UNCHANGED);
   });
 });
