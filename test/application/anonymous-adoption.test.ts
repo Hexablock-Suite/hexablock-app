@@ -99,6 +99,8 @@ describe('the adoption of the anonymous progress', () => {
   });
 
   // The first screen of a signed-in player reads the adopted progress, as before #565.
+  // The before/start/after sequence is an approved ordered exception:
+  // https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644475463
   it('should_show_the_adopted_progress_when_the_levels_are_listed_after_the_app_start', async () => {
     const api = await new ProgressOwnerTestingApi()
       .givenAProgressSavedWithNoAccount(ProgressMother.won(FIT, 3, 'fit-01'))
