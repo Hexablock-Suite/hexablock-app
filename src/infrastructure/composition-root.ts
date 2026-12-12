@@ -117,7 +117,7 @@ export interface RootDrivers {
   readonly sounds?: SoundPlayer;
 }
 
-// The composition root (layers.md, Q9, S3-06 in #151, issue #162). It is the only place
+// The composition root (layers.md, S3-06 in #151, issue #162). It is the only place
 // that imports from every layer. `app/_layout.tsx` only calls it, through
 // `CompositionRootProvider`, so `app/` keeps routes only.
 // It builds each driver and adapter once and injects it (single scope, classes.md decision 18):
