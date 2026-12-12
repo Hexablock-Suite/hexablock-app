@@ -18,6 +18,15 @@ export class LinesRules<TCoord> extends BaseGameRules<PlacePiece<TCoord>, LinesS
     return state.canPlace(move);
   }
 
+  // The spaces that the placement would clear, for the preview of a drag (#825). It plays the first
+  // two steps of the turn on `state`, so the answer is the answer of the turn: the state keeps the
+  // cells that it vacated, and a cell that two lines share is in the list once.
+  override spacesClearedBy(state: LinesState<TCoord>, move: PlacePiece<TCoord>): readonly TCoord[] {
+    if (!this.isValid(state, move)) return [];
+    this.resolve(this.apply(state, move));
+    return state.snapshot().lastClearedCells();
+  }
+
   // A lazy generator: align one cell of each tray piece with each reachable free space.
   // The «no tray piece fits» end reads only its first move (classes.md decision 33).
   *validMoves(state: LinesState<TCoord>): Iterable<PlacePiece<TCoord>> {
