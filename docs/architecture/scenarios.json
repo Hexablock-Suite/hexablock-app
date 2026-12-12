@@ -12,6 +12,7 @@
         "BoardSnapshot",
         "StateMapper",
         "MoveMapper",
+        "MoveCodec",
         "CellRenderer",
         "MoveControls"
       ],
@@ -76,6 +77,13 @@
           "stereotypes": [],
           "file": "src/adapters/fill-move-mapper.ts",
           "implements": "MoveMapper"
+        },
+        {
+          "name": "FillMoveCodec",
+          "kind": "class",
+          "stereotypes": [],
+          "file": "src/adapters/fill-move-codec.ts",
+          "implements": "MoveCodec"
         },
         {
           "name": "FillCellRenderer",
