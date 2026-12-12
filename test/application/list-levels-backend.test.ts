@@ -19,29 +19,17 @@ import { sortLevelFile } from '../support/variants/hexa-sort/sort-level-file';
 const BUNDLED_COPY = { listed: ['fit-01', 'fit-02', 'fit-03'], figure: 6 };
 
 describe('ListLevels and StartGame with a backend copy of a bundled level', () => {
-  it('should_list_the_bundled_copy_when_the_backend_copy_has_the_same_version', async () => {
-    const api = await new ListLevelsBackendTestingApi()
-      .givenABackendCopyOfFit01(1, 1)
-      .whenTheLevelsAreListed();
-
-    api.thenTheListedIdsAre(...BUNDLED_COPY.listed);
-  });
-
-  it('should_list_the_bundled_copy_when_the_backend_copy_has_a_lower_version', async () => {
-    const api = await new ListLevelsBackendTestingApi()
-      .givenABackendCopyOfFit01(2, 1)
-      .whenTheLevelsAreListed();
-
-    api.thenTheListedIdsAre(...BUNDLED_COPY.listed);
-  });
-
+  // List then start on the same repository is an approved exception (#637,
+  // issuecomment-7649987319).
   it.each([
     [1, 1],
     [2, 1],
   ])(
-    'should_start_the_bundled_figure_when_the_backend_copy_is_not_newer',
+    'should_list_and_start_the_bundled_copy_when_the_backend_copy_is_not_newer',
     async (bundled, backend) => {
       const api = new ListLevelsBackendTestingApi().givenABackendCopyOfFit01(bundled, backend);
+      await api.whenTheLevelsAreListed();
+      api.thenTheListedIdsAre(...BUNDLED_COPY.listed);
       await api.whenAStartOfTheLevelIsAsked('fit-01');
       api.thenTheStartedFigureHasCells(BUNDLED_COPY.figure);
     },
@@ -175,18 +163,13 @@ describe('ListLevels with a backend answer that holds a row that cannot be read'
 // Issue #525: a list reads only the common part of a level, and a start reads its section.
 // So a level whose section breaks a rule is on the list, and its start fails.
 describe('ListLevels and StartGame with a backend level whose section breaks a rule', () => {
-  it('should_list_the_level_when_its_section_breaks_a_rule', async () => {
+  // The list and start share a repository under issuecomment-7649987319.
+  it('should_list_the_level_and_refuse_to_start_it_when_its_section_breaks_a_rule', async () => {
     const api = await new ListLevelsBackendTestingApi()
       .givenOnlyTheBackendLevels([{ ...fitLevelFile(), section: {} }])
       .whenTheLevelsAreListed();
 
     api.thenTheListedIdsAre('fit-01').thenTheUnavailableIdsAre();
-  });
-
-  it('should_refuse_to_start_the_level_when_its_section_breaks_a_rule', async () => {
-    const api = new ListLevelsBackendTestingApi().givenOnlyTheBackendLevels([
-      { ...fitLevelFile(), section: {} },
-    ]);
     await api.whenAStartOfTheLevelIsAsked('fit-01');
     api.thenTheStartFailsWith(
       'start-failed',
