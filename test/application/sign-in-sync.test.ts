@@ -20,20 +20,26 @@ const device = () => new SignInSyncTestingApi().givenAScoreOfEachGamePlayedWithN
 
 describe('Login and Register and the sync after a sign-in (SYN-08)', () => {
   // The answer comes before the sync, so the screen shows the signed-in player first (#46).
-  it('should_sync_each_game_when_the_sign_in_succeeds', async () => {
+  it('should_give_the_session_and_send_nothing_when_the_player_signs_in', async () => {
     const api = await device().whenThePlayerLogsIn();
-    api.thenItGivesTheSession(SESSION).thenNothingIsSent();
 
-    await api.whenThePendingSyncRuns();
+    api.thenItGivesTheSession(SESSION).thenNothingIsSent();
+  });
+
+  it('should_give_the_session_and_send_nothing_when_the_player_signs_up', async () => {
+    const api = await device().whenThePlayerSignsUp();
+
+    api.thenItGivesTheSession(SESSION).thenNothingIsSent();
+  });
+
+  it('should_sync_each_game_when_the_pending_sync_of_a_sign_in_runs', async () => {
+    const api = await device().givenThePlayerLoggedIn().whenThePendingSyncRuns();
 
     api.thenItSucceeds().thenTheSentGamesAre(LINES, MERGE);
   });
 
-  it('should_sync_each_game_when_the_sign_up_succeeds', async () => {
-    const api = await device().whenThePlayerSignsUp();
-    api.thenItGivesTheSession(SESSION).thenNothingIsSent();
-
-    await api.whenThePendingSyncRuns();
+  it('should_sync_each_game_when_the_pending_sync_of_a_sign_up_runs', async () => {
+    const api = await device().givenThePlayerSignedUp().whenThePendingSyncRuns();
 
     api.thenItSucceeds().thenTheSentGamesAre(LINES, MERGE);
   });
@@ -43,9 +49,9 @@ describe('Login and Register and the sync after a sign-in (SYN-08)', () => {
   it('should_stop_the_round_when_one_sync_gets_session_expired', async () => {
     const api = await device()
       .givenTheSyncBackendFails(FailureCode.sessionExpired)
-      .whenThePlayerLogsIn();
-
-    await api.givenASecureStorageThatRefusesWrites().whenThePendingSyncRuns();
+      .givenThePlayerLoggedIn()
+      .givenASecureStorageThatRefusesWrites()
+      .whenThePendingSyncRuns();
 
     api.thenItFailsWith(FailureCode.sessionExpired).thenTheSentGamesAre(LINES);
   });
@@ -54,9 +60,8 @@ describe('Login and Register and the sync after a sign-in (SYN-08)', () => {
   it('should_keep_the_player_signed_in_when_a_sync_fails_another_way', async () => {
     const api = await device()
       .givenTheSyncBackendFails(FailureCode.backendUnreachable)
-      .whenThePlayerLogsIn();
-
-    await api.whenThePendingSyncRuns();
+      .givenThePlayerLoggedIn()
+      .whenThePendingSyncRuns();
 
     api.thenItSucceeds().thenTheSentGamesAre(LINES, MERGE).thenTheKeptSessionIs(SESSION);
   });

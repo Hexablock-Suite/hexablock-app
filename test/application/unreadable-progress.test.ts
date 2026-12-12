@@ -1,6 +1,5 @@
 /** @jest-environment node */
 import { Result } from '../../src/application/result';
-import { Score } from '../../src/domain/shared/score';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { SessionMother } from '../support/mothers/session-mother';
 import { UnreadableProgressTestingApi } from '../support/testing-api/saved-progress/unreadable-progress-testing-api';
@@ -18,31 +17,23 @@ const UNKNOWN_VERSION = '{"version":2,"levels":[]}';
 
 describe('the progress of the player with no account that the device cannot read (MRG-06)', () => {
   it('should_save_and_read_the_user_progress_when_the_anonymous_record_is_not_json', async () => {
-    const api = new UnreadableProgressTestingApi()
+    const api = await new UnreadableProgressTestingApi()
       .givenASignedInPlayer(ADA)
       .givenTheStoredText(LINES, NOT_JSON)
-      .givenTheAppHasStarted();
+      .givenTheAppHasStarted()
+      .whenAScoreIsSaved(LINES, 36);
 
-    await api.whenAScoreIsSaved(LINES, 36);
-    api.thenItSucceeds();
-    await api.whenTheProgressIsLoaded(LINES);
-
-    api
-      .thenTheAnswerIs(Result.success({ highScore: Score.of(36) }))
-      .thenTheTextSetAsideIs(LINES, NOT_JSON)
-      .thenTheStoredTextIs(LINES, undefined);
+    await api.thenItSucceeds().thenTheLoadedHighScoreIs(LINES, 36);
+    api.thenTheTextSetAsideIs(LINES, NOT_JSON).thenTheStoredTextIs(LINES, undefined);
   });
 
   it('should_save_and_read_the_progress_when_a_player_with_no_account_has_a_broken_record', async () => {
-    const api = new UnreadableProgressTestingApi().givenTheStoredText(LINES, NOT_JSON);
+    const api = await new UnreadableProgressTestingApi()
+      .givenTheStoredText(LINES, NOT_JSON)
+      .whenAScoreIsSaved(LINES, 36);
 
-    await api.whenAScoreIsSaved(LINES, 36);
-    api.thenItSucceeds();
-    await api.whenTheProgressIsLoaded(LINES);
-
-    api
-      .thenTheAnswerIs(Result.success({ highScore: Score.of(36) }))
-      .thenTheTextSetAsideIs(LINES, NOT_JSON);
+    await api.thenItSucceeds().thenTheLoadedHighScoreIs(LINES, 36);
+    api.thenTheTextSetAsideIs(LINES, NOT_JSON);
   });
 
   it('should_keep_the_old_text_apart_and_log_one_entry_when_the_anonymous_record_has_an_unknown_version', async () => {
@@ -95,14 +86,24 @@ describe('the progress of the player with no account that the device cannot read
       .thenTheLogHasFailuresOf();
   });
 
-  it('should_keep_failing_when_the_record_of_a_user_cannot_be_read', async () => {
-    const api = new UnreadableProgressTestingApi()
+  it('should_fail_to_load_and_keep_the_record_when_the_record_of_a_user_cannot_be_read', async () => {
+    const api = await new UnreadableProgressTestingApi()
       .givenASignedInPlayer(ADA)
-      .givenTheStoredText(LINES, NOT_JSON, ADA);
+      .givenTheStoredText(LINES, NOT_JSON, ADA)
+      .whenTheProgressIsLoaded(LINES);
 
-    await api.whenTheProgressIsLoaded(LINES);
-    api.thenItFailsWith('load-failed');
-    await api.whenAScoreIsSaved(LINES, 36);
+    api
+      .thenItFailsWith('load-failed')
+      .thenTheStoredTextIs(LINES, NOT_JSON, ADA)
+      .thenTheTextSetAsideIs(LINES, undefined)
+      .thenTheLogHasFailuresOf();
+  });
+
+  it('should_fail_to_save_and_keep_the_record_when_the_record_of_a_user_cannot_be_read', async () => {
+    const api = await new UnreadableProgressTestingApi()
+      .givenASignedInPlayer(ADA)
+      .givenTheStoredText(LINES, NOT_JSON, ADA)
+      .whenAScoreIsSaved(LINES, 36);
 
     api
       .thenItFailsWith('save-failed')
