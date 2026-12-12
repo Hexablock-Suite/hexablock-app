@@ -515,13 +515,12 @@ function DragSource({
     dragging.current = true;
     onLift(id, place.current);
   };
-  const drop = (id: number, at: ScreenPoint | null) => {
-    // The press of the web comes in the same task as the release, so a timer ends the drag
-    // after it.
+  // The finger is up, so the part takes presses again. The press of the web comes in the same task
+  // as the release, so a timer ends the drag after it.
+  const rest = () => {
     setTimeout(() => {
       dragging.current = false;
     });
-    onDrop(id, at);
   };
   const drag = usePanGesture({
     minDistance: DRAG_START,
@@ -544,15 +543,17 @@ function DragSource({
     },
     onDeactivate: (event) => {
       'worklet';
+      // A new tray can end the drag before the finger is up, so this call needs no held drag.
+      scheduleOnRN(rest);
       const held = signals.held.get();
       if (held === null || held.key !== name) return;
       signals.held.set(null);
       if (event.canceled) {
-        scheduleOnRN(drop, held.id, null);
+        scheduleOnRN(onDrop, held.id, null);
         return;
       }
       moveCopy(signals, event, touchLift);
-      scheduleOnRN(drop, held.id, { x: signals.x.get(), y: signals.y.get() });
+      scheduleOnRN(onDrop, held.id, { x: signals.x.get(), y: signals.y.get() });
     },
   });
   return (
