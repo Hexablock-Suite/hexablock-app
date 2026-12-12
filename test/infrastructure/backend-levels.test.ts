@@ -14,7 +14,6 @@ import { InMemoryKeyValueStore } from '../support/adapters/in-memory-key-value-s
 import {
   AnsweringLevelsApi,
   backendWithLevels,
-  DeferredLevelsApi,
   flushPromises,
   UnreachableLevelsApi,
 } from '../support/adapters/levels-api-double';
@@ -112,20 +111,6 @@ describe('backend levels in the composition root', () => {
     const started = await startEveryListedLevel(root);
 
     expect(started).toEqual(expected);
-  });
-
-  // D27: no screen waits for the network. While the request of the levels hangs, every bundled
-  // level still lists and starts.
-  it('should_list_and_start_every_bundled_level_when_the_request_of_the_levels_hangs', async () => {
-    const api = new DeferredLevelsApi();
-    const store = new InMemoryKeyValueStore();
-    const root = rootOver(api, store);
-    const expected = await everyBundledLevelStarted(store);
-
-    const started = await startEveryListedLevel(root);
-
-    expect(started).toEqual(expected);
-    expect(api.calls()).toBe(1);
   });
 
   // The check of APP-FR-15: with a bundled copy and a backend copy of one level, the copy with

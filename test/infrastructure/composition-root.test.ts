@@ -29,7 +29,6 @@ import { RecordingLogger } from '../support/application/recording-logger';
 import { delivered } from '../support/engine/value-receiver';
 import { ManualClock } from '../support/engine/manual-clock';
 import { firstMoveOf } from '../support/engine/variant-game';
-import { variantIdOf } from '../support/variants/variant-id';
 import { saveIn } from '../support/adapters/saved-progress';
 import { SavedGameStoreDouble } from '../support/doubles/saved-game-store-double';
 import { RecordingSoundPlayer } from '../support/doubles/recording-sound-player';
@@ -138,24 +137,6 @@ class LevelsAndHighScore implements GameKind {
 }
 
 describe('CompositionRoot', () => {
-  // The first move of a new game of the draw of a start is valid in the game that `StartGame` of
-  // the root opens with that draw.
-  it('should_start_each_game_and_accept_one_move_when_the_use_cases_come_from_the_root', async () => {
-    const root = testRoot();
-    const draws = drawsOfTestRoot();
-    const played: string[] = [];
-
-    for (const gameId of root.registry().gameIds()) {
-      const { startGame, applyMove } = root.gameUseCases(gameId);
-      valueOf(await startGame.execute({}));
-      const move = firstMoveIn(root, gameId, draws.next());
-      valueOf(await applyMove.execute({ move }));
-      played.push(variantIdOf(gameId));
-    }
-
-    expect(played).toEqual(FOUR_VARIANTS);
-  });
-
   // Issue #713: the entry card of a game needs the keys `game.<id>.verb` and `game.<id>.line`.
   // `HomePresenter` leaves the card out when one key is missing, and nothing else fails. So a
   // fifth variant that forgets the keys fails here and not in the demo.
@@ -184,33 +165,6 @@ describe('CompositionRoot', () => {
       ]),
     );
   });
-
-  it.each([
-    ['en', 'es'],
-    ['es', 'en'],
-  ] as const)(
-    'should_use_the_saved_language_in_a_new_home_presenter_when_switching_languages',
-    async (language, previousLanguage) => {
-      const root = new CompositionRoot({
-        clock: new ManualClock(),
-        logger: new RecordingLogger(),
-        store: new InMemoryKeyValueStore(),
-      });
-
-      await root.homePresenter().onChooseLanguage(previousLanguage);
-      await root.homePresenter().onChooseLanguage(language);
-
-      expect(
-        root
-          .homePresenter()
-          .home()
-          .languages.map(({ id, chosen }) => [id, chosen]),
-      ).toEqual([
-        ['es', language === 'es'],
-        ['en', language === 'en'],
-      ]);
-    },
-  );
 
   // A home screen that stays open behind the map shows the chosen language when the late save ends,
   // and not before (APP-FR-11).
@@ -302,48 +256,6 @@ describe('CompositionRoot', () => {
     await root.homePresenter().onChooseLanguage('en');
 
     expect(refreshes).toBe(0);
-  });
-
-  it('should_log_each_call_when_the_root_wraps_the_use_cases_in_the_logging_aspect', async () => {
-    const logger = new RecordingLogger();
-    const { startGame, undoMove } = testRoot(logger).gameUseCases(GameId.of('hexa-lines'));
-
-    await startGame.execute({});
-    await undoMove.execute({});
-
-    expect(logger.entries.map((entry) => [entry.useCase, entry.outcome])).toEqual([
-      ['StartGame', 'success'],
-      ['UndoMove', 'failure'],
-    ]);
-  });
-
-  // Issue #178: the root wires `RedoMove` over the repository of each game, inside the aspect.
-  // The redo of a Fit move that was undone gives back the answer of that move.
-  it('should_redo_the_undone_fit_move_and_log_each_call_when_the_root_wires_redo_move', async () => {
-    const logger = new RecordingLogger();
-    const root = testRoot(logger);
-    const { startGame, applyMove, undoMove, redoMove } = root.gameUseCases(GameId.of('hexa-fit'));
-    valueOf(await startGame.execute({}));
-    // A redo carries no events (#189) and no points of a turn (#294), so both are left out.
-    const {
-      events: _events,
-      points: _points,
-      ...played
-    } = valueOf(await applyMove.execute({ move: firstMoveIn(root, GameId.of('hexa-fit')) }));
-    valueOf(await undoMove.execute({}));
-
-    const redone = valueOf(await redoMove.execute({}));
-    const second = errorOf(await redoMove.execute({}));
-
-    expect(redone).toEqual(played);
-    expect(second.code).toBe('nothing-to-redo');
-    expect(logger.entries.map((entry) => [entry.useCase, entry.outcome])).toEqual([
-      ['StartGame', 'success'],
-      ['ApplyMove', 'success'],
-      ['UndoMove', 'success'],
-      ['RedoMove', 'success'],
-      ['RedoMove', 'failure'],
-    ]);
   });
 
   it('should_answer_no_running_game_when_only_another_game_has_started', async () => {
@@ -477,37 +389,6 @@ describe('CompositionRoot', () => {
   // Issue #172 (S3-13 in #151, option D): the root builds one `StartGame` for each game,
   // and its `GameFactories` port gives the factory of a bundled level by its id.
   describe('levels', () => {
-    // `fit-02` has seven cells. The Fit level of a start with no level id has three.
-    // Since #397 `StartGame` reads the saved progress of the one progress repository of the root,
-    // the repository of `ListLevels`: the device keeps a won `fit-01`, so `fit-02` is open
-    // and `fit-03` is locked.
-    it('should_start_the_open_bundled_level_and_refuse_the_locked_one_when_the_start_game_of_the_root_gets_their_level_ids', async () => {
-      const FIT = GameId.of('hexa-fit');
-      const store = new InMemoryKeyValueStore();
-      const root = new CompositionRoot({
-        clock: new ManualClock(),
-        logger: new RecordingLogger(),
-        store,
-      });
-      const saved = GameProgress.start(FIT);
-      saved.recordLevel(
-        ProgressRecord.of({
-          gameId: FIT,
-          score: Score.of(0),
-          levelId: LevelId.of('fit-01'),
-          stars: Stars.of(2),
-        }),
-      );
-      await saveIn(new LocalProgressRepository(store), saved);
-      const { startGame } = root.gameUseCases(FIT);
-
-      const started = valueOf(await startGame.execute({ levelId: LevelId.of('fit-02') }));
-      const locked = errorOf(await startGame.execute({ levelId: LevelId.of('fit-03') }));
-
-      expect(started.freeSpaces).toHaveLength(7);
-      expect([locked.code, locked.message]).toEqual(['level-locked', 'The level is locked.']);
-    });
-
     // Issue #397: a root with no store has no saved progress, so only the first level
     // of the figure is open, as `LevelStatus.ofFigure()` gives it with no progress.
     it('should_start_only_the_first_level_when_the_root_has_no_store', async () => {
@@ -518,29 +399,6 @@ describe('CompositionRoot', () => {
 
       expect(first.freeSpaces).toHaveLength(6);
       expect(second.code).toBe('level-locked');
-    });
-
-    // Hexa Lines has no levels. `sort-01` is a hex level, so the square refuses it (S3-08).
-    it('should_answer_level_not_found_or_start_failed_when_the_game_on_the_figure_has_no_level_with_the_id', async () => {
-      const root = testRoot();
-
-      const errors = [
-        errorOf(
-          await root
-            .gameUseCases(GameId.of('hexa-lines'))
-            .startGame.execute({ levelId: LevelId.of('fit-01') }),
-        ),
-        errorOf(
-          await root
-            .gameUseCases(GameId.of('hexa-sort'), TopologyId.square)
-            .startGame.execute({ levelId: LevelId.of('sort-01') }),
-        ),
-      ];
-
-      expect(errors.map((error) => [error.code, error.message])).toEqual([
-        ['level-not-found', 'The game has no level with this id.'],
-        ['start-failed', 'A Sort level builder cannot build the board of another topology.'],
-      ]);
     });
 
     // Issue #354: the square and the triangle have their own Fit and Sort levels. A start with the

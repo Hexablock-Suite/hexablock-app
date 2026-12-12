@@ -53,6 +53,15 @@ describe('StartGame of a Sort level whose file breaks the level format', () => {
       api.thenTheStartFailsWithTheText(message);
     },
   );
+
+  // SOR-21: the square level names its own figure, so the hexagon does not lock it.
+  it('should_answer_start_failed_when_the_sort_level_file_is_of_another_geometry', async () => {
+    const api = await startOf(LevelFileMother.invented('sort-square-01'));
+
+    api.thenTheStartFailsWithTheText(
+      'A Sort level builder cannot build the board of another topology.',
+    );
+  });
 });
 
 // The seeds 0 to 39, one for each start.

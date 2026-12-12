@@ -3,9 +3,9 @@ import { SortMoveMother, type SortRow } from '../support/mothers/move-sort-mothe
 import { SortMovesTestingApi } from '../support/testing-api/moves/sort-moves-testing-api';
 import { stack, tiles } from '../support/variants/hexa-sort/sort-game';
 
-// The tray, placement, transfer, cascade, goal, score and end rules of Hexa Sort, SOR-02, SOR-03,
-// SOR-05 to SOR-16, SOR-18 and SOR-22 of section 12 of `docs/REQUIREMENTS.md` (issues #570, #561
-// and #524). The cases of SOR-01, SOR-02, SOR-04, SOR-19 and SOR-20 that `StartGame` answers are in
+// The tray, placement, transfer, cascade, goal, score and end rules of Hexa Sort, SOR-02 to SOR-16,
+// SOR-18 and SOR-22 of section 12 of `docs/REQUIREMENTS.md` (issues #570, #561 and #524).
+// The cases of SOR-01, SOR-02, SOR-04, SOR-19 and SOR-20 that `StartGame` answers are in
 // `start-game-board-size.test.ts` and `start-game-sort-level.test.ts`. Each case plays
 // its moves through `ApplyMove` on the real engine, with the rules of Hexa Sort and the scoring
 // that `SortFactory` gives a game. The Testing API keeps the events and reads each one as
@@ -68,12 +68,35 @@ describe('SOR-03 the tray takes 3 new stacks only when its three slots are used'
   });
 });
 
+describe('SOR-04 the tray offers the stacks that are left', () => {
+  it('should_offer_the_remaining_stack_when_the_third_stack_is_placed_and_the_fixed_list_holds_one_more', async () => {
+    // The fixed list holds 4 stacks, so the refill gives 1 stack and 2 empty slots.
+    const api = await sortRow(5, [], [stack('red'), stack('blue'), stack('green'), stack('yellow')])
+      .givenAPlacedStack(0, 0)
+      .givenAPlacedStack(1, 2)
+      .whenAStackIsPlaced(2, 4);
+
+    api.thenTheTrayShows([stack('yellow'), undefined, undefined]).thenTheOutcomeIs('playing');
+  });
+});
+
 describe('SOR-05 a stack is placed only from a filled tray slot', () => {
   it('should_answer_move_rejected_when_the_tray_slot_is_empty', async () => {
     // The first placement empties the slot 0, and the slot stays empty while the tray holds stacks.
     const api = await sortRow(3, [], [stack('red'), stack('blue'), stack('green')])
       .givenAPlacedStack(0, 0)
       .whenAStackIsPlaced(0, 2);
+
+    api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
+  });
+
+  it('should_answer_move_rejected_when_the_tray_has_no_such_slot', async () => {
+    // The tray has the slots 0 to 2.
+    const api = await sortRow(
+      3,
+      [],
+      [stack('red'), stack('blue'), stack('green')],
+    ).whenAStackIsPlaced(3, 2);
 
     api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
   });
@@ -163,6 +186,32 @@ describe('SOR-09 the transfer goes to the stack with the longer top run', () => 
 
     api.thenTheRowShows([['green'], ['blue', ...red(4)], []]);
   });
+
+  it('should_move_the_run_to_the_longer_top_run_when_the_other_stack_holds_more_tiles', async () => {
+    // The stack of (0, 0) holds 4 tiles and 3 of them are red, but its top run is 1 red tile.
+    // The top run of the placed stack is 2 red tiles.
+    const api = await sortRow(
+      3,
+      [[0, stack('red', 'red', 'blue', 'red')]],
+      [stack('green', ...red(2)), stack('yellow')],
+    ).whenAStackIsPlaced(0, 1);
+
+    api.thenTheRowShows([['red', 'red', 'blue'], ['green', ...red(3)], []]);
+  });
+
+  it('should_move_only_the_placed_run_when_one_of_two_neighbors_of_its_color_has_the_longest_run', async () => {
+    // The stack of (0, 0) is no neighbor of the receiver (2, 0), so it keeps its red tile.
+    const api = await sortRow(
+      3,
+      [
+        [0, stack('blue', 'red')],
+        [2, stack(...red(3))],
+      ],
+      [stack(...red(2)), stack('green')],
+    ).whenAStackIsPlaced(0, 1);
+
+    api.thenTheRowShows([['blue', 'red'], [], red(5)]);
+  });
 });
 
 describe('SOR-10 on a tie, the stack with the first coordinate key receives the run', () => {
@@ -192,6 +241,21 @@ describe('SOR-11 transfers cascade until no transfer is left', () => {
     ).whenAStackIsPlaced(0, 1);
 
     api.thenTheRowShows([['yellow', ...blue(3)], [], ['green', ...red(4)]]);
+  });
+
+  it('should_resolve_the_next_transfer_when_a_neighbor_gives_its_run_and_uncovers_a_matching_color', async () => {
+    // The stack of (1, 0) gives its red tile to the placed stack of (2, 0). Its blue tile is then
+    // on top, and it goes to the longer blue run of (0, 0).
+    const api = await sortRow(
+      3,
+      [
+        [0, stack(...blue(2))],
+        [1, stack('blue', 'red')],
+      ],
+      [stack(...red(2)), stack('green')],
+    ).whenAStackIsPlaced(0, 2);
+
+    api.thenTheRowShows([blue(3), [], red(3)]);
   });
 });
 
