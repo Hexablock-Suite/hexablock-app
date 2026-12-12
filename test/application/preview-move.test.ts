@@ -27,8 +27,9 @@ describe('PreviewMove', () => {
   });
 
   it('should_change_neither_the_state_nor_the_level_time_when_a_move_is_previewed', async () => {
-    const api = new PreviewMoveTestingApi().givenAStartedFitLevelOfThreeDominoes();
-    await api.whenTheGameIsRead();
+    const api = new PreviewMoveTestingApi()
+      .givenAStartedFitLevelOfThreeDominoes()
+      .givenTheGameIsRead();
 
     await api.whenTheMoveIsPreviewed(GameMoveMother.placeA());
     await api.whenTimePasses(5_000);
@@ -42,16 +43,15 @@ describe('PreviewMove', () => {
 
   // Many previews, valid and invalid, still play no turn: no state, no time, no undo, no event.
   it('should_keep_the_game_its_time_and_its_events_when_many_moves_are_previewed', async () => {
-    const api = new PreviewMoveTestingApi().givenAStartedFitLevelOfThreeDominoes();
-    await api.whenTheGameIsRead();
+    const api = new PreviewMoveTestingApi()
+      .givenAStartedFitLevelOfThreeDominoes()
+      .givenTheGameIsRead();
 
-    await api.whenTheMovesArePreviewed([
-      GameMoveMother.placeA(),
-      GameMoveMother.fitDomino(A, 5),
-      GameMoveMother.placeB(),
-      GameMoveMother.placeC(),
-      GameMoveMother.placeA(),
-    ]);
+    await api.whenTheMoveIsPreviewed(GameMoveMother.placeA());
+    await api.whenTheMoveIsPreviewed(GameMoveMother.fitDomino(A, 5));
+    await api.whenTheMoveIsPreviewed(GameMoveMother.placeB());
+    await api.whenTheMoveIsPreviewed(GameMoveMother.placeC());
+    await api.whenTheMoveIsPreviewed(GameMoveMother.placeA());
     await api.whenTimePasses(5_000);
 
     api
