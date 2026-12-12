@@ -411,7 +411,7 @@ The fourteen patterns of §3.3 all appear, and all fourteen stay after the team 
 | Abstract Factory | `IVariantFactory` and one factory per variant; `GeometryFactory<TCoord>` with `HexGeometry`, `SquareGeometry` and `TriangleGeometry`                                                                                                                     | Mandatory (§3.3). The geometry family absorbs the square, triangle and 3D rows of §8 (D4, D11).                                                                                                                                                                                                                                                     | 5, 6 and the four variants         |
 | Template Method  | `BaseGameRules.playTurn()`                                                                                                                                                                                                                               | The turn skeleton (§3.1, §3.3). An abstract base class, as §3.3 describes it (D13).                                                                                                                                                                                                                                                                 | 1, 7                               |
 | State            | `GamePhase` and its five phases                                                                                                                                                                                                                          | The game lifecycle (§3.3, D2). The menu is navigation in the presentation layer, so no `MenuState` exists (D14).                                                                                                                                                                                                                                    | 1                                  |
-| Command          | `MoveCommand`, `MoveHistory`, `RedoableHistory`; the Mementos `BoardSnapshot` in `MoveCommand.before` and `after`; `PlayedAction` with `PlayedMove`, `PlayedUndo` and `PlayedRedo` (#530)                                                                | Undo and redo (§3.3, §5.1.8). The photos in `MoveCommand.before` and `after` are the Mementos: `GameEngine` is the originator and `MoveHistory` the caretaker (decision 34).                                                                                                                                                                        | 1, 3                               |
+| Command          | `MoveCommand`, `UndoableCommand`, `ReversibleGame`, `MoveHistory`, `RedoableHistory`; the Mementos `BoardSnapshot` in `MoveCommand.photos`; `PlayedAction` with `PlayedMove`, `PlayedUndo` and `PlayedRedo` (#530)                                       | `MoveCommand.execute()` plays a move, and the history undoes and redoes it (§3.3, §5.1.8). The photos in `MoveCommand.photos` are the Mementos: `GameEngine` is the originator and `MoveHistory` the caretaker (decision 34).                                                                                                                       | 1, 3                               |
 | Prototype        | `Cloneable`: `Board`, `BoardState`, `RandomSource`                                                                                                                                                                                                       | The engine plays each turn on a clone of the state, and each photo holds a board clone (§3.3). Pieces and piece sources never change: no copy clones them (decision 51).                                                                                                                                                                            | 2, 4                               |
 | Composite        | `ShapeNode`, `CellNode`, `ShapeGroup`                                                                                                                                                                                                                    | Pieces made of cells. One level today: each piece and each Fit figure is a flat group of cells, and no region type exists (§3.3, piece shape row of §8). Only the shapes: Fit stars are data (decision 36).                                                                                                                                         | 2                                  |
 | Iterator         | `Board.line()`, `ring()` and `neighborhood()`; `IPieceSource`; `IGameRules.validMoves()`                                                                                                                                                                 | Traversal by axis, ring and neighbors (§3.1, §3.3); no code of `src/` calls `ring()` today. The piece sequence, finite or endless (decisions 32 and 51). The lazy list of valid moves (§3.1, decision 33).                                                                                                                                          | 2, 4, 7                            |
@@ -439,12 +439,13 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
    `GameEngine` holds zero or one history, an `IUndoable` (decision 27), and the variant factory decides.
    Fit gets `RedoableHistory` with no limit, Merge gets `MoveHistory` with limit 1, and Lines and Sort get none.
    So Hexa Lines never implements `IUndoable` (§3.2).
+   The moves of Lines and Sort are commands too, and nobody keeps them (#838, decision 34).
    Since #243 the limit is an `UndoLimit` in `src/domain/engine/history/undo-limit.ts`, not a number: `UndoLimit.of(value)` takes a safe integer of one or more and throws a `RangeError` for any other number, `equals()` compares two limits, and `newestOf(items)` gives the newest items that the limit keeps.
    The constructor of `MoveHistory` takes the optional `UndoLimit` and makes no check, and `MergeFactory` passes `UndoLimit.of(1)`.
    Since #178 `FitFactory` gives a `RedoableHistory` in `src/domain/engine/history/redoable-history.ts`, with no limit, so Fit undoes and redoes every move.
-   `RedoableHistory<TMove, TMemento>` extends `MoveHistory` and keeps each undone `MoveCommand` in its private `undone` list, newest last.
+   `RedoableHistory` extends `MoveHistory` and keeps each undone command in its private `undone` list, newest last.
    `MoveHistory.undo()` gives each undone command to its protected hook `keepUndone(command)`: a plain history forgets the command, and `RedoableHistory` keeps it.
-   `redo()` plays the newest undone command again and puts it back among the done commands, so an undo can take it back again.
+   `redo()` calls `redo()` of the newest undone command and puts it back among the done commands, so an undo can take it back again.
    A refused redo keeps the command, as a refused undo does.
    `record()` and `clear()` forget the undone commands: a new move, a new game and a finished game start another line of play, and a redo after them would give back a board of the old line.
    The root is the only door to the history: a caller asks `GameEngine.undo()`, `redo()`, `canUndo()`, `canRedo()` and `offersUndo()`, and the root asks its history (decision 27, #234).
@@ -1040,7 +1041,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     The attribute name and its multiplicity at the arrow end already say that the class keeps it.
     **Why some names of layer 1 carry a pattern word (#631).**
     In `ScoringDecorator` and `TimedRulesDecorator` the word says that the class wraps another object of its own contract, `IScoringPolicy` or `IGameRules`, so it is no whole policy and no rules of one variant.
-    `MoveCommand` keeps a move with the photos that undo and redo it, and the word keeps it apart from the move value of a variant, such as `PlacePiece`.
+    `MoveCommand` wraps a move: it plays the move and keeps the photos that undo and redo it. The word keeps it apart from the move value of a variant, such as `PlacePiece`.
     The rule against role labels stays: it is about a stereotype on a box, not about the name of a class.
     Views 1, 3 and 7 and the map of Part 1 follow this rule since #21, and every other class view and the four views of [extensibility.md](extensibility.md) follow it since #52.
     **The change of 2026-11-24: a decorator gets a hollow diamond.**
@@ -1288,7 +1289,8 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     So no use case reads a history or names its class, and a new history type changes no use case.
     Inside the game the capabilities stay: `MoveHistory` implements `IUndoable`, and `MoveHistory.redoable()` gives the `IRedoable` of a history that can redo, so the root reads the redo with no check of the history class.
     **The root depends on `IUndoable` (#414, option A, decided on 2026-11-26).**
-    `IUndoable<TMove, TMemento>` declares the five members that the root calls: `record()`, `clear()`, `canUndo()`, `undo()` and `redoable()`.
+    `IUndoable` declares the five members that the root calls: `record()`, `clear()`, `canUndo()`, `undo()` and `redoable()`.
+    Since #838 it has no type parameter: `record()` takes an `UndoableCommand`, with `undo()` and `redo()` only, so no history can read a photo.
     `GameEngine` keeps its history as an `IUndoable`, and `IVariantFactory.createHistory()` returns one, so neither names the class `MoveHistory`.
     The high-level policy depends on an abstraction, not on a concrete class (Martin, Clean Architecture, ch. 11, DIP).
     Statement §3.2 asks for `IUndoable` as a separate capability, and after #234 nothing read the interface: it declared only `canUndo()` and `undo()`, and the root also needs `record()` and `clear()` to keep the moves of a turn and to forget them.
@@ -1467,17 +1469,25 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Team decision D17.
     Views 1 and 7.
 34. **Memento in the undo history.**
-    `MoveCommand.before` and `MoveCommand.after` are Mementos.
-    `GameEngine` is the originator: for each turn it takes the photo of the state before the move and the photo after the move, points included, with `BoardState.snapshot()` and keeps both in a new `MoveCommand`.
+    The two photos that a `MoveCommand` keeps, `before` and `after`, are Mementos.
+    `GameEngine` is the originator: for each turn it takes the photo of the state before the move and the photo after the move, points included, with `BoardState.snapshot()` and gives both to the `MoveCommand` of the turn.
     It takes both photos inside the turn, so a photo that throws leaves the turn unsaved.
     The photo, a `BoardSnapshot` of the variant (`SnapshotOf<TState>`), is the memento, and the same kind of photo gives the screen data and the answer of `GameEngine.snapshot()` (unit R8).
     It is immutable, so the command keeps it with no copy.
     It holds the piece source itself, an immutable object at its position (decision 51), so an undo draws the same piece again.
-    `MoveHistory<TMove, TMemento>` is the caretaker: it keeps the commands and never reads the photo inside them.
+    `MoveHistory` is the caretaker: it keeps each command as an `UndoableCommand` and cannot read the photos inside it.
     `undo()` gives the kept photo back to the engine, and the state takes it back in place with `BoardState.restore()`.
-    The engine is the Command receiver: when it records a turn, it gives the new `MoveCommand` its private `restore(memento)` as a function.
-    `MoveCommand.undo()` calls that function with `before`, so `undo()` returns `void` and no public member of the engine replaces its state (#159).
-    `MoveCommand.redo()` calls the same function with `after` (#178).
+    **The command executes its move (#838).**
+    `GameEngine.tryPlay()` creates the `MoveCommand` before the turn and calls `execute()`.
+    `execute()` calls `playTurn()` of its receiver, which plays the move and gives the two photos of an accepted move to the command.
+    `tryPlay()` then gives the command of an accepted move to the history, and nobody keeps the command of a rejected move.
+    Until #838 the engine built the command after the turn, and the command had no `execute()`.
+    The engine is the Command receiver: it gives each command a private object of type `ReversibleGame`, with `playTurn()` and `restore(memento)`.
+    `MoveCommand.undo()` calls `restore()` with `before`, so `undo()` returns `void` and no public member of the engine replaces its state (#159).
+    `MoveCommand.redo()` calls `restore()` with `after` (#178).
+    A redo does not call `execute()` again: a second execution would record the events of the move again, so an achievement could count twice, and it would add a second `PlayedMove` to the saved actions.
+    `UndoableCommand`, the command as the history knows it, has no `execute()`, because the engine executes a command before the history gets it.
+    An `undo()` or a `redo()` of a command with no photos throws a `RangeError`, and no path of the app reaches it.
     A paused game refuses the undo and the redo.
     A finished game and a new game forget their moves.
     Merge undoes through the same path (#179): `GameEngine.undo()` asks the `MoveHistory` of one move, the command gives back `before`, and `MergeState.restore()` takes back the board, the tile source, the target flag, the merged tiles and the score of the photo.
@@ -1530,7 +1540,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     It returns `Stars`.
     `FitState.moves` counts the moves of the game: `FitRules.apply()` adds one for every accepted place, rotate and remove, and a rejected move counts nothing (issue #60).
     The count lives in the state, so `clone()` keeps it.
-    The clone in `MoveCommand.before` therefore holds the count before the move, and undo gives it back (decision 34).
+    The photo before the move, which `MoveCommand` keeps, therefore holds the count before the move, and undo gives it back (decision 34).
     Team decision D20.
     View 2 and the Fit view.
 37. **The `Logger` port takes a log entry, not a message.**
