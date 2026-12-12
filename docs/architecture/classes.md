@@ -69,7 +69,7 @@ The file is generated from the code at that commit plus the views of this page, 
 
 A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of the tool to write the order into `classes.layout.json`, and generate the file again. Commit `classes.drawio` and `classes.layout.json` together. Any other hand edit is lost at the next generation: a pixel position, a line route, a text or a style.
 
-[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows, `2019590` of 2026-12-11, generated with the tool at `f4d4bfb` (Hexablock-Suite/.github#28), and the image lacks the types that the code gains after that commit. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
+[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows, `a36533f` of 2026-12-11, generated with the tool at `9bbbc02` (Hexablock-Suite/.github#28), and the image lacks the types that the code gains after that commit. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
 
 ## Whole model as text
 
@@ -81,7 +81,7 @@ The files of both folders come from the same class model as `classes.drawio`. `p
 
 ## How to read it
 
-- The colored zone is the Clean layer, with the colors of [layers.md](layers.md). Parts 1 and 2 are layer 1, entities, so their zones are orange.
+- The colored zone is the Clean layer, with the colors of [layers.md](layers.md). Parts 1 and 2 are layer 1, entities, so their zones are yellow.
 - In parts 3 and 4, one view can show several layers. The zones are bands, with the outer layer at the top and the inner layer at the bottom, so every dependency points down.
 - A dashed frame groups the classes of one GoF pattern or one design principle. Its label names the source, for example `STRATEGY · §3.3 · D1`. No dark frame marks the game boundary: in view 1 the filled diamond of `GameEngine` shows it and a note names `GameEngine` the Facade of a game, and the map of Part 1 gives `GameEngine` and its parts a group of their own (decisions 23, 26 and 52).
 - The title of a frame names its pattern, or a note of the view names it. No box carries a role label of a pattern, such as `«Strategy»` or `«Decorator»`: the interface of a pattern carries only `«interface»`, and a concrete piece of a pattern carries no role label (decision 23). Zone, frame and stereotype never carry the same information.
@@ -3147,10 +3147,14 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
 
 The maps and the views come from the HTML files in [`classes/views/`](classes/views/). Each file holds one inline SVG drawn with the diagram-design skill. Open the file in a browser to see the drawing. The `.png` image next to it is that SVG rendered at scale 2 by a headless browser. After you edit a file, export the image again with `/diagram-design:export-diagram docs/architecture/classes/views/<view>.html --png-only`, then run `pnpm format`. The formatter changes the HTML layout only; the drawing stays the same. Commit each `.html` file together with its `.png` image. When a class is added or removed, update its map and its view in the same commit.
 
-The image of the whole model, [`classes/all-classes.png`](classes/all-classes.png), comes from page 1 of [`classes.drawio`](classes.drawio), not from an HTML file. The PNG export of draw.io fails at this size, so draw.io writes an SVG and a headless browser renders it at scale 1. The class names stay at their size of 12 px. The last step keeps 128 colors, which makes the file smaller. Run the commands from the root of the repository on Linux. They need the draw.io desktop application, `xvfb-run`, `rg`, Python 3 with Pillow, and a headless Chromium whose path is in `HEADLESS_SHELL`. None of them is a dependency of the repository.
+The image of the whole model, [`classes/all-classes.png`](classes/all-classes.png), comes from page 1 of [`classes.drawio`](classes.drawio), not from an HTML file. The PNG export of draw.io fails at this size, so draw.io writes an SVG and a headless browser renders it at scale 1. The class names stay at their size of 12 px. The last step keeps at most 128 colors, which makes the file smaller. Its palette holds the 16 most frequent colors exactly, so white and the fill of each layer stay the same; a plain `quantize(colors=128)` turns the purple of layer 2 into a blue. Run the commands from the root of the repository on Linux. They need the draw.io desktop application, `xvfb-run`, `rg`, Python 3 with Pillow, a headless Chromium whose path is in `HEADLESS_SHELL`, and the face Young Serif: the path of `tools/drawio-clases/fonts` in a clone of `Hexablock-Suite/.github` is in `YOUNG_SERIF_DIR`. None of them is a dependency of the repository. The first commands write a fontconfig file that gives the face to this export only. Without the face, draw.io and the browser draw the text in another serif and give no error, so `fc-match` must print `YoungSerif-Regular.ttf`.
 
 ```bash
 out=$(mktemp -d)
+printf '<?xml version="1.0"?><fontconfig><cachedir>%s</cachedir><dir>%s</dir><include>/etc/fonts/fonts.conf</include></fontconfig>' \
+  "$out/fontconfig" "$YOUNG_SERIF_DIR" > "$out/fonts.conf"
+export FONTCONFIG_FILE="$out/fonts.conf"
+fc-match 'Young Serif'
 env -u DISPLAY -u WAYLAND_DISPLAY -u XDG_CONFIG_HOME ELECTRON_OZONE_PLATFORM_HINT=x11 HOME="$out" \
   xvfb-run -a drawio --disable-update --user-data-dir="$out/drawio" -x -f svg -p 1 -b 8 \
   --theme light --embed-svg-fonts false -o "$out/all.svg" docs/architecture/classes.drawio
@@ -3164,7 +3168,14 @@ python3 -I -c 'import sys
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 image = Image.open(sys.argv[1]).convert("RGB")
-image.quantize(colors=128, dither=Image.Dither.NONE).save(sys.argv[2], optimize=True)' \
+colors = [color for _, color in sorted(image.getcolors(1 << 24), reverse=True)[:16]]
+rest = image.quantize(colors=112, dither=Image.Dither.NONE).convert("RGB").getcolors()
+for _, color in rest:
+    if all(max(abs(a - b) for a, b in zip(color, kept)) > 8 for kept in colors[:16]):
+        colors.append(color)
+palette = Image.new("P", (1, 1))
+palette.putpalette([part for color in colors for part in color])
+image.quantize(palette=palette, dither=Image.Dither.NONE).save(sys.argv[2], optimize=True)' \
   "$out/all.png" docs/architecture/classes/all-classes.png
 ```
 
