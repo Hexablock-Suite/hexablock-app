@@ -5,7 +5,7 @@ This file is the team's working copy of the project requirements, written in our
 - **Source:** the course statement "Proyecto Semestral — HexaBlock Suite", version 1.0, issued 2026-10-23. It is not redistributed in this repository. Each item cites its section as `§n`.
 - **Status words:** **Required** comes from the statement. **Derived** is not in the statement, but a statement item needs it. **A#** is an assumption we work under until the professor answers. **D#** is a team design decision. **Q#** is an open question for the professor. **C#** is a confirmation we will ask for, but it does not block work.
 - **Requirement IDs:** **APP-FR-n** is a functional requirement: what the app does for the player. **APP-NFR-n** is a non-functional requirement: how the app is built, tested and documented. The backend uses API-FR-n and API-NFR-n. An ID never changes; a dropped requirement keeps its ID and says "Dropped".
-- **Checks:** each requirement ends with _Check_, the evidence that shows it is met. Where a gate already exists, the check names it. The other checks are a proposal of 2026-10-30 for the team to review.
+- **Checks:** each requirement ends with _Check_, the evidence that shows it is met. Where a gate exists, the check names it; the other checks are manual: a person runs them.
 - **Rule:** when a requirement, an assumption or an answer from the professor changes, update this file in the same pull request.
 
 | Kind                                               | IDs                       | Sections       |
