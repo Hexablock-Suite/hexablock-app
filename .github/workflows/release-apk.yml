@@ -65,6 +65,8 @@ jobs:
           name: hexablock-app-apk
           path: hexablock-app-*.apk
           if-no-files-found: error
+      # The notes file tells how to install the APK on a phone.
+      # With --generate-notes, GitHub puts the notes of the file before the generated notes.
       - name: Create the GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
@@ -72,3 +74,4 @@ jobs:
         run: >-
           gh release create "$GITHUB_REF_NAME" "$APK"
           --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          --notes-file .github/release-notes/install-apk.md

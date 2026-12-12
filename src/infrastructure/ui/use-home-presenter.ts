@@ -9,6 +9,7 @@ import type {
 import { GameId } from '../../domain/shared/game-id';
 import { TopologyId } from '../../domain/shared/topology-id';
 import type { CellShape } from '../../adapters/board/board-layout';
+import type { GameRoute } from '../game-kind';
 import { useScreenServices } from './screen-services';
 import type { WorldLook } from './theme';
 
@@ -90,14 +91,14 @@ export function useGameTones(figure: TopologyId): (gameId: string) => WorldLook 
   return (gameId) => services.gameTone(figure, GameId.of(gameId));
 }
 
-// Whether each game on the map of the board figure `figure` has levels (#173), from the entry
-// of the game in the registry of that figure. The map opens the level selector of a game with
-// levels, Fit and Sort, and the game route of a game with none, Lines and Merge. The map passes
-// the `id` of a `GameChoice`, so no screen branches on the game id.
+// The route that a tap on each game on the map of the board figure `figure` opens (#173), from the
+// kind of the entry of the game in the registry of that figure (#808). The map opens the level
+// selector of a game with levels, Fit and Sort, and the game route of a game with none, Lines and
+// Merge. The map passes the `id` of a `GameChoice`, so no screen branches on the game id.
 // An id that the registry does not hold throws a RangeError.
-export function useGameLevels(figure: TopologyId): (gameId: string) => boolean {
+export function useGameRoutes(figure: TopologyId): (gameId: string) => GameRoute {
   const services = useScreenServices();
-  return (gameId) => services.hasLevels(figure, GameId.of(gameId));
+  return (gameId) => services.gameRoute(figure, GameId.of(gameId));
 }
 
 // The shape of a board figure for a stone or a glyph (#297), from the composition root.

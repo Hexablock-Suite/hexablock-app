@@ -79,24 +79,26 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
   }
 
   whenTheSavedGameIsLookedFor(): Promise<this> {
-    return this.act(() => this.findSavedGame().execute({}));
+    return this.act(() => this.savedGame().findSavedGame.execute({}));
   }
 
   whenTheSavedGameIsContinued(): Promise<this> {
-    return this.act(async () => this.keep((await this.continueSavedGame().execute({})) as Answer));
+    return this.act(async () =>
+      this.keep((await this.savedGame().continueSavedGame.execute({})) as Answer),
+    );
   }
 
   // The player answers «continue» through `ContinueOrStartGame`.
   whenTheSavedGameIsContinuedOrANewGameStarts(): Promise<this> {
     return this.act(async () =>
-      this.keep((await this.continueOrStartGame().execute({})) as Answer),
+      this.keep((await this.savedGame().continueOrStartGame.execute({})) as Answer),
     );
   }
 
   // The screen of the game opens through `OpenGame`, with the level of `levelId` if it has one.
   whenTheGameIsOpened(levelId?: string): Promise<this> {
     return this.act(async () => {
-      const opened = await this.openGame().execute(
+      const opened = await this.savedGame().openGame.execute(
         levelId === undefined ? {} : { levelId: LevelMother.id(levelId) },
       );
       if (opened.ok && !opened.value.saved) this.keep(Result.success(opened.value.started));
@@ -361,30 +363,6 @@ export class ContinueSavedGameTestingApi extends SavedGameTestingApi {
     if (input === 'undo') return presenter.onUndo();
     if (input === 'redo') return presenter.onRedo();
     return presenter.onMove(intent as never);
-  }
-
-  private findSavedGame() {
-    const { findSavedGame } = this.game();
-    if (findSavedGame === undefined) throw new RangeError('The game has no saved game.');
-    return findSavedGame;
-  }
-
-  private continueOrStartGame() {
-    const { continueOrStartGame } = this.game();
-    if (continueOrStartGame === undefined) throw new RangeError('The game has no saved game.');
-    return continueOrStartGame;
-  }
-
-  private openGame() {
-    const { openGame } = this.game();
-    if (openGame === undefined) throw new RangeError('The game has no saved game.');
-    return openGame;
-  }
-
-  private continueSavedGame() {
-    const { continueSavedGame } = this.game();
-    if (continueSavedGame === undefined) throw new RangeError('The game has no saved game.');
-    return continueSavedGame;
   }
 
   // The board of the running game as plain data: each filled space, the score and the data of

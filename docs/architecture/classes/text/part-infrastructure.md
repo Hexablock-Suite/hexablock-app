@@ -38,6 +38,7 @@ Lines from these types to a type of another diagram:
 - `AchievementsScreen` use `AchievementsPresenter`: `presenter 1 · planned`
 - `AchievementsScreen` use `AchievementsViewModel`
 - `GameSelectorScreen` use `GameChoice`
+- `GameSelectorScreen` use `GameRoute`
 - `GameSelectorScreen` use `GameSelectorViewModel`
 - `GameSelectorScreen` use `RouteFigure`
 - `GameSelectorScreen` use `TutorialModel`
@@ -131,7 +132,7 @@ Lines from these types to a type of another diagram:
 |---|---|---|---|---|---|---|
 | `LevelSelectorScreen` | component | component | 4 | Infrastructure | `app/levels/[gameId].tsx` | |
 
-## Infrastructure · src/infrastructure
+## Infrastructure · src/infrastructure (1 of 2)
 
 ```mermaid
 classDiagram
@@ -165,7 +166,7 @@ namespace Layer_4_Frameworks_and_drivers {
     -leaderboards: LeaderboardBoards | undefined
     -keepsSession: boolean
     -texts: Texts
-    +constructor(drivers?: RootDrivers)
+    +constructor(drivers?: RootDrivers, gamesOf?: #40;figure: BoardFigure#lt;unknown#gt;, clock: Clock#41; =#gt; RegisteredGame[])
     +loadSettings() Promise#lt;void#gt;
     +adoptAnonymousProgress() Promise#lt;void#gt;
     +figures() TopologyId[]
@@ -179,7 +180,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +homePresenter(figure?: TopologyId) HomePresenter
     +gameIds(figure: TopologyId) GameId[]
     +gameTone(figure: TopologyId, gameId: GameId) WorldLook
-    +hasLevels(figure: TopologyId, gameId: GameId) boolean
+    +gameRoute(figure: TopologyId, gameId: GameId) GameRoute
     +achievementsPresenter() AchievementsPresenter
     +levelSelectorPresenter(gameId: GameId, figure: TopologyId) LevelSelectorPresenter
     +gameSession(gameId: GameId, figure?: TopologyId) GameSession
@@ -222,6 +223,44 @@ namespace Layer_4_Frameworks_and_drivers {
     +set(key: string, value: string) Promise#lt;void#gt;
     +remove(key: string) Promise#lt;void#gt;
   }
+  class EndlessGameKind {
+    +route: #quot;/game/[gameId]#quot;
+    +takesLevels: false
+    +endOf(gameId: GameId, record: RecordLoad) GameEnd
+    +keeperOf(parts: KeeperParts#lt;TState#gt;) SavedGameKeeper
+    +bestScoreOf(gameId: GameId, record: RecordLoad) BestScoreSource
+  }
+  class GameKind {
+    <<interface>>
+    +route: GameRoute
+    +takesLevels: boolean
+    +endOf(gameId: GameId, record: RecordLoad) GameEnd
+    +keeperOf(parts: KeeperParts#lt;TState#gt;) SavedGameKeeper
+    +bestScoreOf(gameId: GameId, record: RecordLoad) BestScoreSource
+  }
+  class GameRoute {
+    <<enumeration>>
+    '/levels/[gameId]'
+    '/game/[gameId]'
+  }
+  class KeeperParts["KeeperParts#lt;TState extends BoardState#lt;unknown, unknown#gt; & Cloneable#lt;TState#gt;#gt;"] {
+    <<interface>>
+    +local: LocalGameRepository#lt;unknown, unknown, unknown, TState#gt;
+    +progress: ProgressRepository
+    +saveLeftScore: UseCase#lt;OwnedResult, SavedProgress#gt;
+    +gameId: GameId
+    +syncProgress: UseCase#lt;SyncProgressRequest, void#gt; | undefined
+  }
+  class LevelGameKind {
+    +route: #quot;/levels/[gameId]#quot;
+    +takesLevels: true
+    +endOf(gameId: GameId) GameEnd
+    +keeperOf(parts: KeeperParts#lt;TState#gt;) SavedGameKeeper
+    +bestScoreOf() BestScoreSource
+  }
+  class RecordLoad {
+    = UseCase#lt;LoadProgressRequest, ProgressSummary | undefined#gt; | undefined
+  }
   class FactoryUse["FactoryUse#lt;TResult#gt;"] {
     <<interface>>
     +use(gameId: GameId, factory: IVariantFactory#lt;unknown, unknown, unknown, TState, unknown#gt;, levels: LevelVariant#lt;unknown, unknown, unknown, TState#gt; | undefined, offer: ContinueOffer#lt;SnapshotOf#lt;TState#gt;#gt; | undefined, codec: MoveCodec#lt;unknown#gt; | undefined) TResult
@@ -232,12 +271,18 @@ namespace Layer_4_Frameworks_and_drivers {
     +gameIds() GameId[]
     +gameOf(gameId: GameId) RegisteredGame
   }
+  class OptionalGameParts["OptionalGameParts#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
+    <<interface>>
+    +levels?: LevelVariant#lt;TCell, TCoord, TMove, TState#gt;
+    +offer?: ContinueOffer#lt;SnapshotOf#lt;TState#gt;#gt;
+    +codec?: MoveCodec#lt;TMove#gt;
+  }
   class RegisteredGame {
     <<interface>>
     +gameId: GameId
     +screen: ScreenParts#lt;unknown, unknown, unknown, unknown, unknown, unknown, unknown#gt;
     +tone: WorldLook
-    +hasLevels: boolean
+    +kind: GameKind
     +withFactory(use: FactoryUse#lt;TResult#gt;) TResult
   }
   class ScreenParts["ScreenParts#lt;TCell, TCoord, TView, TCellView, TPayloadView, TMove = unknown, TIntent = unknown#gt;"] {
@@ -258,15 +303,8 @@ namespace Layer_4_Frameworks_and_drivers {
     +pauseGame: UseCase#lt;PauseGameRequest, void#gt;
     +resumeGame: UseCase#lt;ResumeGameRequest, void#gt;
     +readPlayTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;
-    +previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#gt;
-    +savedGame?: SavedGameKeeper
-    +findSavedGame?: UseCase#lt;FindSavedGameRequest, FoundSavedGame#gt;
-    +continueSavedGame?: UseCase#lt;ContinueSavedGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    +endSavedGame?: UseCase#lt;EndSavedGameRequest, EndedSavedGame#gt;
-    +keepSavedGame?: UseCase#lt;KeepSavedGameRequest, KeptSavedGame#gt;
-    +startNewGame?: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    +continueOrStartGame?: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
-    +openGame?: UseCase#lt;StartGameRequest, OpenedGame#lt;TCell, TCoord, TView#gt;#gt;
+    +previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#lt;TCoord#gt;#gt;
+    +savedGame?: SavedGameParts#lt;TCell, TCoord, TView#gt;
     +saveProgress() UseCase#lt;GameResult, SavedProgress#gt;
   }
   class LevelLock {
@@ -281,9 +319,20 @@ namespace Layer_4_Frameworks_and_drivers {
     +readableOwner: Pick#lt;ProgressRepository, 'owner'#gt;
     +store: KeyValueStore
     +codec: MoveCodec#lt;unknown#gt;
-    +hasLevels: boolean
+    +kind: GameKind
     +syncProgress: UseCase#lt;SyncProgressRequest, void#gt; | undefined
     +register(savedGame: SavedGame) void
+  }
+  class SavedGameParts["SavedGameParts#lt;TCell = unknown, TCoord = unknown, TView = unknown#gt;"] {
+    <<interface>>
+    +keeper: SavedGameKeeper
+    +findSavedGame: UseCase#lt;FindSavedGameRequest, FoundSavedGame#gt;
+    +continueSavedGame: UseCase#lt;ContinueSavedGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
+    +endSavedGame: UseCase#lt;EndSavedGameRequest, EndedSavedGame#gt;
+    +keepSavedGame: UseCase#lt;KeepSavedGameRequest, KeptSavedGame#gt;
+    +startNewGame: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
+    +continueOrStartGame: UseCase#lt;StartGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
+    +openGame: UseCase#lt;StartGameRequest, OpenedGame#lt;TCell, TCoord, TView#gt;#gt;
   }
   class ReducedMotion {
     <<interface>>
@@ -309,36 +358,29 @@ namespace Layer_4_Frameworks_and_drivers {
     +fitPlacementAt(at: TCoord, rotation: Turns) TCoord
     +layoutOf(size: number) BoardLayout#lt;TCoord#gt;
   }
-  class SeededRandomSource {
-    -generator: RandomSource
-    -seed: Seed
-    +constructor(seed: Seed)
-    +fromClock(clock: Clock)$ SeededRandomSource
-    +next() RandomDraw
-    +clone() SeededRandomSource
-  }
-  class SequentialMatchIds {
-    -run: string
-    -made: number
-    +constructor(clock: Clock)
-    +next() MatchId
-  }
-  class SystemClock {
-    +now() ClockReading
-  }
 }
 CompositionRoot --> Aspect : decorate()
 CompositionRoot --> BoardFigure : boards 0..*
 CompositionRoot --> GameRegistry : games 0..*
+CompositionRoot --> GameRoute : gameRoute()
 CompositionRoot --> GameUseCases : wired 0..*
 CompositionRoot --> RegisteredGame : wired 0..*
 CompositionRoot --> RootDrivers : constructor()
-CompositionRoot --> SeededRandomSource : constructor()
-CompositionRoot --> SequentialMatchIds : «create»
 Decorate --> Aspect : uses
+EndlessGameKind ..|> GameKind
+EndlessGameKind --> KeeperParts : keeperOf()
+EndlessGameKind --> RecordLoad : endOf(), bestScoreOf()
+GameKind --> GameRoute : route 1
+GameKind --> KeeperParts : keeperOf()
+GameKind --> RecordLoad : endOf(), bestScoreOf()
 GameRegistry --> RegisteredGame : games 0..*
+GameUseCases --> SavedGameParts : savedGame 0..1
+LevelGameKind ..|> GameKind
+LevelGameKind --> KeeperParts : keeperOf()
 RegisteredGame --> FactoryUse : withFactory()
+RegisteredGame --> GameKind : kind 1
 RegisteredGame --> ScreenParts : screen 1
+SavedGameDrivers --> GameKind : kind 1
 SystemReducedMotion ..|> ReducedMotion
 ```
 
@@ -371,7 +413,6 @@ Lines from these types to a type of another diagram:
 - `CompositionRoot` use `CountMoveEvent`: `«create»`
 - `CompositionRoot` use `CountStars`: `«create»`
 - `CompositionRoot` use `CountStarsRequest`: `starCount 0..1`
-- `CompositionRoot` use `EndlessGameEnd`: `«create»`
 - `CompositionRoot` use `FinishGame`: `«create»`
 - `CompositionRoot` use `FinishGameRequest`: `finishGame()`
 - `CompositionRoot` use `FinishedGame`: `finishGame()`
@@ -382,11 +423,9 @@ Lines from these types to a type of another diagram:
 - `CompositionRoot` use `GameResult`: `finishGame()`
 - `CompositionRoot` use `GameSession`: `gameSession()`
 - `CompositionRoot` use `HomePresenter`: `«create»`
-- `CompositionRoot` use `InMemoryGameRepository`: `«create» · planned`
 - `CompositionRoot` use `KeyValueStore`: `store 0..1`
 - `CompositionRoot` use `LeaderboardBoards`: `leaderboards 0..1`
 - `CompositionRoot` use `LeaderboardPresenter`: `«create»`
-- `CompositionRoot` use `LevelGameEnd`: `«create»`
 - `CompositionRoot` use `LevelGameFactories`: `«create»`
 - `CompositionRoot` use `LevelId`: `leaderboardPresenter()`
 - `CompositionRoot` use `LevelList`: `levelList 0..1`
@@ -417,6 +456,8 @@ Lines from these types to a type of another diagram:
 - `CompositionRoot` use `SavedGameUseCases`: `gameSession()`
 - `CompositionRoot` use `SavedProgress`: `finishGame()`
 - `CompositionRoot` implements `ScreenServices`
+- `CompositionRoot` use `SeededRandomSource`: `constructor()`
+- `CompositionRoot` use `SequentialMatchIds`: `«create»`
 - `CompositionRoot` use `SessionManager`: `«create»`
 - `CompositionRoot` use `Settings`: `settings 1`
 - `CompositionRoot` use `SettingsStore`: `settingsOver()`
@@ -438,41 +479,61 @@ Lines from these types to a type of another diagram:
 - `Decorate` use `UseCase`: `uses`
 - `DeviceKeyValueStore` implements `KeyValueStore`
 - `DeviceSecretStore` implements `SecretStore`
+- `EndlessGameKind` use `BestScoreSource`: `bestScoreOf()`
+- `EndlessGameKind` use `EndlessGameEnd`: `«create»`
+- `EndlessGameKind` use `GameEnd`: `endOf()`
+- `EndlessGameKind` use `GameId`: `endOf(), bestScoreOf()`
+- `EndlessGameKind` use `SavedGameKeeper`: `keeperOf()`
+- `EndlessGameKind` use `SavedGameScore`: `«create»`
 - `FactoryUse` use `ContinueOffer`: `use()`
 - `FactoryUse` use `GameId`: `use()`
 - `FactoryUse` use `IVariantFactory`: `use()`
 - `FactoryUse` use `LevelVariant`: `use()`
 - `FactoryUse` use `MoveCodec`: `use()`
 - `FactoryUse` use `SnapshotOf`: `use()`
+- `GameKind` use `BestScoreSource`: `bestScoreOf()`
+- `GameKind` use `GameEnd`: `endOf()`
+- `GameKind` use `GameId`: `endOf(), bestScoreOf()`
+- `GameKind` use `SavedGameKeeper`: `keeperOf()`
 - `GameRegistry` use `GameId`: `gameIds(), gameOf()`
-- `GameRegistry` use `WorldLook`: `tone 1 · planned`
 - `GameUseCases` use `ApplyMoveRequest`: `applyMove 1`
-- `GameUseCases` use `ContinueSavedGameRequest`: `continueSavedGame 0..1`
 - `GameUseCases` use `ElapsedTime`: `readPlayTime 1`
-- `GameUseCases` use `EndSavedGameRequest`: `endSavedGame 0..1`
-- `GameUseCases` use `EndedSavedGame`: `endSavedGame 0..1`
-- `GameUseCases` use `FindSavedGameRequest`: `findSavedGame 0..1`
-- `GameUseCases` use `FoundSavedGame`: `findSavedGame 0..1`
 - `GameUseCases` use `GameResult`: `saveProgress()`
-- `GameUseCases` use `KeepSavedGameRequest`: `keepSavedGame 0..1`
-- `GameUseCases` use `KeptSavedGame`: `keepSavedGame 0..1`
 - `GameUseCases` use `MovePreview`: `previewMove 1`
 - `GameUseCases` use `MoveResult`: `startGame 1, applyMove 1, undoMove 1, …`
-- `GameUseCases` use `OpenedGame`: `openGame 0..1`
 - `GameUseCases` use `PauseGameRequest`: `pauseGame 1`
 - `GameUseCases` use `PreviewMoveRequest`: `previewMove 1`
 - `GameUseCases` use `ReadPlayTimeRequest`: `readPlayTime 1`
 - `GameUseCases` use `RedoMoveRequest`: `redoMove 1`
 - `GameUseCases` use `ResumeGameRequest`: `resumeGame 1`
-- `GameUseCases` use `SavedGameKeeper`: `savedGame 0..1`
 - `GameUseCases` use `SavedProgress`: `saveProgress()`
-- `GameUseCases` use `StartGameRequest`: `startGame 1, startNewGame 0..1, continueOrStartGame 0..1, …`
+- `GameUseCases` use `StartGameRequest`: `startGame 1`
 - `GameUseCases` use `UndoMoveRequest`: `undoMove 1`
 - `GameUseCases` use `UseCase`: `startGame 1, applyMove 1, undoMove 1, …`
+- `KeeperParts` use `GameId`: `gameId 1`
+- `KeeperParts` use `LocalGameRepository`: `local 1`
+- `KeeperParts` use `OwnedResult`: `saveLeftScore 1`
+- `KeeperParts` use `ProgressRepository`: `progress 1`
+- `KeeperParts` use `SavedProgress`: `saveLeftScore 1`
+- `KeeperParts` use `SyncProgressRequest`: `syncProgress 0..1`
+- `KeeperParts` use `UseCase`: `saveLeftScore 1, syncProgress 0..1`
+- `LevelGameKind` use `BestScoreSource`: `bestScoreOf()`
+- `LevelGameKind` use `GameEnd`: `endOf()`
+- `LevelGameKind` use `GameId`: `endOf()`
+- `LevelGameKind` use `LevelGameEnd`: `«create»`
+- `LevelGameKind` use `SavedGameKeeper`: `keeperOf()`
+- `LevelGameKind` use `SavedLevelGame`: `«create»`
 - `LevelLock` use `GameId`: `gameId 1`
 - `LevelLock` use `LevelRepository`: `levels 1`
 - `LevelLock` use `ProgressRepository`: `progress 0..1`
 - `LevelLock` use `TopologyId`: `figure 1`
+- `OptionalGameParts` use `ContinueOffer`: `offer 0..1`
+- `OptionalGameParts` use `LevelVariant`: `levels 0..1`
+- `OptionalGameParts` use `MoveCodec`: `codec 0..1`
+- `OptionalGameParts` use `SnapshotOf`: `offer 0..1`
+- `RecordLoad` use `LoadProgressRequest`: `uses`
+- `RecordLoad` use `ProgressSummary`: `uses`
+- `RecordLoad` use `UseCase`: `uses`
 - `RegisteredGame` use `GameId`: `gameId 1`
 - `RegisteredGame` use `WorldLook`: `tone 1`
 - `RootDrivers` use `AccountApi`: `api 0..1`
@@ -490,12 +551,79 @@ Lines from these types to a type of another diagram:
 - `SavedGameDrivers` use `SavedGame`: `register()`
 - `SavedGameDrivers` use `SyncProgressRequest`: `syncProgress 0..1`
 - `SavedGameDrivers` use `UseCase`: `syncProgress 0..1`
+- `SavedGameParts` use `ContinueSavedGameRequest`: `continueSavedGame 1`
+- `SavedGameParts` use `EndSavedGameRequest`: `endSavedGame 1`
+- `SavedGameParts` use `EndedSavedGame`: `endSavedGame 1`
+- `SavedGameParts` use `FindSavedGameRequest`: `findSavedGame 1`
+- `SavedGameParts` use `FoundSavedGame`: `findSavedGame 1`
+- `SavedGameParts` use `KeepSavedGameRequest`: `keepSavedGame 1`
+- `SavedGameParts` use `KeptSavedGame`: `keepSavedGame 1`
+- `SavedGameParts` use `MoveResult`: `continueSavedGame 1, startNewGame 1, continueOrStartGame 1`
+- `SavedGameParts` use `OpenedGame`: `openGame 1`
+- `SavedGameParts` use `SavedGameKeeper`: `keeper 1`
+- `SavedGameParts` use `StartGameRequest`: `startNewGame 1, continueOrStartGame 1, openGame 1`
+- `SavedGameParts` use `UseCase`: `findSavedGame 1, continueSavedGame 1, endSavedGame 1, …`
 - `ScreenParts` use `BoardLayout`: `layoutOf()`
 - `ScreenParts` use `CellRenderer`: `renderer 1`
 - `ScreenParts` use `GameScene`: `scene 1`
 - `ScreenParts` use `MoveControls`: `controls 1`
 - `ScreenParts` use `MoveMapper`: `moves 1`
 - `ScreenParts` use `StateMapper`: `mapper 1`
+
+| Type | Kind | Stereotypes | Layer | Part | File | Requirement |
+|---|---|---|---|---|---|---|
+| `CompositionRoot` | class | composition root | 4 | Infrastructure | `src/infrastructure/composition-root.ts` | |
+| `RootDrivers` | interface | interface | 4 | Infrastructure | `src/infrastructure/composition-root.ts` | |
+| `Aspect` | type |  | 4 | Infrastructure | `src/infrastructure/decorate.ts` | |
+| `Decorate` | type |  | 4 | Infrastructure | `src/infrastructure/decorate.ts` | |
+| `DeviceKeyValueStore` | class |  | 4 | Infrastructure | `src/infrastructure/device-key-value-store.ts` | |
+| `DeviceSecretStore` | class | driver | 4 | Infrastructure | `src/infrastructure/device-secret-store.ts` | |
+| `EndlessGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `GameKind` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `GameRoute` | union | enumeration | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `KeeperParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `LevelGameKind` | class |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `RecordLoad` | type |  | 4 | Infrastructure | `src/infrastructure/game-kind.ts` | |
+| `FactoryUse` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
+| `GameRegistry` | class |  | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
+| `OptionalGameParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
+| `RegisteredGame` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
+| `ScreenParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
+| `GameUseCases` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
+| `LevelLock` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
+| `SavedGameDrivers` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
+| `SavedGameParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
+| `ReducedMotion` | interface | interface | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
+| `SystemReducedMotion` | class |  | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
+| `BoardFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/registered-games.ts` | |
+
+## Infrastructure · src/infrastructure (2 of 2)
+
+```mermaid
+classDiagram
+namespace Layer_4_Frameworks_and_drivers {
+  class SeededRandomSource {
+    -generator: RandomSource
+    -seed: Seed
+    +constructor(seed: Seed)
+    +fromClock(clock: Clock)$ SeededRandomSource
+    +next() RandomDraw
+    +clone() SeededRandomSource
+  }
+  class SequentialMatchIds {
+    -run: string
+    -made: number
+    +constructor(clock: Clock)
+    +next() MatchId
+  }
+  class SystemClock {
+    +now() ClockReading
+  }
+}
+```
+
+Lines from these types to a type of another diagram:
+
 - `SeededRandomSource` use `Clock`: `fromClock()`
 - `SeededRandomSource` use `Mulberry32Random`: `constructor()`
 - `SeededRandomSource` use `RandomDraw`: `next()`
@@ -509,22 +637,6 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
-| `CompositionRoot` | class | composition root | 4 | Infrastructure | `src/infrastructure/composition-root.ts` | |
-| `RootDrivers` | interface | interface | 4 | Infrastructure | `src/infrastructure/composition-root.ts` | |
-| `Aspect` | type |  | 4 | Infrastructure | `src/infrastructure/decorate.ts` | |
-| `Decorate` | type |  | 4 | Infrastructure | `src/infrastructure/decorate.ts` | |
-| `DeviceKeyValueStore` | class |  | 4 | Infrastructure | `src/infrastructure/device-key-value-store.ts` | |
-| `DeviceSecretStore` | class | driver | 4 | Infrastructure | `src/infrastructure/device-secret-store.ts` | |
-| `FactoryUse` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
-| `GameRegistry` | class |  | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
-| `RegisteredGame` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
-| `ScreenParts` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-registry.ts` | |
-| `GameUseCases` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
-| `LevelLock` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
-| `SavedGameDrivers` | interface | interface | 4 | Infrastructure | `src/infrastructure/game-use-cases.ts` | |
-| `ReducedMotion` | interface | interface | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
-| `SystemReducedMotion` | class |  | 4 | Infrastructure | `src/infrastructure/reduced-motion.ts` | |
-| `BoardFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/registered-games.ts` | |
 | `SeededRandomSource` | class |  | 4 | Infrastructure | `src/infrastructure/seeded-random-source.ts` | |
 | `SequentialMatchIds` | class |  | 4 | Infrastructure | `src/infrastructure/sequential-match-ids.ts` | |
 | `SystemClock` | class |  | 4 | Infrastructure | `src/infrastructure/system-clock.ts` | |
@@ -558,29 +670,40 @@ Lines from these types to a type of another diagram:
 ```mermaid
 classDiagram
 namespace Layer_4_Frameworks_and_drivers {
+  class BoardPull {
+    <<interface>>
+    +x: SharedValue#lt;number#gt;
+    +y: SharedValue#lt;number#gt;
+  }
   class EffectsSource["EffectsSource#lt;TCoord, TCellView#gt;"] {
     <<interface>>
     +cells: readonly #40;readonly [TCoord, TCellView]#41;[]
     +points?: number
     +colorOf(cell: TCellView) string | undefined
   }
+  class PullSource["PullSource#lt;TCellView#gt;"] {
+    <<interface>>
+    +pull: BoardPull
+    +follows(cell: TCellView) boolean
+  }
   class BoardMotion["BoardMotion#lt;TCoord#gt;"] {
     <<interface>>
     +board(children: ReactNode) ReactNode
     +space(at: TCoord, size: number, children: ReactNode) ReactNode
-    +raised(at: TCoord) boolean
+    +raised(at: TCoord) number
     +preview(turn: number, fits: boolean, children: ReactNode) ReactNode
     +effects(spotOf: #40;at: TCoord#41; =#gt; ScreenPoint) ReactNode
   }
-  class BoardPreview["BoardPreview#lt;TCoord#gt;"] {
+  class BoardPreview["BoardPreview#lt;TCoord, TCellView#gt;"] {
     <<interface>>
     +spaces: readonly TCoord[]
+    +cell: TCellView
     +fits: boolean
+    +cleared: readonly TCoord[]
     +turn: number
   }
   class BoardTarget["BoardTarget#lt;TCoord#gt;"] {
     <<interface>>
-    +cellSize: number
     +measure(found: #40;board: MeasuredBoard#lt;TCoord#gt;#41; =#gt; void) void
   }
   class BoardView["BoardView#lt;TCellView, TCoord#gt;"] {
@@ -593,7 +716,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +ref?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
     +motion?: BoardMotion#lt;TCoord#gt;
     +base?: boolean
-    +preview?: BoardPreview#lt;TCoord#gt;
+    +preview?: BoardPreview#lt;TCoord, TCellView#gt;
   }
   class BoardViewProps["BoardViewProps#lt;TCellView, TCoord#gt;"] {
     <<interface>>
@@ -604,12 +727,13 @@ namespace Layer_4_Frameworks_and_drivers {
     +ref?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
     +motion?: BoardMotion#lt;TCoord#gt;
     +base?: boolean
-    +preview?: BoardPreview#lt;TCoord#gt;
+    +preview?: BoardPreview#lt;TCoord, TCellView#gt;
     +onPressSpace(at: TCoord, cell: TCellView) void
   }
   class MeasuredBoard["MeasuredBoard#lt;TCoord#gt;"] {
     <<interface>>
-    +placesFor(point: ScreenPoint, anchor: TCoord | undefined) readonly TCoord[]
+    +spaces: readonly TCoord[]
+    +dropSpaces(anchor: TCoord | undefined) readonly DropSpace[]
     +covered(at: TCoord, cells: readonly TCoord[], anchor: TCoord) readonly TCoord[]
   }
   class OutlineLayer {
@@ -625,6 +749,7 @@ namespace Layer_4_Frameworks_and_drivers {
     <<interface>>
     +render(cell: TCellView, shape: CellShape) ReactNode
     +colorOf(cell: TCellView) string | undefined
+    +follows(cell: TCellView) boolean
   }
   class FitCellRenderer {
     -spaces: SpaceCellRenderer
@@ -637,6 +762,7 @@ namespace Layer_4_Frameworks_and_drivers {
   }
   class MergeCellRenderer {
     -spaces: SpaceCellRenderer
+    +follows(cell: MergeCellView) boolean
     +render(cell: MergeCellView, shape: CellShape) ReactNode
   }
   class MoveEffectsProps["MoveEffectsProps#lt;TCoord#gt;"] {
@@ -672,6 +798,7 @@ LinesCellRenderer ..|> CellRenderer
 LinesCellRenderer --> SpaceCellRenderer : spaces 1
 MergeCellRenderer ..|> CellRenderer
 MergeCellRenderer --> SpaceCellRenderer : spaces 1
+PullSource --> BoardPull : pull 1
 SortCellRenderer ..|> CellRenderer
 SortCellRenderer --> SpaceCellRenderer : spaces 1
 SpaceCellRenderer ..|> CellRenderer
@@ -690,9 +817,9 @@ Lines from these types to a type of another diagram:
 - `FitCellRenderer` use `SpaceView`: `render()`
 - `LinesCellRenderer` use `CellShape`: `render()`
 - `LinesCellRenderer` use `LinesCellView`: `«bind», colorOf(), render()`
-- `MeasuredBoard` use `ScreenPoint`: `placesFor()`
+- `MeasuredBoard` use `DropSpace`: `dropSpaces()`
 - `MergeCellRenderer` use `CellShape`: `render()`
-- `MergeCellRenderer` use `MergeCellView`: `«bind», render()`
+- `MergeCellRenderer` use `MergeCellView`: `«bind», follows(), render()`
 - `MergeCellRenderer` use `TileTone`: `render()`
 - `MoveEffectsProps` use `AnimationStep`: `steps 0..*`
 - `MoveEffectsProps` use `ScreenPoint`: `spotOf()`
@@ -703,7 +830,9 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `BoardPull` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-motion.tsx` | |
 | `EffectsSource` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-motion.tsx` | |
+| `PullSource` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-motion.tsx` | |
 | `BoardMotion` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-view.tsx` | |
 | `BoardPreview` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-view.tsx` | |
 | `BoardTarget` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-view.tsx` | |
@@ -880,28 +1009,41 @@ namespace Layer_4_Frameworks_and_drivers {
     +texts: Texts
     +layoutOf(size: number) BoardLayout#lt;TCoord#gt;
     +play(intent: TIntent) void
-    +preview(intents: readonly TIntent[]) Promise#lt;MovePreview | undefined#gt;
     +undo() void
     +redo() void
-    +board(onPressSpace: #40;at: TCoord, cell: TCellView#41; =#gt; void, target?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;, preview?: BoardPreview#lt;TCoord#gt;) ReactNode
+    +board(onPressSpace: #40;at: TCoord, cell: TCellView#41; =#gt; void, target?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;, preview?: BoardPreview#lt;TCoord, TCellView#gt;) ReactNode
+    +dragArea(tray: unknown, draw: #40;drag: TrayDrag#lt;TCoord, TIntent, TCellView#gt;#41; =#gt; ReactNode) ReactNode
+    +swipeArea(area: SwipeAreaProps) ReactNode
   }
   class DragCopy {
     <<interface>>
     +corner: ScreenPoint
+    +width: number
+    +height: number
     +view: ReactNode
   }
-  class DragHandlers {
+  class DragPart["DragPart#lt;TCoord, TIntent, TCellView#gt;"] {
     <<interface>>
-    +onLift(at: ScreenPoint) void
-    +onMove(at: ScreenPoint) void
-    +onDrop(at: ScreenPoint | undefined) void
-  }
-  class DragPart["DragPart#lt;TCoord, TIntent#gt;"] {
-    <<interface>>
+    +landing: TCellView
     +cells?: readonly TCoord[]
     +anchor?: TCoord
     +copy(cellSize: number) DragCopy
     +intentAt(at: TCoord) TIntent
+  }
+  class PieceDragAreaProps["PieceDragAreaProps#lt;TCoord, TIntent, TCellView#gt;"] {
+    <<interface>>
+    +tray: unknown
+    +cellSize: number
+    +play(intent: TIntent) Promise#lt;void#gt;
+    +ask(intents: readonly TIntent[]) Promise#lt;MovePreview#lt;TCoord#gt; | undefined#gt;
+    +children(drag: TrayDrag#lt;TCoord, TIntent, TCellView#gt;) ReactNode
+  }
+  class TrayDrag["TrayDrag#lt;TCoord, TIntent, TCellView#gt;"] {
+    <<interface>>
+    +target: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
+    +preview: BoardPreview#lt;TCoord, TCellView#gt; | undefined
+    +dragged: string | undefined
+    +source(key: string, part: DragPart#lt;TCoord, TIntent, TCellView#gt;, draw: #40;endsDrag: #40;#41; =#gt; boolean#41; =#gt; ReactNode) ReactNode
   }
   class DefeatScreen {
     <<component>>
@@ -933,7 +1075,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +homePresenter(figure: TopologyId) HomePresenter
     +gameIds(figure: TopologyId) GameId[]
     +gameTone(figure: TopologyId, gameId: GameId) WorldLook
-    +hasLevels(figure: TopologyId, gameId: GameId) boolean
+    +gameRoute(figure: TopologyId, gameId: GameId) GameRoute
     +figureShape(figure: TopologyId, size: number) CellShape
     +achievementsPresenter() AchievementsPresenter
     +levelSelectorPresenter(gameId: GameId, figure: TopologyId) LevelSelectorPresenter
@@ -962,6 +1104,14 @@ namespace Layer_4_Frameworks_and_drivers {
     +constructor(stackShape: CellShape, shapeOf: #40;cellSize: number#41; =#gt; CellShape)
     +render(props: SortProps#lt;TCoord#gt;) ReactNode
   }
+  class SwipeAreaProps {
+    <<interface>>
+    +ways: readonly ScreenWay[]
+    +label: string
+    +children: ReactNode
+    +actionLabel(way: ScreenWay) string
+    +onSwipe(way: ScreenWay) void
+  }
   class LandmarkKind {
     <<enumeration>>
     'train'
@@ -979,40 +1129,35 @@ namespace Layer_4_Frameworks_and_drivers {
     +landmark: LandmarkKind
     +nervousBelow?: number
   }
-  class WorldTone {
-    <<interface>>
-    +tone: string
-    +wash: string
-  }
-  class AccountForm {
-    <<interface>>
-    +username: string
-    +password: string
-  }
 }
 DragPart --> DragCopy : copy()
-FitControls --> DragHandlers : render()
+FitControls --> DragPart : render()
 FitControls ..|> MoveControls
+FitControls --> TrayDrag : render()
 GameSession --> GameScene : scene 1
 GameSession --> MoveControls : controls 1
 GameStageProps --> EntryCardModel : entry 0..1
 GameStageProps --> GameScene : scene 1
 GameStageProps --> MoveControls : controls 1
+LinesControls --> DragPart : render()
 LinesControls ..|> MoveControls
 MergeControls ..|> MoveControls
 MoveControls --> MoveControlsProps : render(), actions()
+MoveControlsProps --> SwipeAreaProps : swipeArea()
+MoveControlsProps --> TrayDrag : dragArea()
+PieceDragAreaProps --> TrayDrag : children()
 ScreenServices --> GameSession : gameSession()
 ScreenServices --> WorldLook : gameTone()
 SortControls ..|> MoveControls
+TrayDrag --> DragPart : source()
 WorldLook --> LandmarkKind : landmark 1
-WorldLook --|> WorldTone
 ```
 
 Lines from these types to a type of another diagram:
 
 - `DefeatScreen` use `ResultViewModel`: `model 1`
 - `DragCopy` use `ScreenPoint`: `corner 1`
-- `DragHandlers` use `ScreenPoint`: `onLift(), onMove(), onDrop()`
+- `FitControls` use `BoardFrame`: `render()`
 - `FitControls` use `BoardLayout`: `render()`
 - `FitControls` use `BoardView`: `render()`
 - `FitControls` use `CellBox`: `render()`
@@ -1032,10 +1177,11 @@ Lines from these types to a type of another diagram:
 - `GameStageProps` use `LevelId`: `levelId 0..1`
 - `GameStageProps` use `Texts`: `texts 1`
 - `GameStageProps` use `TutorialModel`: `tutorial 0..1`
+- `LinesControls` use `BoardFrame`: `render()`
 - `LinesControls` use `BoardLayout`: `render()`
 - `LinesControls` use `BoardView`: `render()`
 - `LinesControls` use `CellBox`: `render()`
-- `LinesControls` use `LinesCellView`: `«bind»`
+- `LinesControls` use `LinesCellView`: `«bind», render()`
 - `LinesControls` use `LinesIntent`: `«bind», render()`
 - `LinesControls` use `LinesPayloadView`: `«bind», render()`
 - `LinesControls` use `LinesTrayPiece`: `render()`
@@ -1047,13 +1193,14 @@ Lines from these types to a type of another diagram:
 - `MoveControlsProps` use `BoardPreview`: `board()`
 - `MoveControlsProps` use `BoardTarget`: `board()`
 - `MoveControlsProps` use `GameViewModel`: `model 1`
-- `MoveControlsProps` use `MovePreview`: `preview()`
 - `MoveControlsProps` use `Texts`: `texts 1`
+- `PieceDragAreaProps` use `MovePreview`: `ask()`
 - `ScreenServices` use `AccountPresenter`: `accountPresenter()`
 - `ScreenServices` use `AchievementsPresenter`: `achievementsPresenter()`
 - `ScreenServices` use `AnimationStep`: `playCues()`
 - `ScreenServices` use `CellShape`: `figureShape()`
-- `ScreenServices` use `GameId`: `gameIds(), gameTone(), hasLevels(), …`
+- `ScreenServices` use `GameId`: `gameIds(), gameTone(), gameRoute(), …`
+- `ScreenServices` use `GameRoute`: `gameRoute()`
 - `ScreenServices` use `HomePresenter`: `homePresenter()`
 - `ScreenServices` use `LeaderboardPresenter`: `leaderboardPresenter()`
 - `ScreenServices` use `LevelId`: `leaderboardPresenter()`
@@ -1061,9 +1208,13 @@ Lines from these types to a type of another diagram:
 - `ScreenServices` use `TopologyId`: `homePresenter(), gameIds(), gameTone(), …`
 - `SortControls` use `CellShape`: `stackShape 1, shapeOf 1`
 - `SortControls` use `SortCellView`: `«bind», render()`
-- `SortControls` use `SortIntent`: `«bind», render()`
+- `SortControls` use `SortIntent`: `«bind»`
 - `SortControls` use `SortPayloadView`: `«bind», render()`
+- `SwipeAreaProps` use `ScreenWay`: `ways 0..*`
+- `TrayDrag` use `BoardPreview`: `preview 0..1`
+- `TrayDrag` use `BoardTarget`: `target 1`
 - `VictoryScreen` use `ResultViewModel`: `model 1`
+- `WorldLook` extends `WorldTone`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
@@ -1078,25 +1229,35 @@ Lines from these types to a type of another diagram:
 | `MoveControls` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/move-controls.ts` | |
 | `MoveControlsProps` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/move-controls.ts` | |
 | `DragCopy` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
-| `DragHandlers` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
 | `DragPart` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
+| `PieceDragAreaProps` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
+| `TrayDrag` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
 | `DefeatScreen` | component | component | 4 | Infrastructure | `src/infrastructure/ui/result-screens.tsx` | |
 | `VictoryScreen` | component | component | 4 | Infrastructure | `src/infrastructure/ui/result-screens.tsx` | |
 | `GameSession` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/screen-services.ts` | |
 | `ScreenServices` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/screen-services.ts` | |
 | `SignboardProps` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/signboard.tsx` | |
 | `SortControls` | class |  | 4 | Infrastructure | `src/infrastructure/ui/sort-controls.tsx` | |
+| `SwipeAreaProps` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/swipe-area.tsx` | |
 | `LandmarkKind` | union | enumeration | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
 | `TileTone` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
 | `WorldLook` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
-| `WorldTone` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
-| `AccountForm` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/use-account.ts` | |
 
 ## Infrastructure · src/infrastructure/ui (2 of 2)
 
 ```mermaid
 classDiagram
 namespace Layer_4_Frameworks_and_drivers {
+  class WorldTone {
+    <<interface>>
+    +tone: string
+    +wash: string
+  }
+  class AccountForm {
+    <<interface>>
+    +username: string
+    +password: string
+  }
   class RouteFigure {
     <<interface>>
     +figure: TopologyId
@@ -1124,6 +1285,8 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `WorldTone` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
+| `AccountForm` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/use-account.ts` | |
 | `RouteFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/use-home-presenter.ts` | |
 | `MapWorld` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/world-map.tsx` | |
 
@@ -1143,7 +1306,6 @@ namespace Layer_4_Frameworks_and_drivers {
   class gameUseCases {
     <<module, planned>>
     +buildGameUseCases(factories: LevelGameFactories, lock: LevelLock, random: RandomSource, events: GameEventPublisher, decorate: Decorate, offer: ContinueOffer, saved: SavedGameDrivers) GameUseCases
-    +savedGameUseCasesOf(game: GameUseCases) SavedGameUseCases | undefined
   }
   class leaderboardUseCases {
     <<module, planned>>
@@ -1151,6 +1313,10 @@ namespace Layer_4_Frameworks_and_drivers {
   }
 }
 ```
+
+Lines from these types to a type of another diagram:
+
+- `gameUseCases` use `InMemoryGameRepository`: `«create» · planned`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|

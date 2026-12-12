@@ -280,7 +280,8 @@ function ranked<T>(
 // model throws a RangeError for a result with no moves or no time, and `GameProgress` throws one
 // for a high score with a level id. `SaveProgress` turns that error into a `save-failed` failure
 // and writes nothing. The root pairs the kinds: the variant factory gives the model, and
-// `RegisteredGame.hasLevels` picks the end of the game that builds the result.
+// the kind of the registry entry, `RegisteredGame.kind`, gives the end of the game that builds the
+// result (#808).
 // `record()` records `result` in `progress`, the progress of the game of the result.
 // The progress has identity, so `record()` changes it in place.
 // The protected step `apply()` of `BaseGameRules` also changes a state in place.

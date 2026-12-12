@@ -94,38 +94,14 @@ export function frameOf<TCoord>(
   };
 }
 
-// The coordinate of `coords` under the point `at` of the board, or `undefined` when the point
-// is on no cell (issue #291). The nearest center gives the cell, because the side that two
-// neighbors share lies halfway between their centers on each figure. The point must also be
-// inside the outline of that cell, so a point outside the board gives no cell.
-// Source: AI (Claude Code) wrote `coordAt()`, `coveredBy()` and `placesNear()`. The record names no
-// outside source (docs/ai-usage-log.md, rows of 2026-12-04 and 2026-12-06, #291).
-export function coordAt<TCoord>(
-  layout: BoardLayout<TCoord>,
-  coords: readonly TCoord[],
-  at: ScreenPoint,
-): TCoord | undefined {
-  let nearest: { coord: TCoord; offset: ScreenPoint; distance: number } | undefined;
-  for (const coord of coords) {
-    const center = layout.centerOf(coord);
-    const offset = { x: at.x - center.x, y: at.y - center.y };
-    const distance = Math.hypot(offset.x, offset.y);
-    if (nearest === undefined || distance < nearest.distance) {
-      nearest = { coord, offset, distance };
-    }
-  }
-  if (nearest === undefined || !isInside(layout.outlineOf(nearest.coord), nearest.offset)) {
-    return undefined;
-  }
-  return nearest.coord;
-}
-
 // The spaces of `coords` that a part covers when its cell `anchor` goes on the space `at` (issue
 // #291): the space under the center of each cell of `cells`, the cells of the part around its
 // origin, moved by the step from the center of `anchor` to the center of `at`. A cell over no
 // space gives no space. It reads only the layout, so the preview of a drag serves every figure
-// with no branch on it. `at` must take the anchor (`placesNear()`), so the step moves each cell
+// with no branch on it. `at` must take the anchor (`dropSpacesOf()`), so the step moves each cell
 // onto a cell of the same shape.
+// Source: AI (Claude Code) wrote `coveredBy()` and `dropSpacesOf()`. The record names no outside
+// source (docs/ai-usage-log.md, rows of 2026-12-04 and 2026-12-06, #291, and of 2026-12-11, #825).
 export function coveredBy<TCoord>(
   layout: BoardLayout<TCoord>,
   coords: readonly TCoord[],
@@ -137,10 +113,11 @@ export function coveredBy<TCoord>(
   const from = layout.centerOf(anchor);
   return cells.flatMap((cell) => {
     const center = layout.centerOf(cell);
-    const space = coordAt(layout, coords, {
-      x: center.x + to.x - from.x,
-      y: center.y + to.y - from.y,
-    });
+    const moved = { x: center.x + to.x - from.x, y: center.y + to.y - from.y };
+    // The step puts a center on a center, so half a cell is a wide margin for a rounding error.
+    const space = coords.find(
+      (coord) => distance(layout.centerOf(coord), moved) < layout.cellSize() / 2,
+    );
     return space === undefined ? [] : [space];
   });
 }
@@ -150,32 +127,55 @@ export function coveredBy<TCoord>(
 // apart on every figure; the margin keeps a rounding error inside.
 const NEIGHBOR_REACH = 1.25;
 
-// The spaces of `coords` that can take the cell `anchor` of a dragged part whose anchor is on the
-// point `at` of the board, the nearest to the point first (issue #291). A space takes the anchor
-// when its outline is the outline of the anchor, so the step from one to the other moves every
-// cell of the part onto a cell of the same shape. On hexagons and squares every space takes it:
-// the answer is the space under the point. On triangles only the spaces that point the way of the
-// anchor take it, so a point over a space that points the other way gives the neighbors of that
-// space that take the anchor, and the preview of the drag asks the rules about each one in turn.
-// A point on no space gives no space. It reads only the layout, so it names no figure.
-export function placesNear<TCoord>(
+// One space of a board for the drop of one part (#291, #825). It is plain data, so the screen can
+// look for the space under a dragged part with no call of a layout or of a coordinate.
+// `center` is the place of the origin of the part when its anchor is on the center of the space.
+// `outline` holds the corners of the space around that center, clockwise on the screen.
+// `takers` holds the positions in the list of the spaces that can take the anchor of the part when
+// the part is over this space: the space itself, or the neighbors of a triangle that points the
+// other way. The space nearest to the part is the first guess, and the rules choose among them.
+export interface DropSpace {
+  readonly center: ScreenPoint;
+  readonly outline: readonly ScreenPoint[];
+  readonly takers: readonly number[];
+}
+
+// The spaces of `coords` for the drop of a part whose cell `anchor` takes the space, in the order
+// of `coords`. A part of one cell gives no anchor: each space takes it. `origin` is the point of
+// the window of the center (0, 0) of `layout`, so the places are points of the window.
+// A space takes the anchor when its outline is the outline of the anchor, so the step from one to
+// the other moves every cell of the part onto a cell of the same shape. On hexagons and squares
+// every space takes it. On triangles only the spaces that point the way of the anchor take it, and
+// a space that points the other way names its neighbors that do.
+// It reads only the layout, so it names no figure. A drag calls it once, when it starts.
+export function dropSpacesOf<TCoord>(
   layout: BoardLayout<TCoord>,
   coords: readonly TCoord[],
-  at: ScreenPoint,
-  anchor: TCoord,
-): TCoord[] {
-  const under = coordAt(layout, coords, at);
-  if (under === undefined) return [];
-  const shape = layout.outlineOf(anchor);
-  const takes = (space: TCoord) => sameOutline(layout.outlineOf(space), shape);
-  if (takes(under)) return [under];
-  const center = layout.centerOf(under);
+  anchor: TCoord | undefined,
+  origin: ScreenPoint,
+): DropSpace[] {
+  const shape = anchor === undefined ? undefined : layout.outlineOf(anchor);
+  const step = anchor === undefined ? { x: 0, y: 0 } : layout.centerOf(anchor);
   const reach = layout.cellSize() * NEIGHBOR_REACH;
-  const distance = (from: ScreenPoint, to: ScreenPoint) => Math.hypot(to.x - from.x, to.y - from.y);
-  return coords
-    .filter((space) => space !== under && takes(space))
-    .filter((space) => distance(layout.centerOf(space), center) <= reach)
-    .sort((a, b) => distance(layout.centerOf(a), at) - distance(layout.centerOf(b), at));
+  const spaces = coords.map((at) => {
+    const center = layout.centerOf(at);
+    const outline = layout.outlineOf(at);
+    return { center, outline, takes: shape === undefined || sameOutline(outline, shape) };
+  });
+  return spaces.map(({ center, outline, takes }, position) => ({
+    center: { x: origin.x + center.x - step.x, y: origin.y + center.y - step.y },
+    outline,
+    takers: takes
+      ? [position]
+      : spaces.flatMap((other, index) =>
+          other.takes && distance(other.center, center) <= reach ? [index] : [],
+        ),
+  }));
+}
+
+// The distance between two points of the board.
+function distance(from: ScreenPoint, to: ScreenPoint): number {
+  return Math.hypot(to.x - from.x, to.y - from.y);
 }
 
 // True when two outlines have the same corners, in the same order, up to a rounding error.
@@ -187,15 +187,6 @@ function sameOutline(one: readonly ScreenPoint[], other: readonly ScreenPoint[])
       return Math.abs(corner.x - x) < 1e-6 && Math.abs(corner.y - y) < 1e-6;
     })
   );
-}
-
-// True when `point` is inside the convex polygon of `corners`, clockwise on the screen,
-// or on one of its sides. So the point is never on the left of a side.
-function isInside(corners: readonly ScreenPoint[], point: ScreenPoint): boolean {
-  return corners.every((from, index) => {
-    const to = corners[(index + 1) % corners.length];
-    return (to.x - from.x) * (point.y - from.y) - (to.y - from.y) * (point.x - from.x) >= 0;
-  });
 }
 
 // A coordinate that delivers its two values, as the three coordinates of the domain do.

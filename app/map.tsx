@@ -11,7 +11,7 @@ import { SettingsSign } from '../src/infrastructure/ui/settings-sign';
 import { column, display, palette, space } from '../src/infrastructure/ui/theme';
 import { TutorialOverlay } from '../src/infrastructure/ui/tutorial';
 import {
-  useGameLevels,
+  useGameRoutes,
   useGameSelector,
   useGameTones,
   useHomeScreen,
@@ -22,14 +22,14 @@ import { WorldMap } from '../src/infrastructure/ui/world-map';
 import { ZoneSign } from '../src/infrastructure/ui/zone-sign';
 
 // The game selector map, the MVP view of `HomePresenter` (#169). It is its own route after
-// the home screen (S3-11 in #151, a proposal that waits for the team). Since #679 it is the living
+// the home screen (S3-11 in #151, confirmed on 2026-12-12). Since #679 it is the living
 // map of the team prototype: one world for each game of the registry, in the order of the
 // registry, with the animated landmark that its registry entry names, on a path that climbs from
 // the grass. A tap on a world lifts it and opens its zone sign from the bottom: the place, the
 // game, its stars, the ribbon «Tu mejor N» or «Niveles N / M», «Jugar», «¿Cómo jugar?» (#187) and
 // the global leaderboard of the game (#47). «Jugar» opens the level selector of a game with levels,
-// Fit and Sort (#173), and the game route of a game with none, Lines and Merge (#170). The registry
-// entry of each game says whether it has levels, so the map does not branch on the game id.
+// Fit and Sort (#173), and the game route of a game with none, Lines and Merge (#170). The kind of
+// the registry entry of each game gives its route (#808), so the map does not branch on the game id.
 // At the top: the back button on the left with the total of stars next to it, and the
 // achievements (#188) and the settings on the right. The settings sign changes the sound, the
 // language and the board figure of the map.
@@ -61,7 +61,7 @@ function GameSelector({
 }) {
   const view = useGameSelector(figure.figure);
   const lookOf = useGameTones(figure.figure);
-  const hasLevels = useGameLevels(figure.figure);
+  const routeOf = useGameRoutes(figure.figure);
   const home = useHomeScreen(onSettingsSaved);
   const insets = useSafeAreaInsets();
   const [chosen, setChosen] = useState<string | undefined>(undefined);
@@ -69,12 +69,13 @@ function GameSelector({
   const [settings, setSettings] = useState(false);
   const zone = view.games.find((game) => game.id === chosen);
   const curtain = useCurtain();
-  // A game with levels opens its level selector at once. A game with none opens under the curtain
-  // of hexagons, as the level selector opens a level (#295).
+  // The level selector opens at once. The game screen opens under the curtain of hexagons, as the
+  // level selector opens a level (#295).
   const open = (game: GameChoice) => {
     const params = { gameId: game.id, figure: figure.param };
-    if (hasLevels(game.id)) router.push({ pathname: '/levels/[gameId]', params });
-    else curtain.go(() => router.push({ pathname: '/game/[gameId]', params }));
+    const pathname = routeOf(game.id);
+    if (pathname === '/levels/[gameId]') router.push({ pathname, params });
+    else curtain.go(() => router.push({ pathname, params }));
   };
   return (
     <View style={styles.screen}>

@@ -8,7 +8,7 @@ import type { MatchId } from '../match-id';
 import { MoveCommand } from '../history/move-command';
 import type { Outcome } from '../events/outcome';
 import { Resolution } from './resolution';
-import type { IGameRules } from './rules';
+import type { IGameRules, SpaceOf } from './rules';
 import type { IScoringPolicy } from './scoring-policy';
 import type { ITimed } from './timed';
 import type { IRedoable, IUndoable } from '../history/undo-capabilities';
@@ -37,7 +37,8 @@ export interface PlayReceiver<TMove> {
 // - `takeEvents()` runs at any time. It empties the recorded events.
 // - `replay()` runs on a new game, with no accepted action yet (#530).
 // - `goOnFrom()` runs on a started game. It moves only the clock of a timed game (#531).
-// `accepts()` changes nothing: on a started game, it asks the rules about one move (#291).
+// `accepts()` and `spacesClearedBy()` change nothing: on a started game, they ask the rules about
+// one move (#291, #825).
 // `snapshot()` returns the photo of the state, which is immutable,
 // so no caller changes the game through it (classes.md decision 34).
 // The engine depends only on the interfaces of the rules and the scoring (Strategy, D1).
@@ -161,6 +162,15 @@ export class GameEngine<
   accepts(move: TMove): boolean {
     const state = this.started();
     return this.current.canPlay() && this.rules.accepts(copy(state), move);
+  }
+
+  // The spaces that `move` would clear now, each one once, with no turn (#825). It is empty when
+  // the game would not accept the move. The rules answer on a copy of the state, so nothing of the
+  // game changes, as with `accepts()`. A game that has not started throws a RangeError.
+  // `PreviewMove` calls it, so the preview of a dragged piece marks the lines that it completes.
+  spacesClearedBy(move: TMove): readonly SpaceOf<TState>[] {
+    if (!this.accepts(move)) return [];
+    return this.rules.spacesClearedBy(copy(this.started()), move);
   }
 
   // One turn: receive the move, let the rules validate, apply, resolve and evaluate it

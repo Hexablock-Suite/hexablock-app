@@ -14,6 +14,7 @@ import type { LevelId } from '../../domain/progress/level-id';
 import type { GameId } from '../../domain/shared/game-id';
 import type { TopologyId } from '../../domain/shared/topology-id';
 import type { CellRenderer } from '../board/cell-renderer';
+import type { GameRoute } from '../game-kind';
 import type { GameScene } from './game-scenes';
 import type { MoveControls } from './move-controls';
 import type { WorldLook } from './theme';
@@ -47,8 +48,9 @@ export interface ScreenServices {
   gameIds(figure: TopologyId): GameId[];
   // The world colors of the game `gameId` on the map of the board figure `figure` (#298).
   gameTone(figure: TopologyId, gameId: GameId): WorldLook;
-  // Whether the game `gameId` has levels on the board figure `figure` (#173).
-  hasLevels(figure: TopologyId, gameId: GameId): boolean;
+  // The route that a tap on the game `gameId` opens on the board figure `figure` (#173): the level
+  // selector or the game screen, as the kind of the game gives it (#808).
+  gameRoute(figure: TopologyId, gameId: GameId): GameRoute;
   // The shape of the origin cell of the board figure `figure`, `size` points long (#297).
   figureShape(figure: TopologyId, size: number): CellShape;
   // A new presenter of the achievements screen (#188).

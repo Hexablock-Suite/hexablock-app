@@ -3,7 +3,7 @@ import { AccessibilityInfo } from 'react-native';
 
 // The reduced-motion setting of the system (#714). This file is the one place of the app that
 // reads it. It imports only React Native, so the controls of the composition root load no
-// animation library. The two files that already load Reanimated may keep its own hook.
+// animation library. `ui/motion.ts`, which loads Reanimated anyway, keeps the hook of that library.
 export interface ReducedMotion {
   isOn(): boolean;
 }

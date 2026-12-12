@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { square } from '../support/engine/square-topology';
 import { A, B } from '../support/variants/hexa-fit/fit-game';
 import { GameMoveMother } from '../support/mothers/game-move-mother';
 import { PreviewMoveTestingApi } from '../support/testing-api/game/preview-move-testing-api';
@@ -103,6 +104,78 @@ describe('PreviewMove', () => {
       .whenTheMovesAreAsked([GameMoveMother.fitDomino(A, 5), GameMoveMother.fitDomino(B, 5)]);
 
     api.thenNoMoveIsAccepted();
+  });
+
+  // The board of Hexa Lines marks the lines that a drop completes (#825). The rules give the spaces,
+  // so the screen repeats no rule of a full line. Every game here is a 3 × 3 board.
+  it('should_answer_the_spaces_of_the_line_when_the_drop_would_complete_a_line', async () => {
+    const api = await new PreviewMoveTestingApi()
+      .givenAStartedLinesGameWith(square(1, 0), square(2, 0), square(1, 1))
+      .whenTheMoveIsPreviewed(GameMoveMother.linesPlacement(0, 0));
+
+    api.thenTheMoveIsAccepted().thenTheClearedSpacesAre(square(0, 0), square(1, 0), square(2, 0));
+  });
+
+  it('should_answer_each_space_once_when_the_drop_would_complete_two_lines_that_cross', async () => {
+    const api = await new PreviewMoveTestingApi()
+      .givenAStartedLinesGameWith(square(1, 0), square(2, 0), square(0, 1), square(0, 2))
+      .whenTheMoveIsPreviewed(GameMoveMother.linesPlacement(0, 0));
+
+    api
+      .thenTheMoveIsAccepted()
+      .thenTheClearedSpacesAre(
+        square(0, 0),
+        square(1, 0),
+        square(2, 0),
+        square(0, 1),
+        square(0, 2),
+      );
+  });
+
+  it('should_answer_no_cleared_space_when_the_accepted_drop_completes_no_line', async () => {
+    const api = await new PreviewMoveTestingApi()
+      .givenAStartedLinesGameWith(square(1, 0), square(1, 1))
+      .whenTheMoveIsPreviewed(GameMoveMother.linesPlacement(0, 0));
+
+    api.thenTheMoveIsAccepted().thenTheClearedSpacesAre();
+  });
+
+  it('should_answer_no_cleared_space_when_the_drop_is_rejected', async () => {
+    // The space (1, 0) is taken, and the row 0 misses only the space (0, 0).
+    const api = await new PreviewMoveTestingApi()
+      .givenAStartedLinesGameWith(square(1, 0), square(2, 0))
+      .whenTheMoveIsPreviewed(GameMoveMother.linesPlacement(1, 0));
+
+    api.thenNoMoveIsAccepted();
+  });
+
+  it('should_answer_the_spaces_of_the_accepted_drop_when_the_first_drop_is_rejected', async () => {
+    const api = await new PreviewMoveTestingApi()
+      .givenAStartedLinesGameWith(square(1, 0), square(2, 0))
+      .whenTheMovesAreAsked([
+        GameMoveMother.linesPlacement(1, 0),
+        GameMoveMother.linesPlacement(0, 0),
+      ]);
+
+    api
+      .thenTheFirstAcceptedMoveIs(1)
+      .thenTheClearedSpacesAre(square(0, 0), square(1, 0), square(2, 0));
+  });
+
+  it('should_change_neither_the_board_nor_the_score_nor_the_clock_when_the_previewed_drop_would_clear_a_line', async () => {
+    const api = new PreviewMoveTestingApi()
+      .givenAStartedLinesGameWith(square(1, 0), square(2, 0))
+      .givenTheGameIsRead();
+
+    await api.whenTheMoveIsPreviewed(GameMoveMother.linesPlacement(0, 0));
+    await api.whenTimePasses(5_000);
+
+    api
+      .thenTheMoveIsAccepted()
+      .thenTheGameIsAsItWasRead()
+      .thenThePlayTimeIs(0)
+      .thenTheGameHasNoMoveToUndo()
+      .thenTheGameRecordedNoEvent();
   });
 
   it('should_return_a_no_running_game_failure_when_no_game_is_running', async () => {

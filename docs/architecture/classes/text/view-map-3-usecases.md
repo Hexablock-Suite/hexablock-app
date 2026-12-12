@@ -116,7 +116,7 @@ namespace Layer_2_Use_cases {
   class OpenedGame["OpenedGame#lt;TCell, TCoord, TView#gt;"]
   class PauseGame["PauseGame#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"]
   class PauseGameRequest
-  class MovePreview {
+  class MovePreview["MovePreview#lt;TCoord#gt;"] {
     <<interface>>
   }
   class PreviewMove["PreviewMove#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"]

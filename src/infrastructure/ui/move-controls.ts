@@ -1,9 +1,11 @@
 import type { ReactNode, Ref } from 'react';
 
-import type { GameViewModel, MovePreview } from '../../adapters/game-presenter';
+import type { GameViewModel } from '../../adapters/game-presenter';
 import type { Texts } from '../../adapters/texts/text-catalog';
 import type { BoardLayout } from '../../adapters/board/board-layout';
 import type { BoardPreview, BoardTarget } from '../board/board-view';
+import type { TrayDrag } from './piece-drag';
+import type { SwipeAreaProps } from './swipe-area';
 
 // What the game screen gives to the move controls of one game (issue #175).
 export interface MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent> {
@@ -16,10 +18,6 @@ export interface MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent> {
   // Plays the move of one intent through `GamePresenter.onMove()`. The intent is plain data,
   // and the move mapper of the game builds the domain move (#405).
   play(intent: TIntent): void;
-  // Which of the moves of some intents the game would accept first now, through
-  // `GamePresenter.onPreview()` and `PreviewMove` (#291, #715). It gives the position of that
-  // intent, or none. It plays nothing. `undefined` means that the screen cannot tell.
-  preview(intents: readonly TIntent[]): Promise<MovePreview | undefined>;
   // Takes back the last move through `GamePresenter.onUndo()` (APP-FR-08, issue #178).
   // The view model says whether the game has undo and whether a move can go back.
   undo(): void;
@@ -31,8 +29,20 @@ export interface MoveControlsProps<TCoord, TCellView, TPayloadView, TIntent> {
   board(
     onPressSpace: (at: TCoord, cell: TCellView) => void,
     target?: Ref<BoardTarget<TCoord>>,
-    preview?: BoardPreview<TCoord>,
+    preview?: BoardPreview<TCoord, TCellView>,
   ): ReactNode;
+  // Wraps the board and the tray of the controls in the drag of the parts of `tray` (#291, #825).
+  // `draw` draws them with the drag: the ref and the preview for the board, and a source for each
+  // part. The stage plays a release through `GamePresenter.onMove()` and asks the rules about a
+  // place through `GamePresenter.onPreview()`. Only the stage loads the animation library, so the
+  // controls take the gestures from it, as they take the board.
+  dragArea(
+    tray: unknown,
+    draw: (drag: TrayDrag<TCoord, TIntent, TCellView>) => ReactNode,
+  ): ReactNode;
+  // Wraps the board in an area that takes a swipe, for controls that slide the whole board (#292,
+  // #825).
+  swipeArea(area: SwipeAreaProps): ReactNode;
 }
 
 // Strategy (D3, classes.md decision 14, issue #175): the move controls of one game.

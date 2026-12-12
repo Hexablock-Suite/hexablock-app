@@ -83,6 +83,7 @@ namespace Layer_1_Entities {
     +elapsedTime() ElapsedTime | undefined
     +levelOfMatch() LevelId | undefined
     +accepts(move: TMove) boolean
+    +spacesClearedBy(move: TMove) readonly SpaceOf#lt;TState#gt;[]
     +tryPlay(move: TMove) Resolution
     +replay(actions: readonly PlayedAction#lt;TMove#gt;[]) void
     +deliverTo(receiver: PlayReceiver#lt;TMove#gt;) void
@@ -130,6 +131,7 @@ namespace Layer_1_Entities {
     +validMoves(state: TState) Iterable#lt;TMove#gt;
     +playTurn(state: TState, move: TMove) Resolution
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
   }
   class IScoringPolicy["IScoringPolicy#lt;TState#gt;"] {
     <<interface>>
