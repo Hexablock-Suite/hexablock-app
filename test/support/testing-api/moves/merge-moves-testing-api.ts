@@ -1,5 +1,4 @@
 import type { KeyValueStore } from '../../../../src/adapters/key-value-store';
-import { Outcome } from '../../../../src/domain/engine/events/outcome';
 import type { HexAxis, HexCoord } from '../../../../src/domain/engine/geometry/hex-topology';
 import { GameId } from '../../../../src/domain/shared/game-id';
 import { TopologyId } from '../../../../src/domain/shared/topology-id';
@@ -165,12 +164,12 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
 
   // The answer ends the game, and one event says so.
   thenTheGameIsOver(): this {
-    return this.thenTheOutcomeIs(Outcome.gameOver).thenOneGameEndedEventSays(Outcome.gameOver);
+    return this.thenTheOutcomeIs('game-over').thenOneGameEndedEventSays('game-over');
   }
 
   // The player can play on, and no event ends the game.
   thenTheGameGoesOn(): this {
-    return this.thenTheOutcomeIs(Outcome.playing).thenNoGameEndedEventIsPublished();
+    return this.thenTheOutcomeIs('playing').thenNoGameEndedEventIsPublished();
   }
 
   thenTheTilesAre(tiles: readonly TileAt[]): this {
@@ -206,14 +205,6 @@ export class MergeMovesTestingApi extends MovesTestingApi<MergeTile, HexCoord, S
         .filter((tile) => tile !== known)
         .map((tile) => tile.split(':')[1] as string),
     ).toEqual(values);
-    return this;
-  }
-
-  // Each cell of the answer, as «lies on `at`» and the value of its tile.
-  thenTheCellsComparedTo(at: HexCoord, expected: [boolean, number][]): this {
-    expect(this.value().cells.map(([c, tile]) => [c.equals(at), tileValueOf(tile)])).toEqual(
-      expected,
-    );
     return this;
   }
 

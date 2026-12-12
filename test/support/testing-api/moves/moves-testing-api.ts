@@ -17,14 +17,8 @@ export type AppliesMoves<TCell, TCoord, TMove> = UseCase<
   Moved<TCell, TCoord>
 >;
 
-// A case gives an outcome as its text, such as `'victory'`, and a score as its number (#862).
-// The domain object also works, for the cases that still build it.
-const outcomeOf = (outcome: Outcome | string): Outcome =>
-  typeof outcome === 'string' ? Outcome.of(outcome) : outcome;
-const scoreOf = (score: Score | number): Score =>
-  typeof score === 'number' ? Score.of(score) : score;
-
 // The base of the Testing APIs that play moves through `ApplyMove` (issue #495).
+// A case gives an outcome as its text, such as `'victory'`, and a score as its number (#862).
 // A subclass builds the game and gives its `ApplyMove`.
 export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
   Moved<TCell, TCoord>
@@ -59,19 +53,19 @@ export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
     return this.act(() => this.applyMove().execute({ move }));
   }
 
-  thenTheOutcomeIs(outcome: Outcome | string): this {
-    expect(this.value().outcome).toBe(outcomeOf(outcome));
+  thenTheOutcomeIs(outcome: string): this {
+    expect(this.value().outcome).toBe(Outcome.of(outcome));
     return this;
   }
 
-  thenTheScoreIs(score: Score | number): this {
-    expect(this.value().score).toEqual(scoreOf(score));
+  thenTheScoreIs(score: number): this {
+    expect(this.value().score).toEqual(Score.of(score));
     return this;
   }
 
   // The points of the turn of the answer of every `when...` call, in call order (#294).
-  thenThePointsOfTheTurnAre(...points: (Score | number)[]): this {
-    expect(this.values().map((value) => value.points)).toEqual(points.map(scoreOf));
+  thenThePointsOfTheTurnAre(...points: number[]): this {
+    expect(this.values().map((value) => value.points)).toEqual(points.map(Score.of));
     return this;
   }
 
@@ -114,15 +108,15 @@ export abstract class MovesTestingApi<TCell, TCoord, TMove> extends TestingApi<
   }
 
   // The event at `index` is a `GameEnded` event with `outcome`.
-  thenAnEventSaysTheGameEnded(index: number, outcome: Outcome): this {
-    expect(dataOf(this.events()[index]).outcome).toBe(outcome);
+  thenAnEventSaysTheGameEnded(index: number, outcome: string): this {
+    expect(dataOf(this.events()[index]).outcome).toBe(Outcome.of(outcome));
     return this;
   }
 
-  thenOneGameEndedEventSays(outcome: Outcome | string): this {
+  thenOneGameEndedEventSays(outcome: string): this {
     const ended = gameEndedEventsIn(this.events());
     expect(ended).toHaveLength(1);
-    expect(dataOf(ended[0]).outcome).toBe(outcomeOf(outcome));
+    expect(dataOf(ended[0]).outcome).toBe(Outcome.of(outcome));
     return this;
   }
 

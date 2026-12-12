@@ -153,6 +153,15 @@ export const LevelFileMother = {
     fixedSortLevelFile({ levelId: 'sort-square-01', order: 1, topology: 'square' }),
     fixedSortLevelFile({ levelId: 'sort-triangle-01', order: 1, topology: 'triangle' }),
   ],
+  // Three invented levels of Fit and three of Sort on the square and on the triangle, with ids such
+  // as `sort-square-01`.
+  threeLevelsOnTheSquareAndTheTriangle: (): (LevelFile & { gameId: string })[] =>
+    ['square', 'triangle'].flatMap((topology) =>
+      [1, 2, 3].flatMap((order) => [
+        fitCopy(`fit-${topology}-0${order}`, order, topology),
+        fixedSortLevelFile({ levelId: `sort-${topology}-0${order}`, order, topology }),
+      ]),
+    ),
   // The invented level of `levelId`.
   invented: (levelId: string): LevelFile & { gameId: string } => {
     const found = LevelFileMother.inventedLevels().find((file) => file.levelId === levelId);

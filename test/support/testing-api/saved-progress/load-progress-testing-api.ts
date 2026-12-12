@@ -1,8 +1,9 @@
 import { LocalProgressRepository } from '../../../../src/adapters/local-progress-repository';
 import type { ProgressSummary } from '../../../../src/application/progress/progress-summary';
-import type { Result } from '../../../../src/application/result';
+import { Result } from '../../../../src/application/result';
 import type { GameProgress } from '../../../../src/domain/progress/game-progress';
 import type { GameId } from '../../../../src/domain/shared/game-id';
+import { Score } from '../../../../src/domain/shared/score';
 import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store';
 import { saveIn } from '../../adapters/saved-progress';
 import { TestingApi } from '../testing-api';
@@ -32,6 +33,11 @@ export class LoadProgressTestingApi extends TestingApi<ProgressSummary | undefin
   thenTheAnswerIsExactly(answer: Result<ProgressSummary | undefined>): this {
     expect(this.result()).toStrictEqual(answer);
     return this;
+  }
+
+  // The answer is a plain record whose one field is the high score `points`.
+  thenTheAnswerHoldsOnlyTheHighScore(points: number): this {
+    return this.thenTheAnswerIsExactly(Result.success({ highScore: Score.of(points) }));
   }
 
   thenTheAnswerIs(answer: Result<ProgressSummary | undefined>): this {
