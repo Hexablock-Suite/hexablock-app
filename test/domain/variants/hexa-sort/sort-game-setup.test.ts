@@ -128,50 +128,47 @@ describe('a new Hexa Sort game', () => {
     expect(engine.takeEvents()).toEqual([expect.any(StackPlaced)]);
   });
 
-  it('should_draw_the_same_stacks_when_two_games_start_from_one_level', () => {
-    const levels = [
-      SortLevel.fixed(RegionSize.of(2), GoalCount.of(5), [
-        stack('red'),
-        stack('blue'),
-        stack('green'),
-        stack('yellow'),
-      ]),
-      SortLevel.seeded(RegionSize.of(2), GoalCount.of(5), Seed.of(7), [
-        Color.of('red'),
-        Color.of('blue'),
-        Color.of('green'),
-      ]),
-    ];
+  // A fixed level and a seeded level.
+  it.each([
+    SortLevel.fixed(RegionSize.of(2), GoalCount.of(5), [
+      stack('red'),
+      stack('blue'),
+      stack('green'),
+      stack('yellow'),
+    ]),
+    SortLevel.seeded(RegionSize.of(2), GoalCount.of(5), Seed.of(7), [
+      Color.of('red'),
+      Color.of('blue'),
+      Color.of('green'),
+    ]),
+  ])('should_draw_the_same_stacks_when_two_games_start_from_one_level', (level) => {
+    const factory = new SortFactory(new SquareGeometry(), level, new ManualClock());
+    const first = trayInGame(factory);
+    const second = trayInGame(factory);
+    // A second factory of an equal level draws the same stacks too.
+    const third = trayInGame(new SortFactory(new SquareGeometry(), level, new ManualClock()));
 
-    for (const level of levels) {
-      const factory = new SortFactory(new SquareGeometry(), level, new ManualClock());
-      const first = trayInGame(factory);
-      const second = trayInGame(factory);
-      // A second factory of an equal level draws the same stacks too.
-      const third = trayInGame(new SortFactory(new SquareGeometry(), level, new ManualClock()));
-
-      expect(first).toHaveLength(3);
-      for (const tiles of first[0] ?? []) expect(tiles).not.toEqual([]);
-      expect(second).toEqual(first);
-      expect(third).toEqual(first);
-    }
+    expect(first).toHaveLength(3);
+    expect(first[0]).not.toContainEqual([]);
+    expect(second).toEqual(first);
+    expect(third).toEqual(first);
   });
 
-  it('should_keep_the_second_game_at_the_first_stack_when_the_first_game_of_the_level_draws', () => {
-    const levels = [
-      SortLevel.fixed(RegionSize.of(2), GoalCount.of(5), [
-        stack('red'),
-        stack('blue'),
-        stack('green'),
-      ]),
-      SortLevel.seeded(RegionSize.of(2), GoalCount.of(5), Seed.of(7), [
-        Color.of('red'),
-        Color.of('blue'),
-        Color.of('green'),
-      ]),
-    ];
-
-    for (const level of levels) {
+  // A fixed level and a seeded level.
+  it.each([
+    SortLevel.fixed(RegionSize.of(2), GoalCount.of(5), [
+      stack('red'),
+      stack('blue'),
+      stack('green'),
+    ]),
+    SortLevel.seeded(RegionSize.of(2), GoalCount.of(5), Seed.of(7), [
+      Color.of('red'),
+      Color.of('blue'),
+      Color.of('green'),
+    ]),
+  ])(
+    'should_keep_the_second_game_at_the_first_stack_when_the_first_game_of_the_level_draws',
+    (level) => {
       const factory = new SortFactory(new SquareGeometry(), level, new ManualClock());
       const { engine: first } = startVariant(factory);
       const { engine: second } = startVariant(factory);
@@ -185,6 +182,6 @@ describe('a new Hexa Sort game', () => {
       expect(trayOf(second.snapshot())).toEqual(start);
       expect(second.snapshot().pieceSource()).toBe(sourceAtStart);
       expect(trayOf(startVariant(factory).engine.snapshot())).toEqual(start);
-    }
-  });
+    },
+  );
 });

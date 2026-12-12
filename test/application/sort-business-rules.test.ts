@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { Outcome } from '../../src/domain/engine/events/outcome';
+import { Moves } from '../../src/domain/shared/moves';
 import { Score } from '../../src/domain/shared/score';
 import { ClearedStacks } from '../../src/domain/variants/hexa-sort/cleared-stacks';
 import type { ColorStack } from '../../src/domain/variants/hexa-sort/color-stack';
@@ -8,8 +9,10 @@ import { SortMoveMother } from '../support/mothers/move-sort-mother';
 import { SortMovesTestingApi } from '../support/testing-api/moves/sort-moves-testing-api';
 import { stack, tiles } from '../support/variants/hexa-sort/sort-game';
 
-// The transfer, cascade, goal, score and end rules of Hexa Sort, SOR-08 to SOR-16, SOR-18 and
-// SOR-22 of section 12 of `docs/REQUIREMENTS.md` (issues #561 and #524). Each case plays
+// The tray, placement, transfer, cascade, goal, score and end rules of Hexa Sort, SOR-02, SOR-03,
+// SOR-05 to SOR-16, SOR-18 and SOR-22 of section 12 of `docs/REQUIREMENTS.md` (issues #570, #561
+// and #524). The cases of SOR-01, SOR-02, SOR-04, SOR-19 and SOR-20 that `StartGame` answers are in
+// `start-game-board-size.test.ts` and `start-game-sort-level.test.ts`. Each case plays
 // its moves through `ApplyMove` on the real engine, with the rules of Hexa Sort and the scoring
 // that `SortFactory` gives a game. The Testing API keeps the events and reads each one as
 // a listener of the edge does. The cases start from a chosen board of one row of square cells,
@@ -33,6 +36,88 @@ const blue = (count: number) => tiles('blue', count);
 
 const twoClearsInOneTurn = () =>
   new SortMovesTestingApi().givenARow(SortMoveMother.twoClearsInOneTurn());
+
+describe('SOR-02 the player chooses one stack of the tray', () => {
+  it('should_place_the_chosen_stack_when_the_player_plays_the_second_tray_slot', async () => {
+    const api = await sortRow(
+      3,
+      [],
+      [stack('red'), stack('blue'), stack('green')],
+    ).whenAStackIsPlaced(1, 0);
+
+    api
+      .thenTheRowShows([['blue'], [], []])
+      .thenTheTrayShows([stack('red'), undefined, stack('green')]);
+  });
+});
+
+describe('SOR-03 the tray takes 3 new stacks only when its three slots are used', () => {
+  it('should_offer_3_new_stacks_when_the_third_stack_of_the_tray_is_placed', async () => {
+    // The stacks go on the columns 0, 2 and 4, so no two of them touch and no run moves.
+    const api = await sortRow(
+      5,
+      [],
+      [
+        stack('red'),
+        stack('blue'),
+        stack('green'),
+        stack('yellow'),
+        stack('red', 'blue'),
+        stack('blue', 'green'),
+      ],
+    )
+      .givenAPlacedStack(0, 0)
+      .givenAPlacedStack(1, 2)
+      .whenAStackIsPlaced(2, 4);
+
+    api.thenTheTrayShows([stack('yellow'), stack('red', 'blue'), stack('blue', 'green')]);
+  });
+});
+
+describe('SOR-05 a stack is placed only from a filled tray slot', () => {
+  it('should_answer_move_rejected_when_the_tray_slot_is_empty', async () => {
+    // The first placement empties the slot 0, and the slot stays empty while the tray holds stacks.
+    const api = await sortRow(3, [], [stack('red'), stack('blue'), stack('green')])
+      .givenAPlacedStack(0, 0)
+      .whenAStackIsPlaced(0, 2);
+
+    api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
+  });
+});
+
+describe('SOR-06 a stack is placed only on an empty cell of the board', () => {
+  it('should_answer_move_rejected_when_the_cell_holds_a_stack', async () => {
+    const api = await sortRow(
+      3,
+      [[0, stack('blue')]],
+      [stack('red'), stack('green')],
+    ).whenAStackIsPlaced(0, 0);
+
+    api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
+  });
+
+  it('should_answer_move_rejected_when_the_cell_is_outside_the_board', async () => {
+    // The row has the columns 0 to 2, so the column 3 lies outside the board.
+    const api = await sortRow(3, [], [stack('red'), stack('green')]).whenAStackIsPlaced(0, 3);
+
+    api.thenItFailsWith('move-rejected').thenTheAnswerGivesNoEvents();
+  });
+});
+
+describe('SOR-07 each placed stack counts 1 move', () => {
+  it('should_keep_the_move_count_when_a_sort_move_is_rejected', async () => {
+    // A rejected move gives no state, so the case plays one valid move and reads its count.
+    const api = sortRow(5, [], [stack('red'), stack('blue'), stack('green')])
+      .givenAPlacedStack(0, 0)
+      .givenARefusedPlacement(0, 2)
+      .givenARefusedPlacement(1, 0)
+      .givenARefusedPlacement(1, 5);
+
+    await api.whenAStackIsPlaced(1, 2);
+
+    api.thenTheGivenMovesWereRejected().thenTheMoveCountIs(Moves.of(2));
+  });
+});
 
 describe('SOR-08 the whole top run of the shared color moves', () => {
   it('should_move_the_whole_top_run_when_the_placed_stack_gives_its_color_to_a_neighbor', async () => {

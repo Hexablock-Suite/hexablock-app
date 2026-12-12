@@ -297,7 +297,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +pauseGame: UseCase#lt;PauseGameRequest, void#gt;
     +resumeGame: UseCase#lt;ResumeGameRequest, void#gt;
     +readPlayTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;
-    +previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#gt;
+    +previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#lt;TCoord#gt;#gt;
     +savedGame?: SavedGameKeeper
     +findSavedGame?: UseCase#lt;FindSavedGameRequest, FoundSavedGame#gt;
     +continueSavedGame?: UseCase#lt;ContinueSavedGameRequest, MoveResult#lt;TCell, TCoord, TView#gt;#gt;
@@ -650,29 +650,40 @@ Lines from these types to a type of another diagram:
 ```mermaid
 classDiagram
 namespace Layer_4_Frameworks_and_drivers {
+  class BoardPull {
+    <<interface>>
+    +x: SharedValue#lt;number#gt;
+    +y: SharedValue#lt;number#gt;
+  }
   class EffectsSource["EffectsSource#lt;TCoord, TCellView#gt;"] {
     <<interface>>
     +cells: readonly #40;readonly [TCoord, TCellView]#41;[]
     +points?: number
     +colorOf(cell: TCellView) string | undefined
   }
+  class PullSource["PullSource#lt;TCellView#gt;"] {
+    <<interface>>
+    +pull: BoardPull
+    +follows(cell: TCellView) boolean
+  }
   class BoardMotion["BoardMotion#lt;TCoord#gt;"] {
     <<interface>>
     +board(children: ReactNode) ReactNode
     +space(at: TCoord, size: number, children: ReactNode) ReactNode
-    +raised(at: TCoord) boolean
+    +raised(at: TCoord) number
     +preview(turn: number, fits: boolean, children: ReactNode) ReactNode
     +effects(spotOf: #40;at: TCoord#41; =#gt; ScreenPoint) ReactNode
   }
-  class BoardPreview["BoardPreview#lt;TCoord#gt;"] {
+  class BoardPreview["BoardPreview#lt;TCoord, TCellView#gt;"] {
     <<interface>>
     +spaces: readonly TCoord[]
+    +cell: TCellView
     +fits: boolean
+    +cleared: readonly TCoord[]
     +turn: number
   }
   class BoardTarget["BoardTarget#lt;TCoord#gt;"] {
     <<interface>>
-    +cellSize: number
     +measure(found: #40;board: MeasuredBoard#lt;TCoord#gt;#41; =#gt; void) void
   }
   class BoardView["BoardView#lt;TCellView, TCoord#gt;"] {
@@ -685,7 +696,7 @@ namespace Layer_4_Frameworks_and_drivers {
     +ref?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
     +motion?: BoardMotion#lt;TCoord#gt;
     +base?: boolean
-    +preview?: BoardPreview#lt;TCoord#gt;
+    +preview?: BoardPreview#lt;TCoord, TCellView#gt;
   }
   class BoardViewProps["BoardViewProps#lt;TCellView, TCoord#gt;"] {
     <<interface>>
@@ -696,12 +707,13 @@ namespace Layer_4_Frameworks_and_drivers {
     +ref?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
     +motion?: BoardMotion#lt;TCoord#gt;
     +base?: boolean
-    +preview?: BoardPreview#lt;TCoord#gt;
+    +preview?: BoardPreview#lt;TCoord, TCellView#gt;
     +onPressSpace(at: TCoord, cell: TCellView) void
   }
   class MeasuredBoard["MeasuredBoard#lt;TCoord#gt;"] {
     <<interface>>
-    +placesFor(point: ScreenPoint, anchor: TCoord | undefined) readonly TCoord[]
+    +spaces: readonly TCoord[]
+    +dropSpaces(anchor: TCoord | undefined) readonly DropSpace[]
     +covered(at: TCoord, cells: readonly TCoord[], anchor: TCoord) readonly TCoord[]
   }
   class OutlineLayer {
@@ -717,6 +729,7 @@ namespace Layer_4_Frameworks_and_drivers {
     <<interface>>
     +render(cell: TCellView, shape: CellShape) ReactNode
     +colorOf(cell: TCellView) string | undefined
+    +follows(cell: TCellView) boolean
   }
   class FitCellRenderer {
     -spaces: SpaceCellRenderer
@@ -729,6 +742,7 @@ namespace Layer_4_Frameworks_and_drivers {
   }
   class MergeCellRenderer {
     -spaces: SpaceCellRenderer
+    +follows(cell: MergeCellView) boolean
     +render(cell: MergeCellView, shape: CellShape) ReactNode
   }
   class MoveEffectsProps["MoveEffectsProps#lt;TCoord#gt;"] {
@@ -764,6 +778,7 @@ LinesCellRenderer ..|> CellRenderer
 LinesCellRenderer --> SpaceCellRenderer : spaces 1
 MergeCellRenderer ..|> CellRenderer
 MergeCellRenderer --> SpaceCellRenderer : spaces 1
+PullSource --> BoardPull : pull 1
 SortCellRenderer ..|> CellRenderer
 SortCellRenderer --> SpaceCellRenderer : spaces 1
 SpaceCellRenderer ..|> CellRenderer
@@ -782,9 +797,9 @@ Lines from these types to a type of another diagram:
 - `FitCellRenderer` use `SpaceView`: `render()`
 - `LinesCellRenderer` use `CellShape`: `render()`
 - `LinesCellRenderer` use `LinesCellView`: `«bind», colorOf(), render()`
-- `MeasuredBoard` use `ScreenPoint`: `placesFor()`
+- `MeasuredBoard` use `DropSpace`: `dropSpaces()`
 - `MergeCellRenderer` use `CellShape`: `render()`
-- `MergeCellRenderer` use `MergeCellView`: `«bind», render()`
+- `MergeCellRenderer` use `MergeCellView`: `«bind», follows(), render()`
 - `MergeCellRenderer` use `TileTone`: `render()`
 - `MoveEffectsProps` use `AnimationStep`: `steps 0..*`
 - `MoveEffectsProps` use `ScreenPoint`: `spotOf()`
@@ -795,7 +810,9 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `BoardPull` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-motion.tsx` | |
 | `EffectsSource` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-motion.tsx` | |
+| `PullSource` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-motion.tsx` | |
 | `BoardMotion` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-view.tsx` | |
 | `BoardPreview` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-view.tsx` | |
 | `BoardTarget` | interface | interface | 4 | Infrastructure | `src/infrastructure/board/board-view.tsx` | |
@@ -972,28 +989,41 @@ namespace Layer_4_Frameworks_and_drivers {
     +texts: Texts
     +layoutOf(size: number) BoardLayout#lt;TCoord#gt;
     +play(intent: TIntent) void
-    +preview(intents: readonly TIntent[]) Promise#lt;MovePreview | undefined#gt;
     +undo() void
     +redo() void
-    +board(onPressSpace: #40;at: TCoord, cell: TCellView#41; =#gt; void, target?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;, preview?: BoardPreview#lt;TCoord#gt;) ReactNode
+    +board(onPressSpace: #40;at: TCoord, cell: TCellView#41; =#gt; void, target?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;, preview?: BoardPreview#lt;TCoord, TCellView#gt;) ReactNode
+    +dragArea(tray: unknown, draw: #40;drag: TrayDrag#lt;TCoord, TIntent, TCellView#gt;#41; =#gt; ReactNode) ReactNode
+    +swipeArea(area: SwipeAreaProps) ReactNode
   }
   class DragCopy {
     <<interface>>
     +corner: ScreenPoint
+    +width: number
+    +height: number
     +view: ReactNode
   }
-  class DragHandlers {
+  class DragPart["DragPart#lt;TCoord, TIntent, TCellView#gt;"] {
     <<interface>>
-    +onLift(at: ScreenPoint) void
-    +onMove(at: ScreenPoint) void
-    +onDrop(at: ScreenPoint | undefined) void
-  }
-  class DragPart["DragPart#lt;TCoord, TIntent#gt;"] {
-    <<interface>>
+    +landing: TCellView
     +cells?: readonly TCoord[]
     +anchor?: TCoord
     +copy(cellSize: number) DragCopy
     +intentAt(at: TCoord) TIntent
+  }
+  class PieceDragAreaProps["PieceDragAreaProps#lt;TCoord, TIntent, TCellView#gt;"] {
+    <<interface>>
+    +tray: unknown
+    +cellSize: number
+    +play(intent: TIntent) Promise#lt;void#gt;
+    +ask(intents: readonly TIntent[]) Promise#lt;MovePreview#lt;TCoord#gt; | undefined#gt;
+    +children(drag: TrayDrag#lt;TCoord, TIntent, TCellView#gt;) ReactNode
+  }
+  class TrayDrag["TrayDrag#lt;TCoord, TIntent, TCellView#gt;"] {
+    <<interface>>
+    +target: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
+    +preview: BoardPreview#lt;TCoord, TCellView#gt; | undefined
+    +dragged: string | undefined
+    +source(key: string, part: DragPart#lt;TCoord, TIntent, TCellView#gt;, draw: #40;endsDrag: #40;#41; =#gt; boolean#41; =#gt; ReactNode) ReactNode
   }
   class DefeatScreen {
     <<component>>
@@ -1054,6 +1084,14 @@ namespace Layer_4_Frameworks_and_drivers {
     +constructor(stackShape: CellShape, shapeOf: #40;cellSize: number#41; =#gt; CellShape)
     +render(props: SortProps#lt;TCoord#gt;) ReactNode
   }
+  class SwipeAreaProps {
+    <<interface>>
+    +ways: readonly ScreenWay[]
+    +label: string
+    +children: ReactNode
+    +actionLabel(way: ScreenWay) string
+    +onSwipe(way: ScreenWay) void
+  }
   class LandmarkKind {
     <<enumeration>>
     'train'
@@ -1071,40 +1109,35 @@ namespace Layer_4_Frameworks_and_drivers {
     +landmark: LandmarkKind
     +nervousBelow?: number
   }
-  class WorldTone {
-    <<interface>>
-    +tone: string
-    +wash: string
-  }
-  class AccountForm {
-    <<interface>>
-    +username: string
-    +password: string
-  }
 }
 DragPart --> DragCopy : copy()
-FitControls --> DragHandlers : render()
+FitControls --> DragPart : render()
 FitControls ..|> MoveControls
+FitControls --> TrayDrag : render()
 GameSession --> GameScene : scene 1
 GameSession --> MoveControls : controls 1
 GameStageProps --> EntryCardModel : entry 0..1
 GameStageProps --> GameScene : scene 1
 GameStageProps --> MoveControls : controls 1
+LinesControls --> DragPart : render()
 LinesControls ..|> MoveControls
 MergeControls ..|> MoveControls
 MoveControls --> MoveControlsProps : render(), actions()
+MoveControlsProps --> SwipeAreaProps : swipeArea()
+MoveControlsProps --> TrayDrag : dragArea()
+PieceDragAreaProps --> TrayDrag : children()
 ScreenServices --> GameSession : gameSession()
 ScreenServices --> WorldLook : gameTone()
 SortControls ..|> MoveControls
+TrayDrag --> DragPart : source()
 WorldLook --> LandmarkKind : landmark 1
-WorldLook --|> WorldTone
 ```
 
 Lines from these types to a type of another diagram:
 
 - `DefeatScreen` use `ResultViewModel`: `model 1`
 - `DragCopy` use `ScreenPoint`: `corner 1`
-- `DragHandlers` use `ScreenPoint`: `onLift(), onMove(), onDrop()`
+- `FitControls` use `BoardFrame`: `render()`
 - `FitControls` use `BoardLayout`: `render()`
 - `FitControls` use `BoardView`: `render()`
 - `FitControls` use `CellBox`: `render()`
@@ -1124,10 +1157,11 @@ Lines from these types to a type of another diagram:
 - `GameStageProps` use `LevelId`: `levelId 0..1`
 - `GameStageProps` use `Texts`: `texts 1`
 - `GameStageProps` use `TutorialModel`: `tutorial 0..1`
+- `LinesControls` use `BoardFrame`: `render()`
 - `LinesControls` use `BoardLayout`: `render()`
 - `LinesControls` use `BoardView`: `render()`
 - `LinesControls` use `CellBox`: `render()`
-- `LinesControls` use `LinesCellView`: `«bind»`
+- `LinesControls` use `LinesCellView`: `«bind», render()`
 - `LinesControls` use `LinesIntent`: `«bind», render()`
 - `LinesControls` use `LinesPayloadView`: `«bind», render()`
 - `LinesControls` use `LinesTrayPiece`: `render()`
@@ -1139,8 +1173,8 @@ Lines from these types to a type of another diagram:
 - `MoveControlsProps` use `BoardPreview`: `board()`
 - `MoveControlsProps` use `BoardTarget`: `board()`
 - `MoveControlsProps` use `GameViewModel`: `model 1`
-- `MoveControlsProps` use `MovePreview`: `preview()`
 - `MoveControlsProps` use `Texts`: `texts 1`
+- `PieceDragAreaProps` use `MovePreview`: `ask()`
 - `ScreenServices` use `AccountPresenter`: `accountPresenter()`
 - `ScreenServices` use `AchievementsPresenter`: `achievementsPresenter()`
 - `ScreenServices` use `AnimationStep`: `playCues()`
@@ -1154,9 +1188,13 @@ Lines from these types to a type of another diagram:
 - `ScreenServices` use `TopologyId`: `homePresenter(), gameIds(), gameTone(), …`
 - `SortControls` use `CellShape`: `stackShape 1, shapeOf 1`
 - `SortControls` use `SortCellView`: `«bind», render()`
-- `SortControls` use `SortIntent`: `«bind», render()`
+- `SortControls` use `SortIntent`: `«bind»`
 - `SortControls` use `SortPayloadView`: `«bind», render()`
+- `SwipeAreaProps` use `ScreenWay`: `ways 0..*`
+- `TrayDrag` use `BoardPreview`: `preview 0..1`
+- `TrayDrag` use `BoardTarget`: `target 1`
 - `VictoryScreen` use `ResultViewModel`: `model 1`
+- `WorldLook` extends `WorldTone`
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
@@ -1171,25 +1209,35 @@ Lines from these types to a type of another diagram:
 | `MoveControls` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/move-controls.ts` | |
 | `MoveControlsProps` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/move-controls.ts` | |
 | `DragCopy` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
-| `DragHandlers` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
 | `DragPart` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
+| `PieceDragAreaProps` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
+| `TrayDrag` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/piece-drag.tsx` | |
 | `DefeatScreen` | component | component | 4 | Infrastructure | `src/infrastructure/ui/result-screens.tsx` | |
 | `VictoryScreen` | component | component | 4 | Infrastructure | `src/infrastructure/ui/result-screens.tsx` | |
 | `GameSession` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/screen-services.ts` | |
 | `ScreenServices` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/screen-services.ts` | |
 | `SignboardProps` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/signboard.tsx` | |
 | `SortControls` | class |  | 4 | Infrastructure | `src/infrastructure/ui/sort-controls.tsx` | |
+| `SwipeAreaProps` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/swipe-area.tsx` | |
 | `LandmarkKind` | union | enumeration | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
 | `TileTone` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
 | `WorldLook` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
-| `WorldTone` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
-| `AccountForm` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/use-account.ts` | |
 
 ## Infrastructure · src/infrastructure/ui (2 of 2)
 
 ```mermaid
 classDiagram
 namespace Layer_4_Frameworks_and_drivers {
+  class WorldTone {
+    <<interface>>
+    +tone: string
+    +wash: string
+  }
+  class AccountForm {
+    <<interface>>
+    +username: string
+    +password: string
+  }
   class RouteFigure {
     <<interface>>
     +figure: TopologyId
@@ -1217,6 +1265,8 @@ Lines from these types to a type of another diagram:
 
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
+| `WorldTone` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/theme.ts` | |
+| `AccountForm` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/use-account.ts` | |
 | `RouteFigure` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/use-home-presenter.ts` | |
 | `MapWorld` | interface | interface | 4 | Infrastructure | `src/infrastructure/ui/world-map.tsx` | |
 

@@ -1,6 +1,6 @@
 # Use case flows
 
-Status: draft for team review, 2026-11-04.
+Status: updated on 2026-12-11. First written for team review on 2026-11-04.
 
 This page shows how one use case crosses the four Clean layers of the client. In the class of 2026-11-03 the professor asked to see a pair of use cases and how the layers interact in each. He also wanted to see how the product talks to the backend. So this page has one flow for each path that shows something new: `ApplyMove` stays inside the app, `SaveProgress` saves a result on the device and `SyncProgress` then sends it to `hexablock-api` (D27), `StartGame` wires a variant from its factory, `UndoMove` runs the Command history, and `Login` signs in against the backend and keeps the session. The other use cases follow one of these paths, and the table [Other use cases](#other-use-cases) names it. Each flow has two views with the same class names:
 
@@ -122,7 +122,7 @@ Each other use case follows the path of one flow above. Its own classes are in t
 
 ## How to read the class views
 
-- The zones are the Clean layers, with the colors of [layers.md](layers.md): blue for layer 4, pink for layer 3, green for layer 2 and orange for layer 1. The outer layer is at the top, so every dependency between layers points down.
+- The zones are the Clean layers, with the colors of [layers.md](layers.md): dark blue for layer 4, light blue for layer 3, purple for layer 2 and yellow for layer 1. The outer layer is at the top, so every dependency between layers points down.
 - The lines follow the notation of [classes.md](classes.md). A use arrow joins two layers. A realization joins an adapter to its port, a use case to `UseCase`, or an engine class to the interface it implements, such as `MoveHistory` to `IUndoable`. A filled diamond goes only from a whole to a part with identity that lives only inside it (decision 23), and no flow view draws one, because none draws `GameEngine` with its state or its timer. A hollow diamond joins a decorator to the type that it wraps, with the label `decorate 1` (decision 23, change of 2026-11-24), and no flow view draws that pair. Every other attribute is a use with the attribute name and its multiplicity, a piece of a GoF pattern included. So `GamePresenter` keeps its `StateMapper` as `mapper 1`, `GameEngine` keeps its `IGameRules` as `rules 1` and its `MoveHistory` as `history 0..1`, `MoveHistory` keeps its `MoveCommand` objects as `done 0..*`, and `LinesFactory` and `BoardBuilder` keep the `GeometryFactory` they receive as `geometry 1`.
 - No box carries a role label of a pattern, such as `«Strategy»`: the interface of a pattern carries only `«interface»`, and the footnote of each view names its patterns (decision 23).
 - No line starts or ends on a dashed frame. A dashed box with an eyebrow, such as `Credentials` with `PART 3 · MAP`, is a class that another view details. A line may end on it, because it is one class.

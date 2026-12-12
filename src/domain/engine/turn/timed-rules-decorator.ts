@@ -1,12 +1,13 @@
 import type { LevelTimer } from './level-timer';
 import type { Resolution } from './resolution';
-import type { IGameRules } from './rules';
+import type { IGameRules, SpaceOf } from './rules';
 
 // Decorator (statement §3.3, classes.md decision 19, D14): it times a game around any rules.
 // `GameEngine` calls only `playTurn()`, and `BaseGameRules.playTurn()` calls its own `evaluate()`.
 // So this class reads the outcome of the whole turn in `playTurn()`.
-// It wraps the three members of `IGameRules` (issue #413). `validMoves()` and `accepts()` only
-// pass to the inner rules, because a question does not move the clock (#291).
+// It wraps the four members of `IGameRules` (issue #413). `validMoves()`, `accepts()` and
+// `spacesClearedBy()` only pass to the inner rules, because a question does not move the clock
+// (#291, #825).
 // A rejected move starts nothing and stops nothing.
 // The decorator hands out no timer. `GameFactory` gives the same timer to the root,
 // and the root reads the time of play from it (classes.md decision 27, issue #234).
@@ -22,6 +23,10 @@ export class TimedRulesDecorator<TMove, TState> implements IGameRules<TMove, TSt
 
   accepts(state: TState, move: TMove): boolean {
     return this.inner.accepts(state, move);
+  }
+
+  spacesClearedBy(state: TState, move: TMove): readonly SpaceOf<TState>[] {
+    return this.inner.spacesClearedBy(state, move);
   }
 
   playTurn(state: TState, move: TMove): Resolution {

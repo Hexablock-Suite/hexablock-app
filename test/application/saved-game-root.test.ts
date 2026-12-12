@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { TopologyId } from '../../src/domain/shared/topology-id';
+import { FigureMother } from '../support/mothers/figure-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import {
   ContinueSavedGameTestingApi,
@@ -14,10 +14,12 @@ import {
 
 // Issues #529, #530 and #620: the saved game as the composition root wires it, through its use
 // cases and the presenter of a game session. A restart builds a new root over the same stores.
+// For a game with levels, the backend gives invented copies of the levels that the cases play,
+// so no case plays a bundled file (#639).
 
 afterEach(() => jest.restoreAllMocks());
 
-const FIGURES = [TopologyId.hex, TopologyId.square, TopologyId.triangle];
+const FIGURES = FigureMother.every();
 
 describe('the saved game of the composition root', () => {
   it.each(

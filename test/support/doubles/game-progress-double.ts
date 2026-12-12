@@ -17,18 +17,27 @@ export class GameProgressDouble implements ProgressRepository {
   // A repository that keeps a won result of each level of `won` for the game `gameId`.
   // With no level, it keeps no progress, as a new device does.
   static withWon(gameId: GameId, ...won: string[]): GameProgressDouble {
+    return GameProgressDouble.withStars(gameId, ...won.map((levelId) => [levelId, 1] as const));
+  }
+
+  // A repository that keeps a won result of each level of `results` with its stars for the game
+  // `gameId`. With no result, it keeps no progress, as a new device does.
+  static withStars(
+    gameId: GameId,
+    ...results: (readonly [levelId: string, stars: number])[]
+  ): GameProgressDouble {
     const progress = GameProgress.start(gameId);
-    for (const levelId of won) {
+    for (const [levelId, stars] of results) {
       progress.recordLevel(
         ProgressRecord.of({
           gameId,
           score: Score.of(0),
           levelId: LevelId.of(levelId),
-          stars: Stars.of(1),
+          stars: Stars.of(stars),
         }),
       );
     }
-    return new GameProgressDouble(() => (won.length === 0 ? undefined : progress));
+    return new GameProgressDouble(() => (results.length === 0 ? undefined : progress));
   }
 
   // A repository whose `load()` throws.

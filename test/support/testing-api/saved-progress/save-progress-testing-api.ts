@@ -97,6 +97,7 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
     GameIdMother.sort(),
   );
   private readonly noted = new Map<GameId, string | undefined>();
+  private readonly givenAnswers: Result<SavedProgress>[] = [];
   private fit: GameProgress | undefined | 'not read' = 'not read';
   private lines: GameProgress | undefined | 'not read' = 'not read';
 
@@ -117,11 +118,54 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
   // Saves one result of each game, and notes the two saved texts.
   givenTheSavedResults(fit: GameResult, lines: GameResult): this {
     return this.arrange(async () => {
-      await this.saveFit.execute(fit);
-      await this.saveLines.execute(lines);
+      const fitAnswer = await this.saveFit.execute(fit);
+      const linesAnswer = await this.saveLines.execute(lines);
+      expect(fitAnswer.ok).toBe(true);
+      expect(linesAnswer.ok).toBe(true);
+      this.givenAnswers.push(fitAnswer, linesAnswer);
       for (const gameId of [GameIdMother.fit(), GameIdMother.lines()]) {
         this.noted.set(gameId, this.store.saved(progressKeyOf(gameId)));
       }
+    });
+  }
+
+  givenAFitResultIsSaved(result: GameResult): this {
+    return this.arrange(async () => {
+      const answer = await this.saveFit.execute(result);
+      expect(answer.ok).toBe(true);
+      this.givenAnswers.push(answer);
+    });
+  }
+
+  givenAFitResultFailsToSave(result: GameResult): this {
+    return this.arrange(async () => {
+      const answer = await this.saveFit.execute(result);
+      expect(answer.ok).toBe(false);
+      this.givenAnswers.push(answer);
+    });
+  }
+
+  givenALinesResultIsSaved(result: GameResult): this {
+    return this.arrange(async () => {
+      const answer = await this.saveLines.execute(result);
+      expect(answer.ok).toBe(true);
+      this.givenAnswers.push(answer);
+    });
+  }
+
+  givenAMergeResultIsSaved(result: GameResult): this {
+    return this.arrange(async () => {
+      const answer = await this.saveMerge.execute(result);
+      expect(answer.ok).toBe(true);
+      this.givenAnswers.push(answer);
+    });
+  }
+
+  givenASortResultIsSaved(result: GameResult): this {
+    return this.arrange(async () => {
+      const answer = await this.saveSort.execute(result);
+      expect(answer.ok).toBe(true);
+      this.givenAnswers.push(answer);
     });
   }
 
@@ -142,7 +186,7 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
   }
 
   // A new repository over the same store reads the progress, as after a restart.
-  async whenTheProgressIsReadAfterARestart(): Promise<this> {
+  async thenTheProgressIsReadAfterARestart(): Promise<this> {
     await this.arranged();
     const restarted = new LocalProgressRepository(this.store);
     this.fit = await restarted.load(ProgressOwner.anonymous, GameIdMother.fit());
@@ -152,6 +196,27 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
 
   thenTheAnswersAre(...answers: Result<SavedProgress>[]): this {
     expect(this.results()).toEqual(answers);
+    return this;
+  }
+
+  thenTheGivenAnswerCodesAre(...codes: string[]): this {
+    expect(this.givenAnswers.map((result) => (result.ok ? 'success' : result.error.code))).toEqual(
+      codes,
+    );
+    return this;
+  }
+
+  thenTheGivenCausesAreRangeErrors(...expected: (boolean | undefined)[]): this {
+    expect(
+      this.givenAnswers.map((result) =>
+        result.ok ? undefined : result.error.cause instanceof RangeError,
+      ),
+    ).toEqual(expected);
+    return this;
+  }
+
+  thenTheGivenAnswersAre(...answers: Result<SavedProgress>[]): this {
+    expect(this.givenAnswers).toEqual(answers);
     return this;
   }
 

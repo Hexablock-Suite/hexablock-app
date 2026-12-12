@@ -3,13 +3,13 @@ import { LevelOfMatchTestingApi } from '../support/testing-api/game/level-of-mat
 
 // Issue #180 (decision 61, D26): the root of a match keeps the optional `LevelId` of its match,
 // and `moveResultOf()` puts it in `MoveResult` with the move count of the level photo.
-// A game with no levels has neither. The tests run the real `LevelGameFactories` over the
-// bundled levels, as the composition root does.
+// A game with no levels has neither. The tests run the real `LevelGameFactories`, as the
+// composition root does, over an invented level, so no case reads a bundled level (#639).
 
-const fitGame = () => new LevelOfMatchTestingApi().givenAFitGameOverTheBundledLevels();
+const fitGame = () => new LevelOfMatchTestingApi().givenAFitGameOverAnInventedLevel();
 
 describe('the level of a match', () => {
-  it('should_carry_the_level_id_and_the_move_count_when_a_bundled_level_starts_and_takes_a_move', async () => {
+  it('should_carry_the_level_id_and_the_move_count_when_a_level_starts_and_takes_a_move', async () => {
     const api = await fitGame().whenTheLevelStarts('fit-01');
     api.thenTheAnswerCarriesTheLevel('fit-01').thenTheAnswerCountsMoves(0);
 
