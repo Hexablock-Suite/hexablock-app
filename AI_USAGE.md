@@ -28,6 +28,8 @@ Auxiliary tools that sit outside the repository appear in the rows that used the
 
 ## Usage Log per Task
 
+The 2026-12-12 level-of-match and move-events entry also covers the review-driven #637 inventory correction: OpenCode (OpenAI GPT-6.1 Terra, model ID `gpt-6.1-terra`) reconciled the pending list with the audit at the parent's instruction, without claiming final review or completion of #854. The audit narrative and pending inventory must agree. Pending team review; the task remains one row in `docs/ai-usage-log.md`.
+
 The #637 part 3 attribution is corrected here and in the task log. The parent relayed each agent's self-reported developer metadata; session IDs identify sessions, not models. The initial implementer of the part 3 changes from base through `4209fdc0`, including the six finish/save entries below S-003/S-004, was OpenCode, OpenAI GPT-6 Luna, model ID `gpt-6-luna`; a separate version is UNKNOWN. The S-003/S-004 documentation implementer (`d6c69360`) was OpenCode, OpenAI GPT-6.1 Terra; its model ID and separate version are UNKNOWN. These mappings do not establish the identity of agents on earlier #637 entries.
 
 The parent also reported #637 part 3 analysis by OpenAI GPT-6.1 Terra, ID `gpt-6.1-terra`, separate version UNKNOWN; planning by OpenAI GPT-6.1 Terra, ID and separate version UNKNOWN; architecture review, verification and an independent attribution audit each by OpenAI GPT-6.1 Terra, ID `gpt-6.1-terra`, separate version UNKNOWN; and orchestration by OpenAI GPT-6.1 Terra, ID `gpt-6.1-terra`, separate version UNKNOWN. These are role-level records, not claims that those agents authored any individual task row.

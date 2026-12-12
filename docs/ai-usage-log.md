@@ -1,5 +1,7 @@
 # AI Usage Log per Pull Request
 
+The 2026-12-12 #637 level-of-match and move-events audit row also includes a review-driven inventory correction by OpenCode (OpenAI GPT-6.1 Terra, model ID `gpt-6.1-terra`): the parent instructed it to remove the two audited files from the pending list without claiming final review or completion of Merge #854. The correction changes documentation only; the lesson is that an audit narrative and its pending inventory must agree. Pending team review.
+
 The entry of their theme in [`AI_USAGE.md`](../AI_USAGE.md) records the team review of these rows, in the column «What the team changed». Nobody fills the cell «Pending team review» of a row here row by row (decision of 2026-12-11, [#551](https://github.com/Hexablock-Suite/hexablock-app/issues/551)).
 
 For #637 part 3, the initial implementer of the six finish/save entries below S-003/S-004, through commit `4209fdc0`, was OpenCode, OpenAI GPT-6 Luna, model ID `gpt-6-luna`; separate version UNKNOWN. The S-003/S-004 documentation correction at `d6c69360` was by OpenCode, OpenAI GPT-6.1 Terra; model ID and separate version UNKNOWN. The source is the parent-relayed self-reported developer metadata and the commit boundary; these mappings do not establish authorship of earlier #637 rows. The role-level attribution for analysis, planning, review, verification, auditing and orchestration is recorded in [`AI_USAGE.md`](../AI_USAGE.md#usage-log-per-task), without assigning those agents to individual rows.
