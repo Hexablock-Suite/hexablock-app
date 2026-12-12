@@ -1,5 +1,4 @@
 /** @jest-environment node */
-import { Outcome } from '../../src/domain/engine/events/outcome';
 import { LevelFileMother } from '../support/mothers/level-file-mother';
 import { FitMoveMother } from '../support/mothers/move-fit-mother';
 import { FitMovesTestingApi } from '../support/testing-api/moves/fit-moves-testing-api';
@@ -78,16 +77,19 @@ describe('FIT-04 a piece turns in steps of the topology', () => {
   });
 });
 
-describe('FIT-05 pieces are never mirrored, only turned', () => {
-  it('should_answer_move_rejected_when_a_piece_fits_only_as_its_mirror_image', async () => {
-    const api = new FitMovesTestingApi().givenAStartedGameOfTheLevel(FitMoveMother.mirrorLevel());
+// Every turn of the piece, with its origin on every cell of the figure. One case plays one of them.
+describe.each(FitMoveMother.everyPlacementOnTheMirrorFigure(A))(
+  'FIT-05 pieces are never mirrored, only turned: $name',
+  ({ move }) => {
+    it('should_answer_move_rejected_when_a_piece_fits_only_as_its_mirror_image', async () => {
+      const api = await new FitMovesTestingApi()
+        .givenAStartedGameOfTheLevel(FitMoveMother.mirrorLevel())
+        .whenAMoveIsPlayed(move);
 
-    // Every turn of the piece, with its origin on every cell of the figure.
-    await api.whenEachMoveIsTried(FitMoveMother.everyPlacementOnTheMirrorFigure(A));
-
-    api.thenEveryTriedMoveIsRejected();
-  });
-});
+      api.thenItFailsWith('move-rejected');
+    });
+  },
+);
 
 describe('FIT-06 a placed piece turns only when the turned piece fits', () => {
   it('should_turn_the_piece_when_the_turned_piece_fits', async () => {
@@ -239,19 +241,26 @@ describe('FIT-11 each accepted place, turn or removal counts 1 move', () => {
 });
 
 describe('FIT-13 Hexa Fit has no defeat', () => {
-  it('should_keep_playing_and_allow_a_removal_when_no_remaining_piece_fits', async () => {
-    const api = fit01().givenAPlayedMove(place(B, 0, 1, 0));
+  // The two placements leave the free cells (0, 1), (1, 1) and (2, 1), which form a row,
+  // and the triangle `a` is the only piece of the tray.
+  it('should_keep_playing_when_no_remaining_piece_fits', async () => {
+    const api = await fit01()
+      .givenAPlayedMove(place(B, 0, 1, 0))
+      .whenAMoveIsPlayed(place(C, 0, 0, 0));
 
-    // The free cells (0, 1), (1, 1) and (2, 1) form a row, and the triangle `a` is the only
-    // piece of the tray.
-    await api.whenAMoveIsPlayed(place(C, 0, 0, 0));
-    api.thenTheOutcomeIs(Outcome.playing);
-    await api.whenEachMoveIsTried(FitMoveMother.everyPlacementOnFit01(A));
-    api.thenTheTriedMovesFailOnlyWith('move-rejected');
-    await api.whenAMoveIsPlayed(remove(B));
+    api.thenTheOutcomeIs('playing');
+  });
+
+  it('should_allow_a_removal_when_no_remaining_piece_fits', async () => {
+    const api = await fit01()
+      .givenAPlayedMove(place(B, 0, 1, 0))
+      .givenAPlayedMove(place(C, 0, 0, 0))
+      .givenEveryMoveIsRefused(FitMoveMother.everyPlacementOnFit01(A))
+      .whenAMoveIsPlayed(remove(B));
 
     api
-      .thenTheOutcomeIs(Outcome.playing)
+      .thenTheGivenMovesWereRejected()
+      .thenTheOutcomeIs('playing')
       .thenTheMoveShows({ cells: ['0,0:c'], tray: ['a', 'b'], placed: ['c'], moves: 3 });
   });
 });

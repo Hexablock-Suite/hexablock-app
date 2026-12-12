@@ -1,8 +1,6 @@
 // The bundled files of this mother serve the tests whose rule is about the bundled levels.
 import fit01 from '../../../src/adapters/levels/fit/fit-01.json';
 import fit02 from '../../../src/adapters/levels/fit/fit-02.json';
-import fit03 from '../../../src/adapters/levels/fit/fit-03.json';
-import fitSquare01 from '../../../src/adapters/levels/fit/fit-square-01.json';
 import sort01 from '../../../src/adapters/levels/sort/sort-01.json';
 import sort02 from '../../../src/adapters/levels/sort/sort-02.json';
 import type { GeometryFactory } from '../../../src/domain/engine/geometry/geometry-factory';
@@ -78,8 +76,6 @@ const STRICTER_STARS = [
 export const LevelFileMother = {
   fit01: () => fit01,
   fit02: () => fit02,
-  fit03: () => fit03,
-  fitSquare01: () => fitSquare01,
   // A copy of `file` with a version above the version of every bundled level. The higher version wins
   // (DS-11), so a root whose backend gives the copy plays it in place of the bundled level.
   newerThanBundled: <TFile extends { readonly version: number }>(file: TFile): TFile => ({
@@ -103,17 +99,6 @@ export const LevelFileMother = {
     version: 2,
     section: secondFitLevelFile().section,
   }),
-  // The invented `fit-01` with the keys of its section, at every depth, in the reverse order.
-  fit01WithReorderedKeys: () => ({
-    ...fitLevelFile(),
-    section: LevelMother.inReverseKeyOrder(fitLevelFile().section),
-  }),
-  // The invented `fit-01` with one other value in its section, and the same common part.
-  fit01WithAnotherStarLimit: () =>
-    LevelMother.withSectionField(fitLevelFile(), 'stars', [
-      { maxMoves: 13, maxElapsedMs: 120000 },
-      ...fitLevelFile().section.stars.slice(1),
-    ]),
   sort01: () => sort01,
   sort02: () => sort02,
   // A Sort level on the hexagon with a fixed list of stacks. By default it needs one cleared
@@ -174,17 +159,21 @@ export const LevelFileMother = {
     fixedSortLevelFile({ levelId: 'sort-square-01', order: 1, topology: 'square' }),
     fixedSortLevelFile({ levelId: 'sort-triangle-01', order: 1, topology: 'triangle' }),
   ],
+  // Three invented levels of Fit and three of Sort on the square and on the triangle, with ids such
+  // as `sort-square-01`.
+  threeLevelsOnTheSquareAndTheTriangle: (): (LevelFile & { gameId: string })[] =>
+    ['square', 'triangle'].flatMap((topology) =>
+      [1, 2, 3].flatMap((order) => [
+        fitCopy(`fit-${topology}-0${order}`, order, topology),
+        fixedSortLevelFile({ levelId: `sort-${topology}-0${order}`, order, topology }),
+      ]),
+    ),
   // The invented level of `levelId`.
   invented: (levelId: string): LevelFile & { gameId: string } => {
     const found = LevelFileMother.inventedLevels().find((file) => file.levelId === levelId);
     if (found === undefined) throw new RangeError(`No invented level has the id ${levelId}.`);
     return found;
   },
-  // The ids of the invented levels of `gameId` on `topology`, in their order.
-  inventedIds: (gameId: string, topology = 'hex'): string[] =>
-    LevelFileMother.inventedLevels()
-      .filter((file) => file.gameId === gameId && file.topology === topology)
-      .map((file) => file.levelId),
   // One field of the section of `fitLevelFile()` set to `value`.
   fitWith: (field: string, value: unknown): LevelFile =>
     LevelMother.withSectionField(fitLevelFile(), field, value),

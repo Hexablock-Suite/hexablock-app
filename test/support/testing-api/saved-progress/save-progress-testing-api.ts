@@ -21,6 +21,7 @@ import { GoalCount } from '../../../../src/domain/variants/hexa-sort/goal-count'
 import { SortLevel } from '../../../../src/domain/variants/hexa-sort/sort-level';
 import { SortFactory } from '../../../../src/domain/variants/hexa-sort/sort-factory';
 import { SortStarThreshold } from '../../../../src/domain/variants/hexa-sort/sort-stars';
+import { valueOf } from '../../application/game-use-cases';
 import { KeyValueStoreDouble, progressKeyOf } from '../../doubles/key-value-store-double';
 import { SecretStoreDouble } from '../../doubles/secret-store-double';
 import { ManualClock } from '../../engine/manual-clock';
@@ -97,7 +98,6 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
     GameIdMother.sort(),
   );
   private readonly noted = new Map<GameId, string | undefined>();
-  private readonly givenAnswers: Result<SavedProgress>[] = [];
   private fit: GameProgress | undefined | 'not read' = 'not read';
   private lines: GameProgress | undefined | 'not read' = 'not read';
 
@@ -118,11 +118,8 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
   // Saves one result of each game, and notes the two saved texts.
   givenTheSavedResults(fit: GameResult, lines: GameResult): this {
     return this.arrange(async () => {
-      const fitAnswer = await this.saveFit.execute(fit);
-      const linesAnswer = await this.saveLines.execute(lines);
-      expect(fitAnswer.ok).toBe(true);
-      expect(linesAnswer.ok).toBe(true);
-      this.givenAnswers.push(fitAnswer, linesAnswer);
+      valueOf(await this.saveFit.execute(fit));
+      valueOf(await this.saveLines.execute(lines));
       for (const gameId of [GameIdMother.fit(), GameIdMother.lines()]) {
         this.noted.set(gameId, this.store.saved(progressKeyOf(gameId)));
       }
@@ -130,43 +127,19 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
   }
 
   givenAFitResultIsSaved(result: GameResult): this {
-    return this.arrange(async () => {
-      const answer = await this.saveFit.execute(result);
-      expect(answer.ok).toBe(true);
-      this.givenAnswers.push(answer);
-    });
-  }
-
-  givenAFitResultFailsToSave(result: GameResult): this {
-    return this.arrange(async () => {
-      const answer = await this.saveFit.execute(result);
-      expect(answer.ok).toBe(false);
-      this.givenAnswers.push(answer);
-    });
+    return this.arrange(async () => void valueOf(await this.saveFit.execute(result)));
   }
 
   givenALinesResultIsSaved(result: GameResult): this {
-    return this.arrange(async () => {
-      const answer = await this.saveLines.execute(result);
-      expect(answer.ok).toBe(true);
-      this.givenAnswers.push(answer);
-    });
+    return this.arrange(async () => void valueOf(await this.saveLines.execute(result)));
   }
 
   givenAMergeResultIsSaved(result: GameResult): this {
-    return this.arrange(async () => {
-      const answer = await this.saveMerge.execute(result);
-      expect(answer.ok).toBe(true);
-      this.givenAnswers.push(answer);
-    });
+    return this.arrange(async () => void valueOf(await this.saveMerge.execute(result)));
   }
 
   givenASortResultIsSaved(result: GameResult): this {
-    return this.arrange(async () => {
-      const answer = await this.saveSort.execute(result);
-      expect(answer.ok).toBe(true);
-      this.givenAnswers.push(answer);
-    });
+    return this.arrange(async () => void valueOf(await this.saveSort.execute(result)));
   }
 
   whenAFitResultIsSaved(result: GameResult): Promise<this> {
@@ -199,47 +172,9 @@ export class SaveProgressTestingApi extends TestingApi<SavedProgress> {
     return this;
   }
 
-  thenTheGivenAnswerCodesAre(...codes: string[]): this {
-    expect(this.givenAnswers.map((result) => (result.ok ? 'success' : result.error.code))).toEqual(
-      codes,
-    );
-    return this;
-  }
-
-  thenTheGivenCausesAreRangeErrors(...expected: (boolean | undefined)[]): this {
-    expect(
-      this.givenAnswers.map((result) =>
-        result.ok ? undefined : result.error.cause instanceof RangeError,
-      ),
-    ).toEqual(expected);
-    return this;
-  }
-
-  thenTheGivenAnswersAre(...answers: Result<SavedProgress>[]): this {
-    expect(this.givenAnswers).toEqual(answers);
-    return this;
-  }
-
   // Whether the answer of each save says that the progress keeps a new record (#294).
   thenTheNewRecordAnswersAre(...expected: boolean[]): this {
     expect(this.results().map((result) => result.ok && result.value?.newRecord)).toEqual(expected);
-    return this;
-  }
-
-  thenTheAnswerCodesAre(...codes: string[]): this {
-    expect(this.results().map((result) => (result.ok ? 'success' : result.error.code))).toEqual(
-      codes,
-    );
-    return this;
-  }
-
-  // Whether the cause of each failure is a `RangeError`.
-  thenTheCausesAreRangeErrors(...expected: boolean[]): this {
-    expect(
-      this.results().map((result) =>
-        result.ok ? undefined : result.error.cause instanceof RangeError,
-      ),
-    ).toEqual(expected);
     return this;
   }
 

@@ -59,7 +59,13 @@ describe('the progress that a signed-in user sees', () => {
       .whenTheDeviceShowsHexaFit();
 
     api.thenItShows({ loaded: true, listed: [2, undefined] });
-    await api.whenTheSessionIsRead();
+  });
+
+  it('should_keep_no_session_when_the_token_is_removed', async () => {
+    const api = await new ProgressOwnerTestingApi()
+      .givenASignedInPlayer(SessionMother.ada())
+      .whenTheTokenIsRemoved(SessionMother.ada());
+
     api.thenThereIsNoSession();
   });
 

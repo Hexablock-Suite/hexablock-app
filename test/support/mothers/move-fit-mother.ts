@@ -11,7 +11,7 @@ import {
   RemoveFitPiece,
   RotateFitPiece,
 } from '../../../src/domain/variants/hexa-fit/fit-move';
-import type { PieceId } from '../../../src/domain/variants/hexa-fit/piece-id';
+import { PieceId } from '../../../src/domain/variants/hexa-fit/piece-id';
 import { delivered } from '../engine/value-receiver';
 import { square } from '../engine/square-topology';
 import { A, B } from '../variants/hexa-fit/fit-game';
@@ -48,14 +48,26 @@ function everyPlacement(id: PieceId, figure: readonly HexCoord[]): FitTry[] {
   return tries;
 }
 
+// A case can name a piece by its text, such as `'b'` (#862).
+export const pieceIdOf = (piece: PieceId | string): PieceId =>
+  typeof piece === 'string' ? PieceId.of(piece) : piece;
+
 export const FitMoveMother = {
-  place: (id: PieceId, rotation: number, q: number, r: number) =>
-    new PlaceFitPiece(id, Turns.of(rotation), hex(q, r)),
+  place: (piece: PieceId | string, rotation: number, q: number, r: number) =>
+    new PlaceFitPiece(pieceIdOf(piece), Turns.of(rotation), hex(q, r)),
   rotate: (id: PieceId, steps: number) => new RotateFitPiece(id, Turns.of(steps)),
   remove: (id: PieceId) => new RemoveFitPiece(id),
+  // A piece `z`, which no level has, at (2, 1).
+  placeAPieceOfNoLevel: () => new PlaceFitPiece(PieceId.of('z'), Turns.of(0), hex(2, 1)),
   // The two moves of the three-domino level on the square row.
   firstDomino: () => new PlaceFitPiece(A, Turns.of(0), square(0, 0)),
   secondDomino: () => new PlaceFitPiece(B, Turns.of(0), square(2, 0)),
+  // The first domino goes on the row and comes off it `times` times: two moves each time.
+  firstDominoOnAndOff: (times: number) =>
+    Array.from({ length: times }, () => [
+      new PlaceFitPiece(A, Turns.of(0), square(0, 0)),
+      new RemoveFitPiece(A),
+    ]).flat(),
   // A level on the hexagon: the figure `MIRROR_FIGURE` and the one piece `a` with the cells
   // `CHIRAL_PIECE`.
   mirrorLevel: () => {

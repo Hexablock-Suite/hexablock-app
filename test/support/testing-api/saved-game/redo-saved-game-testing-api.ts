@@ -93,9 +93,13 @@ export class RedoSavedGameTestingApi extends TestingApi<unknown> {
     return this.act(() => this.game.redo());
   }
 
-  thenTheSavedGameWasWritten(times: number): this {
+  // The move and the undo of the given step wrote the saved game once each. The redo wrote it
+  // once more, with the three actions.
+  thenTheRedoIsWrittenInTheSavedGame(): this {
     expect((this.value() as MoveResult<unknown, unknown>).saveFailure).toBeUndefined();
-    expect(this.store.writesOf('saved-game:')).toHaveLength(times);
+    const writes = this.store.writesOf('saved-game:');
+    expect(writes).toHaveLength(3);
+    expect(JSON.parse(writes[2])).toMatchObject({ actions: [{ move: 'a move' }, 'undo', 'redo'] });
     return this;
   }
 }

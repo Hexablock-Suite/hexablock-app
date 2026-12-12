@@ -36,44 +36,66 @@ function gameJourney<
   };
 }
 
-// Prepare corresponding wrapped and plain games of one variant.
-function loggedRun<
-  TCell,
-  TCoord,
-  TMove,
-  TState extends BoardState<TCell, TCoord> & Cloneable<TState>,
-  TPiece,
->(factory: () => IVariantFactory<TCell, TCoord, TMove, TState, TPiece>) {
-  const logger = new RecordingLogger();
-  return { logger, wrapped: gameJourney(factory(), logger), plain: gameJourney(factory()) };
+// The first two calls of one game.
+interface Journey {
+  readonly start: () => Promise<Result<unknown>>;
+  readonly play: () => Promise<Result<unknown>>;
 }
+
+// One game of each variant. With a logger, the aspect wraps both calls.
+const JOURNEYS = {
+  'hexa-lines': (logger?: RecordingLogger) => gameJourney(linesFactory(), logger),
+  'hexa-fit': (logger?: RecordingLogger) => gameJourney(fitFactory(), logger),
+  'hexa-sort': (logger?: RecordingLogger) => gameJourney(sortFactory(), logger),
+  'hexa-merge': (logger?: RecordingLogger) => gameJourney(mergeFactory(), logger),
+};
+
+export type LoggedVariant = keyof typeof JOURNEYS;
 
 // The Testing API of `LoggingAspect` around the real game use cases of the variants
 // (issues #101, #342 and #495).
 export class LoggedGameTestingApi extends TestingApi<unknown> {
   private readonly log = new RecordingLogger();
-  private journeys = [
-    loggedRun(linesFactory),
-    loggedRun(fitFactory),
-    loggedRun(sortFactory),
-    loggedRun(mergeFactory),
-  ];
-  private runs: {
-    entries: RecordingLogger['entries'];
-    wrapped: unknown[];
-    plain: unknown[];
-  }[] = [];
-  private move: (() => Promise<void>) | undefined;
+  private wrapped: Journey = JOURNEYS['hexa-lines'](this.log);
+  private plain: Journey = JOURNEYS['hexa-lines']();
+  private plainAnswer: Result<unknown> | undefined;
+  private move: (() => Promise<Result<unknown>>) | undefined;
+
+  // Two new games of `variant`: one with the aspect around its use cases, and a plain one.
+  givenTwoGamesOf(variant: LoggedVariant): this {
+    this.wrapped = JOURNEYS[variant](this.log);
+    this.plain = JOURNEYS[variant]();
+    return this;
+  }
+
+  givenTheWrappedGameHasStarted(): this {
+    return this.arrange(async () => void valueOf(await this.wrapped.start()));
+  }
+
+  givenThePlainGameHasStarted(): this {
+    return this.arrange(() => this.answered(this.plain.start));
+  }
+
+  givenThePlainGameHasPlayed(): this {
+    return this.arrange(() => this.answered(this.plain.play));
+  }
 
   // A started Merge game with one played move, and `UndoMove` with a logging aspect.
   givenAPlayedMergeGame(): this {
     const factory = mergeFactory();
     const { startGame, applyMove, undoMove } = gameUseCases(factory);
     const undo = new LoggingAspect(undoMove, this.log, 'UndoMove');
-    this.move = async () => void (await this.act(() => undo.execute({})));
+    this.move = () => undo.execute({});
     return this.arrange(async () => {
       valueOf(await startGame.execute({}));
       valueOf(await applyMove.execute({ move: firstMoveOf(factory) }));
+    });
+  }
+
+  // The first logged undo takes the one move back, so the game has nothing more to undo.
+  givenTheOnlyMoveIsUndone(): this {
+    return this.arrange(async () => {
+      expect(valueOf(await this.move!())).toMatchObject({ canUndo: false });
     });
   }
 
@@ -87,65 +109,40 @@ export class LoggedGameTestingApi extends TestingApi<unknown> {
     const { applyMove } = gameUseCases(linesFactory());
     const aspect = new LoggingAspect(applyMove, this.log, 'ApplyMove');
     const move = new PlacePiece(TrayPosition.of(0), square(0, 0));
-    this.move = async () => void (await this.act(() => aspect.execute({ move })));
+    this.move = () => aspect.execute({ move });
     return this;
   }
 
-  async whenWrappedGameStarts(index: number): Promise<this> {
-    await this.arranged();
-    const journey = this.journeys[index]!;
-    const wrapped = await journey.wrapped.start();
-    this.runs.push({ entries: journey.logger.entries, wrapped: [wrapped], plain: [] });
-    return this;
+  whenTheWrappedGameStarts(): Promise<this> {
+    return this.act(this.wrapped.start);
   }
 
-  async whenWrappedGamePlays(index: number): Promise<this> {
-    this.runs[index]!.wrapped.push(await this.journeys[index]!.wrapped.play());
-    return this;
-  }
-
-  async whenPlainGameStarts(index: number): Promise<this> {
-    this.runs[index]!.plain.push(await this.journeys[index]!.plain.start());
-    return this;
-  }
-
-  async whenPlainGamePlays(index: number): Promise<this> {
-    this.runs[index]!.plain.push(await this.journeys[index]!.plain.play());
-    return this;
+  whenTheWrappedGamePlays(): Promise<this> {
+    return this.act(this.wrapped.play);
   }
 
   // Runs the logged use case of the `given...` method.
-  async whenTheLoggedCallRuns(): Promise<this> {
-    await this.move!();
+  whenTheLoggedCallRuns(): Promise<this> {
+    return this.act(() => this.move!());
+  }
+
+  thenTheLogHoldsOneSuccessForEachCall(): this {
+    expect(this.log.entries).toEqual([
+      { useCase: 'StartGame', outcome: 'success' },
+      { useCase: 'ApplyMove', outcome: 'success' },
+    ]);
     return this;
   }
 
-  thenEachVariantLogsOneSuccessForEachCall(): this {
-    for (const run of this.runs) {
-      expect(run.entries).toEqual([
-        { useCase: 'StartGame', outcome: 'success' },
-        { useCase: 'ApplyMove', outcome: 'success' },
-      ]);
-    }
-    expect(this.runs).toHaveLength(4);
+  // The answer equals the answer of the same call of the plain game.
+  thenItAnswersAsThePlainGame(): this {
+    expect(this.plainAnswer).toBeDefined();
+    expect(this.result()).toEqual(this.plainAnswer);
     return this;
   }
 
-  thenEachLoggedRunAnswersAsThePlainRun(): this {
-    for (const run of this.runs) expect(run.wrapped).toEqual(run.plain);
-    return this;
-  }
-
-  thenEachStartedGameIsPlaying(): this {
-    for (const run of this.runs) {
-      expect(valueOf(run.wrapped[0] as Result<{ outcome: Outcome }>).outcome).toBe(Outcome.playing);
-    }
-    return this;
-  }
-
-  thenTheFirstUndoLeavesNothingToUndo(): this {
-    const first = valueOf(this.results()[0]!) as { canUndo: boolean };
-    expect(first.canUndo).toBe(false);
+  thenTheStartedGameIsPlaying(): this {
+    expect((this.value() as { outcome: Outcome }).outcome).toBe(Outcome.playing);
     return this;
   }
 
@@ -177,6 +174,12 @@ export class LoggedGameTestingApi extends TestingApi<unknown> {
     return this;
   }
 
+  // Keeps the answer of a call of the plain game.
+  private async answered(call: () => Promise<Result<unknown>>): Promise<void> {
+    this.plainAnswer = await call();
+    valueOf(this.plainAnswer);
+  }
+
   private startedFitGame(events: GameEventPublisher): this {
     const factory = fitFactory();
     const { startGame, applyMove } = gameUseCases(factory, events);
@@ -185,8 +188,7 @@ export class LoggedGameTestingApi extends TestingApi<unknown> {
       this.log,
       'ApplyMove',
     );
-    this.move = async () =>
-      void (await this.act(() => aspect.execute({ move: firstMoveOf(factory) })));
+    this.move = () => aspect.execute({ move: firstMoveOf(factory) });
     return this.arrange(async () => void valueOf(await startGame.execute({})));
   }
 }
