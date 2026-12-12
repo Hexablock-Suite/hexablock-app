@@ -78,8 +78,6 @@ export default defineConfig({
           '**/test/application/lines-business-rules.test.ts',
           // Its `then...` steps compare the loaded high score with a `Score`.
           '**/test/application/load-progress.test.ts',
-          // It slides along a `HexAxis` with a `Chance` of a 4 (the input), and its `then...` steps compare a `Score` and an `Outcome`.
-          '**/test/application/merge-business-rules.test.ts',
           // It builds the `Slide` that the case plays and the `hex()` cells of its board: the input of the case.
           '**/test/application/merge-tile-values.test.ts',
           // It builds the moves that the cases play (the input), and its `then...` steps compare the event data.
