@@ -48,7 +48,7 @@ describe('FinishGame and the save (SAV-03, SAV-04)', () => {
     const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(won('fit-square-01'));
 
     api.thenThereIsNoFailure();
-    await api.whenTheLevelIsListed('fit-square-01');
+    await api.thenTheLevelIsListed('fit-square-01');
     api.thenTheListedLevelHasStars().thenTheListedLevelIs(LevelStatus.completed);
   });
 
@@ -56,16 +56,24 @@ describe('FinishGame and the save (SAV-03, SAV-04)', () => {
     const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(lost('fit-square-01'));
 
     api.thenThereIsNoFailure();
-    await api.whenTheSavedProgressIsRead();
+    await api.thenTheSavedProgressIsReadAfterARestart();
     api.thenNoProgressIsSaved();
   });
 
-  it('should_save_the_score_when_a_game_with_no_levels_ends', async () => {
+  it('should_save_the_first_score_when_a_game_with_no_levels_ends', async () => {
     const api = new FinishGameTestingApi(LINES);
 
     await api.whenTheGameEnds(ending(Outcome.gameOver, 130));
+    await api.thenTheSavedProgressIsReadAfterARestart();
+
+    api.thenTheSavedHighScoreIs(Score.of(130));
+  });
+
+  it('should_save_a_higher_score_when_a_game_with_no_levels_ends', async () => {
+    const api = new FinishGameTestingApi(LINES).givenTheGameHasEnded(ending(Outcome.gameOver, 130));
+
     await api.whenTheGameEnds(ending(Outcome.victory, 240));
-    await api.whenTheSavedProgressIsRead();
+    await api.thenTheSavedProgressIsReadAfterARestart();
 
     api.thenTheSavedHighScoreIs(Score.of(240));
   });
@@ -79,12 +87,13 @@ describe('FinishGame and the next step of the player (RES-01, RES-02)', () => {
   });
 
   it('should_answer_no_next_level_when_the_won_level_is_the_last_one_of_the_figure', async () => {
-    const api = new FinishGameTestingApi(FIT);
-    await api.whenTheGameEnds(won('fit-square-01'));
-    await api.whenTheGameEnds(won('fit-square-02'));
+    const api = new FinishGameTestingApi(FIT)
+      .givenTheGameHasEnded(won('fit-square-01'))
+      .givenTheGameHasEnded(won('fit-square-02'));
 
     await api.whenTheGameEnds(won('fit-square-03'));
 
+    await api.thenTheLevelIsListed('fit-square-03');
     api.thenThereIsNoFailure().thenTheNextChoiceIs(undefined);
   });
 
@@ -94,8 +103,7 @@ describe('FinishGame and the next step of the player (RES-01, RES-02)', () => {
       .givenAFullDisk()
       .whenTheGameEnds(won('fit-square-01'));
 
-    await api.whenTheLevelIsListed('fit-square-02');
-
+    await api.thenTheLevelIsListed('fit-square-02');
     api
       .thenTheListedLevelIs(LevelStatus.locked)
       .thenTheNextChoiceIs(undefined)
@@ -108,13 +116,20 @@ describe('FinishGame and the next step of the player (RES-01, RES-02)', () => {
     api.thenTheNextChoiceIs('retry');
   });
 
-  it('should_offer_a_new_start_when_a_game_with_no_levels_ends', async () => {
+  it('should_offer_a_new_start_when_a_game_with_no_levels_is_lost', async () => {
     const api = new FinishGameTestingApi(LINES);
 
     await api.whenTheGameEnds(ending(Outcome.gameOver, 130));
+
+    api.thenTheNextChoiceIs('new-start');
+  });
+
+  it('should_offer_a_new_start_when_a_game_with_no_levels_is_won', async () => {
+    const api = new FinishGameTestingApi(LINES);
+
     await api.whenTheGameEnds(ending(Outcome.victory, 2048));
 
-    api.thenTheNextChoicesAre('new-start', 'new-start');
+    api.thenTheNextChoiceIs('new-start');
   });
 });
 
@@ -124,19 +139,24 @@ describe('FinishGame and the result sign (#679)', () => {
   it('should_answer_the_kept_stars_of_the_won_level_when_a_level_is_won', async () => {
     const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(won('fit-square-01'));
 
-    await api.whenTheLevelIsListed('fit-square-01');
-
-    api.thenTheAnsweredStarsAreTheListedStars();
+    await api.thenTheLevelIsListed('fit-square-01');
+    api
+      .thenTheAnsweredStarsAre(3)
+      .thenTheListedLevelHasStars()
+      .thenTheAnsweredStarsAreTheListedStars();
   });
 
-  it('should_answer_no_stars_when_the_level_is_lost_or_the_game_has_no_levels', async () => {
-    const lostLevel = await new FinishGameTestingApi(FIT).whenTheGameEnds(lost('fit-square-01'));
-    const endless = await new FinishGameTestingApi(LINES).whenTheGameEnds(
+  it('should_answer_no_stars_when_a_level_is_lost', async () => {
+    const api = await new FinishGameTestingApi(FIT).whenTheGameEnds(lost('fit-square-01'));
+    api.thenNoStarsAreAnswered();
+  });
+
+  it('should_answer_no_stars_when_a_game_with_no_levels_ends', async () => {
+    const api = await new FinishGameTestingApi(LINES).whenTheGameEnds(
       ending(Outcome.gameOver, 130),
     );
 
-    lostLevel.thenNoStarsAreAnswered();
-    endless.thenNoStarsAreAnswered();
+    api.thenNoStarsAreAnswered();
   });
 
   // The ribbon «Tu mejor N» of a game with no levels: the high score after the save of this end.
@@ -144,22 +164,54 @@ describe('FinishGame and the result sign (#679)', () => {
     const api = new FinishGameTestingApi(LINES);
 
     await api.whenTheGameEnds(ending(Outcome.gameOver, 130));
+
+    api.thenTheAnsweredHighScoresAre(130);
+  });
+
+  it('should_answer_the_kept_high_score_when_a_worse_game_with_no_levels_ends', async () => {
+    const api = new FinishGameTestingApi(LINES).givenTheGameHasEnded(ending(Outcome.gameOver, 130));
+
     await api.whenTheGameEnds(ending(Outcome.gameOver, 90));
+
+    api.thenTheAnsweredHighScoresAre(130);
+  });
+
+  it('should_answer_the_new_high_score_when_a_better_game_with_no_levels_ends', async () => {
+    const api = new FinishGameTestingApi(LINES)
+      .givenTheGameHasEnded(ending(Outcome.gameOver, 130))
+      .givenTheGameHasEnded(ending(Outcome.gameOver, 90));
+
     await api.whenTheGameEnds(ending(Outcome.gameOver, 240));
 
-    api.thenTheAnsweredHighScoresAre(130, 130, 240);
+    api.thenTheGivenAnsweredHighScoresAre(130, 130).thenTheAnsweredHighScoresAre(240);
   });
 
   // RES-03: the ribbon «¡Nuevo récord!» and its confetti (#294): `FinishGame` passes on the answer
   // of `SaveProgress`. Only an end that raises the high score is a new record.
-  it('should_answer_a_new_record_only_when_the_save_keeps_a_new_record', async () => {
+  it('should_answer_a_new_record_when_the_first_score_is_saved', async () => {
     const api = new FinishGameTestingApi(LINES);
 
     await api.whenTheGameEnds(ending(Outcome.gameOver, 130));
+
+    api.thenTheNewRecordAnswersAre(true);
+  });
+
+  it('should_not_answer_a_new_record_when_a_worse_score_is_saved', async () => {
+    const api = new FinishGameTestingApi(LINES).givenTheGameHasEnded(ending(Outcome.gameOver, 130));
+
     await api.whenTheGameEnds(ending(Outcome.gameOver, 90));
+
+    api.thenThereIsNoFailure().thenTheNewRecordAnswersAre(false);
+  });
+
+  it('should_answer_a_new_record_when_a_better_score_is_saved', async () => {
+    const api = new FinishGameTestingApi(LINES)
+      .givenTheGameHasEnded(ending(Outcome.gameOver, 130))
+      .givenTheGameHasEnded(ending(Outcome.gameOver, 90));
+
     await api.whenTheGameEnds(ending(Outcome.gameOver, 240));
 
-    api.thenTheNewRecordAnswersAre(true, false, true);
+    api.thenTheGivenNewRecordAnswersAre(true, false).thenTheNewRecordAnswersAre(true);
   });
 
   // RES-03: a failed save keeps no record, so the sign shows none, even for a better score (#294).
@@ -173,13 +225,23 @@ describe('FinishGame and the result sign (#679)', () => {
 
   // #704: the end of the game says what the sign shows for a record, so the presenter infers no
   // kind of game from a missing `stars`.
-  it('should_answer_the_record_ribbon_when_a_game_with_no_levels_makes_a_new_record', async () => {
+  it('should_answer_the_record_ribbon_when_the_first_score_is_saved', async () => {
     const api = new FinishGameTestingApi(LINES);
 
     await api.whenTheGameEnds(ending(Outcome.gameOver, 130));
+
+    api.thenTheNewRecordAnswersAre(true).thenTheRecordRibbonAnswersAre(true);
+  });
+
+  it('should_answer_no_record_ribbon_when_a_worse_score_is_saved', async () => {
+    const api = new FinishGameTestingApi(LINES).givenTheGameHasEnded(ending(Outcome.gameOver, 130));
+
     await api.whenTheGameEnds(ending(Outcome.gameOver, 90));
 
-    api.thenTheNewRecordAnswersAre(true, false).thenTheRecordRibbonAnswersAre(true, false);
+    api
+      .thenThereIsNoFailure()
+      .thenTheNewRecordAnswersAre(false)
+      .thenTheRecordRibbonAnswersAre(false);
   });
 
   it('should_answer_no_record_ribbon_when_a_won_level_makes_a_new_record', async () => {
@@ -208,27 +270,28 @@ describe('FinishGame and the sync after the save (SYN-07)', () => {
     api.thenTheSyncSucceeds().thenTheSentGamesAre(LINES);
   });
 
-  it('should_hand_back_no_sync_when_nothing_is_saved_or_the_save_fails', async () => {
-    const lostLevel = new FinishGameTestingApi(FIT).givenASignedInPlayer(SessionMother.ada());
-    const fullDisk = new FinishGameTestingApi(LINES)
+  it('should_hand_back_no_sync_when_a_level_is_lost', async () => {
+    const api = await new FinishGameTestingApi(FIT)
       .givenASignedInPlayer(SessionMother.ada())
-      .givenAFullDisk();
+      .whenTheGameEnds(lost('fit-square-01'));
 
-    await lostLevel.whenTheGameEnds(lost('fit-square-01'));
-    await fullDisk.whenTheGameEnds(ending(Outcome.gameOver, 130));
+    api.thenNoPendingSyncIsHandedBack().thenNothingIsSent();
+  });
 
-    lostLevel.thenNoPendingSyncIsHandedBack().thenNothingIsSent();
-    fullDisk
-      .thenNoPendingSyncIsHandedBack()
-      .thenTheFailureOfTheEndIs('save-failed')
-      .thenNothingIsSent();
+  it('should_hand_back_no_sync_when_the_save_fails', async () => {
+    const api = await new FinishGameTestingApi(LINES)
+      .givenASignedInPlayer(SessionMother.ada())
+      .givenAFullDisk()
+      .whenTheGameEnds(ending(Outcome.gameOver, 130));
+
+    api.thenNoPendingSyncIsHandedBack().thenTheFailureOfTheEndIs('save-failed').thenNothingIsSent();
   });
 
   it('should_answer_session_expired_when_the_pending_sync_gets_a_refused_token', async () => {
     const api = await new FinishGameTestingApi(LINES)
       .givenASignedInPlayer(SessionMother.ada())
       .givenTheBackendRefusesTheToken()
-      .whenTheGameEnds(ending(Outcome.gameOver, 130));
+      .givenThePendingSyncIsHandedBack(ending(Outcome.gameOver, 130));
 
     await api.whenThePendingSyncRuns();
 
