@@ -2,7 +2,7 @@
 
 # View `flow-4-undo-move` of hexablock-app
 
-This file draws the class view `flow-4-undo-move`: 12 types and 12 lines that the view draws.
+This file draws the class view `flow-4-undo-move`: 14 types and 16 lines that the view draws.
 
 ```mermaid
 classDiagram
@@ -178,6 +178,11 @@ namespace Layer_1_Entities {
     +undo() void
     +redoable() IRedoable | undefined
   }
+  class UndoableCommand {
+    <<interface>>
+    +undo() void
+    +redo() void
+  }
   class GameEngine["GameEngine#lt;TCell, TCoord, TMove, TState extends BoardState#lt;TCell, TCoord#gt; & Cloneable#lt;TState#gt;#gt;"] {
     -state: TState | undefined
     -current: GamePhase
@@ -225,23 +230,29 @@ namespace Layer_1_Entities {
     -photos: #123; before: TMemento; after: TMemento #125; | undefined
     -move: TMove
     -game: ReversibleGame#lt;TMove, TMemento#gt;
-    «planned» -before: TMemento
-    «planned» -after: TMemento
-    «planned» -restore: #40;memento: TMemento#41; =#gt; void
     +constructor(move: TMove, game: ReversibleGame#lt;TMove, TMemento#gt;)
     +execute() Resolution
     +undo() void
     +redo() void
     -keptPhotos() #123; before: TMemento; after: TMemento #125;
   }
+  class ReversibleGame["ReversibleGame#lt;TMove, TMemento#gt;"] {
+    <<interface>>
+    +playTurn(move: TMove, keep: #40;before: TMemento, after: TMemento#41; =#gt; void) Resolution
+    +restore(memento: TMemento) void
+  }
 }
 GameEngine --> IUndoable : history 0..1
+GameEngine --> MoveCommand : «create»
+GameEngine --> ReversibleGame : receiver 1
 GamePresenter --> UseCase : startGame 1, applyMove 1, undoMove 1, …
 GameScreen --> GamePresenter
 InMemoryGameRepository --> GameEngine : game 0..1
 InMemoryGameRepository ..|> GameRepository
+MoveCommand --> ReversibleGame : game 1
+MoveCommand ..|> UndoableCommand
 MoveHistory ..|> IUndoable
-MoveHistory --> MoveCommand : done 0..* · planned
+MoveHistory --> UndoableCommand : done 0..*
 UndoMove --> Board : OCCUPIEDCELLS(), FREESPACES() · planned
 UndoMove --> GameEngine : execute()
 UndoMove --> GameRepository : games 1
@@ -263,5 +274,7 @@ UndoMove ..|> UseCase
 | `Board` | class |  | 1 | Engine | `src/domain/engine/board/board.ts` | |
 | `MoveHistory` | class |  | 1 | Engine | `src/domain/engine/history/move-history.ts` | |
 | `IUndoable` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
+| `UndoableCommand` | interface | interface | 1 | Engine | `src/domain/engine/history/undo-capabilities.ts` | |
 | `GameEngine` | class |  | 1 | Engine | `src/domain/engine/turn/game-engine.ts` | |
 | `MoveCommand` | class |  | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |
+| `ReversibleGame` | interface | interface | 1 | Engine | `src/domain/engine/turn/move-command.ts` | |

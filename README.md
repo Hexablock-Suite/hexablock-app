@@ -165,7 +165,7 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 | --------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1, the turn           | Strategy, State, Command and Observer frames. A note names `GameEngine` the Facade: no frame does | `GameEngine`, `IGameRules`, `IScoringPolicy`, `GamePhase`, `IUndoable`, `GameEvent`, `BoardState`, `BoardSnapshot`                                    |
 | 2, board and pieces   | Iterator, Prototype, Strategy and Composite                                                       | `Board`, `GridTopology`, `Piece`, `ShapeNode`, `CellNode`, `ShapeGroup`                                                                               |
-| 3, undo and redo      | Command and Memento                                                                               | `MoveCommand`, `MoveHistory`, `RedoableHistory`, `LevelTimer`                                                                                         |
+| 3, undo and redo      | Command and Memento                                                                               | `MoveCommand`, `UndoableCommand`, `ReversibleGame`, `MoveHistory`, `RedoableHistory`, `LevelTimer`                                                    |
 | 5, wiring a variant   | Abstract Factory, Builder and Observer                                                            | `IVariantFactory`, `ILevelBuilder`, `GameFactory`, `GameEnded`                                                                                        |
 | 7, the rules template | Strategy, Iterator, Template Method and Decorator                                                 | `IGameRules`, `BaseGameRules`, `TimedRulesDecorator`                                                                                                  |
 | 4.2, repositories     | Adapter                                                                                           | The local repositories, `CombinedLevelRepository`, `ApiLevelRepository`, `ApiProgressGateway`, `ApiClient`                                            |
@@ -192,7 +192,7 @@ The editable source is [`docs/architecture/classes.drawio`](docs/architecture/cl
 
 **View 3, undo and redo.**
 
-[![View 3: MoveCommand, MoveHistory and RedoableHistory in the Command and Memento frame, with the undo, redo and timer capabilities](docs/architecture/classes/views/engine-3-history.png)](docs/architecture/classes/views/engine-3-history.png)
+[![View 3: in the Command and Memento frame, MoveCommand implements UndoableCommand and calls its receiver ReversibleGame, and MoveHistory and RedoableHistory keep UndoableCommand objects; below, the undo, redo and timer capabilities](docs/architecture/classes/views/engine-3-history.png)](docs/architecture/classes/views/engine-3-history.png)
 
 **View 5, wiring a variant.**
 

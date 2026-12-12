@@ -1003,11 +1003,6 @@ RedoableHistory --|> MoveHistory
 RedoableHistory --> UndoableCommand : undone 0..*
 ```
 
-Lines from these types to a type of another diagram:
-
-- `MoveHistory` use `MoveCommand`: `done 0..* · planned`
-- `RedoableHistory` use `MoveCommand`: `undone 0..* · planned`
-
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `MoveHistory` | class |  | 1 | Engine | `src/domain/engine/history/move-history.ts` | |
@@ -1282,9 +1277,6 @@ namespace Layer_1_Entities {
     -photos: #123; before: TMemento; after: TMemento #125; | undefined
     -move: TMove
     -game: ReversibleGame#lt;TMove, TMemento#gt;
-    «planned» -before: TMemento
-    «planned» -after: TMemento
-    «planned» -restore: #40;memento: TMemento#41; =#gt; void
     +constructor(move: TMove, game: ReversibleGame#lt;TMove, TMemento#gt;)
     +execute() Resolution
     +undo() void
