@@ -356,15 +356,16 @@ layer_2: "Layer 2: Use cases" {
     shape: class
     "= Readonly<Record<string, never>>"
   }
-  "MovePreview": "«interface»\nMovePreview" {
+  "MovePreview": "«interface»\nMovePreview<TCoord>" {
     shape: class
     "+accepted": "number | undefined"
+    "+cleared": "readonly TCoord[]"
   }
   "PreviewMove": "PreviewMove<TCell, TCoord, TMove, TState extends BoardState<TCell, TCoord> & Cloneable<TState>>" {
     shape: class
     "-games": "GameRepository<TCell, TCoord, TMove, TState>"
     "+constructor(games: GameRepository<TCell, TCoord, TMove, TState>)": ""
-    "+execute(request: PreviewMoveRequest<TMove>)": "Promise<Result<MovePreview>>"
+    "+execute(request: PreviewMoveRequest<TMove>)": "Promise<Result<MovePreview<SpaceOf<TState>>>>"
   }
   "PreviewMoveRequest": "«interface»\nPreviewMoveRequest<TMove>" {
     shape: class

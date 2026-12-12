@@ -1,11 +1,11 @@
 /** @jest-environment node */
 import { ContinueSavedGame } from '../../src/application/game/continue-saved-game';
 import { FindSavedGame } from '../../src/application/game/find-saved-game';
-import { TopologyId } from '../../src/domain/shared/topology-id';
 import fitFixture from '../fixtures/saved-games/hexa-fit.json';
 import linesFixture from '../fixtures/saved-games/hexa-lines.json';
 import mergeFixture from '../fixtures/saved-games/hexa-merge.json';
 import sortFixture from '../fixtures/saved-games/hexa-sort.json';
+import { FigureMother, type Figure } from '../support/mothers/figure-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { SessionMother } from '../support/mothers/session-mother';
 import {
@@ -21,10 +21,10 @@ import {
 afterEach(() => jest.restoreAllMocks());
 
 const merge = () => new ContinueSavedGameTestingApi();
-const lines = (figure: TopologyId = TopologyId.hex) =>
+const lines = (figure: Figure = FigureMother.hex()) =>
   new ContinueSavedGameTestingApi(GameIdMother.lines(), figure);
 
-const FIGURES = [TopologyId.hex, TopologyId.square, TopologyId.triangle];
+const FIGURES = FigureMother.every();
 
 describe('ContinueSavedGame continues a saved game (SAV-09)', () => {
   it.each(

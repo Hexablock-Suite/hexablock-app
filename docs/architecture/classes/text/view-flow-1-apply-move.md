@@ -36,7 +36,7 @@ namespace Layer_3_Interface_adapters {
     -pauseUseCases: PauseUseCases
     -bestScore: BestScoreSource
     -playTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;
-    -previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#gt;
+    -previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#lt;TCoord#gt;#gt;
     -account: UseCase#lt;void, Session | undefined#gt;
     +constructor(collaborators: GamePresenterCollaborators#lt; TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent #gt;)
     +attach(view: GameView#lt;TCoord, TCellView, TPayloadView#gt;) void
@@ -49,7 +49,7 @@ namespace Layer_3_Interface_adapters {
     +onStart(levelId?: LevelId) Promise#lt;void#gt;
     -begin(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;) Promise#lt;void#gt;
     +onMove(intent: TIntent) Promise#lt;void#gt;
-    +onPreview(intents: readonly TIntent[]) Promise#lt;MovePreview | undefined#gt;
+    +onPreview(intents: readonly TIntent[]) Promise#lt;MovePreview#lt;TCoord#gt; | undefined#gt;
     +onUndo() Promise#lt;void#gt;
     +onRedo() Promise#lt;void#gt;
     +onPause() Promise#lt;void#gt;
@@ -237,6 +237,7 @@ namespace Layer_1_Entities {
     +elapsedTime() ElapsedTime | undefined
     +levelOfMatch() LevelId | undefined
     +accepts(move: TMove) boolean
+    +spacesClearedBy(move: TMove) readonly SpaceOf#lt;TState#gt;[]
     +tryPlay(move: TMove) Resolution
     +replay(actions: readonly PlayedAction#lt;TMove#gt;[]) void
     +deliverTo(receiver: PlayReceiver#lt;TMove#gt;) void
@@ -258,6 +259,7 @@ namespace Layer_1_Entities {
     +validMoves(state: TState) Iterable#lt;TMove#gt;
     +playTurn(state: TState, move: TMove) Resolution
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
   }
 }
 ApplyMove --> ApplyMoveRequest : «bind», execute()

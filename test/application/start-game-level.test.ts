@@ -7,6 +7,8 @@ import { LevelStartTestingApi } from '../support/testing-api/game/level-start-te
 // one `StartGame` for each game, so one `StartGame` starts every level of its game.
 // The tests run the real `LevelGameFactories` of layer 3 over the real `BundledLevelRepository`.
 // Each expected start comes from a factory that the Testing API builds from the level file alone.
+// They read the bundled level files on purpose: the rule is the start of a bundled level by its
+// id, so the load of the bundled copy is part of it (issue #639).
 
 describe('StartGame with a level id', () => {
   // Done when of issue #172. `fit-02` has seven cells, and the radius 2 of `sort-01` gives 19.
@@ -127,6 +129,20 @@ describe('StartGame with a locked level', () => {
 
     fresh.thenTheStartsAnswer('started', 'level-locked');
     won.thenTheStartsAnswer('started', 'level-locked');
+  });
+
+  // LVL-06 with LVL-01 (#572): a level won with 0 stars is completed (D22), so the level after it
+  // is open and starts. The two levels are invented from the format example, not bundled.
+  it('should_start_the_next_level_when_the_level_before_it_was_won_with_0_stars', async () => {
+    const first = { ...LevelFileMother.fit(), levelId: 'invented-fit-1', order: 1 };
+    const next = { ...LevelFileMother.fit(), levelId: 'invented-fit-2', order: 2 };
+
+    const api = await new LevelStartTestingApi()
+      .givenAFitGameWithLevelsWonWithStars(['invented-fit-1', 0])
+      .givenTheRepositoryGivesTheLevels(first, next)
+      .whenTheLevelStarts('invented-fit-2');
+
+    api.thenTheStartsAnswer('started').thenTheStartsAreThoseOfTheFitLevels(next);
   });
 
   // A port that throws during the check gives `start-failed`, as a factory that throws does.

@@ -217,7 +217,7 @@ export interface GamePresenterCollaborators<
   readonly pauseUseCases: PauseUseCases;
   readonly bestScore: BestScoreSource;
   readonly playTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>;
-  readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview>;
+  readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview<TCoord>>;
   readonly account: UseCase<void, Session | undefined>;
 }
 
@@ -323,7 +323,7 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   private readonly pauseUseCases: PauseUseCases;
   private readonly bestScore: BestScoreSource;
   private readonly playTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>;
-  private readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview>;
+  private readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview<TCoord>>;
   private readonly account: UseCase<void, Session | undefined>;
 
   constructor(
@@ -448,11 +448,11 @@ export class GamePresenter<TCell, TCoord, TMove, TView, TCellView, TPayloadView,
   }
 
   // Which of the moves of `intents` the game would accept first now, through `PreviewMove` (#291,
-  // #715): the position of that intent, or `undefined` in `accepted` for none. It plays nothing and
-  // shows no new view model. It answers `undefined` when it cannot tell: before the screen shows a
+  // #715): the position of that intent, or `undefined` in `accepted` for none, with the spaces that
+  // its move would clear in `cleared` (#825). It plays nothing and shows no new view model. It answers `undefined` when it cannot tell: before the screen shows a
   // game of its own, while the pause sign is open, and after a failure of the use case, which the
   // log keeps.
-  async onPreview(intents: readonly TIntent[]): Promise<MovePreview | undefined> {
+  async onPreview(intents: readonly TIntent[]): Promise<MovePreview<TCoord> | undefined> {
     if (!this.canAct()) return undefined;
     const result = await this.previewMove.execute({
       moves: intents.map((intent) => this.moves.toMove(intent)),

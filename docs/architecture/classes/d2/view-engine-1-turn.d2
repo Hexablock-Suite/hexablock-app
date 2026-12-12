@@ -119,6 +119,7 @@ layer_1: "Layer 1: Entities" {
     "+elapsedTime()": "ElapsedTime | undefined"
     "+levelOfMatch()": "LevelId | undefined"
     "+accepts(move: TMove)": "boolean"
+    "+spacesClearedBy(move: TMove)": "readonly SpaceOf<TState>[]"
     "+tryPlay(move: TMove)": "Resolution"
     "+replay(actions: readonly PlayedAction<TMove>[])": "void"
     "+deliverTo(receiver: PlayReceiver<TMove>)": "void"
@@ -167,6 +168,7 @@ layer_1: "Layer 1: Entities" {
     "+validMoves(state: TState)": "Iterable<TMove>"
     "+playTurn(state: TState, move: TMove)": "Resolution"
     "+accepts(state: TState, move: TMove)": "boolean"
+    "+spacesClearedBy(state: TState, move: TMove)": "readonly SpaceOf<TState>[]"
   }
   "IScoringPolicy": "«interface»\nIScoringPolicy<TState>" {
     shape: class

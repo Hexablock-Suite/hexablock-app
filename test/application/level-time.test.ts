@@ -1,45 +1,45 @@
 /** @jest-environment node */
 import { Outcome } from '../../src/domain/engine/events/outcome';
-import { ElapsedTime } from '../../src/domain/shared/elapsed-time';
-import { Moves } from '../../src/domain/shared/moves';
-import { starsOf } from '../../src/domain/progress/star-count';
-import { Stars } from '../../src/domain/progress/stars';
-import { FitPlay, FitStarThreshold } from '../../src/domain/variants/hexa-fit/fit-stars';
 import { GameMoveMother } from '../support/mothers/game-move-mother';
 import { LevelTimeTestingApi } from '../support/testing-api/game/level-time-testing-api';
 
 // The time of a Hexa Fit level reaches the use cases and `GameResult` (issue 157, DS-5, DS-6).
 // The path: `TimedRulesDecorator`, `GameEngine.elapsedTime()` and `MoveResult.elapsedMs`.
 
-// One star threshold: at most `maxMoves` moves and at most `maxMs` milliseconds.
-const star = (maxMoves: number, maxMs: number) =>
-  FitStarThreshold.of({ maxMoves: Moves.of(maxMoves), maxElapsedMs: ElapsedTime.ofMs(maxMs) });
+// The stars by time of a won play enter through `SaveProgress` (save-progress-stars.test.ts).
 
 describe('The time of a Fit level', () => {
-  it('should_give_the_expected_elapsed_ms_and_game_result_when_a_fake_clock_times_a_fit_level', async () => {
+  it('should_count_no_time_when_the_first_piece_of_a_fit_level_is_placed', async () => {
     const api = await new LevelTimeTestingApi().givenAFitLevelOfThreeDominoes().whenTheGameStarts();
     // The time before the first turn does not count.
     await api.whenTimePasses(9_000);
 
     await api.whenTheMoveIsPlayed(GameMoveMother.placeA());
+
+    api.thenTheElapsedTimesAre(0, 0).thenTheGameTimeIs(0);
+  });
+
+  it('should_count_the_time_since_the_first_turn_when_the_last_piece_wins_the_fit_level', async () => {
+    const api = new LevelTimeTestingApi().givenAFitLevelWhoseFirstPieceIsPlaced();
+
     await api.whenTimePasses(2_000);
     await api.whenTheMoveIsPlayed(GameMoveMother.placeB());
     await api.whenTimePasses(3_000);
     await api.whenTheMoveIsPlayed(GameMoveMother.placeC());
-    await api.whenTimePasses(60_000);
 
     api
-      .thenTheElapsedTimesAre(0, 0, 2_000, 5_000)
+      .thenTheElapsedTimesAre(2_000, 5_000)
       .thenTheTimeOfTheAnswerIsAnElapsedTime()
       .thenTheOutcomeIs(Outcome.victory)
-      .thenTheGameTimeIs(5_000)
       .thenTheResultOfTheFitGameIs(3, 5_000);
-    expect(
-      starsOf(FitPlay.of({ moves: Moves.of(3), elapsedMs: ElapsedTime.ofMs(5_000) }), [
-        star(3, 5_000),
-        star(3, 4_999),
-      ]),
-    ).toEqual(Stars.of(1));
+  });
+
+  it('should_keep_the_time_of_the_victory_when_time_passes_after_the_fit_level_is_won', async () => {
+    const api = await new LevelTimeTestingApi()
+      .givenAWonFitLevelOfThreeDominoes()
+      .whenTimePasses(60_000);
+
+    api.thenTheGameTimeIs(5_000);
   });
 
   it('should_keep_the_clock_running_when_a_move_is_undone', async () => {

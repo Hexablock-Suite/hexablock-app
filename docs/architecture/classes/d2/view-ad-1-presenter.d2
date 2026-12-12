@@ -49,7 +49,7 @@ layer_4: "Layer 4: Frameworks and drivers" {
     shape: class
     "+board(children: ReactNode)": "ReactNode"
     "+space(at: TCoord, size: number, children: ReactNode)": "ReactNode"
-    "+raised(at: TCoord)": "boolean"
+    "+raised(at: TCoord)": "number"
     "+preview(turn: number, fits: boolean, children: ReactNode)": "ReactNode"
     "+effects(spotOf: (at: TCoord) => ScreenPoint)": "ReactNode"
   }
@@ -63,12 +63,13 @@ layer_4: "Layer 4: Frameworks and drivers" {
     "+ref?": "Ref<BoardTarget<TCoord>>"
     "+motion?": "BoardMotion<TCoord>"
     "+base?": "boolean"
-    "+preview?": "BoardPreview<TCoord>"
+    "+preview?": "BoardPreview<TCoord, TCellView>"
   }
   "CellRenderer": "«interface»\nCellRenderer<TCellView>" {
     shape: class
     "+render(cell: TCellView, shape: CellShape)": "ReactNode"
     "+colorOf(cell: TCellView)": "string | undefined"
+    "+follows(cell: TCellView)": "boolean"
   }
   "FitControls": "FitControls<TCoord>" {
     shape: class
@@ -159,7 +160,7 @@ layer_3: "Layer 3: Interface adapters" {
     "-pauseUseCases": "PauseUseCases"
     "-bestScore": "BestScoreSource"
     "-playTime": "UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>"
-    "-previewMove": "UseCase<PreviewMoveRequest<TMove>, MovePreview>"
+    "-previewMove": "UseCase<PreviewMoveRequest<TMove>, MovePreview<TCoord>>"
     "-account": "UseCase<void, Session | undefined>"
     "+constructor(collaborators: GamePresenterCollaborators< TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent >)": ""
     "+attach(view: GameView<TCoord, TCellView, TPayloadView>)": "void"
@@ -172,7 +173,7 @@ layer_3: "Layer 3: Interface adapters" {
     "+onStart(levelId?: LevelId)": "Promise<void>"
     "-begin(result: Result<MoveResult<TCell, TCoord, TView>>)": "Promise<void>"
     "+onMove(intent: TIntent)": "Promise<void>"
-    "+onPreview(intents: readonly TIntent[])": "Promise<MovePreview | undefined>"
+    "+onPreview(intents: readonly TIntent[])": "Promise<MovePreview<TCoord> | undefined>"
     "+onUndo()": "Promise<void>"
     "+onRedo()": "Promise<void>"
     "+onPause()": "Promise<void>"

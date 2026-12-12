@@ -1,6 +1,5 @@
 /** @jest-environment node */
-import { AchievementCount } from '../../src/domain/achievements/achievement-count';
-import { BestCountReached } from '../../src/domain/achievements/achievement-goal';
+import { AchievementGoalMother } from '../support/mothers/achievement-goal-mother';
 import { GameIdMother } from '../support/mothers/game-id-mother';
 import { SessionMother } from '../support/mothers/session-mother';
 import { AchievementOwnersTestingApi } from '../support/testing-api/achievements/achievement-owners-testing-api';
@@ -13,10 +12,11 @@ import { AchievementOwnersTestingApi } from '../support/testing-api/achievements
 
 const ADA = SessionMother.ada();
 const GRACE = SessionMother.grace();
+const { bestCount } = AchievementGoalMother;
 // «Clear 5 lines at once»: the best count of Hexa Lines reaches 5.
 const FIVE_LINES = {
   id: 'lines-5',
-  goal: BestCountReached.of(GameIdMother.lines(), AchievementCount.of(5)),
+  goal: bestCount(GameIdMother.lines(), 5),
 };
 
 describe('Achievement counters per owner', () => {

@@ -12,6 +12,7 @@
         "BoardSnapshot",
         "StateMapper",
         "MoveMapper",
+        "MoveCodec",
         "CellRenderer",
         "MoveControls"
       ],
@@ -78,6 +79,13 @@
           "implements": "MoveMapper"
         },
         {
+          "name": "FillMoveCodec",
+          "kind": "class",
+          "stereotypes": [],
+          "file": "src/adapters/fill-move-codec.ts",
+          "implements": "MoveCodec"
+        },
+        {
           "name": "FillCellRenderer",
           "kind": "class",
           "stereotypes": [],
@@ -95,7 +103,7 @@
       "edits": [
         {
           "file": "src/infrastructure/registered-games.ts",
-          "change": "one entry in registeredGames(), with its screen parts and its WorldLook"
+          "change": "one entry in registeredGames(), with its screen parts, its WorldLook and its GameKind"
         },
         {
           "file": "src/adapters/texts/en.ts",

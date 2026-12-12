@@ -66,7 +66,7 @@ import type { GameKind } from './game-kind';
 // `pauseGame` and `resumeGame` pause and resume the running game for the pause sign (#295).
 // `readPlayTime` gives the time of play of the running game for the clock of the screen (#685).
 // `previewMove` asks which of some moves the running game would accept first, for the drag preview
-// (#291, #715).
+// (#291, #715), and which spaces that move would clear (#825).
 // `TView` is the variant data of the response (decision 29).
 // `saveProgress()` gives the `SaveProgress` of the game. It records a result with the progress
 // model of the played copy of the running game (#180, #523). Each call gives the same use case.
@@ -82,7 +82,7 @@ export interface GameUseCases<TCell = unknown, TCoord = unknown, TMove = unknown
   readonly pauseGame: UseCase<PauseGameRequest, void>;
   readonly resumeGame: UseCase<ResumeGameRequest, void>;
   readonly readPlayTime: UseCase<ReadPlayTimeRequest, ElapsedTime | undefined>;
-  readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview>;
+  readonly previewMove: UseCase<PreviewMoveRequest<TMove>, MovePreview<TCoord>>;
   saveProgress(): UseCase<GameResult, SavedProgress>;
   readonly savedGame?: SavedGameParts<TCell, TCoord, TView>;
 }

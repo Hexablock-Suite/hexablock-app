@@ -16,6 +16,9 @@ import { listLevelsOver, saveProgressOver } from '../wiring/progress-wiring';
 import { fitModelOfFile, sortModelOfFile, type LevelFile } from './level-models';
 import type { SavedProgress } from '../../../../src/application/progress/save-progress';
 
+// A level file with its game, as the bundled repository reads it.
+type GameLevelFile = LevelFile & { readonly gameId: string };
+
 // One won play of a level: its moves, and its time for a timed level.
 export interface WonPlay {
   readonly levelId: string;
@@ -24,21 +27,22 @@ export interface WonPlay {
 }
 
 // The Testing API of `SaveProgress` of one won level (issue #495). It saves over the real local
-// repository on a store in memory, and `ListLevels` reads the stored stars back over the bundled
-// levels of the hexagon.
+// repository on a store in memory, and `ListLevels` reads the stored stars back over the real
+// `BundledLevelRepository` that holds only the given level file, so no bundled level is read
+// (#639).
 export class SaveProgressStarsTestingApi extends TestingApi<SavedProgress> {
   private readonly repository = new LocalProgressRepository(new InMemoryKeyValueStore());
-  private level: { gameId: GameId; model: IProgressModel } | undefined;
+  private level: { gameId: GameId; model: IProgressModel; file: GameLevelFile } | undefined;
   private play: WonPlay | undefined;
   private stars: number | undefined | 'not read' = 'not read';
 
-  givenTheFitLevel(file: LevelFile): this {
-    this.level = { gameId: GameIdMother.fit(), model: fitModelOfFile(file) };
+  givenTheFitLevel(file: GameLevelFile): this {
+    this.level = { gameId: GameIdMother.fit(), model: fitModelOfFile(file), file };
     return this;
   }
 
-  givenTheSortLevel(file: LevelFile): this {
-    this.level = { gameId: GameIdMother.sort(), model: sortModelOfFile(file) };
+  givenTheSortLevel(file: GameLevelFile): this {
+    this.level = { gameId: GameIdMother.sort(), model: sortModelOfFile(file), file };
     return this;
   }
 
@@ -62,7 +66,10 @@ export class SaveProgressStarsTestingApi extends TestingApi<SavedProgress> {
     this.value();
     const levelId = LevelId.of(this.play!.levelId);
     const listed = valueOf(
-      await listLevelsOver(new BundledLevelRepository(), this.repository).execute({
+      await listLevelsOver(
+        new BundledLevelRepository([this.givenLevel().file]),
+        this.repository,
+      ).execute({
         gameId: this.givenLevel().gameId,
         figure: TopologyId.hex,
       }),

@@ -7,7 +7,6 @@ import type { SortCellView, SortPayloadView } from '../../adapters/sort-state-ma
 import type { CellShape } from '../../adapters/board/board-layout';
 import { StackStone } from '../board/sort-cell-renderer';
 import type { MoveControls, MoveControlsProps } from './move-controls';
-import { DragLayer, DragSource, usePieceDrag } from './piece-drag';
 import { lip, palette, radius, display, space } from './theme';
 import { WoodTray } from './wood';
 
@@ -25,9 +24,10 @@ type SortProps<TCoord> = MoveControlsProps<
 // the index of the chosen slot and the space through `GamePresenter.onMove()` (#405),
 // and `SortMoveMapper` of layer 3 builds the `PlaceStack`. An empty slot takes no press.
 // Since #291 the player can also drag a stack of the tray onto a space, as the drag of Hexa Lines
-// (`usePieceDrag()`). A copy of the stack, in the shape of a cell of the board, follows the pointer.
-// A release on a space sends the same intent as a press on that space, so the rules decide it,
-// and a release anywhere else sends nothing. An empty slot gives no drag.
+// (`dragArea()` of the stage). A copy of the stack, in the shape of a cell of the board, follows the
+// pointer. A release on a space sends the same intent as a press on that space, so the rules
+// decide it. A release anywhere else sends nothing, and the copy goes back to the tray (#825). An
+// empty slot gives no drag.
 // `stackShape` is the shape of a stack of the tray, and `shapeOf` gives the shape of the origin cell
 // of the figure at the cell size of the board, for the copy.
 export class SortControls<TCoord> implements MoveControls<
@@ -51,7 +51,7 @@ function SortPlay<TCoord>({
   texts,
   play,
   board,
-  preview,
+  dragArea,
   stackShape,
   shapeOf,
 }: SortProps<TCoord> & {
@@ -68,14 +68,8 @@ function SortPlay<TCoord>({
     if (selected !== undefined && cell.colors.length === 0) play({ slot: selected, at });
   };
 
-  const drag = usePieceDrag<TCoord, SortIntent<TCoord>>(tray, play, preview);
-
-  return (
-    <DragLayer
-      point={drag.point}
-      copy={drag.copy}
-      previewing={drag.preview !== undefined && drag.preview.spaces.length > 0}
-    >
+  return dragArea(tray, (drag) => (
+    <>
       {board(onPressSpace, drag.target, drag.preview)}
       {payload === undefined || tray === undefined ? null : (
         <WoodTray style={styles.sign}>
@@ -121,23 +115,21 @@ function SortPlay<TCoord>({
                 </Pressable>
               );
               if (empty) return <View key={label}>{face(() => false)}</View>;
-              return (
-                <DragSource
-                  key={label}
-                  {...drag.handlersOf(label, {
-                    copy: (cellSize) => copyOf(slot.colors, shapeOf(cellSize)),
-                    intentAt: (at) => ({ slot: index, at }),
-                  })}
-                >
-                  {face}
-                </DragSource>
+              return drag.source(
+                label,
+                {
+                  copy: (cellSize) => copyOf(slot.colors, shapeOf(cellSize)),
+                  landing: { colors: slot.colors },
+                  intentAt: (at) => ({ slot: index, at }),
+                },
+                face,
               );
             })}
           </View>
         </WoodTray>
       )}
-    </DragLayer>
-  );
+    </>
+  ));
 }
 
 // The copy of a dragged stack in the cell shape `shape`. The center of the circle inside the cell
@@ -145,6 +137,8 @@ function SortPlay<TCoord>({
 function copyOf(colors: readonly string[], shape: CellShape) {
   return {
     corner: { x: -shape.inner / 2, y: -shape.inner / 2 },
+    width: shape.inner,
+    height: shape.inner,
     view: (
       <View style={{ width: shape.inner, height: shape.inner }}>
         <StackStone colors={colors} shape={shape} />

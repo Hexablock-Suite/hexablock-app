@@ -15,6 +15,7 @@ import { useBoardMotion } from '../board/board-motion';
 import { lengthOf } from '../board/move-timing';
 import { BoardView } from '../board/board-view';
 import type { CellRenderer } from '../board/cell-renderer';
+import { useReducedMotion } from '../reduced-motion';
 import { ComboSticker, ShakingScreen } from './combo-sticker';
 import { ContinueQuestion } from './continue-question';
 import { useCountTo } from './count-up';
@@ -28,8 +29,9 @@ import { PauseSign } from './pause-sign';
 import { RefusalSign } from './refusal-sign';
 import { clockRunsFor, usePlayClock } from './play-clock';
 import { IconButton } from './icon-button';
-import { useMotion } from './motion';
+import { PieceDragArea } from './piece-drag';
 import { useScreenServices } from './screen-services';
+import { SwipeArea, useBoardPull } from './swipe-area';
 import { column, CONTENT_WIDTH, palette, radius, display, space } from './theme';
 import { LipButton, ScoreSign } from './wood';
 
@@ -146,8 +148,10 @@ export interface GameStageProps<TCellView> {
 // to the background. The card plays nothing and reads no clock, and the level clock starts with
 // the first move, so the card does not count in the time of a level. Restart shows it no more.
 // While the card shows, the stage plays no move, as a key of the web would send one.
-// Since #291 the stage also gives the controls `preview()`, which asks `GamePresenter.onPreview()`
-// while the player drags a piece, and draws the preview that the controls give on `BoardView`.
+// Since #291 the player drags a piece of the tray onto the board. The stage gives the controls
+// `dragArea()`, which asks `GamePresenter.onPreview()` during the drag, and it draws the preview that
+// the controls give on `BoardView`. Since #825 it also gives them `swipeArea()`, so only the stage
+// loads the gestures, which run on the UI thread with the animation library.
 // Since #293 the stage gives `onMotion` how long the board moves for each new answer, as the answer
 // shows, so the route holds the result sign until the last move ends: no wait with the reduced
 // motion of the system on. It also hands the same steps to `ScreenServices.playCues()` (#699), so
@@ -171,9 +175,9 @@ export function GameStage<TCellView>({
   onMotion,
 }: GameStageProps<TCellView>) {
   const services = useScreenServices();
-  const moving = useMotion();
+  const reduced = useReducedMotion();
   const view = useGameViewModel(presenter, levelId, (steps) => {
-    onMotion?.(moving ? lengthOf(steps) : 0);
+    onMotion?.(reduced ? 0 : lengthOf(steps));
     services.playCues(steps);
   });
   const undo = () => {
@@ -194,11 +198,22 @@ export function GameStage<TCellView>({
   const coords = view.cells.map(([at]) => at);
   const size = fittedCellSize(coords, layoutOf, boardWidthIn(width), LARGEST_CELL);
   const layout = layoutOf(size);
-  const motion = useBoardMotion(view.animation, layout, {
-    cells: view.cells,
-    colorOf: renderer.colorOf?.bind(renderer),
-    points: view.points,
-  });
+  const pull = useBoardPull();
+  const motion = useBoardMotion(
+    view.animation,
+    layout,
+    {
+      cells: view.cells,
+      colorOf: renderer.colorOf?.bind(renderer),
+      points: view.points,
+    },
+    { pull, follows: renderer.follows?.bind(renderer) },
+  );
+  // The entry card takes every touch, and a key of the web plays nothing while it shows, as in the
+  // prototype.
+  const play = async (intent: unknown) => {
+    if (!entryCard.shown) await presenter.onMove(intent);
+  };
   const turn = view.animation?.turn ?? 0;
   // A rejected move shakes the board (#293). Its failure text shows on the refusal sign, with the
   // sound `invalid`, in place of the line below the board (#294).
@@ -264,15 +279,22 @@ export function GameStage<TCellView>({
             model: view,
             texts,
             layoutOf,
-            // The entry card takes every touch, and a key of the web plays nothing while it shows,
-            // as in the prototype.
-            play: (intent) => {
-              if (!entryCard.shown) void presenter.onMove(intent);
-            },
+            play: (intent) => void play(intent),
             // The preview of a drag asks the rules through the presenter (#291). While the entry card
             // shows, no drag reaches the board, so the stage asks nothing.
-            preview: async (intents) =>
-              entryCard.shown ? undefined : presenter.onPreview(intents),
+            dragArea: (tray, draw) => (
+              <PieceDragArea<unknown, unknown, TCellView>
+                tray={tray}
+                cellSize={size}
+                play={play}
+                ask={async (intents) =>
+                  entryCard.shown ? undefined : presenter.onPreview(intents)
+                }
+              >
+                {draw}
+              </PieceDragArea>
+            ),
+            swipeArea: (area) => <SwipeArea {...area} pull={pull} cellSize={size} />,
             undo,
             redo,
             board: (onPressSpace, target, preview) => (

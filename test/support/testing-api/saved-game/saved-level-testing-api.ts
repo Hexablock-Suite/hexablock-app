@@ -35,7 +35,25 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 const HEX = new HexGeometry();
 
-// The three moves that win the bundled level `fit-01`: each piece, its rotation and its offset.
+// A version above the version of every bundled level file. A backend copy of a level with this
+// version replaces the bundled copy of that level (DS-11, LVL-12).
+const ABOVE_EVERY_BUNDLED_VERSION = 1_000_000;
+
+// The invented levels of `LevelFileMother` as the backend gives them (issue #639). Each one has
+// the id of a bundled level, so it opens as that level does, and a version above every bundled
+// copy, so the root plays the invented level and not the bundled file.
+const INVENTED_COPIES: readonly { levelId: string }[] = LevelFileMother.inventedLevels().map(
+  (file) => ({ ...file, version: ABOVE_EVERY_BUNDLED_VERSION }),
+);
+
+// The levels that the backend gives: `levels`, and each invented copy whose id no level of
+// `levels` has.
+function backendWith(levels: readonly unknown[]): unknown[] {
+  const ids = new Set(levels.map((level) => (level as { levelId: string }).levelId));
+  return [...INVENTED_COPIES.filter(({ levelId }) => !ids.has(levelId)), ...levels];
+}
+
+// The three moves that win the invented level `fit-01`: each piece, its rotation and its offset.
 const FIT_01_WITNESS: readonly (readonly [string, number, number, number])[] = [
   ['a', 0, 0, 0],
   ['b', 1, 2, 0],
@@ -43,22 +61,29 @@ const FIT_01_WITNESS: readonly (readonly [string, number, number, number])[] = [
 ];
 
 // The Testing API of the saved game of a level (#531), over the composition root of the saved
-// game. The backend gives the levels of `backendLevels` next to the bundled ones. It drives
-// Hexa Fit on the hexagon unless a test chooses another game.
+// game. The backend gives the levels of `backendLevels` next to the bundled ones. By default it
+// gives the invented copies of `INVENTED_COPIES`, so a case plays no bundled file (#639). It
+// drives Hexa Fit on the hexagon unless a test chooses another game.
 export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
   private notedRecord: string | undefined;
   private neverStopped: unknown[] = [];
   private afterTheStop: unknown[] = [];
 
+  // The root of the base class asked the backend before the invented copies were set, so a new
+  // root asks again. The first step of the Given part lets that request answer.
   constructor(gameId: GameId = GameIdMother.fit(), figure: TopologyId = TopologyId.hex) {
     super(gameId, figure);
+    this.backendLevels = backendWith([]);
+    this.root = this.newRoot();
+    this.arrange(settle);
   }
 
   // --- Given
 
+  // The backend gives `levels` and each invented copy whose id no level of `levels` has.
   givenTheBackendLevels(...levels: readonly unknown[]): this {
     return this.arrange(async () => {
-      this.backendLevels = levels;
+      this.backendLevels = backendWith(levels);
       await this.whenTheAppRestarts();
     });
   }
@@ -70,7 +95,7 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     ...currentLevels: readonly unknown[]
   ): this {
     return this.arrange(async () => {
-      this.backendLevels = [originalLevel];
+      this.backendLevels = backendWith([originalLevel]);
       await this.whenTheAppRestarts();
       await this.whenTheLevelStarts(levelId);
       await this.whenAMoveIsPlayed();
@@ -175,7 +200,7 @@ export class SavedLevelTestingApi extends ContinueSavedGameTestingApi {
     return this;
   }
 
-  // The move `step` of the witness of `fit-01`, from 0.
+  // The move `step` of the witness of the invented `fit-01`, from 0.
   whenTheWitnessMoveIsPlayed(step: number): Promise<this> {
     const [piece, rotation, col, row] = FIT_01_WITNESS[step];
     const move = new PlaceFitPiece(

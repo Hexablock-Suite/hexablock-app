@@ -24,18 +24,19 @@ import { fitLevels } from './level-variants';
 
 // The Testing API of the played copy of a level (#523). One game of Hexa Fit on the hexagon runs
 // `StartGame` and `SaveProgress` over one game repository, as the composition root builds them.
-// The levels are `fit-01` and `fit-02`, and a newer copy of a level can arrive at any time.
+// The levels are the invented `fit-01` and `fit-02` of `LevelFileMother` (#639), and a newer copy
+// of a level can arrive at any time.
 // The progress is the real local repository over a store in memory, and `fit-01` is won with
 // no star kept, so both levels start.
 export class PlayedCopyTestingApi extends TestingApi<unknown> {
   private readonly levels = new ArrivingLevelRepositoryDouble([
-    LevelFileMother.fit01(),
-    LevelFileMother.fit02(),
+    LevelFileMother.fit(),
+    LevelFileMother.secondFit(),
   ]);
   private readonly saved = new LocalProgressRepository(new InMemoryKeyValueStore());
   private readonly game = levelGameOver({
     gameId: GameIdMother.fit(),
-    registered: fitFactoryOf(LevelFileMother.fit01()),
+    registered: fitFactoryOf(LevelFileMother.fit()),
     levels: this.levels,
     levelVariant: fitLevels(new HexGeometry(), new ManualClock()),
     progress: GameProgressDouble.withWon(GameIdMother.fit(), 'fit-01'),

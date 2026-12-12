@@ -16,7 +16,7 @@ namespace Layer_4_Frameworks_and_drivers {
     <<interface>>
     +board(children: ReactNode) ReactNode
     +space(at: TCoord, size: number, children: ReactNode) ReactNode
-    +raised(at: TCoord) boolean
+    +raised(at: TCoord) number
     +preview(turn: number, fits: boolean, children: ReactNode) ReactNode
     +effects(spotOf: #40;at: TCoord#41; =#gt; ScreenPoint) ReactNode
   }
@@ -30,12 +30,13 @@ namespace Layer_4_Frameworks_and_drivers {
     +ref?: Ref#lt;BoardTarget#lt;TCoord#gt;#gt;
     +motion?: BoardMotion#lt;TCoord#gt;
     +base?: boolean
-    +preview?: BoardPreview#lt;TCoord#gt;
+    +preview?: BoardPreview#lt;TCoord, TCellView#gt;
   }
   class CellRenderer["CellRenderer#lt;TCellView#gt;"] {
     <<interface>>
     +render(cell: TCellView, shape: CellShape) ReactNode
     +colorOf(cell: TCellView) string | undefined
+    +follows(cell: TCellView) boolean
   }
   class FitControls["FitControls#lt;TCoord#gt;"] {
     -anchorAt: #40;turn: number#41; =#gt; TCoord
@@ -118,7 +119,7 @@ namespace Layer_3_Interface_adapters {
     -pauseUseCases: PauseUseCases
     -bestScore: BestScoreSource
     -playTime: UseCase#lt;ReadPlayTimeRequest, ElapsedTime | undefined#gt;
-    -previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#gt;
+    -previewMove: UseCase#lt;PreviewMoveRequest#lt;TMove#gt;, MovePreview#lt;TCoord#gt;#gt;
     -account: UseCase#lt;void, Session | undefined#gt;
     +constructor(collaborators: GamePresenterCollaborators#lt; TCell, TCoord, TMove, TView, TCellView, TPayloadView, TIntent #gt;)
     +attach(view: GameView#lt;TCoord, TCellView, TPayloadView#gt;) void
@@ -131,7 +132,7 @@ namespace Layer_3_Interface_adapters {
     +onStart(levelId?: LevelId) Promise#lt;void#gt;
     -begin(result: Result#lt;MoveResult#lt;TCell, TCoord, TView#gt;#gt;) Promise#lt;void#gt;
     +onMove(intent: TIntent) Promise#lt;void#gt;
-    +onPreview(intents: readonly TIntent[]) Promise#lt;MovePreview | undefined#gt;
+    +onPreview(intents: readonly TIntent[]) Promise#lt;MovePreview#lt;TCoord#gt; | undefined#gt;
     +onUndo() Promise#lt;void#gt;
     +onRedo() Promise#lt;void#gt;
     +onPause() Promise#lt;void#gt;

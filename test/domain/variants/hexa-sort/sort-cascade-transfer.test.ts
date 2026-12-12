@@ -382,9 +382,9 @@ describe('SortRules piece source (A4)', () => {
       new Set([2, 3, 4, 5, 6]),
     );
     expect(new Set(drawn.map((each) => runsOf(each).length))).toEqual(new Set([1, 2, 3]));
-    for (const each of drawn) {
-      expect(names(ColorStack.of(each.topRun()))).toEqual(runsOf(each).at(-1));
-    }
+    expect(drawn.map((each) => names(ColorStack.of(each.topRun())))).toEqual(
+      drawn.map((each) => runsOf(each).at(-1)),
+    );
   });
 
   // APP-NFR-07: one seed gives the same stacks, so two games of one seeded level play the same.
@@ -485,8 +485,9 @@ describe('SortRules edge cases', () => {
     playMove(game, placeFrom(0, 1, 1));
 
     expect(chipsAt(game, 1, 1)).toEqual(tiles('red', 6));
-    for (const at of ring)
-      expect(names(game.snapshot().boardCopy().occupantAt(at))).toEqual(['blue']);
+    expect(ring.map((at) => names(game.snapshot().boardCopy().occupantAt(at)))).toEqual(
+      ring.map(() => ['blue']),
+    );
   });
 
   it('should_give_only_the_placed_run_when_a_neighbor_has_the_longest_run', () => {
@@ -507,8 +508,9 @@ describe('SortRules edge cases', () => {
 
     expect(chipsAt(game, 1, 0)).toEqual(tiles('red', 5));
     expect(chipsAt(game, 1, 1)).toEqual([]);
-    for (const at of others)
-      expect(names(game.snapshot().boardCopy().occupantAt(at))).toEqual(['blue', 'red']);
+    expect(others.map((at) => names(game.snapshot().boardCopy().occupantAt(at)))).toEqual(
+      others.map(() => ['blue', 'red']),
+    );
   });
 
   it('should_throw_and_keep_the_game_when_the_source_throws_on_the_next_stack', () => {

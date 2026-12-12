@@ -24,6 +24,7 @@ namespace Layer_1_Entities {
     +validMoves(state: TState) Iterable#lt;TMove#gt;
     +playTurn(state: TState, move: TMove) Resolution
     +accepts(state: TState, move: TMove) boolean
+    +spacesClearedBy(state: TState, move: TMove) readonly SpaceOf#lt;TState#gt;[]
   }
   class IScoringPolicy["IScoringPolicy#lt;TState#gt;"] {
     <<interface>>

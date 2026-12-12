@@ -9,11 +9,17 @@ import { InMemoryKeyValueStore } from '../../adapters/in-memory-key-value-store'
 import { TestingApi } from '../testing-api';
 import { loadProgressOver, saveProgressOver } from '../wiring/progress-wiring';
 import type { SavedProgress } from '../../../../src/application/progress/save-progress';
+import { HighScoreProgress } from '../../../../src/domain/progress/high-score-progress';
 
 // One game with no levels and its progress model, as the variant factory gives it (decision 31).
 export interface ScoredGame {
   readonly gameId: GameId;
   readonly model: IProgressModel;
+}
+
+// The game `gameId` with no levels and its `HighScoreProgress` model (issue #811).
+export function scoredGameOf(gameId: GameId): ScoredGame {
+  return { gameId, model: new HighScoreProgress() };
 }
 
 // The result of one finished play with `score` points. A game with no levels has no level id,
