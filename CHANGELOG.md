@@ -8,12 +8,12 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): split independent logging cases and expose the approved logged and plain game journeys; review remains pending.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited level-of-match and move-event cases and documented the approved same-match start and witness exception.
-- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): made the persisted-counter read an asynchronous observation after the count action; logging and Merge remain pending.
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): made the persisted-counter read an asynchronous observation after the count action; Merge remains pending.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited Lines, achievement and backend level cases, split independent actions and exposed the approved ordered journeys and pending-backend checkpoint.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited leaderboard and restart cases, exposed ordered level saves and both restarted reads, and documented the approved exceptions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited backend gateway and level cases and documented four published same-instance ordered exceptions, retaining all actions and assertions.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited anonymous saved-game cases and documented the four published same-device ordered exceptions, retaining their assertions.
-- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): made the four Fit rejection and witness sequences explicit under their published exception and audited the one-action aspect-chain case; anonymous saved-game sequences remain pending.
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): made the four Fit rejection and witness sequences explicit under their published exception and audited the one-action aspect-chain case.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited anonymous-adoption cases and linked the [published exception](https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644475463) for the same-device before/start/after sequence.
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited account cases and retained the visible failed-merge and retry sequence as a [published ordered exception](https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644368753).
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited achievement-owner cases and restored the approved explicit same-instance owner-transition sequences, including their initial and later assertions.
