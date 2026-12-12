@@ -72,7 +72,7 @@ describe('PreviewMove', () => {
     api.thenNoMoveIsAccepted();
   });
 
-  // GEN-09: an ended game accepts no move. The rules alone would take the domino A off the row.
+  // GEN-05: an ended game accepts no move. The rules alone would take the domino A off the row.
   it('should_answer_false_when_the_game_has_ended', async () => {
     const api = await new PreviewMoveTestingApi()
       .givenAStartedFitLevelOfThreeDominoes()
