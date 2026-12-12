@@ -6,6 +6,8 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited backend gateway and level cases and documented four published same-instance ordered exceptions, retaining all actions and assertions.
+
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): audited anonymous saved-game cases and documented the four published same-device ordered exceptions, retaining their assertions.
 
 - [#637](https://github.com/Hexablock-Suite/hexablock-app/issues/637): made the four Fit rejection and witness sequences explicit under their published exception and audited the one-action aspect-chain case; anonymous saved-game sequences remain pending.

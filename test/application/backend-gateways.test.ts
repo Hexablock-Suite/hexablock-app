@@ -32,6 +32,8 @@ const signedIn = () => new SyncProgressBackendTestingApi().givenASignedInDevice(
 describe('SyncProgress over ApiProgressGateway', () => {
   // The backend keeps the best of each device (DS-12): its answer brings a higher score of Lines
   // and a Fit level that another device won, and the local progress keeps both.
+  // Published ordered exception: https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644834022
+  // The second sync must not disturb the first game's progress on the same device.
   it('should_send_the_token_and_the_progress_and_keep_the_answer_when_the_backend_syncs', async () => {
     const api = await signedIn()
       .givenTheProgressOfTheAccount(ProgressMother.scored(36))
@@ -176,6 +178,8 @@ const boards = () => new LeaderboardBackendTestingApi().givenASignedInDevice(ADA
 
 describe('GetGlobalLeaderboard and GetLevelLeaderboard over ApiLeaderboardGateway', () => {
   // A shared rank stays shared (1, 1, 3), and the rows keep the order of the backend (DS-4).
+  // Published ordered exception: https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644834022
+  // Both board reads and their token sequence stay on the same signed-in instance.
   it('should_give_the_rows_with_the_ranks_and_the_order_of_the_backend_when_the_boards_are_read', async () => {
     const api = await boards()
       .givenTheBackendBoards(

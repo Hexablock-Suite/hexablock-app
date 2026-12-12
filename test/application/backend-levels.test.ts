@@ -20,6 +20,8 @@ const BACKEND_LEVEL = { ...fitLevelFile(), levelId: 'fit-04', order: 4 };
 
 describe('backend levels in the use cases', () => {
   // S3-12: the backend level follows the order of its game, so it opens after level 3.
+  // Published ordered exception: https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644849633
+  // The second reading follows the first on the same instance after progress changes.
   it('should_open_the_backend_level_only_when_the_level_before_it_is_won', async () => {
     const api = new BackendLevelsTestingApi().givenTheBackendHasTheLevel(BACKEND_LEVEL);
 
@@ -30,6 +32,8 @@ describe('backend levels in the use cases', () => {
   });
 
   // `fit-all` asks for every level of the game, so the backend level counts too.
+  // Published ordered exception: https://github.com/Hexablock-Suite/hexablock-app/issues/637#issuecomment-7644849633
+  // Both readings use the same instance, before and after the backend level is won.
   it('should_reach_fit_all_only_when_the_backend_level_is_won_too', async () => {
     const api = new ListAchievementsTestingApi()
       .givenTheBackendHasTheLevel(BACKEND_LEVEL)
