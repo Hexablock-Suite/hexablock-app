@@ -68,6 +68,7 @@ namespace Layer_1_Entities {
     +pause() void
     +resume() void
     +goOnFrom(time: ElapsedTime) void
+    +rollbackPoint() #40;#41; =#gt; void
     +elapsedMs() ElapsedTime
     -end() ClockReading
   }
@@ -92,6 +93,7 @@ namespace Layer_1_Entities {
     +pause() void
     +resume() void
     +goOnFrom(time: ElapsedTime) void
+    +rollbackPoint() #40;#41; =#gt; void
   }
 }
 LevelTimer --> ClockReading : startedAt 0..1, stoppedAt 0..1, pausedAt 0..1

@@ -7,6 +7,8 @@ import type { ITimed } from './timed';
 // Times one game with the injected `Clock` (rule R-domain-determinism, APP-NFR-07).
 // `TimedRulesDecorator` starts and stops it. The timer lives outside the cloned state,
 // so an undo takes a move back and the clock goes on.
+// A turn that throws is no undo: `GameEngine` then gives the timer its readings
+// of before the turn back, through `rollbackPoint()` (issue #866).
 // `GameEngine` pauses and resumes it, and a paused span does not count (issue #428).
 // The timer is a part of `GameEngine` with its own identity (classes.md decisions 19 and 26).
 // It changes in place, so it is not immutable. Its `LevelTimerId` is its identity.
@@ -39,14 +41,15 @@ export class LevelTimer implements ITimed {
   }
 
   // Only the first call reads the clock. Each call clears a stop,
-  // because the engine can roll back a last turn, and then the game goes on.
+  // because an ended game can start again, and then the clock goes on.
   // A call does not end a pause: only `resume()` ends it.
   start(): void {
     this.startedAt ??= this.clock.now();
     this.stoppedAt = undefined;
   }
 
-  // A later stop replaces an earlier one, so a retried last turn gives the real end.
+  // Keeps the reading of the end. A last turn that throws leaves no stop,
+  // so a retried last turn gives the real end.
   stop(): void {
     this.stoppedAt = this.clock.now();
   }
@@ -74,6 +77,17 @@ export class LevelTimer implements ITimed {
     this.startedAt = this.clock.now();
     this.pausedFor = ElapsedTime.ofMs(0);
     this.carried = time;
+  }
+
+  // Keeps the start and the stop of now, and answers the operation that writes them back.
+  // Only `start()` and `stop()` change the timer inside a turn, and they write no other field.
+  // So the readings of a pause and the carried time need no copy.
+  rollbackPoint(): () => void {
+    const { startedAt, stoppedAt } = this;
+    return () => {
+      this.startedAt = startedAt;
+      this.stoppedAt = stoppedAt;
+    };
   }
 
   // The time of play as an `ElapsedTime`: a whole number of milliseconds of 0 or more.

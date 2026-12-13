@@ -66,7 +66,7 @@
       <h1>Undo and redo: Command and segregated capabilities</h1>
 
       <svg
-        viewBox="0 0 1040 1632"
+        viewBox="0 0 1040 1664"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="history-title history-desc"
@@ -84,16 +84,18 @@
           identity, and equals() compares two timers by that id. The timer keeps its start, its stop
           and the start of a pause as ClockReading values, and the sum of the ended pauses as an
           ElapsedTime. GameEngine pauses and resumes it through ITimed, and elapsedMs() leaves the
-          paused spans out (decision 19, #428). ClockReading.elapsedSince() gives the ElapsedTime
-          between two readings: never negative, in whole milliseconds. The two TMemento values of a
-          MoveCommand are the immutable photos that BoardState.snapshot() gives (view 1, decision
-          34): undo() gives back the first and redo() the second, through ReversibleGame.restore().
-          GameEngine gives each command a private object of this type. MoveHistory hands each undone
-          command to its protected keepUndone(), which RedoableHistory overrides to keep the command
-          for redo(). IUndoable declares the five members that GameEngine calls: record(), clear(),
-          canUndo(), undo() and redoable(), so the root depends on the interface, not on MoveHistory
-          (decision 27). Below, the played actions of a game: PlayedMove, PlayedUndo and PlayedRedo
-          implement PlayedAction, which plays itself on a Playable game and delivers itself to an
+          paused spans out (decision 19, #428). GameEngine takes a rollbackPoint() of the timer
+          before each turn, and a turn that throws gives the start and the stop back (decision 19,
+          #866). ClockReading.elapsedSince() gives the ElapsedTime between two readings: never
+          negative, in whole milliseconds. The two TMemento values of a MoveCommand are the
+          immutable photos that BoardState.snapshot() gives (view 1, decision 34): undo() gives back
+          the first and redo() the second, through ReversibleGame.restore(). GameEngine gives each
+          command a private object of this type. MoveHistory hands each undone command to its
+          protected keepUndone(), which RedoableHistory overrides to keep the command for redo().
+          IUndoable declares the five members that GameEngine calls: record(), clear(), canUndo(),
+          undo() and redoable(), so the root depends on the interface, not on MoveHistory (decision
+          27). Below, the played actions of a game: PlayedMove, PlayedUndo and PlayedRedo implement
+          PlayedAction, which plays itself on a Playable game and delivers itself to an
           ActionReceiver of the edge (issue 530).
         </desc>
         <defs>
@@ -139,7 +141,7 @@
           x="24"
           y="24"
           width="992"
-          height="1304"
+          height="1320"
           rx="8"
           fill="#F9F4DC"
           stroke="rgba(180,83,9,0.45)"
@@ -183,7 +185,7 @@
           x="56"
           y="528"
           width="920"
-          height="316"
+          height="332"
           rx="8"
           fill="rgba(106,93,87,0.10)"
           stroke="none"
@@ -275,9 +277,9 @@
         <!-- LevelTimer keeps the ClockReading of its start as startedAt: use with role and multiplicity -->
         <line
           x1="96"
-          y1="828"
+          y1="844"
           x2="96"
-          y2="880"
+          y2="896"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#history-open)"
@@ -285,9 +287,9 @@
         <!-- LevelTimer keeps the ClockReading of its stop as stoppedAt: use with role and multiplicity -->
         <line
           x1="180"
-          y1="828"
+          y1="844"
           x2="180"
-          y2="880"
+          y2="896"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#history-open)"
@@ -295,9 +297,9 @@
         <!-- LevelTimer keeps the ClockReading of the pause in progress as pausedAt: use with role and multiplicity (#428) -->
         <line
           x1="264"
-          y1="828"
+          y1="844"
           x2="264"
-          y2="880"
+          y2="896"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#history-open)"
@@ -340,10 +342,10 @@
           undone
           <tspan font-weight="600">0..*</tspan>
         </text>
-        <rect x="98" y="856" width="74" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="98" y="872" width="74" height="12" rx="2" fill="#F9F4DC" />
         <text
           x="100"
-          y="865"
+          y="881"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -352,10 +354,10 @@
           startedAt
           <tspan font-weight="600">0..1</tspan>
         </text>
-        <rect x="182" y="856" width="74" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="182" y="872" width="74" height="12" rx="2" fill="#F9F4DC" />
         <text
           x="184"
-          y="865"
+          y="881"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -364,10 +366,10 @@
           stoppedAt
           <tspan font-weight="600">0..1</tspan>
         </text>
-        <rect x="266" y="856" width="70" height="12" rx="2" fill="#F9F4DC" />
+        <rect x="266" y="872" width="70" height="12" rx="2" fill="#F9F4DC" />
         <text
           x="268"
-          y="865"
+          y="881"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -600,7 +602,7 @@
           x="72"
           y="556"
           width="232"
-          height="272"
+          height="288"
           rx="6"
           fill="#ffffff"
           stroke="#2B2522"
@@ -663,6 +665,9 @@
         </text>
 
         <text x="88" y="820" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + rollbackPoint(): () =&gt; void
+        </text>
+        <text x="88" y="836" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + elapsedMs(): ElapsedTime
         </text>
         <text x="99" y="756" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -674,7 +679,7 @@
           x="344"
           y="556"
           width="176"
-          height="132"
+          height="148"
           rx="6"
           fill="#ffffff"
           stroke="#2B2522"
@@ -717,6 +722,9 @@
         </text>
         <text x="376" y="680" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           ElapsedTime): void
+        </text>
+        <text x="360" y="696" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+          + rollbackPoint(): () =&gt; void
         </text>
 
         <!-- Class: IUndoable (interface: the history that GameEngine depends on, decision 27) -->
@@ -816,7 +824,7 @@
         <!-- Class: ClockReading (decision 25) -->
         <rect
           x="72"
-          y="880"
+          y="896"
           width="320"
           height="144"
           rx="6"
@@ -824,10 +832,10 @@
           stroke="#2B2522"
           stroke-width="1"
         />
-        <line x1="72" y1="928" x2="392" y2="928" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="72" y1="944" x2="392" y2="944" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="232"
-          y="909"
+          y="925"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -836,13 +844,13 @@
         >
           ClockReading
         </text>
-        <text x="88" y="944" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="88" y="960" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <line x1="72" y1="952" x2="392" y2="952" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="72" y1="968" x2="392" y2="968" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="88"
-          y="968"
+          y="984"
           fill="#2B2522"
           font-size="9"
           font-family="'Young Serif', serif"
@@ -850,13 +858,13 @@
         >
           + of(value: number): ClockReading
         </text>
-        <text x="88" y="984" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="88" y="1000" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + elapsedSince(earlier: ClockReading): ElapsedTime
         </text>
-        <text x="88" y="1000" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="88" y="1016" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: ClockReading): boolean
         </text>
-        <text x="88" y="1016" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="88" y="1032" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver: ValueReceiver&lt;number&gt;): void
         </text>
 
@@ -907,7 +915,7 @@
         <!-- The played actions of a game, in src/domain/engine/turn/ (#530). -->
         <rect
           x="56"
-          y="1044"
+          y="1060"
           width="936"
           height="264"
           rx="8"
@@ -916,7 +924,7 @@
         />
         <text
           x="68"
-          y="1064"
+          y="1080"
           fill="#6A5D57"
           font-size="8"
           font-weight="600"
@@ -927,7 +935,7 @@
         </text>
         <rect
           x="72"
-          y="1080"
+          y="1096"
           width="220"
           height="108"
           rx="6"
@@ -937,7 +945,7 @@
         />
         <text
           x="182"
-          y="1098"
+          y="1114"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -948,7 +956,7 @@
         </text>
         <text
           x="182"
-          y="1116"
+          y="1132"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -957,19 +965,19 @@
         >
           Playable
         </text>
-        <line x1="72" y1="1128" x2="292" y2="1128" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="88" y="1144" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="72" y1="1144" x2="292" y2="1144" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="88" y="1160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + tryPlay(move: TMove): Resolution
         </text>
-        <text x="88" y="1160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="88" y="1176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + undo(): void
         </text>
-        <text x="88" y="1176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="88" y="1192" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + redo(): void
         </text>
         <rect
           x="344"
-          y="1080"
+          y="1096"
           width="336"
           height="92"
           rx="6"
@@ -979,7 +987,7 @@
         />
         <text
           x="512"
-          y="1098"
+          y="1114"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -990,7 +998,7 @@
         </text>
         <text
           x="512"
-          y="1116"
+          y="1132"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -999,16 +1007,16 @@
         >
           PlayedAction
         </text>
-        <line x1="344" y1="1128" x2="680" y2="1128" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="360" y="1144" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="344" y1="1144" x2="680" y2="1144" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="360" y="1160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + playOn(game: Playable&lt;TMove&gt;): void
         </text>
-        <text x="360" y="1160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="360" y="1176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver: ActionReceiver&lt;TMove&gt;): void
         </text>
         <rect
           x="744"
-          y="1080"
+          y="1096"
           width="240"
           height="108"
           rx="6"
@@ -1018,7 +1026,7 @@
         />
         <text
           x="864"
-          y="1098"
+          y="1114"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1029,7 +1037,7 @@
         </text>
         <text
           x="864"
-          y="1116"
+          y="1132"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -1038,19 +1046,19 @@
         >
           ActionReceiver
         </text>
-        <line x1="744" y1="1128" x2="984" y2="1128" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="756" y="1144" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="744" y1="1144" x2="984" y2="1144" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="756" y="1160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + receiveMove(move: TMove): void
         </text>
-        <text x="756" y="1160" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="756" y="1176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + receiveUndo(): void
         </text>
-        <text x="756" y="1176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <text x="756" y="1192" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + receiveRedo(): void
         </text>
         <rect
           x="72"
-          y="1220"
+          y="1236"
           width="240"
           height="76"
           rx="6"
@@ -1060,7 +1068,7 @@
         />
         <text
           x="192"
-          y="1249"
+          y="1265"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -1069,13 +1077,13 @@
         >
           PlayedMove
         </text>
-        <line x1="72" y1="1268" x2="312" y2="1268" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
-        <text x="88" y="1284" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
+        <line x1="72" y1="1284" x2="312" y2="1284" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="88" y="1300" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - move: TMove
         </text>
         <rect
           x="392"
-          y="1220"
+          y="1236"
           width="240"
           height="48"
           rx="6"
@@ -1085,7 +1093,7 @@
         />
         <text
           x="512"
-          y="1249"
+          y="1265"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -1096,7 +1104,7 @@
         </text>
         <rect
           x="712"
-          y="1220"
+          y="1236"
           width="240"
           height="48"
           rx="6"
@@ -1106,7 +1114,7 @@
         />
         <text
           x="832"
-          y="1249"
+          y="1265"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -1116,23 +1124,23 @@
           PlayedRedo
         </text>
         <path
-          d="M344 1128 H292"
+          d="M344 1144 H292"
           fill="none"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#history-open)"
         />
         <path
-          d="M680 1128 H744"
+          d="M680 1144 H744"
           fill="none"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#history-open)"
         />
-        <rect x="294" y="1114" width="48" height="12" rx="2" fill="#EBE5CF" />
+        <rect x="294" y="1130" width="48" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="318"
-          y="1123"
+          y="1139"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1141,10 +1149,10 @@
         >
           PLAYON()
         </text>
-        <rect x="682" y="1114" width="60" height="12" rx="2" fill="#EBE5CF" />
+        <rect x="682" y="1130" width="60" height="12" rx="2" fill="#EBE5CF" />
         <text
           x="712"
-          y="1123"
+          y="1139"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1154,7 +1162,7 @@
           DELIVERTO()
         </text>
         <path
-          d="M192 1220 V1206 H400 V1168"
+          d="M192 1236 V1222 H400 V1184"
           fill="none"
           stroke="#2B2522"
           stroke-width="1"
@@ -1162,7 +1170,7 @@
           marker-end="url(#history-triangle)"
         />
         <path
-          d="M512 1220 V1168"
+          d="M512 1236 V1184"
           fill="none"
           stroke="#2B2522"
           stroke-width="1"
@@ -1170,7 +1178,7 @@
           marker-end="url(#history-triangle)"
         />
         <path
-          d="M832 1220 V1206 H624 V1168"
+          d="M832 1236 V1222 H624 V1184"
           fill="none"
           stroke="#2B2522"
           stroke-width="1"
@@ -1178,9 +1186,9 @@
           marker-end="url(#history-triangle)"
         />
         <!-- The footnote sits below the zone, which grew by 180 for ClockReading (#238), by 32
-             for the after photo and keepUndone() (#178), by 64 for the pause (#428) and by 200 for
-             UndoableCommand and ReversibleGame (#838). -->
-        <g transform="translate(0 764)">
+             for the after photo and keepUndone() (#178), by 64 for the pause (#428), by 200 for
+             UndoableCommand and ReversibleGame (#838) and by 16 for rollbackPoint() (#866). -->
+        <g transform="translate(0 780)">
           <!-- Footnote: classes the budget leaves out -->
           <text x="24" y="592" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
             GameEngine holds zero or one IUndoable; the variant factory decides. Fit:
@@ -1225,14 +1233,18 @@
                 (#531).
               </text>
               <text x="24" y="704" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+                GameEngine takes a rollbackPoint() of its timer before each turn, and a turn that
+                throws gives the start and the stop back (decision 19, #866).
+              </text>
+              <text x="24" y="720" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
                 GameEngine is the Playable and keeps its accepted actions in order, so a new game of
                 the same draw can play them again (view 1, decision 61, #530).
               </text>
-              <text x="24" y="720" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+              <text x="24" y="736" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
                 GameEngine.tryPlay() creates one MoveCommand for each move. execute() plays the turn
                 through ReversibleGame and keeps the two photos (decision 34, #838).
               </text>
-              <text x="24" y="736" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
+              <text x="24" y="752" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
                 The history gets an accepted command after its turn, so UndoableCommand has no
                 execute(). redo() restores a photo and does not execute the move again, so no event
                 counts twice.
@@ -1241,10 +1253,10 @@
           </g>
         </g>
 
-        <!-- The legend sits 64 lower than the footnote, which has four more lines (#238, #245, #178, #428), and 32 lower for the two lines of #838. -->
+        <!-- The legend sits 64 lower than the footnote, which has four more lines (#238, #245, #178, #428), 32 lower for the two lines of #838, and 32 lower for the row and the line of #866. -->
         <g transform="translate(0, 16)">
           <g transform="translate(0, 16)">
-            <g transform="translate(0 868)">
+            <g transform="translate(0 900)">
               <!-- Legend -->
               <line
                 x1="24"

@@ -58,7 +58,7 @@ The file is generated from the code at that commit plus the views of this page, 
 
 A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of the tool to write the order into `classes.layout.json`, and generate the file again. Commit `classes.drawio` and `classes.layout.json` together. Any other hand edit is lost at the next generation: a pixel position, a line route, a text or a style.
 
-[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows, `1fc8882` of 2026-12-12, generated with the tool at `ac77ce9` (Hexablock-Suite/.github#40 and #41), and the image lacks the types that the code gains after that commit. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
+[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it (#534). The title of the image names the commit of the code that it shows, `ccef80b` of 2026-12-12, generated with the tool at `ac77ce9` (Hexablock-Suite/.github#40 and #41), and the image lacks the types that the code gains after that commit. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
 
 ## Whole model as text
 
@@ -185,7 +185,7 @@ BoardState creates BoardSnapshot, the immutable photo of the Memento pattern tha
 
 ### View 3: undo and redo
 
-![Undo and redo: the Command and Memento plate holds MoveCommand, which keeps its move, its receiver ReversibleGame and the photos before and after the move, and has execute(), undo() and redo(); UndoableCommand, the interface that MoveCommand implements and that MoveHistory keeps as done and RedoableHistory as undone (#838); the IUndoable, IRedoable and ITimed capabilities, and LevelTimer, with its own LevelTimerId, which keeps its start and its stop as ClockReading values; a second Command plate holds the replay of a game (#530): PlayedAction, which PlayedMove, PlayedUndo and PlayedRedo implement, ActionReceiver and Playable; LevelTimer goes on from a saved time with goOnFrom() (#531)](classes/views/engine-3-history.png)
+![Undo and redo: the Command and Memento plate holds MoveCommand, which keeps its move, its receiver ReversibleGame and the photos before and after the move, and has execute(), undo() and redo(); UndoableCommand, the interface that MoveCommand implements and that MoveHistory keeps as done and RedoableHistory as undone (#838); the IUndoable, IRedoable and ITimed capabilities, and LevelTimer, with its own LevelTimerId, which keeps its start and its stop as ClockReading values; a second Command plate holds the replay of a game (#530): PlayedAction, which PlayedMove, PlayedUndo and PlayedRedo implement, ActionReceiver and Playable; LevelTimer goes on from a saved time with goOnFrom() (#531), and rollbackPoint() gives its start and its stop back when a turn throws (#866)](classes/views/engine-3-history.png)
 
 ### View 4: piece sources, scoring and progress
 
@@ -895,7 +895,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     Since #291 `IGameRules` also declares `accepts()`, and the decorator passes it to the inner rules too: the preview of a drag asks about a move many times, and none of these questions starts the clock (decision 72). Since #825 the same is true of `spacesClearedBy()`.
     A rejected move starts nothing and stops nothing.
     The timer lives outside the cloned state, so an undo takes the move back and the clock goes on.
-    `LevelTimer` is a part with identity inside the game of decision 26: it changes in place through `start()`, `stop()`, `pause()`, `resume()` and `goOnFrom()`, so it is an object with identity, not an immutable one.
+    `LevelTimer` is a part with identity inside the game of decision 26: it changes in place through `start()`, `stop()`, `pause()`, `resume()`, `goOnFrom()` and the operation that `rollbackPoint()` answers, so it is an object with identity, not an immutable one.
     Its `LevelTimerId`, a typed id, is its identity: the timer takes the id in its constructor, the id never changes, and `LevelTimer.equals(other)` compares two timers by that id only, whatever their `ClockReading` values hold (decision 50).
     **A pause stops the clock (#428, option A1, decided on 2026-11-26).**
     Until #428 a pause did not stop the clock, and the reason was that the engine does not tell the rules about a pause.
@@ -925,7 +925,15 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     A timer that has not started, that has stopped or that is paused ignores the call.
     The rejected option: add the saved time to the answer of `elapsedMs()` outside the timer. The stars of a continued level read the timer, so they would miss the time before the app closed.
     `ClockReading.elapsedSince(earlier)` gives the time between two readings, so a clock that goes back gives a time of 0, never a negative time.
-    After a rollback of the last turn the next accepted turn clears the stop, and the retried last turn gives the real end.
+    **A turn that throws gives the timer back (#866).** The scoring runs after the decorator, so a turn can throw when the timer has already kept its start or its stop.
+    So `ITimed` also declares `rollbackPoint()`: it keeps the start and the stop of now, and it answers the operation that writes them back.
+    `GameEngine` takes the point before the rules play the turn, and the `catch` that gives the phase back calls the operation (decision 21).
+    A last turn that throws leaves the clock running, so a pause before the retry does not count (TIM-04), and the retried last turn gives the real end.
+    A first move that throws leaves the clock not started (TIM-01, TIM-02).
+    `start()` and `stop()` write only these two readings, and no pause, resume or `goOnFrom()` runs inside a turn, so the point keeps nothing more.
+    An undo is not a rollback: it takes a saved move back, and the clock goes on.
+    Until #866 the rollback left the timer as the failed turn had set it, and the next accepted turn cleared the stop.
+    The rejected option: stop the timer only when the engine keeps the turn. It does not cover the start, and it takes half of its work from the decorator.
     `FitFactory` gives each game a new timer over the injected `Clock`, because Fit stars use time (§1.2).
     `FitFactory` takes the `Clock`, and `createTimer(matchId)` builds the id of each new timer from the `MatchId` of the game with `LevelTimerId.of(matchId)`, so each timer has the local id of its match (decisions 50 and 52).
     `FitRules` holds no timer code.
@@ -969,7 +977,7 @@ Decisions 41 to 49 planned the units of the domain redesign, and each one names 
     For a rejected resolution that still carries a final outcome, `GameEngine.tryPlay()` returns a rejected resolution with the outcome `playing`, keeps the phase `playing` and publishes no event.
     The engine computes the next phase before it commits the turn.
     An outcome that the phases do not know throws a `RangeError`, and the state and the phase stay as they were.
-    When a turn throws, the rollback covers the whole state and the phase.
+    When a turn throws, the rollback covers the whole state, the phase and, since #866, the timer of a timed game (decision 19).
     The piece source lives in the state (decision 31), and a draw replaces it only in the copy of the turn (decision 51).
     So a turn that is retried after a throw draws the same piece, and a move that `resolve()` rejects leaves the source at its old position.
     A `Resolution` holds no state, only `accepted` and the `Outcome`: the rules change the state that they receive in place, so the engine reads the copy that it gave them.
