@@ -858,7 +858,7 @@ The workflow sets `EXPO_PUBLIC_API_URL` to the published API, `https://hexablock
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-Each sprint of [docs/ROADMAP.md](docs/ROADMAP.md) closes with a `v0.N.0` tag, and the final delivery is `v1.0.0` (rule R-sprint-release). hexablock-api carries the same tags up to `v0.2.0` and has no `v0.4.0`; the section «Releases» of that file gives the reason.
+Each sprint of [docs/ROADMAP.md](docs/ROADMAP.md) closes with a `v0.N.0` tag, and the final delivery is `v1.0.0` (rule R-sprint-release). hexablock-api carries the same tags up to `v0.2.0` and has no `v0.4.0`; the section «Releases» of that file links the decision.
 
 Check the git hooks with `pnpm exec vp hooks status`. When a global `core.hooksPath` blocks the install, run `GIT_CONFIG_GLOBAL=/dev/null pnpm exec vp hooks enable`.
 
