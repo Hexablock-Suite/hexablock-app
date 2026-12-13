@@ -137,6 +137,18 @@ describe('SOR-07 each placed stack counts 1 move', () => {
 
     api.thenTheGivenMovesWereRejected().thenTheMoveCountIs(2);
   });
+
+  it('should_count_only_the_placed_stacks_when_three_sort_moves_of_the_same_game_are_rejected', async () => {
+    // One game refuses the three placements of the rows above, one after the other.
+    const api = await sortRow(5, [], [stack('red'), stack('blue'), stack('green')])
+      .givenAPlacedStack(0, 0)
+      .givenARefusedPlacement(0, 2)
+      .givenARefusedPlacement(1, 0)
+      .givenARefusedPlacement(1, 5)
+      .whenAStackIsPlaced(1, 2);
+
+    api.thenTheGivenMovesWereRejected().thenTheMoveCountIs(2);
+  });
 });
 
 describe('SOR-08 the whole top run of the shared color moves', () => {
