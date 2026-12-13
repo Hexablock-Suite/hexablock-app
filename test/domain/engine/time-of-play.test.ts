@@ -76,12 +76,17 @@ function gameWithAFailingLastMove() {
   return { clock, engine, lastMove: moveAt(1, 1) };
 }
 
-// Plays the move whose scoring throws.
+// Plays the move whose scoring throws. turn-cycle.test.ts checks that the error goes out,
+// so a case of this file reads only the time.
 function failMove(
   engine: GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>,
   move: FakeMove,
 ): void {
-  expect(() => playMove(engine, move)).toThrow('The scoring failed.');
+  try {
+    playMove(engine, move);
+  } catch {
+    // The turn is not saved, and the game goes on.
+  }
 }
 
 // The plain facts of a run: the filled keys, the score, the phase and the outcomes of the turns.
