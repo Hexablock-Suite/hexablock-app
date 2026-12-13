@@ -49,6 +49,7 @@ export interface PlayReceiver<TMove> {
 // and the root hands out neither part (issue #234). `GameFactory` gives the same timer
 // to the root and to the `TimedRulesDecorator` that starts and stops it.
 // The root pauses and resumes the timer with the game, so a pause stops the clock (issue #428).
+// The root also rolls the timer back when a turn throws (issue #866).
 // The engine is the Memento originator (decision 34). The command of a saved turn keeps
 // the photos before and after the move, and `restore()` gives one of them back to the state.
 // The root only records its events, and it tells nobody (classes.md decision 52).
@@ -264,7 +265,10 @@ export class GameEngine<
   // when the engine saves the turn (classes.md decision 29). A rejected move records no event. The engine builds the event inside the turn, so an error there
   // leaves the turn unsaved. The engine calls no publisher, so no publisher failure reaches
   // the turn (issue #233).
-  // The rollback covers the whole state and the phase. A piece source lives in the state
+  // The rollback covers the whole state, the phase and the timer. The timer lives outside
+  // the state, and the rules of a timed game start and stop it inside the turn. So the engine
+  // takes a rollback point of the timer before the turn (issue #866).
+  // A piece source lives in the state
   // (classes.md decision 31), and a draw replaces it only in the copy of the turn
   // (classes.md decision 51). So a turn that throws after a draw leaves the source
   // at its old position, and a retry draws the same piece.
@@ -282,11 +286,14 @@ export class GameEngine<
     this.current = this.current.beginTurn();
     // The rules and the scoring work on copies. The engine keeps its state until the turn
     // and the next phase are known, so an exception leaves the board, the score and the phase.
+    // The timer changes in place, so an exception gives its earlier readings back.
+    const rollBackTimer = this.timer?.rollbackPoint();
     let turn;
     try {
       turn = this.resolveTurn(state, move);
     } catch (error) {
       this.current = this.current.abandonTurn();
+      rollBackTimer?.();
       throw error;
     }
     // A rejected move ends no game, whatever outcome the rules give it.

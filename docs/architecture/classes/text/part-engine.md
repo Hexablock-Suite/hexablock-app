@@ -1270,6 +1270,7 @@ namespace Layer_1_Entities {
     +pause() void
     +resume() void
     +goOnFrom(time: ElapsedTime) void
+    +rollbackPoint() #40;#41; =#gt; void
     +elapsedMs() ElapsedTime
     -end() ClockReading
   }
@@ -1508,6 +1509,7 @@ namespace Layer_1_Entities {
     +pause() void
     +resume() void
     +goOnFrom(time: ElapsedTime) void
+    +rollbackPoint() #40;#41; =#gt; void
   }
 }
 IGameRules --> SpaceOf : spacesClearedBy()

@@ -53,20 +53,35 @@ function timedGame(size = 2, scoring: IScoringPolicy<FakeState> = new OnePointSc
   return { clock, engine };
 }
 
-// A scoring that throws the first time a turn ends the game, after the rules have run.
-class ThrowsOnFirstEnd implements IScoringPolicy<FakeState> {
-  private thrown = false;
+// A scoring that throws once, on the turn number `failing`, after the rules have run.
+class ThrowsOnceOnTurn implements IScoringPolicy<FakeState> {
+  private turns = 0;
 
-  // The fake game ends when the board is full, so the photo after the turn shows the end.
-  score(_before: FakeSnapshot, after: FakeSnapshot): Score {
-    const ended =
-      after.boardCopy().occupiedCells().length === after.boardCopy().coordinates().length;
-    if (ended && !this.thrown) {
-      this.thrown = true;
-      throw new Error('The scoring failed.');
-    }
+  constructor(private readonly failing: number) {}
+
+  score(_before: FakeSnapshot, _after: FakeSnapshot): Score {
+    this.turns += 1;
+    if (this.turns === this.failing) throw new Error('The scoring failed.');
     return Score.of(0);
   }
+}
+
+// A game that waits for its last move since one second. The scoring throws once on that move.
+function gameWithAFailingLastMove() {
+  const { clock, engine } = timedGame(2, new ThrowsOnceOnTurn(4));
+  playMove(engine, moveAt(0));
+  playMove(engine, moveAt(1));
+  playMove(engine, moveAt(0, 1));
+  clock.advance(SECOND);
+  return { clock, engine, lastMove: moveAt(1, 1) };
+}
+
+// Plays the move whose scoring throws.
+function failMove(
+  engine: GameEngine<FakeCell, SquareCoord, FakeMove, FakeState>,
+  move: FakeMove,
+): void {
+  expect(() => playMove(engine, move)).toThrow('The scoring failed.');
 }
 
 // The plain facts of a run: the filled keys, the score, the phase and the outcomes of the turns.
@@ -124,21 +139,59 @@ describe('the time of play around any rules', () => {
   });
 
   it('should_time_the_retried_turn_when_the_engine_rolls_back_the_last_turn', () => {
-    const { clock, engine } = timedGame(2, new ThrowsOnFirstEnd());
-    playMove(engine, moveAt(0));
-    playMove(engine, moveAt(1));
-    playMove(engine, moveAt(0, 1));
-    clock.advance(SECOND);
-
-    expect(() => playMove(engine, moveAt(1, 1))).toThrow('The scoring failed.');
+    const { clock, engine, lastMove } = gameWithAFailingLastMove();
+    failMove(engine, lastMove);
     clock.advance(2 * SECOND);
-    const retried = playMove(engine, moveAt(1, 1));
+
+    const retried = playMove(engine, lastMove);
     clock.advance(SECOND);
 
     // The rollback keeps the game going, so the end of the game is the retried turn.
     expect(retried).toBe(Outcome.gameOver);
     expect(phaseShownBy(engine, outsideTheBoard)).toBe('game-over');
     expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(3 * SECOND));
+  });
+
+  // The turn that throws leaves the clock as it was before the turn (#866).
+  it('should_keep_the_clock_running_when_the_scoring_throws_on_the_last_turn', () => {
+    const { clock, engine, lastMove } = gameWithAFailingLastMove();
+
+    failMove(engine, lastMove);
+    clock.advance(2 * SECOND);
+
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(3 * SECOND));
+  });
+
+  it('should_leave_the_pause_out_of_the_time_when_the_last_turn_throws_before_the_pause', () => {
+    const { clock, engine, lastMove } = gameWithAFailingLastMove();
+    failMove(engine, lastMove);
+    engine.pause();
+    clock.advance(5 * SECOND);
+    engine.resume();
+
+    playMove(engine, lastMove);
+
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(SECOND));
+  });
+
+  it('should_keep_the_time_at_zero_when_the_scoring_throws_on_the_first_move', () => {
+    const { clock, engine } = timedGame(2, new ThrowsOnceOnTurn(1));
+
+    failMove(engine, moveAt(0));
+    clock.advance(SECOND);
+
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(0));
+  });
+
+  it('should_count_from_the_first_accepted_move_when_an_earlier_move_throws', () => {
+    const { clock, engine } = timedGame(2, new ThrowsOnceOnTurn(1));
+    failMove(engine, moveAt(0));
+    clock.advance(5 * SECOND);
+
+    playMove(engine, moveAt(0));
+    clock.advance(2 * SECOND);
+
+    expect(engine.elapsedTime()).toEqual(ElapsedTime.ofMs(2 * SECOND));
   });
 
   // A clock can give a fraction of a millisecond. An `ElapsedTime` is a whole number

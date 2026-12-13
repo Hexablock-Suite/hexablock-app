@@ -9,6 +9,8 @@ import type { IGameRules, SpaceOf } from './rules';
 // `spacesClearedBy()` only pass to the inner rules, because a question does not move the clock
 // (#291, #825).
 // A rejected move starts nothing and stops nothing.
+// The scoring runs after this class. When it throws, `GameEngine` gives the timer
+// its readings of before the turn back (issue #866).
 // The decorator hands out no timer. `GameFactory` gives the same timer to the root,
 // and the root reads the time of play from it (classes.md decision 27, issue #234).
 export class TimedRulesDecorator<TMove, TState> implements IGameRules<TMove, TState> {
