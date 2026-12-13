@@ -6,6 +6,8 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- Documents, follow-up of [#556](https://github.com/Hexablock-Suite/hexablock-app/issues/556): the CI badge of the README is the workflow badge of GitHub, not an image of img.shields.io, which has no access to this private repository. `docs/EXTENSIBILITY.md` names the Testing API step that reads a new scoring policy of Hexa Merge, and says that the rule on domain imports has no list of exceptions. No file of `src/` changes.
+
 ## [1.0.0] - 2026-12-12
 
 The final delivery (APP-NFR-23). This version holds all the work on `main` after `v0.4.0`, up to the commit that the tag `v1.0.0` names ([#556](https://github.com/Hexablock-Suite/hexablock-app/issues/556)).
