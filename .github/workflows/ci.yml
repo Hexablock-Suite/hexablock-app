@@ -199,9 +199,9 @@ jobs:
         working-directory: hexablock-api
         # The interactions of the account declare provider states (app #45). The verifier sets
         # up each state through the state-change endpoint of hexablock-api #151, and only the
-        # provider composition mounts it: AppModule on an in-memory PGlite database, run from the
-        # sources with no build. pnpm api:check and the level steps keep the production start of
-        # BACKEND_URL.
+        # provider composition mounts it: AppModule on the doubles of the store ports, with no
+        # database (hexablock-api #498), run from the sources with no build. pnpm api:check and
+        # the level steps keep the production start of BACKEND_URL.
         run: |
           if curl --silent --output /dev/null "$PROVIDER_URL/v1/health" 2>/dev/null; then
             echo "the provider port already answers before the start" >&2
