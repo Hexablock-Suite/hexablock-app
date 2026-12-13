@@ -7,7 +7,7 @@ The [docs of the suite](https://hexablock-suite.github.io/.github/docs/), the [d
 
 ## Project Title & Badges
 
-[![hexablock-app CI](https://img.shields.io/github/actions/workflow/status/Hexablock-Suite/hexablock-app/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=262830)](https://github.com/Hexablock-Suite/hexablock-app/actions/workflows/ci.yml)
+[![hexablock-app CI](https://github.com/Hexablock-Suite/hexablock-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Hexablock-Suite/hexablock-app/actions/workflows/ci.yml)
 [![tests: unit, integration, contract](https://img.shields.io/badge/tests-unit%20%7C%20integration%20%7C%20contract-blue?style=flat-square&labelColor=262830)](#running-tests)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square&labelColor=262830)](LICENSE)
 
