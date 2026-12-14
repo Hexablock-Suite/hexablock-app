@@ -24,8 +24,8 @@ Each screenshot of the table shows one screen of the export before the first mov
 | Hexa Sort game screen  | ![Hexa Sort, phone](screenshots/game-hexa-sort-phone.png)   | ![Hexa Sort, desktop](screenshots/game-hexa-sort-desktop.png)   |
 | Hexa Merge game screen | ![Hexa Merge, phone](screenshots/game-hexa-merge-phone.png) | ![Hexa Merge, desktop](screenshots/game-hexa-merge-desktop.png) |
 | Achievements           | ![Achievements, phone](screenshots/achievements-phone.png)  | ![Achievements, desktop](screenshots/achievements-desktop.png)  |
-| Account                | ![Account, phone](screenshots/account-phone.png)            | ![Account, desktop](screenshots/account-desktop.png)            |
-| Leaderboard            | ![Leaderboard, phone](screenshots/leaderboard-phone.png)    | ![Leaderboard, desktop](screenshots/leaderboard-desktop.png)    |
+
+The account screen and the leaderboard screen have no picture here, because the web build shows only a notice on them. A phone shows the sign-in and the board.
 
 How they were taken, on 2026-12-13:
 
