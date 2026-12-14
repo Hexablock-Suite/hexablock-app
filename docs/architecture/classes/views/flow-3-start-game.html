@@ -65,7 +65,7 @@
       <p class="eyebrow">Use case flow · StartGame · class view</p>
       <h1>StartGame across the four layers: the classes of one new game</h1>
       <svg
-        viewBox="0 0 1040 1822"
+        viewBox="0 0 1040 1651"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flowstart-title flowstart-desc"
@@ -938,7 +938,7 @@
         <rect x="288" y="776" width="360" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="468"
-          y="742"
+          y="748"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -949,26 +949,17 @@
         </text>
         <text
           x="468"
-          y="760"
+          y="766"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="APP-FR-01 · APP-FR-03"
         >
           StartGame
         </text>
-        <text
-          x="468"
-          y="774"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          APP-FR-01 · APP-FR-03
-        </text>
+
         <line x1="288" y1="784" x2="648" y2="784" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <line x1="288" y1="904" x2="648" y2="904" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="304" y="800" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -1041,7 +1032,7 @@
         <text x="760" y="820" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           TCoord, TMove, TState&gt;
         </text>
-        <!-- Class: IVariantFactory (interface of an Abstract Factory: only «interface» and the DDD «factory», and the footnote names the pattern, decision 23) -->
+        <!-- Class: IVariantFactory (interface of an Abstract Factory: only «interface» and the DDD «factory», and a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="40"
           y="1072"
@@ -1174,7 +1165,7 @@
         <text x="676" y="1176" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + snapshot(): SnapshotOf&lt;TState&gt;
         </text>
-        <!-- Class: LinesFactory (a concrete factory, one of four: the footnote names the pattern, decision 23) -->
+        <!-- Class: LinesFactory (a concrete factory, one of four: a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="40"
           y="1256"
@@ -1214,7 +1205,7 @@
         <text x="56" y="1336" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           one factory per variant: Part 2
         </text>
-        <!-- Class: BoardBuilder (a Builder and the DDD factory of the board: the footnote names the pattern, decision 23) -->
+        <!-- Class: BoardBuilder (a Builder and the DDD factory of the board: a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="380"
           y="1256"
@@ -1264,7 +1255,7 @@
         <text x="396" y="1392" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + build&lt;TCell&gt;(id: BoardId): Board&lt;TCell, TCoord&gt;
         </text>
-        <!-- Class: GeometryFactory (interface of an Abstract Factory: only «interface» and the DDD «factory», and the footnote names the pattern, decision 23) -->
+        <!-- Class: GeometryFactory (interface of an Abstract Factory: only «interface» and the DDD «factory», and a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="440"
           y="1426"
@@ -1700,59 +1691,19 @@
         >
           TCell, TCoord, TMove, TState
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1576" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          One new game, top to bottom: GameScreen asks GamePresenter to start a level, and
-          GamePresenter calls the UseCase port. StartGame lists the levels once, takes the
-        </text>
-        <text x="24" y="1592" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          chosen one and asks its GameFactories port for the GameFactory of that copy (STA-06,
-          #523). The level builder of the variant builds the level for a new variant factory
-        </text>
-        <text x="24" y="1608" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          (sequence diagram). GameFactory asks that factory for the timer, the rules, the scoring,
-          the history and the first state. LinesFactory, a concrete factory of the
-        </text>
-        <text x="24" y="1624" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Abstract Factory IVariantFactory, builds the board with BoardBuilder, a Builder, and both
-          keep the same GeometryFactory, another Abstract Factory, so the figure
-        </text>
-        <text x="24" y="1640" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          comes from that factory only. StartGame keeps the new GameEngine in GameRepository with
-          the played copy and returns a MoveResult. It never names a variant: layer 3 does.
-        </text>
-        <text x="24" y="1656" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameScreen is a React component of layer 4, not a class. Its box stands for the route and
-          the GameStage that it renders.
-        </text>
-        <text x="24" y="1672" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Before a level starts, StartGame asks LevelStatus.ofFigure() with the same list, its
-          figure and the saved progress, and a locked level gives level-locked (#397, #524).
-        </text>
-        <text x="24" y="1688" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          StartGame gives createGame(draw) the next draw of its RandomSource, and the first state of
-          the variant takes its pieces from that draw (#530).
-        </text>
-        <text x="24" y="1704" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A saved game of what opens: onOpen() calls OpenGame, which asks FindSavedGame, and the
-          screen shows a question. onContinue() calls ContinueOrStartGame, and each start is
-        </text>
-        <text x="24" y="1720" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          StartNewGame: StartGame, then EndSavedGame, which ends the saved game that the new game
-          replaces (SAV-08, SAV-11, SAV-14, #627, view 3.2).
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1744"
+          y1="1573"
           x2="1016"
-          y2="1744"
+          y2="1573"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1762"
+          y="1591"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1762,32 +1713,32 @@
         </text>
         <line
           x1="24"
-          y1="1780"
+          y1="1609"
           x2="52"
-          y2="1780"
+          y2="1609"
           stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flowstart-triangle)"
         />
-        <text x="60" y="1783" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1612" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Realization
         </text>
         <line
           x1="155.7"
-          y1="1780"
+          y1="1609"
           x2="183.7"
-          y2="1780"
+          y2="1609"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowstart-open)"
         />
-        <text x="191.7" y="1783" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="191.7" y="1612" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
         <rect
           x="24"
-          y="1796"
+          y="1625"
           width="28"
           height="12"
           rx="2"
@@ -1795,12 +1746,12 @@
           stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
-        <text x="60" y="1805" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1634" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · layer 4
         </text>
         <rect
           x="169.8"
-          y="1796"
+          y="1625"
           width="28"
           height="12"
           rx="2"
@@ -1808,12 +1759,12 @@
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
-        <text x="205.8" y="1805" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="205.8" y="1634" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · layer 3
         </text>
         <rect
           x="315.6"
-          y="1796"
+          y="1625"
           width="28"
           height="12"
           rx="2"
@@ -1821,12 +1772,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="351.6" y="1805" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="351.6" y="1634" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · layer 2
         </text>
         <rect
           x="461.40000000000003"
-          y="1796"
+          y="1625"
           width="28"
           height="12"
           rx="2"
@@ -1834,12 +1785,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="497.4" y="1805" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="497.4" y="1634" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · layer 1
         </text>
         <rect
           x="607.2"
-          y="1796"
+          y="1625"
           width="28"
           height="12"
           rx="2"
@@ -1848,12 +1799,12 @@
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
-        <text x="643.2" y="1805" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="643.2" y="1634" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Corner box · type parameters
         </text>
         <rect
           x="818.8000000000001"
-          y="1796"
+          y="1625"
           width="28"
           height="12"
           rx="2"
@@ -1861,7 +1812,7 @@
           stroke="#B03A24"
           stroke-width="1"
         />
-        <text x="854.8" y="1805" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="854.8" y="1634" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
         <text x="656" y="304" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">

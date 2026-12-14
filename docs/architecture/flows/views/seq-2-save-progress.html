@@ -68,7 +68,7 @@
         backend
       </h1>
       <svg
-        viewBox="0 0 1568 1828"
+        viewBox="0 0 1568 1682"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seqsave-title seqsave-desc"
@@ -100,8 +100,8 @@
           answer goes back as a GameProgress. SyncProgress calls update(), and its change merges the
           answer into the stored progress with mergeWith(); the repository saves it, and
           SyncProgress returns a Result with no value. The pending sync answers a success or
-          session-expired. A footnote says that a game with a saved game removes it after a
-          successful save (#529, #531).
+          session-expired. A note of view-notes.md says that a game with a saved game removes it
+          after a successful save (#529, #531).
         </desc>
         <defs>
           <marker
@@ -711,8 +711,9 @@
           font-size="7.5"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-02 · JwtAuthGuard"
         >
-          API-FR-02 · JwtAuthGuard
+          JwtAuthGuard
         </text>
         <!-- App boundary: the HTTP call leaves the app here -->
         <line
@@ -2081,53 +2082,19 @@
         >
           PlayedCopy [0..1]
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1604" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each header names the object, its class and its layer, with the colors of the class views.
-          The calls are the operations of the class view of flow 2. SaveProgress names only the
-          PlayedCopies and ProgressRepository ports,
-        </text>
-        <text x="24" y="1620" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          and SyncProgress names only its ports, so each call out to layer 3 keeps the dependency
-          pointing down. Each use case reads the owner once and gives it to every call, so one
-          operation uses one key (decision 66).
-        </text>
-        <text x="24" y="1636" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          update() runs load, change and save in one queue per key, so a save during the request of
-          a sync loses nothing. After a save, FinishGame hands back the pending sync, and
-          ResultPresenter shows the result, then runs it: no screen waits for the network (#518).
-        </text>
-        <text x="24" y="1652" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          With no session, SyncProgress sends nothing. The opt fragment runs only when anonymous
-          progress is left: the sign-in of flow 5 merges it first, so this step repeats a merge that
-          failed. The thick red call
-        </text>
-        <text x="24" y="1668" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          is the only one that leaves the app: POST /v1/progress of API-FR-02, guarded by the token.
-          A 401 throws SyncFailure(session-expired); SyncProgress fails, and SessionAspect calls
-          clear(refused), which keeps the owner.
-        </text>
-        <text x="24" y="1684" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          No answer gives backend-unreachable, any other failure sync-failed, and the local progress
-          keeps every saved result. The answer of the sign-in of flow 5 also holds the pending sync
-          of each registered game (decision 66, #518).
-        </text>
-        <text x="24" y="1700" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A saved game: FinishGame saves through SavedGameKeeper.saveEnded(), which removes the
-          saved game of the ended game after a successful save (SAV-08, SAV-14).
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1748"
+          y1="1602"
           x2="1544"
-          y2="1748"
+          y2="1602"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1766"
+          y="1620"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -2137,93 +2104,93 @@
         </text>
         <line
           x1="24"
-          y1="1784"
+          y1="1638"
           x2="52"
-          y2="1784"
+          y2="1638"
           stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqsave-call)"
         />
-        <text x="60" y="1787" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1641" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Call · operation and arguments
         </text>
         <line
           x1="224"
-          y1="1784"
+          y1="1638"
           x2="252"
-          y2="1784"
+          y2="1638"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqsave-reply)"
         />
-        <text x="260" y="1787" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="260" y="1641" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Return · returned value
         </text>
         <line
           x1="404"
-          y1="1784"
+          y1="1638"
           x2="432"
-          y2="1784"
+          y2="1638"
           stroke="#B03A24"
           stroke-width="1.6"
           marker-end="url(#seqsave-http)"
         />
-        <text x="440" y="1787" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="440" y="1641" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           HTTP call and response · leaves the app
         </text>
         <line
           x1="678"
-          y1="1777"
+          y1="1631"
           x2="678"
-          y2="1791"
+          y2="1645"
           stroke="#B03A24"
           stroke-width="1"
           stroke-dasharray="6,3"
         />
-        <text x="700" y="1787" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="700" y="1641" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           App boundary
         </text>
         <line
           x1="818"
-          y1="1777"
+          y1="1631"
           x2="818"
-          y2="1791"
+          y2="1645"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="814"
-          y="1780"
+          y="1634"
           width="8"
           height="8"
           fill="#ffffff"
           stroke="#2B2522"
           stroke-width="1"
         />
-        <text x="840" y="1787" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="840" y="1641" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lifeline with activation bar
         </text>
         <rect
           x="1004"
-          y="1778"
+          y="1632"
           width="28"
           height="12"
           fill="none"
           stroke="#6A5D57"
           stroke-width="1"
         />
-        <text x="1040" y="1787" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="1040" y="1641" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Fragment · alt or opt with its guard
         </text>
-        <circle cx="1250" cy="1784" r="3" fill="#2B2522" />
-        <text x="1262" y="1787" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <circle cx="1250" cy="1638" r="3" fill="#2B2522" />
+        <text x="1262" y="1641" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Found call · from ResultPresenter
         </text>
         <rect
           x="24"
-          y="1800"
+          y="1654"
           width="28"
           height="12"
           rx="2"
@@ -2231,12 +2198,12 @@
           stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
-        <text x="60" y="1809" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1663" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 4
         </text>
         <rect
           x="224"
-          y="1800"
+          y="1654"
           width="28"
           height="12"
           rx="2"
@@ -2244,12 +2211,12 @@
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
-        <text x="260" y="1809" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="260" y="1663" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 3
         </text>
         <rect
           x="404"
-          y="1800"
+          y="1654"
           width="28"
           height="12"
           rx="2"
@@ -2257,12 +2224,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="440" y="1809" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="440" y="1663" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 2
         </text>
         <rect
           x="664"
-          y="1800"
+          y="1654"
           width="28"
           height="12"
           rx="2"
@@ -2270,12 +2237,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="700" y="1809" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="700" y="1663" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 1
         </text>
         <rect
           x="804"
-          y="1800"
+          y="1654"
           width="28"
           height="12"
           rx="2"
@@ -2283,16 +2250,8 @@
           stroke="#6A5D57"
           stroke-width="1"
         />
-        <text x="840" y="1809" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="840" y="1663" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · backend
-        </text>
-        <text x="24" y="1716" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          SaveProgress takes the played copy of the level before its first await, so a start of a
-          new game during a save changes nothing (STA-06, #523).
-        </text>
-        <text x="24" y="1732" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A game with no local progress sends an empty progress, GameProgress.start(gameId), and
-          keeps the answer of the backend, so a new device gets that progress (SYN-03, #468).
         </text>
       </svg>
     </div>

@@ -65,7 +65,7 @@
       <p class="eyebrow">Use case flow · UndoMove · sequence diagram</p>
       <h1>UndoMove step by step: one undo from the screen to the history and back</h1>
       <svg
-        viewBox="0 0 1240 1474"
+        viewBox="0 0 1240 1341"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="sequndo-title sequndo-desc"
@@ -81,9 +81,9 @@
           MoveHistory undoes the last MoveCommand, which gives its photo of the state back to
           GameEngine through restore(). UndoMove reads the photo, its occupied cells, its free
           spaces and the queries of the root, and returns a Result with a MoveResult. GamePresenter
-          maps it as in flow 1 and GameScreen renders the board. A footnote says that a game with a
-          saved game writes it again before UndoMove answers (#529, #531). GamePresenter pushes the
-          view model to GameScreen, which attaches as its view, with show().
+          maps it as in flow 1 and GameScreen renders the board. A note of view-notes.md says that a
+          game with a saved game writes it again before UndoMove answers (#529, #531). GamePresenter
+          pushes the view model to GameScreen, which attaches as its view, with show().
         </desc>
         <defs>
           <marker
@@ -1559,47 +1559,19 @@
         >
           renders the board
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1268" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each header names the object, its class and its layer, with the colors of the class views.
-          The calls are the operations of the
-        </text>
-        <text x="24" y="1284" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          UndoMove class view. UndoMove calls only GameEngine, the root, and never names the history
-          (decisions 27 and 52).
-        </text>
-        <text x="24" y="1300" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameEngine.undo() hands the undo to MoveHistory, the Command invoker and the caretaker:
-          MoveCommand.undo() gives the photo of the state, the memento (decision 34), back through
-          GameEngine.restore().
-        </text>
-        <text x="24" y="1316" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Hexa Lines and Hexa Sort get no history: offersUndo() is false, and UndoMove returns
-          Result.failure(error). No HTTP call runs.
-        </text>
-        <text x="24" y="1332" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A saved game with an undo, Hexa Merge or Hexa Fit: UndoMove writes the saved game again
-          through SavedGameKeeper before it answers,
-        </text>
-        <text x="24" y="1348" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          and a failed write keeps the older record (SAV-05, #529, #531, view 3.2).
-        </text>
-        <text x="24" y="1364" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameStage attaches to GamePresenter as its view with attach(), and the presenter pushes
-          each view model to it with show() (the ApplyMove class view draws GameView).
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1396"
+          y1="1263"
           x2="1216"
-          y2="1396"
+          y2="1263"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1414"
+          y="1281"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1609,53 +1581,53 @@
         </text>
         <line
           x1="24"
-          y1="1432"
+          y1="1299"
           x2="52"
-          y2="1432"
+          y2="1299"
           stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#sequndo-call)"
         />
-        <text x="60" y="1435" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1302" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Call · operation and arguments
         </text>
         <line
           x1="245"
-          y1="1432"
+          y1="1299"
           x2="273"
-          y2="1432"
+          y2="1299"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#sequndo-reply)"
         />
-        <text x="281" y="1435" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="281" y="1302" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Return · returned value
         </text>
         <line
           x1="447.1"
-          y1="1425"
+          y1="1292"
           x2="447.1"
-          y2="1439"
+          y2="1306"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="443.1"
-          y="1428"
+          y="1295"
           width="8"
           height="8"
           fill="#ffffff"
           stroke="#2B2522"
           stroke-width="1"
         />
-        <text x="469.1" y="1435" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="469.1" y="1302" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lifeline with activation bar
         </text>
         <rect
           x="644.7"
-          y="1426"
+          y="1293"
           width="28"
           height="12"
           rx="1"
@@ -1663,12 +1635,12 @@
           stroke="#6A5D57"
           stroke-width="1"
         />
-        <text x="680.7" y="1435" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="680.7" y="1302" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Combined fragment · alt, ref
         </text>
         <rect
           x="24"
-          y="1448"
+          y="1315"
           width="28"
           height="12"
           rx="2"
@@ -1676,12 +1648,12 @@
           stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
-        <text x="60" y="1457" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1324" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 4
         </text>
         <rect
           x="179.2"
-          y="1448"
+          y="1315"
           width="28"
           height="12"
           rx="2"
@@ -1689,12 +1661,12 @@
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
-        <text x="215.2" y="1457" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="215.2" y="1324" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 3
         </text>
         <rect
           x="334.4"
-          y="1448"
+          y="1315"
           width="28"
           height="12"
           rx="2"
@@ -1702,12 +1674,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="370.4" y="1457" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="370.4" y="1324" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 2
         </text>
         <rect
           x="489.6"
-          y="1448"
+          y="1315"
           width="28"
           height="12"
           rx="2"
@@ -1715,7 +1687,7 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="525.6" y="1457" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="525.6" y="1324" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 1
         </text>
       </svg>

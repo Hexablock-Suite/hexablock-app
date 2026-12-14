@@ -65,7 +65,7 @@
       <p class="eyebrow">Use case flow · ApplyMove · class view</p>
       <h1>ApplyMove across the four layers: the classes of one move</h1>
       <svg
-        viewBox="0 0 1040 1690"
+        viewBox="0 0 1040 1489"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flowmove-title flowmove-desc"
@@ -614,7 +614,7 @@
         <text x="336" y="392" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + attach(view: GameView): void
         </text>
-        <!-- Class: MoveMapper (interface of a Strategy: only «interface», and the footnote names the pattern, decision 23) -->
+        <!-- Class: MoveMapper (interface of a Strategy: only «interface», and a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="48"
           y="488"
@@ -688,7 +688,7 @@
         <text x="428" y="552" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + show(model: GameViewModel): void
         </text>
-        <!-- Class: StateMapper (interface of a Strategy: only «interface», and the footnote names the pattern, decision 23) -->
+        <!-- Class: StateMapper (interface of a Strategy: only «interface», and a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="48"
           y="224"
@@ -966,7 +966,7 @@
         <rect x="300" y="836" width="336" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="468"
-          y="802"
+          y="808"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -977,26 +977,17 @@
         </text>
         <text
           x="468"
-          y="820"
+          y="826"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="APP-FR-03"
         >
           ApplyMove
         </text>
-        <text
-          x="468"
-          y="834"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          APP-FR-03
-        </text>
+
         <line x1="300" y1="844" x2="636" y2="844" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="316" y="860" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - games: GameRepository&lt;TCell, TCoord, TMove, TState&gt;
@@ -1201,7 +1192,7 @@
         <text x="56" y="1248" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + freeSpaces(): TCoord[]
         </text>
-        <!-- Class: IGameRules (interface of a Strategy: only «interface», and the footnote names the pattern, decision 23) -->
+        <!-- Class: IGameRules (interface of a Strategy: only «interface», and a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="330"
           y="1136"
@@ -1646,67 +1637,21 @@
         >
           &amp; Cloneable‹TState›
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1380" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          One move, top to bottom: GameScreen sends the move to GamePresenter, which calls the
-          UseCase port. ApplyMove takes the running
-        </text>
-        <text x="24" y="1396" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameEngine from GameRepository, calls tryPlay() and snapshot(), copies the cells and free
-          spaces of the photo's Board and its view(), and asks the root for the flags and the time
-        </text>
-        <text x="24" y="1412" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          (decision 29).
-        </text>
+
         <g transform="translate(0, 16)">
-          <text x="24" y="1412" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            GamePresenter maps each space and the payload with its StateMapper, a Strategy, and
-            builds GameViewModel. The sequence diagram of this flow uses the same names.
-          </text>
-          <text x="24" y="1428" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            The composition root wraps ApplyMove in the aspects of view 3.1. Scoring, phase and
-            history stay inside GameEngine (Part 1, view 1). IGameRules is a Strategy too.
-          </text>
-          <text x="24" y="1444" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            After the turn, ApplyMove takes the move events that GameEngine records and delivers
-            each one to its GameEventPublisher port (#233). A failed delivery goes into
-          </text>
-          <text x="24" y="1460" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            MoveResult.failedDeliveries (#342).
-          </text>
           <g transform="translate(0, 16)">
-            <text x="24" y="1460" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              GameScreen is a React component of layer 4, not a class. Its box stands for the route
-              and the GameStage that it renders.
-            </text>
-            <text x="24" y="1476" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              ApplyMove asks its ContinueOffer for the photo before and after a turn (#578). The
-              root gives the one of Hexa Merge; with none, no turn offers.
-            </text>
-            <text x="24" y="1492" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              With a saved game, ApplyMove has savedGame: after an accepted move, it writes the
-              saved game before it answers (SAV-05, #529, #531, view 3.2).
-            </text>
-            <text x="24" y="1508" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              GamePresenter.onMove() turns the intent of the move controls into the domain move with
-              its MoveMapper, a Strategy, before ApplyMove (#405).
-            </text>
-            <text x="24" y="1524" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              The GameStage of the GameScreen box attaches to GamePresenter as its GameView with
-              attach(), and the presenter pushes each view model with show().
-            </text>
             <!-- Legend -->
             <line
               x1="24"
-              y1="1548"
+              y1="1347"
               x2="1016"
-              y2="1548"
+              y2="1347"
               stroke="rgba(43,37,34,0.10)"
               stroke-width="0.8"
             />
             <text
               x="24"
-              y="1566"
+              y="1365"
               fill="#6A5D57"
               font-size="8"
               font-family="'Young Serif', serif"
@@ -1716,29 +1661,29 @@
             </text>
             <line
               x1="24"
-              y1="1584"
+              y1="1383"
               x2="52"
-              y2="1584"
+              y2="1383"
               stroke="#2B2522"
               stroke-width="1"
               stroke-dasharray="5,4"
               marker-end="url(#flowmove-triangle)"
             />
-            <text x="60" y="1587" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="60" y="1386" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Realization
             </text>
             <line
               x1="144"
-              y1="1584"
+              y1="1383"
               x2="172"
-              y2="1584"
+              y2="1383"
               stroke="#6A5D57"
               stroke-width="1"
               marker-end="url(#flowmove-open)"
             />
             <text
               x="180"
-              y="1587"
+              y="1386"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1747,7 +1692,7 @@
             </text>
             <rect
               x="24"
-              y="1600"
+              y="1399"
               width="28"
               height="12"
               rx="2"
@@ -1755,12 +1700,12 @@
               stroke="rgba(30,58,138,0.50)"
               stroke-width="1"
             />
-            <text x="60" y="1609" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="60" y="1408" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Zone · layer 4
             </text>
             <rect
               x="144"
-              y="1600"
+              y="1399"
               width="28"
               height="12"
               rx="2"
@@ -1770,7 +1715,7 @@
             />
             <text
               x="180"
-              y="1609"
+              y="1408"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1779,7 +1724,7 @@
             </text>
             <rect
               x="264"
-              y="1600"
+              y="1399"
               width="28"
               height="12"
               rx="2"
@@ -1789,7 +1734,7 @@
             />
             <text
               x="300"
-              y="1609"
+              y="1408"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1798,7 +1743,7 @@
             </text>
             <rect
               x="384"
-              y="1600"
+              y="1399"
               width="28"
               height="12"
               rx="2"
@@ -1808,7 +1753,7 @@
             />
             <text
               x="420"
-              y="1609"
+              y="1408"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1817,7 +1762,7 @@
             </text>
             <rect
               x="504"
-              y="1600"
+              y="1399"
               width="28"
               height="12"
               rx="2"
@@ -1828,7 +1773,7 @@
             />
             <text
               x="540"
-              y="1609"
+              y="1408"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1837,7 +1782,7 @@
             </text>
             <rect
               x="704"
-              y="1600"
+              y="1399"
               width="28"
               height="12"
               rx="2"
@@ -1847,7 +1792,7 @@
             />
             <text
               x="740"
-              y="1609"
+              y="1408"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"

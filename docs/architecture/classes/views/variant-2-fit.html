@@ -66,7 +66,7 @@
       <h1>Hexa Fit: levels built and checked by a Builder</h1>
 
       <svg
-        viewBox="0 0 1040 2204"
+        viewBox="0 0 1040 2043"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="fit-title fit-desc"
@@ -189,7 +189,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · STRATEGY · §3.3 · D1
+          PATTERN · STRATEGY
         </text>
 
         <rect
@@ -210,7 +210,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · ABSTRACT FACTORY · §3.3
+          PATTERN · ABSTRACT FACTORY
         </text>
 
         <rect
@@ -231,7 +231,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · BUILDER · §3.3 · A5
+          PATTERN · BUILDER
         </text>
 
         <!-- Relationships (drawn before boxes) -->
@@ -1618,59 +1618,22 @@
         >
           TCoord
         </text>
-        <!-- The footnote and the legend sit below the zone, which grew by 920. -->
-        <g transform="translate(0 972)">
-          <!-- Footnote: classes the budget leaves out -->
-          <text x="24" y="1036" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            build() checks A5: the areas match, and the witness covers the figure exactly. The level
-            keeps no witness and no header (decision 46).
-          </text>
-          <text x="24" y="1052" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            LevelDefinition (Part 1, view 5) directs the builder: withTopology(), then
-            FitSectionReader of layer 3 gives each part of the level file to its step, then build()
-            (decision 24, #525).
-          </text>
 
-          <text x="24" y="1068" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            Undo: RedoableHistory, no limit. GameFactory wraps FitRules in TimedRulesDecorator (Part
-            1, view 7) with the timer of FitFactory, which builds its id from the MatchId (view 5).
-          </text>
-          <text x="24" y="1084" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            TCoord is the coordinate type of the geometry (decision 16), and each class that names
-            it declares it. In a binding, FitMove and FitState stand for FitMove‹TCoord› and
-            FitState‹TCoord›.
-          </text>
-          <text x="24" y="1100" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            starsFor() of IStarsByMovesAndTime counts with starsOf(play, thresholds) the leading
-            thresholds that the play meets (decision 36, #424). Moves, ElapsedTime and Stars: Part
-            1,
-          </text>
-          <text x="24" y="1116" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            view 4.
-          </text>
+        <g transform="translate(0 972)">
           <g transform="translate(0, 16)">
-            <text x="24" y="1116" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              FitSnapshot keeps its fields private (#245): piecePlacements() and moveCount();
-              FitView delivers the tray, the placed pieces and the move count with deliverTo()
-              (#175).
-            </text>
-            <text x="24" y="1132" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #531 each move gives its parts to a FitMoveReceiver, which has one method for
-              each kind. FitMoveCodec implements it (view 4.5).
-            </text>
             <g transform="translate(0 16)">
               <!-- Legend -->
               <line
                 x1="24"
-                y1="1140"
+                y1="979"
                 x2="1016"
-                y2="1140"
+                y2="979"
                 stroke="rgba(43,37,34,0.10)"
                 stroke-width="0.8"
               />
               <text
                 x="24"
-                y="1158"
+                y="997"
                 fill="#6A5D57"
                 font-size="8"
                 font-family="'Young Serif', serif"
@@ -1681,16 +1644,16 @@
 
               <line
                 x1="24"
-                y1="1176"
+                y1="1015"
                 x2="52"
-                y2="1176"
+                y2="1015"
                 stroke="#6A5D57"
                 stroke-width="1"
                 marker-end="url(#fit-open)"
               />
               <text
                 x="60"
-                y="1180"
+                y="1019"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1699,7 +1662,7 @@
               </text>
               <rect
                 x="24"
-                y="1196"
+                y="1035"
                 width="28"
                 height="12"
                 rx="2"
@@ -1709,7 +1672,7 @@
               />
               <text
                 x="60"
-                y="1205"
+                y="1044"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1718,7 +1681,7 @@
               </text>
               <rect
                 x="184"
-                y="1196"
+                y="1035"
                 width="28"
                 height="12"
                 rx="2"
@@ -1727,7 +1690,7 @@
               />
               <text
                 x="220"
-                y="1205"
+                y="1044"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1736,7 +1699,7 @@
               </text>
               <rect
                 x="424"
-                y="1196"
+                y="1035"
                 width="28"
                 height="12"
                 rx="2"
@@ -1747,7 +1710,7 @@
               />
               <text
                 x="460"
-                y="1205"
+                y="1044"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1756,7 +1719,7 @@
               </text>
               <rect
                 x="600"
-                y="1196"
+                y="1035"
                 width="28"
                 height="12"
                 rx="2"
@@ -1766,18 +1729,18 @@
               />
               <text
                 x="636"
-                y="1205"
+                y="1044"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
               >
                 Red · focal class
               </text>
-              <line x1="760" y1="1202" x2="776" y2="1202" stroke="#2B2522" stroke-width="1" />
-              <circle cx="781" cy="1202" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+              <line x1="760" y1="1041" x2="776" y2="1041" stroke="#2B2522" stroke-width="1" />
+              <circle cx="781" cy="1041" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
               <text
                 x="796"
-                y="1205"
+                y="1044"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"

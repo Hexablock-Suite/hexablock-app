@@ -66,7 +66,7 @@
       <h1>The four Clean layers: ports, adapters and drivers</h1>
 
       <svg
-        viewBox="0 0 1376 1602"
+        viewBox="0 0 1376 1405"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="layers-title layers-desc"
@@ -1165,7 +1165,7 @@
           one of each per variant
         </text>
         <text x="836" y="321" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
-          slideWays (Merge, #409)
+          slideWays (Merge)
         </text>
         <text x="836" y="334" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           MoveCodec · 4 move codecs
@@ -1277,7 +1277,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          SETTINGS · #163
+          SETTINGS
         </text>
         <text
           x="950"
@@ -2635,70 +2635,19 @@
         <text x="922" y="1220" fill="#2B2522" font-size="8.5" font-family="'Young Serif', serif">
           MergeState · MergeTile
         </text>
-        <!-- Footnotes -->
-        <text x="24" y="1325" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each ring is a Clean layer: layer 4 outside and layer 1 in the center (§4.2). Every arrow
-          points inward or stays inside its layer.
-        </text>
-        <text x="24" y="1341" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The ports sit on the edge of layer 2. A presenter calls the input port UseCase, and an
-          outer layer implements each output port.
-        </text>
-        <text x="24" y="1357" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Layer 3 may import layer 1 too: the presenters, the state mappers and the adapters read
-          engine values.
-        </text>
-        <text x="24" y="1373" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          CompositionRoot creates the drivers, the adapters, the use cases and the variant factories
-          once. Layer 4 keeps one rule: only CompositionRootProvider imports CompositionRoot (#411).
-        </text>
-        <text x="24" y="1389" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          ApiAccountGateway implements AccountGateway since #45, and ApiLeaderboardGateway
-          LeaderboardGateway since #47.
-        </text>
-        <text x="24" y="1405" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Since #48 ApiLevelRepository implements LevelRepository over LevelsApi, and
-          CombinedLevelRepository joins it with BundledLevelRepository (decision 68).
-        </text>
-        <text x="24" y="1421" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Since #46 ApiProgressGateway implements ProgressGateway, and LocalProgressRepository also
-          implements AnonymousProgress and reads SessionStore for its key (decision 66).
-        </text>
-        <text x="24" y="1437" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          SessionManager implements SessionStore over SecretStore (#45). CompositionRoot creates it
-          once, and AudioManager the same way (#50, decision 18).
-        </text>
-        <text x="24" y="1453" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A saved game: LocalGameRepository inherits from InMemoryGameRepository and keeps each
-          record through KeyValueStore, and LocalPendingScores reads the pending scores (#529,
-          #531).
-        </text>
-        <text x="24" y="1469" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          LoggingAspect writes through Logger, and no use case imports it. AudioManager implements
-          SoundSwitch (#50), and MERGE_OFFER of layer 4 implements ContinueOffer (#578).
-        </text>
-        <text x="24" y="1485" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          PauseGame, ResumeGame, ReadPlayTime and PreviewMove reach the running game through
-          GameRepository, as the other game use cases do (#295, #685, #291, #715).
-        </text>
-        <text x="24" y="1501" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Since #565, #467 and #532 AnonymousAdoption moves the stored data of the anonymous owner
-          when a session opens: LocalAchievementCounterRepository also implements AnonymousCounters,
-          and CompositionRoot gives it DeviceSavedGames.
-        </text>
 
         <!-- Legend -->
         <line
           x1="24"
-          y1="1525"
+          y1="1328"
           x2="1352"
-          y2="1525"
+          y2="1328"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1543"
+          y="1346"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -2708,32 +2657,32 @@
         </text>
         <line
           x1="24"
-          y1="1561"
+          y1="1364"
           x2="52"
-          y2="1561"
+          y2="1364"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#layers-open)"
         />
-        <text x="60" y="1565" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1368" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · the source imports the target
         </text>
         <line
           x1="264"
-          y1="1561"
+          y1="1364"
           x2="292"
-          y2="1561"
+          y2="1364"
           stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#layers-triangle)"
         />
-        <text x="300" y="1565" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="300" y="1368" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Realization · implements an interface or a port
         </text>
         <rect
           x="560"
-          y="1555"
+          y="1358"
           width="28"
           height="12"
           rx="2"
@@ -2741,13 +2690,13 @@
           stroke="#2B2522"
           stroke-width="1"
         />
-        <text x="596" y="1565" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="596" y="1368" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Box · a class, a port or a group of classes
         </text>
 
         <rect
           x="24"
-          y="1579"
+          y="1382"
           width="28"
           height="12"
           rx="2"
@@ -2755,12 +2704,12 @@
           stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
-        <text x="60" y="1589" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1392" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Layer 4 · frameworks and drivers
         </text>
         <rect
           x="264"
-          y="1579"
+          y="1382"
           width="28"
           height="12"
           rx="2"
@@ -2768,12 +2717,12 @@
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
-        <text x="300" y="1589" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="300" y="1392" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Layer 3 · interface adapters
         </text>
         <rect
           x="504"
-          y="1579"
+          y="1382"
           width="28"
           height="12"
           rx="2"
@@ -2781,12 +2730,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="540" y="1589" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="540" y="1392" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Layer 2 · use cases
         </text>
         <rect
           x="744"
-          y="1579"
+          y="1382"
           width="28"
           height="12"
           rx="2"
@@ -2794,7 +2743,7 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="780" y="1589" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="780" y="1392" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Layer 1 · entities
         </text>
       </svg>

@@ -66,7 +66,7 @@
       <h1>Progress and levels: use cases over output ports</h1>
 
       <svg
-        viewBox="0 0 1040 2796"
+        viewBox="0 0 1040 2471"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucprogress-title ucprogress-desc"
@@ -228,7 +228,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PROGRESS USE CASES · §5.1.9 · §5.2
+          PROGRESS USE CASES
         </text>
         <rect
           x="456"
@@ -248,7 +248,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          OUTPUT PORTS · §3.4
+          OUTPUT PORTS
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- ListLevels returns a LevelList: use (#307) -->
@@ -671,7 +671,7 @@
         <line x1="64" y1="368" x2="304" y2="368" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="184"
-          y="326"
+          y="332"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -682,26 +682,17 @@
         </text>
         <text
           x="184"
-          y="344"
+          y="350"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="APP-FR-09"
         >
           SaveProgress
         </text>
-        <text
-          x="184"
-          y="358"
-          fill="#6A5D57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          APP-FR-09
-        </text>
+
         <text x="80" y="384" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - repository: ProgressRepository
         </text>
@@ -731,7 +722,7 @@
         />
         <text
           x="184"
-          y="786"
+          y="792"
           fill="#6A5D57"
           font-size="8"
           text-anchor="middle"
@@ -742,26 +733,17 @@
         </text>
         <text
           x="184"
-          y="804"
+          y="810"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           text-anchor="middle"
           font-family="'Young Serif', serif"
+          data-requirement="APP-FR-04 · SAV-06"
         >
           LoadProgress
         </text>
-        <text
-          x="184"
-          y="818"
-          fill="#6A5D57"
-          font-size="8"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-          font-family="'Young Serif', serif"
-        >
-          APP-FR-04 · SAV-06
-        </text>
+
         <line x1="64" y1="828" x2="304" y2="828" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="80" y="844" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - repository: ProgressRepository
@@ -1130,7 +1112,7 @@
         <line x1="64" y1="1324" x2="304" y2="1324" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="184"
-          y="1210"
+          y="1216"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1141,26 +1123,17 @@
         </text>
         <text
           x="184"
-          y="1228"
+          y="1234"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="APP-FR-13 · D27"
         >
           SyncProgress
         </text>
-        <text
-          x="184"
-          y="1242"
-          fill="#6A5D57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          APP-FR-13 · D27
-        </text>
+
         <text x="80" y="1268" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - sessions: SessionStore
         </text>
@@ -1689,7 +1662,7 @@
         <line x1="64" y1="1648" x2="304" y2="1648" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="184"
-          y="1530"
+          y="1536"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -1698,17 +1671,7 @@
         >
           AnonymousAdoption
         </text>
-        <text
-          x="184"
-          y="1546"
-          fill="#6A5D57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          MRG-04 · #565
-        </text>
+
         <text x="80" y="1576" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - progress: ProgressRepository
         </text>
@@ -1764,101 +1727,22 @@
         <text x="91" y="1174" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           UseCase‹SyncProgressRequest, void›
         </text>
-        <!-- The footnote and the legend sit 700 lower than the layer zones: layer 1 holds LevelStatus since #326, and LoadProgress joined the use cases in #181 and the counters in #363, and SyncProgress with its ports in #46. Since #47 the legend sits 16 lower again, for the line of the leaderboards, since #307 16 lower again, for the line of LevelList, and since #524 48 lower again, for LevelStatus.ofFigure(), since #565 288 lower again, for AnonymousAdoption, and 16 lower for its line. -->
+
         <g transform="translate(0 1084)">
-          <!-- Footnote: classes the budget leaves out -->
-          <text x="24" y="1300" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            Layer 3 implements the ports (Part 4, view 2). Bundled levels always work offline;
-            levels from the backend add to them
-          </text>
-          <text x="24" y="1316" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            or replace them by the version rule of DS-11 (APP-FR-15, A6, decision 68). An adapter
-            reads each level into a LevelDefinition of layer 1 (decision 24).
-          </text>
-          <text x="24" y="1332" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            A use case keeps its ports as attributes, and each link is a use line that names the
-            attribute (decision 23). GameResult and ProgressRecord are layer 1 types.
-          </text>
-          <text x="24" y="1348" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            GameProgress is the local progress of one game (S3-04): the high score and the best
-            result of each level by DS-4. SaveProgress records each result in it with an
-            IProgressModel (#164).
-          </text>
-          <text x="24" y="1364" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            SaveProgress takes the GameId of its game from the composition root and returns no
-            value. A repository of the edge reads GameProgress with deliverTo() (rule
-            R-no-delivery-call).
-          </text>
-          <text x="24" y="1396" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            LoadProgress (#181) answers a ProgressSummary of the game of its request (#410, #519),
-            or undefined when the game has none. It starts no progress. A port that throws gives
-          </text>
-          <text x="24" y="1412" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            load-failed.
-          </text>
           <g transform="translate(0, 16)">
-            <text x="24" y="1412" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              View 3.8 shows ListLevels, its request, LevelList and LevelSummary (#503).
-              LevelStatus.ofFigure() keeps the levels of the figure in the order of their files
-              (#524).
-            </text>
-            <text x="24" y="1428" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              LevelStatus.ofFigure() gives each level its status: the first level is open, and a won
-              level opens the next one, also with zero stars (S3-12, S3-08, decision 58, #326,
-              #524).
-            </text>
-            <text x="24" y="1444" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              AchievementCounters keeps the counters of the achievements of one game in its own
-              object, apart from GameProgress (#363).
-            </text>
-            <text x="24" y="1460" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              SyncProgress (#46) reads the session through SessionStore and sends nothing with no
-              session. With a session, owner() of the session gives the owner of the progress.
-            </text>
-            <text x="24" y="1476" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              It merges the anonymous progress into the owner, sends the progress through
-              ProgressGateway and merges the answer through update() (DS-12).
-            </text>
-            <text x="24" y="1492" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              A SyncFailure gives session-expired, which clears the token and keeps the owner, or
-              backend-unreachable. LocalProgressRepository implements
-            </text>
-            <text x="24" y="1508" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              ProgressRepository and AnonymousProgress: two roles of the one repository of the
-              progress (decisions 52 and 66, view 4.2).
-            </text>
-            <text x="24" y="1524" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              ProgressOwner is the owner of the progress: the last signed-in user, or the anonymous
-              owner. A use case reads it once with owner(). Its user id is private (#520).
-            </text>
-            <text x="24" y="1540" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              GetGlobalLeaderboard and GetLevelLeaderboard read the boards of the backend through
-              LeaderboardGateway: view 3.7 shows them (#47, decision 67).
-            </text>
-            <text x="24" y="1556" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              LevelRepository.unavailable() names the levels that break a rule: they have no status
-              and no figure (#307).
-            </text>
-            <text x="24" y="1572" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              AnonymousAdoption (#565, #467, #532) merges the anonymous progress, the counters and
-              the saved games into the account when a session opens, and the progress at app start
-            </text>
-            <text x="24" y="1588" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              (MRG-04, MRG-05). A read of the progress writes nothing.
-            </text>
             <!-- Legend -->
             <g transform="translate(0, 16)">
               <line
                 x1="24"
-                y1="1596"
+                y1="1271"
                 x2="1016"
-                y2="1596"
+                y2="1271"
                 stroke="rgba(43,37,34,0.10)"
                 stroke-width="0.8"
               />
               <text
                 x="24"
-                y="1614"
+                y="1289"
                 fill="#6A5D57"
                 font-size="8"
                 font-family="'Young Serif', serif"
@@ -1868,16 +1752,16 @@
               </text>
               <line
                 x1="24"
-                y1="1632"
+                y1="1307"
                 x2="52"
-                y2="1632"
+                y2="1307"
                 stroke="#6A5D57"
                 stroke-width="1"
                 marker-end="url(#ucprogress-open)"
               />
               <text
                 x="60"
-                y="1636"
+                y="1311"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1886,7 +1770,7 @@
               </text>
               <rect
                 x="24"
-                y="1652"
+                y="1327"
                 width="28"
                 height="12"
                 rx="2"
@@ -1896,7 +1780,7 @@
               />
               <text
                 x="60"
-                y="1661"
+                y="1336"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1905,7 +1789,7 @@
               </text>
               <rect
                 x="184"
-                y="1652"
+                y="1327"
                 width="28"
                 height="12"
                 rx="2"
@@ -1914,7 +1798,7 @@
               />
               <text
                 x="220"
-                y="1661"
+                y="1336"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1923,7 +1807,7 @@
               </text>
               <rect
                 x="424"
-                y="1652"
+                y="1327"
                 width="28"
                 height="12"
                 rx="2"
@@ -1933,18 +1817,18 @@
               />
               <text
                 x="460"
-                y="1661"
+                y="1336"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
               >
                 Reference box · other view
               </text>
-              <line x1="600" y1="1658" x2="616" y2="1658" stroke="#2B2522" stroke-width="1" />
-              <circle cx="621" cy="1658" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+              <line x1="600" y1="1333" x2="616" y2="1333" stroke="#2B2522" stroke-width="1" />
+              <circle cx="621" cy="1333" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
               <text
                 x="636"
-                y="1661"
+                y="1336"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1953,10 +1837,6 @@
               </text>
             </g>
           </g>
-          <text x="24" y="1380" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            PlayedCopies gives SaveProgress the played copy of the level of a result: the
-            LevelDefinition and the IProgressModel that the running game keeps (STA-06, #523).
-          </text>
         </g>
         <!-- SaveProgress keeps the PlayedCopies port it receives as games: use with role and multiplicity (decision 23, #523) -->
         <path

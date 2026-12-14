@@ -66,7 +66,7 @@
       <h1>Piece sources, scoring and progress: Strategy and Decorator</h1>
 
       <svg
-        viewBox="0 0 1040 1617"
+        viewBox="0 0 1040 1484"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="sources-title sources-desc"
@@ -101,8 +101,8 @@
           hasTime() whether it holds the time of its play, so a GameProgress keeps only the timed
           level results in withTimedResultsOnly() (SYN-05). ProgressRecord gives the stars of its
           level with starsOf(), the score of its play with scoreOfPlay() and its values to a
-          repository of the edge with deliverTo(). A footnote says why one IProgressModel contract
-          serves both models (issue 635).
+          repository of the edge with deliverTo(). A note of view-notes.md says why one
+          IProgressModel contract serves both models (issue 635).
         </desc>
         <defs>
           <marker
@@ -200,7 +200,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · STRATEGY · ITERATOR · PROTOTYPE · §3.3 · §1.5
+          PATTERN · STRATEGY · ITERATOR · PROTOTYPE
         </text>
 
         <rect
@@ -221,7 +221,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · STRATEGY · DECORATOR · §1.1
+          PATTERN · STRATEGY · DECORATOR
         </text>
 
         <rect
@@ -242,7 +242,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · STRATEGY · §3.3 · §5.1
+          PATTERN · STRATEGY
         </text>
 
         <!-- Relationships (drawn before boxes) -->
@@ -1787,58 +1787,20 @@
           IScoringPolicy‹TState›
         </text>
 
-        <!-- Footnote: classes the budget leaves out -->
-        <text x="24" y="1404" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A piece source is immutable: nextPiece() gives the piece, afterDraw() gives the next
-          source, and neither changes it. A state keeps the next source after a draw (decisions 31,
-          32, 51).
-        </text>
-        <text x="24" y="1420" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          SeededPieceSource builds a Mulberry32Random from its Seed (§1.4, APP-NFR-07, decision 48).
-          RandomSource extends Cloneable: each draw clones the generator and draws from
-        </text>
-        <text x="24" y="1436" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          the clone.
-        </text>
-
         <g transform="translate(0, 16)">
-          <text x="24" y="1436" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            HighScoreProgress (Lines, Merge) keeps the high score. LevelProgress keeps the best
-            result of each level: byMoves() takes a SortLevel, and byMovesAndTime() takes a FitLevel
-            (#424).
-          </text>
-
-          <text x="24" y="1452" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            GameResult holds a Moves [0..1] (D26), a LevelId and an ElapsedTime, and ProgressRecord
-            holds a LevelId, Stars, a Moves and an ElapsedTime (decision 42). ITimed.elapsedMs()
-          </text>
-          <text x="24" y="1468" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            returns an ElapsedTime.
-          </text>
-
           <g transform="translate(0, 16)">
-            <text x="24" y="1468" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              starsOf(play, thresholds) in progress/star-count.ts counts the leading
-              IStarThreshold‹TPlay› that a play meets, for Fit and for Sort (#424).
-            </text>
-
-            <text x="24" y="1484" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              One IProgressModel serves both models: the engine and SaveProgress name no kind of
-              result, and a result that fits no model fails as save-failed (decision 31, #635).
-            </text>
-
             <!-- Legend -->
             <line
               x1="24"
-              y1="1504"
+              y1="1371"
               x2="1016"
-              y2="1504"
+              y2="1371"
               stroke="rgba(43,37,34,0.10)"
               stroke-width="0.8"
             />
             <text
               x="24"
-              y="1522"
+              y="1389"
               fill="#6A5D57"
               font-size="8"
               font-family="'Young Serif', serif"
@@ -1849,29 +1811,29 @@
 
             <line
               x1="24"
-              y1="1540"
+              y1="1407"
               x2="52"
-              y2="1540"
+              y2="1407"
               stroke="#2B2522"
               stroke-width="1"
               stroke-dasharray="5,4"
               marker-end="url(#sources-triangle)"
             />
-            <text x="60" y="1544" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="60" y="1411" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Realization
             </text>
             <line
               x1="144"
-              y1="1540"
+              y1="1407"
               x2="172"
-              y2="1540"
+              y2="1407"
               stroke="#6A5D57"
               stroke-width="1"
               marker-end="url(#sources-open)"
             />
             <text
               x="180"
-              y="1544"
+              y="1411"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1880,16 +1842,16 @@
             </text>
             <line
               x1="424"
-              y1="1540"
+              y1="1407"
               x2="452"
-              y2="1540"
+              y2="1407"
               stroke="#2B2522"
               stroke-width="1"
               marker-start="url(#sources-diamond-hollow)"
             />
             <text
               x="460"
-              y="1544"
+              y="1411"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1898,7 +1860,7 @@
             </text>
             <rect
               x="704"
-              y="1534"
+              y="1401"
               width="28"
               height="12"
               rx="2"
@@ -1908,7 +1870,7 @@
             />
             <text
               x="740"
-              y="1544"
+              y="1411"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1917,7 +1879,7 @@
             </text>
             <rect
               x="24"
-              y="1560"
+              y="1427"
               width="28"
               height="12"
               rx="2"
@@ -1925,12 +1887,12 @@
               stroke="rgba(180,83,9,0.45)"
               stroke-width="1"
             />
-            <text x="60" y="1569" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="60" y="1436" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Zone · Clean layer
             </text>
             <rect
               x="184"
-              y="1560"
+              y="1427"
               width="28"
               height="12"
               rx="2"
@@ -1939,7 +1901,7 @@
             />
             <text
               x="220"
-              y="1569"
+              y="1436"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1948,7 +1910,7 @@
             </text>
             <rect
               x="424"
-              y="1560"
+              y="1427"
               width="28"
               height="12"
               rx="2"
@@ -1959,7 +1921,7 @@
             />
             <text
               x="460"
-              y="1569"
+              y="1436"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
@@ -1968,7 +1930,7 @@
             </text>
             <rect
               x="600"
-              y="1560"
+              y="1427"
               width="28"
               height="12"
               rx="2"
@@ -1978,18 +1940,18 @@
             />
             <text
               x="636"
-              y="1569"
+              y="1436"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"
             >
               Red · focal class
             </text>
-            <line x1="776" y1="1566" x2="792" y2="1566" stroke="#2B2522" stroke-width="1" />
-            <circle cx="797" cy="1566" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+            <line x1="776" y1="1433" x2="792" y2="1433" stroke="#2B2522" stroke-width="1" />
+            <circle cx="797" cy="1433" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
             <text
               x="812"
-              y="1569"
+              y="1436"
               fill="#6A5D57"
               font-size="8.5"
               font-family="'Young Serif', serif"

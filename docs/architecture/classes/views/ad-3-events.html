@@ -66,7 +66,7 @@
       <h1>Game events and sound: Observer and Facade</h1>
 
       <svg
-        viewBox="0 0 1040 1156"
+        viewBox="0 0 1040 1039"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adevents-title adevents-desc"
@@ -232,7 +232,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · FACADE · §3.3 · §5.1.10
+          PATTERN · FACADE
         </text>
 
         <rect
@@ -246,7 +246,7 @@
         />
         <text
           x="316"
-          y="420"
+          y="426"
           fill="#2B2522"
           font-size="8"
           font-weight="500"
@@ -254,17 +254,6 @@
           letter-spacing="0.14em"
         >
           PATTERN · OBSERVER
-        </text>
-        <text
-          x="316"
-          y="431"
-          fill="#2B2522"
-          font-size="8"
-          font-weight="500"
-          font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
-        >
-          §3.3
         </text>
 
         <!-- Relationships (drawn before boxes) -->
@@ -771,51 +760,21 @@
           GameEvent
         </text>
 
-        <!-- Footnote -->
-        <text x="24" y="948" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The engine records its events, and ApplyMove delivers them to the port after each turn
-          (#233). AchievementCounterListener, which drops GameEnded, and AudioManager listen.
-        </text>
-        <text x="24" y="964" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          AudioManager, the audio facade, starts muted and plays the cue of each animation step, the
-          end of a game and the music (APP-FR-10, #50, #294, #699). The root creates it once
-        </text>
-        <text x="24" y="980" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          (decision 18).
-        </text>
         <g transform="translate(0, 16)">
-          <text x="24" y="980" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            The root builds one GameEventBus, subscribes AchievementCounterListener and AudioManager
-            to it and gives it to every ApplyMove (#362). A listener that throws does not stop the
-          </text>
-          <text x="24" y="996" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            others.
-          </text>
           <g transform="translate(0, 16)">
-            <text x="24" y="996" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              AchievementCounterListener queues one call of CountMoveEvent per event, and
-              LoggingAspect writes each failed save of the counters as one save-failed entry (#384,
-              #557).
-            </text>
-            <text x="24" y="1012" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              An event that counts for an achievement implements CountsForAchievements of layer 1
-              and records its own count, so the listener names no event class (#406).
-            </text>
-
-            <!-- The legend sits 132 lower than before: the footnote has one more line since #384 and one more since #406. -->
             <g transform="translate(0 132)">
               <!-- Legend -->
               <line
                 x1="24"
-                y1="904"
+                y1="787"
                 x2="1016"
-                y2="904"
+                y2="787"
                 stroke="rgba(43,37,34,0.10)"
                 stroke-width="0.8"
               />
               <text
                 x="24"
-                y="922"
+                y="805"
                 fill="#6A5D57"
                 font-size="8"
                 font-family="'Young Serif', serif"
@@ -826,9 +785,9 @@
 
               <line
                 x1="24"
-                y1="940"
+                y1="823"
                 x2="52"
-                y2="940"
+                y2="823"
                 stroke="#2B2522"
                 stroke-width="1"
                 stroke-dasharray="5,4"
@@ -836,7 +795,7 @@
               />
               <text
                 x="60"
-                y="944"
+                y="827"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -845,16 +804,16 @@
               </text>
               <line
                 x1="144"
-                y1="940"
+                y1="823"
                 x2="172"
-                y2="940"
+                y2="823"
                 stroke="#6A5D57"
                 stroke-width="1"
                 marker-end="url(#adevents-open)"
               />
               <text
                 x="180"
-                y="944"
+                y="827"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -864,7 +823,7 @@
 
               <rect
                 x="24"
-                y="960"
+                y="843"
                 width="28"
                 height="12"
                 rx="2"
@@ -874,7 +833,7 @@
               />
               <rect
                 x="56"
-                y="960"
+                y="843"
                 width="28"
                 height="12"
                 rx="2"
@@ -884,7 +843,7 @@
               />
               <rect
                 x="88"
-                y="960"
+                y="843"
                 width="28"
                 height="12"
                 rx="2"
@@ -894,7 +853,7 @@
               />
               <rect
                 x="120"
-                y="960"
+                y="843"
                 width="28"
                 height="12"
                 rx="2"
@@ -904,7 +863,7 @@
               />
               <text
                 x="156"
-                y="969"
+                y="852"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -913,7 +872,7 @@
               </text>
               <rect
                 x="264"
-                y="960"
+                y="843"
                 width="28"
                 height="12"
                 rx="2"
@@ -922,7 +881,7 @@
               />
               <text
                 x="300"
-                y="969"
+                y="852"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -931,7 +890,7 @@
               </text>
               <rect
                 x="488"
-                y="960"
+                y="843"
                 width="28"
                 height="12"
                 rx="2"
@@ -941,7 +900,7 @@
               />
               <text
                 x="524"
-                y="969"
+                y="852"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -950,7 +909,7 @@
               </text>
               <rect
                 x="720"
-                y="960"
+                y="843"
                 width="28"
                 height="12"
                 rx="2"
@@ -960,7 +919,7 @@
               />
               <text
                 x="756"
-                y="969"
+                y="852"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"

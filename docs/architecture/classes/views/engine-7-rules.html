@@ -66,7 +66,7 @@
       <h1>The rules: Template Method and Decorator</h1>
 
       <svg
-        viewBox="0 0 1040 896"
+        viewBox="0 0 1040 815"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="rules-title rules-desc"
@@ -183,7 +183,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · STRATEGY · ITERATOR · §3.3 · D1
+          PATTERN · STRATEGY · ITERATOR
         </text>
         <rect
           x="232"
@@ -203,7 +203,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.06em"
         >
-          PATTERN · TEMPLATE METHOD · §3.3 · D13
+          PATTERN · TEMPLATE METHOD
         </text>
         <rect
           x="688"
@@ -216,7 +216,7 @@
         />
         <text
           x="700"
-          y="318"
+          y="324"
           fill="#6A5D57"
           font-size="8"
           font-weight="500"
@@ -225,17 +225,7 @@
         >
           PATTERN · DECORATOR
         </text>
-        <text
-          x="700"
-          y="328.5"
-          fill="#6A5D57"
-          font-size="8"
-          font-weight="500"
-          font-family="'Young Serif', serif"
-          letter-spacing="0.06em"
-        >
-          §3.3
-        </text>
+
         <!-- Relationships (drawn before boxes) -->
         <!-- GameEngine keeps the IGameRules it receives as rules: use with role and multiplicity (decision 23) -->
         <line
@@ -469,7 +459,7 @@
         <text x="328" y="244" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           readonly SpaceOf&lt;TState&gt;[]
         </text>
-        <!-- Class: BaseGameRules (abstract, focal; playTurn() is the template method that the plate and the footnote name, decision 23) -->
+        <!-- Class: BaseGameRules (abstract, focal; playTurn() is the template method that the plate and a note of view-notes.md name, decision 23) -->
         <rect
           x="284"
           y="336"
@@ -914,41 +904,20 @@
         >
           TMove, TState
         </text>
-        <!-- Footnote: classes the budget leaves out. The zone grew by 56 for the operations that TimedRulesDecorator passed on (#21); #413 left it two of them. -->
-        <text x="24" y="704" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameEngine calls playTurn() through IGameRules and never names BaseGameRules, so the
-          Strategy of D1 stays. playTurn() is the template method over the protected abstract steps.
-        </text>
-        <text x="24" y="720" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          In Sprint 2, SortRules and MergeRules extend BaseGameRules too. GameFactory wraps FitRules
-          in TimedRulesDecorator with the timer of FitFactory, because Fit stars use time (§1.2).
-        </text>
-        <text x="24" y="736" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          TimedRulesDecorator wraps playTurn(): LevelTimer starts on the first accepted turn and
-          stops when that turn ends the game (decision 19).
-        </text>
-        <text x="24" y="752" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          TimedRulesDecorator passes validMoves(), accepts() and spacesClearedBy() (#825) unchanged
-          to the inner rules, so a question outside a turn moves no clock (decisions 19, 21 and 33).
-        </text>
-        <text x="24" y="768" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The rules know no pause: GameEngine pauses and resumes the LevelTimer itself, and a paused
-          span does not count (decision 19, #428).
-        </text>
-        <!-- The legend sits 16 lower for the footnote line of #428. -->
+
         <g transform="translate(0 16)">
           <!-- Legend -->
           <line
             x1="24"
-            y1="772"
+            y1="691"
             x2="1016"
-            y2="772"
+            y2="691"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="790"
+            y="709"
             fill="#6A5D57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -958,56 +927,56 @@
           </text>
           <line
             x1="24"
-            y1="808"
+            y1="727"
             x2="52"
-            y2="808"
+            y2="727"
             stroke="#2B2522"
             stroke-width="1"
             marker-end="url(#rules-triangle)"
           />
-          <text x="60" y="812" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="731" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Inheritance
           </text>
           <line
             x1="144"
-            y1="808"
+            y1="727"
             x2="172"
-            y2="808"
+            y2="727"
             stroke="#2B2522"
             stroke-width="1"
             stroke-dasharray="5,4"
             marker-end="url(#rules-triangle)"
           />
-          <text x="180" y="812" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="180" y="731" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Realization
           </text>
           <line
             x1="264"
-            y1="808"
+            y1="727"
             x2="292"
-            y2="808"
+            y2="727"
             stroke="#6A5D57"
             stroke-width="1"
             marker-end="url(#rules-open)"
           />
-          <text x="300" y="812" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="300" y="731" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute, parameter, return, local or new
           </text>
           <line
             x1="520"
-            y1="808"
+            y1="727"
             x2="548"
-            y2="808"
+            y2="727"
             stroke="#2B2522"
             stroke-width="1"
             marker-start="url(#rules-diamond-hollow)"
           />
-          <text x="556" y="812" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="556" y="731" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Aggregation · decorator to the type it wraps
           </text>
           <rect
             x="24"
-            y="828"
+            y="747"
             width="28"
             height="12"
             rx="2"
@@ -1015,24 +984,24 @@
             stroke="rgba(180,83,9,0.45)"
             stroke-width="1"
           />
-          <text x="60" y="837" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="756" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · Clean layer
           </text>
           <rect
             x="184"
-            y="828"
+            y="747"
             width="28"
             height="12"
             rx="2"
             fill="rgba(106,93,87,0.10)"
             stroke="none"
           />
-          <text x="220" y="837" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="220" y="756" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Plate · design pattern
           </text>
           <rect
             x="440"
-            y="828"
+            y="747"
             width="28"
             height="12"
             rx="2"
@@ -1041,12 +1010,12 @@
             stroke-width="1"
             stroke-dasharray="4,3"
           />
-          <text x="476" y="837" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="476" y="756" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
           <rect
             x="648"
-            y="828"
+            y="747"
             width="28"
             height="12"
             rx="2"
@@ -1054,12 +1023,12 @@
             stroke="#A99888"
             stroke-width="1"
           />
-          <text x="684" y="837" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="684" y="756" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · detailed in another view
           </text>
           <rect
             x="24"
-            y="852"
+            y="771"
             width="28"
             height="12"
             rx="2"
@@ -1067,7 +1036,7 @@
             stroke="#B03A24"
             stroke-width="1"
           />
-          <text x="60" y="861" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="780" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Red · focal class
           </text>
         </g>

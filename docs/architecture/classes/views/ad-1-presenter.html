@@ -66,7 +66,7 @@
       <h1>Presenting a game: presenter, view model, state mapper and board</h1>
 
       <svg
-        viewBox="0 0 1040 2137"
+        viewBox="0 0 1040 1860"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adpresenter-title adpresenter-desc"
@@ -229,7 +229,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.08em"
         >
-          PATTERN · STRATEGY · BOARD · D3
+          PATTERN · STRATEGY · BOARD
         </text>
         <rect
           x="400"
@@ -249,7 +249,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · STRATEGY · LAYOUT · D4
+          PATTERN · STRATEGY · LAYOUT
         </text>
 
         <rect
@@ -263,7 +263,7 @@
         />
         <text
           x="44"
-          y="858"
+          y="864"
           fill="#2B2522"
           font-size="8"
           font-weight="500"
@@ -271,17 +271,6 @@
           letter-spacing="0.06em"
         >
           PATTERN · STRATEGY
-        </text>
-        <text
-          x="44"
-          y="868.5"
-          fill="#2B2522"
-          font-size="8"
-          font-weight="500"
-          font-family="'Young Serif', serif"
-          letter-spacing="0.06em"
-        >
-          §3.3 · D3
         </text>
 
         <rect
@@ -302,7 +291,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PRESENTER · VIEW MODEL · §3.4
+          PRESENTER · VIEW MODEL
         </text>
 
         <!-- Relationships (drawn before boxes) -->
@@ -1490,7 +1479,7 @@
         <text x="71" y="1113" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           AnimationStep&lt;TCoord, TCellView&gt;[]
         </text>
-        <!-- Class: MoveControls (interface of the move controls Strategy, D3, #175: only «interface», and the footnote names the pattern, decision 23) -->
+        <!-- Class: MoveControls (interface of the move controls Strategy, D3, #175: only «interface», and a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="40"
           y="248"
@@ -2096,7 +2085,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «module» #707
+          «module»
         </text>
         <text
           x="899"
@@ -2134,90 +2123,19 @@
           Session | undefined&gt;
         </text>
 
-        <!-- Footnote: classes the budget leaves out -->
-        <text x="24" y="1764" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each variant registers its own state mapper, cell renderer and move controls: the registry
-          has no default parts. MoveControls is the interface of a Strategy (D3).
-        </text>
-        <text x="24" y="1780" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          FitStateMapper, FitCellRenderer and FitControls are the parts of Hexa Fit (#175). The view
-          leaves out the parts of Lines and Sort (#174, #176).
-        </text>
-        <text x="24" y="1796" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          MergeStateMapper, MergeCellRenderer and MergeControls are the parts of Hexa Merge (#177).
-          MergeControls show the undo only, because Merge never redoes (#179).
-        </text>
-        <text x="24" y="1812" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameStage gives the board, play(), undo() and redo() to the controls of the game (#178).
-          LevelSelectorPresenter, AccountPresenter and LeaderboardPresenter (#47) follow the same
-        </text>
-        <text x="24" y="1828" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          shape.
-        </text>
         <g transform="translate(0, 16)">
-          <text x="24" y="1828" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            BoardView lives in src/infrastructure/board/, and the figure layouts in
-            src/adapters/board/ (#393). HomePresenter calls LoadProgress for the map (decision 53,
-            #519).
-          </text>
-          <text x="24" y="1844" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            MoveResult is plain data with no Board (decision 29). A failed Result puts its text in
-            GameViewModel.error (decision 28).
-          </text>
-          <text x="24" y="1860" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            The view in the payload keeps its fields private, so toPayload() receives its data with
-            deliverTo() (decisions 7 and 29, #245).
-          </text>
-          <text x="24" y="1876" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            GameScreen and BoardView are React components of layer 4, not classes. MergeControls
-            also take a swipe on the board and, on the web, a key (#292).
-          </text>
-          <text x="24" y="1892" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            FigureStone and FigureSelector draw the origin cell of a figure, which
-            CompositionRoot.figureShape() gives from its BoardLayout, with CellOutline (#297).
-          </text>
-          <text x="24" y="1908" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            The GameScreen box stands for the route and the GameStage that it renders: GameStage
-            calls the presenter, reads GameViewModel and renders BoardView and the controls.
-          </text>
-          <text x="24" y="1924" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            BoardView receives only the cells of GameViewModel, and its six props are public and
-            read-only. MergeControls show the offer to continue of GameViewModel (#578).
-          </text>
-          <text x="24" y="1940" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            onOpen() calls OpenGame, onContinue() ContinueOrStartGame, onNewGame() StartNewGame and
-            onKeep() KeepSavedGame; GameStage shows the question (#530, #531, #627).
-          </text>
-
-          <text x="24" y="1956" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            BoardView gives a BoardTarget to a drag of Lines, Fit and Sort, and preview draws the
-            piece in the place that onPreview() asks the rules about (#291, #825).
-          </text>
-          <text x="24" y="1972" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            BoardMotion, an interface of layer 4, moves the board and each space (#293) and the runs
-            of a Sort cascade (#857). The board stays still when a screen gives none.
-          </text>
-          <text x="24" y="1988" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            Since #707 every collaborator of GamePresenter is required: a part that a root may lack
-            is a null object of absent-collaborators.ts (noSavedGame(), NO_BEST_SCORE, NO_ACCOUNT).
-          </text>
-          <text x="24" y="2004" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            withDefaultAnswers() of state-mapper.ts gives the optional messageOf(), shakesScreen()
-            and animationOf() of StateMapper one default answer: no message, no shake, no step.
-          </text>
-
           <!-- Legend -->
           <line
             x1="24"
-            y1="2028"
+            y1="1751"
             x2="1016"
-            y2="2028"
+            y2="1751"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="2046"
+            y="1769"
             fill="#6A5D57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -2228,33 +2146,33 @@
 
           <line
             x1="24"
-            y1="2064"
+            y1="1787"
             x2="52"
-            y2="2064"
+            y2="1787"
             stroke="#2B2522"
             stroke-width="1"
             stroke-dasharray="5,4"
             marker-end="url(#adpresenter-triangle)"
           />
-          <text x="60" y="2068" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1791" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Realization
           </text>
           <line
             x1="144"
-            y1="2064"
+            y1="1787"
             x2="172"
-            y2="2064"
+            y2="1787"
             stroke="#6A5D57"
             stroke-width="1"
             marker-end="url(#adpresenter-open)"
           />
-          <text x="180" y="2068" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="180" y="1791" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute, parameter, return, local or new
           </text>
 
           <rect
             x="24"
-            y="2084"
+            y="1807"
             width="28"
             height="12"
             rx="2"
@@ -2262,12 +2180,12 @@
             stroke="rgba(30,58,138,0.50)"
             stroke-width="1"
           />
-          <text x="60" y="2093" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1816" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 4
           </text>
           <rect
             x="184"
-            y="2084"
+            y="1807"
             width="28"
             height="12"
             rx="2"
@@ -2275,12 +2193,12 @@
             stroke="rgba(29,78,216,0.40)"
             stroke-width="1"
           />
-          <text x="220" y="2093" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="220" y="1816" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 3
           </text>
           <rect
             x="344"
-            y="2084"
+            y="1807"
             width="28"
             height="12"
             rx="2"
@@ -2288,24 +2206,24 @@
             stroke="rgba(126,34,206,0.40)"
             stroke-width="1"
           />
-          <text x="380" y="2093" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="380" y="1816" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 2
           </text>
           <rect
             x="504"
-            y="2084"
+            y="1807"
             width="28"
             height="12"
             rx="2"
             fill="rgba(106,93,87,0.10)"
             stroke="none"
           />
-          <text x="540" y="2093" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="540" y="1816" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Plate · group or design pattern
           </text>
           <rect
             x="744"
-            y="2084"
+            y="1807"
             width="28"
             height="12"
             rx="2"
@@ -2314,13 +2232,13 @@
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text x="780" y="2093" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="780" y="1816" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
 
           <rect
             x="24"
-            y="2108"
+            y="1831"
             width="28"
             height="12"
             rx="2"
@@ -2328,12 +2246,12 @@
             stroke="#A99888"
             stroke-width="1"
           />
-          <text x="60" y="2118" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1841" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · detailed in another view
           </text>
           <rect
             x="280"
-            y="2108"
+            y="1831"
             width="28"
             height="12"
             rx="2"
@@ -2341,7 +2259,7 @@
             stroke="#B03A24"
             stroke-width="1"
           />
-          <text x="316" y="2118" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="316" y="1841" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Red · focal class
           </text>
         </g>

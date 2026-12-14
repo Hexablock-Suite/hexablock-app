@@ -66,7 +66,7 @@
       <h1>Achievements: the screen, its presenter and ListAchievements</h1>
 
       <svg
-        viewBox="0 0 1040 1908"
+        viewBox="0 0 1040 1719"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucach-title ucach-desc"
@@ -819,7 +819,7 @@
         <line x1="64" y1="752" x2="352" y2="752" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text
           x="208"
-          y="638"
+          y="644"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -830,7 +830,7 @@
         </text>
         <text
           x="208"
-          y="656"
+          y="662"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -839,17 +839,7 @@
         >
           ListAchievements
         </text>
-        <text
-          x="208"
-          y="670"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          #188
-        </text>
+
         <text x="80" y="696" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - levels: LevelRepository
         </text>
@@ -883,7 +873,7 @@
         <line x1="712" y1="704" x2="1000" y2="704" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="856"
-          y="638"
+          y="644"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -894,7 +884,7 @@
         </text>
         <text
           x="856"
-          y="656"
+          y="662"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
@@ -903,17 +893,7 @@
         >
           CountMoveEvent
         </text>
-        <text
-          x="856"
-          y="670"
-          fill="#6A5D57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          #557
-        </text>
+
         <text x="728" y="696" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - counters: AchievementCounterRepository
         </text>
@@ -1137,7 +1117,7 @@
         >
           GameProgress
         </text>
-        <!-- Class: AchievementGoal (interface of the Strategy in layer 1 since #326: only «interface», the footnote names the pattern, decision 23) -->
+        <!-- Class: AchievementGoal (interface of the Strategy in layer 1 since #326: only «interface», a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="584"
           y="1096"
@@ -1183,7 +1163,7 @@
         <text x="616" y="1208" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           counters: AchievementCounters): boolean
         </text>
-        <!-- Class: LevelsWon (a piece of the Strategy pattern: the footnote names it, decision 23; a count of won levels of one game) -->
+        <!-- Class: LevelsWon (a piece of the Strategy pattern: a note of view-notes.md names it, decision 23; a count of won levels of one game) -->
         <rect
           x="544"
           y="1248"
@@ -1246,7 +1226,7 @@
         <text x="560" y="1392" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           implements gameId(), isReachedBy()
         </text>
-        <!-- Class: EveryLevelWon (a piece of the Strategy pattern: the footnote names it, decision 23; every level of one game) -->
+        <!-- Class: EveryLevelWon (a piece of the Strategy pattern: a note of view-notes.md names it, decision 23; every level of one game) -->
         <rect
           x="800"
           y="1248"
@@ -1499,7 +1479,7 @@
         >
           AchievementCounters
         </text>
-        <!-- Class: BestCountReached (a piece of the Strategy pattern: the footnote names it, decision 23; a best count of one game, #364) -->
+        <!-- Class: BestCountReached (a piece of the Strategy pattern: a note of view-notes.md names it, decision 23; a best count of one game, #364) -->
         <rect
           x="544"
           y="1416"
@@ -1562,7 +1542,7 @@
         <text x="560" y="1560" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           implements gameId(), isReachedBy()
         </text>
-        <!-- Class: TotalCountReached (a piece of the Strategy pattern: the footnote names it, decision 23; a total of one game, #364) -->
+        <!-- Class: TotalCountReached (a piece of the Strategy pattern: a note of view-notes.md names it, decision 23; a total of one game, #364) -->
         <rect
           x="800"
           y="1416"
@@ -1639,67 +1619,22 @@
         <text x="739" y="602" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           UseCase‹CountMoveEventRequest, void›
         </text>
-        <!-- The footnote and the legend sit 456 lower than before: layer 1 holds the goals and LevelStatus since #326, and the goals of the counters since #364. -->
+
         <g transform="translate(0 456)">
-          <!-- Footnote: what the view leaves out -->
-          <text x="24" y="1176" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            ListAchievements gives one AchievementSummary per achievement, in the order of
-            registeredAchievements().
-          </text>
-          <text x="24" y="1192" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            An achievement with no goal stays in progress. ListAchievements reads the owner once and
-            loads the levels, the progress of that owner and the counters of each game
-          </text>
-          <text x="24" y="1208" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            once and gives them to each goal of that game. A goal lives in layer 1 and calls no
-            repository (#326).
-          </text>
-          <text x="24" y="1224" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            LevelsWon and EveryLevelWon count the levels that LevelStatus.completedOf() gives as
-            completed: a level is won when
-          </text>
-          <text x="24" y="1240" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            the progress keeps a result of it, zero stars included (S3-12, decisions 58 and 60). A
-            goal counts every figure.
-          </text>
-          <text x="24" y="1256" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            The saved progress and the saved counters keep a completed achievement after a restart
-            (#188, #364). Each counter has an owner, and AnonymousCounters merges the anonymous
-          </text>
-          <text x="24" y="1272" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            ones into an account (#467).
-          </text>
           <g transform="translate(0, 16)">
-            <text x="24" y="1272" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              BestCountReached reads the best count and TotalCountReached the total of
-              AchievementCounters (#364).
-            </text>
-            <text x="24" y="1288" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              The root builds the presenter, and useAchievements() keeps it (#411). AchievementItem
-              holds an id and a name. LevelDefinition is not drawn.
-            </text>
-            <text x="24" y="1304" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              AchievementGoal is the interface of a Strategy. The four goals implement it (decision
-              23).
-            </text>
-            <text x="24" y="1320" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              AchievementsScreen is a React component of layer 4, not a class: its presenter comes
-              from the useAchievements() hook.
-            </text>
-            <!-- The legend sits 32 lower than before: the footnote names the Strategy and the React component in two more lines (decision 23). -->
             <g transform="translate(0 32)">
               <!-- Legend -->
               <line
                 x1="24"
-                y1="1320"
+                y1="1131"
                 x2="1016"
-                y2="1320"
+                y2="1131"
                 stroke="rgba(43,37,34,0.10)"
                 stroke-width="0.8"
               />
               <text
                 x="24"
-                y="1338"
+                y="1149"
                 fill="#6A5D57"
                 font-size="8"
                 font-family="'Young Serif', serif"
@@ -1709,16 +1644,16 @@
               </text>
               <line
                 x1="24"
-                y1="1356"
+                y1="1167"
                 x2="52"
-                y2="1356"
+                y2="1167"
                 stroke="#6A5D57"
                 stroke-width="1"
                 marker-end="url(#ucach-open)"
               />
               <text
                 x="60"
-                y="1360"
+                y="1171"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1727,9 +1662,9 @@
               </text>
               <line
                 x1="304"
-                y1="1356"
+                y1="1167"
                 x2="332"
-                y2="1356"
+                y2="1167"
                 stroke="#2B2522"
                 stroke-width="1"
                 stroke-dasharray="5,4"
@@ -1737,7 +1672,7 @@
               />
               <text
                 x="340"
-                y="1360"
+                y="1171"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1746,7 +1681,7 @@
               </text>
               <rect
                 x="24"
-                y="1376"
+                y="1187"
                 width="28"
                 height="12"
                 rx="2"
@@ -1756,7 +1691,7 @@
               />
               <text
                 x="60"
-                y="1385"
+                y="1196"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1765,7 +1700,7 @@
               </text>
               <rect
                 x="424"
-                y="1376"
+                y="1187"
                 width="28"
                 height="12"
                 rx="2"
@@ -1775,18 +1710,18 @@
               />
               <text
                 x="460"
-                y="1385"
+                y="1196"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
               >
                 Red · focal class
               </text>
-              <line x1="600" y1="1382" x2="616" y2="1382" stroke="#2B2522" stroke-width="1" />
-              <circle cx="621" cy="1382" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+              <line x1="600" y1="1193" x2="616" y2="1193" stroke="#2B2522" stroke-width="1" />
+              <circle cx="621" cy="1193" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
               <text
                 x="636"
-                y="1385"
+                y="1196"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1795,7 +1730,7 @@
               </text>
               <rect
                 x="784"
-                y="1376"
+                y="1187"
                 width="28"
                 height="12"
                 rx="2"
@@ -1805,7 +1740,7 @@
               />
               <text
                 x="820"
-                y="1385"
+                y="1196"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"

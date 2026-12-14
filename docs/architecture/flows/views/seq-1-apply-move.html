@@ -65,7 +65,7 @@
       <p class="eyebrow">Use case flow · ApplyMove · sequence diagram</p>
       <h1>ApplyMove step by step: one move from the screen to the engine and back</h1>
       <svg
-        viewBox="0 0 1648 1686"
+        viewBox="0 0 1648 1475"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seqmove-title seqmove-desc"
@@ -82,9 +82,10 @@
           occupied cells and its free spaces, asks the root canUndo(), canRedo(), offersUndo() and
           elapsedTime(), and returns a Result with a MoveResult. GamePresenter maps each space with
           StateMapper, builds GameViewModel and pushes it to the screen with show(), and GameScreen
-          renders it. A footnote says that the diagram leaves out the aspects, such as
-          LoggingAspect, as the class view of the flow does. A footnote says that a game with a
-          saved game writes it through SavedGameKeeper before ApplyMove answers (#529, #531).
+          renders it. A note of view-notes.md says that the diagram leaves out the aspects, such as
+          LoggingAspect, as the class view of the flow does. A note of view-notes.md says that a
+          game with a saved game writes it through SavedGameKeeper before ApplyMove answers (#529,
+          #531).
         </desc>
         <defs>
           <marker
@@ -1822,69 +1823,19 @@
         >
           boolean
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1398" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each header names the object, its class and its layer, with the colors of the class views.
-          The calls are the operations of the
-        </text>
-        <text x="24" y="1414" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          ApplyMove class view. The calls go from layer 2 out to layer 3 at run time, but the code
-          of ApplyMove names only the GameRepository
-        </text>
-        <text x="24" y="1430" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          port: InMemoryGameRepository implements it, so the dependency still points down. When
-          current() is undefined or tryPlay() rejects the
-        </text>
-        <text x="24" y="1446" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          move, ApplyMove returns Result.failure(error), and onMove() puts the text of the failure
-          in GameViewModel.error (decision 28). No HTTP call runs.
-        </text>
-        <text x="24" y="1462" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Inside tryPlay(), the rules change a copy of the state only through the methods of the
-          state, and the engine adds the points
-        </text>
-        <text x="24" y="1478" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          of the turn with addPoints(). The state is a part of GameEngine: its own GameStateId is
-          its identity, and it keeps the MatchId of its game (decisions 7 and 26).
-        </text>
-        <text x="24" y="1494" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          After tryPlay(), ApplyMove takes the events that GameEngine recorded and publishes each
-          one to the GameEventPublisher port (#233). A publisher failure keeps the answer a success,
-          and MoveResult.failedDeliveries carries it (#342).
-        </text>
-        <text x="24" y="1510" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          ApplyMove asks its ContinueOffer for the photo before and after the turn (#578). When the
-          answer turns from false to true, MoveResult offers to continue.
-        </text>
-        <text x="24" y="1526" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A saved game: after an accepted turn and before it answers, ApplyMove calls after() on its
-          SavedGameKeeper, which writes the saved game (#529, #531).
-        </text>
-        <text x="24" y="1542" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A failed write keeps the answer a success, and MoveResult.saveFailure carries it. A
-          rejected move writes nothing (SAV-05, #529, view 3.2).
-        </text>
-        <text x="24" y="1558" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          onMove() turns the intent of the move controls into the move with MoveMapper.toMove()
-          before ApplyMove (#405). GameStage attaches as the view, and show() pushes each view model
-          to it.
-        </text>
-        <text x="24" y="1574" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The diagram leaves out the aspects, as the class view of the flow does: the root wraps
-          ApplyMove in LoggingAspect, and one more lifeline would make the diagram harder to read.
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1606"
+          y1="1395"
           x2="1624"
-          y2="1606"
+          y2="1395"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1624"
+          y="1413"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1894,53 +1845,53 @@
         </text>
         <line
           x1="24"
-          y1="1642"
+          y1="1431"
           x2="52"
-          y2="1642"
+          y2="1431"
           stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqmove-call)"
         />
-        <text x="60" y="1645" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1434" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Call · operation and arguments
         </text>
         <line
           x1="224"
-          y1="1642"
+          y1="1431"
           x2="252"
-          y2="1642"
+          y2="1431"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqmove-reply)"
         />
-        <text x="260" y="1645" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="260" y="1434" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Return · returned value
         </text>
         <line
           x1="418"
-          y1="1635"
+          y1="1424"
           x2="418"
-          y2="1649"
+          y2="1438"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="414"
-          y="1638"
+          y="1427"
           width="8"
           height="8"
           fill="#ffffff"
           stroke="#2B2522"
           stroke-width="1"
         />
-        <text x="440" y="1645" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="440" y="1434" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lifeline with activation bar
         </text>
         <rect
           x="604"
-          y="1636"
+          y="1425"
           width="28"
           height="12"
           rx="1"
@@ -1948,12 +1899,12 @@
           stroke="#6A5D57"
           stroke-width="1"
         />
-        <text x="640" y="1645" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="640" y="1434" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Combined fragment · loop
         </text>
         <rect
           x="24"
-          y="1658"
+          y="1447"
           width="28"
           height="12"
           rx="2"
@@ -1961,12 +1912,12 @@
           stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
-        <text x="60" y="1667" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1456" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 4
         </text>
         <rect
           x="224"
-          y="1658"
+          y="1447"
           width="28"
           height="12"
           rx="2"
@@ -1974,12 +1925,12 @@
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
-        <text x="260" y="1667" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="260" y="1456" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 3
         </text>
         <rect
           x="404"
-          y="1658"
+          y="1447"
           width="28"
           height="12"
           rx="2"
@@ -1987,12 +1938,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="440" y="1667" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="440" y="1456" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 2
         </text>
         <rect
           x="604"
-          y="1658"
+          y="1447"
           width="28"
           height="12"
           rx="2"
@@ -2000,7 +1951,7 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="640" y="1667" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="640" y="1456" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 1
         </text>
       </svg>
