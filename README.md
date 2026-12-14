@@ -54,6 +54,16 @@ The app uses Expo SDK 58, React Native, Expo Router and TypeScript.
 
 ### Features
 
+Every game plays on three boards. This is Hexa Merge on each one:
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/web/screenshots/board-hexagons.png" width="260" alt="Hexa Merge on a board of hexagons"><br><b>Hexagons</b></td>
+    <td align="center" width="33%"><img src="docs/web/screenshots/board-squares.png" width="260" alt="Hexa Merge on a board of squares"><br><b>Squares</b></td>
+    <td align="center" width="33%"><img src="docs/web/screenshots/board-triangles.png" width="260" alt="Hexa Merge on a board of triangles"><br><b>Triangles</b></td>
+  </tr>
+</table>
+
 | Feature          | What the player gets                                                    | Code                                                                                     |
 | ---------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Three boards     | Every game on hexagons, squares or triangles                            | [`geometry/`](src/domain/engine/geometry/)                                               |
@@ -71,7 +81,7 @@ The other screens are in [docs/web/README.md](docs/web/README.md#the-screenshots
 
 The app follows Clean Architecture with four layers. Every dependency points inward, toward the domain.
 
-<img src="docs/architecture/layers/views/layers-2-rings.png" width="830" alt="The four layers as concentric rings, with the ports on the edge of layer 2 and the adapters that implement them">
+<img src="docs/architecture/layers/views/layers-2-rings.png" width="830" alt="The four layers as concentric rings, with the ports on the edge of layer 2, the adapters that implement them, and the logos of Expo, React Native, OpenAPI and Android outside">
 
 | Layer                     | Folder                                                       | What lives there                                                                                   | May import                     |
 | ------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -86,11 +96,20 @@ The place of each class is in [layers.md](docs/architecture/layers.md), with the
 
 ### One move through the layers
 
-1. **Layer 4.** [`GameScreen`](app/game/[gameId].tsx) shows the board. A touch becomes a plain intent, and [`GameStage`](src/infrastructure/ui/game-stage.tsx) gives it to the presenter.
-2. **Layer 3.** [`GamePresenter`](src/adapters/game-presenter.ts) turns the intent into the move of the variant and calls `ApplyMove` through the `UseCase` port.
-3. **Layer 2.** [`ApplyMove`](src/application/game/apply-move.ts) takes the running game from the `GameRepository` port and plays the move on it.
-4. **Layer 1.** [`GameEngine`](src/domain/engine/turn/game-engine.ts) lets the rules play the turn on a copy of the state. It then scores the turn, keeps the new state and records the events.
-5. **Back out.** `ApplyMove` delivers the events through the [`GameEventPublisher`](src/application/ports/game-event-publisher.ts) port and returns a `MoveResult`. The presenter maps it to the view model that the screen draws.
+<img src="docs/architecture/overview/move.png" width="830" alt="A move goes from GameScreen to GamePresenter, ApplyMove and GameEngine, and the result goes back to the screen">
+
+<details>
+<summary>The seven steps, with their code</summary>
+
+1. [`GameScreen`](app/game/[gameId].tsx) shows the board. A touch becomes a plain intent, and [`GameStage`](src/infrastructure/ui/game-stage.tsx) gives it to the presenter.
+2. [`GamePresenter`](src/adapters/game-presenter.ts) turns the intent into the move of the variant and calls `ApplyMove` through the `UseCase` port.
+3. [`ApplyMove`](src/application/game/apply-move.ts) takes the running game from the `GameRepository` port and plays the move on it.
+4. [`GameEngine`](src/domain/engine/turn/game-engine.ts) lets the rules play the turn on a copy of the state. It then scores the turn, keeps the new state and records the events.
+5. `ApplyMove` delivers the events through the [`GameEventPublisher`](src/application/ports/game-event-publisher.ts) port and returns a `MoveResult`.
+6. `GamePresenter` maps the result to a view model.
+7. `GameScreen` draws the view model.
+
+</details>
 
 [flows.md](docs/architecture/flows.md) draws five flows, each with a class view and a sequence diagram.
 
@@ -128,6 +147,8 @@ This view shows one turn: `GameEngine`, its type parameters and the interfaces t
 
 [`GameEngine`](src/domain/engine/turn/game-engine.ts) runs a game of any variant. It receives a move, lets the rules play the turn, adds the points, changes the phase and records the events. It imports no variant and no UI framework.
 
+<img src="docs/architecture/overview/engine.png" width="830" alt="GameEngine with its four type parameters, the types that each game gives to them, and the three boards">
+
 ```ts
 export class GameEngine<
   TCell,
@@ -150,7 +171,10 @@ export class GameEngine<
 
 ### How each variant binds the engine
 
-Each variant fixes three parameters, and its factory creates its parts.
+Each variant fixes three parameters, and its factory creates its parts. Every variant stays generic over `TCoord`. The figure that the player chooses binds it to `HexCoord`, `SquareCoord` or `TriangleCoord`.
+
+<details>
+<summary>The classes of each variant, with their code</summary>
 
 | Variant    | `TCell`                                                      | `TMove`                                                       | `TState`                                                      | Factory                                                           |
 | ---------- | ------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -159,7 +183,7 @@ Each variant fixes three parameters, and its factory creates its parts.
 | Hexa Sort  | [`ColorStack`](src/domain/variants/hexa-sort/color-stack.ts) | [`PlaceStack`](src/domain/variants/hexa-sort/place-stack.ts)  | [`SortState`](src/domain/variants/hexa-sort/sort-state.ts)    | [`SortFactory`](src/domain/variants/hexa-sort/sort-factory.ts)    |
 | Hexa Merge | [`MergeTile`](src/domain/variants/hexa-merge/merge-tile.ts)  | [`Slide`](src/domain/variants/hexa-merge/slide.ts)            | [`MergeState`](src/domain/variants/hexa-merge/merge-state.ts) | [`MergeFactory`](src/domain/variants/hexa-merge/merge-factory.ts) |
 
-Every variant stays generic over `TCoord`. The figure that the player chooses binds it to `HexCoord`, `SquareCoord` or `TriangleCoord`.
+</details>
 
 ### Type parameters
 
@@ -202,6 +226,8 @@ A new variant adds classes and one entry in the game list. No engine file, use c
 ## Design Patterns
 
 Strategy and Abstract Factory let one engine run four games. Each row links the main class, and [Code fragments](#code-fragments) shows each pattern in the code.
+
+<img src="docs/architecture/overview/patterns.png" width="830" alt="The fifteen patterns in three moments of a game: before the game, one turn in nine steps, and after the turn">
 
 | Pattern          | Kind       | Problem that it solves here                                                                           | Main class                                                               |
 | ---------------- | ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -613,6 +639,8 @@ Dependency inversion, the constructor of `ApplyMove`:
 ## AOP
 
 The aspects are decorators over the generic `UseCase` port, with no AOP library. An aspect implements the same port as the use case that it wraps, so one class covers the four variants and the use case holds no line of it.
+
+<img src="docs/architecture/overview/aspects.png" width="830" alt="LoggingAspect wraps SessionAspect, which wraps GetGlobalLeaderboard. A call with no session stops at SessionAspect, and the log keeps both calls">
 
 | Aspect                                                        | Concern                                                                                   | Applies to                                                                    |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
