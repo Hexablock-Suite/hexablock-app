@@ -38,10 +38,10 @@ The app uses Expo SDK 58, React Native, Expo Router and TypeScript.
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/web/screenshots/play-hexa-lines.png" width="180" alt="Hexa Lines in the middle of a game"><br><b>Hexa Lines</b><br>Place a piece, and a full line clears.</td>
-    <td align="center" width="25%"><img src="docs/web/screenshots/play-hexa-fit.png" width="180" alt="Hexa Fit in the middle of a level"><br><b>Hexa Fit</b><br>Place, rotate and remove pieces until they cover the figure.</td>
-    <td align="center" width="25%"><img src="docs/web/screenshots/play-hexa-sort.png" width="180" alt="Hexa Sort in the middle of a level"><br><b>Hexa Sort</b><br>Place a stack, and tiles of one color gather in one stack.</td>
-    <td align="center" width="25%"><img src="docs/web/screenshots/play-hexa-merge.png" width="180" alt="Hexa Merge in the middle of a game"><br><b>Hexa Merge</b><br>Slide the tiles, and two equal tiles become one.</td>
+    <td align="center" valign="top" width="25%"><img src="docs/web/screenshots/play-hexa-lines.png" width="180" alt="Hexa Lines in the middle of a game"><br><b>Hexa Lines</b><br>Place a piece, and a full line clears.</td>
+    <td align="center" valign="top" width="25%"><img src="docs/web/screenshots/play-hexa-fit.png" width="180" alt="Hexa Fit in the middle of a level"><br><b>Hexa Fit</b><br>Place, rotate and remove pieces until they cover the figure.</td>
+    <td align="center" valign="top" width="25%"><img src="docs/web/screenshots/play-hexa-sort.png" width="180" alt="Hexa Sort in the middle of a level"><br><b>Hexa Sort</b><br>Place a stack, and tiles of one color gather in one stack.</td>
+    <td align="center" valign="top" width="25%"><img src="docs/web/screenshots/play-hexa-merge.png" width="180" alt="Hexa Merge in the middle of a game"><br><b>Hexa Merge</b><br>Slide the tiles, and two equal tiles become one.</td>
   </tr>
 </table>
 
