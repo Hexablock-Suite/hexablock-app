@@ -66,7 +66,7 @@
       <h1>Leaderboards: one input port per board over the leaderboard port</h1>
 
       <svg
-        viewBox="0 0 1040 1040"
+        viewBox="0 0 1040 915"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucboard-title ucboard-desc"
@@ -179,7 +179,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          LEADERBOARDS · APP-FR-14 · §5.2.3
+          LEADERBOARDS
         </text>
 
         <rect
@@ -200,7 +200,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          OUTPUT PORTS · §3.4
+          OUTPUT PORTS
         </text>
 
         <rect
@@ -404,7 +404,7 @@
         <line x1="64" y1="180" x2="352" y2="180" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="208"
-          y="138"
+          y="144"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -415,26 +415,17 @@
         </text>
         <text
           x="208"
-          y="156"
+          y="162"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="APP-FR-14 · S3-03"
         >
           GetGlobalLeaderboard
         </text>
-        <text
-          x="208"
-          y="170"
-          fill="#6A5D57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          APP-FR-14 · S3-03
-        </text>
+
         <text x="80" y="196" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - sessions: SessionStore
         </text>
@@ -464,7 +455,7 @@
         <line x1="416" y1="180" x2="704" y2="180" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text
           x="560"
-          y="138"
+          y="144"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -475,26 +466,17 @@
         </text>
         <text
           x="560"
-          y="156"
+          y="162"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="APP-FR-14 · DS-4"
         >
           GetLevelLeaderboard
         </text>
-        <text
-          x="560"
-          y="170"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          APP-FR-14 · DS-4
-        </text>
+
         <text x="432" y="196" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - sessions: SessionStore
         </text>
@@ -764,40 +746,11 @@
           UseCase‹LevelLeaderboardRequest, Leaderboard›
         </text>
 
-        <!-- Footnote -->
-        <text x="24" y="836" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each board has its own input port, as hexablock-api#218 decided: GlobalLeaderboardRequest
-          holds the GameId, and LevelLeaderboardRequest the GameId and the LevelId.
-        </text>
-        <text x="24" y="852" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          SessionAspect of view 3.1 gives sign-in-required with no session and calls no backend
-          (#481). A refused token gives session-expired, and the aspect
-        </text>
-        <text x="24" y="868" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          clears the token through SessionStore.clear(), which keeps the owner of the progress
-          (decision 66). Through readBoard(), a LeaderboardFailure also gives backend-unreachable,
-        </text>
-        <text x="24" y="884" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          and level-has-no-board for a level that the backend does not hold. Any other failure gives
-          leaderboard-failed. No exception leaves execute() (decision 28).
-        </text>
-        <text x="24" y="900" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The backend ranks the rows (S3-03, DS-4): the use cases keep their order and the rank of
-          the backend, so a full tie shares a rank, such as 1, 1, 3.
-        </text>
-        <text x="24" y="916" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          ApiLeaderboardGateway of layer 3 implements LeaderboardGateway over the transport
-          interface LeaderboardApi, and LeaderboardPresenter calls both use cases
-        </text>
-        <text x="24" y="932" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          (views 4.2 and 4.4, the map of Part 4, #47, decision 67). A use case keeps its ports as
-          attributes, and each link to a port is a use line that names the attribute (decision 23).
-        </text>
         <!-- Legend -->
-        <line x1="24" y1="956" x2="1016" y2="956" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
+        <line x1="24" y1="831" x2="1016" y2="831" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
         <text
           x="24"
-          y="974"
+          y="849"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -808,20 +761,20 @@
 
         <line
           x1="24"
-          y1="992"
+          y1="867"
           x2="52"
-          y2="992"
+          y2="867"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#ucboard-open)"
         />
-        <text x="60" y="996" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="871" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
 
         <rect
           x="24"
-          y="1012"
+          y="887"
           width="28"
           height="12"
           rx="2"
@@ -829,24 +782,24 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="60" y="1021" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="896" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer
         </text>
         <rect
           x="184"
-          y="1012"
+          y="887"
           width="28"
           height="12"
           rx="2"
           fill="rgba(106,93,87,0.10)"
           stroke="none"
         />
-        <text x="220" y="1021" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="220" y="896" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Plate · group of classes
         </text>
         <rect
           x="424"
-          y="1012"
+          y="887"
           width="28"
           height="12"
           rx="2"
@@ -854,12 +807,12 @@
           stroke="#B03A24"
           stroke-width="1"
         />
-        <text x="460" y="1021" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="460" y="896" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
-        <line x1="600" y1="1018" x2="616" y2="1018" stroke="#2B2522" stroke-width="1" />
-        <circle cx="621" cy="1018" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="636" y="1021" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <line x1="600" y1="893" x2="616" y2="893" stroke="#2B2522" stroke-width="1" />
+        <circle cx="621" cy="893" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="636" y="896" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lollipop · input port + binding
         </text>
       </svg>

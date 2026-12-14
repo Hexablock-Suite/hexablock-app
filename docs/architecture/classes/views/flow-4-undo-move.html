@@ -65,7 +65,7 @@
       <p class="eyebrow">Use case flow · UndoMove · class view</p>
       <h1>UndoMove across the four layers: the classes of one undo</h1>
       <svg
-        viewBox="0 0 1040 1830"
+        viewBox="0 0 1040 1707"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flowundo-title flowundo-desc"
@@ -770,7 +770,7 @@
         <rect x="300" y="656" width="360" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="480"
-          y="622"
+          y="628"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -781,26 +781,17 @@
         </text>
         <text
           x="480"
-          y="640"
+          y="646"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="APP-FR-08"
         >
           UndoMove
         </text>
-        <text
-          x="480"
-          y="654"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          APP-FR-08
-        </text>
+
         <line x1="300" y1="664" x2="660" y2="664" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <line x1="300" y1="720" x2="660" y2="720" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="316" y="680" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -981,7 +972,7 @@
         <text x="56" y="1288" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + redo(): void
         </text>
-        <!-- Class: MoveHistory (a piece of the Command pattern: the footnote names it, decision 23) -->
+        <!-- Class: MoveHistory (a piece of the Command pattern: a note of view-notes.md names it, decision 23) -->
         <rect
           x="300"
           y="1208"
@@ -1063,7 +1054,7 @@
         <text x="676" y="1304" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + restore(memento: TMemento): void
         </text>
-        <!-- Class: MoveCommand (a piece of the Command pattern: the footnote names it, decision 23) -->
+        <!-- Class: MoveCommand (a piece of the Command pattern: a note of view-notes.md names it, decision 23) -->
         <rect
           x="300"
           y="1400"
@@ -1349,47 +1340,19 @@
         >
           TMove, TMemento
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1630" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          One undo, top to bottom: GameScreen asks GamePresenter to undo, and GamePresenter calls
-          the UseCase port. UndoMove takes the running GameEngine from GameRepository,
-        </text>
-        <text x="24" y="1646" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          asks offersUndo() and canUndo(), and calls undo(). The root asks its history, an IUndoable
-          that MoveHistory implements: it takes the last UndoableCommand, a MoveCommand of
-        </text>
-        <text x="24" y="1662" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          the Command pattern that keeps the photos of the state, the Mementos (decision 34). undo()
-          gives the photo before the move back through ReversibleGame, its receiver.
-        </text>
-        <text x="24" y="1678" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameEngine.tryPlay() created this command, and its execute() played the move and kept the
-          two photos (#838). UndoMove never names the history class (decision 27).
-        </text>
-        <text x="24" y="1694" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Hexa Lines and Hexa Sort get no history, so offersUndo() is false and UndoMove returns a
-          failed Result. Fit gets RedoableHistory: RedoMove restores the photo after the move.
-        </text>
-        <text x="24" y="1710" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameScreen is a React component of layer 4, not a class. Its box stands for the route and
-          the GameStage that it renders.
-        </text>
-        <text x="24" y="1726" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          With a saved game, UndoMove has savedGame: an undo writes the saved game again before it
-          answers, so Merge keeps the lower score (SAV-05, view 3.2).
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1750"
+          y1="1627"
           x2="1016"
-          y2="1750"
+          y2="1627"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1768"
+          y="1645"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1399,32 +1362,32 @@
         </text>
         <line
           x1="24"
-          y1="1786"
+          y1="1663"
           x2="52"
-          y2="1786"
+          y2="1663"
           stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flowundo-triangle)"
         />
-        <text x="60" y="1789" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1666" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Realization
         </text>
         <line
           x1="155.7"
-          y1="1786"
+          y1="1663"
           x2="183.7"
-          y2="1786"
+          y2="1663"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#flowundo-open)"
         />
-        <text x="191.7" y="1789" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="191.7" y="1666" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
         <rect
           x="24"
-          y="1802"
+          y="1679"
           width="28"
           height="12"
           rx="2"
@@ -1432,12 +1395,12 @@
           stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
-        <text x="60" y="1811" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1688" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · layer 4
         </text>
         <rect
           x="169.8"
-          y="1802"
+          y="1679"
           width="28"
           height="12"
           rx="2"
@@ -1445,12 +1408,12 @@
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
-        <text x="205.8" y="1811" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="205.8" y="1688" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · layer 3
         </text>
         <rect
           x="315.6"
-          y="1802"
+          y="1679"
           width="28"
           height="12"
           rx="2"
@@ -1458,12 +1421,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="351.6" y="1811" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="351.6" y="1688" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · layer 2
         </text>
         <rect
           x="461.4"
-          y="1802"
+          y="1679"
           width="28"
           height="12"
           rx="2"
@@ -1471,12 +1434,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="497.4" y="1811" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="497.4" y="1688" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · layer 1
         </text>
         <rect
           x="607.2"
-          y="1802"
+          y="1679"
           width="28"
           height="12"
           rx="2"
@@ -1485,12 +1448,12 @@
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
-        <text x="643.2" y="1811" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="643.2" y="1688" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Corner box · type parameters
         </text>
         <rect
           x="818.8"
-          y="1802"
+          y="1679"
           width="28"
           height="12"
           rx="2"
@@ -1498,7 +1461,7 @@
           stroke="#B03A24"
           stroke-width="1"
         />
-        <text x="854.8" y="1811" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="854.8" y="1688" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
         <text x="656" y="320" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">

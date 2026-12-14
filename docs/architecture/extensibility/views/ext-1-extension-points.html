@@ -65,7 +65,7 @@
       <p class="eyebrow">Extensibility diagram · View 1 · Statement §4.3</p>
       <h1>The engine in the center and the interfaces a fifth variant implements</h1>
       <svg
-        viewBox="0 0 1040 1750"
+        viewBox="0 0 1040 1565"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ext-1-extension-points-title ext-1-extension-points-desc"
@@ -85,9 +85,10 @@
           IVariantFactory, LinesRules extends BaseGameRules and MergeScoring implements
           IScoringPolicy, one line per kind for every variant. No line touches a plate or a package.
           GameEngine keeps its IGameRules as rules and its IScoringPolicy as scoring: two uses with
-          the attribute name and its multiplicity. No box carries a role label of a pattern: a
-          footnote names the pattern of each extension point. Since issue 530 createPieceSource()
-          and createInitialState() take the RandomDraw of the game, and a game adds one MoveCodec.
+          the attribute name and its multiplicity. No box carries a role label of a pattern: a note
+          of view-notes.md names the pattern of each extension point. Since issue 530
+          createPieceSource() and createInitialState() take the RandomDraw of the game, and a game
+          adds one MoveCodec.
         </desc>
         <defs>
           <marker
@@ -210,7 +211,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          EXTENSION POINTS · WHAT A FIFTH VARIANT IMPLEMENTS · §4.3 · APP-NFR-06
+          EXTENSION POINTS · WHAT A FIFTH VARIANT IMPLEMENTS
         </text>
         <!-- Group: the optional capabilities -->
         <rect
@@ -231,7 +232,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          OPTIONAL CAPABILITIES · ISP · §3.2 · THE VARIANT FACTORY PICKS THEM
+          OPTIONAL CAPABILITIES · ISP · THE VARIANT FACTORY PICKS THEM
         </text>
         <!-- Outer layers: the per-variant classes implement the outer extension points -->
         <!-- FitCellRenderer and the other cell renderers implement CellRenderer: realization -->
@@ -435,7 +436,7 @@
         <text x="60" y="138" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
           SortCellRenderer
         </text>
-        <!-- Class: CellRenderer (interface; the footnote names its pattern, decision 23) -->
+        <!-- Class: CellRenderer (interface; a note of view-notes.md names its pattern, decision 23) -->
         <rect
           x="400"
           y="72"
@@ -455,7 +456,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · D3
+          «interface»
         </text>
         <text
           x="520.0"
@@ -554,7 +555,7 @@
         <text x="60" y="226" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
           LinesControls, SortControls
         </text>
-        <!-- Class: MoveControls (interface; the footnote names its pattern, decision 23) -->
+        <!-- Class: MoveControls (interface; a note of view-notes.md names its pattern, decision 23) -->
         <rect
           x="400"
           y="160"
@@ -574,7 +575,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · D3
+          «interface»
         </text>
         <text
           x="520.0"
@@ -686,7 +687,7 @@
         <text x="60" y="374" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
           SortStateMapper
         </text>
-        <!-- Class: StateMapper (interface; the footnote names its pattern, decision 23) -->
+        <!-- Class: StateMapper (interface; a note of view-notes.md names its pattern, decision 23) -->
         <rect
           x="400"
           y="308"
@@ -706,7 +707,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · §3.4
+          «interface»
         </text>
         <text
           x="520.0"
@@ -775,7 +776,7 @@
           FillStateMapper
         </text>
         <!-- Row 1: the rules contract, its template and the scoring policy -->
-        <!-- Class: BaseGameRules (abstract; playTurn() is the template method that the footnote names, decision 23) -->
+        <!-- Class: BaseGameRules (abstract; playTurn() is the template method that a note of view-notes.md names, decision 23) -->
         <rect
           x="64"
           y="480"
@@ -795,7 +796,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «abstract» · D13
+          «abstract»
         </text>
         <text
           x="192.0"
@@ -840,7 +841,7 @@
         >
           TMove, TState
         </text>
-        <!-- Class: IGameRules (interface; the footnote names its pattern, decision 23) -->
+        <!-- Class: IGameRules (interface; a note of view-notes.md names its pattern, decision 23) -->
         <rect
           x="392"
           y="480"
@@ -860,7 +861,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · D1
+          «interface»
         </text>
         <text
           x="520.0"
@@ -912,7 +913,7 @@
         >
           TMove, TState
         </text>
-        <!-- Class: IScoringPolicy (interface; the footnote names its pattern, decision 23) -->
+        <!-- Class: IScoringPolicy (interface; a note of view-notes.md names its pattern, decision 23) -->
         <rect
           x="720"
           y="480"
@@ -932,7 +933,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · §8
+          «interface»
         </text>
         <text
           x="848.0"
@@ -977,7 +978,7 @@
           TState
         </text>
         <!-- Row 2: the variant factory, the engine (focal) and the piece source -->
-        <!-- Class: IVariantFactory (interface; the footnote names its pattern, decision 23) -->
+        <!-- Class: IVariantFactory (interface; a note of view-notes.md names its pattern, decision 23) -->
         <rect
           x="64"
           y="632"
@@ -997,7 +998,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · §3.3
+          «interface»
         </text>
         <text
           x="216.0"
@@ -1098,7 +1099,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «generic engine» · D1 · APP-NFR-03
+          «generic engine»
         </text>
         <text
           x="520.0"
@@ -1148,7 +1149,7 @@
         >
           TCell, TCoord, TMove, TState
         </text>
-        <!-- Class: IPieceSource (interface; the footnote names its pattern, decision 23) -->
+        <!-- Class: IPieceSource (interface; a note of view-notes.md names its pattern, decision 23) -->
         <rect
           x="720"
           y="632"
@@ -1168,7 +1169,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · §3.1
+          «interface»
         </text>
         <text
           x="848.0"
@@ -1219,7 +1220,7 @@
           TPiece
         </text>
         <!-- Row 3: the level builder, the type arguments and the progress model -->
-        <!-- Class: ILevelBuilder (interface; the footnote names its pattern, decision 23) -->
+        <!-- Class: ILevelBuilder (interface; a note of view-notes.md names its pattern, decision 23) -->
         <rect
           x="64"
           y="848"
@@ -1239,7 +1240,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · §3.3
+          «interface»
         </text>
         <text
           x="216.0"
@@ -1263,7 +1264,7 @@
           + build(): TLevel
         </text>
         <text x="80" y="962" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
-          each builder adds a step per part (#525)
+          each builder adds a step per part
         </text>
         <text x="80" y="978" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           only variants with levels
@@ -1309,7 +1310,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «type arguments» · §3.1
+          «type arguments»
         </text>
         <text
           x="520.0"
@@ -1332,7 +1333,7 @@
         <text x="408" y="946" fill="#6A5D57" font-size="9" font-family="'Young Serif', serif">
           TState: a BoardState‹TCell, TCoord›
         </text>
-        <!-- Class: IProgressModel (interface; the footnote names its pattern, decision 23) -->
+        <!-- Class: IProgressModel (interface; a note of view-notes.md names its pattern, decision 23) -->
         <rect
           x="680"
           y="848"
@@ -1352,7 +1353,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · §3.1
+          «interface»
         </text>
         <text
           x="828.0"
@@ -1580,7 +1581,7 @@
           Hexa Lines
         </text>
         <text x="80" y="1246" fill="#6A5D57" font-size="8" font-family="'Young Serif', serif">
-          hexa-lines/ · §1.1
+          hexa-lines/
         </text>
         <line x1="68" y1="1256" x2="236" y2="1256" stroke="rgba(43,37,34,0.25)" stroke-width="1" />
         <text x="80" y="1274" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
@@ -1638,7 +1639,7 @@
           Hexa Fit
         </text>
         <text x="264" y="1246" fill="#6A5D57" font-size="8" font-family="'Young Serif', serif">
-          hexa-fit/ · §1.2
+          hexa-fit/
         </text>
         <line x1="252" y1="1256" x2="420" y2="1256" stroke="rgba(43,37,34,0.25)" stroke-width="1" />
         <text x="264" y="1274" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
@@ -1696,7 +1697,7 @@
           Hexa Sort
         </text>
         <text x="448" y="1246" fill="#6A5D57" font-size="8" font-family="'Young Serif', serif">
-          hexa-sort/ · §1.3
+          hexa-sort/
         </text>
         <line x1="436" y1="1256" x2="604" y2="1256" stroke="rgba(43,37,34,0.25)" stroke-width="1" />
         <text x="448" y="1274" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
@@ -1757,7 +1758,7 @@
           Hexa Merge
         </text>
         <text x="632" y="1246" fill="#6A5D57" font-size="8" font-family="'Young Serif', serif">
-          hexa-merge/ · §1.4
+          hexa-merge/
         </text>
         <line x1="620" y1="1256" x2="788" y2="1256" stroke="rgba(43,37,34,0.25)" stroke-width="1" />
         <text x="632" y="1274" fill="#2B2522" font-size="9.5" font-family="'Young Serif', serif">
@@ -1814,7 +1815,7 @@
           Hexa Fill
         </text>
         <text x="816" y="1246" fill="#6A5D57" font-size="8" font-family="'Young Serif', serif">
-          hexa-fill/ · §3.1 · EXTENSION
+          hexa-fill/ · EXTENSION
         </text>
         <line x1="804" y1="1256" x2="972" y2="1256" stroke="rgba(43,37,34,0.35)" stroke-width="1" />
         <text x="816" y="1274" fill="#6A5D57" font-size="9.5" font-family="'Young Serif', serif">
@@ -1838,52 +1839,7 @@
         <text x="816" y="1370" fill="#6A5D57" font-size="9.5" font-family="'Young Serif', serif">
           names are placeholders
         </text>
-        <text x="24" y="1460" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A fifth variant implements the interfaces in the plate and binds TCell, TMove and TState.
-          It changes no engine file (APP-NFR-06).
-        </text>
-        <text x="24" y="1556" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameId is open: the new factory declares its own id, and only the composition root and the
-          game selector list the new game (D15, docs/EXTENSIBILITY.md).
-        </text>
-        <text x="24" y="1572" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          This view abbreviates: members drop their type arguments (IGameRules for IGameRules‹TMove,
-          TState›) except createBoard().
-        </text>
-        <text x="24" y="1588" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          IVariantFactory leaves out isFor() and createTimer(), and the GameEngine corner box leaves
-          out the bound of TState.
-        </text>
-        <g transform="translate(0, 16)">
-          <text x="24" y="1588" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            Part 1 of the class diagram shows them in full (view 1 and view 5).
-          </text>
-          <text x="24" y="1604" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            A game also adds one MoveCodec in layer 3 for its saved game, and a section reader when
-            it has levels (#525). Its factory takes each game from one RandomDraw (#530, #531).
-          </text>
-        </g>
-        <text x="24" y="1476" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          It also adds one StateMapper in layer 3, and one CellRenderer and one MoveControls in
-          layer 4 (D3, #175). The cell renderers live in src/infrastructure/board/.
-        </text>
-        <text x="24" y="1524" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The variant factory picks the optional capabilities: createHistory() returns an IUndoable,
-          MoveHistory, RedoableHistory or nothing (decision 3).
-        </text>
-        <text x="24" y="1540" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Hexa Fill is the example of statement §3.1. Its boxes say EXTENSION: they are declared
-          extensions with no class yet.
-        </text>
-        <!-- Footnote: the pattern of each extension point. No box carries a role label (decision 23). -->
-        <text x="24" y="1492" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Strategy: IGameRules, IScoringPolicy, IPieceSource and IProgressModel in layer 1,
-          StateMapper in layer 3, and CellRenderer and MoveControls in layer 4 (§3.3).
-        </text>
-        <text x="24" y="1508" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Template Method: BaseGameRules.playTurn() over its steps. Abstract Factory:
-          IVariantFactory. Builder: ILevelBuilder (§3.3).
-        </text>
+
         <!-- Classes inside a package that a line starts from: the outline marks the class -->
         <g data-class="LinesFactory">
           <rect
@@ -1925,15 +1881,15 @@
         <g transform="translate(0, 16)">
           <line
             x1="24"
-            y1="1628"
+            y1="1443"
             x2="1016"
-            y2="1628"
+            y2="1443"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="1646"
+            y="1461"
             fill="#6A5D57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -1943,44 +1899,44 @@
           </text>
           <line
             x1="24"
-            y1="1668"
+            y1="1483"
             x2="52"
-            y2="1668"
+            y2="1483"
             stroke="#2B2522"
             stroke-width="1"
             stroke-dasharray="5,4"
             marker-end="url(#ext1-triangle)"
           />
-          <text x="60" y="1672" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1487" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Realization
           </text>
           <line
             x1="144"
-            y1="1668"
+            y1="1483"
             x2="172"
-            y2="1668"
+            y2="1483"
             stroke="#6A5D57"
             stroke-width="1"
             marker-end="url(#ext1-open)"
           />
-          <text x="180" y="1672" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="180" y="1487" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute, parameter, return, local or new
           </text>
           <line
             x1="424"
-            y1="1668"
+            y1="1483"
             x2="452"
-            y2="1668"
+            y2="1483"
             stroke="#2B2522"
             stroke-width="1"
             marker-end="url(#ext1-triangle)"
           />
-          <text x="460" y="1672" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="460" y="1487" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Inheritance · a variant class extends an engine class
           </text>
           <rect
             x="520"
-            y="1706"
+            y="1521"
             width="12"
             height="5"
             rx="1"
@@ -1990,7 +1946,7 @@
           />
           <rect
             x="520"
-            y="1710"
+            y="1525"
             width="28"
             height="12"
             rx="2"
@@ -1998,12 +1954,12 @@
             stroke="#2B2522"
             stroke-width="1"
           />
-          <text x="556" y="1719" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="556" y="1534" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Package · one variant
           </text>
           <rect
             x="776"
-            y="1710"
+            y="1525"
             width="28"
             height="12"
             rx="2"
@@ -2011,12 +1967,12 @@
             stroke="#B03A24"
             stroke-width="1"
           />
-          <text x="812" y="1719" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="812" y="1534" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Red · focal class
           </text>
           <rect
             x="24"
-            y="1686"
+            y="1501"
             width="28"
             height="12"
             rx="2"
@@ -2024,12 +1980,12 @@
             stroke="rgba(30,58,138,0.50)"
             stroke-width="1"
           />
-          <text x="60" y="1695" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1510" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 4
           </text>
           <rect
             x="264"
-            y="1686"
+            y="1501"
             width="28"
             height="12"
             rx="2"
@@ -2037,12 +1993,12 @@
             stroke="rgba(29,78,216,0.40)"
             stroke-width="1"
           />
-          <text x="300" y="1695" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="300" y="1510" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 3
           </text>
           <rect
             x="520"
-            y="1686"
+            y="1501"
             width="28"
             height="12"
             rx="2"
@@ -2050,24 +2006,24 @@
             stroke="rgba(180,83,9,0.45)"
             stroke-width="1"
           />
-          <text x="556" y="1695" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="556" y="1510" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 1
           </text>
           <rect
             x="776"
-            y="1686"
+            y="1501"
             width="28"
             height="12"
             rx="2"
             fill="rgba(106,93,87,0.10)"
             stroke="none"
           />
-          <text x="812" y="1695" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="812" y="1510" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Plate · group of classes
           </text>
           <rect
             x="24"
-            y="1710"
+            y="1525"
             width="28"
             height="12"
             rx="2"
@@ -2076,12 +2032,12 @@
             stroke-width="1"
             stroke-dasharray="4,3"
           />
-          <text x="60" y="1719" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1534" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Dashed white box · type parameters
           </text>
           <rect
             x="264"
-            y="1710"
+            y="1525"
             width="28"
             height="12"
             rx="2"
@@ -2089,7 +2045,7 @@
             stroke="rgba(43,37,34,0.35)"
             stroke-width="1"
           />
-          <text x="300" y="1719" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="300" y="1534" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Extension box · declared, no class yet
           </text>
         </g>

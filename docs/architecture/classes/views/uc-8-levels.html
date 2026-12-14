@@ -66,7 +66,7 @@
       <h1>Levels: the level list and the stars of the map</h1>
 
       <svg
-        viewBox="0 0 1240 1096"
+        viewBox="0 0 1240 987"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="uclevels-title uclevels-desc"
@@ -199,7 +199,7 @@
           letter-spacing="0.14em"
           font-family="'Young Serif', serif"
         >
-          OUTPUT PORTS · §3.4
+          OUTPUT PORTS
         </text>
         <rect
           x="256"
@@ -219,7 +219,7 @@
           letter-spacing="0.14em"
           font-family="'Young Serif', serif"
         >
-          LEVEL USE CASES · APP-FR-02 · STA-07 · STA-08
+          LEVEL USE CASES
         </text>
         <rect
           x="48"
@@ -519,7 +519,7 @@
         <line x1="272" y1="180" x2="576" y2="180" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text
           x="424"
-          y="138"
+          y="144"
           fill="#2B2522"
           font-size="8"
           text-anchor="middle"
@@ -530,26 +530,17 @@
         </text>
         <text
           x="424"
-          y="156"
+          y="162"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           text-anchor="middle"
           font-family="'Young Serif', serif"
+          data-requirement="APP-FR-02 · STA-07"
         >
           ListLevels
         </text>
-        <text
-          x="424"
-          y="170"
-          fill="#2B2522"
-          font-size="8"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-          font-family="'Young Serif', serif"
-        >
-          APP-FR-02 · STA-07
-        </text>
+
         <text x="288" y="196" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - levels: LevelRepository
         </text>
@@ -577,7 +568,7 @@
         <line x1="800" y1="180" x2="1112" y2="180" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="956"
-          y="138"
+          y="144"
           fill="#6A5D57"
           font-size="8"
           text-anchor="middle"
@@ -588,26 +579,17 @@
         </text>
         <text
           x="956"
-          y="156"
+          y="162"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           text-anchor="middle"
           font-family="'Young Serif', serif"
+          data-requirement="APP-FR-09 · STA-08"
         >
           CountStars
         </text>
-        <text
-          x="956"
-          y="170"
-          fill="#6A5D57"
-          font-size="8"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-          font-family="'Young Serif', serif"
-        >
-          APP-FR-09 · STA-08
-        </text>
+
         <text x="816" y="196" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - listLevels: UseCase‹ListLevelsRequest, LevelList›
         </text>
@@ -1042,40 +1024,12 @@
         <text x="827" y="102" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           UseCase‹CountStarsRequest, StarTotal›
         </text>
-        <!-- Footnote -->
-        <text x="24" y="888" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          ListLevels lists the levels of one game on the chosen figure (APP-FR-02, LVL-04, #168).
-          LevelStatus.ofFigure() of layer 1 gives the levels and their status, and the LevelList
-          holds one
-        </text>
-        <text x="24" y="904" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          LevelSummary per level of the figure, in order, and apart from them the LevelId of each
-          unavailable level of the game (#307). Only a completed level offersLeaderboard (LEA-05,
-          #576).
-        </text>
-        <text x="24" y="920" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          stars of the LevelList is the sum of the stars that its levels keep (STA-07), and
-          completed is the count of its completed levels (LVL-18), an AchievementCount (#679).
-        </text>
-        <text x="24" y="936" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          CountStars (#712) gives the total of the stars of the map (STA-08): it asks ListLevels
-          once for each game of its request, through the UseCase port, and adds the stars of each
-          list.
-        </text>
-        <text x="24" y="952" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A game whose list fails adds nothing. No exception leaves execute() (decision 28). A use
-          case keeps its ports as attributes, and each link to a port is a use line that names the
-          attribute (decision 23).
-        </text>
-        <text x="24" y="968" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          FinishGame (flow 2) asks ListLevels, and LevelSelectorPresenter and HomePresenter call
-          ListLevels and CountStars through the UseCase port (decisions 58 and 63).
-        </text>
+
         <!-- Legend -->
-        <line x1="24" y1="992" x2="1216" y2="992" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
+        <line x1="24" y1="883" x2="1216" y2="883" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
         <text
           x="24"
-          y="1010"
+          y="901"
           fill="#6A5D57"
           font-size="8"
           letter-spacing="0.18em"
@@ -1085,19 +1039,19 @@
         </text>
         <line
           x1="24"
-          y1="1028"
+          y1="919"
           x2="52"
-          y2="1028"
+          y2="919"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#uclevels-open)"
         />
-        <text x="60" y="1032" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="923" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
         <rect
           x="24"
-          y="1048"
+          y="939"
           width="28"
           height="12"
           rx="2"
@@ -1105,12 +1059,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="60" y="1057" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="948" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer 2
         </text>
         <rect
           x="184"
-          y="1048"
+          y="939"
           width="28"
           height="12"
           rx="2"
@@ -1118,24 +1072,24 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="220" y="1057" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="220" y="948" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer 1
         </text>
         <rect
           x="344"
-          y="1048"
+          y="939"
           width="28"
           height="12"
           rx="2"
           fill="rgba(106,93,87,0.10)"
           stroke="none"
         />
-        <text x="380" y="1057" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="380" y="948" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Plate · group of classes
         </text>
         <rect
           x="584"
-          y="1048"
+          y="939"
           width="28"
           height="12"
           rx="2"
@@ -1143,17 +1097,17 @@
           stroke="#B03A24"
           stroke-width="1"
         />
-        <text x="620" y="1057" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="620" y="948" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
-        <line x1="760" y1="1054" x2="776" y2="1054" stroke="#2B2522" stroke-width="1" />
-        <circle cx="781" cy="1054" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="796" y="1057" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <line x1="760" y1="945" x2="776" y2="945" stroke="#2B2522" stroke-width="1" />
+        <circle cx="781" cy="945" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="796" y="948" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lollipop · input port + binding
         </text>
         <rect
           x="984"
-          y="1048"
+          y="939"
           width="28"
           height="12"
           rx="2"
@@ -1161,7 +1115,7 @@
           stroke="#A99888"
           stroke-width="1"
         />
-        <text x="1020" y="1057" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="1020" y="948" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Reference box · class shown in another view
         </text>
       </svg>

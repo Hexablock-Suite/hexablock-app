@@ -27,13 +27,16 @@ import { domainDir, domainSources, hasModifier, isPrivate, nameOf } from './doma
 //   of the edge (rule R-no-delivery-call).
 // A `private` parameter property of a public constructor is a constructor parameter,
 // because the caller passes it.
-// A README row allows nothing. Only an entry of the baseline list (`domain-baseline.ts`)
+// A row of the document allows nothing. Only an entry of the baseline list (`domain-baseline.ts`)
 // excuses a primitive, and each entry names the issue that removes it.
-// The README table «Primitive types» explains some places. The gate fails when a row names
-// a place that the scan does not find.
+// The table «Primitive types» of docs/architecture/generic-engine.md explains some places.
+// The gate fails when a row names a place that the scan does not find.
 
 const engineDir = path.join(domainDir, 'engine');
-const readme = readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
+const engineDocument = readFileSync(
+  path.join(repoRoot, 'docs/architecture/generic-engine.md'),
+  'utf8',
+);
 
 // The coordinate builders that are not static methods of their class.
 // The list does not shrink: a new entry is a change of the gate that its pull request names.
@@ -444,8 +447,8 @@ function factoryListProblems(files: Record<string, string>): string[] {
 type Row = { primitive: string; places: string[]; reason: string };
 
 // The rows of the table under «### Primitive types». The Where cell lists places in backticks.
-function readmeRows(): Row[] {
-  const section = readme.split('### Primitive types')[1]?.split('\n### ')[0] ?? '';
+function documentRows(): Row[] {
+  const section = engineDocument.split('### Primitive types')[1]?.split('\n### ')[0] ?? '';
   return section
     .split('\n')
     .filter((line) => line.startsWith('| `'))
@@ -457,14 +460,14 @@ function readmeRows(): Row[] {
     }));
 }
 
-function readmeUses(): Use[] {
-  return readmeRows().flatMap((row) =>
+function documentUses(): Use[] {
+  return documentRows().flatMap((row) =>
     row.places.map((where) => ({ primitive: row.primitive as Primitive, where })),
   );
 }
 
 // The breaks that have no entry in the baseline list. The gate fails when this list is not empty.
-// A README row excuses nothing.
+// A row of the document excuses nothing.
 function unexcused(breaks: Use[], baseline: readonly PrimitiveEntry[]): Use[] {
   const excused = new Set(baseline.map(key));
   return breaks.filter((use) => !excused.has(key(use)));
@@ -628,16 +631,16 @@ describe('primitive scan of the domain', () => {
     ]);
   });
 
-  it('should_list_no_primitive_that_the_domain_lacks_when_the_readme_table_is_read', () => {
+  it('should_list_no_primitive_that_the_domain_lacks_when_the_document_table_is_read', () => {
     const inCode = new Set(codeUses().map(key));
 
-    const extra = readmeUses().filter((use) => !inCode.has(key(use)));
+    const extra = documentUses().filter((use) => !inCode.has(key(use)));
 
     expect(extra).toEqual([]);
   });
 
   it('should_name_number_or_string_and_give_a_reason_when_the_table_is_read', () => {
-    const rows = readmeRows();
+    const rows = documentRows();
 
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.filter((row) => !['number', 'string'].includes(row.primitive))).toEqual([]);
@@ -658,12 +661,12 @@ describe('domain primitive gate', () => {
     ).toEqual([{ primitive: 'number', where: 'FixtureSnapshot.streak' }]);
   });
 
-  // The README row of `ElapsedTime.ofMs` explains a factory method. The same place
+  // The document row of `ElapsedTime.ofMs` explains a factory method. The same place
   // as an interface member returns a primitive, and the row does not excuse it.
-  it('should_fail_the_gate_when_only_a_readme_row_names_the_primitive', () => {
+  it('should_fail_the_gate_when_only_a_document_row_names_the_primitive', () => {
     const source = 'export interface ElapsedTime {\n  ofMs(): number;\n}';
 
-    expect(readmeUses()).toContainEqual({ primitive: 'number', where: 'ElapsedTime.ofMs' });
+    expect(documentUses()).toContainEqual({ primitive: 'number', where: 'ElapsedTime.ofMs' });
     expect(unexcused(breaksIn(fixture('fixture-elapsed-time.ts', source)), [])).toEqual([
       { primitive: 'number', where: 'ElapsedTime.ofMs' },
     ]);

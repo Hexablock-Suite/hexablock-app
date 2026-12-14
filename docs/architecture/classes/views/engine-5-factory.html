@@ -66,7 +66,7 @@
       <h1>Wiring a variant: Abstract Factory, Builder, Observer and injected interfaces</h1>
 
       <svg
-        viewBox="0 0 1040 1784"
+        viewBox="0 0 1040 1687"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="factory-title factory-desc"
@@ -178,7 +178,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · ABSTRACT FACTORY · §3.3
+          PATTERN · ABSTRACT FACTORY
         </text>
 
         <rect
@@ -199,7 +199,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · OBSERVER · §3.3
+          PATTERN · OBSERVER
         </text>
 
         <rect
@@ -220,7 +220,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · BUILDER · §3.3 · §5.1.5
+          PATTERN · BUILDER
         </text>
 
         <rect
@@ -241,7 +241,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          TIME AND RANDOMNESS · APP-NFR-07
+          TIME AND RANDOMNESS
         </text>
 
         <!-- Pattern group: the factory of the game -->
@@ -263,7 +263,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          FACTORY OF THE GAME · DECISION 40
+          FACTORY OF THE GAME
         </text>
         <!-- Pattern group: the identity of a match -->
         <rect
@@ -284,7 +284,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          IDENTITY · DECISIONS 7, 19, 25, 26, 30, 52
+          IDENTITY
         </text>
         <!-- Pattern group: the section of a level and its reader (decision 24, #525) -->
         <rect
@@ -305,7 +305,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          SECTION OF A LEVEL · DECISION 24
+          SECTION OF A LEVEL
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- LevelDefinition keeps its section as an ILevelSection: use with role and multiplicity (#525) -->
@@ -1563,60 +1563,20 @@
           FitSectionReader and SortSectionReader of layer 3 implement ILevelReader.
         </text>
 
-        <!-- The footnote and the legend sit below the zone, which grew by 640. It grew by 32 more for the delivery operation of Score (#228), by 32 more for the local ids (#236), by 248 more for LevelDefinition (#166), and by 80 more for the list of levels (#168). The footnote has two more lines for the binding of TPiece (#423) and the seed of each match (#417). -->
         <g transform="translate(0 1032)">
-          <!-- Footnote: classes the budget leaves out -->
-          <text x="24" y="500" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            One factory per variant: LinesFactory, FitFactory, SortFactory and MergeFactory (Part
-            2). Each one receives a GeometryFactory and a BoardBuilder (view 6).
-          </text>
-          <text x="24" y="516" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            createRules() gives the rules the piece source of createPieceSource().
-            createInitialState() puts the board of createBoard() in the first state. GameFactory
-            gives the three ids (view 1).
-          </text>
-          <text x="24" y="532" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            Layer 4 implements Clock, RandomSource and MatchIdGenerator. They are engine interfaces:
-            ports live in layer 2, and GameEventPublisher is one since #233.
-          </text>
-
-          <text x="24" y="548" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            Only the root has global identity (decision 52). FitFactory builds the LevelTimerId of
-            each new LevelTimer from the MatchId that createTimer() takes (view 3, the Hexa Fit
-            view).
-          </text>
-
-          <text x="24" y="564" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            An adapter reads each level file into a LevelDefinition. A section reader of layer 3
-            gives each part to FitLevelBuilder or SortLevelBuilder (Part 2), and build() returns the
-            level
-          </text>
-          <text x="24" y="580" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            (decisions 15 and 24).
-          </text>
-
           <g transform="translate(0, 16)">
-            <text x="24" y="580" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              TPiece is a Piece by default: SortFactory binds it to ColorStack, and MergeFactory
-              binds it to NewTile (decision 6, #423).
-            </text>
-            <text x="24" y="596" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              createGame(draw) gives the RandomDraw of a new game to the factory (decision 25,
-              #530). deliverTo() gives the parts of of() to the saved game (decision 59, #531).
-            </text>
-
             <!-- Legend -->
             <line
               x1="24"
-              y1="616"
+              y1="519"
               x2="1016"
-              y2="616"
+              y2="519"
               stroke="rgba(43,37,34,0.10)"
               stroke-width="0.8"
             />
             <text
               x="24"
-              y="634"
+              y="537"
               fill="#6A5D57"
               font-size="8"
               font-family="'Young Serif', serif"
@@ -1627,31 +1587,31 @@
 
             <line
               x1="24"
-              y1="652"
+              y1="555"
               x2="52"
-              y2="652"
+              y2="555"
               stroke="#2B2522"
               stroke-width="1"
               marker-end="url(#factory-triangle)"
             />
-            <text x="60" y="656" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="60" y="559" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Inheritance
             </text>
             <line
               x1="144"
-              y1="652"
+              y1="555"
               x2="172"
-              y2="652"
+              y2="555"
               stroke="#6A5D57"
               stroke-width="1"
               marker-end="url(#factory-open)"
             />
-            <text x="180" y="656" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="180" y="559" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Use · attribute, parameter, return, local or new
             </text>
             <rect
               x="24"
-              y="672"
+              y="575"
               width="28"
               height="12"
               rx="2"
@@ -1659,24 +1619,24 @@
               stroke="rgba(180,83,9,0.45)"
               stroke-width="1"
             />
-            <text x="60" y="681" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="60" y="584" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Zone · Clean layer
             </text>
             <rect
               x="184"
-              y="672"
+              y="575"
               width="28"
               height="12"
               rx="2"
               fill="rgba(106,93,87,0.10)"
               stroke="none"
             />
-            <text x="220" y="681" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="220" y="584" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Plate · group or design pattern
             </text>
             <rect
               x="424"
-              y="672"
+              y="575"
               width="28"
               height="12"
               rx="2"
@@ -1685,12 +1645,12 @@
               stroke-width="0.8"
               stroke-dasharray="4,3"
             />
-            <text x="460" y="713" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="460" y="616" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Corner box · type parameters
             </text>
             <rect
               x="600"
-              y="704"
+              y="607"
               width="28"
               height="12"
               rx="2"
@@ -1698,7 +1658,7 @@
               stroke="#B03A24"
               stroke-width="1"
             />
-            <text x="636" y="713" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+            <text x="636" y="616" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
               Red · focal class
             </text>
           </g>

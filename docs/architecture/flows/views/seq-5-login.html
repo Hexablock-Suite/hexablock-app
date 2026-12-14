@@ -65,7 +65,7 @@
       <p class="eyebrow">Use case flow · Login · sequence diagram</p>
       <h1>Login step by step: one sign-in from the screen to the backend and back</h1>
       <svg
-        viewBox="0 0 1240 1266"
+        viewBox="0 0 1240 1168"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seqlogin-title seqlogin-desc"
@@ -532,7 +532,7 @@
         </text>
         <text
           x="1152"
-          y="52"
+          y="58"
           fill="#2B2522"
           font-size="8.5"
           font-family="'Young Serif', serif"
@@ -542,25 +542,17 @@
         </text>
         <text
           x="1152"
-          y="67"
+          y="73"
           fill="#2B2522"
           font-size="10.5"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01"
         >
           AuthController
         </text>
-        <text
-          x="1152"
-          y="80"
-          fill="#2B2522"
-          font-size="7.5"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-        >
-          API-FR-01
-        </text>
+
         <!-- App boundary: the HTTP call leaves the app here -->
         <line
           x1="1062"
@@ -1440,40 +1432,19 @@
         >
           shows the player or the error
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1092" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each header names the object, its class and its layer, with the colors of the class views.
-          The calls are the operations of the
-        </text>
-        <text x="24" y="1108" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Login class view. Login names only its ports, so the calls out to layer 3 keep the
-          dependency pointing down.
-        </text>
-        <text x="24" y="1124" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The thick red calls are the only ones that leave the app: POST /v1/auth/login reaches
-          AuthController.signIn(), and GET /v1/auth/me reaches
-        </text>
-        <text x="24" y="1140" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          AuthController.me() with the token (API-FR-01, hexablock-api class view 3.3). A rejected
-          call comes back as Result.failure(error) (decision 28).
-        </text>
-        <text x="24" y="1156" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Since #46 the written session makes its user the owner of the progress, and the ref merges
-          what the player did with no account into the previous owner or into that user (decision
-          66, SAV-17).
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1188"
+          y1="1090"
           x2="1216"
-          y2="1188"
+          y2="1090"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1206"
+          y="1108"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1483,77 +1454,77 @@
         </text>
         <line
           x1="24"
-          y1="1224"
+          y1="1126"
           x2="52"
-          y2="1224"
+          y2="1126"
           stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqlogin-call)"
         />
-        <text x="60" y="1227" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1129" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Call · operation and arguments
         </text>
         <line
           x1="245.0"
-          y1="1224"
+          y1="1126"
           x2="273.0"
-          y2="1224"
+          y2="1126"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqlogin-reply)"
         />
-        <text x="281" y="1227" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="281" y="1129" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Return · returned value
         </text>
         <line
           x1="433.1"
-          y1="1224"
+          y1="1126"
           x2="461.1"
-          y2="1224"
+          y2="1126"
           stroke="#B03A24"
           stroke-width="1.6"
           marker-end="url(#seqlogin-http)"
         />
-        <text x="469.1" y="1227" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="469.1" y="1129" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           HTTP call and response · leaves the app
         </text>
         <line
           x1="710.4000000000001"
-          y1="1217"
+          y1="1119"
           x2="710.4000000000001"
-          y2="1231"
+          y2="1133"
           stroke="#B03A24"
           stroke-width="1"
           stroke-dasharray="6,3"
         />
-        <text x="732.4" y="1227" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="732.4" y="1129" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           App boundary
         </text>
         <line
           x1="846.8000000000001"
-          y1="1217"
+          y1="1119"
           x2="846.8000000000001"
-          y2="1231"
+          y2="1133"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="842.8000000000001"
-          y="1220"
+          y="1122"
           width="8"
           height="8"
           fill="#ffffff"
           stroke="#2B2522"
           stroke-width="1"
         />
-        <text x="868.8" y="1227" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="868.8" y="1129" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lifeline with activation bar
         </text>
         <rect
           x="24"
-          y="1240"
+          y="1142"
           width="28"
           height="12"
           rx="1"
@@ -1561,12 +1532,12 @@
           stroke="#6A5D57"
           stroke-width="1"
         />
-        <text x="60" y="1249" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1151" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Combined fragment · alt, ref
         </text>
         <rect
           x="235.6"
-          y="1240"
+          y="1142"
           width="28"
           height="12"
           rx="2"
@@ -1574,12 +1545,12 @@
           stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
-        <text x="271.6" y="1249" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="271.6" y="1151" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 4
         </text>
         <rect
           x="390.79999999999995"
-          y="1240"
+          y="1142"
           width="28"
           height="12"
           rx="2"
@@ -1587,12 +1558,12 @@
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
-        <text x="426.8" y="1249" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="426.8" y="1151" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 3
         </text>
         <rect
           x="546.0"
-          y="1240"
+          y="1142"
           width="28"
           height="12"
           rx="2"
@@ -1600,12 +1571,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="582" y="1249" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="582" y="1151" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 2
         </text>
         <rect
           x="701.2"
-          y="1240"
+          y="1142"
           width="28"
           height="12"
           rx="2"
@@ -1613,7 +1584,7 @@
           stroke="#6A5D57"
           stroke-width="1"
         />
-        <text x="737.2" y="1249" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="737.2" y="1151" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · backend
         </text>
       </svg>

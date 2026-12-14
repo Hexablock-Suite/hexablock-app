@@ -66,7 +66,7 @@
       <h1>Results and response models: errors as values, plain data out</h1>
 
       <svg
-        viewBox="0 0 1040 1132"
+        viewBox="0 0 1040 1011"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ucresult-title ucresult-desc"
@@ -179,7 +179,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          RESULT · ERRORS AS VALUES · §3.4 · DECISIONS 28 AND 62
+          RESULT · ERRORS AS VALUES
         </text>
 
         <rect
@@ -200,7 +200,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          RESPONSE MODEL · PLAIN DATA · DECISION 29
+          RESPONSE MODEL · PLAIN DATA
         </text>
 
         <!-- Relationships (drawn before boxes) -->
@@ -838,44 +838,18 @@
         </text>
 
         <g transform="translate(0 92)">
-          <!-- Footnote -->
-          <text x="24" y="808" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            A use case never throws to the presenter: it returns Result.success(value) or
-            Result.failure(error) (decision 28).
-          </text>
-          <text x="24" y="824" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            E defaults to UseCaseError, so execute() returns Promise&lt;Result&lt;TResponse&gt;&gt;.
-          </text>
-          <text x="24" y="840" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            ApplyMove builds MoveResult from GameEngine.snapshot(), and the other game use cases
-            return it too (view 3.2).
-          </text>
-          <text x="24" y="856" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            MoveResult is plain data: it copies the occupied cells, the free spaces and the payload
-            of BoardState.view(), so no Board and no engine reach a presenter in layer 3 (decision
-            29).
-          </text>
-          <text x="24" y="872" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            A presenter maps every FailureCode to a text with Record&lt;FailureCode, TextKey&gt;, so
-            a new code with no text fails the type check (decision 62).
-          </text>
-          <text x="24" y="888" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            The Result box sums up a union type and its companion object: the union of { ok: true,
-            value } and { ok: false, error }, and the object Result with success() and failure().
-          </text>
-
           <!-- Legend -->
           <line
             x1="24"
-            y1="928"
+            y1="807"
             x2="1016"
-            y2="928"
+            y2="807"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="946"
+            y="825"
             fill="#6A5D57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -886,20 +860,20 @@
 
           <line
             x1="24"
-            y1="964"
+            y1="843"
             x2="52"
-            y2="964"
+            y2="843"
             stroke="#6A5D57"
             stroke-width="1"
             marker-end="url(#ucresult-open)"
           />
-          <text x="60" y="968" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="847" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute, parameter, return, local or new
           </text>
 
           <rect
             x="24"
-            y="984"
+            y="863"
             width="28"
             height="12"
             rx="2"
@@ -907,24 +881,24 @@
             stroke="rgba(126,34,206,0.40)"
             stroke-width="1"
           />
-          <text x="60" y="993" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="872" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 2 · use cases
           </text>
           <rect
             x="204"
-            y="984"
+            y="863"
             width="28"
             height="12"
             rx="2"
             fill="rgba(106,93,87,0.10)"
             stroke="none"
           />
-          <text x="240" y="993" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="240" y="872" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Plate · group of classes
           </text>
           <rect
             x="444"
-            y="984"
+            y="863"
             width="28"
             height="12"
             rx="2"
@@ -933,12 +907,12 @@
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text x="480" y="993" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="480" y="872" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
           <rect
             x="620"
-            y="984"
+            y="863"
             width="28"
             height="12"
             rx="2"
@@ -946,12 +920,12 @@
             stroke="#B03A24"
             stroke-width="1"
           />
-          <text x="656" y="993" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="656" y="872" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Red · focal class
           </text>
           <rect
             x="24"
-            y="1004"
+            y="883"
             width="28"
             height="12"
             rx="2"
@@ -959,16 +933,8 @@
             stroke="#A99888"
             stroke-width="1"
           />
-          <text x="60" y="1013" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="892" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · class detailed in another view
-          </text>
-          <text x="24" y="904" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            A game with a saved game fills saveFailure, a failed write of it. Only a game with no
-            levels fills sync, the pending sync of a left score (#529, #531).
-          </text>
-          <text x="24" y="920" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            FinishGame builds FinishedGame, the plain answer of a finished game with its stars, its
-            high score and its record ribbon (#518, #713, decision 29).
           </text>
         </g>
       </svg>

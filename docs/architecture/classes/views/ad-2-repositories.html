@@ -66,7 +66,7 @@
       <h1>Repositories: Adapter over storage and HTTP</h1>
 
       <svg
-        viewBox="0 0 1100 2026"
+        viewBox="0 0 1100 1773"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adrepos-title adrepos-desc"
@@ -218,7 +218,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · ADAPTER · §3.3 · DRIVERS
+          PATTERN · ADAPTER · DRIVERS
         </text>
         <rect
           x="40"
@@ -258,7 +258,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · ADAPTER · §3.3 · §3.4 · DECISION 22
+          PATTERN · ADAPTER
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- DeviceKeyValueStore implements KeyValueStore: realization, down from layer 4 to layer 3 -->
@@ -880,7 +880,7 @@
           font-family="'Young Serif', serif"
           fill-opacity="0.75"
         >
-          implements AnonymousCounters (#467): view 3.3
+          implements AnonymousCounters: view 3.3
         </text>
         <line x1="384" y1="646" x2="688" y2="646" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="400" y="638" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -938,17 +938,6 @@
           fill="rgba(106,93,87,0.10)"
           stroke="none"
         />
-        <text
-          x="52"
-          y="820"
-          fill="#2B2522"
-          font-size="8"
-          font-weight="500"
-          font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
-        >
-          DECISION 68
-        </text>
 
         <!-- Class: CombinedLevelRepository (joins two LevelRepository sources, decision 68, #48, #307) -->
         <rect
@@ -1664,101 +1653,21 @@
         </text>
 
         <g transform="translate(0 434)">
-          <!-- Footnote: classes the budget leaves out -->
-          <text x="24" y="1224" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            ApiProgressGateway implements ProgressGateway since #46: it sends POST /v1/progress
-            through ProgressApi, and a 401 throws the SyncFailure of session-expired (decision 66).
-          </text>
-          <text x="24" y="1240" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            The other HTTP adapters of layer 3 implement their layer 2 port: ApiAccountGateway (#45)
-            and ApiLeaderboardGateway (#47, view 3.7).
-          </text>
-          <text x="24" y="1256" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            Each one keeps the transport interface of its resource, and ApiClient, the driver of
-            layer 4, implements each one. The DTO types come from dto.d.ts.
-          </text>
-          <text x="24" y="1272" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            ApiLevelRepository keeps the last good answer of GET /v1/levels in memory and answers
-            from it at once. refresh() sends one request at a time and logs a failure (#48, #484,
-            decision 68).
-          </text>
-          <text x="24" y="1288" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            CombinedLevelRepository joins the two sources, and ChooseLevelCopies of layer 1 keeps a
-            backend copy only with a higher version (DS-11, #564).
-          </text>
-          <text x="24" y="1304" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            A backend that fails counts as a backend with no level. unavailable() names each backend
-            level that breaks a rule and has no bundled copy (#307).
-          </text>
-          <text x="24" y="1320" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            LocalSettingsStore implements SettingsStore of view 3.4 over KeyValueStore (#163). No
-            port names a transport type.
-          </text>
-          <text x="24" y="1336" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            A level result goes to the backend as stars, moves and elapsedMs, the field names of
-            GameResult. SyncProgress sends only the results with a time (DS-5, #574).
-          </text>
-          <text x="24" y="1352" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            LocalProgressRepository saves the GameProgress of each game as plain JSON under
-            progress:&lt;user id&gt;:&lt;game id&gt; for the owner, the last signed-in user, and
-            under progress:&lt;game id&gt; for the
-          </text>
-          <text x="24" y="1368" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            anonymous owner.
-          </text>
           <g transform="translate(0, 16)">
-            <text x="24" y="1368" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              It reads each value with deliverTo() (decision 57, #164). update() runs in one queue
-              per key. As AnonymousProgress it merges progress:&lt;game id&gt; into the owner, then
-              forgets it (decision 66).
-            </text>
-            <text x="24" y="1384" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              LocalAchievementCounterRepository saves the AchievementCounters of each game with a
-              version, under achievement-counters:&lt;user id&gt;:&lt;game id&gt; for a user and
-            </text>
-            <text x="24" y="1400" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              achievement-counters:&lt;game id&gt; for the anonymous owner (#363, #467). As
-              AnonymousCounters it merges the anonymous counters into a user with
-              mergeAnonymousInto() and sets an
-            </text>
-            <text x="24" y="1416" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              unreadable text aside.
-            </text>
             <g transform="translate(0, 32)">
-              <text
-                x="24"
-                y="1400"
-                fill="#6A5D57"
-                font-size="11"
-                font-family="'Young Serif', serif"
-              >
-                LocalGameRepository extends InMemoryGameRepository and keeps one record per owner
-                under saved-game:&lt;figure&gt;:&lt;game id&gt; or saved-game:&lt;user
-                id&gt;:&lt;figure&gt;:&lt;game id&gt; (#529, decision 10).
-              </text>
-              <text
-                x="24"
-                y="1416"
-                fill="#6A5D57"
-                font-size="11"
-                font-family="'Young Serif', serif"
-              >
-                It implements SavedGame and ContinuableSavedGame, its MoveCodec turns each move into
-                data and back, and a level record holds its played copy (#530, #531).
-              </text>
               <g transform="translate(0, 32)">
                 <!-- Legend -->
                 <line
                   x1="24"
-                  y1="1400"
+                  y1="1147"
                   x2="1076"
-                  y2="1400"
+                  y2="1147"
                   stroke="rgba(43,37,34,0.10)"
                   stroke-width="0.8"
                 />
                 <text
                   x="24"
-                  y="1418"
+                  y="1165"
                   fill="#6A5D57"
                   font-size="8"
                   font-family="'Young Serif', serif"
@@ -1768,9 +1677,9 @@
                 </text>
                 <line
                   x1="24"
-                  y1="1436"
+                  y1="1183"
                   x2="52"
-                  y2="1436"
+                  y2="1183"
                   stroke="#2B2522"
                   stroke-width="1"
                   stroke-dasharray="5,4"
@@ -1778,7 +1687,7 @@
                 />
                 <text
                   x="60"
-                  y="1440"
+                  y="1187"
                   fill="#6A5D57"
                   font-size="8.5"
                   font-family="'Young Serif', serif"
@@ -1787,16 +1696,16 @@
                 </text>
                 <line
                   x1="144"
-                  y1="1436"
+                  y1="1183"
                   x2="172"
-                  y2="1436"
+                  y2="1183"
                   stroke="#6A5D57"
                   stroke-width="1"
                   marker-end="url(#adrepos-open)"
                 />
                 <text
                   x="180"
-                  y="1440"
+                  y="1187"
                   fill="#6A5D57"
                   font-size="8.5"
                   font-family="'Young Serif', serif"
@@ -1805,16 +1714,16 @@
                 </text>
                 <line
                   x1="430"
-                  y1="1436"
+                  y1="1183"
                   x2="458"
-                  y2="1436"
+                  y2="1183"
                   stroke="#2B2522"
                   stroke-width="1"
                   marker-end="url(#adrepos-triangle)"
                 />
                 <text
                   x="466"
-                  y="1440"
+                  y="1187"
                   fill="#6A5D57"
                   font-size="8.5"
                   font-family="'Young Serif', serif"
@@ -1823,7 +1732,7 @@
                 </text>
                 <rect
                   x="24"
-                  y="1456"
+                  y="1203"
                   width="28"
                   height="12"
                   rx="2"
@@ -1833,7 +1742,7 @@
                 />
                 <text
                   x="60"
-                  y="1465"
+                  y="1212"
                   fill="#6A5D57"
                   font-size="8.5"
                   font-family="'Young Serif', serif"
@@ -1842,7 +1751,7 @@
                 </text>
                 <rect
                   x="184"
-                  y="1456"
+                  y="1203"
                   width="28"
                   height="12"
                   rx="2"
@@ -1852,7 +1761,7 @@
                 />
                 <text
                   x="220"
-                  y="1465"
+                  y="1212"
                   fill="#6A5D57"
                   font-size="8.5"
                   font-family="'Young Serif', serif"
@@ -1861,7 +1770,7 @@
                 </text>
                 <rect
                   x="344"
-                  y="1456"
+                  y="1203"
                   width="28"
                   height="12"
                   rx="2"
@@ -1871,7 +1780,7 @@
                 />
                 <text
                   x="380"
-                  y="1465"
+                  y="1212"
                   fill="#6A5D57"
                   font-size="8.5"
                   font-family="'Young Serif', serif"
@@ -1880,7 +1789,7 @@
                 </text>
                 <rect
                   x="504"
-                  y="1456"
+                  y="1203"
                   width="28"
                   height="12"
                   rx="2"
@@ -1889,7 +1798,7 @@
                 />
                 <text
                   x="540"
-                  y="1465"
+                  y="1212"
                   fill="#6A5D57"
                   font-size="8.5"
                   font-family="'Young Serif', serif"
@@ -1898,7 +1807,7 @@
                 </text>
                 <rect
                   x="760"
-                  y="1456"
+                  y="1203"
                   width="28"
                   height="12"
                   rx="2"
@@ -1908,7 +1817,7 @@
                 />
                 <text
                   x="796"
-                  y="1465"
+                  y="1212"
                   fill="#6A5D57"
                   font-size="8.5"
                   font-family="'Young Serif', serif"
@@ -1917,7 +1826,7 @@
                 </text>
                 <rect
                   x="24"
-                  y="1480"
+                  y="1227"
                   width="28"
                   height="12"
                   rx="2"
@@ -1927,7 +1836,7 @@
                 />
                 <text
                   x="60"
-                  y="1489"
+                  y="1236"
                   fill="#6A5D57"
                   font-size="8.5"
                   font-family="'Young Serif', serif"

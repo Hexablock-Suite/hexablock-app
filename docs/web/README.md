@@ -9,11 +9,11 @@ pnpm web:build        # expo export --platform web: one static HTML page per rou
 npx expo serve        # serves dist/ on a local address
 ```
 
-`app.json` sets `web.output` to `static`. The README explains the choice in [Getting Started](../../README.md#getting-started). `dist/` is git-ignored.
+`app.json` sets `web.output` to `static`. [DEVELOPMENT.md](../DEVELOPMENT.md#the-web-build) explains the choice. `dist/` is git-ignored.
 
 ## The screenshots
 
-Each screenshot shows one screen of the export at a phone width (430 × 932) and at a desktop width (1280 × 800). Each one is the viewport only, at a device scale of 1.
+Each screenshot of the table shows one screen of the export before the first move, in Spanish, at a phone width (430 × 932) and at a desktop width (1280 × 800). Each one is the viewport only, at a device scale of 1.
 
 | Screen                 | Phone                                                       | Desktop                                                         |
 | ---------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
@@ -24,35 +24,20 @@ Each screenshot shows one screen of the export at a phone width (430 × 932) and
 | Hexa Sort game screen  | ![Hexa Sort, phone](screenshots/game-hexa-sort-phone.png)   | ![Hexa Sort, desktop](screenshots/game-hexa-sort-desktop.png)   |
 | Hexa Merge game screen | ![Hexa Merge, phone](screenshots/game-hexa-merge-phone.png) | ![Hexa Merge, desktop](screenshots/game-hexa-merge-desktop.png) |
 | Achievements           | ![Achievements, phone](screenshots/achievements-phone.png)  | ![Achievements, desktop](screenshots/achievements-desktop.png)  |
-| Account                | ![Account, phone](screenshots/account-phone.png)            | ![Account, desktop](screenshots/account-desktop.png)            |
-| Leaderboard            | ![Leaderboard, phone](screenshots/leaderboard-phone.png)    | ![Leaderboard, desktop](screenshots/leaderboard-desktop.png)    |
 
-How they were taken, on 2026-11-22:
+The account screen and the leaderboard screen have no picture here, because the web build shows only a notice on them. A phone shows the sign-in and the board.
 
-- The code is `main` at `c8bf267` with the changes of #287, before their commit.
-- `pnpm web:build` built the export, and `npx expo serve` served `dist/` on `localhost`.
-- A Playwright 1.64.1 script outside the repository drove headless Chromium with a fresh profile. The script set the viewport with `viewport: { width, height }`. A `--window-size` flag gives a wrong width in headless Chromium (#319): the window cannot be narrower than 500 px, so a picture at 430 px is cut from a page laid out at 500 px. The script never used it.
-- The home screen, the map and the achievements screen opened by their address. Each game screen opened with a click on its world on the map, on the hexagon. A reload of each game screen also opens it.
-- The script kept the browser console of each screen. With the hexagon, the default figure, no screen showed an error or a warning. The console shows only the log lines of the use cases, such as `StartGame: success`.
+How they were taken, on 2026-12-13:
 
-The two Hexa Sort screenshots were taken again on 2026-11-28 (#469), because the tray offers three stacks since #453:
+- The code is `main` at `498e3cbc`. `expo export --platform web` wrote the export to a directory outside the repository, and a small static server outside the repository served it on `127.0.0.1`.
+- A Playwright 1.64.1 script outside the repository drove the headless shell of Chromium 1248, with a fresh browser context for each screen. The script set the viewport with `viewport: { width, height }`. A `--window-size` flag gives a wrong width in headless Chromium: the window cannot be narrower than 500 px, so a picture at 430 px is cut from a page laid out at 500 px. The script never used it.
+- Each screen opened by its address. Hexa Fit shows the level `fit-01`, and Hexa Sort shows the level `sort-01`.
+- The console showed no error and no warning. No backend ran, so it shows the log line `ApiLevelRepository: failure load-failed`, the refresh of `GET /v1/levels` that has no server to answer. The other lines are the log of the use cases, such as `StartGame: success`.
+- The pieces of Hexa Lines and the tiles of Hexa Merge come from the seed of the match, so a new run shows other ones.
 
-- The code is `main` at `dc12b75`. `expo export --platform web` wrote the export to a temporary directory outside the repository, and a small static server outside the repository served it on `127.0.0.1`.
-- The same kind of Playwright script drove headless Chromium with a fresh context, at the same two viewports and a device scale of 1.
-- Since #173 the map opens the level selector for Hexa Sort. The script clicked Hexa Sort on the map, then «Nivel 1», so the game screen shows the level `sort-01` with its tray of three stacks.
-- The console showed only the log lines of the use cases, such as `StartGame: success`, and no error or warning.
+### The four games in play
 
-The two Hexa Merge screenshots were taken again on 2026-12-07 (#711), because they showed the ring of six slide buttons that #678 removed:
-
-- The code is `main` at `11b2bea`. `expo export --platform web` wrote the export to a directory outside the repository, and a small static server outside the repository served it on `127.0.0.1`.
-- A Playwright script outside the repository drove headless Chromium with a fresh context, at 430 × 932 and 1280 × 800, at a device scale of 1. It clicked Hexa Merge on the map, then «Jugar», and waited for the board.
-- The console showed no error and no warning. The tiles of the first state come from the seed of the match, so they can differ from the picture.
-
-The two screenshots of the account and of the leaderboard were taken on 2026-12-08 (#466), because the web build has no session since that issue:
-
-- The code is `main` at `5555e2ba` with the changes of #466, before their commit. `expo export --platform web` wrote the export to a directory outside the repository, and a small static server outside the repository served it on `127.0.0.1`.
-- A Node script outside the repository drove the headless shell of Chromium 1248 through the DevTools protocol, with a fresh browser context for each screen, at 430 × 932 and 1280 × 800, at a device scale of 1. It opened `/account` and `/leaderboard/hexa-lines` by their address and waited for the text of the notice.
-- No backend ran, so the console also shows `ApiLevelRepository: failure load-failed`, the refresh of `GET /v1/levels` that has no server to answer. It is not part of #466.
+The four files `play-hexa-{lines,fit,sort,merge}.png` show one game of each variant in the middle, in English, at 430 × 932 and a device scale of 2. Hexa Lines shows four colors on the board and a score of 191. Hexa Fit shows level 15 with 22 of its 36 spaces covered. Hexa Sort shows level 10 with six stacks on the board and one goal of four done. Hexa Merge shows tiles from 2 to 256 and a score of 2 988. A script outside the repository played each game through the screen of the web export, with clicks, mouse drags and keys, in the headless shell of Chromium. A progress record in the storage of that browser profile opened the locked levels of Hexa Fit and Hexa Sort.
 
 ## What works on the web
 

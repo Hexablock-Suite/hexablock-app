@@ -6,6 +6,7 @@ Each sprint of [`docs/ROADMAP.md`](docs/ROADMAP.md) closes with a version sectio
 
 ## [Unreleased]
 
+- Documents ([#886](https://github.com/Hexablock-Suite/hexablock-app/pull/886)): the README is a short guide with a table from question to answer, and its long detail lives in `docs/DEVELOPMENT.md`, `docs/TESTING.md`, `docs/architecture/generic-engine.md`, `docs/architecture/patterns.md` and `docs/architecture/scoring.md`. The notes of the views moved from the images to `docs/architecture/view-notes.md`, a new view draws the layers as four rings, and the captures show the present screens. No file of `src/` or `app/` changes.
 - Documents, follow-up of [#556](https://github.com/Hexablock-Suite/hexablock-app/issues/556): the CI badge of the README is the workflow badge of GitHub, not an image of img.shields.io, which has no access to this private repository. `docs/EXTENSIBILITY.md` names the Testing API step that reads a new scoring policy of Hexa Merge, and says that the rule on domain imports has no list of exceptions. No file of `src/` changes.
 
 ## [1.0.0] - 2026-12-12

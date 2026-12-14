@@ -65,7 +65,7 @@
       <p class="eyebrow">Use case flow · StartGame · sequence diagram</p>
       <h1>StartGame step by step: one new game from the screen to the engine and back</h1>
       <svg
-        viewBox="0 0 2172 2614"
+        viewBox="0 0 2172 2403"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seqstart-title seqstart-desc"
@@ -98,12 +98,13 @@
           through the GameRepository port, with the played copy: the LevelDefinition and that model.
           It then reads the photo of the state, the occupied cells and the free spaces of its board,
           and returns a Result with a MoveResult. GamePresenter maps the cells as in flow 1 and
-          GameScreen renders the board. A footnote says that a game with a saved game opens through
-          OpenGame, which calls StartNewGame, and that StartNewGame ends the left game through
-          EndSavedGame before it calls StartGame (#529, #531, #627). Since issue 530 StartGame gives
-          createGame() the next draw of its RandomSource, createInitialState() receives the draw,
-          and the footnote tells how a screen asks about a saved game. GamePresenter pushes the view
-          model to GameScreen, which attaches as its view, with show().
+          GameScreen renders the board. A note of view-notes.md says that a game with a saved game
+          opens through OpenGame, which calls StartNewGame, and that StartNewGame ends the left game
+          through EndSavedGame before it calls StartGame (#529, #531, #627). Since issue 530
+          StartGame gives createGame() the next draw of its RandomSource, createInitialState()
+          receives the draw, and a note of view-notes.md tells how a screen asks about a saved game.
+          GamePresenter pushes the view model to GameScreen, which attaches as its view, with
+          show().
         </desc>
         <defs>
           <marker
@@ -1490,7 +1491,7 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
         >
-          a locked level returns Result.failure(level-locked) · decision 59
+          a locked level returns Result.failure(level-locked)
         </text>
         <!-- Messages, top to bottom -->
         <!-- Message: player to screen -->
@@ -1690,7 +1691,7 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
         >
-          one step of the builder per part · #525
+          one step of the builder per part
         </text>
         <!-- Message: definition to builder -->
         <line
@@ -2811,71 +2812,19 @@
         >
           IProgressModel
         </text>
-        <!-- Footnote -->
-        <text x="24" y="2328" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each header names the object, its class and its layer, with the colors of the class views.
-          The calls are the operations of the StartGame class view.
-        </text>
-        <text x="24" y="2344" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          StartGame lists the levels once for a level id, and the chosen copy goes to the lock
-          check, to its GameFactories port (#172) and to the game repository (STA-06, #523).
-        </text>
-        <text x="24" y="2360" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          LevelGameFactories reads no level: the LevelVariant of the game, in its variant folder in
-          layer 1 (#407), creates the level builder and the variant factory. LevelDefinition directs
-          the builder
-        </text>
-        <text x="24" y="2376" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          (Builder, decision 15): first the topology, then the parts that the section reader reads,
-          then build(). A call with no level gets the registered GameFactory.
-        </text>
-        <text x="24" y="2392" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameFactory puts the game together (decision 40): it asks the MatchIdGenerator for one new
-          id, builds the local ids of the state and of its board from it (decision 52),
-        </text>
-        <text x="24" y="2408" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          and asks the variant factory for the timer, the rules, the scoring, the history and the
-          first state. GameFactory wraps the rules of a timed game in TimedRulesDecorator
-        </text>
-        <text x="24" y="2424" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          (decision 19). StartGame and GameFactory never name a variant. Each variant factory builds
-          its board with BoardBuilder: a region for Lines, Sort and Merge, the figure
-        </text>
-        <text x="24" y="2440" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          of the level for Fit. BoardBuilder asks its GeometryFactory for the topology. A failed
-          step returns Result.failure(error) (decision 28). No call waits for HTTP.
-        </text>
-        <text x="24" y="2456" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          With the transport, levels is CombinedLevelRepository, and without it
-          BundledLevelRepository. ApiLevelRepository answers from memory and starts its refresh in
-          the background (decision 68).
-        </text>
-        <text x="24" y="2472" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          A saved game of what opens: onOpen() calls OpenGame, which asks FindSavedGame with the
-          level. With one, OpenGame answers saved and GamePresenter shows a question: onContinue()
-          calls ContinueOrStartGame,
-        </text>
-        <text x="24" y="2488" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          which builds the saved level copy and replays the saved actions. With none, OpenGame calls
-          StartNewGame, which ends the left game through EndSavedGame and then calls StartGame as
-          above (SAV-08, SAV-12, SAV-14, #627, view 3.2). A failed read starts no game (SAV-15).
-        </text>
-        <text x="24" y="2504" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameStage attaches to GamePresenter as its view with attach(), and the presenter pushes
-          each view model to it with show() (the ApplyMove class view draws GameView).
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="2536"
+          y1="2325"
           x2="2148"
-          y2="2536"
+          y2="2325"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="2554"
+          y="2343"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -2885,53 +2834,53 @@
         </text>
         <line
           x1="24"
-          y1="2572"
+          y1="2361"
           x2="52"
-          y2="2572"
+          y2="2361"
           stroke="#2B2522"
           stroke-width="1"
           marker-end="url(#seqstart-call)"
         />
-        <text x="60" y="2575" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="2364" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Call · operation and arguments
         </text>
         <line
           x1="245"
-          y1="2572"
+          y1="2361"
           x2="273"
-          y2="2572"
+          y2="2361"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="4,3"
           marker-end="url(#seqstart-reply)"
         />
-        <text x="281" y="2575" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="281" y="2364" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Return · returned value
         </text>
         <line
           x1="447.1"
-          y1="2565"
+          y1="2354"
           x2="447.1"
-          y2="2579"
+          y2="2368"
           stroke="#6A5D57"
           stroke-width="1"
           stroke-dasharray="3,3"
         />
         <rect
           x="443.1"
-          y="2568"
+          y="2357"
           width="8"
           height="8"
           fill="#ffffff"
           stroke="#2B2522"
           stroke-width="1"
         />
-        <text x="469.1" y="2575" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="469.1" y="2364" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lifeline with activation bar
         </text>
         <rect
           x="644.7"
-          y="2566"
+          y="2355"
           width="28"
           height="12"
           rx="1"
@@ -2939,12 +2888,12 @@
           stroke="#6A5D57"
           stroke-width="1"
         />
-        <text x="680.7" y="2575" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="680.7" y="2364" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Combined fragment · alt, ref
         </text>
         <rect
           x="24"
-          y="2588"
+          y="2377"
           width="28"
           height="12"
           rx="2"
@@ -2952,12 +2901,12 @@
           stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
-        <text x="60" y="2597" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="2386" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 4
         </text>
         <rect
           x="179.2"
-          y="2588"
+          y="2377"
           width="28"
           height="12"
           rx="2"
@@ -2965,12 +2914,12 @@
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
-        <text x="215.2" y="2597" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="215.2" y="2386" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 3
         </text>
         <rect
           x="334.4"
-          y="2588"
+          y="2377"
           width="28"
           height="12"
           rx="2"
@@ -2978,12 +2927,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="370.4" y="2597" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="370.4" y="2386" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 2
         </text>
         <rect
           x="489.6"
-          y="2588"
+          y="2377"
           width="28"
           height="12"
           rx="2"
@@ -2991,7 +2940,7 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="525.6" y="2597" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="525.6" y="2386" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Header · layer 1
         </text>
       </svg>

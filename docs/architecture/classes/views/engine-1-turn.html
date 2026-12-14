@@ -66,7 +66,7 @@
       <h1>The turn: Template Method over Strategy</h1>
 
       <svg
-        viewBox="0 0 1040 1441"
+        viewBox="0 0 1040 1252"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="engine-turn-title engine-turn-desc"
@@ -183,7 +183,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · OBSERVER · §3.3
+          PATTERN · OBSERVER
         </text>
 
         <rect
@@ -204,7 +204,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · STRATEGY · §3.3 · D1
+          PATTERN · STRATEGY
         </text>
 
         <rect
@@ -225,7 +225,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · STATE · §3.3 · D2
+          PATTERN · STATE
         </text>
 
         <rect
@@ -246,7 +246,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.08em"
         >
-          PATTERN · COMMAND · §3.3 · §5.1.8
+          PATTERN · COMMAND
         </text>
 
         <!-- Relationships (drawn before boxes). Decision 23: a filled diamond goes only from GameEngine to a part that it owns, and every other attribute is a use with its name and multiplicity. -->
@@ -640,7 +640,7 @@
           - gameId: GameId
         </text>
 
-        <!-- Class: GameEngine (focal; a footnote names it the Facade of a game, decision 26) -->
+        <!-- Class: GameEngine (focal; a note of view-notes.md names it the Facade of a game, decision 26) -->
         <rect
           x="380"
           y="216"
@@ -1550,74 +1550,21 @@
           TCell, TCoord
         </text>
 
-        <!-- The footnote and the legend sit below the zone, which grew by 32 and then by 80 for the Outcome box (#207). It grew by 32 more for the delivery operation of Score (#228), by 32 more for the queries of BoardSnapshot (#245), and by 148 more for a frame of #21 (removed by #501), its two reference boxes and the score line below it (#21). -->
         <g transform="translate(0 380)">
-          <!-- Footnote -->
-          <text x="24" y="752" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            playTurn() is the template method of the abstract BaseGameRules (view 7). GameEngine
-            depends only on IGameRules, so the Strategy stays (D1).
-          </text>
-          <text x="24" y="768" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            GameEngine declares TCoord and bounds TState by BoardState&lt;TCell, TCoord&gt; &amp;
-            Cloneable&lt;TState&gt; in its corner box: the bounded generic of §3.1 (decision 16).
-          </text>
-          <text x="24" y="784" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            GameEngine is the Facade of a game (§3.3): MatchId is its identity. start(), tryPlay(),
-            undo(), redo(), replay(), pause(), resume(), goOnFrom() and takeEvents() change a game
-          </text>
-          <text x="24" y="800" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            (decision 26).
-          </text>
           <g transform="translate(0, 16)">
-            <text x="24" y="800" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              start() runs in any phase. tryPlay(), undo() and redo() run only in the playing phase,
-              and undo() and redo() need a move in the history. accepts() and spacesClearedBy() only
-              ask.
-            </text>
-            <text x="24" y="816" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              pause() and goOnFrom() need a started game, and goOnFrom() moves only the clock
-              (#531). resume() and takeEvents() run at any time. replay() needs a new game (view 3,
-              #530).
-            </text>
-            <text x="24" y="832" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              The root is the only door: undo(), redo(), canUndo(), canRedo(), offersUndo() and
-              elapsedTime() answer for the history and the timer, and no method returns one
-              (decision 27).
-            </text>
-            <text x="24" y="848" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              BaseGameRules.evaluate() and GamePhase.after() also use Outcome, and tryPlay() returns
-              the Resolution. Every field of BoardSnapshot is private, and the photo is frozen
-            </text>
-            <text x="24" y="864" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              (decisions 7 and 34).
-            </text>
             <g transform="translate(0, 16)">
-              <text x="24" y="864" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-                The state, its board and the timer are parts of GameEngine with local ids (decision
-                52). snapshot() returns the photo (decision 34). receiver serves each MoveCommand
-                (view 3).
-              </text>
-              <text x="24" y="880" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-                The phase, the history and the two Strategies are parts of GameEngine too: each one
-                stays in the plate of its pattern, and the root keeps it with a use (decision 23).
-              </text>
-              <text x="24" y="896" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-                BoardState declares no board member: each variant state keeps its Board (see Hexa
-                Lines). The root receives the timer as an ITimed, with a use and no diamond (view
-                3).
-              </text>
               <!-- Legend -->
               <line
                 x1="24"
-                y1="920"
+                y1="731"
                 x2="1016"
-                y2="920"
+                y2="731"
                 stroke="rgba(43,37,34,0.10)"
                 stroke-width="0.8"
               />
               <text
                 x="24"
-                y="938"
+                y="749"
                 fill="#6A5D57"
                 font-size="8"
                 font-family="'Young Serif', serif"
@@ -1628,16 +1575,16 @@
 
               <line
                 x1="24"
-                y1="956"
+                y1="767"
                 x2="52"
-                y2="956"
+                y2="767"
                 stroke="#2B2522"
                 stroke-width="1"
                 marker-start="url(#t-diamond-filled)"
               />
               <text
                 x="60"
-                y="960"
+                y="771"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1646,16 +1593,16 @@
               </text>
               <line
                 x1="304"
-                y1="956"
+                y1="767"
                 x2="332"
-                y2="956"
+                y2="767"
                 stroke="#6A5D57"
                 stroke-width="1"
                 marker-end="url(#t-open)"
               />
               <text
                 x="340"
-                y="960"
+                y="771"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1664,7 +1611,7 @@
               </text>
               <rect
                 x="24"
-                y="976"
+                y="787"
                 width="28"
                 height="12"
                 rx="2"
@@ -1674,7 +1621,7 @@
               />
               <text
                 x="60"
-                y="985"
+                y="796"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1683,7 +1630,7 @@
               </text>
               <rect
                 x="184"
-                y="976"
+                y="787"
                 width="28"
                 height="12"
                 rx="2"
@@ -1692,7 +1639,7 @@
               />
               <text
                 x="220"
-                y="985"
+                y="796"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1701,7 +1648,7 @@
               </text>
               <rect
                 x="344"
-                y="976"
+                y="787"
                 width="28"
                 height="12"
                 rx="2"
@@ -1712,7 +1659,7 @@
               />
               <text
                 x="380"
-                y="985"
+                y="796"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1721,7 +1668,7 @@
               </text>
               <rect
                 x="24"
-                y="1000"
+                y="811"
                 width="28"
                 height="12"
                 rx="2"
@@ -1731,7 +1678,7 @@
               />
               <text
                 x="60"
-                y="1009"
+                y="820"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -1740,7 +1687,7 @@
               </text>
               <rect
                 x="264"
-                y="1000"
+                y="811"
                 width="28"
                 height="12"
                 rx="2"
@@ -1750,7 +1697,7 @@
               />
               <text
                 x="300"
-                y="1009"
+                y="820"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"

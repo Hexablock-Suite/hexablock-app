@@ -66,7 +66,7 @@
       <h1>The use cases at a glance</h1>
 
       <svg
-        viewBox="0 0 1040 2830"
+        viewBox="0 0 1040 2517"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="mapuc-title mapuc-desc"
@@ -204,7 +204,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          ASPECTS · DECORATOR · AOP §3.5
+          ASPECTS · DECORATOR · AOP
         </text>
         <text
           x="812"
@@ -237,7 +237,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          INPUT PORT · §3.4
+          INPUT PORT
         </text>
         <text
           x="856"
@@ -270,7 +270,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          GAME USE CASES · D1
+          GAME USE CASES
         </text>
         <text
           x="392"
@@ -369,7 +369,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          OUTPUT PORTS · §3.4
+          OUTPUT PORTS
         </text>
         <text
           x="880"
@@ -435,7 +435,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          ACHIEVEMENTS · STRATEGY · #188
+          ACHIEVEMENTS · STRATEGY
         </text>
         <text
           x="972"
@@ -2515,7 +2515,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          MORE USE CASES, PORTS AND MODELS · #295 · #467 · #532 · #565 · #627 · #685 · #712 · #715
+          MORE USE CASES, PORTS AND MODELS
         </text>
         <text
           x="972"
@@ -3252,50 +3252,7 @@
             </tspan>
           </text>
         </g>
-        <!-- Footnote -->
-        <text x="24" y="2418" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Layer 3 holds every class that implements an output port, AudioManager excepted (Part 4).
-          Use cases also use layer 1: the engine, the variant factory and the progress model.
-        </text>
-        <text x="24" y="2434" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The gray chips live in layer 1: LevelDefinition (decision 24), and LevelStatus and the
-          goals of the achievements since #326 and #364 (decisions 58 and 60).
-        </text>
-        <text x="24" y="2450" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          SyncProgress, its ports AnonymousProgress and ProgressGateway, SyncProgressRequest,
-          SyncFailure and ProgressOwner exist since #46 (decision 66). AnonymousAdoption exists
-        </text>
-        <text x="24" y="2466" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          since #565.
-        </text>
-        <g transform="translate(0, 16)">
-          <text x="24" y="2466" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            GetGlobalLeaderboard, GetLevelLeaderboard, their requests, LeaderboardGateway,
-            Leaderboard, LeaderboardRow, LeaderboardRecord and LeaderboardFailure exist since #47
-          </text>
-          <text x="24" y="2482" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            (view 3.7, decision 67).
-          </text>
-          <g transform="translate(0, 16)">
-            <text x="24" y="2482" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              LevelList, the response model of ListLevels with the unavailable levels of a game,
-              exists since #307 (view 3.3, decision 68).
-            </text>
-            <text x="24" y="2498" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #518: FinishGame, FinishGameRequest, FinishedGame, NextChoice, PlayedGame,
-              PendingSync, SignInSync and SignedIn (decisions 61 and 66).
-            </text>
-            <text x="24" y="2514" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #523: PlayedCopies and PlayedCopy, the copy of the level that the player plays,
-              kept with the running game (decisions 59 and 61).
-            </text>
-            <text x="24" y="2530" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              ContinueOffer, the offer to continue that ApplyMove asks, exists since #578 (view
-              3.2). LoadAccount and SignOut since #462 (view 3.4).
-            </text>
-          </g>
-        </g>
-        <!-- The legend sits 82 lower than before: the footnote has one more line since #326 and one more since #46, and the models group has one more row since #46. Since #47 the shifts of the progress group, of the models group and of the footnote move it again, and since #307 the footnote line of LevelList moves it 16 lower. Since #518 the two new rows of the models group and one more footnote line move it 116 lower. -->
+
         <!-- The saved game of a game with no levels (#529) -->
         <g data-class="EndSavedGame">
           <rect
@@ -3521,31 +3478,7 @@
             <tspan font-size="11" font-weight="600">EndedSavedGame</tspan>
           </text>
         </g>
-        <g transform="translate(0, 16)">
-          <g transform="translate(0, 16)">
-            <text x="24" y="2546" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #529: EndSavedGame, SavedGameScore, SavedGameNotes, SavedEnd,
-              EndSavedGameRequest, EndedSavedGame
-            </text>
-            <text x="24" y="2562" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              and the ports SavedGame, SavedGameTurn and PendingScores (decisions 10, 61 and 66).
-            </text>
-            <text x="24" y="2578" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #530: FindSavedGame, ContinueSavedGame, their requests, FoundSavedGame,
-              SavedPlay
-            </text>
-            <text x="24" y="2594" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              and the port ContinuableSavedGame (decisions 10 and 61).
-            </text>
-            <text x="24" y="2610" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #531: KeepSavedGame, KeepSavedGameRequest, KeptSavedGame, KeptAnswer,
-              SavedGameKeeper
-            </text>
-            <text x="24" y="2626" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              and SavedLevelGame, the saved game of a game with levels (decision 61).
-            </text>
-          </g>
-        </g>
+
         <g data-class="KeepSavedGame">
           <rect
             x="188"
@@ -3823,32 +3756,19 @@
         </g>
         <g transform="translate(0, 16)">
           <g transform="translate(0, 16)">
-            <text x="24" y="2642" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #295, #685, #291 and #715: PauseGame, ResumeGame, ReadPlayTime and PreviewMove,
-              with their requests and the MovePreview answer (view 3.2, decisions 19 and 72).
-            </text>
-            <text x="24" y="2658" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #627: OpenGame, ContinueOrStartGame, StartNewGame, OpenedGame, StoredRecord and
-              RecordedLevel. Since #467 and #532: AnonymousCounters, DeviceSavedGames.
-            </text>
-            <text x="24" y="2674" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Also here: CountStars (#712), UpdateSettingsRequest, KeptSession, OwnedResult,
-              SavedProgress, GameEnd, GameGoalData, the failure codes, ReadRecord, Language and the
-              receivers.
-            </text>
             <g transform="translate(0 1134)">
               <!-- Legend -->
               <line
                 x1="24"
-                y1="1564"
+                y1="1251"
                 x2="1016"
-                y2="1564"
+                y2="1251"
                 stroke="rgba(43,37,34,0.10)"
                 stroke-width="0.8"
               />
               <text
                 x="24"
-                y="1582"
+                y="1269"
                 fill="#6A5D57"
                 font-size="8"
                 font-family="'Young Serif', serif"
@@ -3858,16 +3778,16 @@
               </text>
               <line
                 x1="24"
-                y1="1600"
+                y1="1287"
                 x2="52"
-                y2="1600"
+                y2="1287"
                 stroke="#6A5D57"
                 stroke-width="1"
                 marker-end="url(#mapuc-open)"
               />
               <text
                 x="60"
-                y="1604"
+                y="1291"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3876,9 +3796,9 @@
               </text>
               <line
                 x1="384"
-                y1="1600"
+                y1="1287"
                 x2="412"
-                y2="1600"
+                y2="1287"
                 stroke="#2B2522"
                 stroke-width="1"
                 stroke-dasharray="5,4"
@@ -3886,7 +3806,7 @@
               />
               <text
                 x="420"
-                y="1604"
+                y="1291"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3895,16 +3815,16 @@
               </text>
               <line
                 x1="680"
-                y1="1600"
+                y1="1287"
                 x2="708"
-                y2="1600"
+                y2="1287"
                 stroke="#2B2522"
                 stroke-width="1"
                 marker-start="url(#mapuc-diamond-hollow)"
               />
               <text
                 x="716"
-                y="1604"
+                y="1291"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3913,7 +3833,7 @@
               </text>
               <rect
                 x="24"
-                y="1620"
+                y="1307"
                 width="28"
                 height="12"
                 rx="2"
@@ -3923,7 +3843,7 @@
               />
               <text
                 x="60"
-                y="1629"
+                y="1316"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3932,7 +3852,7 @@
               </text>
               <rect
                 x="184"
-                y="1620"
+                y="1307"
                 width="28"
                 height="12"
                 rx="2"
@@ -3941,7 +3861,7 @@
               />
               <text
                 x="220"
-                y="1629"
+                y="1316"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3950,7 +3870,7 @@
               </text>
               <rect
                 x="432"
-                y="1620"
+                y="1307"
                 width="28"
                 height="12"
                 rx="2"
@@ -3960,7 +3880,7 @@
               />
               <text
                 x="468"
-                y="1629"
+                y="1316"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3969,7 +3889,7 @@
               </text>
               <text
                 x="632"
-                y="1629"
+                y="1316"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3987,7 +3907,7 @@
               </text>
               <rect
                 x="824"
-                y="1620"
+                y="1307"
                 width="28"
                 height="12"
                 rx="2"
@@ -3997,7 +3917,7 @@
               />
               <text
                 x="860"
-                y="1629"
+                y="1316"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"

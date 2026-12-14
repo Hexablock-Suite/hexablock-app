@@ -66,7 +66,7 @@
       <h1>Adapters, presenters and drivers at a glance</h1>
 
       <svg
-        viewBox="0 0 1040 2489"
+        viewBox="0 0 1040 2144"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="mapad-title mapad-desc"
@@ -200,7 +200,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          BOARD · STRATEGY · D3
+          BOARD · STRATEGY
         </text>
         <text
           x="396"
@@ -299,7 +299,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          MOVE CONTROLS · STRATEGY · D3
+          MOVE CONTROLS · STRATEGY
         </text>
         <text
           x="788"
@@ -431,7 +431,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          GAME KIND · #808
+          GAME KIND
         </text>
         <text
           x="976"
@@ -2024,7 +2024,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          LEVEL FILE · SECTION · #525
+          LEVEL FILE · SECTION
         </text>
         <text
           x="708"
@@ -2109,7 +2109,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          BOARD LAYOUT · STRATEGY · D4
+          BOARD LAYOUT · STRATEGY
         </text>
         <text
           x="708"
@@ -2701,84 +2701,7 @@
             </tspan>
           </text>
         </g>
-        <!-- Footnote -->
-        <text x="24" y="2044" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The local repositories and the HTTP repositories of layer 3 implement the output ports of
-          Part 3 (decision 22, #404).
-        </text>
-        <text x="24" y="2060" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Layer 4 implements KeyValueStore and the transport interfaces of layer 3, such as
-          HealthApi with ApiClient, and the engine interfaces Clock, RandomSource and
-          MatchIdGenerator.
-        </text>
-        <text x="24" y="2076" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          GameRegistry maps each GameId to its variant factory and its screen parts (#170), and each
-          variant registers its own state mapper, cell renderer and move controls.
-        </text>
-        <text x="24" y="2092" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Hexa Fit has FitStateMapper, FitCellRenderer and FitControls (#175), and Hexa Merge has
-          MergeStateMapper, MergeCellRenderer and MergeControls (#177).
-        </text>
-        <text x="24" y="2108" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          CompositionRoot keeps one GameRegistry for each BoardFigure that HomeScreen offers (#171),
-          so the chosen figure gives its GeometryFactory to each variant factory.
-        </text>
-        <text x="24" y="2124" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          AchievementsScreen, AchievementsPresenter and AchievementsViewModel are detailed in view
-          3.6 of Part 3, with ListAchievements (#188).
-        </text>
-        <text x="24" y="2140" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          registeredAchievements() of layer 4 gives ListAchievements its achievements. Their goals
-          live in layer 1 since #326.
-        </text>
-        <text x="24" y="2156" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          LocalAchievementCounterRepository saves the counters of the achievements over the same
-          KeyValueStore, and CountMoveEvent writes them for AchievementCounterListener
-        </text>
-        <text x="24" y="2172" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          (#363, #557).
-        </text>
-        <!-- The last footnote line and the legend sit 32 lower than before: the footnote has one more line since #326 and one more since #363. -->
-        <g transform="translate(0, 16)">
-          <text x="24" y="2172" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            LevelSelectorScreen, LevelSelectorPresenter and LevelSelectorViewModel exist since #173:
-            the presenter calls ListLevels of view 3.3, and the map opens the screen for Fit and
-            Sort.
-          </text>
-          <!-- The last footnote line and the legend sit 16 lower again: the footnote has one more line since #45. -->
-          <text x="24" y="2188" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            Since #45 SessionManager of layer 3 keeps the session through SecretStore, and
-            DeviceSecretStore of layer 4 implements SecretStore over the secure store (decision 65).
-          </text>
-          <!-- The last footnote line and the legend sit 16 lower again: the footnote has one more line since #46. -->
-          <text x="24" y="2204" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            Since #46 ApiProgressGateway implements ProgressGateway over ProgressApi, and
-            LocalProgressRepository reads the owner of the progress from SessionManager for its key
-          </text>
-          <text x="24" y="2220" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            (decision 66).
-          </text>
-          <g transform="translate(0, 16)">
-            <text x="24" y="2220" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #47 LeaderboardScreen, LeaderboardPresenter, LeaderboardViewModel,
-              ApiLeaderboardGateway and LeaderboardApi exist (view 3.7, decision 67).
-            </text>
-            <!-- The last footnote line and the legend sit 32 lower again: the footnote has two more lines since #48 and #307. -->
-            <text x="24" y="2236" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #48 ApiLevelRepository reads the levels of the backend through LevelsApi, and
-              CombinedLevelRepository joins them with the bundled levels (view 4.2, decision 68).
-            </text>
-            <text x="24" y="2252" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #307 LevelSelectorViewModel holds an UnavailableSection with each level of the
-              backend that breaks a rule.
-            </text>
-            <!-- The last footnote line and the legend sit 16 lower again: the footnote has one more line since #469. -->
-            <text x="24" y="2268" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #405 each game has its own move mapper: MoveMapper turns the intent of the move
-              controls into the move of the variant (view 4.5).
-            </text>
-          </g>
-        </g>
+
         <!-- The adapters of the saved game of a game with no levels (#529) -->
         <g data-class="LocalGameRepository">
           <rect
@@ -2824,22 +2747,7 @@
             <tspan font-size="11" font-weight="600">LocalPendingScores</tspan>
           </text>
         </g>
-        <g transform="translate(0, 16)">
-          <g transform="translate(0, 16)">
-            <text x="24" y="2284" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #529 LocalGameRepository extends InMemoryGameRepository with the saved game, and
-              LocalPendingScores reads the pending scores for LoadProgress (view 4.2).
-            </text>
-            <text x="24" y="2300" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              Since #530 GamePresenter keeps SavedGameUseCases for the saved game of a game (view
-              4.1, #531).
-            </text>
-            <text x="24" y="2316" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-              MoveCodec and the four move codecs of #530 and #531 turn each saved move into plain
-              data and back (view 4.5).
-            </text>
-          </g>
-        </g>
+
         <g data-class="SavedGameUseCases">
           <rect
             x="276"
@@ -2991,28 +2899,18 @@
         <g transform="translate(0, 16)">
           <g transform="translate(0, 16)">
             <g transform="translate(0 406)">
-              <text
-                x="24"
-                y="1926"
-                fill="#6A5D57"
-                font-size="11"
-                font-family="'Young Serif', serif"
-              >
-                RootLayout, BoardView and the screens are React components of layer 4, not classes.
-                The GameScreen chip stands for the route and the GameStage that it renders.
-              </text>
               <!-- Legend -->
               <line
                 x1="24"
-                y1="1950"
+                y1="1605"
                 x2="1016"
-                y2="1950"
+                y2="1605"
                 stroke="rgba(43,37,34,0.10)"
                 stroke-width="0.8"
               />
               <text
                 x="24"
-                y="1968"
+                y="1623"
                 fill="#6A5D57"
                 font-size="8"
                 font-family="'Young Serif', serif"
@@ -3022,16 +2920,16 @@
               </text>
               <line
                 x1="24"
-                y1="1985"
+                y1="1640"
                 x2="52"
-                y2="1985"
+                y2="1640"
                 stroke="#6A5D57"
                 stroke-width="1"
                 marker-end="url(#mapad-open)"
               />
               <text
                 x="60"
-                y="1989"
+                y="1644"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3040,9 +2938,9 @@
               </text>
               <line
                 x1="384"
-                y1="1985"
+                y1="1640"
                 x2="412"
-                y2="1985"
+                y2="1640"
                 stroke="#2B2522"
                 stroke-width="1"
                 stroke-dasharray="5,4"
@@ -3050,7 +2948,7 @@
               />
               <text
                 x="420"
-                y="1989"
+                y="1644"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3059,7 +2957,7 @@
               </text>
               <rect
                 x="24"
-                y="2006"
+                y="1661"
                 width="28"
                 height="12"
                 rx="2"
@@ -3068,7 +2966,7 @@
               />
               <text
                 x="60"
-                y="2015"
+                y="1670"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3077,7 +2975,7 @@
               </text>
               <rect
                 x="272"
-                y="2006"
+                y="1661"
                 width="28"
                 height="12"
                 rx="2"
@@ -3087,7 +2985,7 @@
               />
               <text
                 x="308"
-                y="2015"
+                y="1670"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3096,7 +2994,7 @@
               </text>
               <text
                 x="472"
-                y="2015"
+                y="1670"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3114,7 +3012,7 @@
               </text>
               <rect
                 x="664"
-                y="2006"
+                y="1661"
                 width="28"
                 height="12"
                 rx="2"
@@ -3124,7 +3022,7 @@
               />
               <text
                 x="700"
-                y="2015"
+                y="1670"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3133,7 +3031,7 @@
               </text>
               <rect
                 x="24"
-                y="2031"
+                y="1686"
                 width="28"
                 height="12"
                 rx="2"
@@ -3143,7 +3041,7 @@
               />
               <text
                 x="60"
-                y="2040"
+                y="1695"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"
@@ -3152,7 +3050,7 @@
               </text>
               <rect
                 x="272"
-                y="2031"
+                y="1686"
                 width="28"
                 height="12"
                 rx="2"
@@ -3162,7 +3060,7 @@
               />
               <text
                 x="308"
-                y="2040"
+                y="1695"
                 fill="#6A5D57"
                 font-size="8.5"
                 font-family="'Young Serif', serif"

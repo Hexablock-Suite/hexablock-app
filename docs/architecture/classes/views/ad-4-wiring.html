@@ -66,7 +66,7 @@
       <h1>Wiring: the drivers and the composition root</h1>
 
       <svg
-        viewBox="0 0 1428 2848"
+        viewBox="0 0 1428 2379"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="adwiring-title adwiring-desc"
@@ -261,7 +261,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          SINGLE SCOPE · §3.3
+          SINGLE SCOPE
         </text>
         <!-- Relationships (drawn before boxes). CompositionRoot creates each driver and adapter: a use «create». It keeps one GameRegistry for each board figure in an attribute: a use with the attribute name. It reads each BoardFigure in its constructor and receives the transport in its drivers: a use with a verb. -->
         <!-- CompositionRoot creates AudioManager: use «create» -->
@@ -1956,7 +1956,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «module» #707
+          «module»
         </text>
         <text
           x="834"
@@ -2012,7 +2012,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «module» #707
+          «module»
         </text>
         <text
           x="834"
@@ -2065,7 +2065,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «module» #707
+          «module»
         </text>
         <text
           x="834"
@@ -2112,7 +2112,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «module» #707
+          «module»
         </text>
         <text
           x="834"
@@ -2134,138 +2134,19 @@
         <text x="743" y="1532" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           Aspect
         </text>
-        <!-- Footnote -->
-        <text x="24" y="2266" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The composition root creates each driver and adapter once and injects it. No class has a
-          static instance(), so a test passes its own clock, logger and store (decision 18).
-        </text>
-        <text x="24" y="2282" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Not drawn: SystemClock, and DeviceSoundPlayer, the drivers.sounds of AudioManager (#50).
-          Only registered-games.ts names a variant factory.
-        </text>
-        <text x="24" y="2298" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          buildGameUseCases() creates one InMemoryGameRepository per game and figure and builds
-          StartGame, ApplyMove, UndoMove and RedoMove over it, each in LoggingAspect (view 3.1).
-        </text>
-        <text x="24" y="2314" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          One GameEventBus goes to every ApplyMove, with AchievementCounterListener and AudioManager
-          (view 4.3). InMemoryGameRepository keeps the root for layer 2 only (decision 29).
-        </text>
-        <text x="24" y="2346" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The player chooses a BoardFigure on HomeScreen (#171). Each variant factory of its
-          registry takes its GeometryFactory, and Fit runs only on a figure with a Fit level
-          (S3-08).
-        </text>
-        <text x="24" y="2362" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          StartGame takes one LevelGameFactories per game and figure (#172), the one LevelRepository
-          and the one LocalProgressRepository, so it refuses a locked level (#397, #523).
-        </text>
-        <text x="24" y="2378" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The one LevelRepository (#48, decision 68): with drivers.api, CombinedLevelRepository over
-          BundledLevelRepository and ApiLevelRepository, whose first refresh() the root starts.
-        </text>
-        <text x="24" y="2394" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          With the store that CompositionRootProvider passes, DeviceKeyValueStore, the root builds
-          ListAchievements (view 3.6) once over the same LevelRepository and LocalProgressRepository
-          (#188).
-        </text>
-        <text x="24" y="2410" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          registeredAchievements() gives it the seven achievements. Their goals live in layer 1
-          since #326 and #364 (view 3.6).
-        </text>
-        <text x="24" y="2426" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Over the same store, the root builds one LocalAchievementCounterRepository and gives it to
-          CountMoveEvent, which the counter listener calls (#363, #557), and to ListAchievements
-          (#364).
-        </text>
-        <text x="24" y="2442" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          It builds one LoadProgress over the progress repository, and loadProgress() gives it for
-          every game (#181, #410). A root with no store offers none of them, and asking throws a
-          RangeError.
-        </text>
-        <text x="24" y="2458" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          It builds ListLevels once over the LevelRepository and LocalProgressRepository, and
-          listLevels() gives it to the level selector (#173).
-        </text>
-        <text x="24" y="2474" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          It implements ScreenServices: it builds a new presenter for each screen, and the hook of
-          the screen keeps it. A hook sees only ScreenServices (decision 18, #411).
-        </text>
-        <text x="24" y="2490" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          With ApiClient, the transport, and the SecretStore that CompositionRootProvider passes,
-          the root builds SessionManager, Register, Login, LoadAccount and SignOut once (#45, #462,
-          decision 65).
-        </text>
-        <text x="24" y="2506" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The sync (#46, decision 66): LocalProgressRepository takes the same SessionManager, so the
-          key of the saved progress carries the owner, the last signed-in user, and a refused token
-          keeps it.
-        </text>
-        <text x="24" y="2522" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          With the store, the root builds one AnonymousAdoption over the local repositories, the id
-          of each game and the saved games of the device, for Register and Login (#565, #467, #532).
-        </text>
-        <text x="24" y="2538" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          With the transport, the SecretStore and the store, decorate() wraps one SyncProgress over
-          SessionManager, LocalProgressRepository in its two roles and ApiProgressGateway.
-        </text>
-        <text x="24" y="2554" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          ApiProgressGateway sends through ApiClient as ProgressApi, with the one ApiDtoMapper that
-          the account gateway also takes. A root that lacks one of the three drivers syncs nothing.
-        </text>
-        <text x="24" y="2570" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          gameSession() gives SyncProgress to the FinishGame of each session, and Register and Login
-          take it too (#518). Each use case hands back the pending sync, and its presenter runs it.
-        </text>
-        <text x="24" y="2586" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The leaderboards (#47): ApiLeaderboardGateway over ApiClient as LeaderboardApi and the
-          same mapper; GetGlobalLeaderboard and GetLevelLeaderboard (view 3.7) go to
-          LeaderboardPresenter.
-        </text>
-        <text x="24" y="2602" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          With the local store, the repository of each game and figure is a LocalGameRepository, and
-          the root builds its SavedGameKeeper and EndSavedGame (#529, #531).
-        </text>
-        <text x="24" y="2618" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          It gives LoadProgress a LocalPendingScores over the same store and every board figure
-          (views 3.2, 3.3 and 4.2).
-        </text>
-        <text x="24" y="2634" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Since #530 each StartGame also takes the one SeededRandomSource, and no variant factory
-          takes a random source.
-        </text>
-        <text x="24" y="2650" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The root gives the MoveCodec of each game to its LocalGameRepository and builds its saved
-          game use cases, the chains of #627 included (#530, #531).
-        </text>
-        <text x="24" y="2666" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Since #707 the root builds the use cases of each game, of the account and of the
-          leaderboards with buildGameUseCases(), buildAccountUseCases() and
-        </text>
-        <text x="24" y="2682" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          buildLeaderboardUseCases(), each in its own file. The root keeps the list of what it
-          offers and the order of the wiring (decision 18).
-        </text>
-        <text x="24" y="2698" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Since #808 each RegisteredGame keeps the GameKind of its game: LevelGameKind for Fit and
-          Sort, and EndlessGameKind for Lines and Merge.
-        </text>
-        <text x="24" y="2714" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The root asks the kind for the GameEnd of FinishGame, the keeper of the saved game, the
-          best score and the route of gameRoute().
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="2738"
+          y1="2269"
           x2="1404"
-          y2="2738"
+          y2="2269"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="2756"
+          y="2287"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -2275,32 +2156,32 @@
         </text>
         <line
           x1="24"
-          y1="2774"
+          y1="2305"
           x2="52"
-          y2="2774"
+          y2="2305"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#adwiring-open)"
         />
-        <text x="60" y="2778" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="2309" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
         <line
           x1="300"
-          y1="2774"
+          y1="2305"
           x2="328"
-          y2="2774"
+          y2="2305"
           stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#adwiring-triangle)"
         />
-        <text x="336" y="2778" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="336" y="2309" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Realization · class to the interface it implements
         </text>
         <rect
           x="24"
-          y="2794"
+          y="2325"
           width="28"
           height="12"
           rx="2"
@@ -2310,7 +2191,7 @@
         />
         <rect
           x="56"
-          y="2794"
+          y="2325"
           width="28"
           height="12"
           rx="2"
@@ -2320,7 +2201,7 @@
         />
         <rect
           x="88"
-          y="2794"
+          y="2325"
           width="28"
           height="12"
           rx="2"
@@ -2328,24 +2209,24 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="124" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="124" y="2334" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zones · layers 4, 3 and 2
         </text>
         <rect
           x="248"
-          y="2794"
+          y="2325"
           width="28"
           height="12"
           rx="2"
           fill="rgba(106,93,87,0.10)"
           stroke="none"
         />
-        <text x="284" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="284" y="2334" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Plate · group or design pattern
         </text>
         <rect
           x="472"
-          y="2794"
+          y="2325"
           width="28"
           height="12"
           rx="2"
@@ -2354,12 +2235,12 @@
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
-        <text x="508" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="508" y="2334" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Corner box · type parameters
         </text>
         <rect
           x="648"
-          y="2794"
+          y="2325"
           width="28"
           height="12"
           rx="2"
@@ -2367,12 +2248,12 @@
           stroke="#A99888"
           stroke-width="1"
         />
-        <text x="684" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="684" y="2334" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Reference box · detailed in another view
         </text>
         <rect
           x="872"
-          y="2794"
+          y="2325"
           width="28"
           height="12"
           rx="2"
@@ -2380,21 +2261,17 @@
           stroke="#B03A24"
           stroke-width="1"
         />
-        <text x="908" y="2803" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="908" y="2334" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
-        <line x1="24" y1="2824" x2="40" y2="2824" stroke="#2B2522" stroke-width="1" />
-        <circle cx="45" cy="2824" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="60" y="2828" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <line x1="24" y1="2355" x2="40" y2="2355" stroke="#2B2522" stroke-width="1" />
+        <circle cx="45" cy="2355" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="60" y="2359" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lollipop · interface or port it implements + binding
         </text>
 
         <text x="608" y="1694" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           - played: PlayedCopy [0..1]
-        </text>
-        <text x="24" y="2330" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          The InMemoryGameRepository of a game and figure also keeps the played copy, and the root
-          builds one SaveProgress over it and the progress repository (#523, decision 61).
         </text>
       </svg>
     </div>

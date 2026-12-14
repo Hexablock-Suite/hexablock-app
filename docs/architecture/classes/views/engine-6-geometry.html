@@ -66,7 +66,7 @@
       <h1>Geometry and board: Abstract Factory and Builder</h1>
 
       <svg
-        viewBox="0 0 1040 1604"
+        viewBox="0 0 1040 1507"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="geometry-title geometry-desc"
@@ -166,7 +166,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · ABSTRACT FACTORY · §3.3 · §8 · D11
+          PATTERN · ABSTRACT FACTORY
         </text>
         <rect
           x="568"
@@ -186,7 +186,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · BUILDER · §3.3 · D9
+          PATTERN · BUILDER
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- HexGeometry implements GeometryFactory: realization with binding -->
@@ -1443,19 +1443,19 @@
         <text x="648" y="1228" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + neighborOf(c: TriangleCoord): TriangleCoord
         </text>
-        <!-- Lollipop: HexTopology implements the engine interface GridTopology‹HexCoord, HexAxis› (the footnote names the binding) -->
+        <!-- Lollipop: HexTopology implements the engine interface GridTopology‹HexCoord, HexAxis› (a note of view-notes.md names the binding) -->
         <line x1="88" y1="440" x2="88" y2="456" stroke="#2B2522" stroke-width="1" />
         <circle cx="88" cy="461" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
         <text x="99" y="464" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           GridTopology
         </text>
-        <!-- Lollipop: SquareTopology implements the engine interface GridTopology‹SquareCoord, SquareAxis› (the footnote names the binding) -->
+        <!-- Lollipop: SquareTopology implements the engine interface GridTopology‹SquareCoord, SquareAxis› (a note of view-notes.md names the binding) -->
         <line x1="240" y1="440" x2="240" y2="456" stroke="#2B2522" stroke-width="1" />
         <circle cx="240" cy="461" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
         <text x="251" y="464" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           GridTopology
         </text>
-        <!-- Lollipop: TriangleTopology implements the engine interface GridTopology‹TriangleCoord, TriangleAxis› (the footnote names the binding) -->
+        <!-- Lollipop: TriangleTopology implements the engine interface GridTopology‹TriangleCoord, TriangleAxis› (a note of view-notes.md names the binding) -->
         <line x1="392" y1="440" x2="392" y2="456" stroke="#2B2522" stroke-width="1" />
         <circle cx="392" cy="461" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
         <text x="403" y="464" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -1504,43 +1504,19 @@
         >
           TCoord
         </text>
-        <!-- Footnote: classes the budget leaves out -->
-        <text x="24" y="1396" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          FitSectionReader of layer 3 reads each coordinate of a level file with createCoord()
-          (decision 15). A coordinate keeps its values private (decision 44).
-        </text>
-        <text x="24" y="1412" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          SortFactory builds the board region of its level with BoardBuilder, FitFactory the figure
-          board, and LinesFactory and MergeFactory use it with no level.
-        </text>
-        <text x="24" y="1428" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each variant factory keeps the GeometryFactory in its geometry attribute (Part 2): no
-          class per game and geometry. Screen layout per geometry stays in layer 3 (decision 17).
-        </text>
-        <text x="24" y="1444" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each geometry creates the coordinate and the topology of its own family. A 3D cell is one
-          more family (§8).
-        </text>
-        <text x="24" y="1460" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each topology binds GridTopology‹TCoord, TAxis› to its own coordinate and axis (decision
-          45). A direction is internal to its topology file (#416).
-        </text>
-        <text x="24" y="1476" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          Each closed set has one frozen instance per value, and equals() compares the name. A level
-          file keeps the text of a TopologyId, and of() refuses an unknown text.
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1496"
+          y1="1399"
           x2="1016"
-          y2="1496"
+          y2="1399"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1514"
+          y="1417"
           fill="#6A5D57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1550,32 +1526,32 @@
         </text>
         <line
           x1="24"
-          y1="1532"
+          y1="1435"
           x2="52"
-          y2="1532"
+          y2="1435"
           stroke="#2B2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#geo-triangle)"
         />
-        <text x="60" y="1536" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1439" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Realization
         </text>
         <line
           x1="144"
-          y1="1532"
+          y1="1435"
           x2="172"
-          y2="1532"
+          y2="1435"
           stroke="#6A5D57"
           stroke-width="1"
           marker-end="url(#geo-open)"
         />
-        <text x="180" y="1536" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="180" y="1439" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
         <rect
           x="24"
-          y="1552"
+          y="1455"
           width="28"
           height="12"
           rx="2"
@@ -1583,24 +1559,24 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="60" y="1561" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1464" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer
         </text>
         <rect
           x="184"
-          y="1552"
+          y="1455"
           width="28"
           height="12"
           rx="2"
           fill="rgba(106,93,87,0.10)"
           stroke="none"
         />
-        <text x="220" y="1561" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="220" y="1464" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Plate · design pattern
         </text>
         <rect
           x="440"
-          y="1552"
+          y="1455"
           width="28"
           height="12"
           rx="2"
@@ -1609,12 +1585,12 @@
           stroke-width="1"
           stroke-dasharray="4,3"
         />
-        <text x="476" y="1561" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="476" y="1464" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Corner box · type parameters
         </text>
         <rect
           x="648"
-          y="1552"
+          y="1455"
           width="28"
           height="12"
           rx="2"
@@ -1622,12 +1598,12 @@
           stroke="#A99888"
           stroke-width="1"
         />
-        <text x="684" y="1561" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="684" y="1464" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Reference box · detailed in another view
         </text>
         <rect
           x="24"
-          y="1576"
+          y="1479"
           width="28"
           height="12"
           rx="2"
@@ -1635,12 +1611,12 @@
           stroke="#B03A24"
           stroke-width="1"
         />
-        <text x="60" y="1585" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1488" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
-        <line x1="184" y1="1582" x2="200" y2="1582" stroke="#2B2522" stroke-width="1" />
-        <circle cx="205" cy="1582" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
-        <text x="220" y="1585" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+        <line x1="184" y1="1485" x2="200" y2="1485" stroke="#2B2522" stroke-width="1" />
+        <circle cx="205" cy="1485" r="5" fill="#ffffff" stroke="#2B2522" stroke-width="1" />
+        <text x="220" y="1488" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
           Lollipop · engine interface
         </text>
       </svg>

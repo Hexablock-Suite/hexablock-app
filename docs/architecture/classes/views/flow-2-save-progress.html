@@ -68,7 +68,7 @@
         result
       </h1>
       <svg
-        viewBox="0 0 1240 1752"
+        viewBox="0 0 1240 1595"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flowsave-title flowsave-desc"
@@ -847,7 +847,7 @@
         <text x="56" y="412" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + onClose(): void
         </text>
-        <!-- Class: LocalProgressRepository (a piece of the Adapter pattern: the footnote names it, decision 23; the owner and the queue since the judgment-day round 1 of #46, decision 66) -->
+        <!-- Class: LocalProgressRepository (a piece of the Adapter pattern: a note of view-notes.md names it, decision 23; the owner and the queue since the judgment-day round 1 of #46, decision 66) -->
         <rect
           x="400"
           y="204"
@@ -1012,7 +1012,7 @@
         <text x="1078" y="300" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;ProgressDto&gt;
         </text>
-        <!-- Class: ApiProgressGateway (a piece of the Adapter pattern: the footnote names it, decision 23) -->
+        <!-- Class: ApiProgressGateway (a piece of the Adapter pattern: a note of view-notes.md names it, decision 23) -->
         <rect
           x="750"
           y="404"
@@ -1343,7 +1343,7 @@
         <rect x="40" y="876" width="300" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="190"
-          y="846"
+          y="852"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1354,26 +1354,17 @@
         </text>
         <text
           x="190"
-          y="864"
+          y="870"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="APP-FR-09"
         >
           SaveProgress
         </text>
-        <text
-          x="190"
-          y="878"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          APP-FR-09
-        </text>
+
         <line x1="40" y1="884" x2="340" y2="884" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <line x1="40" y1="940" x2="340" y2="940" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="56" y="900" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -1406,7 +1397,7 @@
         <rect x="400" y="876" width="320" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="560"
-          y="846"
+          y="852"
           fill="#2B2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1417,26 +1408,17 @@
         </text>
         <text
           x="560"
-          y="864"
+          y="870"
           fill="#2B2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="APP-FR-13 · D27"
         >
           SyncProgress
         </text>
-        <text
-          x="560"
-          y="878"
-          fill="#2B2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          APP-FR-13 · D27
-        </text>
+
         <line x1="400" y1="884" x2="720" y2="884" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <line x1="400" y1="956" x2="720" y2="956" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="416" y="900" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
@@ -1549,7 +1531,7 @@
         <text x="796" y="1088" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + signOut(): Promise&lt;void&gt;
         </text>
-        <!-- Class: IProgressModel (interface of a Strategy: only «interface», and the footnote names the pattern, decision 23) -->
+        <!-- Class: IProgressModel (interface of a Strategy: only «interface», and a note of view-notes.md names the pattern, decision 23) -->
         <rect
           x="40"
           y="1248"
@@ -1875,61 +1857,20 @@
         >
           TRequest, TResponse
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1516" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          One saved result, top to bottom: GamePresenter gives the last MoveResult to
-          ResultPresenter, which calls FinishGame; FinishGame builds the GameResult and calls
-          SaveProgress through the UseCase port (#180, #518).
-        </text>
-        <text x="24" y="1548" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          SaveProgress reads the owner and records the result with the IProgressModel of that copy,
-          a Strategy, through update() of ProgressRepository, which loads and saves in one queue per
-          owner and game (S3-04). It needs
-        </text>
-        <text x="24" y="1564" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          no session (D27).
-        </text>
+
         <g transform="translate(0, 16)">
-          <text x="24" y="1564" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            LocalProgressRepository, an Adapter of layer 3, implements ProgressRepository and
-            AnonymousProgress over KeyValueStore. Its key carries the owner, the last signed-in user
-            that SessionStore keeps (decision 66).
-          </text>
-          <text x="24" y="1580" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            After a save, ResultPresenter runs the pending sync that FinishGame hands back (#46,
-            #518). With a session, SyncProgress merges the anonymous progress into its owner, sends
-            the progress through ProgressGateway,
-          </text>
-          <text x="24" y="1596" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            and through update() merges the answer with GameProgress.mergeWith() (DS-12).
-            ApiProgressGateway, an Adapter, sends POST /v1/progress through ProgressApi, which
-            ApiClient implements (decisions 22 and 66).
-          </text>
-          <text x="24" y="1612" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            A 401 clears the token with SessionStore.clear(), which keeps the owner, and the result
-            asks the player to sign in. VictoryScreen and DefeatScreen are React components of layer
-            4, not classes.
-          </text>
-          <text x="24" y="1628" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            With a saved game, FinishGame has savedGame: after SaveProgress saves the result of an
-            ended game, it removes that saved game, and a failed save keeps it (#529, #531).
-          </text>
-          <text x="24" y="1644" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-            FinishGame also keeps its PlayedGame and its GameEnd, which EndlessGameEnd and
-            LevelGameEnd implement (#704): view map-3-usecases draws them.
-          </text>
           <!-- Legend -->
           <line
             x1="24"
-            y1="1656"
+            y1="1499"
             x2="1216"
-            y2="1656"
+            y2="1499"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="1674"
+            y="1517"
             fill="#6A5D57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -1939,32 +1880,32 @@
           </text>
           <line
             x1="24"
-            y1="1692"
+            y1="1535"
             x2="52"
-            y2="1692"
+            y2="1535"
             stroke="#2B2522"
             stroke-width="1"
             stroke-dasharray="5,4"
             marker-end="url(#flowsave-triangle)"
           />
-          <text x="60" y="1695" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1538" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Realization
           </text>
           <line
             x1="144"
-            y1="1692"
+            y1="1535"
             x2="172"
-            y2="1692"
+            y2="1535"
             stroke="#6A5D57"
             stroke-width="1"
             marker-end="url(#flowsave-open)"
           />
-          <text x="180" y="1695" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="180" y="1538" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute, parameter, return, local or new
           </text>
           <rect
             x="444"
-            y="1686"
+            y="1529"
             width="28"
             height="12"
             rx="2"
@@ -1972,12 +1913,12 @@
             stroke="#A99888"
             stroke-width="1"
           />
-          <text x="480" y="1695" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="480" y="1538" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · class shown in another view
           </text>
           <rect
             x="704"
-            y="1686"
+            y="1529"
             width="28"
             height="12"
             rx="2"
@@ -1985,12 +1926,12 @@
             stroke="#B03A24"
             stroke-width="1"
           />
-          <text x="740" y="1695" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="740" y="1538" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Red · focal class
           </text>
           <rect
             x="24"
-            y="1708"
+            y="1551"
             width="28"
             height="12"
             rx="2"
@@ -1998,12 +1939,12 @@
             stroke="rgba(30,58,138,0.50)"
             stroke-width="1"
           />
-          <text x="60" y="1717" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1560" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 4
           </text>
           <rect
             x="144"
-            y="1708"
+            y="1551"
             width="28"
             height="12"
             rx="2"
@@ -2011,12 +1952,12 @@
             stroke="rgba(29,78,216,0.40)"
             stroke-width="1"
           />
-          <text x="180" y="1717" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="180" y="1560" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 3
           </text>
           <rect
             x="264"
-            y="1708"
+            y="1551"
             width="28"
             height="12"
             rx="2"
@@ -2024,12 +1965,12 @@
             stroke="rgba(126,34,206,0.40)"
             stroke-width="1"
           />
-          <text x="300" y="1717" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="300" y="1560" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 2
           </text>
           <rect
             x="384"
-            y="1708"
+            y="1551"
             width="28"
             height="12"
             rx="2"
@@ -2037,12 +1978,12 @@
             stroke="rgba(180,83,9,0.45)"
             stroke-width="1"
           />
-          <text x="420" y="1717" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="420" y="1560" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · layer 1
           </text>
           <rect
             x="504"
-            y="1708"
+            y="1551"
             width="28"
             height="12"
             rx="2"
@@ -2051,17 +1992,12 @@
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text x="540" y="1717" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="540" y="1560" fill="#6A5D57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
         </g>
         <text x="796" y="1448" fill="#2B2522" font-size="9" font-family="'Young Serif', serif">
           + levelOfPlay(): LevelId [0..1]
-        </text>
-        <text x="24" y="1532" fill="#6A5D57" font-size="11" font-family="'Young Serif', serif">
-          SaveProgress takes the played copy of the level of the result from PlayedCopies, a role of
-          GameRepository: the level and the progress model that the running game keeps (STA-06,
-          #523).
         </text>
       </svg>
     </div>
