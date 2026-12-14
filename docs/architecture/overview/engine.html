@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>One engine, four games and three boards</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
+      }
+      body {
+        font-family: var(--font-sans);
+        background: var(--color-paper);
+        color: var(--color-ink);
+        padding: 3rem 2rem;
+      }
+      .frame {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+        margin-bottom: 0.5rem;
+      }
+      h1 {
+        font-family: var(--font-serif);
+        font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin-bottom: 1.5rem;
+      }
+      svg {
+        width: 100%;
+        min-width: 900px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <p class="eyebrow">Overview · Generic engine</p>
+      <h1>One engine, four games and three boards</h1>
+      <svg
+        viewBox="0 0 1040 588"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-labelledby="engine-title engine-desc"
+      >
+        <title id="engine-title">One engine, four games and three boards</title>
+        <desc id="engine-desc">
+          GameEngine has four type parameters. Hexa Lines binds Color, PlacePiece and LinesState.
+          Hexa Fit binds PieceId, FitMove and FitState. Hexa Sort binds ColorStack, PlaceStack and
+          SortState. Hexa Merge binds MergeTile, Slide and MergeState. The board that the player
+          chooses binds TCoord to HexCoord, SquareCoord or TriangleCoord.
+        </desc>
+        <defs>
+          <marker
+            id="engine-arrow"
+            markerWidth="10"
+            markerHeight="10"
+            refX="8"
+            refY="5"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d="M0,0.5 L9,5 L0,9.5 z" fill="#6a5d57" />
+          </marker>
+          <marker
+            id="engine-stop"
+            markerWidth="4"
+            markerHeight="16"
+            refX="2"
+            refY="8"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <rect x="0" y="0" width="3" height="16" fill="#b42318" />
+          </marker>
+          <marker
+            id="engine-triangle"
+            markerWidth="14"
+            markerHeight="12"
+            refX="13"
+            refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <polygon points="1 1, 13 6, 1 11" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
+          </marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f6f2ee" />
+        <rect
+          x="176"
+          y="20"
+          width="848"
+          height="76"
+          rx="8"
+          fill="#fdc22e"
+          stroke="#de9512"
+          stroke-width="1.2"
+        />
+        <text
+          x="600"
+          y="52"
+          fill="#5a3100"
+          font-size="20"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          GameEngine‹TCell, TCoord, TMove, TState›
+        </text>
+        <text
+          x="600"
+          y="78"
+          fill="#5a3100"
+          font-size="14"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          one board and one turn cycle for the four games
+        </text>
+        <path
+          d="M276 124 V98"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#engine-arrow)"
+        />
+        <path
+          d="M492 124 V98"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#engine-arrow)"
+        />
+        <path
+          d="M708 124 V98"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#engine-arrow)"
+        />
+        <path
+          d="M924 124 V98"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#engine-arrow)"
+        />
+        <rect
+          x="176"
+          y="124"
+          width="200"
+          height="304"
+          rx="8"
+          fill="#ffd9bc"
+          stroke="#f57a2a"
+          stroke-width="1.2"
+        />
+        <g transform="translate(216 118) scale(1)">
+          <g transform="translate(60 60)">
+            <polygon points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3" fill="#4C8DF0" />
+            <polygon
+              points="13,-26 6.5,-14.7 -6.5,-14.7 -13,-26 -6.5,-37.2 6.5,-37.2"
+              fill="#4C8DF0"
+            />
+            <polygon points="13,26 6.5,37.2 -6.5,37.2 -13,26 -6.5,14.7 6.5,14.7" fill="#4C8DF0" />
+            <polygon points="35.5,-13 29,-1.7 16,-1.7 9.5,-13 16,-24.2 29,-24.2" fill="#C7B8A9" />
+            <polygon points="35.5,13 29,24.2 16,24.2 9.5,13 16,1.7 29,1.7" fill="#C7B8A9" />
+            <polygon
+              points="-9.5,-13 -16,-1.7 -29,-1.7 -35.5,-13 -29,-24.2 -16,-24.2"
+              fill="#C7B8A9"
+            />
+            <polygon points="-9.5,13 -16,24.2 -29,24.2 -35.5,13 -29,1.7 -16,1.7" fill="#C7B8A9" />
+          </g>
+        </g>
+        <text
+          x="276"
+          y="244"
+          fill="#2b2522"
+          font-size="19"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          Hexa Lines
+        </text>
+        <rect x="188" y="270" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="276"
+          y="294"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          Color
+        </text>
+        <rect x="188" y="324" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="276"
+          y="348"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          PlacePiece
+        </text>
+        <rect x="188" y="378" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="276"
+          y="402"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          LinesState
+        </text>
+        <rect
+          x="392"
+          y="124"
+          width="200"
+          height="304"
+          rx="8"
+          fill="#c9eedd"
+          stroke="#36b587"
+          stroke-width="1.2"
+        />
+        <g transform="translate(432 118) scale(1)">
+          <g transform="translate(60 60)">
+            <polygon points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3" fill="#9B6CF0" />
+            <polygon
+              points="13,-26 6.5,-14.7 -6.5,-14.7 -13,-26 -6.5,-37.2 6.5,-37.2"
+              fill="#9B6CF0"
+            />
+            <polygon points="13,26 6.5,37.2 -6.5,37.2 -13,26 -6.5,14.7 6.5,14.7" fill="#F7953A" />
+            <polygon points="35.5,-13 29,-1.7 16,-1.7 9.5,-13 16,-24.2 29,-24.2" fill="#9B6CF0" />
+            <polygon points="35.5,13 29,24.2 16,24.2 9.5,13 16,1.7 29,1.7" fill="#C7B8A9" />
+            <polygon
+              points="-9.5,-13 -16,-1.7 -29,-1.7 -35.5,-13 -29,-24.2 -16,-24.2"
+              fill="#F7953A"
+            />
+            <polygon points="-9.5,13 -16,24.2 -29,24.2 -35.5,13 -29,1.7 -16,1.7" fill="#F7953A" />
+          </g>
+        </g>
+        <text
+          x="492"
+          y="244"
+          fill="#2b2522"
+          font-size="19"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          Hexa Fit
+        </text>
+        <rect x="404" y="270" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="492"
+          y="294"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          PieceId
+        </text>
+        <rect x="404" y="324" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="492"
+          y="348"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          FitMove
+        </text>
+        <rect x="404" y="378" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="492"
+          y="402"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          FitState
+        </text>
+        <rect
+          x="608"
+          y="124"
+          width="200"
+          height="304"
+          rx="8"
+          fill="#f7c3c7"
+          stroke="#e8708a"
+          stroke-width="1.2"
+        />
+        <g transform="translate(648 108) scale(1)">
+          <g transform="translate(60 60)">
+            <polygon
+              points="34,26 17,40.7 -17,40.7 -34,26 -34,35 -17,49.7 17,49.7 34,35"
+              fill="#2EC4B6"
+            />
+            <polygon
+              points="34,26 17,40.7 -17,40.7 -34,26 -34,35 -17,49.7 17,49.7 34,35"
+              fill="rgba(0, 0, 0, 0.22)"
+            />
+            <polygon points="34,26 17,40.7 -17,40.7 -34,26 -17,11.3 17,11.3" fill="#2EC4B6" />
+            <polygon
+              points="34,13 17,27.7 -17,27.7 -34,13 -34,22 -17,36.7 17,36.7 34,22"
+              fill="#2EC4B6"
+            />
+            <polygon
+              points="34,13 17,27.7 -17,27.7 -34,13 -34,22 -17,36.7 17,36.7 34,22"
+              fill="rgba(0, 0, 0, 0.22)"
+            />
+            <polygon points="34,13 17,27.7 -17,27.7 -34,13 -17,-1.7 17,-1.7" fill="#2EC4B6" />
+            <polygon
+              points="34,0 17,14.7 -17,14.7 -34,0 -34,9 -17,23.7 17,23.7 34,9"
+              fill="#9B6CF0"
+            />
+            <polygon
+              points="34,0 17,14.7 -17,14.7 -34,0 -34,9 -17,23.7 17,23.7 34,9"
+              fill="rgba(0, 0, 0, 0.22)"
+            />
+            <polygon points="34,0 17,14.7 -17,14.7 -34,0 -17,-14.7 17,-14.7" fill="#9B6CF0" />
+            <polygon
+              points="34,-13 17,1.7 -17,1.7 -34,-13 -34,-4 -17,10.7 17,10.7 34,-4"
+              fill="#9B6CF0"
+            />
+            <polygon
+              points="34,-13 17,1.7 -17,1.7 -34,-13 -34,-4 -17,10.7 17,10.7 34,-4"
+              fill="rgba(0, 0, 0, 0.22)"
+            />
+            <polygon points="34,-13 17,1.7 -17,1.7 -34,-13 -17,-27.7 17,-27.7" fill="#9B6CF0" />
+          </g>
+        </g>
+        <text
+          x="708"
+          y="244"
+          fill="#2b2522"
+          font-size="19"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          Hexa Sort
+        </text>
+        <rect x="620" y="270" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="708"
+          y="294"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          ColorStack
+        </text>
+        <rect x="620" y="324" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="708"
+          y="348"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          PlaceStack
+        </text>
+        <rect x="620" y="378" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="708"
+          y="402"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          SortState
+        </text>
+        <rect
+          x="824"
+          y="124"
+          width="200"
+          height="304"
+          rx="8"
+          fill="#cbe4f8"
+          stroke="#4c9be0"
+          stroke-width="1.2"
+        />
+        <g transform="translate(864 118) scale(1)">
+          <g transform="translate(60 60)">
+            <polygon
+              points="-6.5,-22.7 -14,-9.7 -29,-9.7 -36.5,-22.7 -29,-35.7 -14,-35.7"
+              fill="#FFD08A"
+            />
+            <path
+              d="M-21.42 -30.18Q-20.13 -30.18 -19.18 -29.72Q-18.23 -29.27 -17.7 -28.48Q-17.17 -27.69 -17.17 -26.66Q-17.17 -25.6 -17.83 -24.7Q-18.5 -23.79 -19.41 -23.3Q-18.21 -22.65 -17.49 -21.72Q-16.77 -20.79 -16.77 -19.39Q-16.77 -18.19 -17.41 -17.32Q-18.04 -16.46 -19.13 -15.98Q-20.23 -15.51 -21.61 -15.51Q-23.69 -15.51 -24.96 -16.54Q-26.23 -17.56 -26.23 -19.39Q-26.23 -20.68 -25.49 -21.49Q-24.75 -22.29 -23.65 -22.75Q-24.24 -23.13 -24.76 -23.66Q-25.28 -24.19 -25.6 -24.89Q-25.93 -25.58 -25.93 -26.47Q-25.93 -27.59 -25.34 -28.42Q-24.75 -29.25 -23.72 -29.71Q-22.7 -30.18 -21.42 -30.18ZM-21.42 -28.68Q-22.34 -28.68 -22.92 -28.13Q-23.5 -27.57 -23.5 -26.68Q-23.5 -26.02 -23.1 -25.48Q-22.7 -24.95 -22.14 -24.58Q-21.58 -24.21 -21.14 -24.06Q-20.15 -24.34 -19.71 -25.07Q-19.28 -25.79 -19.28 -26.66Q-19.28 -27.42 -19.79 -28.05Q-20.3 -28.68 -21.42 -28.68ZM-21.92 -21.89Q-23.13 -21.53 -23.65 -20.88Q-24.16 -20.22 -24.16 -19.39Q-24.16 -18.8 -23.89 -18.25Q-23.63 -17.7 -23.06 -17.35Q-22.49 -17.01 -21.61 -17.01Q-20.51 -17.01 -19.89 -17.55Q-19.28 -18.09 -19.28 -19.14Q-19.28 -19.75 -19.55 -20.21Q-19.83 -20.68 -20.26 -21.02Q-20.68 -21.36 -21.13 -21.58Q-21.58 -21.8 -21.92 -21.89Z"
+              fill="#2B2522"
+            />
+            <polygon
+              points="-6.5,6.7 -14,19.7 -29,19.7 -36.5,6.7 -29,-6.3 -14,-6.3"
+              fill="#FFD08A"
+            />
+            <path
+              d="M-21.42 -0.78Q-20.13 -0.78 -19.18 -0.32Q-18.23 0.13 -17.7 0.92Q-17.17 1.71 -17.17 2.74Q-17.17 3.8 -17.83 4.7Q-18.5 5.61 -19.41 6.1Q-18.21 6.75 -17.49 7.68Q-16.77 8.61 -16.77 10.01Q-16.77 11.21 -17.41 12.08Q-18.04 12.94 -19.13 13.41Q-20.23 13.89 -21.61 13.89Q-23.69 13.89 -24.96 12.86Q-26.23 11.84 -26.23 10.01Q-26.23 8.72 -25.49 7.91Q-24.75 7.11 -23.65 6.65Q-24.24 6.27 -24.76 5.74Q-25.28 5.21 -25.6 4.51Q-25.93 3.82 -25.93 2.93Q-25.93 1.81 -25.34 0.98Q-24.75 0.15 -23.72 -0.31Q-22.7 -0.78 -21.42 -0.78ZM-21.42 0.72Q-22.34 0.72 -22.92 1.27Q-23.5 1.82 -23.5 2.72Q-23.5 3.38 -23.1 3.91Q-22.7 4.45 -22.14 4.82Q-21.58 5.19 -21.14 5.34Q-20.15 5.05 -19.71 4.33Q-19.28 3.61 -19.28 2.74Q-19.28 1.98 -19.79 1.35Q-20.3 0.72 -21.42 0.72ZM-21.92 7.51Q-23.13 7.87 -23.65 8.52Q-24.16 9.18 -24.16 10.01Q-24.16 10.6 -23.89 11.15Q-23.63 11.71 -23.06 12.05Q-22.49 12.39 -21.61 12.39Q-20.51 12.39 -19.89 11.85Q-19.28 11.31 -19.28 10.26Q-19.28 9.65 -19.55 9.19Q-19.83 8.72 -20.26 8.38Q-20.68 8.04 -21.13 7.82Q-21.58 7.6 -21.92 7.51Z"
+              fill="#2B2522"
+            />
+            <polygon
+              points="43.8,17.1 31.8,37.9 7.8,37.9 -4.2,17.1 7.8,-3.7 31.8,-3.7"
+              fill="#FFB061"
+            />
+            <path
+              d="M13.99 22.37Q13.99 23.44 14.35 23.97Q14.72 24.5 15.29 24.67Q15.86 24.84 16.51 24.84H17.19Q17.58 24.84 17.58 25.23V26.01Q17.58 26.4 17.19 26.4H7.15Q6.76 26.4 6.76 26.01V25.23Q6.76 24.84 7.15 24.84H7.85Q8.53 24.84 9.09 24.67Q9.65 24.5 10 23.97Q10.35 23.44 10.35 22.37V11.71Q10.35 10.88 9.62 11.14L6.87 12.1Q6.68 12.15 6.58 12.02Q6.48 11.89 6.48 11.71V10.8Q6.48 10.62 6.58 10.55Q6.68 10.49 6.87 10.41Q8.56 9.68 10.27 8.8Q11.99 7.91 13.6 6.87Q13.99 6.61 13.99 6.95ZM32.92 20.26Q32.92 22.27 31.94 23.72Q30.97 25.18 29.33 25.96Q27.69 26.74 25.69 26.74Q23.97 26.74 22.65 26.04Q21.32 25.33 20.42 24.1Q19.53 22.86 19.07 21.29Q18.62 19.72 18.62 18Q18.62 15.56 19.18 13.48Q19.74 11.4 20.85 9.85Q21.97 8.3 23.62 7.45Q25.27 6.59 27.48 6.59Q28.86 6.59 29.9 6.95Q30.94 7.32 31.67 7.88Q32.4 8.43 32.76 8.99Q33.12 9.55 33.12 9.94Q33.12 10.15 33 10.28L30.71 12.39Q30.58 12.52 30.5 12.44Q30.47 12.39 30.45 12.23Q30.42 12.07 30.4 11.92Q30.21 10.33 29.41 9.49Q28.6 8.64 27.12 8.64Q25.12 8.64 23.99 10.07Q22.86 11.5 22.49 14.44Q23.35 13.92 24.31 13.78Q25.27 13.63 26.03 13.63Q28.21 13.63 29.75 14.57Q31.28 15.51 32.1 17.01Q32.92 18.52 32.92 20.26ZM22.34 19.41Q22.36 20.13 22.61 21.06Q22.86 21.98 23.34 22.82Q23.82 23.67 24.57 24.22Q25.33 24.76 26.34 24.76Q27.43 24.76 28.09 24.28Q28.76 23.8 29.04 22.99Q29.33 22.19 29.33 21.25Q29.33 20.47 29.13 19.51Q28.94 18.55 28.51 17.66Q28.08 16.78 27.37 16.2Q26.65 15.61 25.59 15.61Q24.29 15.61 23.57 16.21Q22.86 16.81 22.58 17.68Q22.31 18.55 22.34 19.41Z"
+              fill="#2B2522"
+            />
+          </g>
+        </g>
+        <text
+          x="924"
+          y="244"
+          fill="#2b2522"
+          font-size="19"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          Hexa Merge
+        </text>
+        <rect x="836" y="270" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="924"
+          y="294"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          MergeTile
+        </text>
+        <rect x="836" y="324" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="924"
+          y="348"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          Slide
+        </text>
+        <rect x="836" y="378" width="176" height="38" rx="6" fill="#ffffff" />
+        <text
+          x="924"
+          y="402"
+          fill="#2b2522"
+          font-size="15"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          MergeState
+        </text>
+        <text x="24" y="288" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          TCell
+        </text>
+        <text x="24" y="305" fill="#6a5d57" font-size="12.5" font-family="'Young Serif', serif">
+          what a cell holds
+        </text>
+        <text x="24" y="342" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          TMove
+        </text>
+        <text x="24" y="359" fill="#6a5d57" font-size="12.5" font-family="'Young Serif', serif">
+          what the player does
+        </text>
+        <text x="24" y="396" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          TState
+        </text>
+        <text x="24" y="413" fill="#6a5d57" font-size="12.5" font-family="'Young Serif', serif">
+          the state of the game
+        </text>
+        <text x="24" y="504" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          TCoord
+        </text>
+        <text x="24" y="521" fill="#6a5d57" font-size="12.5" font-family="'Young Serif', serif">
+          the board to play on
+        </text>
+        <rect
+          x="176"
+          y="452"
+          width="272"
+          height="112"
+          rx="8"
+          fill="#ffffff"
+          stroke="#6a5d57"
+          stroke-width="1"
+        />
+        <polygon
+          points="256.7,508 250.3,519 237.7,519 231.3,508 237.7,497 250.3,497"
+          fill="#4c8df0"
+        />
+        <polygon
+          points="277.5,520 271.2,531 258.5,531 252.1,520 258.5,509 271.2,509"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="256.7,532 250.3,543 237.7,543 231.3,532 237.7,521 250.3,521"
+          fill="#4c8df0"
+        />
+        <polygon
+          points="235.9,520 229.5,531 216.8,531 210.5,520 216.8,509 229.5,509"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="235.9,496 229.5,507 216.8,507 210.5,496 216.8,485 229.5,485"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="256.7,484 250.3,495 237.7,495 231.3,484 237.7,473 250.3,473"
+          fill="#4c8df0"
+        />
+        <polygon
+          points="277.5,496 271.2,507 258.5,507 252.1,496 258.5,485 271.2,485"
+          fill="#d8ccbf"
+        />
+        <text x="304" y="513" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          HexCoord
+        </text>
+        <rect
+          x="464"
+          y="452"
+          width="272"
+          height="112"
+          rx="8"
+          fill="#ffffff"
+          stroke="#6a5d57"
+          stroke-width="1"
+        />
+        <rect x="497" y="473" width="22" height="22" rx="3" fill="#4c8df0" />
+        <rect x="521" y="473" width="22" height="22" rx="3" fill="#d8ccbf" />
+        <rect x="545" y="473" width="22" height="22" rx="3" fill="#d8ccbf" />
+        <rect x="497" y="497" width="22" height="22" rx="3" fill="#d8ccbf" />
+        <rect x="521" y="497" width="22" height="22" rx="3" fill="#4c8df0" />
+        <rect x="545" y="497" width="22" height="22" rx="3" fill="#d8ccbf" />
+        <rect x="497" y="521" width="22" height="22" rx="3" fill="#d8ccbf" />
+        <rect x="521" y="521" width="22" height="22" rx="3" fill="#d8ccbf" />
+        <rect x="545" y="521" width="22" height="22" rx="3" fill="#4c8df0" />
+        <text x="592" y="513" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          SquareCoord
+        </text>
+        <rect
+          x="752"
+          y="452"
+          width="272"
+          height="112"
+          rx="8"
+          fill="#ffffff"
+          stroke="#6a5d57"
+          stroke-width="1"
+        />
+        <polygon points="820.0,476.2 831.3,495.8 808.7,495.8" fill="#d8ccbf" />
+        <polygon points="807.0,498.7 818.3,518.3 795.7,518.3" fill="#d8ccbf" />
+        <polygon points="820.0,517.3 831.3,497.7 808.7,497.7" fill="#d8ccbf" />
+        <polygon points="833.0,498.7 844.3,518.3 821.7,518.3" fill="#d8ccbf" />
+        <polygon points="794.0,521.2 805.3,540.8 782.7,540.8" fill="#4c8df0" />
+        <polygon points="807.0,539.8 818.3,520.2 795.7,520.2" fill="#4c8df0" />
+        <polygon points="820.0,521.2 831.3,540.8 808.7,540.8" fill="#4c8df0" />
+        <polygon points="833.0,539.8 844.3,520.2 821.7,520.2" fill="#4c8df0" />
+        <polygon points="846.0,521.2 857.3,540.8 834.7,540.8" fill="#4c8df0" />
+        <text x="880" y="513" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          TriangleCoord
+        </text>
+      </svg>
+    </div>
+  </body>
+</html>

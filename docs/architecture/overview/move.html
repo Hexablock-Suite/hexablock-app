@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>One move through the layers</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
+      }
+      body {
+        font-family: var(--font-sans);
+        background: var(--color-paper);
+        color: var(--color-ink);
+        padding: 3rem 2rem;
+      }
+      .frame {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+        margin-bottom: 0.5rem;
+      }
+      h1 {
+        font-family: var(--font-serif);
+        font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin-bottom: 1.5rem;
+      }
+      svg {
+        width: 100%;
+        min-width: 900px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <p class="eyebrow">Overview · Architecture</p>
+      <h1>One move through the layers</h1>
+      <svg
+        viewBox="0 0 1040 404"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-labelledby="move-title move-desc"
+      >
+        <title id="move-title">One move through the layers</title>
+        <desc id="move-desc">
+          A move goes from GameScreen in layer 4 to GamePresenter, to ApplyMove and to GameEngine in
+          layer 1. The result goes back through ApplyMove, which publishes the events, and
+          GamePresenter, which gives the view model that GameScreen draws.
+        </desc>
+        <defs>
+          <marker
+            id="move-arrow"
+            markerWidth="10"
+            markerHeight="10"
+            refX="8"
+            refY="5"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d="M0,0.5 L9,5 L0,9.5 z" fill="#6a5d57" />
+          </marker>
+          <marker
+            id="move-stop"
+            markerWidth="4"
+            markerHeight="16"
+            refX="2"
+            refY="8"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <rect x="0" y="0" width="3" height="16" fill="#b42318" />
+          </marker>
+          <marker
+            id="move-triangle"
+            markerWidth="14"
+            markerHeight="12"
+            refX="13"
+            refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <polygon points="1 1, 13 6, 1 11" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
+          </marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f6f2ee" />
+        <rect x="0" y="0" width="260" height="404" fill="#cfdcf3" />
+        <text
+          x="130"
+          y="30"
+          fill="#1e3a8a"
+          font-size="12"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+          letter-spacing="0.10em"
+        >
+          LAYER 4 · FRAMEWORKS
+        </text>
+        <rect x="260" y="0" width="260" height="404" fill="#e2ebf8" />
+        <text
+          x="390"
+          y="30"
+          fill="#1d4ed8"
+          font-size="12"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+          letter-spacing="0.10em"
+        >
+          LAYER 3 · ADAPTERS
+        </text>
+        <rect x="520" y="0" width="260" height="404" fill="#efe7f8" />
+        <text
+          x="650"
+          y="30"
+          fill="#7e22ce"
+          font-size="12"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+          letter-spacing="0.10em"
+        >
+          LAYER 2 · USE CASES
+        </text>
+        <rect x="780" y="0" width="260" height="404" fill="#f9f4dc" />
+        <text
+          x="910"
+          y="30"
+          fill="#b45309"
+          font-size="12"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+          letter-spacing="0.10em"
+        >
+          LAYER 1 · ENTITIES
+        </text>
+        <path
+          d="M222 129 H296"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#move-arrow)"
+        />
+        <text
+          x="260"
+          y="120"
+          fill="#2b2522"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          intent
+        </text>
+        <path
+          d="M482 129 H556"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#move-arrow)"
+        />
+        <text
+          x="520"
+          y="120"
+          fill="#2b2522"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          move
+        </text>
+        <path
+          d="M742 129 H816"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#move-arrow)"
+        />
+        <text
+          x="780"
+          y="120"
+          fill="#2b2522"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          move
+        </text>
+        <path
+          d="M818 309 H744"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#move-arrow)"
+        />
+        <text
+          x="780"
+          y="300"
+          fill="#2b2522"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          events
+        </text>
+        <path
+          d="M558 309 H484"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#move-arrow)"
+        />
+        <text
+          x="520"
+          y="300"
+          fill="#2b2522"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          result
+        </text>
+        <path
+          d="M298 309 H224"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#move-arrow)"
+        />
+        <text
+          x="260"
+          y="300"
+          fill="#2b2522"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          view
+        </text>
+        <rect
+          x="38"
+          y="66"
+          width="184"
+          height="126"
+          rx="8"
+          fill="#ffffff"
+          stroke="#1e3a8a"
+          stroke-width="1.2"
+        />
+        <circle cx="130" cy="66" r="11" fill="#1e3a8a" />
+        <text
+          x="130"
+          y="70.5"
+          fill="#ffffff"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          1
+        </text>
+        <text
+          x="130"
+          y="100"
+          fill="#2b2522"
+          font-size="16"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          GameScreen
+        </text>
+        <text
+          x="130"
+          y="121"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          takes the touch
+        </text>
+        <polygon
+          points="138.5,158 134.2,165.3 125.8,165.3 121.5,158 125.8,150.7 134.2,150.7"
+          fill="#4c8df0"
+        />
+        <polygon
+          points="152.3,166 148.1,173.3 139.6,173.3 135.4,166 139.6,158.7 148.1,158.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="138.5,174 134.2,181.3 125.8,181.3 121.5,174 125.8,166.7 134.2,166.7"
+          fill="#4c8df0"
+        />
+        <polygon
+          points="124.6,166 120.4,173.3 111.9,173.3 107.7,166 111.9,158.7 120.4,158.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="124.6,150 120.4,157.3 111.9,157.3 107.7,150 111.9,142.7 120.4,142.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="138.5,142 134.2,149.3 125.8,149.3 121.5,142 125.8,134.7 134.2,134.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="152.3,150 148.1,157.3 139.6,157.3 135.4,150 139.6,142.7 148.1,142.7"
+          fill="#f7953a"
+        />
+        <rect
+          x="298"
+          y="66"
+          width="184"
+          height="126"
+          rx="8"
+          fill="#ffffff"
+          stroke="#1d4ed8"
+          stroke-width="1.2"
+        />
+        <circle cx="390" cy="66" r="11" fill="#1d4ed8" />
+        <text
+          x="390"
+          y="70.5"
+          fill="#ffffff"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          2
+        </text>
+        <text
+          x="390"
+          y="100"
+          fill="#2b2522"
+          font-size="16"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          GamePresenter
+        </text>
+        <text
+          x="390"
+          y="121"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          turns the intent
+        </text>
+        <text
+          x="390"
+          y="138"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          into a move
+        </text>
+        <text
+          x="390"
+          y="155"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          of the variant
+        </text>
+        <rect
+          x="558"
+          y="66"
+          width="184"
+          height="126"
+          rx="8"
+          fill="#ffffff"
+          stroke="#7e22ce"
+          stroke-width="1.2"
+        />
+        <circle cx="650" cy="66" r="11" fill="#7e22ce" />
+        <text
+          x="650"
+          y="70.5"
+          fill="#ffffff"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          3
+        </text>
+        <text
+          x="650"
+          y="100"
+          fill="#2b2522"
+          font-size="16"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          ApplyMove
+        </text>
+        <text
+          x="650"
+          y="121"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          takes the running
+        </text>
+        <text
+          x="650"
+          y="138"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          game from its port
+        </text>
+        <rect
+          x="818"
+          y="66"
+          width="184"
+          height="306"
+          rx="8"
+          fill="#ffffff"
+          stroke="#b45309"
+          stroke-width="1.2"
+        />
+        <circle cx="910" cy="66" r="11" fill="#b45309" />
+        <text
+          x="910"
+          y="70.5"
+          fill="#ffffff"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          4
+        </text>
+        <text
+          x="910"
+          y="100"
+          fill="#2b2522"
+          font-size="16"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          GameEngine
+        </text>
+        <circle cx="836" cy="140" r="3.5" fill="#b45309" />
+        <text x="848" y="144" fill="#2b2522" font-size="13" font-family="'Young Serif', serif">
+          plays on a copy
+        </text>
+        <circle cx="836" cy="186" r="3.5" fill="#b45309" />
+        <text x="848" y="190" fill="#2b2522" font-size="13" font-family="'Young Serif', serif">
+          adds the points
+        </text>
+        <circle cx="836" cy="232" r="3.5" fill="#b45309" />
+        <text x="848" y="236" fill="#2b2522" font-size="13" font-family="'Young Serif', serif">
+          keeps the new state
+        </text>
+        <circle cx="836" cy="278" r="3.5" fill="#b45309" />
+        <text x="848" y="282" fill="#2b2522" font-size="13" font-family="'Young Serif', serif">
+          records the events
+        </text>
+        <rect
+          x="558"
+          y="246"
+          width="184"
+          height="126"
+          rx="8"
+          fill="#ffffff"
+          stroke="#7e22ce"
+          stroke-width="1.2"
+        />
+        <circle cx="650" cy="246" r="11" fill="#7e22ce" />
+        <text
+          x="650"
+          y="250.5"
+          fill="#ffffff"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          5
+        </text>
+        <text
+          x="650"
+          y="280"
+          fill="#2b2522"
+          font-size="16"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          ApplyMove
+        </text>
+        <text
+          x="650"
+          y="301"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          publishes the events
+        </text>
+        <text
+          x="650"
+          y="318"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          to the sound and
+        </text>
+        <text
+          x="650"
+          y="335"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          the achievements
+        </text>
+        <rect
+          x="298"
+          y="246"
+          width="184"
+          height="126"
+          rx="8"
+          fill="#ffffff"
+          stroke="#1d4ed8"
+          stroke-width="1.2"
+        />
+        <circle cx="390" cy="246" r="11" fill="#1d4ed8" />
+        <text
+          x="390"
+          y="250.5"
+          fill="#ffffff"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          6
+        </text>
+        <text
+          x="390"
+          y="280"
+          fill="#2b2522"
+          font-size="16"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          GamePresenter
+        </text>
+        <text
+          x="390"
+          y="301"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          turns the result
+        </text>
+        <text
+          x="390"
+          y="318"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          into a view model
+        </text>
+        <rect
+          x="38"
+          y="246"
+          width="184"
+          height="126"
+          rx="8"
+          fill="#ffffff"
+          stroke="#1e3a8a"
+          stroke-width="1.2"
+        />
+        <circle cx="130" cy="246" r="11" fill="#1e3a8a" />
+        <text
+          x="130"
+          y="250.5"
+          fill="#ffffff"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          7
+        </text>
+        <text
+          x="130"
+          y="280"
+          fill="#2b2522"
+          font-size="16"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          GameScreen
+        </text>
+        <text
+          x="130"
+          y="301"
+          fill="#6a5d57"
+          font-size="13"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          draws the new board
+        </text>
+        <polygon
+          points="138.5,338 134.2,345.3 125.8,345.3 121.5,338 125.8,330.7 134.2,330.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="152.3,346 148.1,353.3 139.6,353.3 135.4,346 139.6,338.7 148.1,338.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="138.5,354 134.2,361.3 125.8,361.3 121.5,354 125.8,346.7 134.2,346.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="124.6,346 120.4,353.3 111.9,353.3 107.7,346 111.9,338.7 120.4,338.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="124.6,330 120.4,337.3 111.9,337.3 107.7,330 111.9,322.7 120.4,322.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="138.5,322 134.2,329.3 125.8,329.3 121.5,322 125.8,314.7 134.2,314.7"
+          fill="#d8ccbf"
+        />
+        <polygon
+          points="152.3,330 148.1,337.3 139.6,337.3 135.4,330 139.6,322.7 148.1,322.7"
+          fill="#f7953a"
+        />
+      </svg>
+    </div>
+  </body>
+</html>

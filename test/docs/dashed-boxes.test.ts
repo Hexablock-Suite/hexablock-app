@@ -13,6 +13,7 @@ const viewFolders = [
   'docs/architecture/extensibility/views',
   'docs/architecture/layers/views',
   'docs/architecture/flows/views',
+  'docs/architecture/overview',
 ];
 
 // Returns every view source, as a path from the root of the repository.

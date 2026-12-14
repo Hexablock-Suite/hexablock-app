@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The aspects around a use case</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
+      }
+      body {
+        font-family: var(--font-sans);
+        background: var(--color-paper);
+        color: var(--color-ink);
+        padding: 3rem 2rem;
+      }
+      .frame {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+        margin-bottom: 0.5rem;
+      }
+      h1 {
+        font-family: var(--font-serif);
+        font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin-bottom: 1.5rem;
+      }
+      svg {
+        width: 100%;
+        min-width: 900px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <p class="eyebrow">Overview · AOP</p>
+      <h1>The aspects around a use case</h1>
+      <svg
+        viewBox="0 0 1040 300"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-labelledby="aspects-title aspects-desc"
+      >
+        <title id="aspects-title">The aspects around a use case</title>
+        <desc id="aspects-desc">
+          LoggingAspect wraps SessionAspect, which wraps GetGlobalLeaderboard. The call of a
+          signed-in player reaches the use case. The call of a player with no session stops at
+          SessionAspect. LoggingAspect writes both calls in the log.
+        </desc>
+        <defs>
+          <marker
+            id="aspects-arrow"
+            markerWidth="10"
+            markerHeight="10"
+            refX="8"
+            refY="5"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d="M0,0.5 L9,5 L0,9.5 z" fill="#6a5d57" />
+          </marker>
+          <marker
+            id="aspects-stop"
+            markerWidth="4"
+            markerHeight="16"
+            refX="2"
+            refY="8"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <rect x="0" y="0" width="3" height="16" fill="#b42318" />
+          </marker>
+          <marker
+            id="aspects-triangle"
+            markerWidth="14"
+            markerHeight="12"
+            refX="13"
+            refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <polygon points="1 1, 13 6, 1 11" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
+          </marker>
+          <marker
+            id="aspects-go"
+            markerWidth="10"
+            markerHeight="10"
+            refX="8"
+            refY="5"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d="M0,0.5 L9,5 L0,9.5 z" fill="#15803d" />
+          </marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f6f2ee" />
+        <rect
+          x="236"
+          y="20"
+          width="536"
+          height="260"
+          rx="8"
+          fill="#efe7f8"
+          stroke="#7e22ce"
+          stroke-width="1.2"
+        />
+        <text x="252" y="45" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          LoggingAspect
+        </text>
+        <text x="252" y="64" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          writes the name, the outcome and the time
+        </text>
+        <rect
+          x="308"
+          y="78"
+          width="450"
+          height="192"
+          rx="8"
+          fill="#e2d2f3"
+          stroke="#7e22ce"
+          stroke-width="1.2"
+        />
+        <text x="324" y="103" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          SessionAspect
+        </text>
+        <text x="324" y="122" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          asks for a session
+        </text>
+        <rect
+          x="526"
+          y="152"
+          width="216"
+          height="44"
+          rx="8"
+          fill="#ffffff"
+          stroke="#7e22ce"
+          stroke-width="1.2"
+        />
+        <text
+          x="634"
+          y="179"
+          fill="#2b2522"
+          font-size="16"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          GetGlobalLeaderboard
+        </text>
+        <text x="20" y="171" fill="#2b2522" font-size="15" font-family="'Young Serif', serif">
+          Signed-in player
+        </text>
+        <text x="20" y="189" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          has a session
+        </text>
+        <path
+          d="M180 174 H524"
+          fill="none"
+          stroke="#15803d"
+          stroke-width="2"
+          marker-end="url(#aspects-go)"
+        />
+        <text x="20" y="233" fill="#2b2522" font-size="15" font-family="'Young Serif', serif">
+          Player
+        </text>
+        <text x="20" y="251" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          with no session
+        </text>
+        <path
+          d="M180 236 H305"
+          fill="none"
+          stroke="#b42318"
+          stroke-width="2"
+          marker-end="url(#aspects-stop)"
+        />
+        <text x="322" y="241" fill="#b42318" font-size="14" font-family="'Young Serif', serif">
+          fails with sign-in-required
+        </text>
+        <path
+          d="M772 153 H810"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#aspects-arrow)"
+        />
+        <rect x="812" y="40" width="208" height="226" rx="8" fill="#2b2522" />
+        <text
+          x="828"
+          y="68"
+          fill="#d8ccbf"
+          font-size="12"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.14em"
+        >
+          LOG
+        </text>
+        <text x="828" y="170" fill="#ffffff" font-size="13.5" font-family="'Young Serif', serif">
+          GetGlobalLeaderboard
+        </text>
+        <text x="828" y="188" fill="#86efac" font-size="13" font-family="'Young Serif', serif">
+          success
+        </text>
+        <text x="828" y="232" fill="#ffffff" font-size="13.5" font-family="'Young Serif', serif">
+          GetGlobalLeaderboard
+        </text>
+        <text x="828" y="250" fill="#fca5a5" font-size="13" font-family="'Young Serif', serif">
+          failure sign-in-required
+        </text>
+      </svg>
+    </div>
+  </body>
+</html>

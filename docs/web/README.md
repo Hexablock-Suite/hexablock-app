@@ -39,6 +39,10 @@ How they were taken, on 2026-12-13:
 
 The four files `play-hexa-{lines,fit,sort,merge}.png` show one game of each variant in the middle, in English, at 430 × 932 and a device scale of 2. Hexa Lines shows four colors on the board and a score of 191. Hexa Fit shows level 15 with 22 of its 36 spaces covered. Hexa Sort shows level 10 with six stacks on the board and one goal of four done. Hexa Merge shows tiles from 2 to 256 and a score of 2 988. A script outside the repository played each game through the screen of the web export, with clicks, mouse drags and keys, in the headless shell of Chromium. A progress record in the storage of that browser profile opened the locked levels of Hexa Fit and Hexa Sort.
 
+### The three boards
+
+The three files `board-{hexagons,squares,triangles}.png` show one game of Hexa Merge on each board, after 46 slides of the keyboard, in English. Each one is a cut of 430 × 285 from a capture of 430 × 932 at a device scale of 2. The same script and the same export took them on 2026-12-13, and each game opened by its address, for example `/game/hexa-merge?figure=triangle`.
+
 ## What works on the web
 
 Measured in the export on 2026-11-22, in headless Chromium:
