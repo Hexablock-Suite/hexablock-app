@@ -1,11 +1,28 @@
 # Documentation
 
-- [REQUIREMENTS.md](REQUIREMENTS.md): the project requirements in our own words, with assumptions, design decisions and questions for the professor.
-- [ROADMAP.md](ROADMAP.md): the one-week sprint plan for both repositories, with the requirement IDs and the exit check of each sprint and the release tag that closes it (approved by the team on 2026-11-04).
-- [web/README.md](web/README.md): the web build, a tool for the team: how to build and open it, the screenshots of each screen at a phone and a desktop width, and what works on the web and what does not (#287). [web/prototype-differences.md](web/prototype-differences.md) lists the differences between the screens and the team prototype.
-- [EXTENSIBILITY.md](EXTENSIBILITY.md): how to add a fifth variant without changing the engine.
-- [REVIEW-DEMO.md](REVIEW-DEMO.md): the review demo of #498: a refactor that changes no test, and a change of the points of Hexa Lines that fails named tests, with the observed results.
-- [ASSETS.md](ASSETS.md): the files of third parties that the app bundles, with their author, source and license; and the seven sounds, which the team synthesized (#50).
-- [DEPENDENCIES.md](DEPENDENCIES.md): every entry of `dependencies` and `devDependencies` of `package.json` with the reason the app needs it (rule R-dependencies-doc).
-- [architecture/layers.md](architecture/layers.md): the Clean layers and the component in each layer.
-- [architecture/classes.md](architecture/classes.md): the class diagram, from the engine and the four variants out to the use cases, adapters and drivers.
+## Architecture
+
+- [architecture/layers.md](architecture/layers.md): the four layers and the place of each class.
+- [architecture/classes.md](architecture/classes.md): the class diagram, with every view and the design decisions.
+- [architecture/flows.md](architecture/flows.md): five use cases through the layers, each with a sequence diagram.
+- [architecture/generic-engine.md](architecture/generic-engine.md): the engine, the reason of each generic bound and the primitive types of the domain.
+- [architecture/patterns.md](architecture/patterns.md): every class of each design pattern.
+- [architecture/scoring.md](architecture/scoring.md): the points and the stars of each variant.
+- [architecture/extensibility.md](architecture/extensibility.md): the extension points of the engine.
+- [architecture/view-notes.md](architecture/view-notes.md): the notes of each view of the diagrams.
+- [EXTENSIBILITY.md](EXTENSIBILITY.md): how to add a fifth variant with no change to the engine.
+
+## Work on the app
+
+- [DEVELOPMENT.md](DEVELOPMENT.md): the build variable, the API types, the level files, the web build and the release.
+- [TESTING.md](TESTING.md): how the tests are written, their doubles and the contract checks.
+- [REVIEW-DEMO.md](REVIEW-DEMO.md): a refactor that changes no test, and a change of behavior that fails named tests.
+- [web/README.md](web/README.md): the web build and the screenshots of each screen.
+
+## Records
+
+- [REQUIREMENTS.md](REQUIREMENTS.md): the requirements, the assumptions and the decisions.
+- [ROADMAP.md](ROADMAP.md): the plan of both repositories and the release tag of each stage.
+- [DEPENDENCIES.md](DEPENDENCIES.md): the reason of each package.
+- [ASSETS.md](ASSETS.md): the source and the license of each bundled file, and the sounds of the team.
+- [ai-usage-log.md](ai-usage-log.md): one row for each task with AI.
